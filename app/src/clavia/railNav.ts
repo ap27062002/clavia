@@ -24,6 +24,9 @@ const ALL_NAV: NavItem[] = [
   { to: '/templates', label: 'Templates', icon: 'templates' },
   { to: '/intake', label: 'Intake', icon: 'intake' },
   { to: '/repository', label: 'Repository', icon: 'vault', legalOnly: true },
+  // REVIEW TABLES sits after the Repository, for Legal roles only
+  // (dec.2026-11-30.review-tables-is-in-the-rail, feat.review-tables-list.scope.menu-item)
+  { to: '/review-tables', label: 'Review Tables', icon: 'review-tables', legalOnly: true },
   { to: '/agents', label: 'Agents', icon: 'agents' },
   { to: '/requests', label: 'Contracts', icon: 'requests' },
   { to: '/projects', label: 'Projects', icon: 'projects' },

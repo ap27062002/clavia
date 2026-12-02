@@ -23,6 +23,7 @@ import RequesterPortal from '@/clavia/intake/RequesterPortal'
 import RepositoryListScreen from '@/clavia/repository/RepositoryListScreen'
 import RepositoryDocumentPage from '@/clavia/repository/RepositoryDocumentPage'
 import LegalOnly from '@/clavia/repository/LegalOnly'
+import ReviewTablesListScreen from '@/clavia/reviewTables/ReviewTablesListScreen'
 import PlaybookDetailsPage from '@/clavia/playbooks/PlaybookDetailsPage'
 import { appBase } from '@/lib/appBase'
 import DraftCanvas from '@/clavia/assistant/DraftCanvas'
@@ -233,6 +234,17 @@ export default function App() {
               }
             />
             <Route path="/vault/*" element={<Navigate to="/repository" replace />} />
+            {/* The Review Tables list: the rail item after the Repository, for Legal roles only
+                (dec.2026-11-30.review-tables-is-in-the-rail, screen.review-tables-list). Its store
+                is sample data in the app, with no backend (LB-1986, parent LB-1985). */}
+            <Route
+              path="/review-tables"
+              element={
+                <LegalOnly>
+                  <ReviewTablesListScreen />
+                </LegalOnly>
+              }
+            />
             {/* Contracts: the module the reference once called Requests keeps its route */}
             <Route path="/requests/*" element={<RequestsScreen />} />
             <Route path="/projects" element={<ProjectsListScreen />} />

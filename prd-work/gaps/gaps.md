@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**788 confirmed, 0 still to check, 587 dropped.**
+**791 confirmed, 0 still to check, 587 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 3 |
 | privacy | 15 |
 | part-way | 2 |
-| normal | 768 |
+| normal | 771 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 15 |
 | missing-screen-control | 63 |
-| rule-differs | 416 |
+| rule-differs | 419 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -175,6 +175,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1754-pinned-prompt-always-shows-its-pin | 2 |
 | slice.lb-1759-prompt-window-write-with-ai-animation | 1 |
 | slice.lb-1779-new-upload-line-no-word-files | 2 |
+| slice.lb-1986-review-tables-list-foundation | 3 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
 | slice.lb-618-word-writes-fail-honestly | 3 |
 | slice.lb-621-commenter-chat | 2 |
@@ -499,6 +500,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 111 |
+| part-10-review-tables | 3 |
 | part-2-playbooks | 103 |
 | part-3-templates | 159 |
 | part-4-requests | 226 |
@@ -542,7 +544,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (768)
+## Confirmed: normal (771)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -656,6 +658,9 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.title.menu.back-to-request | rule-differs | screen.title.menu | a conversation started from a request's Ask about <request key> bar shows the way back to the request above it (screen.request-page.ask-clavia: "under the way back to the request"); Atlas LB-604 asks for the same way back when that conversation is reopened from History or the rail | reopened from History or the rail, the conversation opens in the home chat at /chat/c/<case>, whose header shows the name menu, Share and Comment but no way back to the request it was started from | fe:clavia/chat/RequestBackLink.tsx "export function CaseRequestBackLink() {" | slice.chat-thread-request-back-link |
 | rule-differs:screen.title.menu.lb-1329 | rule-differs | screen.title.menu | control (words shown): the conversation's own name; where: top left of the header; action: no action: opens the name menu, and a second press on the name closes it again, as Escape or a press outside the menu does (chat-thread.r.the-name-menu-closes-on-a-second-press, dec.2026-11-30.the-name-menu-closes-on-a-second-press). The same name in a chat the agent answers is drawn by the headers at /chat/c/<case> and /assistant, and the playbook's own name in the canvas closes its title menu the same way; who sees it: actor.lawyer, actor.legal-admin, actor.requester; source: fe:clavia/chat/ThreadScreen.tsx "thread-title" · fe:clavia/chat/CaseChatHeader.tsx "thread-title" · fe:clavia/assistant/AssistantScreen.tsx "thread-title" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "deck-title-btn" | a second press on the conversation's name, or on a playbook's name in the canvas, leaves the name menu open, because each title handler sets the menu unconditionally (Atlas LB-1329) | fe:clavia/chat/CaseChatHeader.tsx "setMenu({ anchor: e.currentTarget, items })" | slice.lb-1329-name-menu-second-press |
 | rule-differs:screen.update-password.new-password.rule-list | rule-differs | screen.update-password.new-password | nothing is listed under the boxes of Update password, not the rules and not Both passwords match; Submit with a rule not met says Your password needs, then each rule not met (q.update-password-rule-lines, dec.2026-11-16.update-password-names-unmet-rules; Atlas LB-868) | the list ticks each rule of the app's password policy, At least 8 characters, One uppercase letter (A-Z), One special character (!@#$%^), then Both passwords match; Submit with a rule not met says Your password does not meet the requirements below. | fe:App.tsx "element={<UpdatePassword />}" | slice.lb-868-sign-in-fixes |
+| rule-differs:feat.review-tables-list.scope.menu-item.lb-1986 | rule-differs | feat.review-tables-list.scope.menu-item | the book row feat.review-tables-list.scope.menu-item | no Review Tables rail item, no /review-tables route and no list page exist: app/src/clavia/railNav.ts ALL_NAV goes Repository, Agents, Contracts, Projects, and app/src/App.tsx has no /review-tables route (Atlas LB-1986) | fe:clavia/railNav.ts "{ to: '/repository', label: 'Repository', icon: 'vault', legalOnly: true }" | slice.lb-1986-review-tables-list-foundation |
+| rule-differs:legal-review-table.r.for-the-legal-team-only.lb-1986 | rule-differs | legal-review-table.r.for-the-legal-team-only | Review tables are for the Legal team only: The system shall show Review Tables, in the navigation after the Repository, its list and every table only to people on the Legal side (Legal Admin, Legal Senior, Legal Junior), and to no Non-legal person. | no Review Tables rail item, no /review-tables route and no list page exist: app/src/clavia/railNav.ts ALL_NAV goes Repository, Agents, Contracts, Projects, and app/src/App.tsx has no /review-tables route (Atlas LB-1986) | fe:clavia/railNav.ts "{ to: '/repository', label: 'Repository', icon: 'vault', legalOnly: true }" | slice.lb-1986-review-tables-list-foundation |
+| rule-differs:screen.review-tables-list.lb-1986 | rule-differs | screen.review-tables-list | the book row screen.review-tables-list | no Review Tables rail item, no /review-tables route and no list page exist: app/src/clavia/railNav.ts ALL_NAV goes Repository, Agents, Contracts, Projects, and app/src/App.tsx has no /review-tables route (Atlas LB-1986) | fe:clavia/railNav.ts "{ to: '/repository', label: 'Repository', icon: 'vault', legalOnly: true }" | slice.lb-1986-review-tables-list-foundation |
 | access:obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | access | obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | Only someone on the Legal team may copy a playbook; anyone else is refused and nothing is written. | Duplicate v2 checks no Legal role. Anyone may copy a published playbook, and its owner any version. | live:playbook.duplicate.v2.ts "Duplicates a playbook (anyone may;" | slice.obj-lb-playbook-lb-playbook-duplicate |
 | access:obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | access | obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | The owner or an editor may restore a version; anyone else is refused. | Restore v2 refuses anyone but the owner, so an editor who is not the owner cannot restore. Such an editor can exist today: a playbook's chat has a Share button (fe:clavia/chat/CaseChatHeader.tsx ShareButton, used by PlaybookAgentThread.tsx). | live:playbook.restore_version.v2.ts "can restore one of its versions" | slice.obj-lb-playbook-lb-playbook-restore-version |
 | access:screen.playbook-artifact.versions.chat-editor-has-no-versions | access | screen.playbook-artifact.versions | anyone who may see the playbook may open each older version, and Restore on it is for the owner and every editor (screen.playbook-artifact.versions, screen.playbook-artifact.restore-version) | the title menu offers Versions only to the owner or a Legal Admin, and the full page draws no header switcher for an editor, so a chat editor can never open an older version and Restore version never shows (Atlas LB-1375, QA run 2026-11-28) | fe:clavia/playbooks/playbookTitleMenu.ts "...(s.ownerOrAdmin && s.hasVersions ? (['versions'] as const) : [])," | slice.playbook-versions-for-every-editor |

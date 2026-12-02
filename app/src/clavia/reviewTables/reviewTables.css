@@ -1,0 +1,460 @@
+/* The Review Tables list, drawn as the prototype draws it
+   (prototype/review-tables/review-tables.html, the `#rl` list). Colours and spacing come from the
+   app's own tokens (src/clavia/tokens.css); the numbers and class shape are the prototype's, so the
+   two screens line up. */
+
+.rt-list {
+  padding-bottom: 32px;
+}
+/* the page's own title: the prototype draws its line 36px, not the app header's 42px */
+.rt-list .lib-head .view-title {
+  line-height: 36px;
+}
+
+/* ── the header row ───────────────────────────────────────────────────────── */
+.rt-newwrap {
+  position: relative;
+}
+.rt-newwrap .pb-new {
+  height: 32px;
+  padding: 0 14px 0 10px;
+}
+.rt-newwrap .pb-new svg {
+  width: 16px;
+  height: 16px;
+}
+.rt-newwrap .pb-new.open {
+  background: var(--rail-bg-active-solid);
+}
+
+/* the New review table menu: an icon, a name and the line under it (`.rl-new .row`) */
+.rt-newmenu {
+  position: fixed;
+  z-index: 420;
+  width: 320px;
+  padding: 4px;
+}
+.rt-newrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-align: left;
+  color: var(--text);
+}
+.rt-newrow:hover,
+.rt-newrow:focus-visible {
+  background: var(--cv-hover);
+}
+.rt-newic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--bg-sunk);
+  color: var(--text-soft);
+}
+.rt-newic svg {
+  width: 16px;
+  height: 16px;
+}
+.rt-newt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.rt-newt small {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-soft);
+}
+
+/* ── the toolbar ──────────────────────────────────────────────────────────── */
+.rt-tools {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin-top: 20px;
+}
+.rt-sp {
+  flex: 1;
+}
+.rt-flt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 6px 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+.rt-flt:first-child {
+  margin-left: -8px;
+}
+.rt-flt:hover,
+.rt-flt.open {
+  background: var(--cv-hover);
+  color: var(--text);
+}
+.rt-flt.set {
+  color: var(--text);
+}
+.rt-flt svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-faint);
+}
+.rt-clear {
+  padding: 0 8px;
+}
+
+/* the search box: a glass that opens a box (legal-review-table.r.glass-opens-box-search-review-tables) */
+.rt-sbox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 0;
+  overflow: hidden;
+  transition: width 180ms var(--ease);
+}
+.rt-sbox.on {
+  width: 240px;
+}
+.rt-sglass {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  color: var(--text-faint);
+  pointer-events: none;
+}
+.rt-sglass svg {
+  width: 16px;
+  height: 16px;
+}
+.rt-sbox input {
+  width: 240px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 8px 0 30px;
+  background: var(--cv-hover);
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text);
+}
+.rt-sbox input::placeholder {
+  color: var(--placeholder, var(--text-faint));
+}
+.rt-icb {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--text-faint);
+}
+.rt-icb:hover {
+  background: var(--cv-hover);
+  color: var(--text);
+}
+.rt-icb svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── the menus ────────────────────────────────────────────────────────────── */
+/* Every popover in this app is placed by Menus.tsx, which writes top/left itself: the card must be
+   `position: fixed` or those numbers do nothing and it lays out after the app root (.menu's rule,
+   and every other Popover caller's own class carries it). */
+.rt-menu {
+  position: fixed;
+  z-index: 420;
+  min-width: 200px;
+  padding: 4px;
+}
+.rt-ownmenu {
+  min-width: 240px;
+}
+.rt-ownsearch {
+  padding: 4px;
+}
+.rt-ownsearch input {
+  width: 100%;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 8px;
+  background: var(--cv-hover);
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+}
+.rt-mrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text);
+  text-align: left;
+}
+.rt-mrow:hover,
+.rt-mrow.cur {
+  background: var(--cv-hover);
+}
+.rt-mic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  flex: none;
+}
+.rt-mt {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rt-mn {
+  font-size: 12px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.rt-tick {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--text);
+}
+.rt-tick svg {
+  width: 14px;
+  height: 14px;
+}
+.rt-ownfoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px;
+  padding: 6px 8px 2px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.rt-ownfoot button {
+  font-size: 12px;
+  color: var(--text);
+}
+.rt-ownfoot button:hover {
+  text-decoration: underline;
+}
+
+/* ── the table ────────────────────────────────────────────────────────────── */
+.rt-tbl {
+  margin-top: 12px;
+}
+.rt-tr {
+  display: grid;
+  grid-template-columns:
+    minmax(320px, 2.8fr) minmax(108px, 0.8fr) minmax(80px, 0.5fr)
+    minmax(110px, 0.7fr) minmax(150px, 1fr) minmax(96px, 0.7fr) 28px;
+  column-gap: 16px;
+  align-items: center;
+}
+.rt-head {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.rt-head > div > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-faint);
+  text-align: left;
+}
+.rt-head > div > button:hover {
+  color: var(--text);
+}
+.rt-head .num > button,
+.rt-head > div.num > button {
+  justify-content: flex-end;
+  width: 100%;
+}
+.rt-sort {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: var(--text-soft);
+}
+.rt-sort svg {
+  width: 14px;
+  height: 14px;
+  transform: rotate(-90deg);
+}
+.rt-sort[data-dir='1'] svg {
+  transform: rotate(90deg);
+}
+.rt-row {
+  position: relative;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-soft);
+  cursor: pointer;
+}
+.rt-row:hover {
+  background: var(--tint);
+}
+.rt-row:focus-visible {
+  outline: 2px solid var(--line-strong);
+  outline-offset: -2px;
+}
+.rt-td {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-soft);
+}
+.rt-td.num {
+  font-variant-numeric: tabular-nums;
+}
+.rt-c-nm {
+  gap: 10px;
+}
+.rt-doc {
+  flex: none;
+  width: 24px;
+  height: 20px;
+  color: var(--text-faint);
+}
+.rt-nm {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--text);
+}
+.rt-new {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+.rt-c-st {
+  white-space: nowrap;
+}
+.rt-st-ic {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.rt-c-st[data-st='active'] .rt-st-ic {
+  color: var(--cv-accent);
+}
+.rt-c-st[data-st='archived'] .rt-st-ic {
+  color: var(--text-faint);
+}
+.rt-st-ic svg {
+  width: 14px;
+  height: 14px;
+}
+.rt-cut {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* cut text reads in full on hover (legal-review-table.r.long-text-is-cut-and-shown-on-hover) */
+.rt-row:hover .rt-nm,
+.rt-row:hover .rt-cut {
+  overflow: visible;
+}
+.rt-av {
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+}
+.rt-av-sm {
+  width: 20px;
+  height: 20px;
+  font-size: 9.5px;
+}
+.rt-c-act {
+  justify-content: flex-end;
+}
+.rt-kb {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
+  border-radius: 6px;
+  color: var(--text-faint);
+}
+.rt-kb:hover,
+.rt-kb[aria-expanded='true'] {
+  background: var(--cv-hover);
+  color: var(--text);
+}
+.rt-kb svg {
+  width: 16px;
+  height: 16px;
+}
+.rt-loading {
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+}
+
+/* the prototype's own narrow-window rules: Source first, then Documents and Owner */
+@media (max-width: 1100px) {
+  .rt-c-src {
+    display: none;
+  }
+  .rt-tr {
+    grid-template-columns:
+      minmax(240px, 2.4fr) minmax(100px, 0.8fr) minmax(70px, 0.5fr)
+      minmax(140px, 1fr) minmax(90px, 0.7fr) 28px;
+  }
+}
+@media (max-width: 760px) {
+  .rt-c-src,
+  .rt-c-own,
+  .rt-c-when {
+    display: none;
+  }
+  .rt-tr {
+    grid-template-columns: minmax(0, 1fr) 104px 28px;
+  }
+}

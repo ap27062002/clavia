@@ -1,0 +1,343 @@
+// SAMPLE DATA for Review Tables (LB-1986, parent LB-1985). There is NO backend: the Review Tables
+// UI is built with its store hard coded in the app (decided by Harshal Kotti, 2 Dec 2026), so this
+// module stands in for the store the whole feature reads and writes. Everything here is made up.
+//
+// Where it comes from: the Review tables design of 2 Dec 2026
+// (prototype/review-tables/review-tables.html, the array `RT` on the list) for the six tables, their
+// owners and their counts; the people are the design's own sample people. Two of the design's words
+// are NOT copied, because the PM's words beat the prototype: its source word "Vault" reads Repository
+// (dec.2026-12-02.repository-is-import-only-and-the-vault-is-later), and a table's sources are the
+// book's own kind names (Uploaded, Repository, SharePoint, Google Drive, OneDrive, Dropbox), never the
+// design's free words ("Data room", "Supplier folder") and never "Mixed"
+// (legal-review-table.r.the-source-column-lists-every-way).
+//
+// `SAMPLE_TABLES` and `createSampleStore()` are the data; the shape of every collection the later
+// tickets need (rows, columns, answers, comments, history, instructions, templates, shares, readings,
+// chat replies) is declared here so app/src/data/reviewTables.ts can serve every read and write from
+// one in-memory store.
+
+/** Every word in this file is made up. Anything shown from here is sample data. */
+export const SAMPLE_DATA = true
+
+export type ReviewTableStatus = 'active' | 'archived'
+
+/** The book's own kind names for how a table's documents came in (kinds-legal-review-source). */
+export const REVIEW_TABLE_SOURCES = [
+  'Uploaded',
+  'Repository',
+  'SharePoint',
+  'Google Drive',
+  'OneDrive',
+  'Dropbox',
+] as const
+export type ReviewTableSource = (typeof REVIEW_TABLE_SOURCES)[number]
+
+/** The five roles a person may have on a table (feat.review-table-access.scope.roles). */
+export type ReviewTableRole = 'owner' | 'edit' | 'review' | 'view' | 'legal-admin'
+
+export interface ReviewTablePerson {
+  id: string
+  /** The sample person's name. */
+  name: string
+  email: string
+  /** The initials a face shows. */
+  ini: string
+  /** Their job, as the design prints it beside a name. */
+  title: string
+  /** A Legal Admin is on every table without being shared with (legal-review-table.r.a-legal-admin-is-on-every-table). */
+  legalAdmin?: boolean
+}
+
+export interface ReviewTableColumn {
+  id: string
+  tableId: string
+  name: string
+  question: string
+  type: 'text' | 'single' | 'multi' | 'yes-no' | 'date' | 'number' | 'currency'
+}
+
+export interface ReviewTableRow {
+  id: string
+  tableId: string
+  documentId: string
+}
+
+export interface ReviewTableDocument {
+  id: string
+  tableId: string
+  name: string
+  /** How this one document came in (legal-review-row.f.source). */
+  source: ReviewTableSource
+}
+
+export interface ReviewTableAnswer {
+  id: string
+  tableId: string
+  rowId: string
+  columnId: string
+  value: string
+  verified: boolean
+  flagged: boolean
+}
+
+export interface ReviewTableComment {
+  id: string
+  tableId: string
+  rowId: string
+  columnId: string
+  authorId: string
+  body: string
+  at: string
+  resolved?: boolean
+}
+
+export interface ReviewTableHistoryRow {
+  id: string
+  tableId: string
+  actorId: string
+  what: string
+  at: string
+}
+
+export interface ReviewTableInstruction {
+  id: string
+  tableId: string
+  text: string
+}
+
+export interface ReviewTableTemplate {
+  id: string
+  name: string
+  fields: { name: string; question: string; type: ReviewTableColumn['type'] }[]
+}
+
+/** One person's role on one table. The owner's comes from the table itself (legal-review-table.c.is-owner). */
+export interface ReviewTableShare {
+  tableId: string
+  personId: string
+  role: Exclude<ReviewTableRole, 'owner' | 'legal-admin'>
+}
+
+/** The sample's own grants, which may also name a shared-only role. */
+export interface ReviewTableGrant {
+  tableId: string
+  personId: string
+  role: ReviewTableRole
+}
+
+export interface ReviewTableReading {
+  id: string
+  tableId: string
+  status: 'running' | 'stopped' | 'done'
+  done: number
+  total: number
+}
+
+export interface ReviewTableRecord {
+  id: string
+  name: string
+  status: ReviewTableStatus
+  /** The owner's person id. The owner never changes (legal-review-table.r.the-owner-never-changes). */
+  ownerId: string
+  documents: number
+  /** Every way the table's documents were brought in, in the order first used. */
+  sources: ReviewTableSource[]
+  /** ISO instant; the list's default sort is Last updated, newest first. */
+  lastUpdated: string
+  /** The N new mark beside the name; 0 draws no mark. */
+  newCount: number
+}
+
+/* ── people ───────────────────────────────────────────────────────────────── */
+
+export const SAMPLE_PEOPLE: ReviewTablePerson[] = [
+  { id: 'roger', name: 'Roger Bennett', email: 'roger.bennett@ostrander.co', ini: 'RB', title: 'Head of legal', legalAdmin: true },
+  { id: 'matt', name: 'Matt Rivera', email: 'matt.rivera@ostrander.co', ini: 'MR', title: 'Commercial counsel' },
+  { id: 'grace', name: 'Grace Coleman', email: 'grace.coleman@ostrander.co', ini: 'GC', title: 'Senior counsel' },
+  { id: 'priya', name: 'Priya Shah', email: 'priya.shah@ostrander.co', ini: 'PS', title: 'Procurement' },
+]
+
+/**
+ * Who is looking at the sample store: a Legal Admin, so the list shows every table and every row
+ * menu item, as the design draws it (legal-review-table.r.a-legal-admin-sees-every-table).
+ */
+export const SAMPLE_ME_ID = 'roger'
+
+export const SAMPLE_CURRENT_USER: ReviewTablePerson = SAMPLE_PEOPLE.find((p) => p.id === SAMPLE_ME_ID)!
+
+/* ── the six tables the design draws ──────────────────────────────────────── */
+
+export const SAMPLE_TABLES: ReviewTableRecord[] = [
+  {
+    id: 'rt-northwind',
+    name: 'Northwind acquisition: material contracts',
+    status: 'active',
+    ownerId: 'roger',
+    documents: 11,
+    sources: ['Repository', 'SharePoint'],
+    lastUpdated: '2026-12-02T14:05:00Z',
+    newCount: 3,
+  },
+  {
+    id: 'rt-supplier',
+    name: 'Supplier renewals: next two quarters',
+    status: 'active',
+    ownerId: 'matt',
+    documents: 11,
+    sources: ['SharePoint'],
+    lastUpdated: '2026-11-06T09:00:00Z',
+    newCount: 0,
+  },
+  {
+    id: 'rt-dpas',
+    name: 'Customer DPAs: breach notice and audits',
+    status: 'archived',
+    ownerId: 'roger',
+    documents: 4,
+    sources: ['Repository'],
+    lastUpdated: '2026-11-12T11:30:00Z',
+    newCount: 0,
+  },
+  {
+    id: 'rt-ndas',
+    name: 'Signed NDAs: FY26',
+    status: 'active',
+    ownerId: 'grace',
+    documents: 5,
+    sources: ['Uploaded'],
+    lastUpdated: '2026-10-28T16:20:00Z',
+    newCount: 0,
+  },
+  {
+    id: 'rt-leases',
+    name: 'Office leases: breaks and renewals',
+    status: 'archived',
+    ownerId: 'matt',
+    documents: 4,
+    sources: ['Uploaded'],
+    lastUpdated: '2026-10-21T08:45:00Z',
+    newCount: 0,
+  },
+  {
+    id: 'rt-acme',
+    name: 'Acme MSA: what each turn changed',
+    status: 'archived',
+    ownerId: 'grace',
+    documents: 3,
+    sources: ['Uploaded', 'Google Drive'],
+    lastUpdated: '2026-10-01T13:10:00Z',
+    newCount: 0,
+  },
+]
+
+/**
+ * What the sample people are on each table, besides the owner (which the table itself holds) and
+ * a Legal Admin (who is on every table) — legal-review-table.c.may-see.
+ */
+export const SAMPLE_ROLES: ReviewTableShare[] = [
+  { tableId: 'rt-supplier', personId: 'roger', role: 'edit' },
+  { tableId: 'rt-ndas', personId: 'roger', role: 'review' },
+  { tableId: 'rt-leases', personId: 'grace', role: 'view' },
+]
+
+export const SAMPLE_TEMPLATES: ReviewTableTemplate[] = [
+  {
+    id: 'tpl-renewals',
+    name: 'Renewal basics',
+    fields: [
+      { name: 'Expiry', question: 'When does the current term end?', type: 'date' },
+      { name: 'Auto-renewal', question: 'Does it renew on its own, and on how much notice?', type: 'text' },
+      { name: 'Notice period', question: 'How much notice is needed to stop a renewal?', type: 'text' },
+    ],
+  },
+  {
+    id: 'tpl-nda',
+    name: 'NDA review',
+    fields: [
+      { name: 'Counterparty', question: 'Who is the other party to this NDA?', type: 'text' },
+      { name: 'NDA type', question: 'Is the NDA mutual or one-way?', type: 'text' },
+      { name: 'Renewal date', question: 'When does the NDA next renew or end?', type: 'date' },
+    ],
+  },
+]
+
+/** The columns, rows, answers, comments, history and instructions a table holds. */
+export interface SampleStore {
+  tables: ReviewTableRecord[]
+  people: ReviewTablePerson[]
+  roles: ReviewTableShare[]
+  columns: ReviewTableColumn[]
+  rows: ReviewTableRow[]
+  documents: ReviewTableDocument[]
+  answers: ReviewTableAnswer[]
+  comments: ReviewTableComment[]
+  history: ReviewTableHistoryRow[]
+  instructions: ReviewTableInstruction[]
+  templates: ReviewTableTemplate[]
+  readings: ReviewTableReading[]
+  /** Clavia's replies in a table's chat, oldest first, per table. */
+  chatReplies: Record<string, string[]>
+  meId: string
+}
+
+const COLUMN_SEED: { tableId: string; name: string; question: string; type: ReviewTableColumn['type'] }[] = [
+  { tableId: 'rt-northwind', name: 'Our side', question: 'Which side of this contract are we on: Buyer or Seller?', type: 'single' },
+  { tableId: 'rt-northwind', name: 'Renewal date', question: 'On what date does the current term end or renew?', type: 'date' },
+  { tableId: 'rt-supplier', name: 'Auto-renews?', question: 'Does the contract renew automatically unless someone gives notice?', type: 'yes-no' },
+  { tableId: 'rt-supplier', name: 'Notice period', question: 'How much notice must be given to stop the renewal?', type: 'number' },
+  { tableId: 'rt-ndas', name: 'Counterparty', question: 'Who is the other party to this NDA?', type: 'text' },
+]
+
+const DOCUMENT_SEED: { tableId: string; name: string; source: ReviewTableSource }[] = [
+  { tableId: 'rt-northwind', name: 'Northwind — Share Purchase Agreement.docx', source: 'Repository' },
+  { tableId: 'rt-northwind', name: 'Northwind — Disclosure Letter.docx', source: 'SharePoint' },
+  { tableId: 'rt-supplier', name: 'Halden Packaging — Supply Agreement.pdf', source: 'SharePoint' },
+  { tableId: 'rt-dpas', name: 'Harbor Retail — Data Processing Addendum.pdf', source: 'Repository' },
+  { tableId: 'rt-ndas', name: 'Birch Labs — Mutual NDA.pdf', source: 'Uploaded' },
+  { tableId: 'rt-leases', name: 'Upland Fleet — Lease agreement.pdf', source: 'Uploaded' },
+  { tableId: 'rt-acme', name: 'Acme Corp — Customer MSA.docx', source: 'Uploaded' },
+]
+
+/**
+ * A fresh copy of the sample store. It is copied, never shared: a change saved through
+ * app/src/data/reviewTables.ts lives in memory for the session only and never reaches this file.
+ */
+export function createSampleStore(): SampleStore {
+  const columns: ReviewTableColumn[] = COLUMN_SEED.map((c, i) => ({ id: `col-${i + 1}`, ...c }))
+  const documents: ReviewTableDocument[] = DOCUMENT_SEED.map((d, i) => ({ id: `doc-${i + 1}`, ...d }))
+  const rows: ReviewTableRow[] = documents.map((d, i) => ({ id: `row-${i + 1}`, tableId: d.tableId, documentId: d.id }))
+  const answers: ReviewTableAnswer[] = [
+    { id: 'ans-1', tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-1', value: 'Buyer', verified: true, flagged: false },
+    { id: 'ans-2', tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-2', value: '1 Mar 2027', verified: false, flagged: false },
+    { id: 'ans-3', tableId: 'rt-supplier', rowId: 'row-3', columnId: 'col-3', value: 'Yes', verified: false, flagged: true },
+  ]
+  const comments: ReviewTableComment[] = [
+    { id: 'cmt-1', tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-2', authorId: 'roger', body: 'Check this against the renewal clause.', at: '2026-12-02T14:00:00Z' },
+  ]
+  const history: ReviewTableHistoryRow[] = [
+    { id: 'his-1', tableId: 'rt-northwind', actorId: 'roger', what: 'made the table', at: '2026-12-02T14:05:00Z' },
+  ]
+  const instructions: ReviewTableInstruction[] = []
+  const readings: ReviewTableReading[] = [
+    { id: 'rd-1', tableId: 'rt-northwind', status: 'done', done: 11, total: 11 },
+  ]
+  const chatReplies: Record<string, string[]> = {
+    'rt-northwind': ['I read 11 documents and filled in every column.'],
+  }
+  return {
+    tables: SAMPLE_TABLES.map((t) => ({ ...t, sources: [...t.sources] })),
+    people: SAMPLE_PEOPLE.map((p) => ({ ...p })),
+    roles: SAMPLE_ROLES.map((r) => ({ ...r })),
+    columns,
+    rows,
+    documents,
+    answers,
+    comments,
+    history,
+    instructions,
+    templates: SAMPLE_TEMPLATES.map((t) => ({ ...t, fields: t.fields.map((f) => ({ ...f })) })),
+    readings,
+    chatReplies,
+    meId: SAMPLE_ME_ID,
+  }
+}

@@ -1,0 +1,50 @@
+{
+ "slice": "slice.lb-1986-review-tables-list-foundation",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-02T08:58:19Z",
+ "seeds": [
+  "feat.review-tables-list.scope.menu-item",
+  "screen.review-tables-list",
+  "legal-review-table.r.for-the-legal-team-only",
+  "feat.review-tables-list.scope.menu-item",
+  "legal-review-table.r.for-the-legal-team-only",
+  "screen.review-tables-list"
+ ],
+ "rows": [
+  {
+   "id": "feat.review-tables-list.scope.menu-item",
+   "kind": "feature-row",
+   "page": "part-10-review-tables/feature-review-tables-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-table",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "thing of legal-review-table.r.for-the-legal-team-only"
+   ]
+  },
+  {
+   "id": "legal-review-table.r.for-the-legal-team-only",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.review-tables-list",
+   "kind": "screen",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
