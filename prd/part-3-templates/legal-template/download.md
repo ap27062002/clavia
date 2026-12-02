@@ -25,9 +25,9 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Everyone who can see a template may pick **Download** in its row ⋯. Open in Word never runs it
-(dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle). In Clavia mode the template page's header
-keeps a Download button of its own, for the same people (legal-template.download.r.the-header-download-in-clavia-mode). It
+Everyone who can see a template may pick **Download** in its row ⋯. Templates have no Open in Word
+(dec.2026-12-03.templates-have-no-open-in-word), and Download stays. The template page's header
+has a Download button of its own, for the same people (legal-template.download.r.the-header-download-in-clavia-mode). It
 gives a **.docx** of the template, its placeholders in the template's style, with the message
 "Downloading <name>.docx". The owner, Legal Admins and Editors get the draft; everyone else gets the
 published version. Nothing is stored and nothing is written in Activity. This is the template itself,
@@ -76,13 +76,13 @@ and still downloads the published version: the request gives the draft's file to
 it or suggest. What a person gets when there is no published version for them is
 legal-template.download.r.when-there-is-no-version-for-them.
 
-#### legal-template.download.r.the-header-download-in-clavia-mode · In Clavia mode the header keeps a Download of its own, for everyone who may download
-**While** the company edits templates in Clavia (legal-template.c.wording-is-edited-in-word is false), **the system shall** show a Download button of its own in the template page's header, with no Open in Word beside it, to everyone who may see the template, as the row's Download is (legal-template.download.r.who-may), a Commenter and a person who sees only the published version included, and give each the version legal-template.download.r.who-gets-which-version gives: the draft to the owner, a Legal Admin or an Editor, and the last published version to everyone else.
+#### legal-template.download.r.the-header-download-in-clavia-mode · The header has a Download of its own, for everyone who may download
+**The system shall** show a Download button of its own in the template page's header, with no Open in Word beside it, to everyone who may see the template, as the row's Download is (legal-template.download.r.who-may), a Commenter and a person who sees only the published version included, and give each the version legal-template.download.r.who-gets-which-version gives: the draft to the owner, a Legal Admin or an Editor, and the last published version to everyone else.
 
 ```rule
 id: legal-template.download.r.the-header-download-in-clavia-mode
-ears: state
-uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-see, legal-template.download.r.who-gets-which-version]
+ears: ubiquitous
+uses: [legal-template.c.may-see, legal-template.download.r.who-gets-which-version]
 cases: [who-may]
 states: []
 level: edge
@@ -96,8 +96,9 @@ sources:
   - pm:request-2026-11-26-templates.md "3.2 Roles: Download · Everyone who can see it: the owner, Legal Admins and Editors get the draft; everyone else the published version"
 ```
 
-Open in Word is gone from Clavia mode since the PM's card of 30 Nov
-(dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle). Hitansh Chandra answered
+Open in Word went from Clavia mode on 30 Nov
+(dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle), and from Templates altogether
+on 2026-12-03 (dec.2026-12-03.templates-have-no-open-in-word), so this holds for every company; the id keeps its old name. Hitansh Chandra answered
 q.legal-template-a-download-on-the-template-page-in-clavia-mode the same day: the header keeps a Download
 button of its own in Clavia mode, shown to the same people as the row's Download, a Commenter included,
 and giving each the version the row's Download gives (screen.template-page.download).
@@ -108,7 +109,7 @@ rules: [legal-template.download.r.the-header-download-in-clavia-mode]
 case: who-may
 states: [legal-template.s.published]
 given:
-  - the company edits templates in Clavia; "Mutual NDA" is Published at v2 with a changed Notices clause in its draft; Ben is its Commenter and Nora its Editor
+  - "Mutual NDA" is Published at v2 with a changed Notices clause in its draft; Ben is its Commenter and Nora its Editor
 when: Ben, then Nora, press Download in the template page's header
 then:
   - Ben's file holds v2, without the changed Notices clause; Nora's holds the draft, with it
@@ -234,8 +235,8 @@ proof: none
 None: a download writes nothing and changes no link.
 
 ## 5. People part way through
-None: a download leaves the template as it was; a person in Word goes on, and the file given is the
-draft as it stands in Clavia.
+None: a download leaves the template as it was, and the file given is the draft as it stands in Clavia;
+nobody is in a Word session of a template (dec.2026-12-03.templates-have-no-open-in-word).
 
 ## 6. Other cases
 | id | case | rule, example or reason |

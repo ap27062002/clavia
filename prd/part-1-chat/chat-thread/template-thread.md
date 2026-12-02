@@ -97,7 +97,7 @@ sources:
 ```rule
 id: chat-thread.template-thread.r.a-template-with-no-conversation-gets-one
 ears: unwanted
-uses: [legal-template.f.conversation, legal-template.f.shared-with, legal-template.f.owner, legal-template.f.status, legal-template.f.editor-file, chat-thread.f.messages, chat-thread.f.title, chat-thread.playbook-thread.r.a-new-chat-greets, legal-template.r.a-deleted-conversation-clears-the-link]
+uses: [legal-template.f.conversation, legal-template.f.shared-with, legal-template.f.owner, legal-template.f.status, chat-thread.f.messages, chat-thread.f.title, chat-thread.playbook-thread.r.a-new-chat-greets, legal-template.r.a-deleted-conversation-clears-the-link]
 cases: [empty-input, call-fails]
 states: []
 remembers: legal-template.f.conversation, until that chat is deleted (legal-template.r.a-deleted-conversation-clears-the-link)

@@ -175,7 +175,7 @@ None: it is a part of the run its starter, legal-template.start-reworking-with-c
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-template.rework-make-variants-and-versions.k.same-time | same-time | conv.template-drafting.r.a-persons-words-win-in-the-same-paragraph |
-| legal-template.rework-make-variants-and-versions.k.copy | copy | legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation |
+| legal-template.rework-make-variants-and-versions.k.copy | copy | legal-template.start-reworking-with-chat.r.a-new-template-is-made-here |
 | legal-template.rework-make-variants-and-versions.k.outside | outside | conv.template-drafting.r.which-research-service-is-used |
 | legal-template.rework-make-variants-and-versions.k.who-may | who-may | legal-template.start-editing-with-chat.r.who-may-send |
 | legal-template.rework-make-variants-and-versions.k.time | time | legal-template.rework-change-what-it-says.r.case-change-in-the-law |

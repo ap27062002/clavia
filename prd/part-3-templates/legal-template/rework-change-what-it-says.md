@@ -242,7 +242,7 @@ None: it is a part of the run its starter, legal-template.start-reworking-with-c
 |---|---|---|
 | legal-template.rework-change-what-it-says.k.time | time | legal-template.rework-change-what-it-says.r.case-change-in-the-law |
 | legal-template.rework-change-what-it-says.k.same-time | same-time | conv.template-drafting.r.a-persons-words-win-in-the-same-paragraph |
-| legal-template.rework-change-what-it-says.k.copy | copy | legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation |
+| legal-template.rework-change-what-it-says.k.copy | copy | legal-template.start-reworking-with-chat.r.a-new-template-is-made-here |
 | legal-template.rework-change-what-it-says.k.outside | outside | conv.template-drafting.r.which-research-service-is-used |
 | legal-template.rework-change-what-it-says.k.who-may | who-may | legal-template.start-editing-with-chat.r.who-may-send |
 | legal-template.rework-change-what-it-says.k.deleted-link | deleted-link | legal-template.start-editing-with-chat.r.a-deleted-templates-chat-takes-no-change |

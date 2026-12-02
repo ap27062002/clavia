@@ -35,8 +35,8 @@ first what should stand instead (legal-template.start-editing-with-chat). A publ
 of the field (legal-template-version.f.fields). Nothing of it is built (`ours: no-code-yet`).
 
 
-**Word mode:** the Fields tab offers no Delete; where a field goes then is
-legal-template-field.delete.r.in-word-mode-no-delete-in-clavia.
+Since dec.2026-12-03.templates-have-no-open-in-word a field is deleted only in Clavia; the Word-mode rule
+(legal-template-field.delete.r.in-word-mode-no-delete-in-clavia) is removed.
 ## 2. Rules
 
 #### legal-template-field.delete.r.who-may · Who deletes a field
@@ -98,8 +98,8 @@ sources:
 
 The request made an Editor's delete a suggestion (pm:request-2026-11-26-templates.md "For Editors, renames and deletes are suggestions (9.9)."); that ended on 27 Nov.
 
-#### legal-template-field.delete.r.in-word-mode-no-delete-in-clavia · In Word mode a field is deleted in Word or by asking Clavia
-**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** offer no ⋯ → Delete on a field's row, for everyone, the owner and Legal Admins too, and refuse on the server a delete sent from the page; a field goes when its last placeholder is taken out in Word and the change syncs, or when Clavia removes it on an ask in the chat, which syncs into an open Word file live (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word).
+#### legal-template-field.delete.r.in-word-mode-no-delete-in-clavia · (removed) In Word mode a field is deleted in Word or by asking Clavia
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: there is no Word mode; a field is deleted in Clavia (legal-template-field.delete.r.who-may). As it was: **While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** offer no ⋯ → Delete on a field's row, for everyone, the owner and Legal Admins too, and refuse on the server a delete sent from the page; a field goes when its last placeholder is taken out in Word and the change syncs, or when Clavia removes it on an ask in the chat, which syncs into an open Word file live (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word).
 
 ```rule
 id: legal-template-field.delete.r.in-word-mode-no-delete-in-clavia
@@ -108,8 +108,8 @@ uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode
 cases: [locked, server-check]
 states: [legal-template.s.draft, legal-template.s.published]
 level: edge
-status: decided
-decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template-field.delete.x.word-mode-has-no-delete]
 sources:
@@ -186,7 +186,7 @@ rules: [legal-template-field.delete.r.an-editors-delete-goes-into-the-draft]
 case: happy path
 states: [legal-template.s.draft]
 given:
-  - the company edits templates in Clavia; Matt Rivera is an Editor of "DPA (EU)", which has the field Region in 2 places
+  - Matt Rivera is an Editor of "DPA (EU)", which has the field Region in 2 places
 when: Matt picks ⋯ → Delete on Region and lets "Field deleted" go
 then:
   - Region is gone from Fields, both places read "Region" as plain words, and no suggestion waits
@@ -228,8 +228,7 @@ proof: none
 | legal-template-field.delete~legal-template-suggestion.l.field | legal-template-suggestion.l.field | keep | a waiting suggestion whose tracked words hold a placeholder of the deleted field keeps waiting, marked "This suggestion is no longer valid.", and can only be rejected | legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone | decided | see legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone |
 
 ## 5. People part way through
-None: a delete reaches no wait state; a person in Word sees the plain words in the file the next time it
-is opened (legal-template.open-in-editor).
+None: a delete reaches no wait state, and nobody has a template open in Word (dec.2026-12-03.templates-have-no-open-in-word).
 
 ## 6. Other cases
 | id | case | rule, example or reason |

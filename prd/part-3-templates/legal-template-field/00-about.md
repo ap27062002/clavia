@@ -27,8 +27,8 @@ A field is not a record of its own today: it is one item of its template's field
 (legal-template.f.field-list), and each published version keeps its own copy of the list
 (legal-template-version.f.fields). People add, rename and delete one field by itself, which is why it
 has a page. Since 27 Nov an Editor's field change lands in the draft just as the owner's does
-(dec.2026-11-27.editors-edit-the-draft-directly); under Word mode no field control works on the
-template page, and where fields change then is legal-template-field.add.r.in-word-mode-a-field-comes-from-word-or-the-chat. A placeholder, one place a field is used, is part of the wording and has no page.
+(dec.2026-11-27.editors-edit-the-draft-directly); there is no Word mode since 2026-12-03 (dec.2026-12-03.templates-have-no-open-in-word), so the
+field controls always work for who may change the draft. A placeholder, one place a field is used, is part of the wording and has no page.
 Nothing of the new shape is built; the item today holds a key, a label and a `from`, which
 Intake's drafting still reads (legal-template-field.f.from).
 

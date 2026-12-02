@@ -17,7 +17,7 @@ Each line names where its words come from. The action's own page is [part-3-temp
 - **Where the code starts it:** `screen.template-clone-dialog.clone`.
 - **Its own rules:** 8 (8 decided).
 - **Linked things it reaches:** 12 rows. **People part way through:** 0 rows.
-- **At a glance:** legal-template-comment.l.template → keep; legal-template-field.l.template → copy; legal-template-suggestion.l.template → keep; legal-template-version.l.template → keep; legal-template.l.conversation → clear; legal-template.l.editor-session-users → clear; legal-template.l.owner → clear; legal-template.l.shared-with → clear; legal-template.l.conversation → clear; legal-template.l.editor-session-users → clear; legal-template.l.owner → clear; legal-template.l.shared-with → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **At a glance:** legal-template-comment.l.template → keep; legal-template-field.l.template → copy; legal-template-suggestion.l.template → keep; legal-template-version.l.template → keep; legal-template.l.conversation → clear; legal-template.l.editor-session-users → n/a: the link is removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word); legal-template.l.owner → clear; legal-template.l.shared-with → clear; legal-template.l.conversation → clear; legal-template.l.editor-session-users → clear; legal-template.l.owner → clear; legal-template.l.shared-with → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -25,7 +25,7 @@ Any Legal role picks Clone in a template's row ⋯. A dialog "Clone template" of
 (copy)" to start with; Clone makes a new template: a Draft at v1, owned by the person cloning, with
 the wording, fields, details and placeholder style of the one it came from. The owner copies the
 draft; anyone else copies the published version. The copy carries no comments, Activity, versions,
-sharing, conversation or Word file of the original, and its first Activity line says where it came
+sharing or conversation of the original, and its first Activity line says where it came
 from. It is placed under the original in the list and highlighted, and the page stays on the list.
 Clavia never clones a template (conv.template-drafting.r.never-publishes-or-manages-a-template).
 Nothing of it is built (`ours: no-code-yet`).
@@ -57,7 +57,7 @@ departs from the Playbook way of keeping versions, and the template rule follows
 - Example legal-template.clone.x.nora-clones-vendor-msa: Given "Vendor MSA" is Published at v4, owned by Roger Bennett, shared with Matt Rivera as Editor, with 2 threads, 18 Activity lines and unpublished changes to clause 6 in its draft; Nora is a Legal Junior. When Nora picks Clone in its row ⋯, keeps the name "Vendor MSA (copy)" and presses Enter. Then "Vendor MSA (copy)" sits under "Vendor MSA", highlighted, and the message says "Cloned as “Vendor MSA (copy)”"; Nora is still on the list; read back: Nora opens the copy; it is a Draft at v1, owned by Nora, with v4's clause 6, v4's fields and examples, type MSA and the same placeholder style; no threads; Activity has one line, "You cloned this from Vendor MSA"; Share lists Nora only; Versions ▸ lists only the draft.
 
 #### legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing · The copy carries no comments, Activity, versions or sharing
-**When** a template is cloned, **the system shall** give the copy none of the original's comment threads, Activity lines, published versions, waiting suggestions, share list, conversation or Word file; the copy's Activity starts with one line, "cloned this from <name>", its share list holds only its owner, and it gets a conversation the first time Edit with Chat is used on it.
+**When** a template is cloned, **the system shall** give the copy none of the original's comment threads, Activity lines, published versions, waiting suggestions, share list or conversation; the copy's Activity starts with one line, "cloned this from <name>", its share list holds only its owner, and it gets a conversation the first time Edit with Chat is used on it.
 - Status: decided.
 - Example legal-template.clone.x.nora-clones-vendor-msa: Given "Vendor MSA" is Published at v4, owned by Roger Bennett, shared with Matt Rivera as Editor, with 2 threads, 18 Activity lines and unpublished changes to clause 6 in its draft; Nora is a Legal Junior. When Nora picks Clone in its row ⋯, keeps the name "Vendor MSA (copy)" and presses Enter. Then "Vendor MSA (copy)" sits under "Vendor MSA", highlighted, and the message says "Cloned as “Vendor MSA (copy)”"; Nora is still on the list; read back: Nora opens the copy; it is a Draft at v1, owned by Nora, with v4's clause 6, v4's fields and examples, type MSA and the same placeholder style; no threads; Activity has one line, "You cloned this from Vendor MSA"; Share lists Nora only; Versions ▸ lists only the draft.
 
@@ -99,8 +99,7 @@ departs from the Playbook way of keeping versions, and the template rule follows
   - Rule [legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing](../part-3-templates/legal-template/clone.md) · The copy carries no comments, Activity, versions or sharing (its words are above).
 - **legal-template.l.conversation** (legal-template → chat-thread): **clear**. The copy has no conversation; the original's chat stays the original's.
   - Rule [legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing](../part-3-templates/legal-template/clone.md) · The copy carries no comments, Activity, versions or sharing (its words are above).
-- **legal-template.l.editor-session-users** (legal-template → n/a: a platform user of the tenant, which is not a record of this app and has no page): **clear**. The copy has no Word file and no one has it open; its file is made the first time it is opened in Word, and the original's session goes on.
-  - Rule [legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing](../part-3-templates/legal-template/clone.md) · The copy carries no comments, Activity, versions or sharing (its words are above).
+- **legal-template.l.editor-session-users** (legal-template → n/a: a platform user of the tenant, which is not a record of this app and has no page): **n/a: the link is removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word)**. Nothing: no template is opened in Word since 2026-12-03.
 - **legal-template.l.owner** (legal-template → n/a: a platform user of the tenant, which is not a record of this app and has no page): **clear**. The copy does not keep the original's owner; its owner is the person cloning.
   - Rule [legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner](../part-3-templates/legal-template/clone.md) · The copy is a Draft at v1, owned by the person cloning (its words are above).
 - **legal-template.l.shared-with** (legal-template → n/a: a platform user of the tenant, which is not a record of this app and has no page): **clear**. The copy is shared with no one; the people on the original's list keep their access to the original only.
@@ -152,7 +151,7 @@ History types it writes, and the triggers that listen to them:
 - **deleted-link**: [legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends](../part-3-templates/legal-template/delete.md) · A gone template refuses what a page still showing it sends (decided).
 - **empty-input**: [legal-template.clone.r.the-name-starts-as-a-copy](../part-3-templates/legal-template/clone.md) · The dialog starts the name as a copy (decided).
 - **numeric-range**: [legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner](../part-3-templates/legal-template/clone.md) · The copy is a Draft at v1, owned by the person cloning (decided).
-- **outside**: n/a, a clone makes the copy inside the app and sends nothing out; its Word file is made only when it is first opened in Word.
+- **outside**: n/a, a clone makes the copy inside the app and sends nothing out.
 - **read-cap**: n/a, a clone reads one template and its one last published version; it lists nothing.
 - **same-time**: [legal-template.clone.r.two-clones-at-once-make-two-copies](../part-3-templates/legal-template/clone.md) · Two clones at once make two copies (decided).
 - **server-check**: [legal-template.r.the-server-checks-every-action](../part-3-templates/legal-template/00-about.md) · The server checks every action (decided).

@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 43. Actions: 407. Rules: 3723 (conflict 5, decided 3050, removed 262, today 205, unknown 201). Ripple rows: 395. Part-way rows: 97. Questions: 1787.
+Things: 43. Actions: 407. Rules: 3725 (conflict 5, decided 3011, removed 302, today 205, unknown 202). Ripple rows: 395. Part-way rows: 97. Questions: 1788.
 
 ## Per part
 
@@ -18,7 +18,7 @@ Things: 43. Actions: 407. Rules: 3723 (conflict 5, decided 3050, removed 262, to
 | part-0-front | 0 | 0 | 32 |
 | part-1-chat | 567 | 76 | 354 |
 | part-2-playbooks | 196 | 7 | 96 |
-| part-3-templates | 518 | 1 | 139 |
+| part-3-templates | 520 | 2 | 140 |
 | part-4-requests | 854 | 66 | 640 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 60 | 18 | 48 |
@@ -202,10 +202,10 @@ Things: 43. Actions: 407. Rules: 3723 (conflict 5, decided 3050, removed 262, to
 | part-3-templates/legal-template/set-detail.md | 9 | 0 | 1 |
 | part-3-templates/legal-template/set-placeholder-style.md | 6 | 0 | 1 |
 | part-3-templates/legal-template/share.md | 13 | 0 | 6 |
-| part-3-templates/legal-template/start-describing.md | 8 | 0 | 3 |
+| part-3-templates/legal-template/start-describing.md | 9 | 0 | 3 |
 | part-3-templates/legal-template/start-editing-with-chat.md | 3 | 0 | 2 |
 | part-3-templates/legal-template/start-extracting.md | 7 | 0 | 1 |
-| part-3-templates/legal-template/start-reworking-with-chat.md | 9 | 0 | 1 |
+| part-3-templates/legal-template/start-reworking-with-chat.md | 10 | 0 | 1 |
 | part-3-templates/legal-template/start-uploading.md | 9 | 0 | 0 |
 | part-3-templates/legal-template/take-a-new-version-from-a-file.md | 12 | 0 | 5 |
 | part-3-templates/legal-template/update.md | 19 | 0 | 7 |
@@ -224,9 +224,9 @@ Things: 43. Actions: 407. Rules: 3723 (conflict 5, decided 3050, removed 262, to
 | part-3-templates/legal-template-field/delete-placeholder.md | 6 | 0 | 0 |
 | part-3-templates/legal-template-field/delete.md | 5 | 0 | 0 |
 | part-3-templates/legal-template-field/rename.md | 7 | 0 | 1 |
-| part-3-templates/legal-template-suggestion/00-about.md | 7 | 0 | 3 |
+| part-3-templates/legal-template-suggestion/00-about.md | 7 | 0 | 4 |
 | part-3-templates/legal-template-suggestion/accept.md | 9 | 0 | 5 |
-| part-3-templates/legal-template-suggestion/create.md | 10 | 0 | 2 |
+| part-3-templates/legal-template-suggestion/create.md | 10 | 1 | 2 |
 | part-3-templates/legal-template-suggestion/reject.md | 2 | 0 | 0 |
 | part-3-templates/legal-template-version/00-about.md | 11 | 0 | 7 |
 | part-3-templates/legal-template-version/open-publish-box.md | 6 | 0 | 2 |

@@ -37,8 +37,8 @@ out (legal-template.r.the-version-detail, legal-template.r.dates-on-the-template
 built (`ours: no-code-yet`).
 
 
-**Word mode:** Type, Jurisdiction and Language stay open to change in Clavia, unlike the wording
-(legal-template.set-detail.r.details-work-in-word-mode).
+There is no Word mode since 2026-12-03 (dec.2026-12-03.templates-have-no-open-in-word), so the rule that kept Details working in it
+(legal-template.set-detail.r.details-work-in-word-mode) is removed.
 ## 2. Rules
 
 #### legal-template.set-detail.r.who-may · Who changes the type, jurisdiction and language
@@ -63,8 +63,8 @@ The server refuses a change from anyone else (legal-template.r.the-server-checks
 request had an Editor's pick kept as a suggestion (pm:request-2026-11-26-templates.md "9.6 Details tab: Type · The owner, Legal Admins (Editors: as a suggestion) · Searchable list of the company's contract types");
 that ended on 27 Nov.
 
-#### legal-template.set-detail.r.details-work-in-word-mode · The Details tab works in both edit modes
-**While** the company edits templates in Word, **the system shall** keep Type, Jurisdiction and Language changeable in the Details tab in Clavia, for the owner, Legal Admins and Editors, as in Clavia mode, the template's content around them being read only (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia).
+#### legal-template.set-detail.r.details-work-in-word-mode · (removed) The Details tab works in both edit modes
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: there is no Word mode; Details work as legal-template.set-detail.r.who-may says. As it was: **While** the company edits templates in Word, **the system shall** keep Type, Jurisdiction and Language changeable in the Details tab in Clavia, for the owner, Legal Admins and Editors, as in Clavia mode, the template's content around them being read only (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia).
 
 ```rule
 id: legal-template.set-detail.r.details-work-in-word-mode
@@ -72,10 +72,10 @@ ears: state
 uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-change, legal-template.f.type, legal-template.f.jurisdiction, legal-template.f.language]
 cases: [locked]
 states: [legal-template.s.draft, legal-template.s.published]
-status: decided
-decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
-examples: [legal-template.set-detail.x.matt-sets-german]
+examples: []
 sources:
   - pm:request-2026-11-26-templates.md "Publish, Versions (view and restore), Share, Archive, Restore, Delete, Clone, Download, comments and the Details tab still work"
 ```
@@ -260,14 +260,14 @@ proof: none
 
 ```example
 id: legal-template.set-detail.x.matt-sets-german
-rules: [legal-template.set-detail.r.an-editors-change-goes-into-the-draft, legal-template.set-detail.r.the-language-list, legal-template.set-detail.r.details-work-in-word-mode]
+rules: [legal-template.set-detail.r.an-editors-change-goes-into-the-draft, legal-template.set-detail.r.the-language-list]
 case: happy path
 states: [legal-template.s.draft]
 given:
-  - the company edits templates in Word; Matt Rivera is an Editor of "DPA (EU)", whose Language is English
+  - Matt Rivera is an Editor of "DPA (EU)", whose Language is English
 when: Matt opens Language in Details in Clavia, searches "germ" and picks German
 then:
-  - Language reads German at once, with no suggestion; the wording around it stays read only
+  - Language reads German at once, with no suggestion
   - read back: Roger reopens Details; Language reads German, and Activity reads "Matt Rivera changed Language to German"
 proof: none
 ```
@@ -306,8 +306,8 @@ touches. A request that picks a template by its type, jurisdiction and language 
 made (legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits).
 
 ## 5. People part way through
-None: Details are not in the Word file, so a person in Word is not part way through a detail change,
-and no other wait state of a template holds them.
+None: no wait state of a template holds anyone through a detail change; nobody has a template open in
+Word (dec.2026-12-03.templates-have-no-open-in-word).
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -326,7 +326,7 @@ and no other wait state of a template holds them.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-template.set-detail.t.activity-line | screen.template-page.detail-type-option | changed <detail> to <value> | the Activity line written for every detail the owner, a Legal Admin or an Editor changes, in either edit mode | legal-template.set-detail.r.a-detail-saves-at-once-and-writes-activity | n/a: no code yet |
+| legal-template.set-detail.t.activity-line | screen.template-page.detail-type-option | changed <detail> to <value> | the Activity line written for every detail the owner, a Legal Admin or an Editor changes | legal-template.set-detail.r.a-detail-saves-at-once-and-writes-activity | n/a: no code yet |
 
 ## 8. Open questions
 

@@ -14,7 +14,7 @@ writes_history: []
 edits_kinds: [kind.template-edit-mode]
 reads: [legal-template]
 ours: no-code-yet
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -25,6 +25,11 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Removed on 2026-12-03** (dec.2026-12-03.templates-have-no-open-in-word): templates have no Open in Word,
+so there is nothing to choose. A template is edited only in Clavia, and every company works as Clavia mode
+did. The setting (legal-intake-settings.f.template-edit-mode, kind.template-edit-mode) and Settings › Templates,
+whose only control it was, are gone. Nothing of it was built. What follows is the action as it was.
+
 A Legal Admin opens Settings › Templates and picks where the company's templates are edited: **Edit
 in Word** or **Edit in Clavia**. It is one setting for every template, kept on the company's one
 settings row (legal-intake-settings.f.template-edit-mode, kind.template-edit-mode), and both can
@@ -46,7 +51,7 @@ follows this setting, even while SharePoint is down (dec.2026-11-30.the-word-fil
 What each Templates screen does in each mode is on the Templates pages: typing in the wording
 (legal-template.update.r.the-wording-follows-the-edit-mode), Open in Word
 (legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode) and the rule of the library
-(legal-template.r.wording-changes-in-clavia-and-in-word), what is read only in Word mode
+(legal-template.r.wording-changes-in-clavia-only), what is read only in Word mode
 (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia) and Clavia's own editor
 (legal-template.r.in-clavia-mode-a-docx-editor-with-words-main-features).
 
@@ -61,8 +66,8 @@ ears: event
 uses: [legal-intake-settings.f.template-edit-mode, legal-intake-settings.f.company, legal-intake-settings.f.key, kind.template-edit-mode.word, kind.template-edit-mode.clavia]
 cases: []
 states: []
-status: decided
-decision: dec.2026-11-27.templates-are-edited-in-word-or-in-clavia
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-intake-settings.set-template-edit-mode.x.ana-picks-word]
 proofs: []
@@ -80,8 +85,8 @@ ears: complex
 uses: [legal-intake-settings.f.template-edit-mode]
 cases: [who-may, server-check]
 states: []
-status: decided
-decision: dec.2026-11-27.templates-are-edited-in-word-or-in-clavia
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-intake-settings.set-template-edit-mode.x.a-lawyer-sees-it-greyed, legal-intake-settings.set-template-edit-mode.x.ana-picks-word]
 proofs: []
@@ -102,8 +107,8 @@ uses: [legal-intake-settings.f.template-edit-mode, kind.template-edit-mode.clavi
 cases: [empty-input]
 states: []
 level: edge
-status: decided
-decision: dec.2026-11-27.templates-are-edited-in-clavia-until-a-legal-admin-picks-word
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: [q.legal-intake-settings-template-edit-mode-default]
 examples: [legal-intake-settings.set-template-edit-mode.x.nobody-set-it]
 proofs: []
@@ -121,8 +126,8 @@ uses: [legal-intake-settings.f.template-edit-mode, legal-template.f.editor-file,
 cases: [in-progress, changed-while-open]
 states: [legal-template.s.open-in-word]
 level: edge
-status: decided
-decision: dec.2026-11-27.a-mode-switch-lets-open-word-sessions-finish
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: [q.legal-intake-settings-template-edit-mode-switched-part-way]
 examples: [legal-intake-settings.set-template-edit-mode.x.roger-is-in-word-when-it-switches]
 proofs: []
@@ -141,8 +146,8 @@ uses: [legal-intake-settings.f.template-edit-mode, kind.template-edit-mode.word,
 cases: [deleted-link, server-check]
 states: []
 level: edge
-status: decided
-decision: dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-intake-settings.set-template-edit-mode.x.no-sharepoint-no-word-mode, legal-intake-settings.set-template-edit-mode.x.the-connection-drops]
 proofs: []
@@ -165,8 +170,8 @@ uses: [legal-intake-settings.f.template-edit-mode]
 cases: [same-time, call-fails]
 states: []
 level: edge
-status: decided
-decision: dec.2026-11-27.templates-are-edited-in-word-or-in-clavia
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-intake-settings.set-template-edit-mode.x.the-save-fails]
 proofs: []

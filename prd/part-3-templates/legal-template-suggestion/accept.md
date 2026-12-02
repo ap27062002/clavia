@@ -25,6 +25,8 @@ old_ids: [legal-template-suggestion.accept.x.roger-accepts-the-rename -> legal-t
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Since 2026-12-03 no new suggestion reaches Accept** (dec.2026-12-03.templates-have-no-open-in-word). Whether Accept stays is q.legal-template-suggestions-with-no-source.
+
 The template's owner or a Legal Admin accepts a suggestion: a change someone made with Track changes
 on, kept apart from the draft until now (legal-template-suggestion.create). Its words go into the template's draft as if they had
 typed them, with the field of a tracked placeholder added or taken away with them. The suggestion is
@@ -316,7 +318,7 @@ rules: [legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draf
 case: n/a: a tracked placeholder accepted
 states: [legal-template-suggestion.s.accepted]
 given:
-  - the company edits templates in Clavia; a tracked change of Matt's, left from Word, replaces "the Customer" in clause 2 of "Mutual NDA (UK)" with [Client], a field the template does not have yet
+  - a tracked change of Matt's, left from Word, replaces "the Customer" in clause 2 of "Mutual NDA (UK)" with [Client], a field the template does not have yet
 when: Roger accepts it from its mark
 then:
   - clause 2 reads [Client] with no mark, and the Fields list shows Client, Used once

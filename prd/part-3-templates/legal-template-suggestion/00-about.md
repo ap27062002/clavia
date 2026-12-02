@@ -15,6 +15,12 @@ old_ids: [legal-template-suggestion.r.field-and-detail-changes-are-suggestions-t
 # Suggested change
 
 ## 1. What it is
+**Since 2026-12-03 nothing makes a suggestion.** Templates have no Open in Word (dec.2026-12-03.templates-have-no-open-in-word), and
+Clavia's own editor has no Track changes (dec.2026-12-02.no-track-changes-in-the-clavia-editor), so the one
+source of a suggested change is gone. Whether suggestions leave Templates is open: q.legal-template-suggestions-with-no-source,
+for Hitansh Chandra to confirm. Until it is answered nothing here is removed, and what this page says about
+Word and Word mode no longer applies.
+
 One tracked change to a template's wording, kept as a suggestion instead of a change to the draft.
 A suggestion exists only where Word's Track changes was on for the change, in the template's Word file
 (legal-template-suggestion.create, dec.2026-11-27.editors-edit-the-draft-directly), never in Clavia's own .docx
@@ -85,7 +91,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-template.delete (Delete a template, after a dialog, with Undo) | legal-template-suggestion.l.template | cascade | What a delete takes, and when it is final | legal-template.delete.r.what-a-delete-takes | [open](../../answers/legal-template-delete.md) |
 | legal-template-field.delete-placeholder (Delete one placeholder, and its field when it was the last) | legal-template-suggestion.l.field | keep | when the last place takes the field with it, a waiting suggestion whose tracked words hold that field keeps waiting, marked "This suggestion is no longer valid.", and can only be rejected | legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone | [open](../../answers/legal-template-field-delete-placeholder.md) |
 | legal-template-field.delete (Delete a field, turning its placeholders back into words) | legal-template-suggestion.l.field | keep | a waiting suggestion whose tracked words hold a placeholder of the deleted field keeps waiting, marked "This suggestion is no longer valid.", and can only be rejected | legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone | [open](../../answers/legal-template-field-delete.md) |
-| legal-template-field.rename (Rename a field everywhere it is used) | legal-template-suggestion.l.field | keep | a waiting wording suggestion, tracked in Word, whose words hold a placeholder of the field names the field by its key, so it stays on the renamed field and still applies | legal-template-field.rename.r.renames-every-placeholder | [open](../../answers/legal-template-field-rename.md) |
+| legal-template-field.rename (Rename a field everywhere it is used) | legal-template-suggestion.l.field | keep | a waiting wording suggestion whose words hold a placeholder of the field names the field by its key, so it stays on the renamed field and still applies | legal-template-field.rename.r.renames-every-placeholder | [open](../../answers/legal-template-field-rename.md) |
 | legal-template-version.publish (Publish a template, putting its latest version in use) | legal-template-suggestion.l.template | keep | a suggestion still waiting stays waiting, marked as before, and is not in the version | legal-template-version.publish.r.only-accepted-wording-is-published | [open](../../answers/legal-template-version-publish.md) |
 | legal-template.archive (Archive a template, with Undo) | legal-template-suggestion.l.template | keep | a waiting suggestion stays waiting and marked, and cannot be accepted or rejected until a Restore | legal-template.archive.r.archive-keeps-versions-comments-and-activity | [open](../../answers/legal-template-archive.md) |
 | legal-template.clone (Clone a template into a new draft) | legal-template-suggestion.l.template | keep | the original's suggestions stay on it, waiting or settled; the copy has none | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing | [open](../../answers/legal-template-clone.md) |
@@ -238,7 +244,7 @@ rules: [legal-template-suggestion.r.only-wording-is-suggested]
 case: n/a: an always-true rule, not a case
 states: [legal-template-suggestion.s.waiting]
 given:
-  - the company edits templates in Clavia; Matt Rivera, an Editor, renames the field Customer to Client in the Fields tab and sets Jurisdiction to Ireland in Details
+  - Matt Rivera, an Editor, renames the field Customer to Client in the Fields tab and sets Jurisdiction to Ireland in Details
   - later the company edits in Word, and Matt, with Track changes on, replaces one [Client] in clause 2 with "the Buyer"
 when: Roger opens the template
 then:
@@ -418,3 +424,21 @@ who: [product]
 status: answered
 answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "yes, as Word does: deleting words they inserted takes that part back; nothing else of theirs, and never another person's"
 ```
+
+```question
+id: q.legal-template-suggestions-with-no-source
+blocks: [legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion]
+ask: Since dec.2026-12-02.no-track-changes-in-the-clavia-editor a suggested change came only from Word's tracked changes, and legal-template-suggestion.create was started only by Open in Word and by a closed Word session coming back (legal-template.open-in-editor, legal-template.reclaim-into-the-draft). With Open in Word removed from Templates (dec.2026-12-03.templates-have-no-open-in-word), nothing makes a suggestion. Do suggestions stay in Templates?
+options: [remove suggestions from Templates: the suggestion marks, Accept and Reject, the Publish box's "suggestion waiting" warning and the "suggested a change" Activity line (recommended) | keep them for a later source, unused for now]
+recommended: remove suggestions from Templates: the suggestion marks, Accept and Reject, the Publish box's "suggestion waiting" warning and the "suggested a change" Activity line
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: open
+```
+
+Recommended because nothing can make a suggestion any more, so the marks, Accept and Reject, the Publish
+box's warning and the Activity line would be screens and rules nobody reaches. One-way: it removes a stored
+kind of change and its Activity lines. The coordinator wrote it from his request
+(pm:request-2026-12-03-templates-no-open-in-word-and-several-templates-per-chat.md "Suggested changes have no source left."); he has not answered it.

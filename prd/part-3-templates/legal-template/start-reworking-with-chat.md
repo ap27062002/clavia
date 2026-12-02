@@ -38,9 +38,8 @@ checks, and replies as after drafting (conv.template-drafting.r.the-reply-after-
 goes into the draft directly, for the owner, a Legal Admin or an Editor alike, as on
 legal-template.start-editing-with-chat (legal-template.edit-with-chat-land-the-change.r.each-change-is-saved-in-the-draft,
 legal-template.start-reworking-with-chat.r.an-editors-rework-changes-the-draft); none of it is a suggested change
-(dec.2026-11-27.editors-edit-the-draft-directly). A rework runs in either of the company's edit modes; in
-Word mode it changes content that is read only in Clavia, and syncs live into an open Word file
-(legal-template.edit-with-chat-land-the-change.r.works-in-both-edit-modes). Like any change Clavia makes, a rework
+(dec.2026-11-27.editors-edit-the-draft-directly). A rework's "A new template" is made in this same
+chat, which can make several templates (legal-template.start-reworking-with-chat.r.a-new-template-is-made-here). Like any change Clavia makes, a rework
 that changes the draft is kept as a new version too (legal-template-version.r.each-clavia-change-saves-a-version). Nothing of this is built (`ours: no-code-yet`).
 
 Who may send is legal-template.start-editing-with-chat.r.who-may-send. The six steps, where to look, the plan
@@ -109,8 +108,8 @@ sources:
   - pm:request-2026-11-26-templates.md "and never changes its owner or its status."
 ```
 
-#### legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation · "A new template" picked in a template's conversation is described in a new chat
-**When** the person picks "A new template" for another country or language, or the case makes another template (a variant, a companion document), **the system shall** run Describe in a new chat, opened from this one, with this template as its basis, the person who asked owning the new template; it shall offer "A new template" only to a Legal role, so an Editor who is not one sees only Change this one; the template beside the chat is not changed by it.
+#### legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation · (removed) "A new template" picked in a template's conversation is described in a new chat
+Removed on 2026-12-03 by dec.2026-12-03.several-templates-in-any-template-chat: "A new template" is made in the same chat, not in a new one (legal-template.start-reworking-with-chat.r.a-new-template-is-made-here). As it was: **When** the person picks "A new template" for another country or language, or the case makes another template (a variant, a companion document), **the system shall** run Describe in a new chat, opened from this one, with this template as its basis, the person who asked owning the new template; it shall offer "A new template" only to a Legal role, so an Editor who is not one sees only Change this one; the template beside the chat is not changed by it.
 
 ```rule
 id: legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation
@@ -118,10 +117,10 @@ ears: event
 uses: [legal-template.c.may-create, legal-template.f.owner, legal-template.f.conversation]
 cases: [who-may]
 states: []
-status: decided
-decision: dec.2026-11-27.a-new-template-from-a-conversation-is-described-in-a-new-chat
+status: removed
+decision: dec.2026-12-03.several-templates-in-any-template-chat
 questions: []
-examples: [legal-template.start-reworking-with-chat.x.an-msa-for-germany, legal-template.start-reworking-with-chat.x.ravi-sees-only-change-this-one]
+examples: []
 sources:
   - pm:request-2026-11-26-templates.md "Make a new template for Germany, or change this one?"
   - pm:request-2026-11-26-templates.md "A new template (Recommended) · Change this one."
@@ -129,8 +128,32 @@ sources:
   - pm:answers.md "is offered only to a Legal role, and an Editor who is not one sees only Change this one"
 ```
 
-#### legal-template.start-reworking-with-chat.r.while-someone-has-it-open-in-word · A rework while someone has the template open in Word
-**When** a rework changes the draft of a template that a person has open in Word right now (legal-template.s.open-in-word), **the system shall** make the rework's change at once and sync it into the open Word file, as Clavia does in Edit with Chat (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word), and keeps the Word user's own words where they are changing the same paragraph, as that rule says.
+#### legal-template.start-reworking-with-chat.r.a-new-template-is-made-here · Rework's new template is made in the same chat
+**When** the person picks A new template in a Rework (another jurisdiction, a translation, a variant), **the system shall** make it in the same chat, by Describe with the template beside the chat as its basis, owned by the person who asked, open it beside the chat once it is made, and leave the template it was based on unchanged; it shall still offer A new template only to a Legal role, so an Editor who is not one sees only Change this one.
+
+```rule
+id: legal-template.start-reworking-with-chat.r.a-new-template-is-made-here
+ears: event
+uses: [legal-template.c.may-create, legal-template.f.owner, legal-template.f.conversation]
+cases: [who-may, copy]
+states: []
+status: decided
+decision: dec.2026-12-03.several-templates-in-any-template-chat
+questions: []
+examples: [legal-template.start-reworking-with-chat.x.an-msa-for-germany, legal-template.start-reworking-with-chat.x.a-german-msa-in-the-same-chat, legal-template.start-reworking-with-chat.x.ravi-sees-only-change-this-one]
+sources:
+  - pm:request-2026-12-03-templates-no-open-in-word-and-several-templates-per-chat.md "Multiple templates possible in any chat, even in describe and rework"
+  - pm:request-2026-12-03-templates-no-open-in-word-and-several-templates-per-chat.md "Yes need to change"
+  - pm:answers.md "is offered only to a Legal role, and an Editor who is not one sees only Change this one"
+```
+
+It replaces legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation, under which Describe ran in a new chat opened from this one
+(dec.2026-11-27.a-new-template-from-a-conversation-is-described-in-a-new-chat). The chat is then the
+conversation of both templates, and a later change goes to the one open beside it
+(legal-template.edit-with-chat-land-the-change.r.changes-go-to-the-template-beside-the-chat).
+
+#### legal-template.start-reworking-with-chat.r.while-someone-has-it-open-in-word · (removed) A rework while someone has the template open in Word
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: nobody opens a template in Word, so a rework never meets a Word session. As it was: **When** a rework changes the draft of a template that a person has open in Word right now (legal-template.s.open-in-word), **the system shall** make the rework's change at once and sync it into the open Word file, as Clavia does in Edit with Chat (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word), and keeps the Word user's own words where they are changing the same paragraph, as that rule says.
 
 ```rule
 id: legal-template.start-reworking-with-chat.r.while-someone-has-it-open-in-word
@@ -139,8 +162,8 @@ uses: [legal-template.f.editor-file, legal-template.f.blocks]
 cases: [in-progress]
 states: [legal-template.s.open-in-word]
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: [q.legal-template-clavia-changes-the-draft-while-open-in-word, q.legal-template-what-the-chat-shows-while-clavia-waits-for-word]
 examples: [legal-template.start-reworking-with-chat.x.ravi-is-in-word-during-a-health-check]
 sources:
@@ -231,7 +254,7 @@ sources:
 
 ```example
 id: legal-template.start-reworking-with-chat.x.ravi-sees-only-change-this-one
-rules: [legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation]
+rules: [legal-template.start-reworking-with-chat.r.a-new-template-is-made-here]
 case: who-may
 states: [legal-template.s.published]
 given:
@@ -245,7 +268,7 @@ proof: none
 
 ```example
 id: legal-template.start-reworking-with-chat.x.an-msa-for-germany
-rules: [legal-template.rework-make-variants-and-versions.r.case-another-jurisdiction, legal-template.start-reworking-with-chat.r.ask-another-jurisdiction, legal-template.start-reworking-with-chat.r.a-change-of-scope-runs-all-six, legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation]
+rules: [legal-template.rework-make-variants-and-versions.r.case-another-jurisdiction, legal-template.start-reworking-with-chat.r.ask-another-jurisdiction, legal-template.start-reworking-with-chat.r.a-change-of-scope-runs-all-six, legal-template.start-reworking-with-chat.r.a-new-template-is-made-here]
 case: happy
 states: [legal-template.s.published]
 given:
@@ -256,8 +279,24 @@ then:
   - step 2, the plan message: In: Services · Fees · Payment · Term — your India, US and UK MSAs, the same in all three; Liability cap — changed for Germany: kept at 12 months of fees, carve-outs added under the German Civil Code § 309, read 26 Nov 2026; Indemnity — changed for Germany: rewritten in German practice, 4 market German MSAs read. Leaving out: Stamp duty — Indian law only; Third-party rights exclusion — a UK statute. To decide (asked next): Courts or arbitration · Language · Our German entity. Every section Clavia looked at is under one of the three
   - no card asks which template to base it on: the UK MSA beside the chat is the one changed
   - step 3, the question cards: Courts or arbitration · Language (German · English · Both, side by side) · Our entity in Germany (a field, or a name you give)
-  - the reply is in the shape of conv.template-drafting.x.the-reply-after-drafting-an-msa-for-germany, its What I used naming the UK MSA v6 as the base; had she kept A new template, Describe would have run in a new chat opened from this one, with the UK MSA as its basis, and Grace would own the German MSA
+  - the reply is in the shape of conv.template-drafting.x.the-reply-after-drafting-an-msa-for-germany, its What I used naming the UK MSA v6 as the base; had she kept A new template, the German MSA would have been made in this same chat, with the UK MSA as its basis, and Grace would own it (legal-template.start-reworking-with-chat.x.a-german-msa-in-the-same-chat)
   - read back: the UK MSA's Details after a reload show Jurisdiction Germany and "v7 · v6 published"; Intake still offers v6
+proof: none
+```
+
+```example
+id: legal-template.start-reworking-with-chat.x.a-german-msa-in-the-same-chat
+rules: [legal-template.start-reworking-with-chat.r.a-new-template-is-made-here]
+case: copy
+states: [legal-template.s.published]
+given:
+  - Grace, a Legal Senior, is in the UK MSA's conversation; the UK MSA is published at v6
+when: she types "make this work for Germany" and keeps A new template (Recommended)
+then:
+  - no new chat opens: in this chat Clavia runs Describe with the UK MSA as its basis, through its plan, questions and draft
+  - "MSA (Germany)", owned by Grace, opens beside the chat once it is made; the UK MSA is not changed
+  - she then types "make the liability cap 18 months": the change goes to MSA (Germany), the one beside the chat
+  - read back: Grace's Templates list after a reload holds MSA (Germany), a Draft, and the UK MSA still reads v6 with no new version
 proof: none
 ```
 
@@ -343,19 +382,19 @@ proof: none
 | legal-template.start-reworking-with-chat~legal-template-version.l.template | legal-template-version.l.template | keep | a rework that changes the draft adds one version, the next number, marked as made by Clavia; every earlier version stays as it was, and the one in use stays in use | legal-template-version.r.each-clavia-change-saves-a-version | decided | see legal-template-version.r.each-clavia-change-saves-a-version |
 
 A rework also changes the template's draft wording and its Last updated, and no other link it holds. A new
-template made from the conversation is made by Describe in a new chat, with this template as its basis
-(legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation), and changes nothing here.
+template made from the conversation is made by Describe in this same chat, with this template as its basis
+(legal-template.start-reworking-with-chat.r.a-new-template-is-made-here), and changes nothing here.
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.start-reworking-with-chat~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | someone has the template open in Word when a rework changes its draft: the change is made at once and syncs into their open Word file, a paragraph they are changing at that moment keeps their words, and their own changes come back into the draft when Word closes (a change Word tracked, as a suggestion, whoever made it) | legal-template.start-reworking-with-chat.r.while-someone-has-it-open-in-word | decided | see legal-template.start-reworking-with-chat.r.while-someone-has-it-open-in-word |
+| legal-template.start-reworking-with-chat~legal-template.s.open-in-word | legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a rework never meets a Word session | nothing: since 2026-12-03 no template is opened in Word | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) | decided | see legal-template.start-reworking-with-chat.r.while-someone-has-it-open-in-word |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-template.start-reworking-with-chat.k.same-time | same-time | conv.template-drafting.r.a-persons-words-win-in-the-same-paragraph |
-| legal-template.start-reworking-with-chat.k.copy | copy | legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation |
+| legal-template.start-reworking-with-chat.k.copy | copy | legal-template.start-reworking-with-chat.r.a-new-template-is-made-here |
 | legal-template.start-reworking-with-chat.k.outside | outside | conv.template-drafting.r.which-research-service-is-used |
 | legal-template.start-reworking-with-chat.k.who-may | who-may | legal-template.start-editing-with-chat.r.who-may-send |
 | legal-template.start-reworking-with-chat.k.server-check | server-check | legal-template.start-editing-with-chat.r.who-may-send |
@@ -373,8 +412,8 @@ template made from the conversation is made by Describe in a new chat, with this
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template.start-reworking-with-chat.t.added-a-clause | screen.bot-turn | Added <heading>, with N new fields. Based on <sources>. Read it before it's published. | the clause is in the draft, before governing law and the signatures, with its deal values as fields; what could not be confirmed is under Please check | legal-template.start-reworking-with-chat.r.ask-add-a-clause | yes |
-| legal-template.start-reworking-with-chat.t.new-or-change-for-a-country | screen.question-card | Make a new template for Germany, or change this one? | Change this one reworks the template beside the chat; A new template, offered only to a Legal role, runs Describe in a new chat opened from this one, with this template as its basis, owned by the person who asked (legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation) | legal-template.start-reworking-with-chat.r.ask-another-jurisdiction | yes |
-| legal-template.start-reworking-with-chat.t.new-or-change-for-a-language | screen.question-card | A new template in German, or change this one? | Change this one translates the template beside the chat; A new template, offered only to a Legal role, runs Describe in a new chat opened from this one, with this template as its basis, owned by the person who asked (legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation) | legal-template.start-reworking-with-chat.r.ask-translate-or-bilingual | yes |
+| legal-template.start-reworking-with-chat.t.new-or-change-for-a-country | screen.question-card | Make a new template for Germany, or change this one? | Change this one reworks the template beside the chat; A new template, offered only to a Legal role, runs Describe in this same chat, with this template as its basis, owned by the person who asked, and opens the new template beside the chat (legal-template.start-reworking-with-chat.r.a-new-template-is-made-here) | legal-template.start-reworking-with-chat.r.ask-another-jurisdiction | yes |
+| legal-template.start-reworking-with-chat.t.new-or-change-for-a-language | screen.question-card | A new template in German, or change this one? | Change this one translates the template beside the chat; A new template, offered only to a Legal role, runs Describe in this same chat, with this template as its basis, owned by the person who asked, and opens the new template beside the chat (legal-template.start-reworking-with-chat.r.a-new-template-is-made-here) | legal-template.start-reworking-with-chat.r.ask-translate-or-bilingual | yes |
 | legal-template.start-reworking-with-chat.t.which-language-wins | screen.question-card | Which language wins if the two differ? | asked for a bilingual template; the answer is written into the wording as its own clause | legal-template.start-reworking-with-chat.r.ask-translate-or-bilingual | yes |
 | legal-template.start-reworking-with-chat.t.translated | screen.bot-turn | Translated into German: N sections. This is my translation, not a certified one; have a lawyer fluent in German check it. | the wording is Clavia's translation, never certified, and is listed under Please check | legal-template.start-reworking-with-chat.r.ask-translate-or-bilingual | yes |
 
@@ -391,5 +430,5 @@ door: one-way
 level: main
 who: [product]
 status: answered
-answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "Describe runs in a new chat, opened from this one, with this template as its basis; the person who asked owns it;" and pm:answers.md "is offered only to a Legal role, and an Editor who is not one sees only Change this one". Carried by dec.2026-11-27.a-new-template-from-a-conversation-is-described-in-a-new-chat
+answer: the recommended option, Hitansh Chandra on 2026-11-27 (where it is made was changed on 2026-12-03 by dec.2026-12-03.several-templates-in-any-template-chat: in the same chat) - pm:answers.md "Describe runs in a new chat, opened from this one, with this template as its basis; the person who asked owns it;" and pm:answers.md "is offered only to a Legal role, and an Editor who is not one sees only Change this one". Carried by dec.2026-11-27.a-new-template-from-a-conversation-is-described-in-a-new-chat
 ```

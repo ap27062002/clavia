@@ -269,8 +269,8 @@ sources:
   - pm:request-2026-11-26-templates.md "An archived template is read only, offered nowhere (Intake, Use Template), and keeps its versions, comments and activity."
 ```
 
-#### legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word · Someone has the kept template open in Word
-**While** someone has the kept template open in Word (legal-template.s.open-in-word), **when** a new version goes into its draft, **the system shall** put it into the draft at once and sync it into the open Word file, as Clavia does in Edit with Chat (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word), and keeps the Word user's own words where they are changing the same paragraph, as that rule says.
+#### legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word · (removed) Someone has the kept template open in Word
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: nobody opens a template in Word, so a new version never meets a Word session. As it was: **While** someone has the kept template open in Word (legal-template.s.open-in-word), **when** a new version goes into its draft, **the system shall** put it into the draft at once and sync it into the open Word file, as Clavia does in Edit with Chat (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word), and keeps the Word user's own words where they are changing the same paragraph, as that rule says.
 
 ```rule
 id: legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word
@@ -279,8 +279,8 @@ uses: [legal-template.f.editor-file, legal-template.f.blocks]
 cases: [in-progress]
 states: [legal-template.s.open-in-word]
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: [q.legal-template-clavia-changes-the-draft-while-open-in-word, q.legal-template-what-the-chat-shows-while-clavia-waits-for-word]
 examples: [legal-template.take-a-new-version-from-a-file.x.roger-has-vendor-msa-open-in-word]
 sources:
@@ -503,7 +503,7 @@ it holds. It makes no suggestions, an Editor's new version included
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.take-a-new-version-from-a-file~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | someone has the kept template open in Word when the new version goes into its draft: it goes in at once and syncs into their open Word file, and a paragraph they are changing at that moment keeps their words | legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word | decided | see legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word |
+| legal-template.take-a-new-version-from-a-file~legal-template.s.open-in-word | legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a new version meets no Word session | nothing: since 2026-12-03 no template is opened in Word | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) | decided | see legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word |
 
 ## 6. Other cases
 | id | case | rule, example or reason |

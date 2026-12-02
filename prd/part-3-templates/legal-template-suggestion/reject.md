@@ -25,6 +25,8 @@ old_ids: [legal-template-suggestion.reject.x.roger-rejects-the-jurisdiction -> l
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Nothing new is left to reject** once Open in Word went on 2026-12-03 (dec.2026-12-03.templates-have-no-open-in-word). Whether Reject stays is q.legal-template-suggestions-with-no-source.
+
 Turning down a suggestion, a change Word tracked in the template's file, is for the owner or a Legal
 Admin in Clavia, or for whoever Word lets in Word. The draft stays as it was, the suggestion is Rejected, its mark goes, and the template's
 Activity says who rejected whose change, which is how its author learns of it. A rejected suggestion
@@ -95,7 +97,7 @@ rules: [legal-template-suggestion.reject.r.a-rejected-change-leaves-the-draft-as
 case: happy path
 states: [legal-template-suggestion.s.rejected]
 given:
-  - the company edits templates in Clavia; Roger Bennett owns "Mutual NDA (UK)"; a tracked change of Matt Rivera's, its Editor, left from Word, caps liability at 1x fees in clause 9, headed Liability
+  - Roger Bennett owns "Mutual NDA (UK)"; a tracked change of Matt Rivera's, its Editor, left from Word, caps liability at 1x fees in clause 9, headed Liability
 when: Roger rejects the suggestion from its mark
 then:
   - clause 9 reads as before and Last updated has not moved; the suggestion is Rejected and its mark is gone
@@ -124,7 +126,7 @@ rules: [legal-template-suggestion.accept.r.only-the-owner-and-legal-admins-settl
 case: who-may
 states: [legal-template-suggestion.s.waiting]
 given:
-  - the company edits templates in Clavia; Sana and Matt are Editors of "DPA (EU)"; a tracked change of Matt's waits on clause 2
+  - Sana and Matt are Editors of "DPA (EU)"; a tracked change of Matt's waits on clause 2
 when: a reject call for Matt's suggestion reaches the server in Sana's name
 then:
   - it is refused; Matt's suggestion still waits

@@ -140,8 +140,8 @@ sources:
   - pm:answers.md "yes: the chat's share is the template's share list, Admin and Contributor as Editor, Commenter as Commenter, and the reply names who can see the draft"
 ```
 
-#### legal-template.start-describing.r.one-template-per-chat · One template per Describe chat
-**When** the ask names more than one template ("an NDA and a DPA"), **the system shall** make only the first one, and say "I'll make the <first> here. For the <second>, please start a new chat."; when a second template is asked for later in a Describe chat that already made one, **the system shall** make nothing more and say "For another template, please start a new chat."
+#### legal-template.start-describing.r.one-template-per-chat · (removed) One template per Describe chat
+Removed on 2026-12-03 by dec.2026-12-03.several-templates-in-any-template-chat: a Describe chat may make several templates, one after the other (legal-template.start-describing.r.several-templates-in-one-chat). As it was: **When** the ask names more than one template ("an NDA and a DPA"), **the system shall** make only the first one, and say "I'll make the <first> here. For the <second>, please start a new chat."; when a second template is asked for later in a Describe chat that already made one, **the system shall** make nothing more and say "For another template, please start a new chat."
 
 ```rule
 id: legal-template.start-describing.r.one-template-per-chat
@@ -149,15 +149,38 @@ ears: event
 uses: [legal-template.f.conversation]
 cases: [bad-input]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.several-templates-in-any-template-chat
 questions: []
-examples: [legal-template.start-describing.x.an-nda-and-a-dpa]
+examples: []
 sources:
   - pm:request-2026-11-26-templates.md "Describe makes one template per chat."
   - pm:request-2026-11-26-templates.md "Makes the **first** one, and says:"
   - pm:request-2026-11-26-templates.md "For another template, please start a new chat."
 ```
+
+#### legal-template.start-describing.r.several-templates-in-one-chat · Several templates in one chat, one after the other
+**When** the ask names more than one template ("an NDA and a DPA"), **the system shall** make each in the same chat, one after the other in the order asked, each through its own Existing check, plan, questions, draft and reply, and start the next one, once the one before is drafted, with "Next, the <second>."; **when** a later ask in the chat asks for a new template, **the system shall** make it in the same chat, and treat any other ask as a change to the template open beside the chat.
+
+```rule
+id: legal-template.start-describing.r.several-templates-in-one-chat
+ears: event
+uses: [legal-template.f.conversation, legal-template.l.conversation]
+cases: []
+states: [legal-template.s.draft]
+status: decided
+decision: dec.2026-12-03.several-templates-in-any-template-chat
+questions: []
+examples: [legal-template.start-describing.x.an-nda-and-a-dpa]
+sources:
+  - pm:request-2026-12-03-templates-no-open-in-word-and-several-templates-per-chat.md "Multiple templates possible in any chat, even in describe and rework"
+  - pm:request-2026-12-03-templates-no-open-in-word-and-several-templates-per-chat.md "makes them one after the other in the same chat, in the order"
+```
+
+Until 2026-12-03 a Describe chat made one template and sent the person to a new chat for the next
+(legal-template.start-describing.r.one-template-per-chat). The chat is the conversation of every template it made, as it is for Upload and Extract, and a
+change asked there goes to the template open beside it
+(legal-template.edit-with-chat-land-the-change.r.changes-go-to-the-template-beside-the-chat).
 
 ### The reply
 
@@ -274,16 +297,17 @@ proof: none
 
 ```example
 id: legal-template.start-describing.x.an-nda-and-a-dpa
-rules: [legal-template.start-describing.r.one-template-per-chat]
-case: bad-input
+rules: [legal-template.start-describing.r.several-templates-in-one-chat]
+case: happy path
 states: [legal-template.s.draft]
 given:
   - Grace is on the Create New Template page
-when: she sends "An NDA and a DPA for our new partner programme", and later in the same chat types "now make a supplier MSA"
+when: she sends "An NDA and a DPA for our new partner programme", and later in the same chat types "now make a supplier MSA", then "make the term two years" with the supplier MSA beside the chat
 then:
-  - Clavia makes the NDA and says "I'll make the NDA here. For the DPA, please start a new chat."
-  - to the second ask it makes nothing and says "For another template, please start a new chat."
-  - read back: the Templates list after a reload holds one new template from this chat, the NDA
+  - Clavia makes the NDA first, with its own plan, questions, draft and reply; then it says "Next, the DPA." and makes the DPA the same way
+  - to "now make a supplier MSA" it makes a third template in the same chat; nobody is sent to a new chat
+  - "make the term two years" changes the supplier MSA, the one beside the chat, and neither the NDA nor the DPA
+  - read back: the Templates list after a reload holds three new Drafts from this chat, and Edit with Chat on any of them opens this chat
 proof: none
 ```
 
@@ -294,8 +318,8 @@ proof: none
 | legal-template.start-describing~legal-template.l.conversation | legal-template.l.conversation | keep | the chat the flow ran in is kept as it is, saved in History and titled after the template, and becomes the template's conversation | legal-template.start-describing.r.makes-one-draft-template | decided | see legal-template.r.the-chat-a-template-was-made-in-is-its-conversation |
 
 ## 5. People part way through
-None: no reach row names a part-way state of a template, and a new template has no Word session yet
-(legal-template.s.open-in-word starts only at legal-template.open-in-editor).
+None: no reach row names a part-way state of a template, and a template has none since 2026-12-03 (no
+Word session: dec.2026-12-03.templates-have-no-open-in-word).
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -321,7 +345,8 @@ None: no reach row names a part-way state of a template, and a new template has 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-template.start-describing.t.another-template | screen.bot-turn | I'll make the <first> here. For the <second>, please start a new chat. / For another template, please start a new chat. | only the first template is made in this chat; a later ask for another makes nothing | legal-template.start-describing.r.one-template-per-chat | yes |
+| legal-template.start-describing.t.another-template | screen.bot-turn | I'll make the <first> here. For the <second>, please start a new chat. / For another template, please start a new chat. | removed on 2026-12-03 (dec.2026-12-03.several-templates-in-any-template-chat): never shown, since a Describe chat makes every template asked; as it stood before: only the first template was made in this chat, and a later ask for another made nothing | legal-template.start-describing.r.one-template-per-chat | n/a: removed |
+| legal-template.start-describing.t.next-template | screen.bot-turn | Next, the <second>. | the template before is drafted, and Clavia starts the next one the ask named, in the same chat | legal-template.start-describing.r.several-templates-in-one-chat | n/a: no code yet |
 | legal-template.start-describing.t.drafted | screen.bot-turn | Drafted <name>: N sections and M fields. Liability cap (12 months of fees) and governing law (England and Wales) are written in; the rest are fields someone fills in. / What I used: … / Decided: … / Left out: … / Also added: … / Also taken out: … / Please check: … / It is a draft. Tell me what to change, and publish it when it reads right. | one Draft template at v1 is stored and opens beside the chat; the named positions are in its wording and the other blanks are fields; the lists say what was read, what was decided, what was left out, what was added or taken out since the plan (conv.template-drafting.r.the-draft-matches-the-plan) and what the check could not settle (conv.template-drafting.r.the-reply-after-drafting); nothing is published | legal-template.start-describing.r.the-reply-says-what-it-was-based-on | yes |
 | legal-template.start-describing.t.reply-variants | screen.bot-turn | The blanks are fields someone fills in. · Based on <name> vN. · Based on market standard. · Based on <name> vN, with market standard where it says nothing. · Based on standard drafting, no market sample read. | the line that says what the draft rests on: none written in, a company template's published wording, market standard (only when market samples were read in the run), standard drafting, or both | legal-template.start-describing.r.the-reply-says-what-it-was-based-on | yes |
 | legal-template.start-describing.t.taken-name | screen.bot-turn.artifact-card | <name> (2) | a described template whose name a Published template already has is made with the next free number, "(2)", "(3)" and on, the same in every flow | conv.template-drafting.r.a-taken-name-gets-a-number | yes |

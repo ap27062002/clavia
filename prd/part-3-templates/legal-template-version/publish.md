@@ -32,15 +32,12 @@ the template Published: from then on Intake and Use Template draft from it
 (legal-template.r.drafts-come-from-the-published-version). The latest version may be one Clavia saved
 when it changed the draft (legal-template-version.r.each-clavia-change-saves-a-version); when the draft
 holds no change since it, Publish makes no new number. When the draft holds changes no version has,
-typed by hand or made in Word, Publish makes the next number from it. Earlier versions
+typed by hand, Publish makes the next number from it. Earlier versions
 stay in the history, read only (legal-template-version.r.every-published-version-is-kept-and-opens-read-only).
-Only accepted wording goes in; suggestions still waiting stay waiting and are named in the box. Since
-27 Nov the only suggestions are the changes Word tracked, because someone turned on Word's own Track
-changes, whoever made them; nobody's change is a suggestion because they are an Editor
-(dec.2026-11-27.editors-edit-the-draft-directly). Whichever edit mode the company has set, Publish is
-offered: in Word mode, where the template's content is read only in Clavia, Publish still works in Clavia
-(legal-template.r.in-word-mode-the-content-is-read-only-in-clavia), though not while someone has the
-template open in Word (legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft). A
+Only accepted wording goes in; suggestions still waiting stay waiting and are named in the box. Nobody's
+change is a suggestion because they are an Editor (dec.2026-11-27.editors-edit-the-draft-directly), and since
+2026-12-03 nothing makes one, as templates have no Open in Word (dec.2026-12-03.templates-have-no-open-in-word; whether suggestions leave
+Templates is q.legal-template-suggestions-with-no-source). A
 name another Published template already has is refused. An Archived template is never published.
 There is no approval in this version and no Unpublish (legal-template.r.there-is-no-unpublish).
 Nothing of it is built (`ours: no-code-yet`): today Publish sets a status in browser memory
@@ -105,7 +102,7 @@ language, jurisdiction and placeholder style go into the version too
 (legal-template-version.f.details, dec.2026-11-27.a-version-holds-the-details-too).
 
 #### legal-template-version.publish.r.changes-by-hand-after-a-clavia-version · Changes by hand after the newest version Clavia saved
-**While** the draft holds changes typed by hand, made in Word, accepted from a suggestion or written by Restore this version after the newest version Clavia saved, **when** the owner or a Legal Admin publishes, **the system shall** make the next number from the draft as it stands at the press, made by Publish, and put it in use, so the version Clavia saved stays in Versions ▸ and is never in use; the box reads "Publish v7" over Clavia's v6.
+**While** the draft holds changes typed by hand, accepted from a suggestion or written by Restore this version after the newest version Clavia saved, **when** the owner or a Legal Admin publishes, **the system shall** make the next number from the draft as it stands at the press, made by Publish, and put it in use, so the version Clavia saved stays in Versions ▸ and is never in use; the box reads "Publish v7" over Clavia's v6.
 
 ```rule
 id: legal-template-version.publish.r.changes-by-hand-after-a-clavia-version
@@ -246,8 +243,8 @@ sources:
   - pm:answers.md "one version from the first press, the second finds nothing changed and makes none; the draft is taken as it stands at the press; a lost answer reads again for up to 30 seconds before it says nothing was made"
 ```
 
-#### legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft · Publish is stopped while someone has the template open in Word
-**If** the owner or a Legal Admin presses Publish while someone has the template open in Word, **then the system shall** stop the publish, make no version, and tell them that Word editing is still going on, as Intake stops a send for signature while a Word session is open (legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open); once the session closes and its changes are in the draft, Publish works.
+#### legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft · (removed) Publish is stopped while someone has the template open in Word
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: nobody opens a template in Word, so nothing stops a Publish for a Word session. As it was: **If** the owner or a Legal Admin presses Publish while someone has the template open in Word, **then the system shall** stop the publish, make no version, and tell them that Word editing is still going on, as Intake stops a send for signature while a Word session is open (legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open); once the session closes and its changes are in the draft, Publish works.
 
 ```rule
 id: legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft
@@ -256,8 +253,8 @@ uses: [legal-template.f.editor-file, legal-template-version.f.wording, legal-doc
 cases: [in-progress]
 states: [legal-template.s.open-in-word]
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template-version.publish.x.publish-while-matt-is-in-word]
 sources:
@@ -342,8 +339,8 @@ rules: [legal-template-version.publish.r.publish-makes-the-next-version-and-puts
 case: happy path
 states: [legal-template.s.published, legal-template-suggestion.s.waiting]
 given:
-  - "SaaS MSA" is Published at v4; its draft has a new liability clause Roger typed and one accepted suggestion, a change Matt Rivera made in Word with Track changes on
-  - three more of Matt's tracked changes wait as suggestions
+  - "SaaS MSA" is Published at v4; its draft has a new liability clause Roger typed and one accepted suggestion of Matt Rivera's
+  - three more of Matt's suggestions wait
 when: Roger opens the box, reads "3 suggested changes are still waiting. They won't be in the published version.", and presses Publish v5
 then:
   - v5 holds the new liability clause and the accepted suggestion, and none of the three waiting ones
@@ -519,9 +516,9 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template-version.publish~legal-template.s.open-in-word | legal-template.s.open-in-word | block | the person in Word keeps working; the publish is stopped with the warning that Word editing is still going on, until their session closes | legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft | decided | see legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft |
+| legal-template-version.publish~legal-template.s.open-in-word | legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a Publish meets no Word session | nothing: since 2026-12-03 no template is opened in Word | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) | decided | see legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft |
 
-**Word follows Intake.** Publishing while a person works in Word is done as Intake does it ([legal-document.reclaim-as-version](../../part-4-requests/legal-document/reclaim-as-version.md)), and changes when Intake's Word update lands.
+Until 2026-12-03 a Publish while a person worked in Word was done as Intake does it; templates have no Open in Word since then.
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -593,7 +590,7 @@ of their own settles where they are kept, not what a half-done publish leaves.
 
 ```question
 id: q.legal-template-publish-while-open-in-word
-blocks: [legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft, legal-template-version.publish~legal-template.s.open-in-word]
+blocks: [legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft]
 ask: Someone has the template open in Word, and their changes have not come back yet, when the owner or a Legal Admin publishes it. What is published?
 options: [the draft as it stands in Clavia; the Word changes not yet back go into the draft when the session closes, for the next Publish (recommended) | Publish first brings the open Word file's changes into the draft, then publishes | Publish is refused while anyone has the template open in Word]
 recommended: the draft as it stands in Clavia; the Word changes not yet back go into the draft when the session closes, for the next Publish

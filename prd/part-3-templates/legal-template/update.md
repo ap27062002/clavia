@@ -15,7 +15,7 @@ edits_kinds: []
 reads: []
 ours: no-code-yet
 status: draft
-old_ids: [legal-template.update.r.an-editors-typing-is-a-suggestion -> legal-template.update.r.an-editors-typing-goes-into-the-draft, legal-template.update.r.an-editors-rename-is-a-suggestion -> legal-template.update.r.an-editors-rename-goes-into-the-draft, legal-template.update.x.matt-suggests-thirty-days -> legal-template.update.x.matt-types-thirty-days, legal-template.update.x.matt-suggests-a-new-name -> legal-template.update.x.matt-renames-the-dpa]
+old_ids: [legal-template.update.r.an-editors-typing-is-a-suggestion -> legal-template.update.r.an-editors-typing-goes-into-the-draft, legal-template.update.r.an-editors-rename-is-a-suggestion -> legal-template.update.r.an-editors-rename-goes-into-the-draft, legal-template.update.x.matt-suggests-thirty-days -> legal-template.update.x.matt-types-thirty-days, legal-template.update.x.matt-suggests-a-new-name -> legal-template.update.x.matt-renames-the-dpa, legal-template.update.x.roger-types-while-grace-is-in-word -> legal-template.update.x.roger-and-grace-type-in-two-clauses]
 ---
 
 # Type into a template's wording, or rename it
@@ -26,20 +26,18 @@ old_ids: [legal-template.update.r.an-editors-typing-is-a-suggestion -> legal-tem
 
 ## 1. What it does
 On the template page the wording sits in the middle, laid out as its Word file
-(legal-template.r.the-wording-is-laid-out-as-its-word-file). Whether anyone types in it at all is the
-company's edit mode: in Clavia mode it is typed here, in a .docx editor of Clavia's own that has Word's
+(legal-template.r.the-wording-is-laid-out-as-its-word-file). People type here, in Clavia's own .docx editor with Word's
 main features, and everything can also be asked of Clavia in the chat
 (legal-template.r.in-clavia-mode-a-docx-editor-with-words-main-features), as Hitansh Chandra put it:
 pm:request-2026-11-26-templates.md "If Clavia - then there would be native docx editor which would have all major functionalities from word, and everything can be don through the artefact or the chat via agent."
-In Word mode the content is read only here and changed in Word or by asking Clavia in the chat
-(legal-template.update.r.the-wording-follows-the-edit-mode). In Clavia mode the owner, Legal Admins and
+There is no Open in Word and no Word mode: a template is changed only in Clavia
+(legal-template.r.wording-changes-in-clavia-only, dec.2026-12-03.templates-have-no-open-in-word). The owner, Legal Admins and
 Editors type straight into it (dec.2026-11-27.editors-edit-the-draft-directly); there is no Save button,
 and each change saves a moment after typing stops, into the draft
 (legal-template.r.every-change-goes-into-the-draft). Typing in the title renames the template, as Name ▾
 → Rename does. A Commenter and everyone else read only. Typing a name in brackets makes a placeholder
 (legal-template-field.add). The editor has no Track changes, for anyone: every change typed here goes
-straight into the draft, and a suggested change comes only from Word's own tracked changes in Word mode
-(legal-template.update.r.no-track-changes-in-the-clavia-editor, dec.2026-12-02.no-track-changes-in-the-clavia-editor).
+straight into the draft (legal-template.update.r.no-track-changes-in-the-clavia-editor, dec.2026-12-02.no-track-changes-in-the-clavia-editor).
 Nothing of it is built (`ours: no-code-yet`).
 
 Until 26 Nov this page was "edit or approve": a legal admin edited a template that took effect at once,
@@ -69,8 +67,8 @@ sources:
   - pm:request-2026-11-26-templates.md "Every control is shown only to the people who may use it; the server checks every action."
 ```
 
-#### legal-template.update.r.the-wording-follows-the-edit-mode · The wording is typed in Clavia only in Clavia mode
-**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** show every template's content read only in Clavia, for the owner, Legal Admins and Editors too, take no typing in the wording or the title and refuse on the server a wording change sent from the page, and leave content changes to Word and to asking Clavia in the chat (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia), whose changes still land. **While** the company edits templates in Clavia, **the system shall** take typing as legal-template.update.r.the-owner-and-legal-admins-type-straight-in and legal-template.update.r.an-editors-typing-goes-into-the-draft say.
+#### legal-template.update.r.the-wording-follows-the-edit-mode · (removed) The wording is typed in Clavia only in Clavia mode
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: there is no Word mode, and the wording is always typed in Clavia (legal-template.r.wording-changes-in-clavia-only). As it was: **While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** show every template's content read only in Clavia, for the owner, Legal Admins and Editors too, take no typing in the wording or the title and refuse on the server a wording change sent from the page, and leave content changes to Word and to asking Clavia in the chat (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia), whose changes still land. **While** the company edits templates in Clavia, **the system shall** take typing as legal-template.update.r.the-owner-and-legal-admins-type-straight-in and legal-template.update.r.an-editors-typing-goes-into-the-draft say.
 
 ```rule
 id: legal-template.update.r.the-wording-follows-the-edit-mode
@@ -78,10 +76,10 @@ ears: state
 uses: [legal-template.c.wording-is-edited-in-word, legal-intake-settings.f.template-edit-mode, legal-template.f.blocks, legal-template.c.may-change]
 cases: [locked, server-check]
 states: [legal-template.s.draft, legal-template.s.published]
-status: decided
-decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
-examples: [legal-template.update.x.word-mode-keeps-roger-out-of-the-wording, legal-template.update.x.roger-fixes-clause-4]
+examples: [legal-template.update.x.word-mode-keeps-roger-out-of-the-wording]
 sources:
   - pm:request-2026-11-26-templates.md "in Word mode the template's content in Clavia (wording, fields, placeholders, suggestions) is read only"
   - pm:request-2026-11-26-templates.md "content changes are made in Word or by asking Clavia in the chat."
@@ -89,8 +87,8 @@ sources:
   - pm:request-2026-11-26-templates.md "In both, Edit with Chat changes still land, with live sync to Word."
 ```
 
-#### legal-template.update.r.renaming-in-word-mode · The name is changed in Clavia in Word mode too
-**While** the company edits templates in Word, **the system shall** keep Name ▾ → Rename working in Clavia for the owner, Legal Admins and Editors, the name not being the template's content, while the title in the wording stays read only like the rest of it.
+#### legal-template.update.r.renaming-in-word-mode · (removed) The name is changed in Clavia in Word mode too
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: there is no Word mode; Name ▾ → Rename works as it always did in Clavia (legal-template.update.r.who-may). As it was: **While** the company edits templates in Word, **the system shall** keep Name ▾ → Rename working in Clavia for the owner, Legal Admins and Editors, the name not being the template's content, while the title in the wording stays read only like the rest of it.
 
 ```rule
 id: legal-template.update.r.renaming-in-word-mode
@@ -99,8 +97,8 @@ uses: [legal-template.c.wording-is-edited-in-word, legal-template.f.title, legal
 cases: [locked]
 states: [legal-template.s.draft, legal-template.s.published]
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.update.x.word-mode-keeps-roger-out-of-the-wording]
 sources:
@@ -108,16 +106,16 @@ sources:
   - pm:request-2026-11-26-templates.md "in Word mode the template's content in Clavia (wording, fields, placeholders, suggestions) is read only; Publish, Versions (view and restore), Share, Archive, Restore, Delete, Clone, Download, comments and the Details tab still work"
 ```
 
-The name is in neither of the PM's two lists; Hitansh Chandra answered on 2026-11-27 that Rename
-works in Clavia in both modes (q.legal-template-word-mode-rename).
+Hitansh Chandra had answered on 2026-11-27 that Rename works in Clavia in Word mode too
+(q.legal-template-word-mode-rename); with Word mode gone, the answer has nothing left to hold.
 
 #### legal-template.update.r.the-owner-and-legal-admins-type-straight-in · The owner, Legal Admins and Editors type straight into the wording
-**While** the company edits templates in Clavia, **when** the owner, a Legal Admin or an Editor types in the wording of a template that is not read only, **the system shall** put the change straight into the draft, with no mark (legal-template.update.r.no-track-changes-in-the-clavia-editor), and leave the published version as it was until the next Publish.
+**When** the owner, a Legal Admin or an Editor types in the wording of a template that is not read only, **the system shall** put the change straight into the draft, with no mark (legal-template.update.r.no-track-changes-in-the-clavia-editor), and leave the published version as it was until the next Publish.
 
 ```rule
 id: legal-template.update.r.the-owner-and-legal-admins-type-straight-in
-ears: complex
-uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-change, legal-template.f.blocks, legal-template.c.has-unpublished-changes]
+ears: event
+uses: [legal-template.c.may-change, legal-template.f.blocks, legal-template.c.has-unpublished-changes]
 cases: []
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
@@ -130,12 +128,12 @@ sources:
 ```
 
 #### legal-template.update.r.an-editors-typing-goes-into-the-draft · An Editor's typing goes into the draft
-**While** the company edits templates in Clavia, **when** an Editor types in the wording, **the system shall** put the change straight into the draft, as the owner's typing goes, and make no suggestion of it (legal-template.update.r.no-track-changes-in-the-clavia-editor).
+**When** an Editor types in the wording, **the system shall** put the change straight into the draft, as the owner's typing goes, and make no suggestion of it (legal-template.update.r.no-track-changes-in-the-clavia-editor).
 
 ```rule
 id: legal-template.update.r.an-editors-typing-goes-into-the-draft
-ears: complex
-uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-change, legal-template.f.blocks]
+ears: event
+uses: [legal-template.c.may-change, legal-template.f.blocks]
 cases: []
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
@@ -150,12 +148,12 @@ sources:
 The request made an Editor's typing a suggested change (pm:request-2026-11-26-templates.md "**Editors'** typing becomes **suggested changes** (9.9)."); Hitansh Chandra changed the Editor's permissions on 27 Nov.
 
 #### legal-template.update.r.no-track-changes-in-the-clavia-editor · No Track changes in Clavia's editor
-**While** the company edits templates in Clavia, **the system shall** offer no Track changes button or toggle in Clavia's own editor on the template page, for anyone, and put every change typed in the wording straight into the draft, with no mark and no suggestion; a suggested change comes only from Word's own tracked changes made in the template's Word file, in Word mode (legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion).
+**The system shall** offer no Track changes button or toggle in Clavia's own editor on the template page, for anyone, and put every change typed in the wording straight into the draft, with no mark and no suggestion.
 
 ```rule
 id: legal-template.update.r.no-track-changes-in-the-clavia-editor
-ears: state
-uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-change, legal-template.f.blocks, legal-template-suggestion.create]
+ears: ubiquitous
+uses: [legal-template.c.may-change, legal-template.f.blocks]
 cases: []
 states: [legal-template.s.draft, legal-template.s.published]
 level: edge
@@ -172,9 +170,9 @@ sources:
 Hitansh Chandra answered on 2026-12-02 to follow the design, which has no Track changes control on the
 template page, and to remove the button. It replaces his answer of 2026-11-27 to
 q.legal-template-tracked-changes-in-the-clavia-editor (legal-template.update.r.tracked-changes-in-the-clavia-editor,
-below, removed). A suggestion that came from Word and still waits after the company switches to Clavia mode
-still shows in the editor and is accepted or rejected there as before (legal-template-suggestion.accept,
-legal-template-suggestion.reject); the editor only makes no new one.
+below, removed). Until 2026-12-03 a suggested change could still come from Word's own tracked changes in Word
+mode; templates have no Open in Word since then (dec.2026-12-03.templates-have-no-open-in-word), so nothing
+makes one, and whether suggestions leave Templates is q.legal-template-suggestions-with-no-source.
 
 #### legal-template.update.r.tracked-changes-in-the-clavia-editor · Tracked changes in Clavia's editor
 **While** the company edits templates in Clavia and a person who may change the draft has turned on Track changes in Clavia's editor, **when** they change the wording, **the system shall** keep each change as a waiting suggestion of theirs (legal-template-suggestion.create), shown as Word shows a tracked change, for the owner or a Legal Admin to accept or reject in Clavia.
@@ -369,24 +367,22 @@ sources:
 ```
 
 #### legal-template.update.r.two-people-in-one-paragraph · Two people typing in one paragraph
-**When** two people's saves of the same paragraph arrive one after the other, both typing in Clavia in Clavia mode or both in the one Word file in Word mode, or, just after the mode is switched, one typing in Clavia and one in a Word session opened before the switch (legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched), **the system shall** keep each paragraph's own last save, show it to the other at once, and save the other paragraphs of each person as they are. Outside the moments after a switch, no one types in Clavia while the mode is Word, and no one is in Word while it is Clavia (legal-template.update.r.the-wording-follows-the-edit-mode).
+**When** two people's saves of the same paragraph, both typed in Clavia, arrive one after the other, **the system shall** keep each paragraph's own last save, show it to the other at once, and save the other paragraphs of each person as they are.
 
 ```rule
 id: legal-template.update.r.two-people-in-one-paragraph
 ears: event
-uses: [legal-template.f.blocks, legal-template.f.editor-file, legal-template.c.wording-is-edited-in-word]
-cases: [same-time, changed-while-open, in-progress]
-states: [legal-template.s.open-in-word]
+uses: [legal-template.f.blocks]
+cases: [same-time, changed-while-open]
+states: []
 level: edge
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-template-update-same-time]
-examples: [legal-template.update.x.grace-and-roger-in-clause-7, legal-template.update.x.roger-types-while-grace-is-in-word]
+examples: [legal-template.update.x.grace-and-roger-in-clause-7, legal-template.update.x.roger-and-grace-type-in-two-clauses]
 sources:
-  - pm:request-2026-11-26-templates.md "while it is open in Word the page in Clavia follows the changes"
   - pm:answers.md "each paragraph saves on its own; the later save of a paragraph wins and the other sees it at once; other paragraphs of each are kept"
   - pm:request-2026-11-26-templates.md "The only case where things still get a bit messy is more than one editing in word or clavia together"
-  - pm:answers.md "an open Word session goes on until it closes and its changes come back into the draft"
 ```
 
 A change Clavia is making in the same paragraph is conv.template-drafting.r.a-persons-words-win-in-the-same-paragraph.
@@ -480,11 +476,11 @@ proof: none
 
 ```example
 id: legal-template.update.x.roger-fixes-clause-4
-rules: [legal-template.update.r.who-may, legal-template.update.r.the-owner-and-legal-admins-type-straight-in, legal-template.update.r.typing-saves-a-moment-after-it-stops, legal-template.update.r.read-only-takes-no-typing, legal-template.update.r.the-wording-follows-the-edit-mode]
+rules: [legal-template.update.r.who-may, legal-template.update.r.the-owner-and-legal-admins-type-straight-in, legal-template.update.r.typing-saves-a-moment-after-it-stops, legal-template.update.r.read-only-takes-no-typing]
 case: happy path
 states: [legal-template.s.published]
 given:
-  - "Mutual NDA (UK)" is Published at v4, last updated on 24 Sep; Roger Bennett is a Legal Admin; the company edits templates in Clavia
+  - "Mutual NDA (UK)" is Published at v4, last updated on 24 Sep; Roger Bennett is a Legal Admin
 when: on 3 Nov at 14:05 Roger types "thirty" over "30" in clause 4 and stops
 then:
   - the change saves with no Save button and no mark; Details reads "v5 · v4 published"
@@ -499,7 +495,7 @@ rules: [legal-template.update.r.an-editors-typing-goes-into-the-draft, legal-tem
 case: happy path
 states: [legal-template.s.published]
 given:
-  - the company edits templates in Clavia; Matt Rivera is an Editor of "Mutual NDA (UK)", Published at v4
+  - Matt Rivera is an Editor of "Mutual NDA (UK)", Published at v4
 when: Matt types "thirty" over "30" in clause 4 and stops
 then:
   - the draft reads "thirty" at once, with no mark, as Roger's typing would; Details reads "v5 · v4 published" (legal-template.c.has-unpublished-changes)
@@ -591,13 +587,13 @@ proof: none
 ```
 
 ```example
-id: legal-template.update.x.roger-types-while-grace-is-in-word
+id: legal-template.update.x.roger-and-grace-type-in-two-clauses
 rules: [legal-template.update.r.two-people-in-one-paragraph]
-case: in-progress
-states: [legal-template.s.open-in-word]
+case: same-time
+states: []
 given:
-  - the company edited templates in Word, and Grace has "SoW (US)" open in Word in Editing; Ana, a Legal Admin, has just switched the mode to Edit in Clavia, so Grace's session goes on and Roger now types in clause 3 in Clavia
-when: Grace's Word session closes with a change to clause 9 only
+  - Grace and Roger both have "SoW (US)" open in Clavia
+when: Roger types in clause 3 while Grace types in clause 9, and both stop
 then:
   - the draft has Roger's clause 3 and Grace's clause 9
   - read back: Roger reloads the page and sees both
@@ -656,14 +652,14 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.update~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | no one types in Clavia while the mode is Word, so typing in Clavia meets an open Word session only just after a switch to Clavia; then the person in Word keeps working until their session closes, what they change comes into the draft beside the typing in Clavia, and for one paragraph the last save is kept | legal-template.update.r.two-people-in-one-paragraph | decided | see legal-template.update.r.two-people-in-one-paragraph |
+| legal-template.update~legal-template.s.open-in-word | legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so typing meets no Word session | nothing: since 2026-12-03 no template is opened in Word | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) | decided | see legal-template.update.r.two-people-in-one-paragraph |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-template.update.k.same-time | same-time | legal-template.update.r.two-people-in-one-paragraph |
 | legal-template.update.k.copy | copy | n/a: typing copies nothing |
-| legal-template.update.k.outside | outside | n/a: typing saves into the draft inside the app; the Word file follows it when it is next opened (legal-template.open-in-editor) |
+| legal-template.update.k.outside | outside | n/a: typing saves into the draft inside the app and sends nothing out |
 | legal-template.update.k.who-may | who-may | legal-template.update.r.who-may |
 | legal-template.update.k.server-check | server-check | legal-template.r.the-server-checks-every-action |
 | legal-template.update.k.time | time | legal-template.update.r.typing-saves-a-moment-after-it-stops |
@@ -699,7 +695,7 @@ answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "t
 
 ```question
 id: q.legal-template-two-people-type-at-once
-blocks: [legal-template.update.r.two-people-in-one-paragraph, legal-template.update~legal-template.s.open-in-word]
+blocks: [legal-template.update.r.two-people-in-one-paragraph]
 ask: Two people type in one paragraph of a template's draft at once (the owner and a Legal Admin, or one of them in Clavia and one in Word). Whose words stay?
 options: [each paragraph saves on its own; the later save of a paragraph wins and the other sees it at once; other paragraphs of each are kept (recommended) | the later save is refused with a message, as a stale write is for anything else (dec.2026-10-29.a-stale-write-is-refused) | both versions of the paragraph are kept for a person to pick]
 recommended: each paragraph saves on its own; the later save of a paragraph wins and the other sees it at once; other paragraphs of each are kept

@@ -35,8 +35,8 @@ To keep a field's words and drop the field everywhere, Delete in the Fields tab 
 back into words (legal-template-field.delete). Nothing of it is built (`ours: no-code-yet`).
 
 
-**Word mode:** a clicked placeholder shows its name read only, with no Delete Placeholder
-(legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia).
+Placeholders are taken out in Clavia alone (dec.2026-12-03.templates-have-no-open-in-word); the Word-mode rule
+(legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia) is removed.
 ## 2. Rules
 
 #### legal-template-field.delete-placeholder.r.who-may · Who deletes a placeholder
@@ -119,8 +119,8 @@ sources:
 
 The request made an Editor's Delete Placeholder a suggestion (pm:request-2026-11-26-templates.md "Suggestions to fields and details are suggestions too"); that ended on 27 Nov.
 
-#### legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia · In Word mode a placeholder is taken out in Word or by asking Clavia
-**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** show a clicked placeholder's name read only with no Delete Placeholder, for everyone, the owner and Legal Admins too, and refuse on the server a delete sent from the page; a place is taken out in Word, coming into the draft when the change syncs, or by asking Clavia in the chat, which syncs into an open Word file live (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word).
+#### legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia · (removed) In Word mode a placeholder is taken out in Word or by asking Clavia
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: there is no Word mode; a placeholder is taken out in Clavia (legal-template-field.delete-placeholder.r.who-may). As it was: **While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** show a clicked placeholder's name read only with no Delete Placeholder, for everyone, the owner and Legal Admins too, and refuse on the server a delete sent from the page; a place is taken out in Word, coming into the draft when the change syncs, or by asking Clavia in the chat, which syncs into an open Word file live (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word).
 
 ```rule
 id: legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia
@@ -129,8 +129,8 @@ uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode
 cases: [locked, server-check]
 states: [legal-template.s.draft, legal-template.s.published]
 level: edge
-status: decided
-decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template-field.delete-placeholder.x.word-mode-shows-the-name-only]
 sources:
@@ -207,7 +207,7 @@ rules: [legal-template-field.delete-placeholder.r.an-editors-goes-into-the-draft
 case: happy path
 states: [legal-template.s.draft]
 given:
-  - the company edits templates in Clavia; Matt Rivera is an Editor of "Vendor MSA", which has [Customer] in 3 places
+  - Matt Rivera is an Editor of "Vendor MSA", which has [Customer] in 3 places
 when: Matt clicks [Customer] in clause 9 and presses Delete Placeholder
 then:
   - the place is gone from clause 9 at once, "Placeholder deleted" shows with Undo, and no suggestion waits
@@ -248,8 +248,7 @@ proof: none
 | legal-template-field.delete-placeholder~legal-template-suggestion.l.field | legal-template-suggestion.l.field | keep | when the last place takes the field with it, a waiting suggestion whose tracked words hold that field keeps waiting, marked "This suggestion is no longer valid.", and can only be rejected | legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone | decided | see legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone |
 
 ## 5. People part way through
-None: deleting a placeholder reaches no wait state; a person in Word sees it gone the next time the file
-is opened (legal-template.open-in-editor).
+None: deleting a placeholder reaches no wait state, and nobody has a template open in Word (dec.2026-12-03.templates-have-no-open-in-word).
 
 ## 6. Other cases
 | id | case | rule, example or reason |

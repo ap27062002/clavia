@@ -7,6 +7,8 @@ status: agreed
 
 # Templates are edited in Clavia until a Legal Admin picks Word
 
+**Superseded on 2026-12-03** by dec.2026-12-03.templates-have-no-open-in-word: Templates have no Open in Word, no Word mode and no Word file in SharePoint, so what this decided no longer applies. This decision is left standing so that a reader knows what the book said before.
+
 ## 1. Question
 Templates are edited either in Word or in Clavia, one company setting a Legal Admin sets. Which mode holds before anyone sets it?
 

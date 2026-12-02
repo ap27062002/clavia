@@ -168,8 +168,8 @@ sources:
   - pm:request-2026-11-26-templates.md "2.4 Status: **Archived** · Kept for the record, offered to no one · No · No — read only"
 ```
 
-#### legal-template.archive.r.an-open-word-session-goes-into-the-draft-first · A Word session open at the archive comes into the draft first
-**While** someone has the template open in Word, **when** the owner or a Legal Admin archives it, **the system shall** bring the session's changes into the draft, the owner's, a Legal Admin's and an Editor's alike, a change Word tracked coming in as a waiting suggestion (legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion), and only then make it read only.
+#### legal-template.archive.r.an-open-word-session-goes-into-the-draft-first · (removed) A Word session open at the archive comes into the draft first
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: nobody opens a template in Word, so no Word session is open when it is archived. As it was: **While** someone has the template open in Word, **when** the owner or a Legal Admin archives it, **the system shall** bring the session's changes into the draft, the owner's, a Legal Admin's and an Editor's alike, a change Word tracked coming in as a waiting suggestion (legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion), and only then make it read only.
 
 ```rule
 id: legal-template.archive.r.an-open-word-session-goes-into-the-draft-first
@@ -178,8 +178,8 @@ uses: [legal-template.f.editor-file, legal-template.reclaim-into-the-draft, lega
 cases: [in-progress]
 states: [legal-template.s.open-in-word]
 level: edge
-status: decided
-decision: dec.2026-11-27.editors-edit-the-draft-directly
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.archive.x.archive-while-grace-is-in-word]
 sources:
@@ -188,9 +188,7 @@ sources:
   - pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on"
 ```
 
-The answer of 27 Nov that an Editor's session comes in as suggestions (q.legal-template-archive-while-open-in-word)
-ended the same day, when Editors began to edit the draft directly (dec.2026-11-27.editors-edit-the-draft-directly):
-only a change Word tracked comes in as a suggestion, whoever made it.
+Its question (q.legal-template-archive-while-open-in-word) has nothing left to hold since 2026-12-03.
 
 ## 3. Examples
 
@@ -271,7 +269,7 @@ rules: [legal-template.archive.r.a-change-that-arrives-after-the-archive-is-refu
 case: same-time
 states: [legal-template.s.archived]
 given:
-  - the company edits templates in Clavia; Matt Rivera, an Editor, is typing in clause 3 of "SaaS MSA" when Roger archives it in another tab, and the message goes
+  - Matt Rivera, an Editor, is typing in clause 3 of "SaaS MSA" when Roger archives it in another tab, and the message goes
 when: Matt's typing is saved a moment later
 then:
   - the save is refused and nothing of it goes into the draft
@@ -321,16 +319,16 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.archive~legal-template.s.open-in-word | legal-template.s.open-in-word | clear | the person's Word changes come into the draft, a change Word tracked as a waiting suggestion, and then the template is read only | legal-template.archive.r.an-open-word-session-goes-into-the-draft-first | decided | see legal-template.archive.r.an-open-word-session-goes-into-the-draft-first |
+| legal-template.archive~legal-template.s.open-in-word | legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so an archive meets no Word session | nothing: since 2026-12-03 no template is opened in Word | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) | decided | see legal-template.archive.r.an-open-word-session-goes-into-the-draft-first |
 
-**Word follows Intake.** For a person still in Word when the archive lands, this page copies Intake's Word handling ([legal-document.reclaim-as-version](../../part-4-requests/legal-document/reclaim-as-version.md)) and will track its coming revision.
+Until 2026-12-03 a person still in Word when the archive landed was handled as Intake handles one; templates have no Open in Word since then.
 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-template.archive.k.same-time | same-time | legal-template.archive.r.a-change-that-arrives-after-the-archive-is-refused |
 | legal-template.archive.k.copy | copy | n/a: archiving copies nothing; a clone of an Archived template is legal-template.clone |
-| legal-template.archive.k.outside | outside | n/a: an archive sends nothing out of the app; the template's Word file stays in the shared library folder |
+| legal-template.archive.k.outside | outside | n/a: an archive sends nothing out of the app |
 | legal-template.archive.k.who-may | who-may | legal-template.archive.r.who-may |
 | legal-template.archive.k.server-check | server-check | legal-template.r.the-server-checks-every-action |
 | legal-template.archive.k.time | time | legal-template.archive.x.roger-undoes-the-archive |
@@ -350,7 +348,7 @@ proof: none
 
 ```question
 id: q.legal-template-archive-while-open-in-word
-blocks: [legal-template.archive.r.an-open-word-session-goes-into-the-draft-first, legal-template.archive~legal-template.s.open-in-word]
+blocks: [legal-template.archive.r.an-open-word-session-goes-into-the-draft-first]
 ask: Someone has the template open in Word when it is archived. What happens to their changes not yet back?
 options: [the session's changes go into the draft first (as suggestions for an Editor), then it is read only (recommended) | the session is cut off and its changes not yet back are lost | Archive is refused while anyone has the template open in Word]
 recommended: the session's changes go into the draft first (as suggestions for an Editor), then it is read only

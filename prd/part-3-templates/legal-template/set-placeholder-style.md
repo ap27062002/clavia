@@ -30,15 +30,15 @@ Under the Fields list on the template page, **Placeholder Style** offers five st
 {{Counterparty}} and Merge fields «Counterparty»; the closed list is
 kinds-legal-template-placeholder-style.md. The owner, a Legal Admin or an Editor picks one
 (dec.2026-11-27.editors-edit-the-draft-directly), and every placeholder
-of the template takes that look: in the wording, in its Word file and in documents drafted from it.
+of the template takes that look: in the wording, in its .docx file and in documents drafted from it.
 Clavia picks the style when it makes a template (conv.template-drafting.r.how-the-placeholder-style-is-set).
 A field is a name in the template, not its brackets, so a style change changes no field
 (legal-template-field.r.a-field-shows-as-a-placeholder-in-the-style). Nothing of it is built
 (`ours: no-code-yet`).
 
 
-**Word mode:** the style is part of the content, read only in Clavia; it changes only when someone asks
-Clavia in the chat (legal-template.set-placeholder-style.r.in-word-mode-only-through-the-chat).
+There is no Word mode since 2026-12-03 (dec.2026-12-03.templates-have-no-open-in-word): the style is picked under the Fields list, or
+asked of Clavia in the chat.
 ## 2. Rules
 
 #### legal-template.set-placeholder-style.r.who-may · Who changes the placeholder style
@@ -108,8 +108,8 @@ sources:
 
 The earlier answer made an Editor's pick a suggestion (q.legal-template-placeholder-style-open-points); that ended on 27 Nov.
 
-#### legal-template.set-placeholder-style.r.in-word-mode-only-through-the-chat · In Word mode the style changes only through the chat
-**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** show Placeholder Style read only in Clavia, for everyone, the owner and Legal Admins too, and refuse on the server a pick sent from the page; the style changes only when someone asks Clavia in the chat, and the new look syncs into an open Word file at once (legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks).
+#### legal-template.set-placeholder-style.r.in-word-mode-only-through-the-chat · (removed) In Word mode the style changes only through the chat
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: there is no Word mode; the style is picked as legal-template.set-placeholder-style.r.who-may says. As it was: **While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** show Placeholder Style read only in Clavia, for everyone, the owner and Legal Admins too, and refuse on the server a pick sent from the page; the style changes only when someone asks Clavia in the chat, and the new look syncs into an open Word file at once (legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks).
 
 ```rule
 id: legal-template.set-placeholder-style.r.in-word-mode-only-through-the-chat
@@ -118,8 +118,8 @@ uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode
 cases: [locked, server-check]
 states: [legal-template.s.draft, legal-template.s.published]
 level: edge
-status: decided
-decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.set-placeholder-style.x.style-changes-while-grace-is-in-word]
 sources:
@@ -127,8 +127,7 @@ sources:
   - pm:request-2026-11-26-templates.md "content changes are made in Word or by asking Clavia in the chat."
 ```
 
-The style counts as content because every placeholder in the wording takes its look
-(legal-template.r.in-word-mode-the-content-is-read-only-in-clavia).
+It counted the style as content, read only with the rest in Word mode.
 
 #### legal-template.set-placeholder-style.r.a-read-only-template-keeps-its-style · A read-only template keeps its style
 **If** the template is Archived, or an older version is on show, **then the system shall** show Placeholder Style read only and refuse a pick that arrives anyway.
@@ -149,30 +148,27 @@ sources:
   - pm:request-2026-11-26-templates.md "An archived template is read only, offered nowhere (Intake, Use Template), and keeps its versions, comments and activity."
 ```
 
-#### legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks · An open Word file, and two picks at once
-**When** the style changes while someone has the template open in Word, which in Word mode is only when Clavia sets it on an ask and, just after a switch to Clavia mode, may be a person's pick, **the system shall** sync the new style into the open Word file at once (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word); **when** two people pick a style at once, **the system shall** keep the later pick.
+#### legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks · Two picks at once
+**When** two people pick a style at once, **the system shall** keep the later pick and show it to both.
 
 ```rule
 id: legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks
 ears: event
-uses: [legal-template.f.placeholder-style, legal-template.f.editor-file]
-cases: [same-time, in-progress]
-states: [legal-template.s.open-in-word]
+uses: [legal-template.f.placeholder-style]
+cases: [same-time, changed-while-open]
+states: []
 level: edge
 status: decided
-decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
+decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-template.set-placeholder-style.x.style-changes-while-grace-is-in-word]
+examples: [legal-template.set-placeholder-style.x.roger-and-grace-pick-at-once]
 sources:
   - pm:request-2026-11-26-templates.md "Five styles, chosen under the Fields list; the choice restyles every placeholder in the template, in Word files and in documents drafted from it."
-  - pm:request-2026-11-26-templates.md "But we can still change using the chat via agent.. so thats fine"
   - pm:answers.md "the later of two picks is kept"
 ```
 
-The answer of 2026-11-27 that an open Word file keeps the old look until its session closes
-(q.legal-template-placeholder-style-open-points) is replaced by the later answer of the same day that
-the placeholder style syncs into the Word file live; since the 27 Nov edit-mode answers a style change in
-Word mode comes only from Clavia on an ask (dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia).
+Until 2026-12-03 this rule also synced a new style into a Word file someone had open; templates have no
+Open in Word since then (dec.2026-12-03.templates-have-no-open-in-word), and only its second half stays. The id keeps its old name.
 
 ## 3. Examples
 
@@ -211,7 +207,7 @@ rules: [legal-template.set-placeholder-style.r.an-editors-pick-goes-into-the-dra
 case: happy path
 states: [legal-template.s.draft]
 given:
-  - the company edits templates in Clavia; Matt Rivera is an Editor of "DPA (EU)", which uses Square brackets
+  - Matt Rivera is an Editor of "DPA (EU)", which uses Square brackets
 when: Matt picks Merge fields
 then:
   - every placeholder reads «Name» at once, and no suggestion waits
@@ -233,8 +229,22 @@ proof: none
 ```
 
 ```example
+id: legal-template.set-placeholder-style.x.roger-and-grace-pick-at-once
+rules: [legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks]
+case: same-time
+states: []
+given:
+  - Roger and Grace both have "Mutual NDA" open; its blanks read [Counterparty]
+when: Roger picks Double braces and, a moment later, Grace picks Curly braces
+then:
+  - Grace's pick is the later one: both pages show {Counterparty}
+  - read back: Roger reloads the page; Placeholder Style reads Curly braces and the wording reads {Counterparty}
+proof: none
+```
+
+```example
 id: legal-template.set-placeholder-style.x.style-changes-while-grace-is-in-word
-rules: [legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks, legal-template.set-placeholder-style.r.in-word-mode-only-through-the-chat]
+rules: [legal-template.set-placeholder-style.r.in-word-mode-only-through-the-chat]
 case: in-progress
 states: [legal-template.s.open-in-word]
 given:
@@ -253,14 +263,14 @@ touches.
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.set-placeholder-style~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | the person in Word keeps working; their open file shows the new style, set by Clavia on an ask, at once | legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks | decided | see legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks |
+| legal-template.set-placeholder-style~legal-template.s.open-in-word | legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a style change meets no Word session | nothing: since 2026-12-03 no template is opened in Word | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) | decided | see legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-template.set-placeholder-style.k.same-time | same-time | legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks |
 | legal-template.set-placeholder-style.k.copy | copy | n/a: a style change copies nothing; a clone copies the style (legal-template.clone) |
-| legal-template.set-placeholder-style.k.outside | outside | n/a: the style is saved on the template; its own Word file takes it at once while open (legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks), or when it is next made or opened, and nothing else outside the app changes |
+| legal-template.set-placeholder-style.k.outside | outside | n/a: the style is saved on the template, and nothing outside the app changes |
 | legal-template.set-placeholder-style.k.who-may | who-may | legal-template.set-placeholder-style.r.who-may |
 | legal-template.set-placeholder-style.k.server-check | server-check | legal-template.r.the-server-checks-every-action |
 | legal-template.set-placeholder-style.k.time | time | n/a: the style saves at once |

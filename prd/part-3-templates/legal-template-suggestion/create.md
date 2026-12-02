@@ -25,6 +25,8 @@ old_ids: [legal-template-suggestion.create.r.every-editor-change-is-a-suggestion
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Since 2026-12-03 nothing starts this action:** both of its starters went with Open in Word (dec.2026-12-03.templates-have-no-open-in-word). Whether it stays is q.legal-template-suggestions-with-no-source.
+
 No person presses anything to start it. Since 27 Nov a suggested change comes only from Word's own
 tracked changes, when someone turns them on (dec.2026-11-27.editors-edit-the-draft-directly):
 pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on".
@@ -57,12 +59,12 @@ This page holds what making one keeps and changes. Nothing of it is built (`ours
 ```rule
 id: legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion
 ears: event
-uses: [legal-template.c.may-suggest, legal-template.c.may-change, legal-template.f.editor-file, legal-template-suggestion.f.author, legal-template-suggestion.f.made-on, legal-template-suggestion.f.template, legal-template-suggestion.f.state]
+uses: [legal-template.c.may-suggest, legal-template.c.may-change, legal-template-suggestion.f.author, legal-template-suggestion.f.made-on, legal-template-suggestion.f.template, legal-template-suggestion.f.state]
 cases: []
-states: [legal-template-suggestion.s.waiting, legal-template.s.draft, legal-template.s.published, legal-template.s.open-in-word]
-status: decided
+states: [legal-template-suggestion.s.waiting, legal-template.s.draft, legal-template.s.published]
+status: unknown
 decision: dec.2026-11-27.editors-edit-the-draft-directly
-questions: []
+questions: [q.legal-template-suggestions-with-no-source]
 examples: [legal-template-suggestion.create.x.matt-tracks-thirty-days, legal-template-suggestion.create.x.matt-in-word]
 sources:
   - pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on"

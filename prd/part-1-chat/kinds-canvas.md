@@ -49,7 +49,7 @@ part-0-front/features.md — but that the kind reaches outside the browser at al
 kind. A request canvas reaches nothing: the draft it shows lives in the browser's own memory, and the
 one control on it that does reach outside, Submit, is part-4-requests' with its own action page. A
 template canvas reaches outside as a playbook's does: it is the template page, which reads the
-stored template and writes every change into its draft, and its Publish, Share and Open in Word
+stored template and writes every change into its draft, and its Publish, Share and Download
 call real runs. Every one of those is part-3-templates'; that the kind reaches outside at all is the
 fact this row holds. A review table canvas reaches outside too: it reads the stored table and its
 answers, and its controls write them; all of that is part-10-review-tables'.

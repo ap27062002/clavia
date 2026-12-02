@@ -38,10 +38,8 @@ and each reply that changes the draft also saves a new numbered version, marked 
 (legal-template-version.r.each-clavia-change-saves-a-version); Intake keeps using the published
 version until someone publishes. Whichever of the three asks, the change goes straight into the draft
 and never waits for anyone to accept it (dec.2026-11-27.editors-edit-the-draft-directly). Edit with
-Chat works in both of the company's edit modes. In Clavia mode it is one of two ways to change the
-content, beside typing in Clavia's own .docx editor; in Word mode, where the content is read only in
-Clavia, it is the only way to change the content from Clavia, fields included, and its changes sync live
-into an open Word file (legal-template.edit-with-chat-land-the-change.r.works-in-both-edit-modes). A small change runs three steps; a change of scope (a new clause, another
+Chat is one of two ways to change the content, beside typing in Clavia's own .docx editor; there is no
+Word mode since 2026-12-03 (dec.2026-12-03.templates-have-no-open-in-word). A small change runs three steps; a change of scope (a new clause, another
 jurisdiction, a translation) runs all six, as legal-template.start-reworking-with-chat. Commenters read the
 conversation and cannot send. Nothing of this is built (`ours: no-code-yet`).
 

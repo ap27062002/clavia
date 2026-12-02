@@ -494,17 +494,17 @@ Actions that reach people in this thing's part-way states:
 | part-way row | answer | rule |
 |---|---|---|
 | legal-intake-settings.set-template-edit-mode~legal-template.s.open-in-word | keep | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched |
-| legal-template-version.publish~legal-template.s.open-in-word | block | legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft |
-| legal-template.archive~legal-template.s.open-in-word | clear | legal-template.archive.r.an-open-word-session-goes-into-the-draft-first |
-| legal-template.delete~legal-template.s.open-in-word | clear | legal-template.delete.r.what-a-delete-takes |
-| legal-template.edit-with-chat-land-the-change~legal-template.s.open-in-word | keep | legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word |
+| legal-template-version.publish~legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a Publish meets no Word session | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.archive~legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so an archive meets no Word session | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.delete~legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a delete ends no Word session | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.edit-with-chat-land-the-change~legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so Clavia never meets a Word session | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
 | legal-template.reclaim-into-the-draft~legal-template.s.open-in-word | clear | legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft |
-| legal-template.restore-a-version~legal-template.s.open-in-word | keep | legal-template.restore-a-version.r.others-at-work-on-the-draft |
-| legal-template.set-placeholder-style~legal-template.s.open-in-word | keep | legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks |
-| legal-template.share~legal-template.s.open-in-word | keep | legal-template.share.r.a-removed-editors-work-in-progress |
-| legal-template.start-reworking-with-chat~legal-template.s.open-in-word | keep | legal-template.start-reworking-with-chat.r.while-someone-has-it-open-in-word |
-| legal-template.take-a-new-version-from-a-file~legal-template.s.open-in-word | keep | legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word |
-| legal-template.update~legal-template.s.open-in-word | keep | legal-template.update.r.two-people-in-one-paragraph |
+| legal-template.restore-a-version~legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a restore meets no Word session | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.set-placeholder-style~legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a style change meets no Word session | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.share~legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a removal meets no Word session | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.start-reworking-with-chat~legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a rework never meets a Word session | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.take-a-new-version-from-a-file~legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a new version meets no Word session | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.update~legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so typing meets no Word session | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
 
 ## legal-template-comment
 None.

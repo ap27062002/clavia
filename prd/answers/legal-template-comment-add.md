@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-3-temp
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`).
 - **Started from:** "Send, or Enter, on a new comment" on Comments pane (ours: the box of a new comment, opened by Comment on selected words or by + Comment; off while it is empty (legal-template-comment.add.r.an-empty-comment-is-not-sent)); the commented (never the comment's words) kind on Template activity events.
 - **Where the code starts it:** `screen.template-comments.comment-send`.
-- **Its own rules:** 10 (10 decided).
+- **Its own rules:** 10 (9 decided, 1 removed).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-template-comment.l.author → keep; legal-template-comment.l.template → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -81,9 +81,9 @@ legal-template-comment.r.the-empty-pane-says-how-to-comment). Nothing of it is b
 - Example legal-template-comment.add.x.matt-sends-only-spaces: Given Matt has selected words in clause 2 and pressed Comment. When he types three spaces. Then the send stays off and no thread is made; read back: the pane's All tab count is unchanged.
 - Example legal-template-comment.add.x.matt-comments-on-fourteen-days: Given Matt Rivera is an Editor of "Mutual NDA (UK)", which has no comments. When Matt selects "fourteen days" in clause 7, presses Comment, types "Market standard is 30 days" and sends it. Then "Comment added" shows, with no Undo; the pane lists one open thread by Matt on "fourteen days"; the tabs read All 1, Open 1, Resolved 0, and the Comments button shows 1; Activity has a new line: Matt Rivera commented; it holds none of his words; no one is emailed or notified; read back: Lena, a Commenter, opens the template's Comments pane and reads Matt's thread; clicking it lights "fourteen days".
 
-#### legal-template-comment.add.r.a-comment-made-in-word · A comment made in Word comes back as a thread, and threads show in Word
-**When** the owner, a Legal Admin or an Editor adds a comment in Word while the template is open there, **the system shall** bring it back as a thread tied to its words, with them as its author, when the Word session's changes come back, and show the template's threads in the Word file, both ways as Intake carries comments between Word and the app; a Commenter cannot open the template in Word, so comments only in Clavia.
-- Status: decided.
+#### legal-template-comment.add.r.a-comment-made-in-word · (removed) A comment made in Word comes back as a thread, and threads show in Word
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: templates have no Open in Word, so every comment is made in Clavia. As it was: **When** the owner, a Legal Admin or an Editor adds a comment in Word while the template is open there, **the system shall** bring it back as a thread tied to its words, with them as its author, when the Word session's changes come back, and show the template's threads in the Word file, both ways as Intake carries comments between Word and the app; a Commenter cannot open the template in Word, so comments only in Clavia.
+- Status: removed.
 - Uses the test [legal-template.c.may-comment](../part-3-templates/legal-template/00-about.md) (may comment): the person owns the template, is a Legal Admin, or is on its share list as Editor or Commenter. Comments are made in Clavia only. Whether anyone comments on an Archived template is legal-template-comment.r.an-archived-templates-threads-are-read-only
 - Example legal-template-comment.add.x.roger-comments-in-word: Given Roger opens "Mutual NDA (UK)" in Word, in Editing mode. When he adds a Word comment on "governing law" in clause 15 and closes Word. Then an open thread by Roger, tied to "governing law", is in the Comments pane; read back: Roger reopens the template page and the pane lists that thread.
 

@@ -21,8 +21,7 @@ is v1, and each change it makes after saves the next, an Editor's ask included
 (legal-template-version.r.each-clavia-change-saves-a-version, dec.2026-11-27.an-agent-change-saves-a-version,
 dec.2026-11-27.a-template-clavia-makes-is-v1); and Publish puts the latest version in use, making the
 next number from the draft when the draft holds changes no version has (legal-template-version.publish).
-Typing by hand and Word edits stay in the draft with no number, though a version Clavia saves holds the
-Word edits synced so far (legal-template-version.r.a-clavia-version-while-someone-is-in-word). Nothing changes a version's wording afterwards (legal-template-version.r.a-version-never-changes).
+Typing by hand stays in the draft with no number. Nothing changes a version's wording afterwards (legal-template-version.r.a-version-never-changes).
 The last one Publish put in use is what Intake and Use Template draft from
 (legal-template.r.drafts-come-from-the-published-version). Every one is kept while its template lives,
 and opens read only from Name ▾ → Versions ▸; the owner or a Legal Admin may write one back into the
@@ -249,8 +248,8 @@ then:
 proof: none
 ```
 
-#### legal-template-version.r.a-clavia-version-while-someone-is-in-word · A version Clavia saves while someone is in Word holds the Word edits synced so far
-**While** someone has the template open in Word, **when** Clavia saves a version, **the system shall** save the draft as it stands at that moment, holding every Word edit already synced into it (legal-template.open-in-editor.r.the-page-follows-word); an edit still being made in Word goes into the draft after, for the next version or the next Publish, and the Word session saves no version of its own.
+#### legal-template-version.r.a-clavia-version-while-someone-is-in-word · (removed) A version Clavia saves while someone is in Word holds the Word edits synced so far
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: nobody opens a template in Word, so no Word edit is ever synced into a version. As it was: **While** someone has the template open in Word, **when** Clavia saves a version, **the system shall** save the draft as it stands at that moment, holding every Word edit already synced into it (legal-template.open-in-editor.r.the-page-follows-word); an edit still being made in Word goes into the draft after, for the next version or the next Publish, and the Word session saves no version of its own.
 
 ```rule
 id: legal-template-version.r.a-clavia-version-while-someone-is-in-word
@@ -259,8 +258,8 @@ uses: [legal-template-version.f.wording, legal-template.f.editor-file, legal-tem
 cases: [in-progress]
 states: [legal-template.s.open-in-word]
 level: edge
-status: decided
-decision: dec.2026-11-27.a-clavia-version-holds-the-word-edits-synced-so-far
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template-version.x.v5-holds-rogers-synced-word-edit]
 sources:

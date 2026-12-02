@@ -199,12 +199,12 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Read and change one template](part-3-templates/feature-template-page.md) | feat.template-page | feature | draft | 0 | 0 | 1 |
 | [Share, comment and suggest](part-3-templates/feature-template-review.md) | feat.template-review | feature | draft | 0 | 0 | 1 |
 | [Upload templates](part-3-templates/feature-template-upload.md) | feat.template-upload | feature | draft | 0 | 0 | 1 |
-| [Open in Word and Download](part-3-templates/feature-template-word-and-download.md) | feat.template-word-and-download | feature | draft | 0 | 0 | 1 |
+| [Download](part-3-templates/feature-template-word-and-download.md) | feat.template-word-and-download | feature | draft | 0 | 0 | 1 |
 | [Publish and keep the library](part-3-templates/feature-templates-library.md) | feat.templates-library | feature | draft | 0 | 0 | 2 |
 | [Find a template](part-3-templates/feature-templates-list.md) | feat.templates-list | feature | draft | 0 | 0 | 1 |
 | [Templates in Intake](part-3-templates/feature-use-template.md) | feat.use-template | feature | draft | 0 | 0 | 1 |
 | [Template activity events](part-3-templates/kinds-legal-template-activity.md) | kind.legal-template-activity | kinds | draft | 0 | 0 | 0 |
-| [Legal template editor kinds](part-3-templates/kinds-legal-template-editor.md) | kind.legal-template-editor | kinds | draft | 0 | 0 | 0 |
+| [Legal template editor kinds](part-3-templates/kinds-legal-template-editor.md) | kind.legal-template-editor | kinds | removed | 0 | 0 | 0 |
 | [Legal template kinds](part-3-templates/kinds-legal-template-kind.md) | kind.legal-template-kind | kinds | removed | 0 | 0 | 0 |
 | [Template placeholder styles](part-3-templates/kinds-legal-template-placeholder-style.md) | kind.legal-template-placeholder-style | kinds | draft | 0 | 0 | 0 |
 | [Every card a template flow asks with](part-3-templates/kinds-template-card.md) | kind.template-card | kinds | draft | 0 | 0 | 1 |
@@ -239,8 +239,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Extract a template from signed contracts](part-3-templates/legal-template/extract.md) | legal-template.extract | action | removed | 0 | 0 | 0 |
 | [Fill a template's fields with Clavia on Use Template](part-3-templates/legal-template/fill-with-clavia.md) | legal-template.fill-with-clavia | action | removed | 10 | 0 | 2 |
 | [Create a draft document from a template](part-3-templates/legal-template/make-a-draft.md) | legal-template.make-a-draft | action | removed | 8 | 0 | 2 |
-| [Open a template in Word](part-3-templates/legal-template/open-in-editor.md) | legal-template.open-in-editor | action | draft | 13 | 0 | 4 |
-| [Bring a closed Word session's changes into the draft](part-3-templates/legal-template/reclaim-into-the-draft.md) | legal-template.reclaim-into-the-draft | action | draft | 6 | 0 | 2 |
+| [Open a template in Word](part-3-templates/legal-template/open-in-editor.md) | legal-template.open-in-editor | action | removed | 13 | 0 | 4 |
+| [Bring a closed Word session's changes into the draft](part-3-templates/legal-template/reclaim-into-the-draft.md) | legal-template.reclaim-into-the-draft | action | removed | 6 | 0 | 2 |
 | [Restore an older version into the draft](part-3-templates/legal-template/restore-a-version.md) | legal-template.restore-a-version | action | draft | 5 | 0 | 1 |
 | [Restore an archived template as a draft](part-3-templates/legal-template/restore.md) | legal-template.restore | action | draft | 3 | 0 | 0 |
 | [Rework what a kept template says: its clauses, its law, its side or its form](part-3-templates/legal-template/rework-change-what-it-says.md) | legal-template.rework-change-what-it-says | action | draft | 6 | 0 | 0 |
@@ -249,10 +249,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Change a template's type, jurisdiction or language in Details](part-3-templates/legal-template/set-detail.md) | legal-template.set-detail | action | draft | 9 | 0 | 1 |
 | [Choose how a template's placeholders look](part-3-templates/legal-template/set-placeholder-style.md) | legal-template.set-placeholder-style | action | draft | 6 | 0 | 1 |
 | [Share a template as Editor or Commenter](part-3-templates/legal-template/share.md) | legal-template.share | action | draft | 13 | 0 | 6 |
-| [Start describing a template, and get one Draft back](part-3-templates/legal-template/start-describing.md) | legal-template.start-describing | action | draft | 8 | 0 | 3 |
+| [Start describing a template, and get one Draft back](part-3-templates/legal-template/start-describing.md) | legal-template.start-describing | action | draft | 9 | 0 | 3 |
 | [Send a change to a template in its conversation](part-3-templates/legal-template/start-editing-with-chat.md) | legal-template.start-editing-with-chat | action | draft | 3 | 0 | 2 |
 | [Start extracting a template from signed contracts](part-3-templates/legal-template/start-extracting.md) | legal-template.start-extracting | action | draft | 7 | 0 | 1 |
-| [Start a change of scope in a template's conversation](part-3-templates/legal-template/start-reworking-with-chat.md) | legal-template.start-reworking-with-chat | action | draft | 9 | 0 | 1 |
+| [Start a change of scope in a template's conversation](part-3-templates/legal-template/start-reworking-with-chat.md) | legal-template.start-reworking-with-chat | action | draft | 10 | 0 | 1 |
 | [Start uploading existing templates, kept as they are](part-3-templates/legal-template/start-uploading.md) | legal-template.start-uploading | action | draft | 9 | 0 | 0 |
 | [Take a new version of a kept template, from an uploaded file, signed contracts or a described ask](part-3-templates/legal-template/take-a-new-version-from-a-file.md) | legal-template.take-a-new-version-from-a-file | action | draft | 12 | 0 | 5 |
 | [Type into a template's wording, or rename it](part-3-templates/legal-template/update.md) | legal-template.update | action | draft | 19 | 0 | 7 |
@@ -272,9 +272,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Delete one placeholder, and its field when it was the last](part-3-templates/legal-template-field/delete-placeholder.md) | legal-template-field.delete-placeholder | action | draft | 6 | 0 | 0 |
 | [Delete a field, turning its placeholders back into words](part-3-templates/legal-template-field/delete.md) | legal-template-field.delete | action | draft | 5 | 0 | 0 |
 | [Rename a field everywhere it is used](part-3-templates/legal-template-field/rename.md) | legal-template-field.rename | action | draft | 7 | 0 | 1 |
-| [Suggested change](part-3-templates/legal-template-suggestion/00-about.md) | legal-template-suggestion | thing | draft | 7 | 0 | 3 |
+| [Suggested change](part-3-templates/legal-template-suggestion/00-about.md) | legal-template-suggestion | thing | draft | 7 | 0 | 4 |
 | [Accept a suggested change into the template's draft](part-3-templates/legal-template-suggestion/accept.md) | legal-template-suggestion.accept | action | draft | 9 | 0 | 5 |
-| [Keep a tracked change to a template as a suggested change](part-3-templates/legal-template-suggestion/create.md) | legal-template-suggestion.create | action | draft | 10 | 0 | 2 |
+| [Keep a tracked change to a template as a suggested change](part-3-templates/legal-template-suggestion/create.md) | legal-template-suggestion.create | action | draft | 10 | 1 | 2 |
 | [Reject a suggested change](part-3-templates/legal-template-suggestion/reject.md) | legal-template-suggestion.reject | action | draft | 2 | 0 | 0 |
 | [Template version](part-3-templates/legal-template-version/00-about.md) | legal-template-version | thing | draft | 11 | 0 | 7 |
 | [Open the Publish box, which says what publishing will do](part-3-templates/legal-template-version/open-publish-box.md) | legal-template-version.open-publish-box | action | draft | 6 | 0 | 2 |
@@ -448,7 +448,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 16 |
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
-| [Where templates are edited](part-9-settings/kinds-template-edit-mode.md) | kind.template-edit-mode | kinds | draft | 0 | 0 | 0 |
+| [Where templates are edited](part-9-settings/kinds-template-edit-mode.md) | kind.template-edit-mode | kinds | removed | 0 | 0 | 0 |
 | [A person's profile (the enterprise chat app's user setting)](part-9-settings/ai-agent-user-setting/00-about.md) | ai-agent-user-setting | thing | draft | 3 | 1 | 3 |
 | [Install or remove a Clavia app from Get App & Extension](part-9-settings/ai-agent-user-setting/install-app.md) | ai-agent-user-setting.install-app | action | draft | 4 | 0 | 1 |
 | [Open Settings and move between its pages](part-9-settings/ai-agent-user-setting/open-settings.md) | ai-agent-user-setting.open-settings | action | draft | 5 | 0 | 0 |
@@ -463,7 +463,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 27 | 1 | 11 |
 | [Let a channel make a request though it is not a signed-in person](part-9-settings/legal-intake-settings/let-a-channel-caller-create.md) | legal-intake-settings.let-a-channel-caller-create | action | draft | 1 | 1 | 0 |
 | [Change the company name in Settings › General](part-9-settings/legal-intake-settings/save-company.md) | legal-intake-settings.save-company | action | draft | 6 | 1 | 0 |
-| [Choose in Settings › Templates whether templates are edited in Word or in Clavia](part-9-settings/legal-intake-settings/set-template-edit-mode.md) | legal-intake-settings.set-template-edit-mode | action | draft | 6 | 0 | 2 |
+| [Choose in Settings › Templates whether templates are edited in Word or in Clavia](part-9-settings/legal-intake-settings/set-template-edit-mode.md) | legal-intake-settings.set-template-edit-mode | action | removed | 6 | 0 | 2 |
 | [Plugin](part-9-settings/legal-plugin/00-about.md) | legal-plugin | thing | draft | 4 | 0 | 2 |
 | [Start a new plugin from the directory of plugins](part-9-settings/legal-plugin/add.md) | legal-plugin.add | action | draft | 5 | 0 | 0 |
 | [Change a plugin's display name and description, and reconnect it](part-9-settings/legal-plugin/edit-details.md) | legal-plugin.edit-details | action | draft | 2 | 0 | 0 |
@@ -1361,6 +1361,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Options take the next of 12 colours in order, and each can be changed](decisions/dec.2026-12-02.twelve-option-colours.md) | dec.2026-12-02.twelve-option-colours | decision | agreed | 0 | 0 | 0 |
 | [The column menu has Verify all in this column](decisions/dec.2026-12-02.verify-all-in-this-column.md) | dec.2026-12-02.verify-all-in-this-column | decision | agreed | 0 | 0 | 0 |
 | [Web search and Deep research reach the agent, and the tick stays on after a send](decisions/dec.2026-12-02.web-search-and-deep-research-reach-the-agent.md) | dec.2026-12-02.web-search-and-deep-research-reach-the-agent | decision | agreed | 0 | 0 | 0 |
+| [Any template chat can make several templates; changes go to the template open beside the chat](decisions/dec.2026-12-03.several-templates-in-any-template-chat.md) | dec.2026-12-03.several-templates-in-any-template-chat | decision | agreed | 0 | 0 | 0 |
+| [Templates have no Open in Word; a template is edited only in Clavia](decisions/dec.2026-12-03.templates-have-no-open-in-word.md) | dec.2026-12-03.templates-have-no-open-in-word | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

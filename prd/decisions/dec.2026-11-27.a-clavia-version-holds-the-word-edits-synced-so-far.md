@@ -7,6 +7,8 @@ status: agreed
 
 # A version Clavia saves while someone is in Word holds the Word edits synced so far
 
+**Superseded on 2026-12-03** by dec.2026-12-03.templates-have-no-open-in-word: Templates have no Open in Word, no Word mode and no Word file in SharePoint, so what this decided no longer applies. This decision is left standing so that a reader knows what the book said before.
+
 ## 1. Question
 With live sync, a template open in Word follows Clavia's changes, and Clavia saves a version on each change. What does that version hold of the Word edits?
 

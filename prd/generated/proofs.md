@@ -23,7 +23,7 @@
 - proof.skills-search-no-match-on-an-empty-list · draft · not run · screen not run
 - proof.tec-ten-turns-at-once-and-three-hundred-a-day · agreed · not run · screen not run, run not run, stored not run
 - proof.template-review-load-20-people-and-500-calls · agreed · not run · run not run, stored not run, screen not run
-- proof.template-word-and-download-carry-ten-sessions-and-a-hundred-a-day · agreed · not run · stored not run, run not run, screen not run
+- proof.template-word-and-download-carry-ten-sessions-and-a-hundred-a-day · stale · not run · stored not run, run not run, screen not run
 - proof.templates-library-carries-5-people-at-once-and-50-calls-a-day · agreed · not run · run not run, stored not run, screen not run
 - proof.templates-list-carries-50-people-at-once-and-1000-loads-a-day · agreed · not run · run not run, screen not run
 - proof.the-pane-carries-its-load · agreed · not run · run not run, screen not run, stored not run
@@ -1159,10 +1159,10 @@
 - proof.describe-a-name-a-published-template-has-gets-a-number · agreed · not run · screen not run
 - proof.describe-a-signed-contract-goes-through-the-blanks-card · agreed · not run · screen not run
 - proof.describe-a-spreadsheet-and-a-picture-are-refused · agreed · not run · screen not run
-- proof.describe-a-template-asked-for-in-new-chat-and-a-second-one-is-refused · agreed · not run · screen not run, stored not run
+- proof.describe-a-template-asked-for-in-new-chat-and-a-second-one-is-refused · stale · not run · screen not run, stored not run
 - proof.describe-an-agreement-takes-the-msa-set-and-value-questions-have-a-basis · agreed · not run · screen not run
 - proof.describe-an-msa-for-germany-compares-ours-and-asks-the-base · stale · not run · screen not run
-- proof.describe-an-nda-and-a-dpa-makes-only-the-nda · agreed · not run · screen not run, stored not run
+- proof.describe-an-nda-and-a-dpa-makes-only-the-nda · stale · not run · screen not run, stored not run
 - proof.describe-an-nda-with-northwind-keeps-the-deal-values-as-fields · agreed · not run · screen not run
 - proof.describe-an-unreadable-file-goes-on-from-the-words · agreed · not run · screen not run, stored not run
 - proof.describe-basis-from-two-published-ndas · stale · not run · screen not run
@@ -1200,30 +1200,30 @@
 - proof.tec-a-health-check-only-reports-with-a-source-for-each-point · agreed · not run · screen not run, stored not run
 - proof.tec-a-legal-admin-not-shared-changes-the-draft · agreed · not run · screen not run, stored not run
 - proof.tec-a-long-template-name-keeps-edit-with-chat-whole · agreed · not run · screen not run
-- proof.tec-a-new-template-from-the-conversation-opens-describe-in-a-new-chat · agreed · not run · screen not run, stored not run
+- proof.tec-a-new-template-from-the-conversation-opens-describe-in-a-new-chat · stale · not run · screen not run, stored not run
 - proof.tec-a-plain-english-rewrite-keeps-a-map-of-every-clause · agreed · not run · screen not run, stored not run
 - proof.tec-a-question-about-the-template-changes-nothing · agreed · not run · screen not run, stored not run
 - proof.tec-a-reply-still-running-goes-on-when-the-chat-opens-again · agreed · not run · screen not run, stored not run
 - proof.tec-a-reword-lands-in-the-draft-as-a-clavia-version · agreed · not run · screen not run, stored not run
-- proof.tec-a-rework-goes-live-into-word-and-keeps-the-word-users-words · agreed · not run · screen not run, stored not run
+- proof.tec-a-rework-goes-live-into-word-and-keeps-the-word-users-words · stale · not run · screen not run, stored not run
 - proof.tec-a-short-form-keeps-liability-ip-data-and-law · agreed · not run · screen not run, stored not run
 - proof.tec-a-stored-chat-whose-read-fails-opens-anyway · agreed · not run · screen not run, stored not run
 - proof.tec-a-template-with-no-conversation-gets-an-empty-chat · agreed · not run · screen not run, stored not run
 - proof.tec-add-a-clause-runs-six-steps-and-moves-no-owner-or-share · agreed · not run · screen not run, stored not run
 - proof.tec-an-archived-template-offers-no-edit-with-chat · agreed · not run · screen not run, api not run, stored not run
 - proof.tec-an-editors-ask-changes-the-draft-and-saves-a-version · agreed · not run · screen not run, stored not run
-- proof.tec-an-editors-reply-after-drafting-names-who-publishes · agreed · not run · screen not run, stored not run
+- proof.tec-an-editors-reply-after-drafting-names-who-publishes · stale · not run · screen not run, stored not run
 - proof.tec-an-editors-rework-saves-a-version-with-no-suggestion · agreed · not run · screen not run, stored not run
 - proof.tec-an-owners-reply-after-drafting-says-publish-it · agreed · not run · screen not run, stored not run
 - proof.tec-an-unclear-section-is-asked-not-guessed · agreed · not run · screen not run, stored not run
 - proof.tec-change-clauses-asks-scope-and-names-knock-ons · agreed · not run · screen not run, stored not run
 - proof.tec-clavia-never-publishes-shares-or-changes-the-owner · agreed · not run · screen not run, stored not run
 - proof.tec-french-beside-the-english-clause-by-clause · agreed · not run · screen not run
-- proof.tec-in-word-mode-the-chat-adds-a-field-live-into-the-open-word-file · agreed · not run · screen not run, stored not run
+- proof.tec-in-word-mode-the-chat-adds-a-field-live-into-the-open-word-file · stale · not run · screen not run, stored not run
 - proof.tec-make-a-document-and-an-unrelated-ask-do-nothing · agreed · not run · screen not run, stored not run
 - proof.tec-make-this-work-for-germany-changes-this-one · stale · not run · screen not run, stored not run
 - proof.tec-not-understood-changes-nothing-and-offers-suggestions · agreed · not run · screen not run, stored not run
-- proof.tec-one-chat-three-templates-opens-the-one-pressed · agreed · not run · screen not run, stored not run
+- proof.tec-one-chat-three-templates-opens-the-one-pressed · stale · not run · screen not run, stored not run
 - proof.tec-remove-a-field-asks-what-stands-in-its-place · agreed · not run · screen not run, stored not run
 - proof.tec-remove-a-section-and-move-another · agreed · not run · screen not run
 - proof.tec-rename-the-template-and-a-taken-published-name · agreed · not run · screen not run, stored not run
@@ -1287,8 +1287,8 @@
 - proof.tp-a-published-template-is-never-renamed-to-another-published-name · agreed · not run · screen not run, stored not run
 - proof.tp-a-rename-renames-every-placeholder-keeps-key-and-example-and-refuses-a-taken-or-empty-name · agreed · not run · screen not run, stored not run
 - proof.tp-a-restore-that-fails-leaves-everything-as-it-was · agreed · not run · screen not run, stored not run
-- proof.tp-a-restore-while-someone-is-in-word-syncs-into-the-open-file · agreed · not run · screen not run, run not run, stored not run
-- proof.tp-a-restore-while-someone-types-in-clavia-shows-the-restored-draft-to-everyone · agreed · not run · screen not run
+- proof.tp-a-restore-while-someone-is-in-word-syncs-into-the-open-file · stale · not run · screen not run, run not run, stored not run
+- proof.tp-a-restore-while-someone-types-in-clavia-shows-the-restored-draft-to-everyone · stale · not run · screen not run
 - proof.tp-a-save-that-fails-leaves-the-draft-and-suggestions-as-they-were · agreed · not run · screen not run, stored not run
 - proof.tp-a-selected-field-lights-every-place-and-steps-k-of-n · agreed · not run · screen not run
 - proof.tp-a-style-pick-restyles-every-placeholder-in-the-wording-and-the-downloaded-docx · agreed · not run · screen not run, run not run, stored not run
@@ -1301,9 +1301,9 @@
 - proof.tp-clavia-adds-a-field-with-a-made-up-example-never-a-deal-value · agreed · not run · screen not run, stored not run
 - proof.tp-delete-placeholder-takes-one-place-and-the-last-place-takes-the-field · agreed · not run · screen not run, stored not run
 - proof.tp-deleting-a-field-turns-its-placeholders-into-words-with-no-dialog-and-undo-brings-it-back · agreed · not run · screen not run, stored not run
-- proof.tp-in-word-mode-a-field-comes-from-word-or-the-chat-never-from-the-page · agreed · not run · screen not run, api not run, run not run, stored not run
-- proof.tp-in-word-mode-a-rename-or-style-asked-of-clavia-reaches-an-open-word-file-at-once · agreed · not run · run not run, screen not run, stored not run
-- proof.tp-in-word-mode-the-content-is-read-only-in-clavia-but-details-and-rename-work · agreed · not run · screen not run, api not run, stored not run
+- proof.tp-in-word-mode-a-field-comes-from-word-or-the-chat-never-from-the-page · stale · not run · screen not run, api not run, run not run, stored not run
+- proof.tp-in-word-mode-a-rename-or-style-asked-of-clavia-reaches-an-open-word-file-at-once · stale · not run · run not run, screen not run, stored not run
+- proof.tp-in-word-mode-the-content-is-read-only-in-clavia-but-details-and-rename-work · stale · not run · screen not run, api not run, stored not run
 - proof.tp-jurisdiction-is-picked-from-a-searchable-list-with-flags-and-saves-at-once · agreed · not run · screen not run, stored not run
 - proof.tp-one-name-typed-by-two-people-at-once-makes-one-field · agreed · not run · screen not run, stored not run
 - proof.tp-opened-from-the-list-it-is-the-page-at-its-own-address-not-the-canvas · agreed · not run · screen not run
@@ -1312,8 +1312,8 @@
 - proof.tp-the-field-list-opens-on-a-bracket-tab-places-create-makes-escape-keeps-with-keys-only · agreed · not run · screen not run, stored not run
 - proof.tp-tracked-changes-in-clavias-editor-make-a-waiting-suggestion · agreed · not run · screen not run, stored not run
 - proof.tp-two-detail-changes-at-once-keep-the-later-a-cleared-jurisdiction-is-blank-and-type-cannot-be-cleared · agreed · not run · screen not run, stored not run
-- proof.tp-two-saves-of-one-paragraph-keep-the-last-and-the-other-paragraphs · agreed · not run · screen not run
-- proof.tp-two-style-picks-at-once-keep-the-later · agreed · not run · screen not run, stored not run
+- proof.tp-two-saves-of-one-paragraph-keep-the-last-and-the-other-paragraphs · stale · not run · screen not run
+- proof.tp-two-style-picks-at-once-keep-the-later · stale · not run · screen not run, stored not run
 - proof.tp-type-offers-the-contract-types-and-language-the-languages-searchable · agreed · not run · screen not run, stored not run
 - proof.tp-typing-saves-a-moment-after-it-stops-into-the-draft-and-the-published-version-stays · stale · not run · screen not run, stored not run
 - proof.tpl-a-double-braces-template-drafts-filled-and-empty-fields-in-its-style · agreed · not run · screen not run
@@ -1321,7 +1321,7 @@
 ## feat.template-review
 
 - proof.list-the-gated-read-shows-only-what-the-person-may-see-and-old-readers-stay-as-they-were · stale · not run · screen not run, api not run, run not run, stored not run
-- proof.template-comment-a-comment-made-in-word · agreed · not run · run not run, screen not run, stored not run
+- proof.template-comment-a-comment-made-in-word · stale · not run · run not run, screen not run, stored not run
 - proof.template-comment-a-long-comment-typed-fast-then-deleted · agreed · not run · screen not run, stored not run
 - proof.template-comment-a-long-selection-is-quoted-whole · agreed · not run · screen not run, stored not run
 - proof.template-comment-a-lost-answer-is-looked-for-once · agreed · not run · run not run, screen not run, stored not run
@@ -1348,7 +1348,7 @@
 - proof.template-comments-long-content · agreed · not run · screen not run
 - proof.template-page-suggestion-marks-long-content · agreed · not run · screen not run
 - proof.template-review-an-archived-template-is-read-only · agreed · not run · screen not run, api not run, stored not run
-- proof.template-review-an-editor-removed-while-in-word · agreed · not run · run not run, screen not run, stored not run
+- proof.template-review-an-editor-removed-while-in-word · stale · not run · run not run, screen not run, stored not run
 - proof.template-review-an-older-version-takes-no-suggestion · agreed · not run · screen not run, stored not run
 - proof.template-review-journey-archive-step-11 · agreed · not run · screen not run, stored not run
 - proof.template-review-journey-archive-step-15 · agreed · not run · screen not run, stored not run
@@ -1423,7 +1423,7 @@
 - proof.upload-four-files-reads-back-after-a-reload · stale · not run · stored not run, screen not run
 - proof.upload-kept-template-archived-before-the-save · agreed · not run · stored not run, screen not run
 - proof.upload-kept-template-deleted-before-the-save · agreed · not run · stored not run, screen not run
-- proof.upload-new-version-while-the-kept-template-is-open-in-word · agreed · not run · stored not run, screen not run
+- proof.upload-new-version-while-the-kept-template-is-open-in-word · stale · not run · stored not run, screen not run
 - proof.upload-no-edit-right-and-make-a-new-template · stale · not run · stored not run, screen not run
 - proof.upload-no-edit-right-and-stop-here · stale · not run · stored not run, screen not run
 - proof.upload-over-unpublished-changes-no-keeps-them · stale · not run · stored not run, screen not run
@@ -1466,13 +1466,13 @@
 
 ## feat.templates-library
 
-- proof.a-commenter-reads-and-comments-in-clavia-with-no-open-in-word · agreed · not run · screen not run, api not run, run not run
+- proof.a-commenter-reads-and-comments-in-clavia-with-no-open-in-word · stale · not run · screen not run, api not run, run not run
 - proof.a-deleted-chat-clears-the-templates-link-and-keeps-its-share-list · agreed · not run · screen not run, stored not run
 - proof.a-dialog-turns-its-button-off-while-its-call-runs · agreed · not run · screen not run
 - proof.a-template-holds-named-blanks-not-a-deals-words · agreed · not run · screen not run, stored not run
 - proof.archive-a-save-from-a-page-still-open-is-refused · agreed · not run · screen not run, stored not run
 - proof.archive-and-delete-leave-a-drafted-document-as-it-was · agreed · not run · screen not run, stored not run
-- proof.archive-brings-open-word-sessions-into-the-draft-first · agreed · not run · screen not run, stored not run
+- proof.archive-brings-open-word-sessions-into-the-draft-first · stale · not run · screen not run, stored not run
 - proof.archive-delete-and-publish-are-the-owners-and-a-legal-admins-only · stale · not run · screen not run, api not run, stored not run
 - proof.archive-from-the-row-asks-nothing-keeps-everything-and-logs-once · agreed · not run · screen not run, stored not run
 - proof.archive-takes-it-out-of-intake-and-a-picked-form-says-no-longer-available · stale · not run · screen not run, stored not run
@@ -1514,7 +1514,7 @@
 - proof.publish-a-taken-name-is-refused-and-an-archived-name-does-not-count · agreed · not run · screen not run, stored not run
 - proof.publish-an-archived-template-has-no-publish-then-restored-publishes-as-v4 · agreed · not run · screen not run, api not run, stored not run
 - proof.publish-first-time-puts-clavias-v1-in-use-and-intake-offers-it · draft · not run · screen not run, stored not run
-- proof.publish-is-stopped-while-someone-is-in-word · agreed · not run · screen not run, stored not run
+- proof.publish-is-stopped-while-someone-is-in-word · stale · not run · screen not run, stored not run
 - proof.publish-one-suggestion-waiting-says-one · agreed · not run · screen not run, stored not run
 - proof.publish-puts-clavias-v3-in-use-with-no-new-number · draft · not run · screen not run, stored not run
 - proof.publish-takes-the-draft-as-it-stands-at-the-press · agreed · not run · screen not run, stored not run
@@ -1552,7 +1552,7 @@
 - proof.versions-an-editors-ask-of-clavia-changes-the-draft-and-saves-a-version · draft · not run · screen not run, stored not run
 - proof.versions-an-older-version-opens-read-only-with-its-band · draft · not run · screen not run, stored not run
 - proof.versions-each-clavia-ask-saves-a-version-not-in-use · draft · not run · screen not run, stored not run
-- proof.versions-restore-this-version-changes-no-version · agreed · not run · screen not run, stored not run
+- proof.versions-restore-this-version-changes-no-version · stale · not run · screen not run, stored not run
 - proof.word-mode-the-content-is-read-only-in-clavia-and-changed-in-word-or-by-clavia · stale · not run · screen not run, api not run, stored not run
 
 ## feat.templates-list
@@ -1560,13 +1560,13 @@
 - proof.clone-a-120-character-name-fits-the-dialog-and-the-list-at-two-widths · agreed · not run · screen not run, stored not run
 - proof.clone-a-never-published-draft-is-offered-to-its-owner-only · agreed · not run · screen not run, stored not run
 - proof.clone-a-non-legal-person-is-not-offered-clone-and-the-server-refuses · agreed · not run · screen not run, api not run, stored not run
-- proof.clone-by-someone-else-is-a-draft-v1-of-the-published-version · agreed · not run · screen not run, stored not run
+- proof.clone-by-someone-else-is-a-draft-v1-of-the-published-version · stale · not run · screen not run, stored not run
 - proof.clone-by-the-owner-copies-the-draft-and-keeps-a-typed-64-character-name · agreed · not run · screen not run, stored not run
-- proof.clone-leaves-the-originals-word-session-open-and-the-copy-has-no-word-file · agreed · not run · screen not run, stored not run
+- proof.clone-leaves-the-originals-word-session-open-and-the-copy-has-no-word-file · stale · not run · screen not run, stored not run
 - proof.clone-the-name-starts-as-a-copy-then-copy-2-empty-is-off-and-escape-makes-nothing · agreed · not run · screen not run, stored not run
 - proof.clone-the-server-sets-the-owner-and-the-version-copied-whatever-the-call-says · agreed · not run · stored not run, screen not run
 - proof.clone-two-clones-at-once-make-two-drafts-of-one-name · agreed · not run · screen not run, stored not run, api not run
-- proof.journey-ben-clones-mutual-nda-after-anas-unpublished-courier-words · agreed · not run · screen not run, stored not run
+- proof.journey-ben-clones-mutual-nda-after-anas-unpublished-courier-words · stale · not run · screen not run, stored not run
 
 ## feat.use-template
 

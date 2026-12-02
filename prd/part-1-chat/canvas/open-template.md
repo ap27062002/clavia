@@ -275,8 +275,7 @@ proof: none
 
 ## 5. People part way through
 None: the canvas holds nobody part way through anything (canvas/00-about.md, section 4), so no reach
-row brings a part-way state to this action. A template's own part-way state, someone with it open in
-Word, belongs to the template page drawn inside the frame (legal-template.s.open-in-word).
+row brings a part-way state to this action, and a template has none since 2026-12-03 (dec.2026-12-03.templates-have-no-open-in-word).
 
 ## 6. Other cases
 | id | case | rule, example or reason |

@@ -7,6 +7,8 @@ status: agreed
 
 # Word changes go into a template's draft, people's changes make no version, and the one library folder stays
 
+**Superseded on 2026-12-03** by dec.2026-12-03.templates-have-no-open-in-word: What it says of Clavia's changes and Publish still holds; nothing comes back from Word. This decision is left standing so that a reader knows what the book said before.
+
 ## 1. Question
 dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder made a Word save a new version of a template. The request puts Word changes into the draft, with versions made only by Publish, as Intake has put Word changes on the same version since 5 Nov. Which holds?
 
