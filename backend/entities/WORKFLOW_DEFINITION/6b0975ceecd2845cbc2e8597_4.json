@@ -1,0 +1,680 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b0975ceecd2845cbc2e8597",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b0975ceecd2845cbc2e8597",
+  "version": 4,
+  "cachedAt": "2026-11-29T09:07:24.904Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b0975ceecd2845cbc2e8597",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [
+      "microsoft_outlook"
+    ],
+    "createdTime": 1795782094206,
+    "deleted": false,
+    "deployedVersion": 4,
+    "deploymentState": {
+      "deployedAt": 1795799926180,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b09bb764e13116f28e49006",
+      "deploymentNotes": "The deployment is read by the id Post To Channel passes",
+      "status": "DEPLOYED",
+      "version": 4,
+      "workflowVersion": 3
+    },
+    "description": "Replies in a request's Outlook thread: to whoever wrote its first mail, everyone else on it copied in, never the mailbox. The look is the deployment's (emailLayout: styled gives the Email | Styled HTML card, with the number in the subject). Called by Post To Channel.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dep",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dep",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_q",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_root",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_root",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rnd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rnd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_body",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_body",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_send",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_send",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_res",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_res",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6b0975ceecd2845cbc2e8597",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1795783810021,
+    "lcName": "legal intake | post to outlook",
+    "modifiedTime": 1795799932612,
+    "name": "Legal Intake | Post To Outlook",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 0,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "app": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "required": [],
+            "type": "object",
+            "properties": {
+              "text": {
+                "title": "Text",
+                "type": "string",
+                "description": "A channel text (Slack style: a *bold* first line is the title)"
+              },
+              "mail": {
+                "title": "Mail",
+                "type": "string",
+                "description": "The mail in markdown (Email | Styled HTML conventions); wins over text"
+              },
+              "thread": {
+                "title": "Thread",
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {},
+                "description": "The request's Outlook thread map: {app, mailbox, conversationId, ts (the first mail's Message-ID), deploymentId}"
+              },
+              "caseId": {
+                "title": "Chat",
+                "type": "string"
+              },
+              "deploymentId": {
+                "title": "Deployment",
+                "type": "string",
+                "description": "The deployment the thread came through (Post To Channel resolves it)"
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_dep",
+        "index": 0,
+        "inputs": {
+          "object_type": "ai_agent_deployment",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.deploymentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The deployment it came through",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 477,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_q",
+        "index": 0,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "required": [],
+            "type": "object",
+            "properties": {
+              "filter": {
+                "type": "string"
+              },
+              "options": {
+                "additionalProperties": true,
+                "properties": {},
+                "type": "object"
+              }
+            }
+          },
+          "input": {
+            "additionalProperties": false,
+            "required": [],
+            "type": "object",
+            "properties": {
+              "thread": {
+                "additionalProperties": true,
+                "properties": {},
+                "type": "object"
+              },
+              "dep": {
+                "additionalProperties": true,
+                "properties": {},
+                "type": "object"
+              }
+            }
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); s.startsWith('{{') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nMap th = asMap(g('thread'))\nMap dep = asMap(asMap(g('dep')).properties)\nString root = str(th.ts)\n// the deployment's email inputs decide the look (emailLayout: styled); the first mail is found by its Message-ID\n// read as the caller, the deployment can be out of reach (an app user): the look the thread carries since its filing is used then\nreturn [filter: \"internetMessageId eq '\" + root.replace(\"'\", \"''\") + \"'\", options: asMap(asMap(dep.trigger).inputs) ?: asMap(th.email)]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "thread": "{{ n_start.outputs.thread }}",
+            "dep": "{{ n_dep.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Which mail, and how it looks",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "microsoft_outlook",
+          "resourceVersion": 1158,
+          "resourceName": "microsoft_outlook_fetch_messages",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_root",
+        "index": 0,
+        "inputs": {
+          "filter": "{{ n_q.outputs.result.filter }}",
+          "count": 1
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Microsoft Outlook",
+        "title": "The thread's first mail",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 477,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_mk",
+        "index": 0,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "required": [],
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "messageId": {
+                "type": "string"
+              },
+              "to": {
+                "type": "array",
+                "items": {
+                  "additionalProperties": true,
+                  "properties": {},
+                  "type": "object"
+                }
+              },
+              "cc": {
+                "type": "array",
+                "items": {
+                  "additionalProperties": true,
+                  "properties": {},
+                  "type": "object"
+                }
+              },
+              "subject": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "options": {
+                "additionalProperties": true,
+                "properties": {},
+                "type": "object"
+              }
+            }
+          },
+          "input": {
+            "additionalProperties": false,
+            "required": [],
+            "type": "object",
+            "properties": {
+              "found": {
+                "type": "array",
+                "items": {
+                  "additionalProperties": true,
+                  "properties": {},
+                  "type": "object"
+                }
+              },
+              "thread": {
+                "additionalProperties": true,
+                "properties": {},
+                "type": "object"
+              },
+              "text": {
+                "type": "string"
+              },
+              "mail": {
+                "type": "string"
+              },
+              "options": {
+                "additionalProperties": true,
+                "properties": {},
+                "type": "object"
+              }
+            }
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); s.startsWith('{{') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nMap th = asMap(g('thread'))\nMap o = asMap(g('options'))\nMap m = asList(g('found')) ? asMap(asList(g('found'))[0]) : [:]\nif (!str(m.id)) return [ok: false, error: 'The mail this request came from is not in the mailbox.', messageId: '', to: [], cc: [], subject: '', content: '', options: o]\ndef who = { Object r -> Map e = asMap(asMap(r).emailAddress); String a = str(e.address); a ? [emailAddress: [address: a, name: str(e.name) ?: a]] : null }\nMap from = who(m.from)\n// to the person who wrote the first mail, everyone else on it copied in (reply-all), never the mailbox itself\nSet seen = [str(th.mailbox).toLowerCase(), str(from?.emailAddress?.address).toLowerCase()].findAll { it } as Set\nList cc = (asList(m.toRecipients) + asList(m.ccRecipients)).collect { who(it) }.findAll { it && seen.add(it.emailAddress.address.toLowerCase()) }\nString md = str(g('mail'))\nif (!md) {\n    // a channel text: Slack's *bold* first line is the title, <url|name> a link\n    List ls = str(g('text')).replace('\\r\\n', '\\n').split('\\n', -1) as List\n    def first = ls ? (ls[0].trim() =~ /^\\*([^*]+)\\*$/) : null\n    if (first && first.matches()) ls[0] = '# ' + first.group(1)\n    md = ls.join('\\n').replaceAll(/(?<![*\\w])\\*([^*\\n]+)\\*(?![*\\w])/, '**$1**').replaceAll(/<(https?:[^|>\\s]+)\\|([^>]+)>/, '[$2]($1)').replaceAll(/<(https?:[^>\\s]+)>/, '$1')\n}\nString name = str(from?.emailAddress?.name)\nString firstName = name && !name.contains('@') ? name.split(/\\s+/)[0] : ''\nList lines = md.split('\\n', -1) as List\nif (firstName && !lines.any { it.trim() ==~ /(?i)(hi|hello|dear)\\b.*/ }) lines.add(lines && lines[0].startsWith('# ') ? 1 : 0, 'Hi ' + firstName + ',\\n')\nif (!lines.any { it.trim() ==~ /(?i)(kind regards|best regards|regards|thanks|thank you),?/ }) lines += ['', 'Kind regards,', str(o.emailTeamName) ?: 'Legal']\nreturn [ok: true, error: '', messageId: str(m.id), to: from ? [from] : [], cc: cc, subject: str(m.subject), content: lines.join('\\n'), options: o]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "found": "{{ n_root.outputs.value }}",
+            "thread": "{{ n_start.outputs.thread }}",
+            "text": "{{ n_start.outputs.text }}",
+            "mail": "{{ n_start.outputs.mail }}",
+            "options": "{{ n_q.outputs.result.options }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Who it goes to, and the mail",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 488,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_rnd",
+        "index": 0,
+        "inputs": {
+          "automationId": "6b09726f59ee9c10e30f6903",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "content": "{{ n_mk.outputs.result.content }}",
+            "subject": "{{ n_mk.outputs.result.subject }}",
+            "options": "{{ n_mk.outputs.result.options }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "The styled mail",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 477,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_body",
+        "index": 0,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "required": [],
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "messageId": {
+                "type": "string"
+              },
+              "message": {
+                "additionalProperties": true,
+                "properties": {},
+                "type": "object"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "input": {
+            "additionalProperties": false,
+            "required": [],
+            "type": "object",
+            "properties": {
+              "mk": {
+                "additionalProperties": true,
+                "properties": {},
+                "type": "object"
+              },
+              "html": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              }
+            }
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); s.startsWith('{{') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nMap mk = asMap(g('mk'))\nMap o = asMap(mk.options)\nString html = str(g('html'))\nboolean styled = str(o.emailLayout) == 'styled' && html\ndef esc = { String s -> s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') }\ndef plain = { String md ->\n    md.split('\\n', -1).findAll { !(it.trim() ==~ /\\[\\[.*\\]\\]/) }.collect { String l ->\n        String t = esc(l.trim().replaceAll(/^>\\s?(\\[!\\w+\\]\\s*)?/, '')).replaceAll(/\\*\\*([^*\\n]+)\\*\\*/, '<b>$1</b>').replaceAll(/\\[([^\\]\\n]+)\\]\\((https?:\\/\\/[^)\\s]+)\\)/, '<a href=\"$2\">$1</a>')\n        l.startsWith('# ') ? '<b>' + t.substring(2) + '</b>' : t\n    }.join('<br>')\n}\nMap message = [toRecipients: asList(mk.to)]\nif (asList(mk.cc)) message.ccRecipients = asList(mk.cc)\nString subject = styled ? str(g('subject')) : ''\n// a number added to the subject: Outlook files the reply in a new conversation, which the trigger joins back by References\nif (subject && subject != str(mk.subject)) message.subject = subject ==~ /(?i)\\s*re\\s*:.*/ ? subject : 'RE: ' + subject\nreturn [ok: mk.ok == true, error: str(mk.error), messageId: str(mk.messageId), message: message, body: styled ? html : plain(str(mk.content))]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "mk": "{{ n_mk.outputs.result }}",
+            "html": "{{ n_rnd.outputs.html }}",
+            "subject": "{{ n_rnd.outputs.subject }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "The body and the reply",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "microsoft_outlook",
+          "resourceVersion": 1158,
+          "resourceName": "microsoft_outlook_reply_to_message",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_send",
+        "index": 0,
+        "inputs": {
+          "emailType": "html",
+          "message_id": "{{ n_body.outputs.result.messageId }}",
+          "comment": "{{ n_body.outputs.result.body }}",
+          "reply_type": "REPLY",
+          "message": "{{ n_body.outputs.result.message }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Microsoft Outlook",
+        "title": "Reply in the thread",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 477,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_res",
+        "index": 0,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "required": [],
+            "type": "object",
+            "properties": {
+              "app": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            }
+          },
+          "input": {
+            "additionalProperties": false,
+            "required": [],
+            "type": "object",
+            "properties": {
+              "made": {
+                "additionalProperties": true,
+                "properties": {},
+                "type": "object"
+              },
+              "sent": {
+                "additionalProperties": true,
+                "properties": {},
+                "type": "object"
+              }
+            }
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); s.startsWith('{{') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nMap b = asMap(g('made'))\nif (b.ok != true) return [ok: false, id: '', error: str(b.error) ?: 'The mail could not be made.', app: 'outlook']\nMap s = asMap(g('sent'))\nif (s.success == true || str(s.success) == 'true') return [ok: true, id: str(b.messageId), error: '', app: 'outlook']\nString why = str(s.message) ?: str(asMap(s.error).message)\nreturn [ok: false, id: '', error: 'Outlook did not take the mail' + (why ? ' (' + why + ')' : ''), app: 'outlook']\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "made": "{{ n_body.outputs.result }}",
+            "sent": "{{ n_send.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Did Outlook take it?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_stop",
+        "index": 0,
+        "inputs": {
+          "result": {
+            "app": "{{ n_res.outputs.result.app }}",
+            "error": "{{ n_res.outputs.result.error }}",
+            "id": "{{ n_res.outputs.result.id }}",
+            "ok": "{{ n_res.outputs.result.ok }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197426,
+    "runtimeConnectionAppNames": [
+      "microsoft_outlook"
+    ],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "version": 4,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

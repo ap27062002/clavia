@@ -23,10 +23,10 @@ import CompareDialog, { comparableVersions, isComparisonDoc, isRedlineVersion, t
 import { compareBusyLine, compareInput, compareWork, showsPendingRow, type CompareWork } from '@/clavia/intake/compareRun'
 import { ComparePendingRow, CompareWorkCard, PaneWorkCard } from '@/clavia/intake/CompareWork'
 import { ReadingCard } from '@/clavia/intake/ReadingCard'
-import { WAIT, pickedFor, readWork, uploadDocWork, uploadWhy, type Work } from '@/clavia/shared/waitCards'
+import { WAIT, namedAsPicked, pickedFor, readWork, uploadDocWork, uploadWhy, type Work } from '@/clavia/shared/waitCards'
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
+import { FINISH_GONE_MS, failRun, finishRun, retryRun, startRun, type WorkRun } from '@/clavia/shared/workingSteps'
 import { useMqttSubscribe } from '@unifyapps/app-builder-sdk'
-import { FINISH_HOLD_MS, failRun, finishRun, retryRun, startRun, type WorkRun } from '@/clavia/shared/workingSteps'
 import type { LiveDocHandle } from '@/clavia/intake/LiveDocEditor'
 // the editor's parts load only with DOCUMENT_EDITING on (./editorParts)
 import { DocxPreview, LiveDocEditor, SnapshotView, preloadEditorParts, useEditorPartsReady } from '@/clavia/intake/editorParts'
@@ -38,6 +38,7 @@ import { anchorableFor, makesOwnDocOnOpen, viewPane, wantsWords } from '@/clavia
 import { DOCUMENT_EDITING } from '@/clavia/intake/documentEditing'
 import { useDismissedWordTags } from '@/clavia/intake/wordTagPrompt'
 import { COMMENTS_POLL_MS, SIDE_PANE, pollReads, pollsComments, rowCommentsOpen, rowCommentsTab, selectionStartsComment } from '@/clavia/intake/commentWriting'
+import { readOnReturn } from '@/clavia/intake/readOnReturn'
 import { marksToAsk, restartQuestion, shouldAskRestart, type EditedVersion, type PendingAsk } from '@/data/restartApproval'
 import { docsView } from '@/clavia/intake/docsView'
 import { wordVersionOf } from '@/clavia/intake/commentWays'
@@ -49,17 +50,10 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
+import RoomNote from './RoomNote'
+import MessageRequesterDialog from './MessageRequesterDialog'
+import { hasChannelThread, roomConfirmAsk, roomView, tagsTheAsker, type RoomView } from './channelRoom'
 import { joinedLabel, LIFT_OUT_CONFIRM, LIFT_OUT_FAILED, liftOutOutcome } from './joinedAsk'
 import RenameVersionDialog from '@/clavia/intake/RenameVersionDialog'
 import { ClaviaQuill } from '@/clavia/Quill'
@@ -140,10 +134,8 @@ import {
   REQUEST_STAGE_LABEL,
   REQUEST_STATUS_LABEL,
   REQUEST_TYPE_LABEL,
-  SOURCE_LABEL,
   isManualSource,
   sourceLabel,
-  statusLabel,
   TEAM_LABEL,
   WAITING_ON_LABEL,
   failureMessage,
@@ -160,6 +152,7 @@ import {
   dueEdit,
   useAddLegalDocument,
   useAddRequestNote,
+  useChannelRoom,
   useChangeDealTeam,
   useDocumentVersions,
   useIntakeUpload,
@@ -223,6 +216,8 @@ import { remoteDocs, type RemoteDocs } from './remoteDocs'
 import { LEGAL_INTAKE_DOCUSIGN_CALL, openDocuSignTab, sendBindingFor, useDocuSignHandoff, useEnvelopeAction, useEnvelopeSync, useSendForSignature } from '@/data/signing'
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
+import { RingNote } from '@/clavia/shared/Ring'
+import OpeningNote from '@/clavia/shared/OpeningNote'
 import { useEmailOutlookButton } from './useEmailOutlookButton'
 import { withoutDeleted } from './deletedDocs'
 import { dealTeamPowers } from './dealTeamAccess'
@@ -964,7 +959,7 @@ export default function RequestPage() {
   // own says what a user does, so the automation's default (`business`) stands.
   const { changeDealTeam, isPending: teamPending } = useChangeDealTeam()
   const addTeam = useMenuAnchor()
-  const { assign, isPending: assigning } = useAssign()
+  const { isPending: assigning } = useAssign()
 
   // One call at a time per control (LB-127, dec.2026-10-29.one-call-at-a-time-per-control, and
   // for the composer dec.2026-10-29.one-send-is-one-row): each control keeps its own busy state,
@@ -992,7 +987,6 @@ export default function RequestPage() {
   // owned would be torn down in the tick it was asked for.
   const [msgOpen, setMsgOpen] = useState(false)
   const [msg, setMsg] = useState('')
-  const msgBox = useRef<HTMLTextAreaElement>(null)
 
   // DOCUMENT MENU (LB-134): rename, a new version, and a delete that asks first and is permanent (LB-329).
   const { changeDocument, isPending: changingDoc } = useChangeDocument()
@@ -1273,8 +1267,9 @@ export default function RequestPage() {
         if (up) upload.removeFile(up.id)
         throw new Error(uploadWhy(up?.error))
       }
-      f = up
-      versionUploaded.current = { file, up }
+      // named as the person named the file, not with the uploader's "_" for each space (LB-1305)
+      f = { ...up, name: file.name }
+      versionUploaded.current = { file, up: f }
     }
     reached(1)
     let added
@@ -1340,7 +1335,7 @@ export default function RequestPage() {
       )
       // every step ticked, with its counts, a moment before the card goes
       setComparing((c) => (c && c.run === run ? { ...c, run: finishRun(run) } : c))
-      later(() => setComparing((c) => (c && c.run.done ? null : c)), FINISH_HOLD_MS)
+      later(() => setComparing((c) => (c && c.run.done ? null : c)), FINISH_GONE_MS)
     } catch (failure) {
       const why = failureMessage(failure, 'Legal Document | Compare did not finish.')
       // a version added before editing was ready has no editable text to compare
@@ -1458,6 +1453,29 @@ export default function RequestPage() {
     mentions: Mention[]
     outside: (Mention & { email?: string })[]
   } | null>(null)
+  // WHO IS IN THE ROOM (LB-953, legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room).
+  // A message to the asker on a request joined to a channel thread goes out into that thread:
+  // legal's note that tags them, or Message [Requester]. Before it goes, the composer shows how
+  // many others are in the channel and their names, read fresh while the message is being written,
+  // and a room with anybody outside the request asks for a confirm press first. Send Reply To
+  // Channel holds the send until that confirm (`roomConfirmed`), so the press is not decoration.
+  const joined = hasChannelThread(r?.thread_ref)
+  const askerTagged = legal && joined && tagsTheAsker(keptMentions(note, picked), r?.submitter_user_id)
+  const msgToRoom = msgOpen && joined
+  // Read once per message being written, not again each time the tag is typed or taken out:
+  // the read stays on while the box holds words, so the count does not change under the writer.
+  const [roomRead, setRoomRead] = useState(false)
+  if (askerTagged && !roomRead) setRoomRead(true)
+  if (roomRead && !note.trim()) setRoomRead(false)
+  const channelRoom = useChannelRoom(r?.id, roomRead || msgToRoom)
+  const room = roomView(channelRoom.failed ? { ok: false, error: channelRoom.failed } : channelRoom.room, people.me?.name)
+  // A note held on the room's confirm, pinned like `addFirst` so the yes posts what was asked
+  // about, with the room as it was shown: a yes holds only while the room still reads the same.
+  const [roomAsk, setRoomAsk] = useState<{ id: string; text: string; mentions: Mention[]; view: RoomView } | null>(null)
+  // Message [Requester]: its first press on a room with an outsider asks, and the second sends.
+  // Holds the room's `key` at the ask, so a room that changed in between is asked about again.
+  const [msgRoomAsk, setMsgRoomAsk] = useState<string | null>(null)
+  const msgAsked = !!room?.confirm && msgRoomAsk === room.key
   const mentionBtnRef = useRef<HTMLButtonElement>(null)
   /**
    * Where the list opens: under the CARET (LB-162), not under the button that can open it.
@@ -1573,31 +1591,27 @@ export default function RequestPage() {
     })
   }, [params, r?.id, r?.envelopes, requestKey, setParams, syncEnvelope, handToDocuSign, refresh, wayBack])
   // LB-620: signatures, declines and the signed copy reach our records from DocuSign's events with
-  // nobody on the page. While an envelope here is a draft or out, a visible page re-reads our
-  // records every 45 seconds and when it comes back into view; never DocuSign itself.
+  // nobody on the page. While an envelope here is a draft or out, a visible page also re-reads our
+  // records every 45 seconds; never DocuSign itself.
+  // LB-1349: whenever the window gets focus again or the tab comes back into view, the request,
+  // its activity and its documents are read again — envelope or not, once a second at most — so a
+  // note or a change made in another tab shows as soon as the person looks.
   const envelopePending = (r?.envelopes ?? []).some((e) => e.state === 'draft' || e.state === 'out')
   const lastEnvelopeRead = useRef(0)
-  // a read skipped while the tab was hidden, made when it comes back into view (LB-839)
-  const envelopeReadMissed = useRef(false)
   const readEnvelopesAgain = useCallback(() => {
-    if (document.visibilityState !== 'visible') {
-      envelopeReadMissed.current = true
-      return
-    }
+    // the 45-second timer and DocuSign's hint both land while the tab may be hidden; a hidden tab is
+    // not a read, and readOnReturn's listener reads once for the two when it is back in view
+    if (document.visibilityState !== 'visible') return
     if (Date.now() - lastEnvelopeRead.current < 1000) return
-    envelopeReadMissed.current = false
     lastEnvelopeRead.current = Date.now()
     refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
   }, [refresh])
   useEffect(() => {
-    if (!envelopePending) return
-    const timer = setInterval(readEnvelopesAgain, 45_000)
-    window.addEventListener('focus', readEnvelopesAgain)
-    document.addEventListener('visibilitychange', readEnvelopesAgain)
+    const timer = envelopePending ? setInterval(readEnvelopesAgain, 45_000) : undefined
+    const stop = readOnReturn(readEnvelopesAgain)
     return () => {
       clearInterval(timer)
-      window.removeEventListener('focus', readEnvelopesAgain)
-      document.removeEventListener('visibilitychange', readEnvelopesAgain)
+      stop()
     }
   }, [envelopePending, readEnvelopesAgain])
   // LB-839: once it has recorded a DocuSign change, DocuSign Event Apply sends
@@ -1610,17 +1624,6 @@ export default function RequestPage() {
   const changedTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const changedSince = useRef(0)
   useEffect(() => () => clearTimeout(changedTimer.current), [])
-  useEffect(() => {
-    const back = () => {
-      if (envelopeReadMissed.current) readEnvelopesAgain()
-    }
-    window.addEventListener('focus', back)
-    document.addEventListener('visibilitychange', back)
-    return () => {
-      window.removeEventListener('focus', back)
-      document.removeEventListener('visibilitychange', back)
-    }
-  }, [readEnvelopesAgain])
   useMqttSubscribe(r?.id ? `legal_request_changed_${r.id}` : undefined, () => {
     const now = Date.now()
     if (!changedSince.current) changedSince.current = now
@@ -2041,6 +2044,9 @@ export default function RequestPage() {
   // The version's rendered text, which is what a quote is searched in. Read back from the page
   // itself after it is drawn, so it matches what the reader sees whichever way it was drawn.
   const [verText, setVerText] = useState('')
+  // read after every render: the page's words change with no prop or state to name (a version drawn
+  // into the pane, an edit applied), so there is no dependency list that would not go stale
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const t = pageRef.current ? pageText(pageRef.current) : ''
     setVerText((prev) => (prev === t ? prev : t))
@@ -2224,7 +2230,6 @@ export default function RequestPage() {
     )
   }
 
-  const status = statusOf(r)
   // Word tags off the deal team still to be asked about, one per thread (legal admins and the
   // assignee only, ./wordTagPrompt)
   const wordTagThreads = comments.filter(
@@ -2324,8 +2329,37 @@ export default function RequestPage() {
       setAddFirst({ id: r.id, text, mentions, outside: gate.outside })
       return
     }
-    await post(r.id, text, mentions)
+    await postSeen(r.id, text, mentions)
   }
+
+  /**
+   * Post once the room has been shown (LB-953): a note that tags the asker on a joined request
+   * waits for the room to be read, and asks for the confirm when anybody there is outside.
+   */
+  const postSeen = async (id: string, text: string, mentions: Mention[]) => {
+    if (legal && joined && tagsTheAsker(mentions, r.submitter_user_id)) {
+      if (channelRoom.loading || (!channelRoom.room && !channelRoom.failed)) {
+        toast('Checking who is in the channel. Send again in a moment.')
+        return
+      }
+      if (room?.confirm) {
+        setRoomAsk({ id, text, mentions, view: room })
+        return
+      }
+    }
+    await post(id, text, mentions)
+  }
+
+  /** The yes to the room's confirm: posted only if the room still reads as it was shown. */
+  const postConfirmed = (held: NonNullable<typeof roomAsk>) =>
+    sayGate.run(async () => {
+      if (!room || room.key !== held.view.key) {
+        setRoomAsk(room?.confirm ? { ...held, view: room } : null)
+        toast(room?.confirm ? 'Who is in the channel changed. Check the names and confirm again.' : 'Who is in the channel changed. Send again.')
+        return
+      }
+      await post(held.id, held.text, held.mentions, true)
+    })
 
   /**
    * The yes to the add-first dialog: each person goes onto the deal team through the same
@@ -2348,27 +2382,49 @@ export default function RequestPage() {
         }
       }
       refresh(ENTITY.legalRequest, ENTITY.legalActivity)
-      await post(held.id, held.text, held.mentions)
+      await postSeen(held.id, held.text, held.mentions)
     })
 
-  const post = async (id: string, text: string, mentions: Mention[]) => {
+  const post = async (id: string, text: string, mentions: Mention[], roomConfirmed?: boolean) => {
     try {
-      const result = await addNote({ id, kind: sayAs, text, mentions })
+      const result = await addNote({ id, kind: sayAs, text, mentions, roomConfirmed })
       refresh(ENTITY.legalActivity, ENTITY.legalRequest)
       setNote('')
       setPicked([])
       setMentionAt(null)
+      // On the request but not in the thread: `sentToThread` says so, in place of this toast.
+      if (!sentToThread(result.delivery)) return
       // A note that names the person who asked or a stakeholder reaches them under Messages
       // (LB-318, legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names), so
       // the toast names them; a note that names nobody on the request stays inside legal.
+      // Add Note sends legal's note that tags the asker out to their thread (v50, askerTag).
       toast.success(
-        result.activity?.internal === false
+        result.delivery?.status === 'sent'
+          ? 'Posted, and sent to the requester in their thread.'
+          : result.activity?.internal === false
           ? 'Posted. The requester can see this.'
           : notePostedToast(noteReaches(mentions, r)),
       )
     } catch (failure) {
       toast.error(failureMessage(failure, 'This could not be posted.'))
     }
+  }
+
+  /**
+   * Say so when the line is on the request but did not reach the channel thread (LB-953): held
+   * for the room's confirm (the room changed after it was shown), or the send failed. False when
+   * it said so, so the caller's own success toast is not shown as well.
+   */
+  const sentToThread = (delivery: { status?: string; error?: string } | undefined) => {
+    if (delivery?.status === 'held') {
+      toast.error(`Posted on ${r.request_key}, but held from the thread until who is in the channel is confirmed. ${delivery.error ?? ''}`.trim())
+      return false
+    }
+    if (delivery?.status === 'failed') {
+      toast.error(`Posted on ${r.request_key}, but not sent to the thread. ${delivery.error ?? ''}`.trim())
+      return false
+    }
+    return true
   }
 
   /**
@@ -2420,23 +2476,34 @@ export default function RequestPage() {
    * Message the requester (LB-177): one `reply` on the thread, addressed to them and tagged
    * with the channel the request came in on.
    *
-   * IT DOES NOT SEND, AND NOTHING HERE SAYS IT DOES. `Legal Intake | Add Note` holds storage
-   * reads, storage writes and Groovy — no connector, no mail node, no Slack — so `to` and
-   * `via` are RECORDED on the line and acted on by nobody
-   * (legal-activity.legal-intake-add-note.r.nothing-leaves-the-app). The reference's dialog
-   * reads "Goes to Priya in Outlook" and its toast "Sent to Priya in Outlook"; both would be
-   * false here, so neither is copied. The words say where the message will be READ.
+   * On a request joined to a channel thread it GOES OUT (LB-953): Add Note hands the reply to
+   * Send Reply To Channel, which posts it into the asker's thread once legal has seen who is in
+   * the room. On any other request it is recorded on the request and read in the requester view.
+   * The toast says which, from the run's own `delivery`.
    */
   const sendMessage = () => msgGate.run(sendMessageOnce)
 
   const sendMessageOnce = async () => {
     const body = msg.trim()
     if (!body || !submitter) return
+    // WHO IS IN THE ROOM (LB-953): shown above the button while writing; a room with anybody
+    // outside the request takes a second press, the confirm, and only then goes out.
+    if (msgToRoom) {
+      if (channelRoom.loading || (!channelRoom.room && !channelRoom.failed)) {
+        toast('Checking who is in the channel. Send again in a moment.')
+        return
+      }
+      if (room?.confirm && !msgAsked) {
+        setMsgRoomAsk(room.key)
+        return
+      }
+    }
+    const roomConfirmed = msgToRoom && msgAsked
     // A QUESTION PARKS THE REQUEST ON THEM, tested on the question mark as the reference tests
     // it (proto:src/modules-work.js:2754). Read BEFORE the post, because the post clears the box.
     const asked = body.includes('?')
     try {
-      await addNote({
+      const result = await addNote({
         id: r.id,
         kind: 'reply',
         // As typed, like the Activity box (LB-133), so one thread holds one convention.
@@ -2448,14 +2515,21 @@ export default function RequestPage() {
         // (`channelByKey`) to draw its logo, and a label would match nothing. A request that
         // came in with no source sends nothing rather than an empty channel.
         via: r.source || undefined,
+        roomConfirmed: roomConfirmed || undefined,
       })
       refresh(ENTITY.legalActivity, ENTITY.legalRequest)
       setMsg('')
       setMsgOpen(false)
+      setMsgRoomAsk(null)
       // The line is on the thread, so show the thread. It is the one claim this control makes,
       // and this makes it checkable in a glance rather than on trust.
       setTab('activity')
-      toast.success(`Recorded on ${r.request_key} for ${first}, who reads it on the request or in their requester view.`)
+      if (sentToThread(result.delivery))
+        toast.success(
+          result.delivery?.status === 'sent'
+            ? `Sent to ${first} in ${channel?.name ?? sourceLabel(r.source)}.`
+            : `Recorded on ${r.request_key} for ${first}, who reads it on the request or in their requester view.`,
+        )
       // After the line, and only after it: the message is the point and the status follows it.
       // Each of these two writes reports itself, so nothing here reports for them.
       // Only the assignee or a legal admin may move the status (canWorkRequest): for anyone
@@ -2523,7 +2597,7 @@ export default function RequestPage() {
     if (refusedDocx) toast.error(refusedDocx)
     if (!docx.length) return
     const side = sideOf(cpName, '')
-    const workOf = (f: { name: string; size: number }) => uploadDocWork(f, side || null, cpName)
+    const workOf = (f: { name: string; size: number }) => uploadDocWork(f, side || null, cpName, r.governing_law || null)
     const count = 3
     const show = (work: Work, run: WorkRun, retry?: () => void, drop?: () => void) => setAdding({ requestId: r.id, work, run, retry, drop })
     // a failure: red on the card when it is on show (and the run stops there), else a toast
@@ -2579,7 +2653,7 @@ export default function RequestPage() {
       }
       // every file in: each step ticked a moment, then the card goes
       setAdding((a) => (a ? { ...a, run: finishRun(a.run) } : a))
-      later(() => setAdding((a) => (a?.run.done ? null : a)), FINISH_HOLD_MS)
+      later(() => setAdding((a) => (a?.run.done ? null : a)), FINISH_GONE_MS)
       // An uploaded .docx's own comments are stored before Add Document answers, so they are
       // read again too — or the pane says "No comments yet" until a reload.
       refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest, ENTITY.legalComment)
@@ -2602,8 +2676,11 @@ export default function RequestPage() {
         toast.error('That file is already being added.')
         return
       }
-      await addEach(results, pickedFor(files, results))
+      await addEach(namedAsPicked(results, files), pickedFor(files, results))
     }
+    // with the document pane shut (or a compare's card in it) the card has no place to stand:
+    // a toast says the reading began, as the prototype's takeFile does
+    if (!doc || docHidden || compareShown.current) docx.forEach((f) => toast(`Reading ${f.name}…`))
     await uploadAll(docx)
   }
 
@@ -2652,7 +2729,7 @@ export default function RequestPage() {
         )}
       </div>
     )
-  const who = (name: string | null, sub?: string) => <CellWho name={name} sub={sub} none="Unassigned" />
+  const who = (name: string | null, sub?: string, waiting?: boolean) => <CellWho name={name} sub={sub} none="Unassigned" waiting={waiting} />
   const dueDays = daysUntil(r.due)
   // the assignee or a legal admin (dec.2026-11-02.who-may-change-a-request), as DueButton
   const mayChangeDue = !editing && canWorkRequest(signedIn, r.assignee_user_id)
@@ -2766,7 +2843,7 @@ export default function RequestPage() {
               onPick={(code) => void setField(r, waitingOnEdit(code))}
             />,
           )}
-          {cell('Submitted by', who(submitter, r.team ? labelOf(TEAM_LABEL, r.team) : undefined))}
+          {cell('Submitted by', who(submitter, r.team ? labelOf(TEAM_LABEL, r.team) : undefined, !!r.submitter_user_id && people.loading))}
           {cell('Submitted on', longDate(r.created_at))}
           {cell('Came in on', r.source_where ? `${sourceLabel(r.source)} · ${r.source_where}` : sourceLabel(r.source) || null)}
           {/* SEVEN FIELDS THE STORE ALREADY HELD AND NOTHING READ (LB-125). Each is on
@@ -3241,6 +3318,7 @@ export default function RequestPage() {
           reference's own button in the same row (proto src/modules-work.js:2709) and opens on a
           typed `@` as well. What a mention stores is settled by
           dec.2026-10-31.a-mention-is-an-id-and-a-name. */}
+      {askerTagged && <RoomNote view={room} loading={channelRoom.loading} />}
       <div className={`mx-rq-composer rqx-compose rqx-compose--rich${tallBox ? ' is-tall' : ''}`}>
         <div className="rqx-c-row">
           <textarea
@@ -3320,7 +3398,8 @@ export default function RequestPage() {
             sub: u.email,
             face: <Face name={u.name} className="pb-av mx-ap-av" />,
           }))}
-          empty={people.loading ? 'Loading people…' : 'Nobody to name here.'}
+          empty="Nobody to name here."
+          loading={people.loading ? 'Loading people…' : undefined}
           onPick={pickMention}
           onClose={() => setMentionAt(null)}
         />
@@ -3333,7 +3412,7 @@ export default function RequestPage() {
           actions={[{ label: 'Try again', onClick: () => refetchActivity() }]}
         />
       ) : activityLoading && !held ? (
-        <p className="rqp-empty">Loading the activity…</p>
+        <RingNote label="Loading the activity…" />
       ) : shownEvents.length === 0 ? (
         <EmptyState size="box" icon="chat" title="No activity yet" line="Nothing has happened on this request yet. Replies, notes and changes will show here." />
       ) : (
@@ -3381,12 +3460,17 @@ export default function RequestPage() {
     summary: (
       <>
         {/* LB-559: the first read, as the working card in the summary's place, until it answers */}
+        {/* LB-571: while it reads, the box is the prototype's: is-busy runs the hairline along its
+            foot (modules.css .rqp-ai.is-busy, brRun) under the same folding head */}
         {!summary && !summaryRefused && (summaryFetching || summaryFailed) && (
-          <section className="rqp-ai">
-            <div className="rqp-ai-h">
+          <section className={`rqp-ai${summaryFetching && !summaryFailed ? ' is-busy' : ''}${aiFold ? ' is-folded' : ''}`}>
+            <button className="rqp-ai-h" type="button" aria-expanded={!aiFold} onClick={() => setAiFold((f) => !f)}>
               <span className="rqp-ai-star">{SPARK_ONE}</span>
               <span>AI Summary</span>
-            </div>
+              <span className="rqp-ai-chev">
+                <I d={DOWN} size={14} />
+              </span>
+            </button>
             <div className="rqp-ai-body">
           <ReadingCard
             key={r.id}
@@ -3495,7 +3579,7 @@ export default function RequestPage() {
     docs: (
       <>
         {docsShown.kind === 'loading' ? (
-          <p className="rqp-empty">Loading the documents…</p>
+          <RingNote label="Loading the documents…" />
         ) : docsShown.kind === 'error' ? (
           <EmptyState size="box" tone="error" line={docsShown.reason} actions={[{ label: 'Try again', onClick: () => refetchDocs() }]} />
         ) : docsShown.kind === 'empty' ? (
@@ -3573,7 +3657,8 @@ export default function RequestPage() {
       />
     ) : (
       <aside className="rqp-cpanel rqp-cpanel--tab" aria-label="Comments">
-        <CommentsEmpty anchorable={false} canStart={false} />
+        {/* the documents the comments sit on are still being read (LB-571) */}
+        {docsShown.kind === 'loading' ? <RingNote label="Loading the comments…" /> : <CommentsEmpty anchorable={false} canStart={false} />}
       </aside>
     ),
     details,
@@ -3623,7 +3708,8 @@ export default function RequestPage() {
             onClose={addTeam.close}
             label="Add a stakeholder"
             search="Find someone…"
-            empty={people.loading ? 'Loading people…' : 'Everybody who uses the app is already on this request.'}
+            empty="Everybody who uses the app is already on this request."
+            loading={people.loading ? 'Loading people…' : undefined}
             rows={teamCandidates.map((u) => ({ key: u.id, name: u.name, sub: u.email, face: <Face name={u.name} className="pb-av mx-ap-av" /> }))}
             onPick={(id) => void changeTeam('add', id)}
           />
@@ -3776,6 +3862,12 @@ export default function RequestPage() {
           </div>
         </div>
 
+        {/* the address names a document, and the documents are still being read (LB-571) */}
+        {!doc && docId && docsShown.kind === 'loading' && (
+          <section className="rqp-right">
+            <OpeningNote text="Opening the document…" />
+          </section>
+        )}
         {doc && ver && (
           <section className={`rqp-right${cmtPane || chgOpen ? ' has-cmts' : ''}`}>
             <header className="rqp-bar">
@@ -4169,6 +4261,8 @@ export default function RequestPage() {
             on: d.id === doc?.id,
             lead: <Tile kind="file" ext={extOf(d.title)} />,
             name: shortTitle(d, cpName),
+            // a long name ends in … in the list; its whole title on hover (proof.a-long-nda-in-the-view-and-the-panel)
+            title: titleOf(d),
             sub: d.versions.length ? `v${d.versions.length} · ${pbWhen(d.versions[d.versions.length - 1]!.when)}` : undefined,
             run: () => openDoc(d.id),
           }))}
@@ -4553,6 +4647,19 @@ export default function RequestPage() {
         />
       )}
 
+      {/* THE ROOM'S CONFIRM (LB-953): a note to the asker where somebody outside the request is
+          in the channel. Cancel posts nothing and leaves the words in the box. */}
+      {roomAsk && (
+        <ClaviaConfirm
+          key={roomAsk.view.key}
+          {...roomConfirmAsk(roomAsk.view, r.request_key)}
+          tone="primary"
+          disabled={posting || sayGate.busy}
+          onConfirm={() => void postConfirmed(roomAsk)}
+          onClose={() => setRoomAsk(null)}
+        />
+      )}
+
       {pausePopupShows(pausePopup, pausedIds, legal) && (
         <WordPausedDialog docs={docs} legalAdmin={isLegalAdmin(signedIn)} onClose={() => setPausePopup((s) => closePausePopup(s, pausedIds))} />
       )}
@@ -4608,83 +4715,44 @@ export default function RequestPage() {
         />
       )}
 
-      {/* THE MESSAGE COMPOSER (LB-177). The house dialog, the one this page already uses for
-          the delete and `StatusButton` for a backwards move — not a third dialog style.
-
-          IT MUST NOT PROMISE DELIVERY, and that is the whole reason it is a dialog rather
-          than a one-line popover: there is a sentence here a person has to be able to read
-          before they press. `Legal Intake | Add Note` writes one activity line and nothing
-          else — no connector, no mail, no Slack — so `to` and `via` are recorded, not acted
-          on (legal-activity.legal-intake-add-note.r.nothing-leaves-the-app). The reference's
-          lead reads "Goes to Priya in Outlook"; this one says where the message will be read.
-
-          AND IT SAYS WHAT THE SEND WILL DO TO THE REQUEST, before the press and not after
-          it, because a question moves the status. */}
-      <AlertDialog open={msgOpen} onOpenChange={(o) => !o && setMsgOpen(false)}>
-        <AlertDialogContent
-          // Radix puts the focus on Cancel when an alert dialog opens, which is right for a
-          // confirmation and wrong for a box you came here to type in.
-          onOpenAutoFocus={(e) => {
-            e.preventDefault()
-            msgBox.current?.focus()
+      {/* THE MESSAGE COMPOSER (LB-177), in the prototype's dialog (`noteDlg`). It says where the
+          message goes before the press: out to the asker's thread on a request joined to one
+          (LB-953, after showing who else is in that channel and asking a confirm when anybody
+          there is outside the request), and recorded on the request, not sent, on any other.
+          And it says what the press does to the status when a question moves it. */}
+      {msgOpen && (
+        <MessageRequesterDialog
+          first={first}
+          lead={
+            joined
+              ? `Goes to ${first} in ${channel?.name ?? sourceLabel(r.source)}`
+              : `Goes on ${r.request_key} for ${first}, who reads it in their requester view. Nothing is sent.`
+          }
+          value={msg}
+          onChange={setMsg}
+          hint={
+            isOpen(r) && canWorkRequest(signedIn, r.assignee_user_id) && msg.includes('?')
+              ? `It asks a question, so ${r.request_key} is marked as waiting on ${first}.`
+              : null
+          }
+          room={
+            msgToRoom && (
+              <>
+                <RoomNote view={room} loading={channelRoom.loading} />
+                {msgAsked && room && <p className="rqp-empty">{roomConfirmAsk(room, r.request_key).lead}</p>}
+              </>
+            )
+          }
+          action={msgAsked ? 'Yes, send it' : joined ? 'Send' : 'Post'}
+          busy={posting || msgGate.busy}
+          canSend={!!msg.trim() && !posting && !msgGate.busy && !(msgToRoom && channelRoom.loading)}
+          onSend={() => void sendMessage()}
+          onClose={() => {
+            setMsgOpen(false)
+            setMsgRoomAsk(null)
           }}
-        >
-          <AlertDialogHeader>
-            <AlertDialogTitle>Message {first}</AlertDialogTitle>
-            <AlertDialogDescription>
-              It goes on {r.request_key} as a reply addressed to {first}, who reads it here and
-              in their own requester view. Nothing is sent: no email, and no message in{' '}
-              {channel?.name ?? (isManualSource(r.source) ? 'the channel they asked in' : sourceLabel(r.source))}.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <textarea
-            ref={msgBox}
-            className="mx-rqf-in mx-rqf-ta"
-            rows={3}
-            aria-label={`Message to ${first}`}
-            placeholder={`Ask ${first} what you need to move this on`}
-            value={msg}
-            readOnly={posting || msgGate.busy}
-            aria-busy={posting || msgGate.busy}
-            onChange={(e) => setMsg(e.target.value)}
-            // The composer's own shortcut, so one page does not hold two: Enter sends,
-            // Shift+Enter is a new line.
-            onKeyDown={(e) => {
-              if (isImeKey(e)) return
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault()
-                void sendMessage()
-              }
-            }}
-          />
-          {/* LIVE, because the question mark changes what pressing the button does. */}
-          <p className="rqp-empty">
-            {!isOpen(r)
-              ? `${r.request_key} is ${statusLabel(status, r.pipeline).toLowerCase()}, so its status is left alone either way.`
-              : !canWorkRequest(signedIn, r.assignee_user_id)
-                ? `Only the assignee or a legal admin can move its status, so it is left alone either way.`
-                : msg.includes('?')
-                ? `It asks a question, so ${r.request_key} is marked as waiting on ${first}.`
-                : `Its status is left alone unless you ask something — anything with a “?”.`}
-          </p>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={!msg.trim() || posting || msgGate.busy}
-              // THE DIALOG STAYS OPEN UNTIL THE WRITE LANDS. `preventDefault` stops Radix
-              // closing it on the click, so a refusal leaves the typed words where they are
-              // with the automation's own sentence in a toast beside them; `sendMessageOnce`
-              // closes it on the one path that succeeded.
-              onClick={(e) => {
-                e.preventDefault()
-                void sendMessage()
-              }}
-            >
-              {posting || msgGate.busy ? 'Posting…' : 'Post it to the request'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        />
+      )}
     </div>
   )
 }

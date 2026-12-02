@@ -1,0 +1,839 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae6803e662b51356ccece5e",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae6803e662b51356ccece5e",
+  "version": 26,
+  "cachedAt": "2026-11-29T09:07:24.775Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae6803e662b51356ccece5e",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793614072695,
+    "deleted": false,
+    "deployedVersion": 12,
+    "deploymentState": {
+      "deployedAt": 1795905010552,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b0b55f2a6c07448b4e1d826",
+      "status": "DEPLOYED",
+      "version": 12,
+      "workflowVersion": 25
+    },
+    "description": "Clavia's hook on session_start and post_agent_response: a hidden note listing the published playbooks, each with its current file from fetchPastArtifact (built from the saved record, so hand edits are in it). Posted when a chat starts, and after a reply only when a playbook was published, unpublished or saved since the chat's last note, whose tags carry the versions it was built from. Running before the person's message keeps the note from being the last thing the model reads.",
+    "edges": [
+      {
+        "fromNodeId": "n_pbArts",
+        "id": "next@n_pbArts@n_pbIds",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbIds",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbIds",
+        "id": "next@n_pbIds@n_pbRecs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbRecs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbRecs",
+        "id": "next@n_pbRecs@n_pbSeen",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbSeen",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbSeen",
+        "id": "next@n_pbSeen@n_pbPlan",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbPlan",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbPlan",
+        "id": "next@n_pbPlan@n_pbIf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbIf",
+        "id": "if@n_pbIf@n_pbList",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbList",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_pbList",
+        "id": "next@n_pbList@n_pbLoop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbLoop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbLoop",
+        "id": "loop@n_pbLoop@n_pbFile",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbFile",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_pbFile",
+        "id": "next@n_pbFile@n_pbAdd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbAdd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbAdd",
+        "id": "next@n_pbAdd@n_pbLoop",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbLoop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbLoop",
+        "id": "next@n_pbLoop@n_pbMsg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbMsg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbMsg",
+        "id": "next@n_pbMsg@n_pbTell",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbTell",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_pbArts",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbArts",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbIf",
+        "id": "next@n_pbIf@n_stopN",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopN",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbTell",
+        "id": "next@n_pbTell@n_stopW",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopW",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6ae6803e662b51356ccece5e",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 200160,
+    "lastPlatformUpdateOn": 1795679732206,
+    "lcName": "clavia | playbooks note",
+    "modifiedTime": 1795905012894,
+    "name": "Clavia | Playbooks note",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "note": {
+                "type": "string"
+              },
+              "written": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "agentId": {
+                "type": "string"
+              },
+              "agentResponse": {
+                "type": "string"
+              },
+              "caseId": {
+                "type": "string"
+              },
+              "queryFromInvokeAgent": {
+                "type": "string"
+              },
+              "taskId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pbArts",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "PLAYBOOK"
+                },
+                "property": "properties_artifactType"
+              },
+              {
+                "filters": [
+                  {
+                    "filter": {
+                      "operator": "EXISTS"
+                    },
+                    "property": "properties_uniqueName"
+                  },
+                  {
+                    "filter": {
+                      "operator": "IN",
+                      "value": [
+                        "g/V"
+                      ]
+                    },
+                    "property": "fg"
+                  }
+                ],
+                "operator": "OR"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "e_artifact_detail",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 200,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Published playbooks",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pbIds",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "published": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "arts": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nString HEAD = 'Published playbooks'\n\nMap pub = [:]\nasList(binding.hasVariable('arts') ? arts : null).each { Object o ->\n    Map a = asMap(o); Map p = asMap(a.properties); Map data = asMap(asMap(p.pageInputs).data)\n    String pid = str(data.entityId)\n    if (pid && str(data.entityType) in ['', 'e_playbook']) pub[pid] = [name: str(p.artifactName), artifactId: str(a.id)]\n}\nreturn [ids: (pub.keySet() as List) ?: ['none'], published: pub]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "arts": "{{ n_pbArts.outputs.objects }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Resolve the acting member and decide whether they may act on this request",
+        "title": "Their playbook ids",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pbRecs",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "IN",
+                  "value": "{{ n_pbIds.outputs.result.ids }}"
+                },
+                "property": "id"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "e_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 200,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Their saved playbooks",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pbSeen",
+        "index": 5,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.caseId }}"
+                },
+                "property": "properties_caseId"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "fan"
+                },
+                "property": "properties_type"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "service_hub_message",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "cTm",
+              "order": "DESC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 50,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The chat's latest notes",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pbPlan",
+        "index": 6,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "build": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "post": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "msgs": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pbs": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "published": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nString HEAD = 'Published playbooks'\n\nMap pub = asMap(binding.hasVariable('published') ? published : null)\nList cur = asList(binding.hasVariable('pbs') ? pbs : null).collect { asMap(it) }.findAll { pub.containsKey(str(it.id)) }.collect { Map r ->\n    Map p = asMap(r.properties); Map m = asMap(pub[str(r.id)])\n    [id: str(r.id), version: str(r.version ?: 0), name: str(p.name) ?: str(m.name), description: str(p.description), artifactId: str(m.artifactId)]\n}.sort { it.name }\n// the newest note this hook posted: the versions it was built from are tagged in it\nMap seen = null\nfor (Object o : asList(binding.hasVariable('msgs') ? msgs : null)) {\n    Object c = asMap(asMap(o).properties).content\n    String t = (c instanceof Map) ? str(asMap(c).text) : str(c)\n    if (!t.startsWith(HEAD)) continue\n    seen = [:]\n    (t =~ /\\[playbook (\\S+) v(\\d+)\\]/).each { all, i, v -> seen[i] = v }\n    break\n}\nMap now = cur.collectEntries { [(it.id): it.version] }\nreturn [post: (seen == null || seen != now) ? 'true' : 'false', build: cur ?: [[id: '', artifactId: '']]]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "msgs": "{{ n_pbSeen.outputs.objects }}",
+            "pbs": "{{ n_pbRecs.outputs.objects }}",
+            "published": "{{ n_pbIds.outputs.result.published }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Resolve the acting member and decide whether they may act on this request",
+        "title": "Changed since the chat last saw them?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 920,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pbIf",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "never"
+              },
+              "property": "{{ n_pbPlan.outputs.result.post }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Tell the chat?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceVersion": 1757,
+          "resourceName": "variable_by_unifyapps_create_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pbIf@_rr-1@y",
+        "id": "n_pbList",
+        "index": 8,
+        "inputs": {
+          "createList": {
+            "ua:type": "mappedArray"
+          },
+          "ua:title": "built files",
+          "ua:list_type": "OBJECT"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Built files",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceVersion": 38,
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pbIf@_rr-1@y",
+        "id": "n_pbLoop",
+        "index": 9,
+        "inputs": {
+          "repeatMode": "SINGLE",
+          "listSource": "{{ n_pbPlan.outputs.result.build }}",
+          "captureIterations": false,
+          "batchSize": 10
+        },
+        "skip": false,
+        "subTitle": "Loop",
+        "title": "Each playbook",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 8939,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_pbLoop@n_pbIf@_rr-1@y@l",
+        "id": "n_pbFile",
+        "index": 10,
+        "inputs": {
+          "automationId": "6ab251e5b3c7c06edc0519c4",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "artifactId": "{{ n_pbLoop.outputs.item.artifactId }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "skip": false,
+        "subTitle": "Callables",
+        "title": "Its current file (fetchPastArtifact)",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceVersion": 1759,
+          "resourceName": "variable_by_unifyapps_add_item_to_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_pbLoop@n_pbIf@_rr-1@y@l",
+        "id": "n_pbAdd",
+        "index": 11,
+        "inputs": {
+          "itemToAdd": {
+            "fileType": "{{ n_pbFile.outputs.file.fileType }}",
+            "id": "{{ n_pbLoop.outputs.item.id }}",
+            "name": "{{ n_pbFile.outputs.file.name }}",
+            "source": "{{ n_pbFile.outputs.file.source }}",
+            "sourceType": "{{ n_pbFile.outputs.file.sourceType }}"
+          },
+          "insertLocation": "END",
+          "captureAddedItem": false,
+          "listName": "{{ n_pbList.outputs.items[0] }}"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Keep it",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pbIf@_rr-1@y",
+        "id": "n_pbMsg",
+        "index": 12,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "build": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "got": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import groovy.json.JsonOutput\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nString HEAD = 'Published playbooks'\n\nMap fileOf = [:]\nasList(binding.hasVariable('got') ? got : null).collect { asMap(it) }.findAll { str(it.id) && str(it.source) }.each { Map f ->\n    fileOf[str(f.id)] = [name: str(f.name) ?: 'playbook.json', source: str(f.source), sourceType: str(f.sourceType) ?: 'CLOUD_STORAGE', fileType: str(f.fileType) ?: 'json'] }\nList rows = asList(binding.hasVariable('build') ? build : null).collect { asMap(it) }.findAll { str(it.id) }\nList L = [HEAD + ': the legal team\\'s negotiation positions, each with its current file to read, with the file-reading skill, when a question needs it. The files are only for reading: a playbook is changed from its own chat in Playbooks. This list replaces any earlier one; the bracketed tags are for the system.']\nif (!rows) L << 'None is published yet.'\nrows.each { Map r -> Map f = fileOf[str(r.id)]\n    L << ('- ' + str(r.name) + (str(r.description) ? (': ' + str(r.description).take(200)) : '') +\n          (f ? (' File: ' + JsonOutput.toJson(f) + ' [playbook ' + str(r.id) + ' v' + str(r.version) + ']') : ' (its file could not be read just now)')) }\nreturn [note: L.join('\\n')]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "build": "{{ n_pbPlan.outputs.result.build }}",
+            "got": {
+              "items": "{{ n_pbList.outputs.items[0] }}",
+              "source": "{{ n_pbList.outputs.items }}",
+              "ua:type": "mappedArray"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Resolve the acting member and decide whether they may act on this request",
+        "title": "The note",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pbIf@_rr-1@y",
+        "id": "n_pbTell",
+        "index": 13,
+        "inputs": {
+          "automationId": "67a31b86addac8605df79166",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "aiAgentId": "{{ n_start.outputs.agentId }}",
+            "caseId": "{{ n_start.outputs.caseId }}",
+            "createMessageIfAbsent": true,
+            "internalMessageType": "AGENT_INTERNAL_RESPONSE",
+            "messageContent": "{{ n_pbMsg.outputs.result.note }}",
+            "messageType": "fan"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Tell the chat",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pbIf@_rr-1@n",
+        "id": "n_stopN",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "note": "",
+            "written": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pbIf@_rr-1@y",
+        "id": "n_stopW",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "note": "{{ n_pbMsg.outputs.result.note }}",
+            "written": true
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197426,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "tags": [],
+    "version": 26,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

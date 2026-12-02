@@ -3,6 +3,7 @@
 //
 // `<Copilot>` is `<CopilotProvider>` around `<CopilotChat>`; this mounts the two itself so a
 // conversation can carry the enterprise chat's header above it (CaseChatHeader).
+import PageLoader from '@/clavia/shared/PageLoader'
 import { CopilotChat, CopilotProvider, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 // The copilot block ships its own stylesheet. Without this import the chat mounts
 // unstyled — it is a separate export, not bundled into the component.
@@ -132,6 +133,8 @@ export default function ClaviaCopilot({
         ) : (
           <CaseSendWatch onCanSend={setCanSend} onHide={setHiding} onDenied={() => navigate('/', { replace: true })} />
         )}
+        {/* the chat stays hidden while its access is checked: the ring and words in its place (LB-571) */}
+        {hiding && <PageLoader label="Opening this chat…" />}
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true" hidden={hiding}>
           <ClaviaAvatars root={chatBox} />
           <SkippedAnswers root={chatBox} />

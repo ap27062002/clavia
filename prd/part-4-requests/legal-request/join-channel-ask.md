@@ -133,8 +133,8 @@ sources:
   - pm:answers.md "with its link, and the second thread stays joined too"
 ```
 
-#### legal-request.join-channel-ask.r.two-asks-at-once-make-one-request · Two asks from one person at the same moment make one request
-**When** two asks from the same person are raised at the same moment, **the system shall** raise them one after the other, so the second finds the first and joins it.
+#### legal-request.join-channel-ask.r.two-asks-at-once-make-one-request · Two asks from one person at the same moment may make two requests, and legal cancels the extra one
+**When** two asks from the same person about the same thing are raised at the same moment, and neither finds the other to join, **the system shall** let both become requests, with nothing stopping the second, and legal cancels the extra one by hand.
 
 ```rule
 id: legal-request.join-channel-ask.r.two-asks-at-once-make-one-request
@@ -142,14 +142,15 @@ ears: event
 uses: [legal-request.f.submitter]
 cases: [same-time]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-12-01.two-asks-at-once-make-two-requests
 questions: [q.legal-request-channel-two-asks-at-once]
 level: edge
 examples: [legal-request.join-channel-ask.x.two-at-once]
-proofs: []
+proofs: [proof.two-asks-at-once-may-make-two-requests]
 sources:
   - pm:answers.md "one request: a second ask from the same person about the same thing within a short window joins the first"
+  - pm:answers.md "Two requests, legal fixes: both may become requests, and legal cancels the extra one by hand"
 ```
 
 ## 3. Examples
@@ -207,9 +208,9 @@ given:
   - Priya says yes in Slack and confirms her mail about the same Acme NDA in the same second
 when: both raisings run
 then:
-  - one request is made, and the other ask joins it
-  - read back: the Intake list shows one Acme request
-proof: none
+  - each raising may find nothing to join, so two Acme requests may be made; nothing stops the second
+  - read back: the Intake list may show two Acme requests, and legal cancels the extra one by hand
+proof: proof.two-asks-at-once-may-make-two-requests
 ```
 
 ## 4. Ripple
@@ -307,7 +308,7 @@ default_if_no_answer: the raising runs one at a time per sender address, so the 
 door: two-way
 level: edge
 who: engineering
-status: open
-answer: none
+status: answered
+answer: the third option, not the recommendation, Nishtha Sharma on 2026-12-01 - pm:answers.md "Two requests, legal fixes: both may become requests, and legal cancels the extra one by hand". Carried by dec.2026-12-01.two-asks-at-once-make-two-requests
 ```
 

@@ -41,7 +41,16 @@ export interface CardOption {
   /** The option removes the clause outright; its wording was a bracketed note, not clause text. */
   isDeletion: boolean
   description?: string
+  /**
+   * The option's own name, shown in place of its strength. A proposal from `propose_doc_edits`
+   * (./proposalCards.ts) names its wordings itself ("Mutual cap", "Option 2"); the card tool's
+   * options have none and show Strong, Moderate or Light.
+   */
+  label?: string
 }
+
+/** What the card's switch calls an option: its own name when it has one, else its strength. */
+export const optionLabel = (option: CardOption) => option.label ?? CARD_STRENGTH_LABEL[option.strength]
 
 export interface ClauseCardModel {
   /** The copilot message the card belongs to: its key, and where the card is placed. */

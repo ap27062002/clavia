@@ -1,0 +1,185 @@
+K01 block 0
+K02 block 0
+K03 block 0
+K44 block 0
+K74 block 0
+K45 block 0
+K65 block 0
+K05 block 0
+K06 block 0
+K08 block 0
+K24 warn 16 part-2-playbooks/obj-lb-playbook/00-about.md part-4-requests/legal-activity/legal-intake-change-deal-team.md part-4-requests/legal-activity/legal-intake-update-field.md part-2-playbooks/obj-lb-playbook/00-about.md:130 part-9-settings/legal-intake-settings/00-about.md:52
+K24 listed in known-faults.json at 16: it warns until it reaches 0, and blocks on any item above 16 (it fails 16 now)
+R50 report 857 feat.chat-flows.scope.four-stored-things-unused actor.clavia actor.clavia actor.docusign-connect actor.docusign-connect
+K07 block 0
+K73 block 0
+K93 block 0
+K08b block 0
+K09 block 0
+K12 block 0
+K13 block 0
+K95 warn 3 part-1-chat/feature-chat-flows.md part-4-requests/feature-intake-submit.md part-4-requests/feature-intake-submit.md
+K95 listed in known-faults.json at 3: it warns until it reaches 0, and blocks on any item above 3 (it fails 3 now)
+K14 block 0
+K15 block 0
+K15b block 0
+K17 block 0
+K18 block 0
+K19 block 0
+K20 block 0
+K21 block 0
+K22 block 0
+K23 block 0
+K26 block 0
+K77 warn 64 canvas.close.k.deleted-link canvas.close.k.empty-input canvas.open-playbook.k.deleted-link canvas.open-playbook.k.empty-input canvas.open-request.k.deleted-link
+K77 listed in known-faults.json at 80: it warns until it reaches 0, and blocks on any item above 80 (it fails 64 now)
+K82 warn 78 canvas.close.k.server-check canvas.open-playbook.k.server-check canvas.open-request.k.server-check canvas.set-expanded.k.server-check canvas.set-version.k.server-check
+K82 listed in known-faults.json at 83: it warns until it reaches 0, and blocks on any item above 83 (it fails 78 now)
+K91 warn 26 canvas.close.k.outside-value canvas.open-playbook.k.outside-value canvas.open-request.k.outside-value canvas.set-expanded.k.outside-value canvas.set-version.k.outside-value
+K91 listed in known-faults.json at 30: it warns until it reaches 0, and blocks on any item above 30 (it fails 26 now)
+K105 warn 29 canvas.close.k.outside-must-not-hold canvas.open-playbook.k.outside-must-not-hold canvas.open-request.k.outside-must-not-hold canvas.set-expanded.k.outside-must-not-hold canvas.set-version.k.outside-must-not-hold
+K105 listed in known-faults.json at 33: it warns until it reaches 0, and blocks on any item above 33 (it fails 29 now)
+K109 warn 59 chat-thread.rename legal-activity.legal-intake-change-deal-team legal-email.create legal-email.log-reply legal-email.mark-sent
+K109 listed in known-faults.json at 64: it warns until it reaches 0, and blocks on any item above 64 (it fails 59 now)
+K110 warn 126 legal-activity.legal-intake-update-field.r.a-move-into-done-masks-nothing legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo legal-activity.legal-intake-update-field.r.a-side-needs-the-waiting-status legal-activity.legal-intake-update-field.r.a-status-may-follow-any-other-but-done-is-closed
+K110 listed in known-faults.json at 196: it warns until it reaches 0, and blocks on any item above 196 (it fails 126 now)
+K96 warn 25 canvas.close.k.numeric-range canvas.open-playbook.k.numeric-range canvas.open-request.k.numeric-range canvas.set-version.k.numeric-range canvas.set-width.k.numeric-range
+K96 listed in known-faults.json at 25: it warns until it reaches 0, and blocks on any item above 25 (it fails 25 now)
+K98 block 0
+K100 warn 13 chat-thread.playbook-thread.k.lands-where chat-thread.seed.k.lands-where legal-comment.sync-comment.k.read-when-run legal-document.add.k.lands-where legal-document.open-in-editor.k.read-when-run
+K100 listed in known-faults.json at 17: it warns until it reaches 0, and blocks on any item above 17 (it fails 13 now)
+K106 warn 10 chat-thread.playbook-thread.k.lost-answer chat-thread.seed.k.lost-answer legal-document.add.k.lost-answer legal-email.create.k.lost-answer legal-repository-import.add-from-connection.k.lost-answer
+K106 listed in known-faults.json at 11: it warns until it reaches 0, and blocks on any item above 11 (it fails 10 now)
+K108 block 0
+K78 block 0
+K111 block 0
+R53 report 8 feat.template-page.scope.fallback-clauses feat.template-review.scope.notifications feat.templates-library.scope.approval-flow feat.templates-library.scope.change-many-at-once feat.templates-library.scope.contract-types-in-settings
+R47 report 0
+K79 warn 19 q.canvas-a-list-canvas-can-never-leave-full-screen q.legal-intake-settings-create-request-write-order-against-nothing-left q.legal-intake-settings-notice-deadline-on-a-day-off q.legal-intake-settings-re-route-and-a-hand-set-due q.legal-intake-settings-split-switch
+K79 listed in known-faults.json at 30: it warns until it reaches 0, and blocks on any item above 30 (it fails 19 now)
+K27 block 0
+K28 block 0
+K29 block 0
+K46 block 0
+K47 block 0
+K48 block 0
+K67 block 0
+K49 block 0
+K50 block 0
+K51 block 0
+K52 block 0
+K53 block 0
+F1 block 0
+F2 block 0
+F3 block 0
+F4 block 0
+K54 block 0
+K55 block 0
+K69 block 0
+K70 block 0
+K71 block 0
+K83 warn 35 screen.bot-turn.k.speed screen.canvas.k.speed screen.composer.k.speed screen.confirm-delete-clause.k.speed screen.confirm-delete-playbook.k.speed
+K83 listed in known-faults.json at 37: it warns until it reaches 0, and blocks on any item above 37 (it fails 35 now)
+K92 warn 36 screen.bot-turn.k.keyboard screen.canvas.k.keyboard screen.composer.k.keyboard screen.confirm-delete-clause.k.keyboard screen.confirm-delete-playbook.k.keyboard
+K92 listed in known-faults.json at 38: it warns until it reaches 0, and blocks on any item above 38 (it fails 36 now)
+K104 warn 49 screen.artifact-blocked.k.where-items-show screen.bot-turn.k.where-items-show screen.canvas.k.where-items-show screen.composer.k.where-items-show screen.confirm-delete-clause.k.where-items-show
+K104 listed in known-faults.json at 51: it warns until it reaches 0, and blocks on any item above 51 (it fails 49 now)
+K107 warn 49 screen.artifact-blocked.k.dialogs screen.bot-turn.k.dialogs screen.canvas.k.dialogs screen.composer.k.dialogs screen.confirm-delete-clause.k.dialogs
+K107 listed in known-faults.json at 51: it warns until it reaches 0, and blocks on any item above 51 (it fails 49 now)
+K87 warn 36 screen.bot-turn.k.how-records-open screen.canvas.k.how-records-open screen.composer.k.how-records-open screen.confirm-delete-clause.k.how-records-open screen.confirm-delete-playbook.k.how-records-open
+K87 listed in known-faults.json at 38: it warns until it reaches 0, and blocks on any item above 38 (it fails 36 now)
+K86 warn 32 feat.chat-ask feat.chat-ask feat.chat-canvas feat.chat-canvas feat.chat-flows
+K86 listed in known-faults.json at 34: it warns until it reaches 0, and blocks on any item above 34 (it fails 32 now)
+K85 block 0
+K75 block 0
+K76 block 0
+K80 warn 6 legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them legal-document.delete.r.a-document-out-for-signature-or-signed-warns-first obj-lb-contract-review-clause.r.the-version-text-is-one-block obj-lb-playbook.edit-description.r.the-description-is-saved-when-typing-stops obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once
+K80 listed in known-faults.json at 6: it warns until it reaches 0, and blocks on any item above 6 (it fails 6 now)
+K81 block 0
+K72 block 0
+K89 block 0
+K90 block 0
+K56 block 0
+R29 report 94 canvas.open-template.t.card canvas.open-template.t.deleted canvas.open-template.t.no-access chat-thread.template-thread.t.edit-with-chat chat-thread.template-thread.t.lets-work-on
+K57 block 0
+K68 block 0
+K58 block 0
+K59 block 0
+K60 block 0
+K66 block 0
+K61 block 0
+K62 block 0
+K63 block 0
+R44 report 3 legal-repository-document.keep.seven-years-after-expiry legal-template.keep.until-deleted obj-lb-request.keep.for-ever
+R51 report 45 conv.money.r.a-money-figure-is-a-dollar-sign-and-two-decimals canvas.open-an-output-from-its-card.r.a-memo-or-an-issues-list-carries-its-redline chat-thread.ask.r.the-trace-is-written-into-the-code chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer chat-turn.r.a-turn-has-no-id
+R52 report 83 feat.chat-ask.scope.apps feat.chat-ask.scope.composer feat.chat-ask.scope.cost feat.chat-ask.scope.model-picker feat.chat-ask.scope.no-model
+K64 block 0
+K32 block 0
+K42 block 0
+K43 block 0
+K36 block 0
+INV1 block 0 skipped: no --inventory given
+INV2 block 0 skipped: no --inventory given
+INV3 block 0 skipped: no --inventory given
+INV4 block 0 skipped: no --inventory given
+INV5 block 0 skipped: no --inventory given
+R01 report 1143 ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time canvas.open-template.r.a-gone-template-keeps-the-frame-open canvas.open-template.r.a-template-opens-beside-the-conversation canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version canvas.open-template.r.never-from-the-list
+R03 report 2 obj-lb-playbook.lb-playbook-import-from-eb~obj-lb-contract-review-clause.l.playbook-clause chat-thread.build-a-deal-review-pack~chat-turn.s.running
+R04 report 1482 conv.deleted-link.r.a-deleted-link-reads-as-deleted conv.deleted-link.r.a-person-with-no-name-reads-unknown-user conv.deleted-link.r.a-name-still-loading-shows-no-name conv.messages.r.every-message-uses-the-one-message-area conv.messages.r.repository-messages-copy-intakes
+R05 report 5 conflict=6 decided=1583 removed=218 today=219 unknown=199
+R06 report 91 q.legal-template-which-research-service q.legal-template-the-model-sees-what q.canvas-what-a-reload-keeps q.canvas-citation-chips-on-export q.canvas-citation-a-reader-who-may-not-open-the-source
+R07 report 0
+R08 report 0
+R09 report 0
+R13 report 39 chat-thread.start chat-turn.build-a-calendar chat-turn.build-a-deck chat-turn.build-a-table chat-turn.build-an-actionables-inbox
+R14 report 0
+R31 report 16 legal-activity.history.thread legal-comment.history.activity-line legal-document.history.version-line legal-email.history.activity-line legal-request.history.activity
+R15 report 17 legal-activity.legal-intake-update-field.r.a-move-backwards-warns-the-person-first legal-activity.legal-intake-update-field.r.a-waiting-side-needs-the-waiting-status legal-activity.legal-intake-update-field.r.cancelled-comes-from-the-early-statuses-and-never-from-the-finished-one legal-activity.legal-intake-update-field.r.done-is-the-end-and-nothing-reopens-it legal-activity.legal-intake-update-field~legal-request.l.followers
+R43 report 3 changes/done/chg.2026-10-30.one-empty-state.md changes/done/chg.2026-11-02.playbook-comments.md changes/done/chg.2026-11-06.lb-498-reopen-playbook-thread.md
+R45 report 6 q.canvas-track-changes-starts-on-for-which-documents q.chat-thread-which-playbook-a-summary-memo-or-list-uses q.legal-activity-mail-a-shared-document-is-emailed-with-its-file q.legal-request-mail-a-mail-that-is-not-for-legal q.legal-request-mail-a-thread-with-two-requests
+R41 report 0
+R16 report 19 dec.2026-10-29.only-the-legal-side-may-be-given-a-request dec.2026-10-30.delete-is-reversible-for-now dec.2026-10-31.comment-word-sync-in-full dec.2026-10-31.legal-request-where-the-read-boundary-sits dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat
+R17 report 221 dec.2026-10-28.delete-is-a-hard-delete dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure
+R18 report 31 dec.2026-10-29.nothing-is-masked-access-is-the-protection dec.2026-10-31.intake-people-are-platform-users dec.2026-10-31.legal-request-where-the-read-boundary-sits dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat dec.2026-10-31.simple-request-accessibility
+R19 report 1 dec.2026-10-29.a-stale-write-is-refused
+K84 warn 3 dec.2026-10-31.a-mention-is-an-id-and-a-name dec.2026-11-02.download-copies-are-swept-after-a-day dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act
+K84 listed in known-faults.json at 3: it warns until it reaches 0, and blocks on any item above 3 (it fails 3 now)
+R38 report 112 duty.intake-keep-request legal-activity.history.thread legal-activity.keep.with-request legal-activity.r.a-thread-row-is-kept-whole-and-for-ever legal-comment.keep.with-request
+R20 report 210 ai-agent-user-setting.r.the-chat-reads-the-profile ai-agent-user-setting.save-profile-field.r.names-trimmed-instructions-as-typed ai-agent-user-setting.set-digest-time.r.the-time-before-they-pick ai-agent-user-setting.set-digest-time.r.the-times-offered ai-agent-user-setting.set-digest-time.r.where-it-is-kept
+R21 report 5 legal-activity.post-update-to-channel.r.an-update-that-cannot-be-posted legal-email.r.never-sends-only-drafts legal-repository-document.set-terminated.r.the-dropdown-has-three-choices legal-template.fill-with-clavia.r.one-fill-at-a-time-and-unreadable-files legal-template.r.a-dialog-while-its-call-runs
+R22 report 92 canvas.open-template.r.the-frame-draws-the-template-page chat-thread.r.chat-does-what-the-ai-flows-do conv.template-drafting.r.the-plan-labels legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side legal-activity.r.the-routing-line-is-kept-and-not-shown
+R24 report 5 legal-document.delete~legal-comment.l.document legal-repository-document.erase-after-retention~legal-repository-import.l.document legal-request.delete~legal-activity.l.request legal-request.delete~legal-comment.l.request legal-request.delete~legal-document.l.request
+R25 report 0
+R26 report 25 chat-turn.show-proposals-on-a-document.r.a-document-opened-to-edit-is-untouched legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status legal-repository-document.r.an-older-clavia-document-has-no-request legal-repository-document.r.the-keys-the-request-does-not-give legal-template.describe.r.case-known-type-we-dont-have
+R27 report 2 dec.2026-11-21.another-writer-is-offered-to-the-deal-team dec.2026-11-21.another-writer-is-offered-to-the-deal-team
+R28 report 5 legal-document legal-email legal-template-version obj-lb-document-version skill
+R30 report 7 chat-thread.remove~legal-template.l.conversation chat-thread.remove~obj-lb-playbook.l.chat legal-document.delete~legal-document.l.artifact legal-request.delete~legal-activity.l.request legal-request.delete~legal-comment.l.request
+R32 report 176 decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md:21 decisions/dec.2026-10-29.masked-text-reads-masked-once-done.md:14 decisions/dec.2026-11-05.a-draft-declares-no-deal-and-draft-files.md:36 decisions/dec.2026-11-10.an-edit-clears-a-versions-approval.md:57 decisions/dec.2026-11-11.a-request-delete-is-refused-until-every-copy-can-be-erased.md:59
+R34 report 1 check-crashed
+R39 report 29 chat-thread.ask legal-activity.legal-intake-add-note legal-activity.legal-intake-update-field legal-activity.post-update-to-channel legal-activity.send-reply-to-channel
+J1 block 0
+J2 block 0
+J3 block 0
+J4 block 0
+J5 block 0
+J6 block 0
+J7 block 0
+J8 block 0
+J9 block 0
+R35 report 16 canvas.close canvas.open-playbook canvas.open-request canvas.set-expanded canvas.set-version
+R36 report 0
+R37 report 0
+D1 block 0 skipped: no --done given
+D2 block 0 skipped: no --done given
+D3 block 0 skipped: no --done given
+D4 block 0 skipped: no --done given
+D5 block 0 skipped: no --done given
+R10 report 0 skipped: no --inventory given
+R11 report 0 skipped: no --inventory given
+R12 report 0 skipped: no --inventory given
+R23 report 0 skipped: no --inventory given
+R42 report 0 skipped: no --inventory given
+R46 report 0 skipped: no --inventory given
+R40 report 0 skipped: no --inventory given
+R48 report 0 skipped: no --inventory given
+R49 report 0 skipped: no --inventory given

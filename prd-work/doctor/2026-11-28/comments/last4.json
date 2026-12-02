@@ -1,0 +1,18 @@
+[
+ {
+  "issue": "LB-1098",
+  "body": "Answer: A, decided by Vinay Khatri on 29 Nov 2026. Activity lines are kept as legal activity rows with a template id. Each keeps ids and the event, plus the detail value and the field and style names as they were. They are kept as long as the template and erased with it. Note: the options changed in the book after the Drafts made line was taken out on 28 Nov, so no line holds a counterparty now."
+ },
+ {
+  "issue": "LB-1106",
+  "body": "Follow-up to the answer above, by Vinay Khatri on 29 Nov 2026. Clavia gets its own Word editor, so both modes edit the Word file itself. The Word file is kept in SharePoint when it is connected, and in the app's own file storage when it is not. If SharePoint drops in Word mode, the wording is read only until it is back."
+ },
+ {
+  "issue": "LB-1101",
+  "body": "Answer: B, decided by Vinay Khatri on 29 Nov 2026. A wording suggestion lives only as a tracked change in the template's Word file. Field and detail suggestions go in a list on the template row. Each accept or reject writes an Activity line. Why: the Word file is the one true copy (LB-1106). A second record of each change would have to be kept in step with Word."
+ },
+ {
+  "issue": "LB-1105",
+  "body": "Answer: A, decided by Vinay Khatri on 29 Nov 2026. One named service for web and legal search. A search holds only words with no customer data. Deep web research is offered only while that service is on. To do: Pranshu and Naman name the service. Why: Upload and Extract keep the Market standard choice, which needs outside search."
+ }
+]

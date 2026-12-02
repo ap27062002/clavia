@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How a template's published versions are kept",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEngineering answers this. Publish, Versions and Restore a version all depend on how versions are saved. It is hard to change once templates are published.\n\n**Question for the PM**\nHow are a template's published versions kept: one row per version, or a list inside the template's row?\nA. One row per version, written once, naming its template, as a playbook's versions are.\nB. A list inside the template row, added to at each Publish.\n\n**Done when**\n- Engineering picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: one row per version, written once, naming its template, as a playbook's versions are.\n\n**For the developer**\n- Book question q.legal-template-version-is-its-own-row, a one-way door\n- Answered by engineering\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-version-is-its-own-row`\n\nBook text version: e38ae3766b7d\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "high",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-version-is-its-own-row"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-version-is-its-own-row"
+      }
+    ]
+  }
+}

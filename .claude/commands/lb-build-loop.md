@@ -21,6 +21,20 @@ One engine, so every loop builds the same way and a lesson learned once (lb-impr
   - `--finish <PR>`: stages 5 to 7 on a PR a worker opened. Used by lb-sweep-loop's lead, one at a time.
 - `--qa`: the local server talks to the QA tenant. `--no-merge`: stop at a green, verified PR.
 
+## A parent ticket (one with sub-tickets)
+
+The ticket has sub-tickets: build the shared part first, then the sub-tickets side by side on top of it. The AI Factory
+build loop does this itself (its steps `parent_plan` and `fan_out`, in `.claude/lb-loops/steps/build/`); here, follow the
+same two files:
+1. `parent_plan.md`: is there a shared part (the parent's own text asks for something, or two or more sub-tickets need the
+   same UI that does not exist yet)? Already in an open PR titled `LB-<parent>:` or on main: do not build it again.
+2. Shared part: build only it, as this ticket, on the parent's key, with an empty named place for each sub-ticket's control.
+   Its PR title starts `LB-<parent>:`.
+3. Then one worker per lane (`--worker`, in parallel), each branched from the shared part's branch, its PR based on it
+   (stacked). Sub-tickets that edit the same file, or need each other, are one lane, in order.
+4. The design link (the parent's prototype) goes to every sub-ticket. Screens are compared with it in stage 5
+   (`proto.mjs`, see `.claude/lb-loops/references/prototype.md`), for looks only, never behaviour.
+
 **Never ask permission between stages.** Stop only for a one-way door (return it to the caller as `needs-pm`) or a
 sign-in the cookie cannot give (ask the runner once, with the address; in `--worker`/unattended runs, return
 `ready` instead of waiting).
@@ -31,11 +45,18 @@ sign-in the cookie cannot give (ask the runner once, with the address; in `--wor
 Only that worktree from now on. Read code on this fresh `origin/main` copy, never on an older local branch.
 
 **2. Slice first, before any code.** From `WT`, dev-loop's `pick` for this ticket: `size_slice.py` decides short
-(S1 check-today + `write_short_slice.py`) or full (S1 to S5); `full` wins a tie; never add a gap row by hand. A line
+(S1 check-today + `write_short_slice.py`) or full (S1 to S5); `full` wins a tie; never add a gap row by hand.
+The ticket's rows have no gap row or slice (a QA or person ticket): make them by script, never stop for it:
+`python3 .claude/lb-loops/scripts/add-gap-row.py --ticket LB-<n> --slug <words> --book-id <row>... --code-does "..." --source '<alias>:<path> "<code, no double quote>"'`
+(book silent: add the rule through write-prd first). It writes `prd-work/gaps/done/lb-<n>.json`, runs join.py and the gap check. A line
 stopping on an open PM question ends the build: return `needs-pm` with the question.
 
 **3. Build.**
 - Book error in the brief: change the book first (write-prd), `build.py` + changed-pages `check.py` clean.
+- Screen changes: the prototype is the design (`.claude/lb-loops/references/prototype.md`). Find its screen
+  (`node .claude/lb-loops/scripts/proto.mjs find "<route> <title>"`), read that screen's prototype source, and build the
+  same controls, words, order, icons, sizes, colours and spacing with the app's tokens. Behaviour still comes only from
+  the book. A looks ticket with no prototype screen stops: return `needs-pm` ("no prototype screen for <route>").
 - Code, in the style around it. List every caller before touching shared code (`grep -rn`); fix at the root.
   Search before writing a new helper; write `searched: <pattern>` in the PR notes. Pure logic gets a vitest test.
   Fix the brief's brothers too when they are small; list the rest for the caller.
@@ -46,18 +67,29 @@ stopping on an open PM question ends the build: return `needs-pm` with the quest
   returns `needs-backend`.
 
 **4. Local checks and PR.** `cd app && npx tsc --noEmit -p tsconfig.app.json` and `npx vitest run <touched folders>`.
+`bash .claude/lb-loops/scripts/ci-local.sh` (the PR check's JSON, conflict-marker, gap-list and book checks). After merging main use `sync_main.sh`: it rebuilds the generated files and the gap list.
 Self-review `git diff origin/main...HEAD`. Commit, push, open the PR as a **draft** with legal-brain.md's body
 ("Browser verification: pending" until stage 5). `--worker` stops here and returns.
 
 **5. Browser.** `preview_start {name: "<LAUNCH>"}`; sign in with dev-loop's
 `sign_in_browser.py --to http://localhost:<PORT><page>`, then open `http://localhost:8765/` once. Landing on `/login`
 means the cookie expired (ask once, or return `ready` when unattended). Check every point of gate 4 at 1440x900
-first; measure, do not eyeball; screenshot the fixed state; compare with the prototype screen when looks matter.
+first; measure, do not eyeball; screenshot the fixed state.
+Screen changes get the measured prototype compare, the same as the AI Factory loop: set `NODE_PATH` (a node_modules
+with playwright-core, e.g. `~/.claude/skills/figma-match/engine/node_modules`), `CHROME_PATH` (a headless Chromium) and
+`LB_DEV_URL=http://localhost:<PORT>`; sign in once with `pw-login.mjs lb-qa-lawyer` (the QA login as
+`SECRET_LB_QA_LAWYER_USERNAME` / `_PASSWORD` in env, never printed); then per state `proto.mjs shot`, `pw-check.mjs
+--dump --root main` and `proto.mjs compare`. Every table row is a failure unless prototype.md rule 5 allows it, and
+`.loop/proof/match/parity.md` goes in the PR body.
+Judge every result by legal-brain.md "What counts as expected": each check quotes its book row; no row, a
+failure that shows nothing, or sibling screens that now differ in the same case is a book gap. A gap is never merged:
+open the PR as a draft naming it, and return `needs-pm` with the gap's question.
 A failure goes back to stage 3 (in `--finish`, back to the worker with `SendMessage`); after 2 failed rounds return
 `failed` with the evidence. Stop the dev server when done unless the runner is using it.
 
 **6. Review.** The `code-review` skill at high effort on the PR (a fresh `Agent`, `model: "opus"`, in `--finish`).
-Fix every real finding, re-run tsc/vitest, re-check in the browser what the fixes touched, push.
+Fix every real finding, re-run tsc/vitest, re-check in the browser what the fixes touched, push. A review finding
+that is a book gap (no source, or siblings differ) is not fixed by guessing: return `needs-pm`.
 
 **7. Merge.** `bash .claude/lb-loops/scripts/sync_main.sh <WT>` (exit 3: resolve the real conflict by reading
 both sides, run again). Push. `gh pr checks <n> --watch` in the background. When all 7 gates hold and `--no-merge`

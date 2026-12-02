@@ -137,3 +137,25 @@ describe('reading an unapplied apply out of the records', () => {
     ]);
   });
 });
+
+describe('the Google Docs sidebar’s own sentences', () => {
+  it('ambiguous: Google has no cursor tie-break, so it never says to go to the clause and apply it there', () => {
+    const google = applyOutcomeMessage('ambiguous', 'google');
+    expect(google).not.toContain('Go to the clause');
+    expect(google).toContain('more than once');
+    expect(google).toMatch(/unique|by hand/);
+  });
+
+  it('ambiguous: Word keeps its own sentence', () => {
+    expect(applyOutcomeMessage('ambiguous')).toBe(APPLY_MESSAGES.ambiguous);
+    expect(applyOutcomeMessage('ambiguous', 'word')).toBe(APPLY_MESSAGES.ambiguous);
+  });
+
+  it('edited-meanwhile: a failed card that says to try again, not the changed-since sentence', () => {
+    expect(applyCardStateFor('edited-meanwhile')).toBe('failed');
+    const google = applyOutcomeMessage('edited-meanwhile', 'google');
+    expect(google).toContain('The document was being edited at the same moment');
+    expect(google).toContain('Try again.');
+    expect(google).not.toBe(applyOutcomeMessage('changed-since', 'google'));
+  });
+});

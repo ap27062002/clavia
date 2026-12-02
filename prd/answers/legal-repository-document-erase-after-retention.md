@@ -16,8 +16,8 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 - **Started from:** Repository retention erase (timer).
 - **Where the code starts it:** `actor.repository-retention-timer`.
 - **Its own rules:** 11 (8 decided, 3 unknown).
-- **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
-- **At a glance:** legal-repository-import.l.document → cascade; legal-repository-import.l.document → cascade; people in legal-repository-document.s.past-retention → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Linked things it reaches:** 4 rows. **People part way through:** 1 rows.
+- **At a glance:** legal-repository-import.l.document → cascade; legal-review-row.l.repository-document → keep; legal-repository-import.l.document → cascade; legal-review-row.l.repository-document → keep; people in legal-repository-document.s.past-retention → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -123,6 +123,8 @@ nobody is told ahead of a document becoming due by time passing alone
 
 - **legal-repository-import.l.document** (legal-repository-import → legal-repository-document): **cascade**. The import the erased document came from is erased with it; a Clavia document's certificate is erased too, as its own file and not by this link (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate).
   - Rule [legal-repository-document.erase-after-retention.r.erases-what-is-past-retention](../part-6-vault/legal-repository-document/erase-after-retention.md) · Each run erases every document past retention, with its fields, import and file (its words are above).
+- **legal-review-row.l.repository-document** (legal-review-row → legal-repository-document): **keep**. When the erased document is a row of one or more review tables, each row stays with its answers, comments and History, marked No longer in the Repository under its name; the document no longer opens from it.
+  - Rule [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) (decided): **When** the Repository document a row reads is deleted from the Repository (legal-repository-document.delete) or erased after its seven years (legal-repository-document.erase-after-retention), **the system shall** keep the row in every table that holds it, with its answers, their comments and their History, show No longer in the Repository under its name, and no longer open the document from the row or from a citation; a later reading (a new column, a re-run) skips the row, so its kept answers stay as they are and a new column's cell on it stays empty.
 
 ### Things that point at this legal-repository-document, when it is deleted
 
@@ -130,6 +132,8 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
 
 - **legal-repository-import.l.document** (legal-repository-import stores it at `repositoryDocumentId`): **cascade**. Home: [legal-repository-import.l.document](../part-6-vault/legal-repository-import/00-about.md).
   - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) (decided): **When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from, its stored file and, for a Clavia document, its certificate of completion, together and for good, so nothing of the document is left to open, find, list or download; the Intake request keeps its own copy of the certificate.
+- **legal-review-row.l.repository-document** (legal-review-row stores it at `repositoryDocumentId`): **keep**. Home: [legal-review-row.l.repository-document](../part-10-review-tables/legal-review-row/00-about.md).
+  - Rule [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (its words are above).
 
 ## 4. People part way through
 
@@ -138,7 +142,9 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
 
 ## 5. Step kinds and triggers it reaches
 
-None: no kind runs it, it edits no kind list, it writes no history type, and no kind stores a link it reaches.
+Step kinds, content kinds and filters that store a link it reaches (section 3 says what happens to each link):
+
+- legal-review-row.l.repository-document: Repository — picked in Add from Repository, found by a search, or named in the chat; only what the person may open there. The document is read where it is (kind.legal-review-source.repository).
 
 ## 6. History rows it writes
 
@@ -164,6 +170,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
+- [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (decided).
 - [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) · A delete takes the document's custom fields, its import and its stored file with it (decided).
 
 ## 10. Open questions on the way

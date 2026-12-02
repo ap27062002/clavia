@@ -1,0 +1,4782 @@
+{
+  "feature": "feat.playbooks-list",
+  "part": "part-2-playbooks",
+  "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+  },
+  "not_applicable": [],
+  "cases": [
+    {
+      "id": "qa.ui.playbooks-list.normal-columns-and-default-sort",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "normal",
+      "title": "The Playbooks list draws its six columns and starts on Last updated, newest first",
+      "description": "Every person who opens Playbooks lands here. If the columns or the first order are wrong, the newest work is not where people look for it.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see at least 2 playbooks with different Last updated dates"
+      ],
+      "steps": [
+        "open /playbooks",
+        "wait until 'Loading playbooks…' is gone"
+      ],
+      "expected": [
+        "screen: the table head reads exactly Name, Status, Clauses, Version, Owner, Last updated, in that order",
+        "screen: the Last updated heading has aria-sort='descending' and every other heading aria-sort='none'",
+        "screen: the rows' updated_at values read top to bottom never increase",
+        "fail if: a column is missing, renamed or out of order, or the first order is not newest first"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "book.screens-part-2-playbooks",
+          "quote": "newest change first, with Name, Status, Clauses, Version, Owner and Last updated"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.sort",
+          "quote": "it starts on Last updated, newest first"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/playbooks.js",
+          "quote": "{ key: 'updated', label: 'Last updated' },"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.normal-version-and-clauses-figures",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "normal",
+      "title": "A published row shows its published version and a counted Clauses figure; a clause-less draft shows 0",
+      "description": "Reviewers pick a playbook by its published version. A draft version number or a wrong clause count on a published row misleads the person choosing which playbook a review uses. Rule: obj-lb-playbook.r.the-list-figures.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "make a draft playbook named 'QA test only - playbooks-list - fig-a' with New Playbook and add 2 clauses; publish it with a link name",
+        "make a second draft 'QA test only - playbooks-list - fig-b' with no clause",
+        "open /playbooks and wait until every Clauses cell is a number",
+        "search 'QA test only - playbooks-list - fig'"
+      ],
+      "expected": [
+        "screen: the row 'QA test only - playbooks-list - fig-a' shows Status Published, Clauses 2 and Version v<its published_version>",
+        "screen: the row 'QA test only - playbooks-list - fig-b' shows Clauses 0 and Version v<its own version>",
+        "fail if: a published row shows a version other than published_version, or a clause-less row shows a dash once the count read answered"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-figures",
+          "quote": "0 for a playbook that read found no clause for"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-figures",
+          "quote": "the version reviews use for a published playbook or the playbook's own version number otherwise"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - fig-a, QA test only - playbooks-list - fig-b",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.normal-status-filter-marks",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "normal",
+      "title": "The status menu lists Any status, Published, Draft, Archived, each with its mark, and ticks the one in use",
+      "description": "The status menu is how a reviewer finds only the published playbooks. A missing row or the wrong mark makes the filter unreadable at a glance. Rule: screen.playbooks-list-screen.status-filter.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "open /playbooks",
+        "press the status button that reads 'Any status'"
+      ],
+      "expected": [
+        "screen: the menu holds 4 rows reading exactly Any status, Published, Draft, Archived",
+        "screen: each row's mark element has data-st any, live, draft, archived in that order, and Any status carries the tick",
+        "screen: the Published mark is the green ring, Draft the amber half-ring, Archived the grey dash, Any status the empty ring (the same glyph as the Status cells)",
+        "fail if: a row is missing, the tick is on another row, or a mark differs from that status's Status cell"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.status-filter",
+          "quote": "Published a green ring, Draft an amber half-ring, Archived a grey dash"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.status-filter",
+          "quote": "Any status an empty ring"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.empty-no-status",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "empty",
+      "title": "With no playbook to show and no status chosen, the list says Create a Playbook and offers New Playbook",
+      "description": "A new lawyer's first visit. A blank table with headers over nothing gives no next step. Rule: screen.playbooks-list-screen.empty-new-playbook.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer owns no playbook and may see none, or the run uses a search-free empty view: if the tenant has playbooks this lawyer may see, run on a fresh test lawyer or mark not-run"
+      ],
+      "steps": [
+        "open /playbooks",
+        "wait until 'Loading playbooks…' is gone"
+      ],
+      "expected": [
+        "screen: the empty state's title reads exactly 'Create a Playbook'",
+        "screen: a button reading 'New Playbook' is inside the empty state",
+        "screen: the table body holds 0 rows",
+        "fail if: a spinner stays, or only table headers show over a blank"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "book.screens-part-2-playbooks",
+          "quote": "with no status chosen, \"Create a Playbook\" and New Playbook"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.empty-new-playbook",
+          "quote": "the empty table, with no status chosen or under Draft"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.empty-under-each-status",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "empty",
+      "title": "An empty status view names its status: Nothing published, No drafts, Nothing archived",
+      "description": "A person filtering by status must tell an empty view from a broken one. Only Draft offers New Playbook there. Rule: screen.playbooks-list-screen.empty-new-playbook.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "no search is typed (a search would show the no-match line instead)",
+        "for each status read, the lawyer may see no playbook in that status; a status view that has rows is recorded as not-run for that part"
+      ],
+      "steps": [
+        "open /playbooks",
+        "pick Published in the status menu",
+        "read the empty state",
+        "pick Draft",
+        "read it",
+        "pick Archived",
+        "read it"
+      ],
+      "expected": [
+        "screen: under Published with no row, the empty title reads exactly 'Nothing published' and no New Playbook button is in it",
+        "screen: under Draft with no row, the title reads exactly 'No drafts' and a 'New Playbook' button is in it",
+        "screen: under Archived with no row, the title reads exactly 'Nothing archived' and no New Playbook button is in it",
+        "fail if: any view with 0 rows shows the no-status words 'Create a Playbook' or a blank"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "book.screens-part-2-playbooks",
+          "quote": "under a status, \"Nothing published\", \"No drafts\" or \"Nothing archived\""
+        },
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.empty-new-playbook",
+          "quote": "the empty table, with no status chosen or under Draft"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.empty-search-finds-nothing",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "empty",
+      "title": "A search that finds nothing says one line, No playbook matches that search.",
+      "description": "People search by name or owner. A search with no hit must say so, not look like an empty library.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see at least 1 playbook"
+      ],
+      "steps": [
+        "open /playbooks",
+        "type 'zz-qa-no-such-playbook-7f3' in the box whose placeholder reads 'Search'"
+      ],
+      "expected": [
+        "screen: the table body holds 0 rows",
+        "screen: one line under the table head reads exactly 'No playbook matches that search.'",
+        "screen: the empty-state title 'Create a Playbook' is not shown",
+        "fail if: the line differs by a letter, or the no-playbooks empty state shows instead"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "book.screens-part-2-playbooks",
+          "quote": "a search that finds nothing says \"No playbook matches that search.\""
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/playbooks.js",
+          "quote": "No playbook matches that search."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.empty-state-body-words",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "words",
+      "title": "The empty states' second lines are words the book never names",
+      "description": "The code draws a second line under each empty title (for example 'Define playbooks with baselines, fallbacks, and negotiation guidelines for contract reviews'). The book names only the titles, so the PM has not agreed these words.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "an empty view as in qa.ui.playbooks-list.empty-under-each-status"
+      ],
+      "steps": [
+        "open /playbooks with no playbook to show, read the empty state's second line",
+        "repeat under Published, Draft and Archived"
+      ],
+      "expected": [
+        "screen: record the second line of each of the 4 empty states, word for word",
+        "screen: each line is one the PM has agreed in the book (none is today)",
+        "fail if: any second line is shown that the book does not hold"
+      ],
+      "oracle": [
+        {
+          "kind": "code",
+          "ref": "app/src/clavia/playbooks/PlaybooksListScreen.tsx",
+          "quote": "Define playbooks with baselines, fallbacks, and negotiation guidelines for contract reviews"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.loading-held-read",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "loading",
+      "title": "While the playbook read is out the list says Loading playbooks… and Clauses cells show a dash, never 0",
+      "description": "On a slow tenant the read takes seconds. A blank or a 0 count read as true would mislead; the words must hold until every page answers. Rule: obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time, obj-lb-playbook.r.the-list-says-what-went-wrong.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the driver delays every OBJ_lb_playbook read by 3 s and every clause-count read by a further 3 s"
+      ],
+      "steps": [
+        "open /playbooks",
+        "read the screen at 1 s",
+        "read the Clauses cells at 4 s"
+      ],
+      "expected": [
+        "screen: at 1 s the text 'Loading playbooks…' is shown and no table row is drawn",
+        "screen: at 4 s every row's Clauses cell reads '—' (the dash), and none reads 0",
+        "screen: when the counts answer, every Clauses cell is a number",
+        "fail if: the list draws headers over a blank, a Clauses cell shows 0 then changes, or the loading words stay after the read answers"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time",
+          "quote": "show \"Loading playbooks…\" until every page answers"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-says-what-went-wrong",
+          "quote": "show a dash, never 0, in every Clauses cell while the clause-count read is out"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.loading-no-flash",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "loading",
+      "title": "A playbook read that answers under 300 ms does not flash the loading words",
+      "description": "A fast tenant should not blink 'Loading playbooks…' on every visit. The book does not set a hold time, so this is a judgement for the PM.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "no network delay; the read answers under 300 ms"
+      ],
+      "steps": [
+        "open /playbooks with a performance recording",
+        "find frames that drew 'Loading playbooks…'"
+      ],
+      "expected": [
+        "screen: 'Loading playbooks…' is drawn in no frame, or for at least 300 ms once drawn",
+        "fail if: the loading words show for under 300 ms and then the table replaces them"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.error-refused-read",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "error",
+      "title": "A refused playbook read says These playbooks could not be loaded. with the refusal's reason",
+      "description": "A person whose role cannot read playbooks must learn why, not see an empty library. Rule: obj-lb-playbook.r.the-list-says-what-went-wrong.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the driver answers the OBJ_lb_playbook read with a refusal carrying the message 'Access denied'"
+      ],
+      "steps": [
+        "open /playbooks"
+      ],
+      "expected": [
+        "screen: the list reads exactly 'These playbooks could not be loaded. Access denied'",
+        "screen: no table row and no 'Create a Playbook' empty state",
+        "fail if: the reason is missing, or the browser's own error text (for example 'Failed to fetch') is shown"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "book.screens-part-2-playbooks",
+          "quote": "a refused read shows \"These playbooks could not be loaded.\" and its own reason"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-says-what-went-wrong",
+          "quote": "the list says These playbooks could not be loaded. Access denied"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.error-network-failure",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "error",
+      "title": "Any other read failure says These playbooks could not be loaded. Check your connection and try again.",
+      "description": "A dropped call has no reason meant for a person. The fixed sentence must show, never an internal error.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the driver aborts the OBJ_lb_playbook read (network error, no response)"
+      ],
+      "steps": [
+        "open /playbooks"
+      ],
+      "expected": [
+        "screen: the list reads exactly 'These playbooks could not be loaded. Check your connection and try again.'",
+        "screen: 0 table rows",
+        "fail if: 'Failed to fetch' or any stack text is shown, or the list shows the empty state"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "book.screens-part-2-playbooks",
+          "quote": "These playbooks could not be loaded. Check your connection and try again."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.error-clause-count-failed",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "error",
+      "title": "A failed clause-count read leaves a dash in every Clauses cell and says so under the table",
+      "description": "A 0 for a playbook with clauses would tell a reviewer the playbook is empty. The list must say the count is unknown. Rule: obj-lb-playbook.r.the-list-says-what-went-wrong.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see at least 1 playbook",
+        "the driver aborts the OBJ_lb_playbook_clause count read"
+      ],
+      "steps": [
+        "open /playbooks",
+        "wait until the rows are drawn"
+      ],
+      "expected": [
+        "screen: every Clauses cell reads '—'",
+        "screen: a note under the table reads exactly 'Clause counts could not be loaded.'",
+        "screen: the rows, names and statuses are still drawn",
+        "fail if: any Clauses cell reads a number, or the whole list shows an error"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "book.screens-part-2-playbooks",
+          "quote": "A failed or cut clause count shows a dash in every Clauses cell, never 0"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-says-what-went-wrong",
+          "quote": "\"Clause counts could not be loaded.\" (with a refusal's reason) when the count read failed"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.deleted-item-owner-without-name",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "deleted-item",
+      "title": "An owner the users lookup cannot name reads Unknown user, never a raw id",
+      "description": "A person who left, or a builder account, still owns playbooks. A raw id in the Owner column is noise and leaks an internal id. Rule: conv.deleted-link.r.a-person-with-no-name-reads-unknown-user.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see at least 1 playbook",
+        "the driver makes the users lookup fail (or the tenant holds a playbook made by a builder account)"
+      ],
+      "steps": [
+        "open /playbooks",
+        "wait until the rows are drawn"
+      ],
+      "expected": [
+        "screen: every Owner cell whose name the lookup did not give reads exactly 'Unknown user'",
+        "screen: no Owner cell holds a 24-character hex id",
+        "screen: the row is still listed with its name, status and date",
+        "fail if: a raw id shows, or the row is dropped"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.deleted-link.r.a-person-with-no-name-reads-unknown-user",
+          "quote": "show \"Unknown user\" in place of the name, never the raw id"
+        },
+        {
+          "kind": "book",
+          "ref": "book.screens-part-2-playbooks",
+          "quote": "a person the users lookup gives no name reads \"Unknown user\""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.long-content-scroll-in-by-25",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "long-content",
+      "title": "With more than 50 playbooks the list shows 25, then 50, then the rest as you scroll, with no count line",
+      "description": "Large legal teams hold many playbooks. The PM asked for Intake's scrolling list: no page buttons and no 'showing n of m' line. Rule: obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "sharing is on (the All tab is hidden while it is off)",
+        "the lawyer may see more than 50 playbooks under All, Any status (else make test drafts 'QA test only - playbooks-list - many-<n>' until there are)"
+      ],
+      "steps": [
+        "open /playbooks",
+        "count the rows",
+        "scroll the table to the bottom",
+        "count again",
+        "scroll to the bottom again",
+        "count again"
+      ],
+      "expected": [
+        "screen: 25 rows first, then 50, then every row the All tab counts",
+        "screen: the All tab's count is the full number from the first read, before any scroll",
+        "screen: no line under the table says how many rows are shown",
+        "fail if: more or fewer than 25 rows draw first, a page control shows, or a count line shows under the table"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time",
+          "quote": "draw 25 rows at a time as the person scrolls, with no line under the table that says how many"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time",
+          "quote": "25 rows show first, then 50, then all 60"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - many-<n> only if the tenant has fewer than 51 visible playbooks",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.long-content-long-name",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "long-content",
+      "title": "A 200-character playbook name stays on one line with an ellipsis and does not push the columns off",
+      "description": "Lawyers name playbooks after long contract titles. A name that wraps or widens the table hides the Owner and date columns.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "make a draft named 'QA test only - playbooks-list - long-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+        "open /playbooks and search 'QA test only - playbooks-list - long-'"
+      ],
+      "expected": [
+        "screen: the Name cell's text has text-overflow ellipsis and the row height equals the other rows'",
+        "screen: the table's scrollWidth is not larger than its clientWidth at 1280 wide",
+        "fail if: the name wraps to two lines or the Last updated column is pushed out of view"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - long-<180 x>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.narrow-1024-and-768",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the list keeps its search, status menu and row menus in reach",
+      "description": "Lawyers review on laptops and split screens. A clipped row menu or a hidden search stops the job.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see at least 1 playbook"
+      ],
+      "steps": [
+        "open /playbooks at 1024 wide",
+        "open the first row's More Actions menu",
+        "resize to 768 wide",
+        "open it again"
+      ],
+      "expected": [
+        "screen: at both widths document.scrollingElement.scrollWidth equals clientWidth (no horizontal page scroll)",
+        "screen: the Search box, the status button and each row's More Actions button are fully inside the viewport",
+        "screen: the opened row menu is fully inside the viewport",
+        "fail if: any of these is clipped or needs a horizontal scroll"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.transition-tab-switch",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "transition",
+      "title": "Switching tabs slides the underline and redraws the rows once, from the top",
+      "description": "A jumping underline or a double draw reads as a glitch on the screen people use most.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "sharing is on",
+        "the lawyer owns at least 1 playbook and may see at least 1 of another's"
+      ],
+      "steps": [
+        "open /playbooks",
+        "scroll the table down",
+        "press the tab 'Yours'",
+        "press the tab 'Shared with you'"
+      ],
+      "expected": [
+        "screen: the tab underline moves to the pressed tab with a transform transition (no jump frame at x=0)",
+        "screen: the rows redraw once per press, the table scrolled back to its first row",
+        "fail if: the underline jumps from the left edge, or the rows draw twice"
+      ],
+      "oracle": [
+        {
+          "kind": "code",
+          "ref": "app/src/clavia/shared/ListPage.tsx",
+          "quote": "the underline slides under the selected tab"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.transition-open-from-list",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "transition",
+      "title": "Opening a row shows the playbook's grey frame with Opening the playbook…, then the playbook, with no fade-in",
+      "description": "The open from the list is the feature's last step. A blink or fade between the frame and the playbook reads as the page loading twice. Rule: obj-lb-playbook.r.a-link-opens-one-playbook.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer owns at least 1 playbook",
+        "the driver delays the playbook reads by 2 s"
+      ],
+      "steps": [
+        "open /playbooks",
+        "press the name of a playbook the lawyer owns",
+        "record the frames until the playbook is drawn"
+      ],
+      "expected": [
+        "screen: the address becomes /playbooks/<its key>",
+        "screen: while the reads are out, the sheet reads 'Opening the playbook…' inside the grey frame",
+        "screen: no element of the frame or of the playbook has an opacity below 1 in any recorded frame",
+        "fail if: the screen goes blank between the list and the frame, or the playbook fades in"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.a-link-opens-one-playbook",
+          "quote": "with no fade-in of the frame or of the playbook drawn over it once it answers"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.keyboard-row-and-menus",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "keyboard",
+      "title": "Tab reaches each row, Enter opens it, and Escape closes the status and row menus",
+      "description": "Keyboard users and fast reviewers move through the list without a mouse. The book names no keys here, so this is for the PM.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see at least 1 playbook"
+      ],
+      "steps": [
+        "open /playbooks",
+        "press Tab until the first row has focus",
+        "press Enter",
+        "go back to /playbooks",
+        "open the status menu and press Escape",
+        "open a row's More Actions menu and press Escape"
+      ],
+      "expected": [
+        "screen: the focused row shows a visible focus ring, and Enter opens /playbooks/<key> or the row's open address",
+        "screen: Escape closes each menu and focus returns to the button that opened it",
+        "fail if: a row cannot be reached with Tab, Enter does nothing, or Escape leaves a menu open"
+      ],
+      "oracle": [
+        {
+          "kind": "code",
+          "ref": "app/src/clavia/shared/ListPage.tsx",
+          "quote": "if (e.key === 'Enter' && e.target === e.currentTarget) open()"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.playbooks-list.words-header-tabs-search",
+      "category": "ui",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "words",
+      "title": "The page's title, New Playbook, tabs and search read the book's words",
+      "description": "These are the words every person reads first. A changed label breaks help pages and tests alike. Review 2026-11-26: dropped the page-title and aria-label checks, which no book, proto or conv line names.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "sharing is on"
+      ],
+      "steps": [
+        "open /playbooks"
+      ],
+      "expected": [
+        "screen: the header button reads exactly 'New Playbook'",
+        "screen: the tabs read exactly 'All', 'Yours' and 'Shared with you', in that order, each followed by a number",
+        "screen: the search box shows the word 'Search' (its placeholder)",
+        "fail if: any of these differs by a letter, or a tab is missing or out of order"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.tab-shared",
+          "quote": "Shared with you, with its count"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.tab-all",
+          "quote": "All, with its count"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.search",
+          "quote": "the search box above the table"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.tab-yours",
+          "quote": "Yours, with its count"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.new-playbook",
+          "quote": "New Playbook | the page's header, top right"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.tab-yours-shows-only-own",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "Yours shows only the playbooks this person owns, and its count matches its rows",
+      "description": "Step one of the job: which playbooks are mine. A row of someone else's under Yours misleads who may change it.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "sharing is on",
+        "the lawyer owns at least 1 playbook and may see at least 1 owned by another"
+      ],
+      "steps": [
+        "open /playbooks",
+        "press the tab 'Yours'",
+        "scroll to the end"
+      ],
+      "expected": [
+        "screen: every row's Owner cell reads the signed-in lawyer's name",
+        "screen: the number on the Yours tab equals the rows drawn after scrolling to the end",
+        "stored: every listed row's owner_user_id equals the signed-in user's id",
+        "fail if: any row under Yours is owned by another person"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.tab-yours",
+          "quote": "shows the playbooks this person owns, in the browser"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.tab-shared-and-all-add-up",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "Shared with you holds only others' playbooks, and All equals Yours plus Shared with you",
+      "description": "The tabs split one read. If the counts do not add up, a playbook is lost or shown twice.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "sharing is on"
+      ],
+      "steps": [
+        "open /playbooks",
+        "read the three tab counts",
+        "press 'Shared with you' and read the Owner cells"
+      ],
+      "expected": [
+        "screen: All's number equals Yours' number plus Shared with you's number",
+        "screen: no row under Shared with you has the signed-in lawyer as Owner",
+        "fail if: the counts do not add up or an own row is under Shared with you"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.tab-shared",
+          "quote": "shows the playbooks others own that this person may see, in the browser"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.tab-all",
+          "quote": "shows every playbook of the read, in the browser"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.status-published-only",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "Picking Published shows only published rows, and the tab counts follow the filter",
+      "description": "A reviewer wants only the live playbooks. A draft in that view could be chosen by mistake. Rule: screen.playbooks-list-screen.status-filter.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see at least 1 published and 1 draft playbook"
+      ],
+      "steps": [
+        "open /playbooks",
+        "press 'Any status' and pick Published"
+      ],
+      "expected": [
+        "screen: the status button reads 'Published' and every row's Status cell reads Published",
+        "screen: each tab's number equals the Published rows under that tab",
+        "stored: every listed row's status is 'live'",
+        "fail if: a Draft or Archived row is listed, or a tab count still counts drafts"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.scope.status-filter",
+          "quote": "The stored word for Published is `live`"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.status-filter",
+          "quote": "narrows the table by status, in the browser"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.any-status-hides-archived",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "Any status leaves archived playbooks out; they show only under Archived",
+      "description": "The code treats Any status as every playbook still in use and hides archived ones there. The book names Any status as a choice but never says it leaves archived rows out, and the archive page says the owner 'still sees it in her list as Archived'. The PM must say which.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer owns an archived playbook, or a Legal Admin archived 'QA test only - playbooks-list - arch-1' that this lawyer owns"
+      ],
+      "steps": [
+        "open /playbooks",
+        "search 'QA test only - playbooks-list - arch-1' under Any status",
+        "pick Archived in the status menu"
+      ],
+      "expected": [
+        "screen: record whether the archived row shows under Any status",
+        "screen: under Archived the row shows with Status Archived",
+        "fail if: the result under Any status differs from the PM's answer (recommended: as the code does, archived only under Archived)"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.lb-playbook-archive-archive",
+          "quote": "Ana still sees it in her list as Archived"
+        },
+        {
+          "kind": "code",
+          "ref": "app/src/clavia/playbooks/playbookListRules.ts",
+          "quote": "return view === 'any' ? st !== 'archived' : st === view"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - arch-1 (archived by a Legal Admin)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.search-by-owner-and-description",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "Search finds a playbook by a word of its owner's name or of its description, not only its name",
+      "description": "People remember who wrote a playbook more often than its title.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "make a draft 'QA test only - playbooks-list - search-1' and set its description to 'qa-desc-word-91'",
+        "open /playbooks",
+        "type 'qa-desc-word-91' in Search",
+        "clear it and type the lawyer's own last name"
+      ],
+      "expected": [
+        "screen: the first search lists 'QA test only - playbooks-list - search-1' and no row without that word",
+        "screen: the second search lists every row whose Owner cell holds that name, 'QA test only - playbooks-list - search-1' among them",
+        "fail if: the description or the owner's name finds nothing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.search",
+          "quote": "narrows the table by name, owner and description, in the browser"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - search-1",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.sort-by-name",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "Pressing the Name heading orders the rows by name and marks the heading",
+      "description": "Sorting is how a long list is scanned. A heading that marks itself but leaves the order is worse than none.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see at least 3 playbooks"
+      ],
+      "steps": [
+        "open /playbooks",
+        "press the heading 'Name'",
+        "read the names top to bottom",
+        "press 'Name' again",
+        "read them again"
+      ],
+      "expected": [
+        "screen: after the first press the Name heading's aria-sort is 'ascending' or 'descending' and the names are in that order, case ignored",
+        "screen: after the second press aria-sort flips and the order reverses",
+        "screen: Last updated's aria-sort is 'none' after either press",
+        "fail if: the order does not match the heading's aria-sort"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.scope.search-and-sort",
+          "quote": "a sort on each column: Name, Status, Clauses, Version, Owner, Last updated"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.filters-cleared-show-all-again",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "Clearing the tab, status and search brings back every playbook of the read",
+      "description": "People narrow, then widen again. A filter that keeps hiding rows after it is cleared loses playbooks. Rule: obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "sharing is on"
+      ],
+      "steps": [
+        "open /playbooks and note the All count N under Any status",
+        "press 'Yours', pick Draft, type 'a' in Search",
+        "clear the search, pick Any status, press 'All'"
+      ],
+      "expected": [
+        "screen: the All tab reads N again and the rows drawn after scrolling to the end number N",
+        "fail if: any count or the row total is below N after clearing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time",
+          "quote": "so clearing them shows every playbook in it again"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.open-own-row-full-screen",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "happy",
+      "title": "Pressing an own row opens the playbook full screen over the list, and Back to Playbooks returns to it",
+      "description": "Opening is the job's end. The open from a list differs from a chat card: full screen, with a way back.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer owns at least 1 playbook"
+      ],
+      "steps": [
+        "open /playbooks",
+        "press the row of a playbook the lawyer owns",
+        "read the header",
+        "press the button labelled 'Back to Playbooks'"
+      ],
+      "expected": [
+        "screen: the address is /playbooks/<its key> and the playbook fills the view",
+        "screen: the header holds a button whose aria-label is 'Back to Playbooks' and no Full screen control",
+        "screen: after the back button the address is /playbooks and the list is drawn",
+        "fail if: the playbook opens docked beside a chat, or Back to Playbooks is missing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "canvas.open-playbook.r.a-list-opens-it-full-screen",
+          "quote": "open it full screen over the list and mark it as having come from a list"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.canvas.back",
+          "quote": "Back to Playbooks (the aria-label and the title)"
+        }
+      ],
+      "covers_proof": [
+        "proof.canvas-from-the-list-opens-full-screen-and-back-returns-to-the-list"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "retired",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      },
+      "retired_reason": "re-runs proof.canvas-from-the-list-opens-full-screen-and-back-returns-to-the-list with nothing added: same actor (one lawyer, own playbook), same open from the row, same reads (address, Back to Playbooks, no Full screen control, back to /playbooks). The fresh-tab open the writer's note credits to it lives in qa.access.playbooks-list.deep-link-own-playbook."
+    },
+    {
+      "id": "qa.flow.playbooks-list.open-anothers-published-row-shows-published",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "happy",
+      "title": "Opening another person's published playbook from the list shows the version the list's Version column named",
+      "description": "A reader must see the published text, not the owner's later draft. The list and the open must agree on the version. Rule: obj-lb-playbook.r.the-list-figures.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "needs a second test user",
+        "another lawyer owns a published playbook the signed-in lawyer may see, edited after publishing"
+      ],
+      "steps": [
+        "open /playbooks",
+        "read that row's Version cell (v<n>)",
+        "press its row",
+        "read the version tag on the open playbook"
+      ],
+      "expected": [
+        "screen: the open playbook's version tag reads v<n>, the same as the row's Version cell",
+        "screen: the open playbook shows no clause editor and no field to type in for this lawyer",
+        "fail if: the owner's unpublished change is shown, or the version tag differs from the list"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "canvas.open-playbook.r.always-starts-at-the-latest-version",
+          "quote": "anyone else is shown the published version"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-figures",
+          "quote": "the version reviews use for a published playbook"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.view-opens-like-the-row",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "happy",
+      "title": "The row menu's View opens the same place as pressing the row",
+      "description": "Two ways to open one playbook must land in one place, or people learn the menu is different. Rule: screen.playbooks-list-screen.view.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see at least 1 playbook"
+      ],
+      "steps": [
+        "open /playbooks",
+        "press the first row and note the address",
+        "go back to /playbooks",
+        "open the first row's More Actions menu and pick View"
+      ],
+      "expected": [
+        "screen: View is the first item of the menu",
+        "screen: the address after View equals the address after pressing the row",
+        "fail if: View is not first or opens a different address"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download",
+          "quote": "The row itself still opens the playbook, as View does"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.view",
+          "quote": "a row's menu, first, on every row"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.copy-link-published-row",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "Copy Link on a published row puts its link page on the clipboard and says Link copied.",
+      "description": "Lawyers send playbook links to colleagues. A published playbook's link must be the link page that works for its viewers. Rule: obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published, screen.playbooks-list-screen.copy-link.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "clipboard permission granted to the driver"
+      ],
+      "steps": [
+        "make 'QA test only - playbooks-list - link-1', add one clause, publish it with the link name 'qa-pl-link-1'",
+        "open /playbooks, search 'QA test only - playbooks-list - link-1'",
+        "open its More Actions menu and pick Copy Link",
+        "read the clipboard"
+      ],
+      "expected": [
+        "screen: a toast reads exactly 'Link copied.'",
+        "screen: the clipboard ends with /playbooks/qa-pl-link-1/details",
+        "stored: the playbook row's updated_at is unchanged",
+        "fail if: the clipboard holds /playbooks/<key> for a published row, or no toast shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published",
+          "quote": "when it is published and has a link name, and otherwise the playbook's own page"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.copy-link",
+          "quote": "says Link copied., and writes nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - link-1",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.copy-link-draft-row",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "Copy Link on a draft copies the playbook's own page, /playbooks/<key>",
+      "description": "A draft has no working link page; copying one would send a broken link. Rule: obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "clipboard permission granted to the driver"
+      ],
+      "steps": [
+        "make the draft 'QA test only - playbooks-list - link-2' and never publish it",
+        "open /playbooks, search it",
+        "pick Copy Link in its row menu",
+        "read the clipboard"
+      ],
+      "expected": [
+        "screen: a toast reads exactly 'Link copied.'",
+        "screen: the clipboard ends with /playbooks/<its playbook_key> and holds no '/details'",
+        "fail if: the clipboard holds a /details link"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published",
+          "quote": "the clipboard holds the address of /playbooks/vendor-msa"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - link-2",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.copy-link-clipboard-refused",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "bad-input",
+      "title": "Copy Link with the clipboard refused says Could not reach the clipboard.",
+      "description": "Some browsers and policies block the clipboard. The person must be told the link was not copied. Rule: obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published. Review 2026-11-26: dropped the oracle book.screens-part-2-playbooks \"says \\\"Could not reach the clipboard.\\\"\": those words stand under the Share dialog, not the list row. The row rule decides the meaning, not the words.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the driver denies clipboard-write permission"
+      ],
+      "steps": [
+        "open /playbooks",
+        "pick Copy Link in the first row's menu"
+      ],
+      "expected": [
+        "screen: one toast shows, and its text says the clipboard could not be reached (today's code words: 'Could not reach the clipboard.')",
+        "screen: no toast reads 'Link copied.'",
+        "fail if: 'Link copied.' shows, no toast shows, or the toast does not say the clipboard was not reached"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published",
+          "quote": "say \"Link copied.\" or that the clipboard could not be reached"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.download-owner-gets-current",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "Download as the owner gives a Word file of the playbook as it reads now",
+      "description": "An owner downloads to share a draft for comment. Getting the old published text would lose their latest work. Rule: obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "make 'QA test only - playbooks-list - dl-1' with the clause 'QA clause A', publish it",
+        "add the clause 'QA clause B after publish' and do not publish again",
+        "open /playbooks, search it, pick Download in its row menu",
+        "open the downloaded file's text"
+      ],
+      "expected": [
+        "screen: one .docx file is downloaded",
+        "screen: the file's text holds 'QA clause A' and 'QA clause B after publish'",
+        "stored: no playbook, version or clause row changes",
+        "fail if: the file lacks the later clause, or no file is saved"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version",
+          "quote": "a Word file of the playbook as it reads now when the person is its owner"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.step.download",
+          "quote": "the browser builds the file and writes nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - dl-1",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.download-reader-gets-published",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "Download by someone who is not the owner gives the published version, without the owner's later change",
+      "description": "A reader must download what was published, not a draft they were never shown. Rule: obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a Legal Admin (actor.legal-admin) through the driver's login command",
+        "needs a second test user",
+        "a lawyer owns 'QA test only - playbooks-list - dl-1' as made in qa.flow.playbooks-list.download-owner-gets-current"
+      ],
+      "steps": [
+        "open /playbooks, search 'QA test only - playbooks-list - dl-1'",
+        "pick Download in its row menu",
+        "open the file's text"
+      ],
+      "expected": [
+        "screen: the file's text holds 'QA clause A' and not 'QA clause B after publish'",
+        "fail if: the file holds the unpublished clause"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version",
+          "quote": "Ben's file holds v3 as published, without Ana's later change"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version",
+          "quote": "of its published version for anyone else"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: none (reads QA test only - playbooks-list - dl-1)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.download-never-published-for-reader",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "not-found",
+      "title": "Download of a never-published playbook by a non-owner says Couldn't download this playbook. Try again.",
+      "description": "A Legal Admin sees every draft but there is no published version to give. The person must be told, and no empty file saved. Rule: obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a Legal Admin (actor.legal-admin) through the driver's login command",
+        "needs a second test user",
+        "a lawyer owns the never-published draft 'QA test only - playbooks-list - dl-2' with one clause"
+      ],
+      "steps": [
+        "open /playbooks, search 'QA test only - playbooks-list - dl-2'",
+        "pick Download in its row menu"
+      ],
+      "expected": [
+        "screen: a toast reads exactly \"Couldn't download this playbook. Try again.\"",
+        "screen: no file is downloaded",
+        "fail if: a file is saved, or the owner's draft text is downloaded"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version",
+          "quote": "\"Couldn't download this playbook. Try again.\" and saves nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - dl-2 (by the second lawyer)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.open-key-that-names-no-playbook",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "not-found",
+      "title": "A playbook address whose key names no playbook says This playbook no longer exists.",
+      "description": "Old links and typos land here. The page must say the playbook is gone, not spin.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "open /playbooks/qa-no-such-playbook-key-7f3",
+        "wait 10 s"
+      ],
+      "expected": [
+        "screen: the page reads 'This playbook no longer exists.'",
+        "screen: no clause and no spinner remain",
+        "fail if: the grey frame stays, or another playbook opens"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.a-link-opens-one-playbook",
+          "quote": "a key that names no playbook says the playbook no longer exists"
+        },
+        {
+          "kind": "book",
+          "ref": "book.screens-part-2-playbooks",
+          "quote": "a key that names no playbook says \"This playbook no longer exists.\""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.copied-link-after-archive",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "linked-gone",
+      "title": "A copied link page of a playbook that was archived afterwards shows the broken link page",
+      "description": "Links sent last month outlive the playbook's publication. They must not show archived text as if it were live.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a Legal Admin (actor.legal-admin) through the driver's login command"
+      ],
+      "steps": [
+        "make 'QA test only - playbooks-list - gone-link', add one clause, publish it with the link name 'qa-pl-gone-link'",
+        "on /playbooks pick Copy Link on its row",
+        "pick Archive on its row",
+        "open the copied address /playbooks/qa-pl-gone-link/details"
+      ],
+      "expected": [
+        "screen: the page reads 'This artifact link is broken'",
+        "screen: no clause of the playbook is shown",
+        "fail if: the archived playbook's clauses are shown"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.a-link-opens-one-playbook",
+          "quote": "Ben sees the page that says the link is broken"
+        },
+        {
+          "kind": "book",
+          "ref": "book.screens-part-2-playbooks",
+          "quote": "a link nobody holds says \"This artifact link is broken\""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - gone-link (archived)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.search-with-symbols",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "bad-input",
+      "title": "A search with regex and HTML symbols finds nothing without error",
+      "description": "People paste odd text into search. It must not throw or draw markup.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "open /playbooks",
+        "type '(*[<b>%$' in Search"
+      ],
+      "expected": [
+        "screen: one line reads exactly 'No playbook matches that search.'",
+        "console: no error",
+        "screen: no bold text is drawn from the typed '<b>'",
+        "fail if: the page errors, the list goes blank without the line, or markup is drawn"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "book.screens-part-2-playbooks",
+          "quote": "a search that finds nothing says \"No playbook matches that search.\""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.search-only-spaces",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "empty-input",
+      "title": "A search of only spaces leaves every row listed",
+      "description": "Spaces typed by mistake should not hide the library. The book does not say how blank search is read.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see at least 1 playbook"
+      ],
+      "steps": [
+        "open /playbooks and note the All count N",
+        "type three spaces in Search"
+      ],
+      "expected": [
+        "screen: N rows are still listed after scrolling to the end",
+        "screen: 'No playbook matches that search.' is not shown",
+        "fail if: the rows are hidden or the no-match line shows"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.many-clauses-all-counted",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "too-many",
+      "title": "Past 300 clause rows across the list, every Clauses cell still shows its own count",
+      "description": "Before LB-568 the count stopped at 300 rows and blanked the column for big teams. The count must page to the end.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see playbooks holding more than 300 clause rows between them, and fewer than 6000"
+      ],
+      "steps": [
+        "open /playbooks",
+        "wait until the clause-count read answers",
+        "open one playbook with a known clause count n and compare"
+      ],
+      "expected": [
+        "screen: every Clauses cell is a number, and the known playbook's cell reads n",
+        "screen: no note about clause counts is under the table",
+        "fail if: any cell is a dash once the read answered, or the note 'Clause counts are not shown' appears"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-says-what-went-wrong",
+          "quote": "the Clauses cell of \"MSA Playbook\" shows 25, and every other row shows its own count"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.second-page-fails",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "half-way",
+      "title": "If a later page of the playbook read fails, the list shows the error, not half a list",
+      "description": "With more than 200 playbooks the read takes pages. Half a list shown as whole hides playbooks silently. A failed later page is a failure of the playbook read, and the rule gives any failure without a refusal's reason the fixed sentence. Review 2026-11-26: was review pm; the book decides it. Rule: obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time, obj-lb-playbook.r.the-list-says-what-went-wrong.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see more than 200 playbooks, or the driver serves a first page stating total 250 with 200 rows",
+        "the driver aborts the second page"
+      ],
+      "steps": [
+        "open /playbooks"
+      ],
+      "expected": [
+        "screen: the list reads 'These playbooks could not be loaded. Check your connection and try again.'",
+        "screen: no 200-row table is drawn as if complete",
+        "fail if: the table draws the first page's rows with no error and no note"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time",
+          "quote": "show \"Loading playbooks…\" until every page answers"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-says-what-went-wrong",
+          "quote": "\"These playbooks could not be loaded. Check your connection and try again.\" for any other failure"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.playbooks-list.list-writes-nothing",
+      "category": "flow",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "history",
+      "title": "Tabs, status, search, sort, Copy Link and Download write no record and no history row",
+      "description": "The list is read-only. A write from a filter or a download would change Last updated and reorder everyone's list.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer owns 'QA test only - playbooks-list - link-1'"
+      ],
+      "steps": [
+        "read the playbook row of 'QA test only - playbooks-list - link-1' (updated_at, version) and count its version rows",
+        "open /playbooks, press each tab, each status, sort by each column, search it, pick Copy Link and Download on its row",
+        "read the same row and counts again"
+      ],
+      "expected": [
+        "stored: updated_at and version of 'QA test only - playbooks-list - link-1' are unchanged",
+        "stored: its count of OBJ_lb_playbook_version rows is unchanged",
+        "api: no create, update or delete call to any OBJ_lb_playbook* object during the steps",
+        "fail if: any field or count changed"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.step.tab",
+          "quote": "it narrows the rows already read and writes nothing"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.step.copy-link",
+          "quote": "it puts the link on the clipboard and writes nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "retired",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      },
+      "retired_reason": "moved to api: qa.api.playbooks-list.list-reads-write-nothing"
+    },
+    {
+      "id": "qa.access.playbooks-list.lawyer-does-not-see-anothers-draft",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "who-may",
+      "title": "A lawyer does not see another person's draft that is not shared with them",
+      "description": "A draft stays private to its owner, its editors and a Legal Admin until it is published. Listing it leaks unreviewed legal positions. Rule: obj-lb-playbook.r.who-may-see-a-playbook.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "needs a second test user",
+        "another lawyer owns the never-published draft 'QA test only - playbooks-list - private-1' and has not shared its chat with the signed-in lawyer"
+      ],
+      "steps": [
+        "open /playbooks",
+        "search 'QA test only - playbooks-list - private-1'"
+      ],
+      "expected": [
+        "screen: no row named 'QA test only - playbooks-list - private-1'; the line reads 'No playbook matches that search.'",
+        "screen: no tab count includes it (All is the same with and without it existing)",
+        "fail if: the row shows under any tab or status"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "the list returns only what this person may see"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "A draft stays private to its owner, its editors and an Admin until it is published"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - private-1 (by the second lawyer)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.legal-admin-sees-every-playbook",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "who-may",
+      "title": "A Legal Admin's list holds another person's restricted playbook, under Shared with you",
+      "description": "A Legal Admin answers for every playbook. Missing one from their list hides it from the person meant to govern it. Rule: obj-lb-playbook.r.who-may-see-a-playbook.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a Legal Admin (actor.legal-admin) through the driver's login command",
+        "needs a second test user",
+        "a lawyer published 'QA test only - playbooks-list - restricted-1' to Restricted, shared with one other person only; the admin is on neither its chat nor its list"
+      ],
+      "steps": [
+        "open /playbooks",
+        "press 'Shared with you'",
+        "search 'QA test only - playbooks-list - restricted-1'"
+      ],
+      "expected": [
+        "screen: the row 'QA test only - playbooks-list - restricted-1' is listed under Shared with you with Status Published",
+        "fail if: the row is missing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "a Legal Admin sees every playbook whoever it is shared with"
+        }
+      ],
+      "covers_proof": [
+        "proof.playbook-admin-opens-a-restricted-playbooks-link"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - restricted-1 (by the second lawyer)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.requester-row-menu",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "who-may",
+      "title": "A requester sees no New Playbook, and a row menu of View, Copy Link and Download only",
+      "description": "Non-Legal people may read published playbooks but not change or copy them. Any other item offers a write they may not run. Rule: obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "signed in as a requester (actor.requester, Non-Legal side) through the driver's login command",
+        "a published playbook is visible to the requester"
+      ],
+      "steps": [
+        "open /playbooks",
+        "open the More Actions menu of a published row"
+      ],
+      "expected": [
+        "screen: no 'New Playbook' button in the header",
+        "screen: the menu holds exactly View, Copy Link, Download, in that order",
+        "fail if: Edit with Chat, Rename, Share, Duplicate, Archive or Delete is offered"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download",
+          "quote": "View, Copy Link and Download to everyone who sees the row"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.new-playbook",
+          "quote": "drawn only for a person on the Legal side"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.owner-row-menu-published",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "who-may",
+      "title": "An owner who is not a Legal Admin gets View, Edit with Chat, Rename, Share, Duplicate, Copy Link, Download on a published row, and no Archive or Delete",
+      "description": "Archive and Delete are a Legal Admin's alone since 17 Nov. Offering them to an owner runs a write the server refuses.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer is not a Legal Admin and owns the published 'QA test only - playbooks-list - link-1'; sharing is on"
+      ],
+      "steps": [
+        "open /playbooks, search 'QA test only - playbooks-list - link-1'",
+        "open its More Actions menu"
+      ],
+      "expected": [
+        "screen: the menu holds exactly View, Edit with Chat, Rename, Share, Duplicate, Copy Link, Download, in that order",
+        "screen: no Archive and no Delete item",
+        "fail if: an item is missing, extra, or out of order"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download",
+          "quote": "the menu shows View, Edit with Chat, Rename, Share, Duplicate, Copy Link and Download"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download",
+          "quote": "it shows no Archive and no Delete, because Ana is not a Legal Admin"
+        }
+      ],
+      "covers_proof": [
+        "proof.playbook-list-row-menu-owner-archive-restore"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: none (reads QA test only - playbooks-list - link-1)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.non-owner-legal-row-menu",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "who-may",
+      "title": "A Legal lawyer on another's published playbook gets View, Duplicate, Copy Link, Download and nothing else",
+      "description": "A reader on the Legal side may copy a published playbook but not edit, share or remove it.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "needs a second test user",
+        "another lawyer owns a published playbook visible to the workspace; the signed-in lawyer holds no role on its chat and is not a Legal Admin"
+      ],
+      "steps": [
+        "open /playbooks, press 'Shared with you'",
+        "open that row's More Actions menu"
+      ],
+      "expected": [
+        "screen: the menu holds exactly View, Duplicate, Copy Link, Download",
+        "fail if: Edit with Chat, Rename, Share, Archive or Delete is offered"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download",
+          "quote": "Ben's menu shows View, Duplicate, Copy Link and Download, and nothing else"
+        }
+      ],
+      "covers_proof": [
+        "proof.playbook-list-row-menu-chat-contributor-edits"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.server-returns-only-visible",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "who-may",
+      "title": "The list's own network answer holds no playbook this person may not see",
+      "description": "The PM decided the server decides, not the screen: a restricted playbook must not reach a person who calls the server. Today the screens hide it and the server returns it, a known gap. Rule: obj-lb-playbook.r.who-may-see-a-playbook.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "needs a second test user",
+        "another lawyer owns the never-published draft 'QA test only - playbooks-list - private-1' not shared with the signed-in lawyer"
+      ],
+      "steps": [
+        "open /playbooks with network capture",
+        "read every OBJ_lb_playbook response body"
+      ],
+      "expected": [
+        "api: no record in any OBJ_lb_playbook response has the name 'QA test only - playbooks-list - private-1'",
+        "screen: the list has no 'QA test only - playbooks-list - private-1' row",
+        "fail if: the record comes back in the response, even though the screen hides it"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.scope.who-sees-what",
+          "quote": "the list shows only the playbooks this person may see, and the server decides it, not the screen"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "the list returns only what this person may see"
+        }
+      ],
+      "covers_proof": [
+        "proof.playbook-today-a-direct-read-returns-a-restricted-playbook"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - private-1 (by the second lawyer)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.chat-sharer-sees-draft-under-shared",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "who-may",
+      "title": "A person the draft's chat is shared with sees it under Shared with you, and its count",
+      "description": "A chat share is how a draft is reviewed before publishing. The reviewer must find it in the list, counted under the right tab.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "needs a second test user",
+        "another lawyer owns the draft 'QA test only - playbooks-list - chat-share' and shares its chat with the signed-in lawyer as a Commenter"
+      ],
+      "steps": [
+        "open /playbooks",
+        "note the number on the tab 'Shared with you'",
+        "press 'Shared with you', scroll to the end and count the rows",
+        "search 'QA test only - playbooks-list - chat-share'"
+      ],
+      "expected": [
+        "screen: the searched row 'QA test only - playbooks-list - chat-share' is listed with Status Draft under Shared with you",
+        "screen: the number on 'Shared with you' equals the rows counted under it before the search, and that set held the row",
+        "fail if: the row is missing, listed under Yours, or the tab number differs from the rows it holds"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "Vendor MSA is in Cal's list, under Shared with you"
+        }
+      ],
+      "covers_proof": [
+        "proof.playbook-chat-sharer-sees-a-draft-on-list-and-link"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - chat-share (by the second lawyer)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.open-touches-no-record",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "ripple",
+      "title": "Opening a playbook from the list changes nothing on the playbook",
+      "description": "The open writes only a handle in the browser. A write on open would change Last updated and reorder the list for everyone.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see 'QA test only - playbooks-list - link-1'"
+      ],
+      "steps": [
+        "read the playbook row's updated_at and version",
+        "open /playbooks and press its row",
+        "press 'Back to Playbooks'",
+        "read the row again"
+      ],
+      "expected": [
+        "stored: updated_at and version are unchanged",
+        "screen: the row's Last updated cell is the same as before the open",
+        "fail if: any field changed"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "canvas.open-playbook~canvas.l.playbook",
+          "quote": "opening it in the canvas writes a handle into the browser's memory and touches no record"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.deleted-while-delete-is-out",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "part-way",
+      "title": "A playbook whose delete is still out is already gone from the list and its counts",
+      "description": "A Legal Admin who deletes on the playbook's page and goes back to the list at once must not see the row and try to open it. Review 2026-11-26: re-oracled to judgement. The old oracles were book.screens-part-2-playbooks \"a playbook waiting out its Undo, or really deleted, is gone from the table and the counts\" (stale: a delete has had no Undo since 2026-11-14, and it speaks of a deleted playbook, not one whose delete is still out) and canvas.open-playbook.r.a-list-opens-it-full-screen \"the playbook was just deleted from this list, and the list still hides it\" (a condition on the open, not a rule that the list hides a row while its delete is in flight). No book line says what the list shows while the delete automation has not answered.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a Legal Admin (actor.legal-admin) through the driver's login command",
+        "the driver delays the delete automation's answer by 5 s"
+      ],
+      "steps": [
+        "make the draft 'QA test only - playbooks-list - delete-wait'",
+        "open it from /playbooks and Delete it from its title menu, confirming with Delete",
+        "within 5 s press 'Back to Playbooks' and search 'QA test only - playbooks-list - delete-wait'"
+      ],
+      "expected": [
+        "screen: no row named 'QA test only - playbooks-list - delete-wait' while the delete is out, and none after it answers",
+        "screen: All and Yours do not count it",
+        "fail if: the result differs from the PM's answer (recommended: the row is gone from the table and the counts from the moment Delete is confirmed, and opening its address goes to the Playbooks list, as the canvas rule does for a just-deleted playbook)"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Part-way",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - delete-wait (and deletes it)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.reload-resets-tab-status-search",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "reload",
+      "title": "A reload on /playbooks starts again on All, Any status and an empty search",
+      "description": "The tab, status and search are not in the address. A reload that kept some and not others would confuse what the list shows. Rule: obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "sharing is on"
+      ],
+      "steps": [
+        "open /playbooks",
+        "press 'Yours', pick Draft, type 'a' in Search",
+        "reload the page"
+      ],
+      "expected": [
+        "screen: the selected tab is All (aria-selected='true'), the status button reads 'Any status', the Search box is empty",
+        "screen: the address is still /playbooks with no query",
+        "fail if: any of the three keeps its old value"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time",
+          "quote": "a reload or a shared link starts on All, Any status, no search"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.deep-link-own-playbook",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "deep-link",
+      "title": "Opening /playbooks/<key> in a fresh tab opens the playbook full screen over the list",
+      "description": "Copied draft links land here. The open must be the same as from the list, with the way back to it.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer owns the draft 'QA test only - playbooks-list - link-2'"
+      ],
+      "steps": [
+        "open a new tab at /playbooks/<key of QA test only - playbooks-list - link-2>",
+        "read the header",
+        "press 'Back to Playbooks'"
+      ],
+      "expected": [
+        "screen: the playbook fills the view, with the button labelled 'Back to Playbooks'",
+        "screen: after it the address is /playbooks and the list is drawn",
+        "fail if: the page opens docked, blank, or the back button is missing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.a-link-opens-one-playbook",
+          "quote": "open a playbook full screen over the list at `/playbooks/<key>`"
+        }
+      ],
+      "covers_proof": [
+        "proof.canvas-from-the-list-opens-full-screen-and-back-returns-to-the-list"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.deep-link-anothers-private-draft",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "deep-link",
+      "title": "Opening another person's private draft by its address shows the no-access page and no clause",
+      "description": "Keys leak in screenshots and chats. The address must not show a draft the person may not see.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "needs a second test user",
+        "another lawyer owns the never-published draft 'QA test only - playbooks-list - private-1' not shared with the signed-in lawyer; the test knows its key"
+      ],
+      "steps": [
+        "open /playbooks/<key of QA test only - playbooks-list - private-1>"
+      ],
+      "expected": [
+        "screen: the page reads 'You need access to this artifact'",
+        "screen: no clause, name or description of the draft is drawn",
+        "fail if: any of the draft's text is shown"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.a-link-opens-one-playbook",
+          "quote": "a person who may not see it gets the no-access page"
+        },
+        {
+          "kind": "book",
+          "ref": "book.screens-part-2-playbooks",
+          "quote": "\"You need access to this artifact\""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - private-1 (by the second lawyer)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.browser-back-from-open-playbook",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "back",
+      "title": "The browser's Back from a playbook opened from the list returns to the list",
+      "description": "People use the browser's Back as often as the app's. The book names the app's back button only.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer owns at least 1 playbook"
+      ],
+      "steps": [
+        "open /playbooks",
+        "press an own row",
+        "press the browser's Back"
+      ],
+      "expected": [
+        "screen: the address is /playbooks and the list is drawn with its rows",
+        "screen: the playbook full-screen view is gone",
+        "fail if: Back leaves the app, or the playbook stays over the list"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.second-tab-new-playbook",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "second-tab",
+      "title": "A playbook made in a second tab appears in the first tab's list without a reload",
+      "description": "Lawyers keep the list open while they build in another tab. The book does not say when the list reads again.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "open /playbooks in tab A and note the Yours count",
+        "in tab B make 'QA test only - playbooks-list - tab-b' with New Playbook",
+        "return to tab A and wait 10 s"
+      ],
+      "expected": [
+        "screen: record whether tab A lists 'QA test only - playbooks-list - tab-b' and its Yours count grew by 1",
+        "fail if: the result differs from the PM's answer (recommended: tab A shows it once the tab is focused again)"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - tab-b",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.slow-network-counts-dash-then-number",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "slow-network",
+      "title": "On a slow network the Clauses cells show a dash, then the count, never 0 first",
+      "description": "On slow 3G the rows land before the counts. A 0 shown first reads as an empty playbook.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer may see a playbook with at least 1 clause",
+        "the driver runs at slow 3g"
+      ],
+      "steps": [
+        "open /playbooks",
+        "read that row's Clauses cell every 250 ms until it is a number"
+      ],
+      "expected": [
+        "screen: the cell reads '—' and then its count, and never reads 0 for a playbook with clauses",
+        "fail if: the cell shows 0 before the count"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-figures",
+          "quote": "the row shows a dash in Clauses, then 12"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.offline-copy-link-still-works",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "offline",
+      "title": "Offline after the list is drawn, Copy Link still copies and says Link copied.",
+      "description": "Copy Link writes nothing and needs no call. A dropped Wi-Fi should not stop a person sending a link.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "clipboard permission granted",
+        "the lawyer may see at least 1 playbook"
+      ],
+      "steps": [
+        "open /playbooks and wait for the rows",
+        "set the driver offline",
+        "pick Copy Link in the first row's menu"
+      ],
+      "expected": [
+        "screen: a toast reads exactly 'Link copied.' and the clipboard holds that row's link",
+        "console: no uncaught error",
+        "fail if: an error shows or the clipboard is unchanged"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.step.copy-link",
+          "quote": "it puts the link on the clipboard and writes nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.long-search-text",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "large-input",
+      "title": "A 1000-character search keeps the page whole and says No playbook matches that search.",
+      "description": "Pasted text can be long. The search box must not break the bar or the page.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "open /playbooks",
+        "paste 1000 'q' characters into Search"
+      ],
+      "expected": [
+        "screen: one line reads exactly 'No playbook matches that search.'",
+        "screen: document.scrollingElement.scrollWidth equals clientWidth",
+        "console: no error",
+        "fail if: the page scrolls sideways, errors, or the line is missing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "book.screens-part-2-playbooks",
+          "quote": "a search that finds nothing says \"No playbook matches that search.\""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.legal-admin-opens-anothers-draft-r",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "who-may",
+      "title": "A Legal Admin opens another lawyer's private draft from the list, full screen, with no no-access page",
+      "description": "actor.legal-admin is on canvas.open-playbook's who_may and had no access case for the open. A Legal Admin answers for every playbook, drafts too; a no-access page here would stop the person meant to govern it. Rule: obj-lb-playbook.r.who-may-see-a-playbook, canvas.open-playbook.r.a-list-opens-it-full-screen.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a Legal Admin (actor.legal-admin) through the driver's login command",
+        "needs a second test user",
+        "another lawyer owns the never-published draft 'QA test only - playbooks-list - private-1', not shared with the admin"
+      ],
+      "steps": [
+        "open /playbooks",
+        "search 'QA test only - playbooks-list - private-1'",
+        "press its row",
+        "read the header"
+      ],
+      "expected": [
+        "screen: the row 'QA test only - playbooks-list - private-1' is listed with Status Draft",
+        "screen: after the press the address is /playbooks/<its key>, the playbook fills the main area over the list and the header holds the button labelled 'Back to Playbooks'",
+        "screen: the page does not read 'You need access to this artifact'",
+        "fail if: the row is missing, the open shows the no-access page, or the playbook opens docked beside a chat"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "a Legal Admin sees every playbook whoever it is shared with"
+        },
+        {
+          "kind": "book",
+          "ref": "canvas.open-playbook.r.a-list-opens-it-full-screen",
+          "quote": "open it full screen over the list and mark it as having come from a list"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.playbooks-list.requester-opens-published-row-r",
+      "category": "access",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "who-may",
+      "title": "A requester who presses a published row: does the playbook open, read-only?",
+      "description": "canvas.open-playbook's who_may names only actor.lawyer and actor.legal-admin, yet the screens page gives screen.playbooks-list-screen.row and .view to actor.requester too, and the row-menu rule gives View to everyone who sees the row. The book contradicts itself on whether a requester's open runs, so the PM must say.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "signed in as a requester (actor.requester, Non-Legal side) through the driver's login command",
+        "a published playbook is visible to the requester"
+      ],
+      "steps": [
+        "open /playbooks",
+        "press the row of a published playbook",
+        "read the page"
+      ],
+      "expected": [
+        "screen: record the address and whether the playbook's clauses are drawn read-only or a refusal shows",
+        "screen: no clause editor and no field to type in is drawn",
+        "fail if: the result differs from the PM's answer (recommended, as the screens page and the row menu say: it opens read-only at its published version), or an editor is drawn"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.list-reads-write-nothing",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "history",
+      "title": "The reads the Playbooks list sends change no playbook, clause or version row",
+      "description": "The list only narrows rows it has read. If one of its reads (the playbook pages or the clause counts) wrote to a playbook, simply looking at the list would move Last updated and reorder everyone's list.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the lawyer holds the Legal access side role"
+      ],
+      "steps": [
+        "as the lawyer, make and name a blank playbook",
+        "read its row (updated_at, version) and its version rows",
+        "send the list's own reads: playbook.list (first page) and playbook-clause.count for its key",
+        "read the row and its version rows again"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.create",
+          "params": {
+            "playbook_key": "playbook-qa${run}lw"
+          },
+          "save": {
+            "pb": "$.playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.rename",
+          "params": {
+            "playbook_key": "${pb}",
+            "name": "QA test only - playbooks-list - ${run} - list-writes"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook.get",
+          "params": {
+            "where": {
+              "playbook_key": "${pb}"
+            },
+            "limit": 1
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 1
+            }
+          },
+          "save": {
+            "upd": "$.rows[0].updated_at",
+            "ver": "$.rows[0].version"
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook-version.list",
+          "params": {
+            "where": {
+              "playbook": "${pb}"
+            }
+          },
+          "save": {
+            "nver": "$.total"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook.list",
+          "params": {
+            "limit": 200,
+            "offset": 0
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook-clause.count",
+          "params": {
+            "where": {
+              "playbook": [
+                "${pb}"
+              ]
+            }
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook.get",
+          "params": {
+            "where": {
+              "playbook_key": "${pb}"
+            },
+            "limit": 1
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.rows[0].updated_at": "${upd}",
+              "$.rows[0].version": "${ver}"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook-version.list",
+          "params": {
+            "where": {
+              "playbook": "${pb}"
+            }
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.total": "${nver}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "playbook.archive",
+          "params": {
+            "playbook_key": "${pb}"
+          }
+        }
+      ],
+      "expected": [
+        "stored: the playbook's updated_at and version read the same before and after the list's reads",
+        "stored: its count of OBJ_lb_playbook_version rows is unchanged",
+        "fail if: any field or count changed after only reads were sent"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.step.tab",
+          "quote": "it narrows the rows already read and writes nothing"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.step.copy-link",
+          "quote": "it puts the link on the clipboard and writes nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - <run> - list-writes, by actor.lawyer (archived by the cleanup, as the Legal Admin)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      },
+      "merged_into_me": [
+        "qa.flow.playbooks-list.list-writes-nothing"
+      ]
+    },
+    {
+      "id": "qa.api.playbooks-list.own-row-carries-the-owners-id",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "A lawyer's own new playbook comes back on the list read with the lawyer as its owner",
+      "description": "The Yours tab is worked out from the owner on each row. If a playbook the lawyer made reads back with another owner, or none, it lands under Shared with you or nowhere.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the lawyer holds the Legal access side role"
+      ],
+      "steps": [
+        "as the lawyer, read who is signed in (user.whoami)",
+        "make and name a blank playbook",
+        "read the list's first page and find the row by its key"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "user.whoami",
+          "save": {
+            "me": "$.user.id"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.user.id": "^\\S+$"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.create",
+          "params": {
+            "playbook_key": "playbook-qa${run}ow"
+          },
+          "save": {
+            "pb": "$.playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.rename",
+          "params": {
+            "playbook_key": "${pb}",
+            "name": "QA test only - playbooks-list - ${run} - own"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook.list",
+          "params": {
+            "limit": 200,
+            "offset": 0
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.rows[playbook_key=${pb}].ownerUserId": "${me}",
+              "$.rows[playbook_key=${pb}].name": "QA test only - playbooks-list - ${run} - own"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "playbook.archive",
+          "params": {
+            "playbook_key": "${pb}"
+          }
+        }
+      ],
+      "expected": [
+        "stored: the new row on the list read has ownerUserId equal to the signed-in lawyer's user id",
+        "fail if: the row is missing from the lawyer's own list read, or its owner is anyone else or blank"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.playbooks-list-screen.tab-yours",
+          "quote": "shows the playbooks this person owns, in the browser"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - <run> - own, by actor.lawyer (archived by the cleanup, as the Legal Admin)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.published-row-is-stored-live",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "A published playbook is stored with status live and its published version",
+      "description": "The Published filter keeps rows whose stored status is live. If publishing stored another word, or no published version, the playbook would never show under Published.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the lawyer holds the Legal access side role"
+      ],
+      "steps": [
+        "as the lawyer, make and name a playbook, fill in its blank clause, publish it",
+        "read the list's first page and find the row"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.create",
+          "params": {
+            "playbook_key": "playbook-qa${run}pl"
+          },
+          "save": {
+            "pb": "$.playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.rename",
+          "params": {
+            "playbook_key": "${pb}",
+            "name": "QA test only - playbooks-list - ${run} - published"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook-clause.list",
+          "params": {
+            "where": {
+              "playbook": "${pb}"
+            }
+          },
+          "save": {
+            "ck": "$.rows[0].clause_key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 1
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook-clause.edit",
+          "params": {
+            "playbook_key": "${pb}",
+            "clause_key": "${ck}",
+            "fields": "{\"title\": \"QA clause 1\", \"starting_position\": \"QA starting position 1\"}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.publish",
+          "params": {
+            "playbook_key": "${pb}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook.list",
+          "params": {
+            "limit": 200,
+            "offset": 0
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.rows[playbook_key=${pb}].status": "live",
+              "$.rows[playbook_key=${pb}].published_version": 1
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "playbook.archive",
+          "params": {
+            "playbook_key": "${pb}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the publish call answers with no refusal",
+        "stored: the row reads status 'live' and published_version 1 on the list read",
+        "fail if: the publish is refused, or the row reads any other status or no published version"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.scope.status-filter",
+          "quote": "The stored word for Published is `live`"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.scope.status-filter",
+          "quote": "a status filter: Any status, Published, Draft or Archived"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - <run> - published, by actor.lawyer (archived by the cleanup, as the Legal Admin)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.list-read-holds-no-anothers-draft",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "not-allowed",
+      "title": "A lawyer's own list read does not return another lawyer's private draft",
+      "description": "The PM decided the server, not the screen, decides who sees a playbook. If the list read hands every draft to every lawyer, anyone with the browser's tools reads drafts they were never shown.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "needs a second test user",
+        "the second lawyer has not shared the draft's chat with the lawyer, and neither is a Legal Admin"
+      ],
+      "steps": [
+        "as the second lawyer, make and name a blank draft",
+        "as the lawyer, send the list read (first page) and look for the draft's key"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer-2",
+          "call": "playbook.create",
+          "params": {
+            "playbook_key": "playbook-qa${run}pd"
+          },
+          "save": {
+            "pb": "$.playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "call": "playbook.rename",
+          "params": {
+            "playbook_key": "${pb}",
+            "name": "QA test only - playbooks-list - ${run} - private"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook.list",
+          "params": {
+            "limit": 200,
+            "offset": 0
+          },
+          "expect": {
+            "ok": true,
+            "absent": [
+              "$.rows[playbook_key=${pb}]"
+            ]
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "playbook.archive",
+          "params": {
+            "playbook_key": "${pb}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the lawyer's playbook.list answer has no row with the second lawyer's draft key",
+        "fail if: the draft's row comes back in the answer, even though the screen hides it"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.scope.who-sees-what",
+          "quote": "the list shows only the playbooks this person may see, and the server decides it, not the screen"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "the list returns only what this person may see"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "A draft stays private to its owner, its editors and an Admin until it is published"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - <run> - private, by actor.lawyer-2 (archived by the cleanup, as the Legal Admin)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.open-reads-touch-no-record",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "ripple",
+      "title": "The reads an open sends (the playbook, its clauses, its versions) leave the playbook row as it was",
+      "description": "Opening a playbook from the list only hands the canvas a handle. If the open's reads wrote anything, Last updated would move for every row a person merely looked at.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the lawyer holds the Legal access side role"
+      ],
+      "steps": [
+        "as the lawyer, make and name a blank playbook and read its row",
+        "send the open's reads: playbook.get, playbook-clause.list, playbook-version.list",
+        "read the row again"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.create",
+          "params": {
+            "playbook_key": "playbook-qa${run}op"
+          },
+          "save": {
+            "pb": "$.playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.rename",
+          "params": {
+            "playbook_key": "${pb}",
+            "name": "QA test only - playbooks-list - ${run} - open"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook.get",
+          "params": {
+            "where": {
+              "playbook_key": "${pb}"
+            },
+            "limit": 1
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 1
+            }
+          },
+          "save": {
+            "upd": "$.rows[0].updated_at",
+            "ver": "$.rows[0].version"
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook-clause.list",
+          "params": {
+            "where": {
+              "playbook": "${pb}"
+            }
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook-version.list",
+          "params": {
+            "where": {
+              "playbook": "${pb}"
+            }
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook.get",
+          "params": {
+            "where": {
+              "playbook_key": "${pb}"
+            },
+            "limit": 1
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.rows[0].updated_at": "${upd}",
+              "$.rows[0].version": "${ver}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "playbook.archive",
+          "params": {
+            "playbook_key": "${pb}"
+          }
+        }
+      ],
+      "expected": [
+        "stored: updated_at and version are unchanged after the open's reads",
+        "fail if: any field changed"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "canvas.open-playbook~canvas.l.playbook",
+          "quote": "opening it in the canvas writes a handle into the browser's memory and touches no record"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - <run> - open, by actor.lawyer (archived by the cleanup, as the Legal Admin)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.legal-admin-reads-anothers-draft",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "who-may",
+      "title": "A Legal Admin's list read and open read both return a lawyer's private draft",
+      "description": "A Legal Admin sees and may edit every playbook. If the admin's reads miss a draft, the person who is meant to look after every playbook cannot find one.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the admin is not named on the draft's chat"
+      ],
+      "steps": [
+        "as the lawyer, make and name a blank draft",
+        "as the Legal Admin, send the list read (first page), the open read and the clause read for it"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.create",
+          "params": {
+            "playbook_key": "playbook-qa${run}ad"
+          },
+          "save": {
+            "pb": "$.playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.rename",
+          "params": {
+            "playbook_key": "${pb}",
+            "name": "QA test only - playbooks-list - ${run} - admin"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "playbook.list",
+          "params": {
+            "limit": 200,
+            "offset": 0
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.rows[playbook_key=${pb}].status": "draft"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "playbook.get",
+          "params": {
+            "where": {
+              "playbook_key": "${pb}"
+            },
+            "limit": 1
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 1
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "playbook-clause.list",
+          "params": {
+            "where": {
+              "playbook": "${pb}"
+            }
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": ">=1"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "playbook.archive",
+          "params": {
+            "playbook_key": "${pb}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the admin's playbook.list answer holds the draft's row with status draft",
+        "api: the admin's playbook.get finds 1 row and playbook-clause.list at least 1 clause",
+        "fail if: any of the three reads misses the draft"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "a Legal Admin sees every playbook whoever it is shared with"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "A draft stays private to its owner, its editors and an Admin until it is published"
+        }
+      ],
+      "covers_proof": [
+        "proof.playbook-admin-opens-a-restricted-playbooks-link"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - <run> - admin, by actor.lawyer (archived by the cleanup, as the Legal Admin)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.second-lawyer-open-read-of-a-draft-is-empty",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "not-allowed",
+      "title": "A second lawyer's direct open read of another lawyer's draft returns nothing",
+      "description": "A copied key or address must not open a draft the person may not see. If the open's read returns the row and its clauses, the screen's 'no access' page is only a curtain.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "needs a second test user",
+        "neither lawyer is a Legal Admin and the draft's chat is not shared"
+      ],
+      "steps": [
+        "as the lawyer, make and name a blank draft",
+        "as the second lawyer, send playbook.get and playbook-clause.list for its key"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.create",
+          "params": {
+            "playbook_key": "playbook-qa${run}sl"
+          },
+          "save": {
+            "pb": "$.playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.rename",
+          "params": {
+            "playbook_key": "${pb}",
+            "name": "QA test only - playbooks-list - ${run} - second"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "read": "playbook.get",
+          "params": {
+            "where": {
+              "playbook_key": "${pb}"
+            },
+            "limit": 1
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 0
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "read": "playbook-clause.list",
+          "params": {
+            "where": {
+              "playbook": "${pb}"
+            }
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 0
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "playbook.archive",
+          "params": {
+            "playbook_key": "${pb}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the second lawyer's playbook.get answers 0 rows",
+        "api: the second lawyer's playbook-clause.list answers 0 rows",
+        "fail if: the draft's row or any of its clauses comes back"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "on its page, on its link page and to any direct call, only to a person who may see it"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "A draft stays private to its owner, its editors and an Admin until it is published"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - <run> - second, by actor.lawyer (archived by the cleanup, as the Legal Admin)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.requester-reads-no-draft",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "not-allowed",
+      "title": "A requester's list read, open read and clause count return nothing of a lawyer's draft",
+      "description": "Requesters sit outside Legal. If the playbook reads hand them legal's unpublished drafts, legal's negotiating positions leak to the business side.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the requester holds a Non-Legal role only"
+      ],
+      "steps": [
+        "as the lawyer, make and name a blank draft",
+        "as the requester, send playbook.list (first page), playbook.get and playbook-clause.count for it"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.create",
+          "params": {
+            "playbook_key": "playbook-qa${run}rq"
+          },
+          "save": {
+            "pb": "$.playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.rename",
+          "params": {
+            "playbook_key": "${pb}",
+            "name": "QA test only - playbooks-list - ${run} - requester"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "playbook.list",
+          "params": {
+            "limit": 200,
+            "offset": 0
+          },
+          "expect": {
+            "ok": true,
+            "absent": [
+              "$.rows[playbook_key=${pb}]"
+            ]
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "playbook.get",
+          "params": {
+            "where": {
+              "playbook_key": "${pb}"
+            },
+            "limit": 1
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 0
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "playbook-clause.count",
+          "params": {
+            "where": {
+              "playbook": [
+                "${pb}"
+              ]
+            }
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 0
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "playbook.archive",
+          "params": {
+            "playbook_key": "${pb}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the requester's playbook.list answer has no row with the draft's key",
+        "api: the requester's playbook.get and playbook-clause.count answer 0 rows",
+        "fail if: the draft or any clause of it comes back to the requester"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "the list returns only what this person may see"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+          "quote": "A draft stays private to its owner, its editors and an Admin until it is published"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - <run> - requester, by actor.lawyer (archived by the cleanup, as the Legal Admin)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.requester-reads-a-workspace-published-row",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "who-may",
+      "title": "A requester's list read returns a playbook published to the whole workspace",
+      "description": "A playbook published to everyone is meant to reach everyone signed in, requesters included. If their read misses it, they cannot see the positions legal chose to share.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the requester holds a Non-Legal role only"
+      ],
+      "steps": [
+        "as the lawyer, make and name a playbook, fill in its blank clause and publish it with no audience chosen (reads as workspace)",
+        "as the requester, send playbook.list (first page)"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.create",
+          "params": {
+            "playbook_key": "playbook-qa${run}ws"
+          },
+          "save": {
+            "pb": "$.playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.rename",
+          "params": {
+            "playbook_key": "${pb}",
+            "name": "QA test only - playbooks-list - ${run} - workspace"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook-clause.list",
+          "params": {
+            "where": {
+              "playbook": "${pb}"
+            }
+          },
+          "save": {
+            "ck": "$.rows[0].clause_key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 1
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook-clause.edit",
+          "params": {
+            "playbook_key": "${pb}",
+            "clause_key": "${ck}",
+            "fields": "{\"title\": \"QA clause 1\", \"starting_position\": \"QA starting position 1\"}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.publish",
+          "params": {
+            "playbook_key": "${pb}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "playbook.list",
+          "params": {
+            "limit": 200,
+            "offset": 0
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.rows[playbook_key=${pb}].status": "live"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "playbook.archive",
+          "params": {
+            "playbook_key": "${pb}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the requester's playbook.list answer holds the row with status live",
+        "fail if: the published row is missing from the requester's read"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.c.may-see",
+          "quote": "`workspace` takes in everyone signed in"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.f.audience",
+          "quote": "A published row with no value reads as `workspace`"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - <run> - workspace, by actor.lawyer (archived by the cleanup, as the Legal Admin)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.archived-row-stays-for-its-owner",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "after",
+      "title": "After a Legal Admin archives a lawyer's playbook, the owner's list read still returns it as archived",
+      "description": "The Archived filter is where an owner finds a playbook to restore. If archiving drops the row from the owner's read, the playbook seems deleted.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the lawyer holds the Legal access side role"
+      ],
+      "steps": [
+        "as the lawyer, make and name a blank playbook",
+        "as the Legal Admin, archive it",
+        "as the lawyer, send playbook.list (first page)"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.create",
+          "params": {
+            "playbook_key": "playbook-qa${run}ar"
+          },
+          "save": {
+            "pb": "$.playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.rename",
+          "params": {
+            "playbook_key": "${pb}",
+            "name": "QA test only - playbooks-list - ${run} - archived"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "playbook.archive",
+          "params": {
+            "playbook_key": "${pb}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.action_taken": "archive"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook.list",
+          "params": {
+            "limit": 200,
+            "offset": 0
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.rows[playbook_key=${pb}].status": "archived"
+            }
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: the admin's archive answers action_taken 'archive'",
+        "stored: the owner's playbook.list answer holds the row with status 'archived'",
+        "fail if: the archive is refused, or the row is missing or not archived on the owner's read"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.c.may-see",
+          "quote": "A draft and an archived playbook are seen by the owner, by anyone who may edit it, by anyone the playbook's chat is shared with, and by an Admin"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.scope.status-filter",
+          "quote": "a status filter: Any status, Published, Draft or Archived"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - <run> - archived (archived by the case itself)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.archived-row-leaves-the-requester",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "not-allowed",
+      "title": "Once a workspace playbook is archived, a requester's open read no longer returns it",
+      "description": "Archiving stops a playbook being used. An archived playbook is seen only by its owner, its editors, its chat and an Admin, so a requester who still reads it gets positions legal withdrew.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the requester holds a Non-Legal role only"
+      ],
+      "steps": [
+        "as the lawyer, make, name, fill in its blank clause and publish a playbook",
+        "as the requester, read it (it is there)",
+        "as the Legal Admin, archive it",
+        "as the requester, read it again"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.create",
+          "params": {
+            "playbook_key": "playbook-qa${run}ax"
+          },
+          "save": {
+            "pb": "$.playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.rename",
+          "params": {
+            "playbook_key": "${pb}",
+            "name": "QA test only - playbooks-list - ${run} - archived-requester"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook-clause.list",
+          "params": {
+            "where": {
+              "playbook": "${pb}"
+            }
+          },
+          "save": {
+            "ck": "$.rows[0].clause_key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 1
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook-clause.edit",
+          "params": {
+            "playbook_key": "${pb}",
+            "clause_key": "${ck}",
+            "fields": "{\"title\": \"QA clause 1\", \"starting_position\": \"QA starting position 1\"}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.publish",
+          "params": {
+            "playbook_key": "${pb}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "playbook.get",
+          "params": {
+            "where": {
+              "playbook_key": "${pb}"
+            },
+            "limit": 1
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 1
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "playbook.archive",
+          "params": {
+            "playbook_key": "${pb}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.action_taken": "archive"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "playbook.get",
+          "params": {
+            "where": {
+              "playbook_key": "${pb}"
+            },
+            "limit": 1
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 0
+            }
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: before the archive the requester's playbook.get answers 1 row",
+        "api: after the archive the requester's playbook.get answers 0 rows",
+        "fail if: the archived playbook still comes back to the requester"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.c.may-see",
+          "quote": "A draft and an archived playbook are seen by the owner, by anyone who may edit it, by anyone the playbook's chat is shared with, and by an Admin"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - <run> - archived-requester (archived by the case itself)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.open-read-of-a-key-with-no-playbook",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "not-found",
+      "title": "The open read for a key that names no playbook answers no row and no error",
+      "description": "A stale address or a typo reaches the open read. The screen says the playbook no longer exists only if the read answers cleanly with nothing.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the lawyer holds the Legal access side role"
+      ],
+      "steps": [
+        "as the lawyer, send playbook.get for the key playbook-qa<run>none, which was never made"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "playbook.get",
+          "params": {
+            "where": {
+              "playbook_key": "playbook-qa${run}none"
+            },
+            "limit": 1
+          },
+          "expect": {
+            "ok": true,
+            "status": 200,
+            "length": {
+              "$.rows": 0
+            }
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: playbook.get answers HTTP 200 with no refusal and 0 rows",
+        "fail if: the read errors, or returns any row"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.a-link-opens-one-playbook",
+          "quote": "a key that names no playbook says the playbook no longer exists"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.open-read-after-delete-finds-nothing",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "action": "canvas.open-playbook",
+      "state": "linked-gone",
+      "title": "After a Legal Admin deletes a playbook, the open read and the clause read for its key return nothing",
+      "description": "A list row or a copied address can outlive the playbook. If the open still reads a deleted row or its clauses, the screen shows a playbook that is gone.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the lawyer holds the Legal access side role"
+      ],
+      "steps": [
+        "as the lawyer, make and name a blank playbook",
+        "as the Legal Admin, delete it",
+        "as the lawyer, send playbook.get and playbook-clause.list for its key"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.create",
+          "params": {
+            "playbook_key": "playbook-qa${run}dl"
+          },
+          "save": {
+            "pb": "$.playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.rename",
+          "params": {
+            "playbook_key": "${pb}",
+            "name": "QA test only - playbooks-list - ${run} - deleted"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "playbook.delete",
+          "params": {
+            "playbook_key": "${pb}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.action_taken": "delete"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook.get",
+          "params": {
+            "where": {
+              "playbook_key": "${pb}"
+            },
+            "limit": 1
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 0
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook-clause.list",
+          "params": {
+            "where": {
+              "playbook": "${pb}"
+            }
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 0
+            }
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: the admin's delete answers action_taken 'delete'",
+        "stored: playbook.get and playbook-clause.list for the key answer 0 rows",
+        "fail if: the delete is turned into an archive, or the row or a clause of it still reads back"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "canvas.open-playbook~canvas.l.playbook",
+          "quote": "if nothing reads back the canvas keeps the handle and the panel says the playbook is gone"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions",
+          "quote": "remove every clause row of the playbook, then every version row, then the playbook row"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - <run> - deleted (deleted by the case itself)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.clause-count-counts-every-clause",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "The clause-count read returns every clause of a playbook, so its Clauses cell can read the full number",
+      "description": "The Clauses column is counted from this read. If it drops clause rows, a lawyer picks a thin playbook thinking it is complete.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the lawyer holds the Legal access side role"
+      ],
+      "steps": [
+        "as the lawyer, make and name a blank playbook (one empty clause under General)",
+        "add 2 clauses",
+        "send playbook-clause.count for its key"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.create",
+          "params": {
+            "playbook_key": "playbook-qa${run}cc"
+          },
+          "save": {
+            "pb": "$.playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook.rename",
+          "params": {
+            "playbook_key": "${pb}",
+            "name": "QA test only - playbooks-list - ${run} - clauses"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.success": true
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook-clause.add",
+          "params": {
+            "playbook_key": "${pb}",
+            "clause_key": "${pb}-qac001",
+            "section": "General",
+            "after_key": "",
+            "fields": "{\"title\": \"QA clause 1\", \"starting_position\": \"QA starting position 1\"}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "playbook-clause.add",
+          "params": {
+            "playbook_key": "${pb}",
+            "clause_key": "${pb}-qac002",
+            "section": "General",
+            "after_key": "",
+            "fields": "{\"title\": \"QA clause 2\", \"starting_position\": \"QA starting position 2\"}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook-clause.count",
+          "params": {
+            "where": {
+              "playbook": [
+                "${pb}"
+              ]
+            }
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 3
+            },
+            "equals": {
+              "$.total": 3
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "playbook.archive",
+          "params": {
+            "playbook_key": "${pb}"
+          }
+        }
+      ],
+      "expected": [
+        "api: playbook-clause.count answers 3 rows and total 3 for the playbook (the blank one plus the 2 added)",
+        "fail if: the count read answers fewer or more rows than the playbook holds"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.r.the-list-says-what-went-wrong",
+          "quote": "so the Clauses cells show a count for every playbook however many clause rows the playbooks hold together"
+        },
+        {
+          "kind": "book",
+          "ref": "obj-lb-playbook.create.r.build-manually-makes-a-blank-draft",
+          "quote": "one empty clause in the section General"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - playbooks-list - <run> - clauses, by actor.lawyer (archived by the cleanup, as the Legal Admin)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.playbooks-list.list-pages-share-one-total",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "The list read's second page states the same total as the first and holds other rows",
+      "description": "The list reads every playbook page by page, from the total the first page states. If pages disagree on the total or repeat rows, rows are lost or doubled.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the QA tenant holds more than 5 playbooks the lawyer's read returns"
+      ],
+      "steps": [
+        "as the lawyer, send playbook.list for rows 1-5, then for rows 6-10"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "playbook.list",
+          "params": {
+            "limit": 5,
+            "offset": 0
+          },
+          "save": {
+            "total": "$.total",
+            "k5": "$.rows[4].playbook_key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 5
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "playbook.list",
+          "params": {
+            "limit": 5,
+            "offset": 5
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.total": "${total}"
+            },
+            "length": {
+              "$.rows": ">=1"
+            },
+            "absent": [
+              "$.rows[playbook_key=${k5}]"
+            ]
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: the first page answers 5 rows; the second states the same total and at least 1 row",
+        "api: the second page does not repeat the first page's fifth row",
+        "fail if: the totals differ, the second page is empty, or it repeats a row of the first"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.playbooks-list.scope.paging",
+          "quote": "The read stays whole, every playbook page by page"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "063fe53a3",
+        "model": "claude-opus-5-5"
+      }
+    }
+  ]
+}

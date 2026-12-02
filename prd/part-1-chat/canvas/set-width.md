@@ -6,7 +6,7 @@ verb: domain
 title: Resize the canvas
 feature: feat.chat-canvas.scope.width
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.canvas.resize]
+started_from: [screen.canvas.resize, screen.review-table.divider]
 started_by: []
 touches: []
 writes_fields: [canvas.f.width]
@@ -26,6 +26,10 @@ old_ids: []
 Drags the line between the conversation and the canvas, so one is read wider and the other
 narrower. The line follows the pointer while the drag lasts; the width is kept once it ends, and
 then applies to every canvas afterwards until it is dragged again or the page is reloaded.
+
+**Beside a review table the line is the table's divider** (screen.review-table.divider, part-10), whose
+width stays with the person
+(canvas.set-width.r.a-review-tables-width-is-kept-for-the-person). Nothing of it is built.
 
 ## 2. Rules
 
@@ -185,7 +189,46 @@ sources:
 One pointer cannot run two drags at once in one tab, so the only two writers there can be are two
 tabs, and they never meet: the width lives in each tab's own memory and nothing shares it.
 
+#### canvas.set-width.r.a-review-tables-width-is-kept-for-the-person · Beside a review table, the width the person leaves is theirs the next time
+**While** a review table is open beside its chat, **when** the person ends a drag of the divider or moves it with ← or →, **the system shall** keep that width as the person's own and open the next review table beside its chat at it, until they move the divider again.
+
+```rule
+id: canvas.set-width.r.a-review-tables-width-is-kept-for-the-person
+ears: complex
+uses: [canvas.f.width, legal-review-chat.f.open-table]
+cases: [keyboard]
+states: [canvas.s.beside]
+remembers: the person's own divider width, kept for that person and not for the tab, until they move the divider again; where it is kept is q.canvas-set-width-where-a-review-tables-width-is-kept
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.canvas-set-width-where-a-review-tables-width-is-kept]
+examples: [canvas.set-width.x.grace-keeps-her-width]
+proofs: []
+sources:
+  - pm:request-2026-11-30-review-tables.md "The width is kept for the person."
+  - pm:request-2026-11-30-review-tables.md "Dividers: ← and →."
+```
+
+This is the target for a review table only. Beside a playbook, a request or a template the width stays
+as today's rules say: kept in the tab and lost on a reload (canvas.set-width.r.each-tab-keeps-its-own-width,
+canvas.r.nothing-stores-it). The table's own page says the same of its divider
+(legal-review-table.r.the-divider-width-is-kept-for-the-person); this rule is the frame's half.
+
 ## 3. Examples
+
+```example
+id: canvas.set-width.x.grace-keeps-her-width
+rules: [canvas.set-width.r.a-review-tables-width-is-kept-for-the-person]
+case: keyboard
+states: [canvas.s.beside]
+given:
+  - Grace has NDA review open beside its chat at the layout's own width
+when: Grace tabs to the divider, presses ← three times, and then reloads the page
+then:
+  - the table gets wider and the chat narrower with each press
+  - read back: after the reload she opens Supplier renewals from its card, and it opens beside its chat at the width she left
+proof: none
+```
 
 ```example
 id: canvas.set-width.x.the-width-is-kept-when-the-drag-ends
@@ -304,6 +347,20 @@ wait.
 | canvas.set-width.t.no-limit-shown | screen.canvas.resize | nothing: the line stops and says nothing | the drag stops at 380 pixels for the canvas and 360 for the conversation, and the only sign of either limit is the line refusing to move further. That is the right amount to say for a drag, and it is written here so the limits are not read as a bug | canvas.set-width.r.neither-side-may-be-squeezed-away | yes |
 
 ## 8. Open questions
+
+```question
+id: q.canvas-set-width-where-a-review-tables-width-is-kept
+blocks: [canvas.set-width.r.a-review-tables-width-is-kept-for-the-person]
+ask: The Review tables request says the divider's width is kept for the person. Today a width lives in the tab and is lost on a reload. Where is a review table's width kept?
+options: [with the person, so it survives a reload and follows them to another computer | in this browser, for that person, so it survives a reload but not another computer | in the tab only, as today]
+recommended: with the person, so it survives a reload and follows them to another computer
+default_if_no_answer: with the person, so it survives a reload and follows them to another computer
+door: two-way
+level: edge
+who: [engineering]
+status: open
+answer: none
+```
 
 ```question
 id: q.canvas-the-resize-line-answers-no-key

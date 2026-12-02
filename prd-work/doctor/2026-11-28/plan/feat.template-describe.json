@@ -1,0 +1,66 @@
+[
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Template describe",
+          "description": "**1 tickets, 4 gaps.** 1 ready to build, 0 wait for a PM answer first.\n\n**Ready to build**\n- A template described from an archived or deleted base asks again\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: affe74f01877\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "feat.template-describe"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            }
+          ],
+          "priority": "low",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-describe:feat.template-describe"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Template describe | Entry | Create New Template page \u203a Send | A template described from an archived or deleted base asks again",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). Build with AI only shows a toast that it is not available yet; no conversation describes or drafts a template. There is no Describe, so no Basis is asked again.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). Build with AI only shows a toast that it is not available yet; no conversation describes or drafts a template. There is no Describe and no share list, so no share is taken from a chat.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). Build with AI only shows a toast that it is not available yet; no conversation describes or drafts a template. There is no Describe, so no Base it on card is asked.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). Build with AI only shows a toast that it is not available yet; no conversation describes or drafts a template. There is no Describe reading a hosting region.\n\n**What it should do**\n- The basis template is archived or deleted before the draft is made: If the template picked as the basis is archived or deleted between the Basis answer and the draft, then the system shall say that the template is no longer available and ask Basis again (kind.template-card.basis).\n- A template made in a chat already shared with others starts shared with them: When Describe makes a template in a New Chat conversation that its owner had already shared with other people, the system shall take that chat's share as the template's share list from the start, a chat Admin or Contributor as Editor and a Commenter as Commenter, so they see the template's draft, and name in its reply who can see the draft; list share and chat share are one list (legal-template.r.list-share-and-chat-share-are-one-list).\n- Which card asks the base, for a type the company keeps in other jurisdictions: While Describe makes a template of a type the company keeps, for a new jurisdiction (legal-template.describe.r.a-type-we-keep-for-a-new-jurisdiction), when it asks which of the company's templates to base it on, the system shall ask with case 16's Base it on, which lists every published template of the type with the closest one Recommended and its reason (the UK MSA: \"closest in style and in how liability is written\"); and Clavia shall also go through the law of the new jurisdiction and, from what it reads there, suggest positions and ask the person clarifying questions (on the cards of conv.template-drafting.r.never-drafts-until-the-ask-is-clear). The Basis card of legal-template.describe.r.basis-options, at most two, newest first, with Market standard and Both, stays for every other Describe.\n- \"us\" in \"for us\" is not the United States: When Describe reads the hosting region from the ask, the system shall take \"The United States\" only from words that name it, and never from the word \"us\" (as in \"for us\").\n\n**How to check it**\n1. Given Grace picked \"Mutual NDA (UK) v4\" as the basis and is answering the next question. When Lena, a Legal Admin, archives Mutual NDA (UK):\n   - Clavia says that Mutual NDA (UK) is no longer available and asks Basis again; nothing is drafted from it\n   - read back: Mutual NDA (UK) shows Archived and keeps v4; reopening Grace's chat shows the message and the Basis card asked again\n2. Given Grace's New Chat is shared with Ravi as Contributor. When Grace asks there \"make a template for a mutual NDA\" and Clavia makes \"Mutual NDA\":\n   - Ravi sees the draft as an Editor from the start, and Clavia's reply names Ravi among those who can see the draft\n   - read back: the template's Share dialog shows Grace first, then Ravi as Editor\n3. Given the company keeps published MSAs for India, the US and the UK, the UK one at v6; Grace, a Legal Senior, may open all three. When Grace opens New Template \u2192 Describe a template, types \"An MSA for Germany\" and presses Send:\n   - step 1, research: all three MSAs side by side, the German law on standard business terms, and market German MSAs\n   - step 2, the plan message: Kept from your templates: Services \u00b7 Fees \u00b7 Payment \u00b7 Term, the same in all three. Changed for Germany: Liability cap kept at 12 months of fees, carve-outs adapted to German law (with its source); Indemnity rewritten in German practice (with its source). Leaving out: Stamp duty, Indian law only; Third-party rights exclusion, a UK statute. To decide (asked next): Base template \u00b7 Courts or arbitration \u00b7 Language \u00b7 Our German entity\n   - step 3, the question cards: Base it on (your UK MSA, Recommended: closest in style and in how liability is written \u00b7 your US MSA \u00b7 your India MSA) \u00b7 Courts or arbitration \u00b7 Language (German \u00b7 English \u00b7 Both, side by side) \u00b7 Our entity in Germany (a field, or a name you give); the base is asked on this card, listing every published MSA, not on the Basis card; the other cards ask what the German law Clavia read leaves open, each with Clavia's suggestion\n   - Grace picks the UK MSA, German courts in Munich, and German and English side by side, and leaves the entity as a field; the reply is conv.template-drafting.x.the-reply-after-drafting-an-msa-for-germany\n   - one new template is made, named \"MSA (Germany)\", a Draft at v1 owned by Grace, and opens beside the chat\n   - read back: after a reload the Templates list holds the new German MSA as a Draft at v1, and the UK, US and India MSAs still show their published versions with no unpublished changes\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-describe-edge` \u00b7 `part-3-templates/legal-template/describe.md`\nRules: `legal-template.describe.r.a-basis-gone-before-drafting`, `legal-template.describe.r.a-template-made-in-a-shared-chat`, `legal-template.describe.r.the-basis-card-for-another-jurisdiction`, `legal-template.describe.r.us-is-not-the-united-states`\n\nBook text version: c26a17494f20\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-describe-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-describe:slice.legal-template-describe-edge",
+          "parent": "{{key:feature:feat.template-describe:feat.template-describe}}"
+        }
+      ]
+    }
+  }
+]

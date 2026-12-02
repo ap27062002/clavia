@@ -8,6 +8,7 @@
 // the same render, as a plain import would: the page's effects that read the editor's element (the
 // selection that starts a comment reads `pageRef` once) find it there. Only a part still loading
 // leaves its place empty for a moment (Suspense, no fallback).
+import OpeningNote from '@/clavia/shared/OpeningNote'
 import { Suspense, lazy, useSyncExternalStore, type ComponentProps, type ComponentType } from 'react'
 import { importWithReload } from '@/lib/lazyWithReload'
 import { DOCUMENT_EDITING } from './documentEditing'
@@ -30,7 +31,7 @@ function part<P extends object>(load: () => Promise<{ default: ComponentType<P> 
     const Loaded = loaded
     if (Loaded) return <Loaded {...props} />
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<OpeningNote text="Opening the document…" />}>
         <Lazy {...(props as ComponentProps<typeof Lazy>)} />
       </Suspense>
     )

@@ -45,8 +45,8 @@
   "severity": "normal",
   "slice": "slice.obj-lb-playbook-delete-erases",
   "feature": "feat.playbooks-archive-and-delete.scope.delete-erases",
-  "status": "confirmed",
-  "reason": "",
+  "status": "dropped",
+  "reason": "built: LB-1358 (2026-11-30), same as rule-differs:obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-writes-one-history-row; slice slice.lb-1360-playbook-server-guards-and-history",
   "found_by": "seed",
   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/hello-325d39/prd-work/gaps/seed/playbooks-findings.md:5 · section:  · word: bug · evidence in: f.playbook-delete-writes-no-history in prd-work/findings.md"
  },

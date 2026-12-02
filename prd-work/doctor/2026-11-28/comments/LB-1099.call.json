@@ -1,0 +1,11 @@
+{
+  "tool": "create_comments",
+  "args": {
+    "comments": [
+      {
+        "issue": "LB-1099",
+        "body": "Answer: A, decided by Vinay Khatri on 29 Nov 2026. A template's comment threads are kept as legal comment rows with a template id, as request and playbook comments are. One row is one thread, with its replies inside. Why: the same object already does this for requests and playbooks, so resolve, reopen, delete and replies already work."
+      }
+    ]
+  }
+}

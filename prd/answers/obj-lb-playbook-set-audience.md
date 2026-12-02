@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Publish, Publish Changes, Publishing… while it runs; held back with a reason in its tooltip, left out when the line under the URL already gives the same reason" on Publish Playbook (the foot of the dialog); "Restricted, or Everyone at the workspace" on Share “<name>” (General access); "Invite, after Invite people" on Share “<name>” (the foot of the invite step); "Remove access, under a person's Viewer" on Share “<name>” (the people with access).
 - **Where the code starts it:** `screen.publish-playbook-dialog.publish-changes-publish`, `screen.share-playbook-dialog.invite`, `screen.share-playbook-dialog.remove-access`, `screen.share-playbook-dialog.general-access`.
-- **Its own rules:** 6 (3 decided, 1 today, 2 unknown).
+- **Its own rules:** 6 (4 decided, 2 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-playbook.l.shared-with → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -47,8 +47,8 @@ on `LB | playbook.edit` (obj-lb-playbook.r.every-write-checks-the-editor).
 - Example obj-lb-playbook.set-audience.x.ana-shares-from-the-list: Given Ana owns "Vendor MSA", published as v3 and Restricted to Ben; sharing is on. When Ana chooses Share on its row in the Playbooks list and sets General access to Everyone at the workspace. Then the audience is workspace at once, with no publish and no v4; read back: Sam's Playbooks list, read again, shows "Vendor MSA".
 
 #### obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view · Only the owner sets who can view a playbook and its link name
-**If** anyone but the playbook's owner asks to set who can view it or its link name, **then the system shall** refuse and write nothing, **and shall** refuse a Legal Admin who does not own it the same as anybody else; editors change the draft, and only the owner presses Publish. This is the one thing a Legal Admin does not do on every playbook (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook), settled by the PM on 2026-11-23: an Admin may publish a playbook they do not own, and still may not change who it reaches.
-- Status: today; answered: q.obj-lb-playbook-who-sets-the-audience.
+**If** anyone but the playbook's owner asks to set who can view it or its link name, **then the system shall** refuse and write nothing, **and shall** refuse a Legal Admin who does not own it the same as anybody else; editors change the draft, and only the owner presses Publish. A Legal Admin who publishes a playbook they do not own sends neither, so their publish goes through with no link name and no refusal (dec.2026-11-30.the-link-name-rides-on-the-publish). This is the one thing a Legal Admin does not do on every playbook (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook), settled by the PM on 2026-11-23: an Admin may publish a playbook they do not own, and still may not change who it reaches.
+- Status: decided; answered: q.obj-lb-playbook-who-sets-the-audience.
 - Example obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view: Given Ana owns the draft "Vendor MSA"; Ben may open its chat, so he may edit it. When Ben opens "Vendor MSA", and then calls the audience write directly. Then Ben sees no Publish button; the direct call is refused, and nothing is written.
 
 #### obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices · The app's own settings decide which choices are offered
@@ -64,7 +64,7 @@ on `LB | playbook.edit` (obj-lb-playbook.r.every-write-checks-the-editor).
 - Example obj-lb-playbook.set-audience.x.narrowed-to-the-workspace: Given "Vendor MSA" is published as v3, Restricted to Ben and Chen, with no clause changed since. When Ana opens Publish, picks Everyone at the workspace, and presses Publish Changes. Then the audience is workspace and no people are kept; no v4 is made; read back: Sam's Playbooks list, read again, shows "Vendor MSA"; its Versions list still ends at v3.
 
 #### obj-lb-playbook.set-audience.r.an-audience-change-alone-takes-no-version · A change of who can view alone writes no new version
-**When** the owner presses Publish Changes having changed only who can view, **the system shall** write the audience and make no new version.
+**When** the owner presses Publish Changes having changed only who can view, **the system shall** write the audience and make no new version; writing who can view or the link name leaves the playbook's last changed time as it was, so the playbook never reads as changed since its newest version and Publish Changes stays held back after a publish and a reload (dec.2026-11-30.who-can-view-and-the-link-name-leave-the-change-time).
 - Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook.set-audience.x.narrowed-to-the-workspace: Given "Vendor MSA" is published as v3, Restricted to Ben and Chen, with no clause changed since. When Ana opens Publish, picks Everyone at the workspace, and presses Publish Changes. Then the audience is workspace and no people are kept; no v4 is made; read back: Sam's Playbooks list, read again, shows "Vendor MSA"; its Versions list still ends at v3.
 
@@ -105,7 +105,7 @@ None: no history rule names this action.
 - **part-done**: [obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back](../part-2-playbooks/obj-lb-playbook/set-audience.md) · A publish that fails never changes who can view it (decided; answered: q.obj-lb-playbook-server-keeps-todays-details).
 - **same-time**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Until LB-765, the browser wrote who can view a playbook, its link name and its agent link itself (removed).
 - **time**: n/a, the audience takes effect when the publish lands.
-- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (today; answered: q.obj-lb-playbook-who-sets-the-audience).
+- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (decided; answered: q.obj-lb-playbook-who-sets-the-audience).
 
 ## 8. Where the screen says something else
 

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.r.a-custom-range-includes-both-ends.long-range-full-text",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.a-custom-range-includes-both-ends",
+  "part": "part-6-vault",
+  "target_says": "the Custom range… row shows the range",
+  "code_does": "a long range is cut with … on the End date menu's last row and pointing at it shows nothing more (Atlas LB-1431, QA run 2026-11-28)",
+  "source": "fe:clavia/repository/RepositoryListScreen.tsx \"rangeLabel(value.from, value.to) : 'Custom range…'\"",
+  "severity": "normal",
+  "slice": "slice.repository-range-row-full-text",
+  "feature": "feat.repository-list.scope.end-date-range",
+  "level": "",
+  "status": "confirmed",
+  "reason": "read on origin/main: the row's .mx-fpop-t span cuts with ellipsis and has no title",
+  "found_by": "lb-qa-run 2026-11-28 (qa.ui.repository-list.calendar-range-across-years-label)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

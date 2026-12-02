@@ -731,8 +731,12 @@ export default function PlaybookView({
       const next = [...box.querySelectorAll<HTMLElement>('.pbv-sec:not(.is-slot)')].find(under)
       order = placeSection(d.order, d.key, next?.dataset.sec ?? null)
     } else {
-      // above a section's heading means the end of the section before it; past the last row, the end of the last section
-      const next = [...box.querySelectorAll<HTMLElement>('.pbv-cl:not(.is-slot), .pbv-sec-head')].find(under)
+      // the clause under the pointer takes the carried one just before it, wherever on it the
+      // pointer is (obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down,
+      // LB-1237): the first row whose bottom is still below the pointer. Above a section's heading
+      // means the end of the section before it; past the last row, the end of the last section
+      const over = (el: HTMLElement) => d.y < el.getBoundingClientRect().bottom
+      const next = [...box.querySelectorAll<HTMLElement>('.pbv-cl:not(.is-slot), .pbv-sec-head')].find(over)
       const stop: ClauseStop = !next ? null : next.classList.contains('pbv-cl') ? { clause: next.dataset.id! } : { sec: next.closest<HTMLElement>('.pbv-sec')!.dataset.sec! }
       order = placeClause(d.order, d.key, stop, d.carried!)
     }

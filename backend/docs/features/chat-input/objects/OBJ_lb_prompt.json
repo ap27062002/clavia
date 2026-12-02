@@ -1,0 +1,358 @@
+{
+  "id": "OBJ_lb_prompt",
+  "name": "LB Prompt",
+  "version": 1,
+  "fields": [
+    "name",
+    "body",
+    "kind",
+    "ownerId",
+    "scope",
+    "people",
+    "replacesId",
+    "deleted",
+    "sharedAt",
+    "createdAt",
+    "updatedAt"
+  ],
+  "required": [
+    "body",
+    "kind",
+    "scope"
+  ],
+  "unmirroredFields": [],
+  "fieldDefinitions": {
+    "name": {
+      "input": {
+        "type": "string",
+        "title": "Name",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "string",
+        "title": "Name",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true
+      }
+    },
+    "body": {
+      "input": {
+        "type": "string",
+        "title": "Prompt",
+        "format": "textarea",
+        "searchable": true
+      },
+      "schema": {
+        "type": "string",
+        "title": "Prompt",
+        "format": "textarea",
+        "searchable": true
+      }
+    },
+    "kind": {
+      "input": {
+        "type": "string",
+        "title": "Kind",
+        "format": "single-select",
+        "oneOf": [
+          {
+            "const": "own",
+            "title": "Own"
+          },
+          {
+            "const": "house",
+            "title": "House"
+          }
+        ],
+        "filterable": true,
+        "searchable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "string",
+        "title": "Kind",
+        "format": "single-select",
+        "oneOf": [
+          {
+            "const": "own",
+            "title": "Own"
+          },
+          {
+            "const": "house",
+            "title": "House"
+          }
+        ],
+        "filterable": true,
+        "searchable": true,
+        "sortable": true
+      }
+    },
+    "ownerId": {
+      "input": {
+        "type": "string",
+        "title": "Owner (platform user id)",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "description": "Empty for a house prompt"
+      },
+      "schema": {
+        "type": "string",
+        "title": "Owner (platform user id)",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "description": "Empty for a house prompt"
+      }
+    },
+    "scope": {
+      "input": {
+        "type": "string",
+        "title": "Who can use it",
+        "format": "single-select",
+        "oneOf": [
+          {
+            "const": "ME",
+            "title": "Only me"
+          },
+          {
+            "const": "RESTRICTED",
+            "title": "Restricted"
+          },
+          {
+            "const": "EVERYONE",
+            "title": "Everyone at the workspace"
+          }
+        ],
+        "filterable": true,
+        "searchable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "string",
+        "title": "Who can use it",
+        "format": "single-select",
+        "oneOf": [
+          {
+            "const": "ME",
+            "title": "Only me"
+          },
+          {
+            "const": "RESTRICTED",
+            "title": "Restricted"
+          },
+          {
+            "const": "EVERYONE",
+            "title": "Everyone at the workspace"
+          }
+        ],
+        "filterable": true,
+        "searchable": true,
+        "sortable": true
+      }
+    },
+    "people": {
+      "input": {
+        "type": "array",
+        "title": "People (Restricted)",
+        "items": {
+          "type": "string"
+        },
+        "filterable": true,
+        "description": "Platform user ids; kept when the scope goes back to Only me"
+      },
+      "schema": {
+        "type": "array",
+        "title": "People (Restricted)",
+        "items": {
+          "type": "string"
+        },
+        "filterable": true,
+        "description": "Platform user ids; kept when the scope goes back to Only me"
+      }
+    },
+    "replacesId": {
+      "input": {
+        "type": "string",
+        "title": "Replaces house prompt",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "description": "Own copy of a house prompt: the house prompt's record id"
+      },
+      "schema": {
+        "type": "string",
+        "title": "Replaces house prompt",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "description": "Own copy of a house prompt: the house prompt's record id"
+      }
+    },
+    "deleted": {
+      "input": {
+        "type": "boolean",
+        "title": "Deleted",
+        "filterable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "boolean",
+        "title": "Deleted",
+        "filterable": true,
+        "sortable": true
+      }
+    },
+    "sharedAt": {
+      "input": {
+        "type": "integer",
+        "title": "Last shared at",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "filterable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "integer",
+        "title": "Last shared at",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "filterable": true,
+        "sortable": true
+      }
+    },
+    "createdAt": {
+      "input": {
+        "type": "integer",
+        "title": "Created at",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "filterable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "integer",
+        "title": "Created at",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "filterable": true,
+        "sortable": true
+      }
+    },
+    "updatedAt": {
+      "input": {
+        "type": "integer",
+        "title": "Updated at",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "filterable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "integer",
+        "title": "Updated at",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "filterable": true,
+        "sortable": true
+      }
+    }
+  },
+  "picklists": {
+    "kind": [
+      "own",
+      "house"
+    ],
+    "scope": [
+      "ME",
+      "RESTRICTED",
+      "EVERYONE"
+    ]
+  },
+  "settings": {
+    "details": {
+      "name": "LB Prompt",
+      "pluralName": "LB Prompts",
+      "description": "One saved prompt of the chat prompt library (book chat-thread.use-the-prompt-library, dec.2026-11-28.a-prompt-is-one-record-with-an-audience): one record with an owner, a scope and a people list. kind own is a person's prompt; kind house is the firm's. A person's edit of a house prompt is their own record with replacesId = the house prompt. Read and written only through the LB | Prompt automations. deleted is a soft delete.",
+      "tags": [
+        "legal",
+        "chat",
+        "UnifyApps Headless"
+      ]
+    },
+    "data": {
+      "store": "MONGO"
+    },
+    "logging": {
+      "auditable": false,
+      "captureActivity": false,
+      "captureReporting": false,
+      "supportsWebhook": false,
+      "supportsDistinctValues": false
+    },
+    "access": {
+      "external": false,
+      "skipPermissionsFilter": false
+    },
+    "versioning": {
+      "versioningEnabled": false,
+      "deployable": false
+    }
+  },
+  "indexes": [
+    {
+      "name": "index_1",
+      "fields": [
+        {
+          "field": "ownerId",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "index_2",
+      "fields": [
+        {
+          "field": "kind",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "index_3",
+      "fields": [
+        {
+          "field": "scope",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "index_4",
+      "fields": [
+        {
+          "field": "people",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "index_5",
+      "fields": [
+        {
+          "field": "replacesId",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    }
+  ],
+  "grants": "none (no GLOBAL view grant; copied from legal_chat) - reads go through the LB | Prompt automations"
+}

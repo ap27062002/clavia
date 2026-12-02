@@ -9,9 +9,13 @@ import {
   desiredClauseRows,
   editedSince,
   fallbackLabel,
+  listedVersionNumber,
   parseSnapshot,
   positionCards,
+  snapshotClauseCount,
+  viewedVersionNumber,
   refusedClauseNames,
+  refusalWords,
   snapshotClauseKeys,
   toClause,
   toPlaybook,
@@ -323,6 +327,40 @@ describe('viewedVersionIndex (LB-913 round 3)', () => {
   })
 })
 
+describe('the version number the list and a read-only canvas both name (LB-1277)', () => {
+  it('reads the published version for a live playbook, and the playbook\'s own number otherwise', () => {
+    expect(listedVersionNumber({ status: 'live', published_version: 3, version: 5 })).toBe(3)
+    expect(listedVersionNumber({ status: 'draft', published_version: 3, version: 5 })).toBe(5)
+    expect(listedVersionNumber({ status: 'live', published_version: undefined, version: 5 })).toBe(5)
+    expect(listedVersionNumber({ status: 'draft', published_version: undefined, version: undefined })).toBe(1)
+  })
+  it("the canvas mark reads the version on screen's own number", () => {
+    const versions = [{ number: 1, name: 'v1', when: '', by: '', snap: { name: '', description: '', clauses: [] } },
+                      { number: 2, name: 'v2', when: '', by: '', snap: { name: '', description: '', clauses: [] } }]
+    expect(viewedVersionNumber({ index: 0, versions, fallback: 2 })).toBe(1)
+    expect(viewedVersionNumber({ index: 1, versions, fallback: 2 })).toBe(2)
+  })
+  it("and falls back to the list's own number when the version row states none, so the two screens agree", () => {
+    const versions = [{ name: 'v1', when: '', by: '', snap: { name: '', description: '', clauses: [] } }]
+    expect(viewedVersionNumber({ index: 0, versions, fallback: 3 })).toBe(3)
+    // the never-published draft: no version row at all, so the playbook's own number
+    expect(viewedVersionNumber({ index: null, versions: [], fallback: 1 })).toBe(1)
+  })
+})
+
+describe('snapshotClauseCount (LB-1277): how many clauses a version holds, when that is known', () => {
+  const version = (snapshot?: string) => ({ id: 'v', version_key: 'p-v1', playbook: 'p', number: 1, snapshot })
+  it('counts the clauses the saved text holds, in either shape the snapshots come in', () => {
+    expect(snapshotClauseCount(version(JSON.stringify({ clauses: [{ id: 'a' }, { id: 'b' }] })))).toBe(2)
+    expect(snapshotClauseCount(version(JSON.stringify({ clauses: [{ clause_key: 'a', title: 'A' }] })))).toBe(1)
+  })
+  it('says nothing when there is no saved text, or it cannot be read', () => {
+    expect(snapshotClauseCount(version(undefined))).toBeUndefined()
+    expect(snapshotClauseCount(version('  '))).toBeUndefined()
+    expect(snapshotClauseCount(version('{not json'))).toBeUndefined()
+  })
+})
+
 describe('isReadOnlyDraftView (LB-913 round 3): whose empty state a draft with no clauses shows', () => {
   it('a non-editor viewing a never-published draft: the draft empty state, not "published"', () => {
     expect(isReadOnlyDraftView(null, true)).toBe(true)
@@ -333,5 +371,14 @@ describe('isReadOnlyDraftView (LB-913 round 3): whose empty state a draft with n
   it('a real, numbered version (published, or an older one) is never a read-only DRAFT view, whatever readOnly is', () => {
     expect(isReadOnlyDraftView(0, true)).toBe(false)
     expect(isReadOnlyDraftView(2, false)).toBe(false)
+  })
+})
+
+describe('refusalWords', () => {
+  it('shows a refused publish in its own words, without the automation tag', () => {
+    expect(refusalWords('Refused: No playbook found with key playbook-st3d88.')).toBe('No playbook found with key playbook-st3d88.')
+    expect(refusalWords('Add at least one clause before you publish. This playbook has no clauses, so nothing was written.')).toBe(
+      'Add at least one clause before you publish. This playbook has no clauses, so nothing was written.',
+    )
   })
 })

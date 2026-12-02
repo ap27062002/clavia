@@ -103,3 +103,20 @@ export const proposalKey = (p: ProposalInChat) => `${p.messageId}:${p.doc.docume
 /** Where "Open RQ-…" goes: the request page, this document on show. */
 export const requestDocumentHref = (requestNumber: string, documentId: string) =>
   `/intake/${encodeURIComponent(requestNumber)}?doc=${encodeURIComponent(documentId)}`
+
+/**
+ * Whether a proposal's panel may open (q.legal-document-chat-edits-panel-document-gone, LB-1255):
+ * true once the request's documents, read, still list the document; false once they do not, or the
+ * request itself is gone; undefined while they are being read. A read that failed opens the panel,
+ * which says it could not be loaded.
+ */
+export function documentOnRequest(
+  read: { loading: boolean; error: unknown; requestFound: boolean | undefined; docIds: readonly string[] | undefined },
+  documentId: string,
+): boolean | undefined {
+  if (read.error) return true
+  if (read.loading || read.requestFound === undefined) return undefined
+  if (!read.requestFound) return false
+  if (!read.docIds) return undefined
+  return read.docIds.includes(documentId)
+}

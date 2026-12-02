@@ -73,9 +73,12 @@ proofs: []
 sources:
   - pm:answers.md "the company's own written positions and the signed repository: the playbooks and the standard clauses, and the executed contracts"
   - pm:answers.md "Not general legal knowledge the company never wrote down"
+  - pm:request-2026-12-01-plain-email-format.md "Today's sources for now (Recommended)"
 ```
 
 What it says when none of them covers the ask is legal-request.answer-channel-ask.r.when-nothing-covers-the-ask.
+The same sources answer a question by email (dec.2026-12-01.general-questions-keep-todays-sources);
+policies, checklists and FAQs come later (feat.intake-channels.scope.answer-sources-later).
 
 #### legal-request.answer-channel-ask.r.when-nothing-covers-the-ask · When no paper of the company covers the ask, Clavia says so and offers a request
 **When** none of the playbooks, standard clauses or signed contracts covers a general ask, **the system shall** say in the thread that it cannot answer from the company's papers, and ask whether to raise it as a request.
@@ -98,8 +101,10 @@ sources:
 ```
 
 How it looks: the reply reads I don’t have an answer to that in what I know. Want me to raise it with
-legal?, with the title made from the question as Request, and the Raise request and Not now
-buttons of the confirm (legal-request.raise-from-channel.r.an-unanswerable-question-waits-on-a-confirm).
+legal?, saying in the same plain words what it would raise from the question, and the person replies
+yes or no (legal-request.raise-from-channel.r.an-unanswerable-question-waits-on-a-confirm,
+legal-request.raise-from-channel.r.the-confirm-is-a-typed-yes-or-no). In Slack and Teams it is one plain
+message, with no box and no button (dec.2026-11-28.four-slack-messages-are-plain).
 
 #### legal-request.answer-channel-ask.r.a-paper-that-is-gone-is-never-a-source · An archived playbook or a deleted contract is never a source
 **When** Clavia answers a general ask, **the system shall** never draw on a playbook that is archived or a document that was deleted from the repository.

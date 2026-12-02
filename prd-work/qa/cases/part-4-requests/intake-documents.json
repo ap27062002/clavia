@@ -1,0 +1,5672 @@
+{
+ "feature": "feat.intake-documents",
+ "part": "part-4-requests",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.home-screen",
+   "state": "normal",
+   "reason": "New Chat is owned by the chat features; this feature reaches it only through legal-document.propose-edits-by-chat, whose panel is screen.request-document-artifact (not a screen of this feature) and whose app write is gone since dec.2026-11-13.the-request-document-is-view-only"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "empty",
+   "reason": "New Chat is owned by the chat features; this feature reaches it only through legal-document.propose-edits-by-chat, whose panel is screen.request-document-artifact (not a screen of this feature) and whose app write is gone since dec.2026-11-13.the-request-document-is-view-only"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "loading",
+   "reason": "New Chat is owned by the chat features; this feature reaches it only through legal-document.propose-edits-by-chat, whose panel is screen.request-document-artifact (not a screen of this feature) and whose app write is gone since dec.2026-11-13.the-request-document-is-view-only"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "error",
+   "reason": "New Chat is owned by the chat features; this feature reaches it only through legal-document.propose-edits-by-chat, whose panel is screen.request-document-artifact (not a screen of this feature) and whose app write is gone since dec.2026-11-13.the-request-document-is-view-only"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "deleted-item",
+   "reason": "New Chat is owned by the chat features; this feature reaches it only through legal-document.propose-edits-by-chat, whose panel is screen.request-document-artifact (not a screen of this feature) and whose app write is gone since dec.2026-11-13.the-request-document-is-view-only"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "long-content",
+   "reason": "New Chat is owned by the chat features; this feature reaches it only through legal-document.propose-edits-by-chat, whose panel is screen.request-document-artifact (not a screen of this feature) and whose app write is gone since dec.2026-11-13.the-request-document-is-view-only"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "narrow",
+   "reason": "New Chat is owned by the chat features; this feature reaches it only through legal-document.propose-edits-by-chat, whose panel is screen.request-document-artifact (not a screen of this feature) and whose app write is gone since dec.2026-11-13.the-request-document-is-view-only"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "transition",
+   "reason": "New Chat is owned by the chat features; this feature reaches it only through legal-document.propose-edits-by-chat, whose panel is screen.request-document-artifact (not a screen of this feature) and whose app write is gone since dec.2026-11-13.the-request-document-is-view-only"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "keyboard",
+   "reason": "New Chat is owned by the chat features; this feature reaches it only through legal-document.propose-edits-by-chat, whose panel is screen.request-document-artifact (not a screen of this feature) and whose app write is gone since dec.2026-11-13.the-request-document-is-view-only"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "words",
+   "reason": "New Chat is owned by the chat features; this feature reaches it only through legal-document.propose-edits-by-chat, whose panel is screen.request-document-artifact (not a screen of this feature) and whose app write is gone since dec.2026-11-13.the-request-document-is-view-only"
+  },
+  {
+   "screen": "screen.request-form",
+   "state": "normal",
+   "reason": "New Request is owned by feat.intake-submit; this feature touches only its paper picker, whose words are the words case words-request-form-their-paper-hint"
+  },
+  {
+   "screen": "screen.request-form",
+   "state": "empty",
+   "reason": "New Request is owned by feat.intake-submit; this feature touches only its paper picker, whose words are the words case words-request-form-their-paper-hint"
+  },
+  {
+   "screen": "screen.request-form",
+   "state": "loading",
+   "reason": "New Request is owned by feat.intake-submit; this feature touches only its paper picker, whose words are the words case words-request-form-their-paper-hint"
+  },
+  {
+   "screen": "screen.request-form",
+   "state": "error",
+   "reason": "New Request is owned by feat.intake-submit; this feature touches only its paper picker, whose words are the words case words-request-form-their-paper-hint"
+  },
+  {
+   "screen": "screen.request-form",
+   "state": "deleted-item",
+   "reason": "New Request is owned by feat.intake-submit; this feature touches only its paper picker, whose words are the words case words-request-form-their-paper-hint"
+  },
+  {
+   "screen": "screen.request-form",
+   "state": "long-content",
+   "reason": "New Request is owned by feat.intake-submit; this feature touches only its paper picker, whose words are the words case words-request-form-their-paper-hint"
+  },
+  {
+   "screen": "screen.request-form",
+   "state": "narrow",
+   "reason": "New Request is owned by feat.intake-submit; this feature touches only its paper picker, whose words are the words case words-request-form-their-paper-hint"
+  },
+  {
+   "screen": "screen.request-form",
+   "state": "transition",
+   "reason": "New Request is owned by feat.intake-submit; this feature touches only its paper picker, whose words are the words case words-request-form-their-paper-hint"
+  },
+  {
+   "screen": "screen.request-form",
+   "state": "keyboard",
+   "reason": "New Request is owned by feat.intake-submit; this feature touches only its paper picker, whose words are the words case words-request-form-their-paper-hint"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.intake-documents.normal-row-and-first-version-name",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "state": "normal",
+   "title": "A document's row and version list name its unnamed first version '<document name> v1'",
+   "description": "The Documents tab is where a lawyer finds the paper on a request. A first version nobody named used to read 'First draft' or 'Uploaded', which tells nobody which document it is.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "press the version switcher (v1) in the document pane's toolbar and read the list"
+   ],
+   "expected": [
+    "screen: the Documents tab lists exactly 1 row, whose title reads 'QA test only - intake-documents - nda' and whose badge reads 'v1'",
+    "screen: the version list holds 1 row: 'v1', its name reads exactly 'QA test only - intake-documents - nda v1' (the title without '.docx'), marked Latest, the row ticked",
+    "screen: the pane's toolbar shows the version switcher reading 'v1', and the buttons Download, Email with Outlook and Open in Word (by aria-label)",
+    "fail if: the version name reads 'First draft' or 'Uploaded', the badge is missing, or any of the three toolbar buttons is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "the document's title without its file extension, then v1"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.edit-in-place",
+     "quote": "Download, Compare, Email with Outlook, the version list and the comments pane stay."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-documents.empty-no-documents-yet",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "state": "empty",
+   "title": "A request with no document shows 'No documents yet' and Upload a document, not a blank tab",
+   "description": "A freshly filed request with no paper is common. A blank Documents tab reads as a page that failed; the empty state also tells the lawyer where to upload.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - empty', which holds no document"
+   ],
+   "steps": [
+    "open /intake, search for that request and open it",
+    "press the Documents tab",
+    "wait for the read to settle"
+   ],
+   "expected": [
+    "screen: the Documents tab holds 0 document rows",
+    "screen: the empty state's title reads exactly 'No documents yet' and the control under it reads 'Upload a document'",
+    "fail if: a spinner stays, the tab is blank, or 'No documents yet' shows while a document exists on the request"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "No documents yet"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/RequestPage.tsx",
+     "quote": "Upload the first one below. Drafts, their paper and every version will be kept here."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - empty' with no document",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-documents.loading-opening-the-document",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "state": "loading",
+   "title": "While a version's Word file is fetched, the pane says 'Opening the document…' and the page then draws once",
+   "description": "The pane must not flash a blank or a half-styled page before the Word file is drawn; a lawyer reads that as a broken document. Re-oracled by review: the old oracle screen.request-page \"a version with no Word file of its own says Opening the document…\" and \"the drawn page appears once, styled and fitted to the pane\" speaks of a version with no Word file of its own while its Word file is made; this case's version is an uploaded .docx with a file of its own, and the book says nothing of what shows while that file is fetched or swapped. A failure is a PM finding.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "throttle the network to slow 3g in the driver",
+    "press the row 'QA test only - intake-documents - nda'",
+    "take a picture every 200 ms until the page is drawn"
+   ],
+   "expected": [
+    "screen: until the Word file is drawn the pane shows one line reading exactly 'Opening the document…'",
+    "screen: the first frame that shows document words is already styled and fitted to the pane: no later frame changes the page width or the font",
+    "fail if: the pane is blank with no line, shows raw unstyled text and then restyles, or the line stays after the page is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-documents.error-documents-read-fails",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "state": "error",
+   "title": "A failed documents read says it could not load, with Try again, and never 'No documents yet'",
+   "description": "'No documents yet' is a claim that the request has no paper. Shown when the read failed, a lawyer may upload a duplicate or tell the business nothing was sent. The book's screen row says the failed read shows 'No documents yet', which contradicts the requester view's rule.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text"
+   ],
+   "steps": [
+    "in the driver, make the request documents read answer an error (block the gated documents read)",
+    "open /intake, search for the test request and open it",
+    "press the Documents tab"
+   ],
+   "expected": [
+    "screen: the Documents tab shows an error box reading 'The documents on this request could not be loaded.' (or the server's own reason) with a 'Try again' button",
+    "screen: pressing Try again with the block lifted lists the one document",
+    "fail if: 'No documents yet' shows while the read failed, or the tab is blank"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal",
+     "quote": "a documents read still running says Loading the documents, never No documents yet"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/docsView.ts",
+     "quote": "The documents on this request could not be loaded."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-documents.error-latest-edits-could-not-be-shown",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "state": "error",
+   "title": "When the Word file with the latest edits cannot be made, the file on show stays and the line says why, with Try again",
+   "description": "Edits made in Word must reach the page. When the remake fails silently, a lawyer sends an old text believing it is current.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "the document has been edited in Word since its upload, so its live doc is past the stored file"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "in the driver, make the Word-file export call answer an error",
+    "press the row 'QA test only - intake-documents - nda'",
+    "wait 15 seconds"
+   ],
+   "expected": [
+    "screen: the file on show stays drawn",
+    "screen: a line above it starts with exactly 'The latest edits couldn’t be shown:' followed by a reason, with a 'Try again' button",
+    "screen: with the block lifted, Try again swaps in the file with the Word edits",
+    "fail if: the pane goes blank, the line has no reason, or there is no Try again"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.edit-in-place",
+     "quote": "The latest edits couldn’t be shown: <reason>"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet; edits the test document in Word for the web",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-documents.deleted-item-document-gone-in-another-tab",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "state": "deleted-item",
+   "title": "A document deleted in another tab leaves the page drawing, with the document gone and no blank pane",
+   "description": "Two lawyers share a request. When one deletes a test document, the other's open page must not crash or keep a blank pane pointing at nothing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "a second test document, 'QA test only - intake-documents - nda-2', is on the request"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda-2'",
+    "in a second tab, delete 'QA test only - intake-documents - nda-2' from its row's ⋯ menu",
+    "back in the first tab, focus it and wait 15 seconds, then reload"
+   ],
+   "expected": [
+    "screen: after the reload the Documents tab lists exactly 1 row, 'QA test only - intake-documents - nda'",
+    "screen: the pane shows a document or the empty state in words; no raw id, no blank pane, and the rest of the page (tabs, Activity) still draws",
+    "fail if: the gone document still shows in the list after the reload, the pane is blank, or an error stops the page"
+   ],
+   "oracle": [
+    {
+     "kind": "conv",
+     "ref": "conv.deleted-link",
+     "quote": "it shall never show a blank, a raw id, or an error that stops the screen"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 'QA test only - intake-documents - nda-2' on the test request, then deletes it (test data only)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-documents.long-content-long-title-in-rows-and-switcher",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "state": "long-content",
+   "title": "A 200-character document title ends in an ellipsis in its row and in the document list, with the full title on hover",
+   "description": "Contract titles are long. A title that pushes the version badge or the comment count out of the row hides which version is on show.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "a test document whose title is 'QA test only - intake-documents - nda-long ' followed by characters to 200 is on the request"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "at 1280 px wide read the long document's row",
+    "press the document switcher in the pane's toolbar and read its row in the list"
+   ],
+   "expected": [
+    "screen: the row's title ends in an ellipsis inside the row and its v<n> badge is whole and in sight",
+    "screen: in the document list the long title ends in an ellipsis, its 'v<n> · <when>' line is whole, and hovering shows the full 200 characters",
+    "screen: the page does not scroll sideways",
+    "fail if: the badge or the comment count is cut or pushed out, a title spills over its row, or the full title cannot be read on hover"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "proof.a-long-nda-in-the-view-and-the-panel",
+     "quote": "the title ends in an ellipsis with the full 200 characters on hover"
+    }
+   ],
+   "covers_proof": [
+    "proof.a-long-nda-in-the-view-and-the-panel"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 'QA test only - intake-documents - nda-long' (200-character title) on the test request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-documents.narrow-toolbar-at-1024-and-768",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "state": "narrow",
+   "title": "At 1024 and 768 px wide the document pane's toolbar keeps Download, Email with Outlook and Open in Word whole",
+   "description": "The agreed proof checks 1280 and 390 px. Laptops split-screened sit at 1024 and 768, where the two panes squeeze the toolbar hardest.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "set the window to 1024 x 800, then to 768 x 800, and at each size measure the toolbar buttons"
+   ],
+   "expected": [
+    "screen: at both widths the version switcher, Download, Email with Outlook and Open in Word are each whole and inside the toolbar's box",
+    "screen: the Word file scrolls inside its pane and the page does not scroll sideways",
+    "fail if: any toolbar control is clipped, wraps under the pane, or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "proof.a-long-nda-in-the-view-and-the-panel",
+     "quote": "are whole and inside their header"
+    }
+   ],
+   "covers_proof": [
+    "proof.a-long-nda-in-the-view-and-the-panel"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-documents.transition-switch-version-keeps-file-until-drawn",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "state": "transition",
+   "title": "Switching from v2 to v1 swaps the drawn page once, with no blank frame and no jump",
+   "description": "Lawyers flip between versions to compare by eye. A blank flash or a layout jump on each switch makes that slow and hides which version is on show. Re-oracled by review: the old oracle screen.request-page \"the drawn page appears once, styled and fitted to the pane\" speaks of a version with no Word file of its own while its Word file is made; this case's version is an uploaded .docx with a file of its own, and the book says nothing of what shows while that file is fetched or swapped. A failure is a PM finding.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "the document has v2, uploaded with Upload a New Version"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "press the version switcher, pick v1, and take a picture every 100 ms until the page settles"
+   ],
+   "expected": [
+    "screen: the switcher reads 'v1' and the version list ticks v1",
+    "screen: no captured frame shows an empty pane, and the drawn page appears once, styled and fitted to the pane",
+    "screen: the pane's width is the same before and after the switch, within 1 px",
+    "fail if: a blank frame, a double draw, or a width change shows during the switch"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet; adds v2 to 'QA test only - intake-documents - nda'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-documents.keyboard-escape-closes-version-and-document-menus",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "state": "keyboard",
+   "title": "Escape closes the version list and the document list, and a press inside the Word file closes them too",
+   "description": "A menu that stays open over the Word file blocks the read. LB-901 fixed menus that only a click outside the frame could close.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "press the version switcher, then press Escape",
+    "press the document switcher, then press Escape",
+    "press the version switcher, then click inside the drawn Word page"
+   ],
+   "expected": [
+    "screen: after each Escape the menu is gone (0 menus in the page)",
+    "screen: after the click inside the Word page the version list is gone",
+    "fail if: a menu stays open after Escape or after the press inside the Word page"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page",
+     "quote": "closes on a pick, on Escape, or on a press anywhere outside it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-documents.keyboard-email-modal-escape-and-backdrop",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-email.create",
+   "state": "keyboard",
+   "title": "The Email with Outlook modal closes on Escape and on Cancel, and a click on the dimmed page does nothing",
+   "description": "A stray click outside a modal that throws away the person's picks is a known prototype bug (G3). Only Cancel, the cross or Escape may close it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "the lawyer has an active Outlook connection of their own"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "press Email with Outlook",
+    "click the dimmed page outside the modal",
+    "press Escape",
+    "press Email with Outlook again, then Cancel"
+   ],
+   "expected": [
+    "screen: after the click outside, the modal titled 'Email with Outlook' is still open",
+    "screen: after Escape the modal is gone; after Cancel the modal is gone at once, with no 'Discard this email?'",
+    "fail if: the outside click closes the modal, or Escape or Cancel leaves it open or asks to discard"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page",
+     "quote": "only Cancel, × or Esc can close the modal"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-documents.words-email-modal-one-page",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-email.create",
+   "state": "words",
+   "title": "The Email with Outlook modal reads 'Attach 1 of 1', a tick and version per document, Cancel and Open in Outlook",
+   "description": "The PM cut the modal to one page on 2026-11-14. A leftover To, Subject, Message or Review step would ask the person for things Outlook takes.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "the lawyer has an active Outlook connection of their own"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "press Email with Outlook and read the modal"
+   ],
+   "expected": [
+    "screen: the modal's title reads 'Email with Outlook'; the Attach label is followed by '1 of 1'",
+    "screen: one row for 'QA test only - intake-documents - nda' with a ticked box (aria-label 'Attach …') and a version pill reading 'v1'",
+    "screen: the footer holds exactly 2 buttons, 'Cancel' and 'Open in Outlook'; the modal holds no text box, no To, From, Subject, Message, Review or Next",
+    "fail if: any typed field or a second step shows, or a button word differs"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-email.create",
+     "quote": "a Cancel button and an Open in Outlook button"
+    }
+   ],
+   "covers_proof": [
+    "proof.email-outlook-two-documents-one-empty-draft"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-documents.words-request-form-their-paper-hint",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-form",
+   "action": "legal-document.add",
+   "state": "words",
+   "title": "New Request's Their paper reads 'Upload a Word .docx', and its picker offers .docx only",
+   "description": "The request form is where the requester's own paper enters a request. A hint that promises PDFs leads to a refusal after the person filled the form.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request and reach the papers step of Fill in a form",
+    "read the Their paper control and the file input's accept list"
+   ],
+   "expected": [
+    "screen: the control reads 'Their paper' and under it exactly 'Upload a Word .docx'",
+    "screen: the file input accepts .docx only (no .pdf, no .doc in its accept list)",
+    "fail if: the hint names PDF or another format, or the picker accepts files that are not .docx"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "Their paper, and under it Upload a Word .docx"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-documents.happy-upload-a-document",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.add",
+   "state": "happy",
+   "title": "Upload a document adds a .docx as a new document at v1, with Uploading… then Adding… on the control",
+   "description": "This is how every paper reaches a request after it is filed. A file that uploads but does not become a document leaves the lawyer with nothing to send.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of 'QA test only - intake-documents - 1'",
+    "the document pane is shut: no document row has been pressed since the page opened (with the pane open the working card shows instead of the control's words)"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab and press no document row",
+    "note the number of document rows (N0)",
+    "press Upload a document and pick the test file 'QA test only - intake-documents - nda-up.docx'",
+    "watch the control while the file goes up",
+    "wait for the add to finish, then reload"
+   ],
+   "expected": [
+    "screen: while the file goes up the control reads 'Uploading…', then 'Adding…', and is off; it reads 'Upload a document' again after",
+    "screen: after the reload the Documents tab lists N0 + 1 rows, one titled 'QA test only - intake-documents - nda-up' with badge 'v1'",
+    "stored: the request has N0 + 1 legal_document rows; the new one has exactly 1 version",
+    "fail if: the control takes a second pick while busy, the row is missing after the reload, or two rows are made"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page",
+     "quote": "Upload a document, with Uploading… while the file goes up and Adding… while it is put on the request"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "A file becomes a new document, or the next version of the one it was put on"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "With the pane shut, the Upload a document control says Uploading… and then Adding…"
+    }
+   ],
+   "covers_proof": [
+    "proof.side-gate-add-a-document-eight-people"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: document 'QA test only - intake-documents - nda-up' on the test request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-documents.happy-upload-a-new-version",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.add",
+   "state": "happy",
+   "title": "Upload a New Version opens the Upload v2 dialog, and Upload makes v2, marked Latest",
+   "description": "Every round of a negotiation comes in as a new version. The dialog says whose paper it is; a version that lands as a new document breaks the history.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "open the document row's ⋯ menu and press Upload a New Version",
+    "pick the test file 'QA test only - intake-documents - nda-v2.docx'",
+    "read the dialog, then press Upload",
+    "open the version switcher"
+   ],
+   "expected": [
+    "screen: the dialog's title reads 'Upload v2', and it shows the file, its size and 'v2 of' the document, a Version name field filled with exactly 'Our revision' (the file name names no counterparty, markup or redline), a Comment field, and Cancel and Upload",
+    "screen: after Upload the version list reads v2 (Latest) then v1, and the switcher reads 'v2'",
+    "stored: the document still is 1 legal_document row and has exactly 2 versions",
+    "fail if: a second document row appears, the new version is not v2, or v1 changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page",
+     "quote": "Version name, filled with Our revision or <counterparty's first name>’s markup; Comment, optional; Cancel and Upload"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet; adds v2 to 'QA test only - intake-documents - nda'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-documents.bad-input-a-pdf-is-refused",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.add",
+   "state": "bad-input",
+   "title": "A PDF picked in Upload a document is refused before upload, named, with 'Only Word .docx files can be added.'",
+   "description": "Counterparties send PDFs. The book refuses them before anything reaches storage, so a refusal must not leave an orphan file or a half-made document.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of 'QA test only - intake-documents - 1'"
+   ],
+   "steps": [
+    "open the test request and press the Documents tab",
+    "note the number of document rows (N0)",
+    "press Upload a document and pick the test file 'QA test only - intake-documents - nda.pdf' (force the picker to all files)",
+    "read the message"
+   ],
+   "expected": [
+    "screen: a message names the file and reads 'Only Word .docx files can be added. QA test only - intake-documents - nda.pdf was not added.'",
+    "screen: the Documents tab still lists N0 rows",
+    "api: no upload call to platform storage is made for the PDF",
+    "fail if: the PDF is uploaded, a row is added, or the message words differ"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "Only Word .docx files can be added. <file name> was not added."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-documents.history-one-version-line-per-upload",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "history",
+   "title": "An upload writes one Version line in the request's Activity, and a refused file writes none",
+   "description": "Activity is the request's record of what came in and when. A missing line hides a version from the people reading the thread; an extra line for a refused file lies.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of 'QA test only - intake-documents - 1'"
+   ],
+   "steps": [
+    "open the test request, press Activity and count the lines (A0)",
+    "upload the test file 'QA test only - intake-documents - nda-h.docx' with Upload a document",
+    "then pick 'QA test only - intake-documents - nda-h.pdf' with Upload a document",
+    "reload and press Activity"
+   ],
+   "expected": [
+    "screen: the Activity tab shows A0 + 1 lines; the new one is a Version line naming 'QA test only - intake-documents - nda-h'",
+    "stored: the request has exactly A0 + 1 legal_activity rows",
+    "fail if: no line is written, two lines are written, or the PDF writes a line"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "the request keeps its thread and gains one Version line; a refused file writes no line"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: document 'QA test only - intake-documents - nda-h' on the test request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-documents.not-allowed-the-document-takes-no-typing",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.edit-in-place",
+   "state": "not-allowed",
+   "title": "The newest version takes no typing: no Track changes, no Show changes, no Saving…, edits go to Word",
+   "description": "Since 2026-11-13 the request document is view only; the feature page's steps still name typing, Track changes and Show changes. A stray editor would write words nobody can track.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "take a picture of the pane (I0)",
+    "click into the first paragraph of the drawn page and type 'xyz', then press Enter",
+    "read the toolbar"
+   ],
+   "expected": [
+    "screen: the pane matches I0: no 'xyz', no new line, and no 'Saving…' or 'Saved'",
+    "screen: the toolbar has no Bold, Italic, Undo, Track changes or Show changes, and no ⋯ item reading Accept all Clavia changes or Show clean copy",
+    "screen: Open in Word is on the toolbar for this lawyer",
+    "fail if: any typed character goes in, or any editor or Track changes control is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.edit-in-place",
+     "quote": "show that version's Word file read only, drawn as Word draws it, and **shall** take no typing on the page"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.accept-reject-change",
+     "quote": "**shall** offer no Accept, Reject, Accept all, Reject all or Show clean copy in the app"
+    }
+   ],
+   "covers_proof": [
+    "proof.v2-shows-bens-change-and-takes-no-typing"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-documents.happy-download-the-version-on-show",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.download",
+   "state": "happy",
+   "title": "Download on v1 saves '<title> v1.docx' with v1's words, while v2 exists",
+   "description": "The copy a lawyer takes away must be the version on show, not the newest. A wrong version sent to a counterparty is a legal risk. It adds to proof.each-download-of-v1-is-a-fresh-copy-for-its-presser a v1 with no in-app edit: that row's setup types into v1 with Track changes, which the view-only build no longer draws.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "the document has v2, whose text differs from v1 in one marked sentence",
+    "the request's own fields (Q0) and the document's row (N0) are read"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "press the version switcher and pick v1",
+    "press Download",
+    "open the saved file"
+   ],
+   "expected": [
+    "screen: one file is saved, named 'QA test only - intake-documents - nda v1.docx', and no tab is left open",
+    "screen: the saved file holds v1's marked sentence and not v2's",
+    "stored: after the download the request's own fields equal Q0 and the document's row equals N0",
+    "fail if: the file is v2's, no file is saved, a tab is left open, or any field of the request or the document row changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.download",
+     "quote": "make a Word copy of the version on show for that person at that moment"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.download",
+     "quote": "the request is read for who handles it and is not changed"
+    }
+   ],
+   "covers_proof": [
+    "proof.each-download-of-v1-is-a-fresh-copy-for-its-presser"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet; adds v2 to 'QA test only - intake-documents - nda'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.access.intake-documents.ripple-download-changes-nothing"
+   ]
+  },
+  {
+   "id": "qa.flow.intake-documents.too-many-double-click-download",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.download",
+   "state": "too-many",
+   "title": "A double click on Download makes one copy: the control is held while the copy is made",
+   "description": "Impatient double clicks are common on slow copies. Two copies is clutter; two calls at once is the race the one-call rule exists for.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "throttle the network to slow 3g",
+    "double-click Download",
+    "count the copy calls and the saved files"
+   ],
+   "expected": [
+    "screen: Download is off (disabled) from the first press until the file is saved",
+    "api: exactly 1 copy call is made",
+    "screen: exactly 1 file is saved",
+    "fail if: 2 calls are made or 2 files are saved"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.download",
+     "quote": "hold the Download control and refuse a second press, so a double click makes one copy"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-documents.not-found-download-a-deleted-document",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.download",
+   "state": "not-found",
+   "title": "Download on a document deleted in another tab saves nothing and shows the server's reason, and stays usable",
+   "description": "A page left open while a colleague tidies the request must not save an empty or wrong file.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "a second test document, 'QA test only - intake-documents - nda-3', is on the request"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda-3'",
+    "in a second tab, delete 'QA test only - intake-documents - nda-3'",
+    "back in the first tab, before any re-read, press Download"
+   ],
+   "expected": [
+    "screen: no file is saved",
+    "screen: a message shows the server's reason, reading 'no such document', or the fallback 'Could not make the Word file. Try again.'",
+    "screen: Download is on again after the message",
+    "fail if: a file is saved, no reason shows, or Download stays off"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.download",
+     "quote": "save nothing and show the reason the server gave, and leave the Download control usable for another try"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.download",
+     "quote": "result.error || 'Could not make the Word file. Try again.'"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 'QA test only - intake-documents - nda-3', then deletes it (test data only)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-documents.linked-gone-new-version-on-a-deleted-document",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.add",
+   "state": "linked-gone",
+   "title": "Upload a New Version on a document deleted in another tab is refused and adds nothing",
+   "description": "A version written onto a deleted document would be an orphan nobody can see or erase.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "a second test document, 'QA test only - intake-documents - nda-4', is on the request"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "in a second tab, delete 'QA test only - intake-documents - nda-4'",
+    "back in the first tab, before any re-read, open 'QA test only - intake-documents - nda-4''s ⋯ menu, press Upload a New Version, pick 'QA test only - intake-documents - nda-v2.docx' and press Upload"
+   ],
+   "expected": [
+    "screen: the Upload v2 dialog turns its running step red with a reason in words, and offers 'Try again' and 'Close'",
+    "stored: no legal_document version row names 'QA test only - intake-documents - nda-4' after the try, and the request has no new document",
+    "fail if: a version is written, a new document is made, or no reason shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "If** the document a new version is put on has been deleted, **then the system shall** refuse and write nothing"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "turn that step red with the reason and offer Try again"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 'QA test only - intake-documents - nda-4', then deletes it (test data only)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-documents.same-time-open-in-outlook-pressed-twice",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-email.create",
+   "state": "same-time",
+   "title": "Open in Outlook pressed twice makes one draft and one email row",
+   "description": "Two drafts in the person's mailbox with the same contract invite sending the wrong one; two rows double the Activity.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "the lawyer has an active Outlook connection of their own, to a test mailbox",
+    "the request's legal_email rows are counted (E0)"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "press Email with Outlook",
+    "double-click Open in Outlook",
+    "wait for the toast"
+   ],
+   "expected": [
+    "screen: the button reads 'Opening…' and is off after the first press",
+    "screen: one toast reads exactly 'Opened in Outlook as a draft'",
+    "stored: the request has exactly E0 + 1 legal_email rows, status draft",
+    "fail if: 2 drafts appear in the test mailbox, 2 rows are written, or 2 'Draft created' lines show"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-email.create",
+     "quote": "refuse the second call and **shall not** create a second draft"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-email.create",
+     "quote": "a toast reads \"Opened in Outlook as a draft\", with no \" to \""
+    },
+    {
+     "kind": "book",
+     "ref": "screen.request-page",
+     "quote": "while the draft is being made (Opening…)"
+    }
+   ],
+   "covers_proof": [
+    "proof.email-outlook-draft-is-never-sent"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet; makes one draft in the lawyer's test mailbox",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-documents.half-way-outlook-handoff-fails",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-email.create",
+   "state": "half-way",
+   "title": "A handoff that fails part way keeps the modal open with an inline error and writes no email row",
+   "description": "A half-built draft left in a mailbox, or a 'Draft created' line for nothing, misleads the deal owner about what is ready to send.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "the lawyer has an active Outlook connection of their own, to a test mailbox",
+    "E0 legal_email rows and A0 Activity lines are counted"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "press Email with Outlook",
+    "in the driver, make the Legal Email | Create call answer an error",
+    "press Open in Outlook"
+   ],
+   "expected": [
+    "screen: the modal stays open, with an inline error line (role alert) in words",
+    "stored: the request still has E0 legal_email rows and A0 legal_activity rows",
+    "fail if: the modal closes, a success toast shows, or a row or line is written"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-email.create",
+     "quote": "keep the modal open with an inline error, and **shall** write no `legal-email` row for the attempt"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-documents.empty-input-nothing-ticked",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-email.create",
+   "state": "empty-input",
+   "title": "With the only document unticked, Attach reads '0 of 1' and Open in Outlook is off",
+   "description": "An Outlook draft with no attachment is not what the button promises. The agreed proof uses two documents; a request with one is the common case.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "the lawyer has an active Outlook connection of their own"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "press Email with Outlook",
+    "untick 'QA test only - intake-documents - nda'",
+    "press Open in Outlook"
+   ],
+   "expected": [
+    "screen: Attach reads '0 of 1' and Open in Outlook is off; the press does nothing",
+    "stored: no new legal_email row",
+    "fail if: Open in Outlook runs with nothing ticked"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-email.create",
+     "quote": "let Open in Outlook run once at least one document is ticked"
+    }
+   ],
+   "covers_proof": [
+    "proof.email-outlook-nothing-ticked-nothing-opens"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-documents.happy-open-in-word-newest",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.open-in-editor",
+   "state": "happy",
+   "title": "Open in Word on the newest version opens it in Word for the web in a new tab, or gives the Word copy with no SharePoint",
+   "description": "Since the page is view only, Word is the one place to edit. A button that opens nothing leaves the lawyer with no way to change the document.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "press Open in Word",
+    "read the new tab's address, or the saved file"
+   ],
+   "expected": [
+    "screen: with SharePoint connected, a new tab opens on a SharePoint address holding the document's Word file, with v1's words",
+    "screen: with no SharePoint in the workspace, one Word file of v1 is saved instead and no tab is opened",
+    "fail if: nothing opens and nothing is saved, or the file holds another version's words"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.open-in-editor",
+     "quote": "opens the document's one SharePoint file in a new tab"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.open-in-editor",
+     "quote": "run screen.request-page.download in its place rather than show a control that cannot work"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet; may make the request's SharePoint folder and file",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-documents.not-allowed-open-in-word-on-a-signed-document",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.open-in-editor",
+   "state": "not-allowed",
+   "title": "On a signed document Open in Word is off with 'A signed document cannot be edited', against the read-only rule",
+   "description": "The book holds two rules here: one opens a locked document read only, labelled 'Open in Word (read only)'; another keeps Open in Word off on a signed document. The PM must say which holds for signed.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side; a test request holds a document whose newest envelope is signed by test-mailbox signers only"
+   ],
+   "steps": [
+    "open that request and press the Documents tab",
+    "press the signed document's row",
+    "read the Open in Word control and its tip, and press it"
+   ],
+   "expected": [
+    "screen: Open in Word is drawn and off, and its tip reads 'A signed document cannot be edited.'",
+    "screen: pressing it opens nothing",
+    "fail if: it opens a file for editing; the PM finding is whether the label should read 'Open in Word (read only)' and open a view link"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document",
+     "quote": "leave Open in Word off with the reason that a signed document cannot be edited"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.open-in-editor",
+     "quote": "label the control \"Open in Word (read only)\" rather than refuse it outright"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": false,
+   "data": "none: needs a signed test document already on the tenant",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-documents.who-may-email-assignee-yes-other-lawyer-no",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-email.create",
+   "state": "who-may",
+   "title": "The assignee sees Email with Outlook; a lawyer on the request who is not the assignee does not",
+   "description": "Email with Outlook is narrower than every other document control. A non-assignee lawyer sending the paper out goes around the deal owner.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "two lawyers on the Legal side: A, the assignee of 'QA test only - intake-documents - 1', and B, a lawyer who is not its assignee and not a legal admin",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text"
+   ],
+   "steps": [
+    "as A, open the test request, the Documents tab and the document; read the toolbar",
+    "as B, in a separate session, do the same"
+   ],
+   "expected": [
+    "screen: A's toolbar shows the button with aria-label 'Email with Outlook'",
+    "screen: B's toolbar shows Download and Open in Word but no 'Email with Outlook'",
+    "fail if: B is shown Email with Outlook, or A is not"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-email.create",
+     "quote": "only for the person the request is assigned to, or a legal admin"
+    }
+   ],
+   "covers_proof": [
+    "proof.email-outlook-assignee-or-legal-admin-eight-people"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs agreed proof.email-outlook-assignee-or-legal-admin-eight-people with nothing added: that row already has Jay (the assignee, actor.lawyer) see the Outlook icon and Sara (a lawyer who is not the assignee) not shown it, the same actor, state and toolbar read"
+  },
+  {
+   "id": "qa.access.intake-documents.who-may-requester-gets-no-document-controls",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "who-may",
+   "title": "The requester of the test request is offered no Upload a document and no Open in Word",
+   "description": "Adding and Word editing are the legal side's. The requester adds papers only while submitting; afterwards an upload control would be refused by the server anyway.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as the requester who filed the test request (a Non-Legal user)",
+    "the test request holds one test document"
+   ],
+   "steps": [
+    "open the test request where the app takes the requester",
+    "open the test document",
+    "look for Upload a document and Open in Word anywhere on the page"
+   ],
+   "expected": [
+    "screen: no control reads 'Upload a document' and no 'Open in Word' or 'Open in Word (read only)' shows",
+    "screen: the document reads as its Word file, read only",
+    "fail if: either control is drawn for the requester"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "refuse every other caller, the deal team and the person who asked included"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.open-in-editor",
+     "quote": "offer Open in Word or Open in Google Docs to a lawyer or a legal admin only"
+    }
+   ],
+   "covers_proof": [
+    "proof.side-gate-add-a-document-eight-people",
+    "proof.side-gate-open-in-word-and-typing-eight-people"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs agreed proof.side-gate-add-a-document-eight-people and proof.side-gate-open-in-word-and-typing-eight-people with nothing added: Nick, the requester who filed RQ <tag>, is already offered no Upload a document and no Open in Word, and reads the document read only"
+  },
+  {
+   "id": "qa.access.intake-documents.ripple-upload-shows-in-overview-recent-documents",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "ripple",
+   "title": "After an upload the request's Overview lists the new document, and the request's own fields are unchanged",
+   "description": "The request gains a document and nothing else. A request whose status or assignee moves on an upload would reroute work silently.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of 'QA test only - intake-documents - 1'",
+    "the request's own fields are read (Q0)"
+   ],
+   "steps": [
+    "open the test request",
+    "press the Documents tab and upload 'QA test only - intake-documents - nda-r.docx'",
+    "press the Overview tab and read the recent-documents block"
+   ],
+   "expected": [
+    "screen: the Overview's recent-documents block lists 'QA test only - intake-documents - nda-r'",
+    "stored: the request's own fields (status, assignee, due date) equal Q0",
+    "fail if: the document is missing from Overview, or a request field changed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "the request is not changed; it gains a document or one of its documents gains a version"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: document 'QA test only - intake-documents - nda-r' on the test request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-documents.ripple-download-changes-nothing",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.download",
+   "state": "ripple",
+   "title": "A Download changes neither the request nor the document row",
+   "description": "A download is a read. A copy kept on the row would leak comments to people who should not read them.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "the request's fields (Q0) and the document's row (N0) are read"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "press Download and wait for the file",
+    "read the request and the document row again"
+   ],
+   "expected": [
+    "screen: one file is saved",
+    "stored: the request equals Q0 and the document row equals N0",
+    "fail if: any field of either changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.download",
+     "quote": "the request is read for who handles it and is not changed"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "duplicates qa.flow.intake-documents.happy-download-the-version-on-show (same steps: open the document, press Download, read the file); its stored read of the request and the document row is merged into that case"
+  },
+  {
+   "id": "qa.access.intake-documents.deep-link-doc-in-the-address",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.download",
+   "state": "deep-link",
+   "title": "A request address with ?doc=<id> opens the Documents tab with that document on show",
+   "description": "Links from chat and from notifications carry the document. Landing on the wrong document makes a lawyer read and send the wrong paper.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "a second test document, 'QA test only - intake-documents - nda-5', is on the request; its id is read from the documents list"
+   ],
+   "steps": [
+    "open /intake/<request id>?doc=<id of QA test only - intake-documents - nda-5> in a fresh tab"
+   ],
+   "expected": [
+    "screen: the document pane shows 'QA test only - intake-documents - nda-5' and the document switcher reads its short title",
+    "fail if: another document, or no document, is on show"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.propose-edits-by-chat",
+     "quote": "goes to the request page with this document on show (`?doc=<id>`)"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 'QA test only - intake-documents - nda-5' on the test request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-documents.slow-network-loading-line-not-empty-state",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "state": "slow-network",
+   "title": "On slow 3g the Documents tab says 'Loading the documents…' and never flashes 'No documents yet'",
+   "description": "On a slow line the first frame matters most. A flashed 'No documents yet' makes the lawyer think the paper is gone.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text"
+   ],
+   "steps": [
+    "throttle the network to slow 3g",
+    "open the test request and press the Documents tab",
+    "take a picture every 200 ms until the row shows"
+   ],
+   "expected": [
+    "screen: while the read is out the tab reads 'Loading the documents…'",
+    "screen: no frame shows 'No documents yet'; the row then shows",
+    "fail if: 'No documents yet' shows at any frame, or the tab is blank"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal",
+     "quote": "a documents read still running says Loading the documents, never No documents yet"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/RequestPage.tsx",
+     "quote": "Loading the documents…"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-documents.offline-upload-turns-red-with-try-again",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.add",
+   "state": "offline",
+   "title": "An upload while offline turns its step red with the reason and offers Try again and Close",
+   "description": "A dropped line during an upload must not look like success, and the person must be able to retry without picking the file again.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of 'QA test only - intake-documents - 1'",
+    "the document pane is open on an existing document"
+   ],
+   "steps": [
+    "open the test request and press the Documents tab",
+    "set the driver offline",
+    "press Upload a document and pick 'QA test only - intake-documents - nda-off.docx'",
+    "read the working card",
+    "set the driver online and press Try again"
+   ],
+   "expected": [
+    "screen: the working card's running step turns red with a reason in words, and offers 'Try again' and 'Close'",
+    "screen: after Try again online, 'QA test only - intake-documents - nda-off' is listed at v1",
+    "stored: before Try again no legal_document row names 'QA test only - intake-documents - nda-off'",
+    "fail if: a success shows offline, no Try again is offered, or the retry makes two documents"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "turn that step red with the reason and offer Try again"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: document 'QA test only - intake-documents - nda-off' on the test request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-documents.large-input-three-files-one-pdf",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.add",
+   "state": "large-input",
+   "title": "Picking three files at once, one a PDF, adds the two .docx files and names the PDF in one message",
+   "description": "Lawyers drop a counterparty's whole bundle at once. One bad file must not lose the good ones, and the refusal must be one message, not three.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of 'QA test only - intake-documents - 1'"
+   ],
+   "steps": [
+    "open the test request and press the Documents tab; count the rows (N0)",
+    "press Upload a document and pick 'QA test only - intake-documents - nda-a.docx', 'QA test only - intake-documents - nda-b.docx' and 'QA test only - intake-documents - nda-c.pdf' together",
+    "wait for the adds, then reload"
+   ],
+   "expected": [
+    "screen: one message names 'QA test only - intake-documents - nda-c.pdf' with 'Only Word .docx files can be added.'",
+    "screen: after the reload the tab lists N0 + 2 rows, the two .docx documents at v1",
+    "fail if: the PDF is added, a .docx is dropped, or the refusal shows as more than one message"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "in a pick of several files the .docx files are added and the refused ones are named in one message"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: documents 'QA test only - intake-documents - nda-a' and 'QA test only - intake-documents - nda-b' on the test request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-documents.second-tab-two-downloads-at-once",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "screen": "screen.request-page",
+   "action": "legal-document.download",
+   "state": "second-tab",
+   "title": "Two tabs pressing Download on the same version at once each get their own copy",
+   "description": "A download writes nothing, so two at once must not block or share a link.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text"
+   ],
+   "steps": [
+    "open the test document in two tabs",
+    "press Download in both tabs within one second"
+   ],
+   "expected": [
+    "screen: each tab saves one file of v1",
+    "api: the two copy calls answer two different links",
+    "fail if: one tab gets no file, or both answer the same link"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.download",
+     "quote": "two people downloading at once each get their own copy"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-documents.who-may-legal-admin-not-assignee-r",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "covers_proof": [
+    "proof.email-outlook-assignee-or-legal-admin-eight-people",
+    "proof.side-gate-add-a-document-eight-people",
+    "proof.side-gate-open-in-word-and-typing-eight-people"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "screen": "screen.request-page",
+   "action": "legal-document.download",
+   "state": "who-may",
+   "title": "A legal admin who is not the assignee is offered Upload a document, Open in Word and Email with Outlook, and Download saves v1",
+   "description": "A legal admin covers requests not assigned to them. Each document control is gated to the Legal side, and Email with Outlook to the assignee or a legal admin; a legal admin refused any of them cannot step in. No proof row has a legal admin press Download.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin (Legal side, admin level) who is not the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "the legal admin has an active Outlook connection of their own"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "read the pane's toolbar and the document row's ⋯ menu",
+    "press Download"
+   ],
+   "expected": [
+    "screen: the Documents tab shows the control 'Upload a document'",
+    "screen: the toolbar shows the buttons with aria-label 'Download', 'Email with Outlook' and 'Open in Word'",
+    "screen: one file named 'QA test only - intake-documents - nda v1.docx' is saved",
+    "fail if: any of the four controls is missing for the legal admin, or Download saves nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-email.create",
+     "quote": "only for the person the request is assigned to, or a legal admin"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.open-in-editor",
+     "quote": "offer Open in Word or Open in Google Docs to a lawyer or a legal admin only"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "run it only for a person on the Legal side"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-documents.who-may-requester-adds-their-paper-at-submit-r",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - rq' with the document 'QA test only - intake-documents - rq-paper'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "screen": "screen.request-form",
+   "action": "legal-document.add",
+   "state": "who-may",
+   "title": "The person who asks adds their own paper with Submit Request, and it lands on the request at v1",
+   "description": "Add is refused to the requester everywhere but one place: Submit Request on New Request adds the files they put under Their paper. If that path is refused too, a requester's paper never reaches legal.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a requester (Non-Legal side) who may file a request",
+    "a lawyer on the Legal side can open the request afterwards"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request, choose Fill in a form, and fill the required fields with the title 'QA test only - intake-documents - rq'",
+    "under Their paper pick the test file 'QA test only - intake-documents - rq-paper.docx'",
+    "press Submit Request and wait for it to finish",
+    "as the lawyer, in a separate session, open the new request and press the Documents tab"
+   ],
+   "expected": [
+    "screen: the submit finishes with no error and the requester is shown the new request",
+    "screen: the lawyer's Documents tab lists 'QA test only - intake-documents - rq-paper' with badge 'v1'",
+    "stored: the new request has exactly 1 legal_document row, with exactly 1 version",
+    "fail if: the submit is refused for the paper, the document is missing, or it is added twice"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add",
+     "quote": "Submit Request calls it once per template picked and once per file put under Their paper."
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-documents.who-may-requester-download-has-no-control-r",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "screen": "screen.request-page",
+   "action": "legal-document.download",
+   "state": "who-may",
+   "title": "A requester's page lists the document and draws no Download control",
+   "description": "legal-document.download is for legal only: its who_may no longer names the requester or the stakeholder, because anyone not on the Legal side is sent to the requester view, whose control list has no Download. Nishtha Sharma made that a rule on 2026-11-23: the requester sees a document listed and cannot open it (dec.2026-11-23.a-shared-document-posts-no-update). LB-1289 and LB-1290 took the two actors out of who_may.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as the requester who filed the test request (Non-Legal side)",
+    "the test request holds the test document 'QA test only - intake-documents - nda' at v1"
+   ],
+   "steps": [
+    "open /intake/<test request id> and let the app take you where it takes this person",
+    "look for a control named Download for the test document anywhere on the page"
+   ],
+   "expected": [
+    "screen: the page is the requester view, which lists 'QA test only - intake-documents - nda' with its version and date",
+    "screen: no control anywhere on the page has the word or aria-label 'Download'",
+    "screen: no file is saved",
+    "fail if: a Download control is drawn for this person, or the document is missing from the list"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.shared-documents",
+     "quote": "the requester sees a document listed and cannot open it"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-documents.who-may-stakeholder-download-has-no-control-r",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "screen": "screen.request-page",
+   "action": "legal-document.download",
+   "state": "who-may",
+   "title": "A stakeholder's page lists the document and draws no Download control",
+   "description": "legal-document.download is for legal only: its who_may no longer names the stakeholder or the requester, because anyone not on the Legal side is sent to the requester view, whose control list has no Download. Nishtha Sharma made that a rule on 2026-11-23: the requester sees a document listed and cannot open it (dec.2026-11-23.a-shared-document-posts-no-update). LB-1290 and LB-1289 took the two actors out of who_may.",
+   "actor": "actor.stakeholder",
+   "preconditions": [
+    "signed in as a Non-Legal stakeholder on the test request's deal team",
+    "the test request holds the test document 'QA test only - intake-documents - nda' at v1"
+   ],
+   "steps": [
+    "open /intake/<test request id> and let the app take you where it takes this person",
+    "look for a control named Download for the test document anywhere on the page"
+   ],
+   "expected": [
+    "screen: the page is the requester view, which lists 'QA test only - intake-documents - nda' with its version and date",
+    "screen: no control anywhere on the page has the word or aria-label 'Download'",
+    "screen: no file is saved",
+    "fail if: a Download control is drawn for this person, or the document is missing from the list"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.shared-documents",
+     "quote": "the requester sees a document listed and cannot open it"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-documents.ripple-open-in-word-leaves-request-and-document-r",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request 'QA test only - intake-documents - 1' and document 'QA test only - intake-documents - nda' (v1) if they do not exist yet; a SharePoint folder and file for them",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "screen": "screen.request-page",
+   "action": "legal-document.open-in-editor",
+   "state": "ripple",
+   "title": "Open in Word leaves the request and the document unchanged, apart from the editor folder and file",
+   "description": "Opening a document in Word makes a SharePoint folder for the request and a file for the document. Nothing else on the request or the document may change, or a press that only opens a file would rewrite legal's records.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "SharePoint is connected for the workspace",
+    "the request's own fields (Q0) and the document's row (N0) are read"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "press Open in Word and wait for the new tab",
+    "read the request and the document row again"
+   ],
+   "expected": [
+    "screen: a new tab opens on a SharePoint address holding the document's Word file",
+    "stored: the request's own fields (status, assignee, due date, title) equal Q0",
+    "stored: the document's row equals N0 apart from its editor-file, which now names one file",
+    "fail if: any other field of the request or the document row changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.open-in-editor",
+     "quote": "the request gains an editor folder if it did not have one; the document itself is unchanged apart from its new editor-file"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-documents.ripple-open-in-outlook-writes-only-the-email-and-a-line-r",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one Outlook draft in the lawyer's test mailbox, and request 'QA test only - intake-documents - 1' with document 'QA test only - intake-documents - nda' if they do not exist yet",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "screen": "screen.request-page",
+   "action": "legal-email.create",
+   "state": "ripple",
+   "title": "Open in Outlook writes one email row and one Activity line, and leaves the request, the document and the user record unchanged",
+   "description": "The email handoff reads the request, the attached document and version, and the person's mailbox address. It must write none of them, only its own email row and the request's thread line.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - intake-documents - 1'",
+    "that request holds one document, 'QA test only - intake-documents - nda', uploaded from a test .docx with Upload a document, at v1, with a few paragraphs of text",
+    "the lawyer has an active Outlook connection of their own, to a test mailbox",
+    "the request's own fields (Q0), the document's row with its versions (N0), the lawyer's platform user record (U0), and the counts of legal_email rows (E0) and legal_activity rows (A0) are read"
+   ],
+   "steps": [
+    "open /intake, search for the test request and open it",
+    "press the Documents tab",
+    "press the row 'QA test only - intake-documents - nda'",
+    "press Email with Outlook, keep 'QA test only - intake-documents - nda' ticked at v1, press Open in Outlook and wait for the toast",
+    "read the same records again"
+   ],
+   "expected": [
+    "stored: the request has exactly E0 + 1 legal_email rows and A0 + 1 legal_activity rows",
+    "stored: the request's own fields equal Q0, the document's row and its versions equal N0, and the user record equals U0",
+    "screen: the toast reads exactly 'Opened in Outlook as a draft'",
+    "fail if: any field of the request, the document, its versions or the user record changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-email.create",
+     "quote": "the request's own row is never written by this action; only its thread gains an activity line"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-email.create",
+     "quote": "each attached document's row and chosen version are read, never written, by this action"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-email.create",
+     "quote": "the platform user record is read for the mailbox address only, never written"
+    }
+   ]
+  },
+  {
+   "id": "qa.api.intake-documents.a-lawyer-adds-a-template-document-at-v1",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "happy",
+   "title": "A lawyer's add of a template makes one document at v1 on the request, with v1 numbered 1",
+   "description": "API stand-in for the stored half of qa.flow.intake-documents.happy-upload-a-document: the file uploader is not in the callmap, so the same add is made from a template's first draft. It proves one add makes exactly one document holding one version.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - lawyer-add",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      },
+      "equals": {
+       "$.versionN": 1
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1,
+       "$.rows[0].versions": 1
+      },
+      "equals": {
+       "$.rows[0].id": "${doc}",
+       "$.rows[0].versions[0].n": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-document.add answers a documentId and versionN 1",
+    "stored: the request goes from 0 to exactly 1 legal_document row; that row holds exactly 1 version, numbered 1",
+    "fail if: the add is refused, two rows are made, or the first version is not numbered 1"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.a-file-becomes-a-document-or-the-next-version",
+     "quote": "make one document titled with the file's name less its extension, holding the file as version 1"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.who-may-add",
+     "quote": "only for a person on the Legal side"
+    }
+   ],
+   "covers_proof": [
+    "proof.a-file-becomes-the-northwind-nda-and-then-its-v2"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - lawyer-add' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-legal-admin-adds-a-document",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "who-may",
+   "title": "A legal admin who did not file the request adds a template's first draft to a request, and it is stored as one document at v1",
+   "description": "The book lets anyone on the Legal side add a document, at any level and whether or not they hold the request. This proves a legal admin who did not file the request is not refused by the server and that the add stores exactly one document with one version.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - a-legal-admin-adds-a-document",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1,
+       "$.rows[0].versions": 1
+      },
+      "equals": {
+       "$.rows[0].id": "${doc}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-document.add as actor.legal-admin answers a documentId and no error",
+    "stored: the request has exactly 1 legal_document row, the one answered, with exactly 1 version",
+    "fail if: the add is refused for actor.legal-admin, no document is stored, or the document has more than one version"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.who-may-add",
+     "quote": "only for a person on the Legal side"
+    }
+   ],
+   "covers_proof": [
+    "proof.side-gate-add-a-document-eight-people"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - a-legal-admin-adds-a-document' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-lawyer-who-is-not-the-assignee-adds-a-document",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "who-may",
+   "title": "A second lawyer who is not the assignee adds a template's first draft to a request, and it is stored as one document at v1",
+   "description": "The book lets anyone on the Legal side add a document, at any level and whether or not they hold the request. This proves a second lawyer who is not the assignee is not refused by the server and that the add stores exactly one document with one version.",
+   "actor": "actor.lawyer-2",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.lawyer-2 has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - a-lawyer-who-is-not-the-assignee-adds-a-document",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer-2",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1,
+       "$.rows[0].versions": 1
+      },
+      "equals": {
+       "$.rows[0].id": "${doc}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-document.add as actor.lawyer-2 answers a documentId and no error",
+    "stored: the request has exactly 1 legal_document row, the one answered, with exactly 1 version",
+    "fail if: the add is refused for actor.lawyer-2, no document is stored, or the document has more than one version"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.who-may-add",
+     "quote": "only for a person on the Legal side"
+    }
+   ],
+   "covers_proof": [
+    "proof.side-gate-add-a-document-eight-people"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - a-lawyer-who-is-not-the-assignee-adds-a-document' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-junior-lawyer-adds-a-document",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "who-may",
+   "title": "A junior lawyer adds a template's first draft to a request, and it is stored as one document at v1",
+   "description": "The book lets anyone on the Legal side add a document, at any level and whether or not they hold the request. This proves a junior lawyer is not refused by the server and that the add stores exactly one document with one version.",
+   "actor": "actor.lawyer-junior",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.lawyer-junior has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - a-junior-lawyer-adds-a-document",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer-junior",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1,
+       "$.rows[0].versions": 1
+      },
+      "equals": {
+       "$.rows[0].id": "${doc}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-document.add as actor.lawyer-junior answers a documentId and no error",
+    "stored: the request has exactly 1 legal_document row, the one answered, with exactly 1 version",
+    "fail if: the add is refused for actor.lawyer-junior, no document is stored, or the document has more than one version"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.who-may-add",
+     "quote": "only for a person on the Legal side"
+    }
+   ],
+   "covers_proof": [
+    "proof.side-gate-add-a-document-eight-people"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - a-junior-lawyer-adds-a-document' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-requester-may-not-add-after-submit",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "not-allowed",
+   "title": "The person who asked cannot add a document to their own request once it is submitted",
+   "description": "The asker adds papers only inside Submit Request; a later Add from them must be refused by the server, from the platform's caller, so a crafted call cannot put a document on a request legal is working. The book marks the server check not built, so a failure here is the gap it names.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - requester-late-add",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-document.add as the requester on their own submitted request is refused",
+    "stored: the request still has 0 legal_document rows",
+    "fail if: the add is accepted or any document is stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.who-may-add",
+     "quote": "refuse every other caller, the deal team and the person who asked included"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.who-may-add",
+     "quote": "so a later Add by them is refused"
+    }
+   ],
+   "covers_proof": [
+    "proof.only-legal-and-priya-while-submitting-add"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - requester-late-add' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-person-not-on-the-request-may-not-add",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "not-allowed",
+   "title": "A requester who is not on the request cannot add a document to it",
+   "description": "A second requester, with no part in the request, sends the same Add call straight to the server. Only the Legal side may add, so it must be refused and nothing stored.",
+   "actor": "actor.requester-2",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester-2 has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - stranger-add",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-document.add as actor.requester-2 is refused",
+    "stored: the request still has 0 legal_document rows (read as the lawyer)",
+    "fail if: the add is accepted or any document is stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.who-may-add",
+     "quote": "only for a person on the Legal side"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.who-may-add",
+     "quote": "refuse every other caller, the deal team and the person who asked included"
+    }
+   ],
+   "covers_proof": [
+    "proof.side-gate-add-a-document-eight-people"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - stranger-add' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.the-server-refuses-a-pdf-as-a-new-document",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "bad-input",
+   "title": "A PDF sent straight to Add as a new document is refused with the .docx words, and writes no document and no line",
+   "description": "API twin of qa.flow.intake-documents.bad-input-a-pdf-is-refused: the screen refuses before upload, and this proves the server refuses too, so the chat agent or a crafted call cannot get round it. It also proves the refused file writes no Version line.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - pdf-doc",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "whose": "theirs",
+      "file": {
+       "name": "QA test only - intake-documents - ${run} - nda.pdf",
+       "url": "https://example.invalid/qa-test-only-intake-documents.docx",
+       "source": "https://example.invalid/qa-test-only-intake-documents.docx",
+       "sourceType": "URL",
+       "fileType": "pdf",
+       "mimeType": "application/pdf",
+       "size": 20480
+      }
+     },
+     "expect": {
+      "ok": false,
+      "contains": {
+       "$.error": "Only Word .docx files can be added."
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[ev=version]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-document.add with a .pdf file is refused and its error holds 'Only Word .docx files can be added.'",
+    "stored: the request has 0 legal_document rows and its thread has no line with ev version",
+    "fail if: the PDF is accepted, a document is stored, a Version line is written, or the words differ"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.refuses-a-file-that-is-not-a-docx",
+     "quote": "Only Word .docx files can be added."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.refuses-a-file-that-is-not-a-docx",
+     "quote": "it is enforced on the screen and on the server, so the chat agent or a crafted call cannot get round it"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.add~legal-activity.l.request",
+     "quote": "the request keeps its thread and gains one Version line; a refused file writes no line"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - pdf-doc' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.the-server-refuses-a-pdf-as-a-new-version",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "bad-input",
+   "title": "A PDF sent straight to Add as the next version of a document is refused, and the document keeps its one version",
+   "description": "A new version must be a .docx too. The upload dialog refuses it on the screen; this proves the server refuses it as well and leaves the document as it was.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - pdf-version",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add-version",
+     "params": {
+      "documentId": "${doc}",
+      "whose": "theirs",
+      "file": {
+       "name": "QA test only - intake-documents - ${run} - nda.pdf",
+       "url": "https://example.invalid/qa-test-only-intake-documents.docx",
+       "source": "https://example.invalid/qa-test-only-intake-documents.docx",
+       "sourceType": "URL",
+       "fileType": "pdf",
+       "mimeType": "application/pdf",
+       "size": 20480
+      }
+     },
+     "expect": {
+      "ok": false,
+      "contains": {
+       "$.error": "Only Word .docx files can be added."
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1,
+       "$.rows[0].versions": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-document.add-version with a .pdf is refused and its error holds 'Only Word .docx files can be added.'",
+    "stored: the document still has exactly 1 version and the request still 1 document",
+    "fail if: the PDF becomes a version, a second document is made, or the words differ"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.refuses-a-file-that-is-not-a-docx",
+     "quote": "Only Word .docx files can be added."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.refuses-a-file-that-is-not-a-docx",
+     "quote": "do the same for a new version as for a new document"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - pdf-version' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.an-add-naming-no-request-is-refused",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "empty-input",
+   "title": "An Add that names neither a request nor a document is refused with 'which request?'",
+   "description": "The server must not guess where a document goes. A call with a template but no request or document id is refused with the book's words.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - no-request",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "expect": {
+      "ok": false,
+      "contains": {
+       "$.error": "which request?"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-document.add with no requestId and no documentId is refused, its error holding 'which request?'",
+    "stored: the test request still has 0 legal_document rows",
+    "fail if: the call is accepted, or a document appears anywhere for it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.refuses-a-deleted-document",
+     "quote": "which request? give requestId (or the documentId of one of its documents)"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - no-request' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.an-add-with-nothing-to-add-is-refused",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "empty-input",
+   "title": "An Add that names a request but gives neither a template nor a file is refused with 'nothing to add'",
+   "description": "An empty add must store nothing rather than an empty document.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - nothing-to-add",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "whose": "theirs"
+     },
+     "expect": {
+      "ok": false,
+      "contains": {
+       "$.error": "nothing to add: give templateKey or file"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-document.add with a request and no template or file is refused with 'nothing to add: give templateKey or file'",
+    "stored: the request has 0 legal_document rows",
+    "fail if: the call is accepted or an empty document is stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.refuses-a-deleted-document",
+     "quote": "nothing to add: give templateKey or file"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - nothing-to-add' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.no-version-goes-on-a-deleted-document",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "linked-gone",
+   "title": "A new version sent for a document that was deleted is refused, and nothing comes back",
+   "description": "API twin of qa.flow.intake-documents.linked-gone-new-version-on-a-deleted-document: the stored half without the dialog. The document is deleted first, then a .docx is sent as its next version.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - deleted-doc",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.delete",
+     "params": {
+      "documentId": "${doc}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add-version",
+     "params": {
+      "documentId": "${doc}",
+      "whose": "theirs",
+      "file": {
+       "name": "QA test only - intake-documents - ${run} - nda-4.docx",
+       "url": "https://example.invalid/qa-test-only-intake-documents.docx",
+       "source": "https://example.invalid/qa-test-only-intake-documents.docx",
+       "sourceType": "URL",
+       "fileType": "docx",
+       "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+       "size": 20480
+      }
+     },
+     "expect": {
+      "ok": false,
+      "absent": [
+       "$.documentId",
+       "$.versionN"
+      ]
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-document.add-version on the deleted document is refused with a reason and answers no documentId or versionN (a deleted document's row is gone, so the server may answer 'which request?' rather than 'that document was deleted')",
+    "stored: the request lists 0 documents after the try: no version and no new document",
+    "fail if: the call is accepted, the document comes back, or a new document is made"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.refuses-a-deleted-document",
+     "quote": "that document was deleted"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - deleted-doc' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-docx-that-cannot-be-read-adds-nothing",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "half-way",
+   "title": "A .docx whose stored file cannot be read makes no document, and the add says it failed",
+   "description": "When the version's words cannot be read the book says the add adds nothing and tells the person. A .docx naming a file the server cannot fetch is the nearest a call can come to that without the uploader. The book marks this not built, and the fetch failure is a reading of the rule, so a failure goes to the PM.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - unreadable",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "whose": "theirs",
+      "file": {
+       "name": "QA test only - intake-documents - ${run} - unreadable.docx",
+       "url": "https://example.invalid/qa-test-only-intake-documents.docx",
+       "source": "https://example.invalid/qa-test-only-intake-documents.docx",
+       "sourceType": "URL",
+       "fileType": "docx",
+       "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+       "size": 20480
+      }
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-document.add with a .docx it cannot read is refused with a reason",
+    "stored: the request has 0 legal_document rows",
+    "fail if: the add answers a documentId, or a document with no words is stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.a-versions-editable-doc-cannot-be-made",
+     "quote": "add nothing: an existing document"
+    }
+   ],
+   "covers_proof": [
+    "proof.an-empty-docx-adds-nothing-and-says-why"
+   ],
+   "severity": "Part-way",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - unreadable' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.an-add-writes-one-version-line",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "history",
+   "title": "An add writes one Version line on the request's thread, newest first",
+   "description": "API twin of qa.flow.intake-documents.history-one-version-line-per-upload: the stored half without the Activity tab, made from a template since the uploader is not mapped.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - history",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[ev=version]"
+      ]
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[0].ev": "version"
+      },
+      "matches": {
+       "$.rows[1].ev": "^(?!version$)"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: before the add the thread has no line with ev version",
+    "stored: after it the newest line has ev version and the line before it is not a second version line",
+    "fail if: no Version line is written, or two are written"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.a-file-becomes-a-document-or-the-next-version",
+     "quote": "write one Version line on the request's thread"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.add~legal-activity.l.request",
+     "quote": "the request keeps its thread and gains one Version line; a refused file writes no line"
+    }
+   ],
+   "covers_proof": [
+    "proof.a-file-becomes-the-northwind-nda-and-then-its-v2"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - history' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.an-add-leaves-the-request-as-it-was",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "ripple",
+   "title": "An add leaves the request's own fields unchanged: status, assignee, title and type",
+   "description": "API twin of the stored half of qa.access.intake-documents.ripple-upload-shows-in-overview-recent-documents: the request gains a document and is not itself changed.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - ripple-add",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${rid}"
+     },
+     "save": {
+      "st0": "$.row.status",
+      "as0": "$.row.assignee",
+      "ti0": "$.row.title",
+      "ty0": "$.row.type"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.id": "${rid}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.status": "${st0}",
+       "$.row.assignee": "${as0}",
+       "$.row.title": "${ti0}",
+       "$.row.type": "${ty0}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the request's status, assignee, title and type read the same after the add as before it",
+    "fail if: any of the four changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add~legal-document.l.request",
+     "quote": "the request is not changed; it gains a document or one of its documents gains a version, and a refused file changes nothing"
+    }
+   ],
+   "covers_proof": [
+    "proof.a-file-becomes-the-northwind-nda-and-then-its-v2"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - ripple-add' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-requester-adds-their-paper-at-submit",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.add",
+   "state": "who-may",
+   "title": "The person who asks adds their paper inside Submit Request, and it lands on the request as one document at v1",
+   "description": "API twin of qa.access.intake-documents.who-may-requester-adds-their-paper-at-submit-r: the stored half. The paper is a template here, since the uploader is not mapped.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - rq-paper",
+      "source": "form",
+      "type": "NDA",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$",
+       "$.papers[0].documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1,
+       "$.rows[0].versions": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request.create as the requester answers a number and a documentId for the paper",
+    "stored: the requester's read of the request lists exactly 1 document with exactly 1 version",
+    "fail if: the submit is refused for the paper, the document is missing, or it is added twice"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.who-may-add",
+     "quote": "itself add their templates and Their paper in the same run that makes the request"
+    }
+   ],
+   "covers_proof": [
+    "proof.only-legal-and-priya-while-submitting-add"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - rq-paper' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-lawyer-downloads-v1-and-nothing-changes",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.download",
+   "state": "happy",
+   "title": "Download of v1 answers a link to a fresh Word copy and leaves the request and the document as they were",
+   "description": "API twin of qa.flow.intake-documents.happy-download-the-version-on-show: the stored half without the saved file. The copy is made for the presser and kept nowhere.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - download",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${rid}"
+     },
+     "save": {
+      "st0": "$.row.status",
+      "as0": "$.row.assignee",
+      "ti0": "$.row.title",
+      "ty0": "$.row.type"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.id": "${rid}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "word-comment.write",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.url": "^/api/file/asset/download/"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.status": "${st0}",
+       "$.row.assignee": "${as0}",
+       "$.row.title": "${ti0}",
+       "$.row.type": "${ty0}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1,
+       "$.rows[0].versions": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: word-comment.write for v1 answers ok with a url under /api/file/asset/download/",
+    "stored: the request's status, assignee, title and type are unchanged, and the document still has exactly 1 version",
+    "fail if: no link is answered, or the request or the document changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.download.r.a-word-copy-made-for-the-person-who-pressed",
+     "quote": "answer a link only that person can open"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.download~legal-document.l.request",
+     "quote": "the request is read for who handles it and is not changed"
+    }
+   ],
+   "covers_proof": [
+    "proof.each-download-of-v1-is-a-fresh-copy-for-its-presser"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - download' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-legal-admin-downloads",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.download",
+   "state": "who-may",
+   "title": "A legal admin who is not the assignee may Download a version of the request's document",
+   "description": "The book lets a legal admin who is not the assignee take a Word copy. This proves the server makes one for them.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - a-legal-admin-downloads",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "word-comment.write",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.url": "^/api/file/asset/download/"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: word-comment.write as actor.legal-admin answers ok with a url under /api/file/asset/download/",
+    "fail if: the copy is refused for actor.legal-admin or no link is answered"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.download",
+     "quote": "who_may: [actor.lawyer, actor.legal-admin]"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.download.r.a-word-copy-made-for-the-person-who-pressed",
+     "quote": "answer a link only that person can open"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - a-legal-admin-downloads' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-requester-downloads-their-request-document",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.download",
+   "state": "who-may",
+   "title": "The person who asked may Download a version of the request's document",
+   "description": "The book lets the person who asked take a Word copy. This proves the server makes one for them.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - a-requester-downloads-their-request-document",
+      "source": "form",
+      "type": "NDA",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      }
+     },
+     "save": {
+      "doc": "$.rows[0].id"
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "word-comment.write",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.url": "^/api/file/asset/download/"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: word-comment.write as actor.requester answers ok with a url under /api/file/asset/download/",
+    "fail if: the copy is refused for actor.requester or no link is answered"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.download",
+     "quote": "who_may: [actor.lawyer, actor.legal-admin]"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.download.r.a-word-copy-made-for-the-person-who-pressed",
+     "quote": "answer a link only that person can open"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - a-requester-downloads-their-request-document' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "the book no longer names this actor in legal-document.download's who_may: the page the person is shown is the requester view, which lists the document and offers no download (dec.2026-11-23.a-shared-document-posts-no-update, LB-1289 and LB-1290). qa.access.intake-documents.who-may-requester-download-has-no-control-r reads the page instead"
+  },
+  {
+   "id": "qa.api.intake-documents.a-stakeholder-on-the-deal-team-downloads",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.download",
+   "state": "who-may",
+   "title": "A stakeholder on the deal team may Download a version of the request's document",
+   "description": "The book lets a stakeholder on the deal team take a Word copy. This proves the server makes one for them. The stakeholder is actor.requester-2, put on the deal team by the lawyer.",
+   "actor": "actor.requester-2",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester-2 has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester-2",
+     "read": "user.whoami",
+     "save": {
+      "u2": "$.user.id"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.user.id": "^\\S+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - a-stakeholder-on-the-deal-team-downloads",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "deal-team.add",
+     "params": {
+      "id": "${rid}",
+      "userId": "${u2}",
+      "title": "QA test only stakeholder"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "read": "word-comment.write",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.url": "^/api/file/asset/download/"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: word-comment.write as actor.requester-2 answers ok with a url under /api/file/asset/download/",
+    "fail if: the copy is refused for actor.requester-2 or no link is answered"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.download",
+     "quote": "who_may: [actor.lawyer, actor.legal-admin]"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.download.r.a-word-copy-made-for-the-person-who-pressed",
+     "quote": "answer a link only that person can open"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - a-stakeholder-on-the-deal-team-downloads' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "the book no longer names this actor in legal-document.download's who_may: the page the person is shown is the requester view, which lists the document and offers no download (dec.2026-11-23.a-shared-document-posts-no-update, LB-1289 and LB-1290). qa.access.intake-documents.who-may-stakeholder-download-has-no-control-r reads the page instead"
+  },
+  {
+   "id": "qa.api.intake-documents.a-download-of-a-deleted-document-says-no-such-document",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.download",
+   "state": "not-found",
+   "title": "Download of a document that was deleted is refused with 'no such document' and answers no link",
+   "description": "API twin of the server half of qa.flow.intake-documents.not-found-download-a-deleted-document: the reason the screen shows is the server's own.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - download-gone",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.delete",
+     "params": {
+      "documentId": "${doc}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "word-comment.write",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": false,
+      "contains": {
+       "$.error": "no such document"
+      },
+      "absent": [
+       "$.url"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: word-comment.write on the deleted document is refused, its error holding 'no such document', with no url",
+    "fail if: a link is answered, or the refusal has no reason"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.download.r.a-refusal-is-shown-as-it-comes",
+     "quote": "no such document"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - download-gone' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.two-downloads-at-once-each-get-their-own-copy",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.download",
+   "state": "same-time",
+   "title": "Two Downloads of v1 sent at the same moment each answer a link, and a later press answers a fresh one",
+   "description": "API twin of qa.access.intake-documents.second-tab-two-downloads-at-once: two tabs pressing at once must each get a copy, and a copy is never reused.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - download-twice",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "parallel": [
+      {
+       "as": "actor.lawyer",
+       "read": "word-comment.write",
+       "params": {
+        "documentId": "${doc}",
+        "version": 1
+       },
+       "expect": {
+        "ok": true,
+        "matches": {
+         "$.url": "^/api/file/asset/download/"
+        }
+       },
+       "save": {
+        "u1": "$.url"
+       }
+      },
+      {
+       "as": "actor.legal-admin",
+       "read": "word-comment.write",
+       "params": {
+        "documentId": "${doc}",
+        "version": 1
+       },
+       "expect": {
+        "ok": true,
+        "matches": {
+         "$.url": "^/api/file/asset/download/"
+        }
+       },
+       "save": {
+        "u2": "$.url"
+       }
+      }
+     ]
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "word-comment.write",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.url": "^(?!${u1}$)/api/file/asset/download/"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: both downloads sent at once answer ok with a url",
+    "api: a third download by the lawyer answers a url different from the lawyer's first",
+    "fail if: either of the two at once is refused, or the third answers the same link as the first"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.download.k.same-time",
+     "quote": "two people downloading at once each get their own copy"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.download.r.a-word-copy-made-for-the-person-who-pressed",
+     "quote": "every press gets a fresh copy"
+    }
+   ],
+   "covers_proof": [
+    "proof.each-download-of-v1-is-a-fresh-copy-for-its-presser"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - download-twice' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-requesters-copy-holds-no-legal-thread",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.download",
+   "state": "who-may",
+   "title": "A requester's Download carries none of legal's threads, while legal's copy of the same version carries them",
+   "description": "A Word file must never show a comment the screen would hide. Legal comments on v1 without mentioning the requester; the requester's copy must hold 0 threads and the lawyer's at least 1.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - threads",
+      "source": "form",
+      "type": "NDA",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      }
+     },
+     "save": {
+      "doc": "$.rows[0].id"
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-comment.add",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1,
+      "text": "QA test only - intake-documents - ${run} - legal only thread"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "word-comment.write",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.url": "^/api/file/asset/download/"
+      },
+      "equals": {
+       "$.threads": 0
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "word-comment.write",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.url": "^/api/file/asset/download/",
+       "$.threads": "^[1-9]"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the requester's word-comment.write answers a link with threads 0",
+    "api: the lawyer's word-comment.write for the same version answers threads of 1 or more",
+    "fail if: the requester's copy carries legal's thread, or the lawyer's copy carries none"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.download.r.the-copy-holds-only-threads-the-person-may-read",
+     "quote": "put in only the threads that mention them or that they wrote"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.download.r.the-copy-holds-only-threads-the-person-may-read",
+     "quote": "put every thread on that version into the copy"
+    }
+   ],
+   "covers_proof": [
+    "proof.download-copy-holds-every-thread-for-legal-and-their-own-for-others-eight-people"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - threads' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "the book no longer names actor.requester in legal-document.download's who_may: the page the person is shown is the requester view, which lists the document and offers no Download, so no requester presses it (dec.2026-11-23.a-shared-document-posts-no-update, LB-1289 and LB-1290). The copy's threads for a non-legal reader are still checked by proof.download-copy-holds-every-thread-for-legal-and-their-own-for-others-eight-people, which calls word-comment.write by hand for them"
+  },
+  {
+   "id": "qa.api.intake-documents.open-in-word-leaves-the-request-and-the-document",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.open-in-editor",
+   "state": "ripple",
+   "title": "Open in Word answers a Word link and leaves the request's fields and the document's versions as they were",
+   "description": "API twin of the stored half of qa.access.intake-documents.ripple-open-in-word-leaves-request-and-document-r. It makes the request's SharePoint folder and the document's file, which the request delete does not reach.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - open-word",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${rid}"
+     },
+     "save": {
+      "st0": "$.row.status",
+      "as0": "$.row.assignee",
+      "ti0": "$.row.title",
+      "ty0": "$.row.type"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.id": "${rid}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "sharepoint.open",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.url": "^https://"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.status": "${st0}",
+       "$.row.assignee": "${as0}",
+       "$.row.title": "${ti0}",
+       "$.row.type": "${ty0}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1,
+       "$.rows[0].versions": 1
+      },
+      "equals": {
+       "$.rows[0].id": "${doc}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: sharepoint.open for v1 answers ok with an https url",
+    "stored: the request's status, assignee, title and type are unchanged; the request still has 1 document with exactly 1 version",
+    "fail if: no url is answered, a request field changes, or a version is added"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.open-in-editor~legal-document.l.request",
+     "quote": "the document itself is unchanged apart from its new editor-file"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.open-in-editor.r.who-may",
+     "quote": "to a lawyer or a legal admin only"
+    }
+   ],
+   "covers_proof": [
+    "proof.the-first-open-in-word-makes-rq-1750s-folder-once"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - open-word' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-legal-admin-opens-in-word",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.open-in-editor",
+   "state": "who-may",
+   "title": "A legal admin who is not the assignee may open the request's document in Word",
+   "description": "Open in Word is for the Legal side. A legal admin who did not file the request and does not hold it gets a Word link.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - admin-open",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "sharepoint.open",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.url": "^https://"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: sharepoint.open as the legal admin answers ok with an https url",
+    "fail if: the legal admin is refused"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.open-in-editor.r.who-may",
+     "quote": "to a lawyer or a legal admin only"
+    }
+   ],
+   "covers_proof": [
+    "proof.side-gate-open-in-word-and-typing-eight-people"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - admin-open' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-requester-may-not-open-in-word",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.open-in-editor",
+   "state": "not-allowed",
+   "title": "The person who asked cannot open their request's document in Word, even by a call sent straight to the server",
+   "description": "Only legal may open a document in an editor. The requester's page draws no Open in Word; this proves the server refuses the call too and answers no link.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - rq-open",
+      "source": "form",
+      "type": "NDA",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      }
+     },
+     "save": {
+      "doc": "$.rows[0].id"
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "sharepoint.open",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": false,
+      "absent": [
+       "$.url"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: sharepoint.open as the requester is refused and answers no url",
+    "fail if: a Word link is answered to the requester"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.open-in-editor.r.who-may",
+     "quote": "to a lawyer or a legal admin only"
+    }
+   ],
+   "covers_proof": [
+    "proof.side-gate-open-in-word-and-typing-eight-people"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - rq-open' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-stakeholder-may-not-open-in-word",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.open-in-editor",
+   "state": "not-allowed",
+   "title": "A stakeholder on the deal team cannot open the request's document in Word",
+   "description": "A deal team member reads the document but is not legal, so Open in Word must be refused on the server. The stakeholder is actor.requester-2, put on the deal team by the lawyer.",
+   "actor": "actor.requester-2",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester-2 has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester-2",
+     "read": "user.whoami",
+     "save": {
+      "u2": "$.user.id"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.user.id": "^\\S+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - sh-open",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "deal-team.add",
+     "params": {
+      "id": "${rid}",
+      "userId": "${u2}",
+      "title": "QA test only stakeholder"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "call": "sharepoint.open",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": false,
+      "absent": [
+       "$.url"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: sharepoint.open as the stakeholder is refused and answers no url",
+    "fail if: a Word link is answered to the stakeholder"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.open-in-editor.r.who-may",
+     "quote": "to a lawyer or a legal admin only"
+    }
+   ],
+   "covers_proof": [
+    "proof.side-gate-open-in-word-and-typing-eight-people"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - sh-open' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.two-opens-at-once-share-one-file",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-document.open-in-editor",
+   "state": "same-time",
+   "title": "Two people opening the same document in Word at the same moment land on one file, not two copies",
+   "description": "A document's editor file is made once and reused. Two opens at once must not race into two files; a later open by each must answer the same link.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - open-twice",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "parallel": [
+      {
+       "as": "actor.lawyer",
+       "call": "sharepoint.open",
+       "params": {
+        "documentId": "${doc}",
+        "version": 1
+       },
+       "expect": {
+        "ok": true,
+        "matches": {
+         "$.url": "^https://"
+        }
+       },
+       "save": {
+        "u1": "$.url"
+       }
+      },
+      {
+       "as": "actor.legal-admin",
+       "call": "sharepoint.open",
+       "params": {
+        "documentId": "${doc}",
+        "version": 1
+       },
+       "expect": {
+        "ok": true,
+        "matches": {
+         "$.url": "^https://"
+        }
+       },
+       "save": {
+        "u2": "$.url"
+       }
+      }
+     ]
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "sharepoint.open",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.url": "${u1}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "sharepoint.open",
+     "params": {
+      "documentId": "${doc}",
+      "version": 1
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.url": "${u2}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: both opens sent at once answer ok with an https url",
+    "api: two later opens by the lawyer answer the lawyer's first link and the legal admin's link, so the two are the same file",
+    "fail if: either open is refused, or the two links differ (two files were made)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.open-in-editor.r.a-documents-file-is-made-once",
+     "quote": "a second person opening the same document joins the same file rather than starting a second copy"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.open-in-editor.x.second-open-joins-the-first",
+     "quote": "Roger opens the same file Ana has open, not a second copy"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - open-twice' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-requester-may-not-draft-a-document-email",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-email.create",
+   "state": "not-allowed",
+   "title": "The person who asked cannot make an Outlook draft of their request's document, and no email line is written",
+   "description": "Email with Outlook is for the assignee or a legal admin. The requester sends the handoff call straight to the server; it must be refused before any draft is made. No case drafts a real email: this one only expects the refusal.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - rq-email",
+      "source": "form",
+      "type": "NDA",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      }
+     },
+     "save": {
+      "doc": "$.rows[0].id"
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request-email.create",
+     "params": {
+      "requestId": "${rid}",
+      "documentId": "${doc}",
+      "to": [
+       {
+        "name": "QA test only recipient",
+        "email": "qa-test-only@example.invalid",
+        "kind": "external"
+       }
+      ],
+      "subject": "QA test only - intake-documents - ${run} - email",
+      "message": "QA test only - never sent",
+      "attachments": [
+       {
+        "docId": "${doc}",
+        "version": 1
+       }
+      ]
+     },
+     "expect": {
+      "ok": false,
+      "absent": [
+       "$.emailId",
+       "$.webLink"
+      ]
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[ev=email]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-email.create as the requester is refused with no emailId and no webLink",
+    "stored: the request's thread has no line with ev email",
+    "fail if: a draft is answered or an email line is written"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-email.create.r.who-may",
+     "quote": "only for the person the request is assigned to, or a legal admin"
+    }
+   ],
+   "covers_proof": [
+    "proof.email-outlook-assignee-or-legal-admin-eight-people"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - rq-email' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-documents.a-lawyer-who-is-not-the-assignee-may-not-draft",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-documents",
+   "action": "legal-email.create",
+   "state": "not-allowed",
+   "title": "A lawyer who is neither the assignee nor a legal admin cannot make an Outlook draft of the request's document",
+   "description": "Email with Outlook is narrower than the other document controls: only the request's assignee or a legal admin. A second lawyer, not an admin, on an unassigned request must be refused before any draft is made.",
+   "actor": "actor.lawyer-2",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.lawyer-2 has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-documents - ${run} - l2-email",
+      "source": "form",
+      "type": "Contract review",
+      "papers": []
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-document.add",
+     "params": {
+      "requestId": "${rid}",
+      "templateKey": "mutual-nda",
+      "whose": "clavia"
+     },
+     "save": {
+      "doc": "$.documentId"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer-2",
+     "call": "request-email.create",
+     "params": {
+      "requestId": "${rid}",
+      "documentId": "${doc}",
+      "to": [
+       {
+        "name": "QA test only recipient",
+        "email": "qa-test-only@example.invalid",
+        "kind": "external"
+       }
+      ],
+      "subject": "QA test only - intake-documents - ${run} - email",
+      "message": "QA test only - never sent",
+      "attachments": [
+       {
+        "docId": "${doc}",
+        "version": 1
+       }
+      ]
+     },
+     "expect": {
+      "ok": false,
+      "absent": [
+       "$.emailId",
+       "$.webLink"
+      ]
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[ev=email]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request-email.create as actor.lawyer-2 is refused with no emailId and no webLink",
+    "stored: the request's thread has no line with ev email",
+    "fail if: a draft is answered or an email line is written"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-email.create.r.who-may",
+     "quote": "only for the person the request is assigned to, or a legal admin"
+    }
+   ],
+   "covers_proof": [
+    "proof.email-outlook-assignee-or-legal-admin-eight-people"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a request titled 'QA test only - intake-documents - <run> - l2-email' and the documents put on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

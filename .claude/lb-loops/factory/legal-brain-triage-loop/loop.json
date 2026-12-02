@@ -1,0 +1,366 @@
+{
+  "id": "e_6b0b0a6ad8aa736e989a349b",
+  "properties": {
+    "outputs": {
+      "cause": "steps.cause.output.cause",
+      "kind": "steps.cause.output.kind",
+      "confirmed": "steps.cause.output.confirmed",
+      "route": "steps.route.output.route",
+      "brief": "steps.route.output.brief",
+      "report": "steps.report.output.report"
+    },
+    "description": "Triage one Legal Brain bug from an Atlas ticket, Slack thread, link or text: read it all, ask back when something is missing, check it is not already fixed, reproduce on the dev server or QA, prove the single root cause, hunt similar misses, and hand a confirmed code or book cause to legal-brain-build-loop to build, test and open the PR.",
+    "observe": {
+      "notify": {
+        "on": [
+          "needs_human",
+          "done",
+          "stopped",
+          "failed"
+        ],
+        "via": [
+          "in_app"
+        ]
+      }
+    },
+    "approvals": [
+      {
+        "action": "deploy",
+        "to": [
+          "qa",
+          "uat",
+          "prod"
+        ]
+      }
+    ],
+    "iteration": {
+      "context": "FRESH",
+      "steps": [
+        {
+          "command": "set -e\nmkdir -p .loop\nR=$(git rev-parse --show-toplevel 2>/dev/null || pwd)\nB=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo none)\nS=$(git rev-parse HEAD 2>/dev/null || echo none)\nprintf '{\"ready\": true, \"root\": \"%s\", \"branch\": \"%s\", \"sha\": \"%s\", \"mode\": \"%s\", \"dryRun\": \"%s\"}\\n' \"$R\" \"$B\" \"$S\" \"{{input.mode}}\" \"{{input.dryRun}}\" > .loop/checkout.json\ncat .loop/checkout.json",
+          "limits": {
+            "timeoutMillis": 900000
+          },
+          "name": "checkout",
+          "parse": ".loop/checkout.json",
+          "proof": {
+            "check": "output.ready == true",
+            "evidence": "the run's own checkout is the repository this triage reads, on its current branch and head"
+          },
+          "retries": 1,
+          "type": "STAGE"
+        },
+        {
+          "type": "STAGE",
+          "name": "setup",
+          "command": "mkdir -p .loop\nif [ ! -f .claude/lb-loops/scripts/sandbox-setup.sh ]; then printf '{\"green\": false, \"failed\": \"no .claude/lb-loops/scripts/sandbox-setup.sh in this checkout\"}\\n' > .loop/setup.json; cat .loop/setup.json; exit 0; fi\nbash .claude/lb-loops/scripts/sandbox-setup.sh\n# logs vanish with the sandbox: show their tails when setup is not green\nif ! grep -q '\"green\": true' .loop/setup.json; then for f in .loop/*.log; do [ -f \"$f\" ] && { echo \"--- $f\"; tail -15 \"$f\"; }; done; fi\ncat .loop/setup.json",
+          "parse": ".loop/setup.json",
+          "limits": {
+            "timeoutMillis": 1500000
+          },
+          "retries": 1,
+          "proof": {
+            "check": "output.green == true",
+            "evidence": "bun installed app/ from app/bun.lock, the Vite dev server answered on 127.0.0.1:5173, and .loop/dev.sh and .loop/env.sh are written for later steps"
+          },
+          "failWhen": [
+            {
+              "kind": "SETUP",
+              "when": "output.green != true",
+              "reason": "sandbox setup failed: {{output.failed}}"
+            }
+          ]
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "read",
+          "run": "investigator",
+          "retries": 1,
+          "with": "Loop legal-brain-triage-loop, step \"read\". Open .claude/lb-loops/steps/triage/read.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nThe report: {{input.report}}. If it is empty, the report is: {{task}}",
+          "outputSchema": {
+            "required": [
+              "summary",
+              "stop"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          }
+        },
+        {
+          "type": "ACTION",
+          "name": "ask_back",
+          "when": "read.stop == true && read.needInfo != null && read.ticket != null && input.dryRun != 'true'",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "create_comments",
+              "record": {
+                "comments": [
+                  {
+                    "issue": "{{steps.read.output.ticket}}",
+                    "body": "🤖 legal-brain-triage-loop needs one thing before it can find the cause: {{steps.read.output.needInfo.ask}}\nWhy: {{steps.read.output.needInfo.why}}\nAlready read: {{steps.read.output.needInfo.alreadyRead}}\n(AI Factory run {{runId}})"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "ASK",
+          "name": "wait_for_info",
+          "when": "read.stop == true && read.needInfo != null",
+          "with": "legal-brain-triage-loop needs information before it can triage {{input.report}}. Question: {{steps.read.output.needInfo.ask}} Why: {{steps.read.output.needInfo.why}} (also posted on the ticket when there is one). Reply with the answer and the read step runs again with it; no reply stops the run."
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "settled",
+          "run": "investigator",
+          "retries": 1,
+          "with": "Loop legal-brain-triage-loop, step \"settled\". Open .claude/lb-loops/steps/triage/settled.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nThe report: {{steps.read.output}}",
+          "outputSchema": {
+            "required": [
+              "summary",
+              "settled",
+              "stop"
+            ]
+          },
+          "when": "read.summary != null && read.stop != true",
+          "tools": {
+            "mode": "read-only"
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "reproduce",
+          "run": "coder",
+          "retries": 1,
+          "with": "Loop legal-brain-triage-loop, step \"reproduce\". Open .claude/lb-loops/steps/triage/reproduce.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nThe report: {{steps.read.output}}\nqaUser: {{input.qaUser}}",
+          "outputSchema": {
+            "required": [
+              "summary",
+              "reproduced"
+            ]
+          },
+          "when": "settled.stop != true && read.summary != null && read.stop != true",
+          "inputs": {
+            "defaultTools": {
+              "httpCheck": true
+            }
+          },
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "cause",
+          "run": "investigator",
+          "retries": 1,
+          "with": "Loop legal-brain-triage-loop, step \"cause\". Open .claude/lb-loops/steps/triage/cause.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nReport: {{steps.read.output}}\nReproduction: {{steps.reproduce.output}}",
+          "outputSchema": {
+            "required": [
+              "cause",
+              "kind",
+              "confirmed",
+              "evidence"
+            ]
+          },
+          "when": "reproduce.summary != null && settled.stop != true && read.summary != null && read.stop != true",
+          "tools": {
+            "mode": "read-only"
+          }
+        },
+        {
+          "name": "similar",
+          "outputSchema": {
+            "required": [
+              "similar"
+            ]
+          },
+          "retries": 1,
+          "run": "investigator",
+          "tools": {
+            "mode": "read-only"
+          },
+          "type": "AGENT_TURN",
+          "with": "Loop legal-brain-triage-loop, step \"similar\". Open .claude/lb-loops/steps/triage/similar.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nCause: {{steps.cause.output.cause}}\nKind: {{steps.cause.output.kind}}",
+          "when": "cause.cause != null"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "route",
+          "run": "writer",
+          "retries": 1,
+          "with": "Loop legal-brain-triage-loop, step \"route\". Open .claude/lb-loops/steps/triage/route.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nCause: {{steps.cause.output}}\nSimilar: {{steps.similar.output.similar}}\nSlack link of the report: {{steps.read.output.slack}}",
+          "outputSchema": {
+            "required": [
+              "route",
+              "reason"
+            ]
+          },
+          "when": "cause.cause != null",
+          "tools": {
+            "mode": "read-only"
+          }
+        },
+        {
+          "type": "ACTION",
+          "name": "handoff",
+          "when": "route.route == 'build' && cause.confirmed == true && input.dryRun != 'true'",
+          "action": {
+            "appName": "loops_by_unifyapps",
+            "resourceName": "loops_by_unifyapps_start_loop_run",
+            "continueOnError": true,
+            "inputs": {
+              "loopId": "e_6b0b103709ddfd3dc5532c86",
+              "task": "{{steps.route.output.brief}}\n\nRoot cause confirmed by legal-brain-triage-loop run {{runId}} for {{input.report}}: {{steps.cause.output.cause}}\nEvidence: {{steps.cause.output.evidence}}\n\n{{task}}",
+              "wait": false,
+              "inputs": {
+                "task": "{{steps.route.output.brief}}\n\n{{task}}",
+                "key": "{{steps.read.output.ticket}}",
+                "kind": "bug",
+                "change": "{{steps.cause.output.whereToFix}}",
+                "dryRun": "{{input.dryRun}}"
+              }
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "report",
+          "run": "writer",
+          "retries": 1,
+          "with": "Loop legal-brain-triage-loop, step \"report\". Open .claude/lb-loops/steps/triage/report.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nReport: {{input.report}} | {{steps.read.output.summary}}\nSettled: {{steps.settled.output}}\nReproduction: {{steps.reproduce.output.summary}}\nCause: {{steps.cause.output}}\nSimilar: {{steps.similar.output}}\nRoute: {{steps.route.output}}\nBuild run: {{steps.handoff.output}}\ndryRun: {{input.dryRun}}\nkind: {{steps.cause.output.kind}}\nroute: {{steps.route.output.route}}\nslackReply: {{steps.route.output.slackReply}}",
+          "outputSchema": {
+            "required": [
+              "report"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          }
+        },
+        {
+          "afterRun": true,
+          "inputs": {
+            "defaultTools": {
+              "rememberFact": true
+            }
+          },
+          "name": "remember",
+          "outputSchema": {
+            "required": [
+              "remembered"
+            ]
+          },
+          "retries": 1,
+          "run": "writer",
+          "tools": {
+            "mode": "read-only"
+          },
+          "type": "AGENT_TURN",
+          "with": "Loop legal-brain-triage-loop, step \"remember\". Open .claude/lb-loops/steps/triage/remember.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows."
+        }
+      ]
+    },
+    "defaultScope": [
+      {
+        "kind": "repository",
+        "key": "repo_f5e6269b2f97c684f122570d3f745e59c1304823",
+        "workspace": "e_6afc21a42f94fa6a745d5434"
+      }
+    ],
+    "goal": "One Legal Brain report (Atlas ticket, Slack thread, link or text) is read in full, checked for already settled, reproduced once, and given a single confirmed root cause with evidence and a class; a confirmed code or book cause starts the legal-brain-build-loop with a brief that needs no re-debugging; anything else stops with one plain-words report naming who acts next and a drafted Slack reply.",
+    "kind": "PIPELINE",
+    "control": "ENGINE",
+    "doneWhen": [
+      {
+        "type": "PREDICATE",
+        "expression": "report.report != null"
+      }
+    ],
+    "stopWhen": {
+      "maxWallClockMillis": 10800000,
+      "maxPasses": 2,
+      "maxCostUsd": 25,
+      "noProgressPasses": 2
+    },
+    "triggers": [
+      {
+        "event": false,
+        "id": "t1",
+        "loopFinished": false,
+        "scheduled": false,
+        "type": "MANUAL",
+        "watch": false
+      }
+    ],
+    "agents": {
+      "analyst": "coding_explorer_agent",
+      "coder": "coding_coder_agent",
+      "investigator": "coding_explorer_agent",
+      "judge": "loop_judge_agent",
+      "lead": "coding_coder_agent",
+      "live-tester": "coding_live_tester_agent",
+      "reviewer": "coding_reviewer_agent",
+      "runner": "coding_coordinator_agent",
+      "tester": "coding_test_writer_agent",
+      "writer": "coding_docs_agent"
+    },
+    "input": {
+      "report": {
+        "type": "text",
+        "description": "what to triage: an Atlas ticket key (LB-n) or link, a Slack thread link, an app link, a screenshot, or plain text; when empty, the task is the report"
+      },
+      "task": {
+        "type": "text",
+        "required": true,
+        "description": "the ticket or Slack text as the router or a person sends it"
+      },
+      "key": {
+        "type": "text",
+        "description": "the ticket key, LB-n, when known"
+      },
+      "mode": {
+        "type": "text",
+        "default": "qa",
+        "description": "qa or orbit"
+      },
+      "dryRun": {
+        "type": "text",
+        "default": "false"
+      },
+      "qaUser": {
+        "type": "text",
+        "default": "lb-qa-legal-admin",
+        "description": "the default QA test user secret (see .claude/lb-loops/qa-users.json); others are picked from the book's who_may"
+      }
+    },
+    "name": "legal-brain-triage-loop",
+    "status": "PAUSED"
+  }
+}

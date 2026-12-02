@@ -60,3 +60,43 @@ Version 0:
 ## Known gaps
 
 - `fallback_2` / `fallback_3` land as `""` where the source row omits them; seeded rows omit the key. Cosmetic only.
+
+## LB-1233: two copies at once (QA version 29, deployed 2026-11-30)
+
+Book rule `obj-lb-playbook.lb-playbook-duplicate.r.two-copies-at-once`. Built on the live QA
+version 26 (same code as deployed definition 25). Version 28 (deployment 15) was followed the same day by
+version 29 (deployment 16) after review: only a create whose key the re-read shows taken is retried.
+The standard flag was cleared first with helper `6afb30065d7fcf776683ccb1` (action clear), as for
+the earlier QA edits.
+
+- The create of the playbook row (`n_jp0zf`) is in a try. When it fails (two runs picked the same
+  key: the platform's duplicate key error 11000), the run reads the keys again, counts the lost key
+  as taken, picks the next free key (`-2`, `-3` …), rewrites the planned clause keys and the version
+  key to it, and creates the playbook, its clauses and its version 1 row under it, once.
+- If the re-read does not show the planned key taken (the create failed for another reason), the
+  run writes nothing and answers "Refused: the copy could not be saved. Nothing was written. Try
+  again." If no free key is left, or the second create fails too, it writes nothing and answers
+  `success: false` with a message that starts "Refused: another copy took …".
+- Both key reads now take only the keys that start with the copy's key (`key_base`, worked out by
+  the input check the same way the plan does). Before, the read took every playbook, and QA has more
+  than 500, so every copy on QA was refused with "There are more than 500 playbooks …".
+
+Proved on QA, test lane, on a temporary copy of the same code with the Legal check forced on
+(`6b0dacc6c7327230106769bf`, "QA test only - LB-1233 duplicate race harness", never deployed,
+because the bridge user is not on the Legal side), source `qa-lbc-a-85928` version 1:
+
+- Run `6b0dad49c7327230106c4935`: one copy → `qa-test-only-lb-1233-single`, 1 clause, version 1.
+- Runs `6b0dad53c7327230106c99e1` and `6b0dad53c7327230106c99f6` started together with the same
+  name: the first made `qa-test-only-lb-1233-race`; the second's create failed (error 11000), it
+  read again and made `qa-test-only-lb-1233-race-2`. Both answered `success: true`.
+- Run `6b0dad82c7327230106e65cb`: one more copy with the same name → `qa-test-only-lb-1233-race-3`.
+- Read back: each of the four copies has its own clause row (`<key>-c1`) and version row
+  (`<key>-v1`).
+- After the review fix (harness v3 = version 29 code): runs `6b0db022c732723010899ff9` and
+  `6b0db022c732723010899f6a` together → `qa-test-only-lb-1233-race-b` and `-race-b-2`; runs
+  `6b0db02dc7327230108a1b09`, `6b0db030c7327230108a2ca2` with the caller's key
+  `qa-test-only-lb-1233-(odd).key+` → that key, then `…+-2` (the starts-with read takes
+  brackets, dots and plus signs as plain letters).
+- The real automation's versions 28 and 29, test lane, as the bridge user: runs
+  `6b0dad9ac7327230106f7f9a` and `6b0db042c7327230108af069` still refuse a non-Legal caller with
+  nothing written.

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:screen.forgot-password.resend.lb-1251",
+  "kind": "rule-differs",
+  "book_id": "screen.forgot-password.resend",
+  "part": "part-1-chat",
+  "target_says": "control (words shown): Resend email; where: the Check your email card, in the same line as Haven’t received the email?; action: no action: asks the platform to send the reset mail again, to the same username the card was reached with, which no action page of this book describes. It is off while that call runs, and keeps its words (dec.2026-11-30.the-check-your-email-card-names-its-resend-control). The words are the platform's own words, from unify-apps/www (its i18n common.json ForgotPassword.* strings and its ForgotPasswordPage). It was on main before Atlas LB-779, which only restyled it, and it had no book row until Atlas LB-1251; who sees it: actor.lawyer, actor.legal-admin, actor.requester; source: fe:routes/ForgotPassword.tsx \"disabled={send.isPending} onClick={() => submit()}>\" · fe:routes/ForgotPassword.tsx \"Resend email\"",
+  "code_does": "the Check your email card draws a Resend email button that asks the platform to send the reset mail again for the same username, and the book has no row for it (Atlas LB-1251)",
+  "source": "fe:routes/ForgotPassword.tsx \"disabled={send.isPending} onClick={() => submit()}>\"",
+  "severity": "normal",
+  "slice": "slice.lb-1251-resend-email-has-no-book-row",
+  "feature": "feat.chat-threads.scope.the-list",
+  "level": "",
+  "status": "dropped",
+  "reason": "the book was silent, not the code: the Check your email card has drawn the Resend email button since before Atlas LB-779 and no row named it, so the screen's own words left it as plain text. Engineering decided on 2026-11-30 (Harshal Kotti) to keep the control and give it the row it was owed: the book gains screen.forgot-password.resend through chg.2026-11-30.lb-1251-the-resend-email-control-gets-a-row and dec.2026-11-30.the-check-your-email-card-names-its-resend-control, and app/ keeps doing what it already did (Atlas LB-1251). Was: rule-differs on a control the book had no row for",
+  "found_by": "build-loop LB-1251",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:screen.forgot-password.send.lb-1251",
+  "kind": "rule-differs",
+  "book_id": "screen.forgot-password.send",
+  "part": "part-1-chat",
+  "target_says": "control (words shown): Send Reset Link; where: under the box, full width and dark, with screen.forgot-password.back-to-login under it; action: no action: asks the platform to mail a link to reset the password for that username, which no action page of this book describes. It is off while that runs, and keeps its words. Then the card turns to Check your email, with We’ve sent reset instructions to your email., Haven’t received the email? followed by the screen.forgot-password.resend control, and If you don’t see the email in your inbox, please check your spam or junk folder. as plain words. A refusal shows the platform's reason above the box, in its words only, as screen.login.error does, or Couldn’t send reset link when it gives none, until the person types in the box again (dec.2026-11-14.reset-pages-reason-clears-on-typing). The words are the platform's own words, from unify-apps/www (its i18n common.json ForgotPassword.* strings and its ForgotPasswordPage). Until Atlas LB-779 it said Send reset instructions, and a refusal with no reason showed nothing. Until Atlas LB-868 a refusal showed the whole message of the failed call, with its address and id; who sees it: actor.lawyer, actor.legal-admin, actor.requester; source: fe:routes/ForgotPassword.tsx \"send.mutate({ username }, { onSuccess: () => setSent(true) })\" · fe:routes/ForgotPassword.tsx \"Send Reset Link\" · fe:routes/ForgotPassword.tsx \"platformReason(send.error, 'Couldn’t send reset link')\"",
+  "code_does": "the Send Reset Link row carries the Check your email card's words with no mention of the Resend control drawn beside Haven’t received the email? (Atlas LB-1251)",
+  "source": "fe:routes/ForgotPassword.tsx \"Haven’t received the email?{' '}\"",
+  "severity": "normal",
+  "slice": "slice.lb-1251-resend-email-has-no-book-row",
+  "feature": "feat.chat-threads.scope.the-list",
+  "level": "",
+  "status": "dropped",
+  "reason": "the book was silent, not the code: the Send Reset Link row listed the Check your email card's Haven’t received the email? line as plain words, which left the Resend email control drawn beside it unnamed. Engineering decided on 2026-11-30 (Harshal Kotti) to keep the control and name it: the row now points at screen.forgot-password.resend, through chg.2026-11-30.lb-1251-the-resend-email-control-gets-a-row and dec.2026-11-30.the-check-your-email-card-names-its-resend-control, and app/ keeps doing what it already did (Atlas LB-1251). Was: rule-differs on the card's words naming no control",
+  "found_by": "build-loop LB-1251",
+  "hint": "",
+  "keep_near": ""
+ }
+]

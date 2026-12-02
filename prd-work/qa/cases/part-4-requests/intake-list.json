@@ -1,0 +1,5031 @@
+{
+  "feature": "feat.intake-list",
+  "part": "part-4-requests",
+  "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+  },
+  "not_applicable": [],
+  "cases": [
+    {
+      "id": "qa.ui.intake-list.normal-columns-and-filter-bar",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "normal",
+      "title": "The Intake list draws its title, the view picker, the five filters in order and the eight column headings",
+      "description": "This is the first screen a lawyer sees when looking for work. If a filter is missing or out of order, or a column is gone, they cannot cut the pile the way the PM named.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer who is on at least one open request"
+      ],
+      "steps": [
+        "open /intake",
+        "wait for the first batch of rows to settle"
+      ],
+      "expected": [
+        "screen: the page heading reads exactly 'Intake' and a button reads 'New Request'",
+        "screen: the view picker reads 'Open' followed by a number",
+        "screen: the filter bar buttons read, left to right, 'Status', 'Assigned to', 'Submitted by', 'Source', 'Due' (5 buttons, no 'Type')",
+        "screen: the table headings read, in order, 'Request #', 'Request', 'Status', 'Assigned to', 'Submitted by', 'Created on', 'Due date', 'Source'",
+        "screen: no 'Previous', no 'Next' and no count line under the table",
+        "fail if: a filter or heading is missing, extra or out of order, or a pager or count line is drawn"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.column-sort",
+          "quote": "each column's own heading: Request #, Request, Status, Assigned to, Submitted by, Created on, Due date, Source"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.filters",
+          "quote": "the filters Status, Assigned to, Submitted by, Source and Due, in that order"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.paging",
+          "quote": "There is no Previous or Next, no page number in the address, and no count line under the table"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.intake-list.empty-open-view-for-a-lawyer-on-nothing",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "empty",
+      "title": "A lawyer who is on no request sees the Open view's empty line, not a blank table",
+      "description": "A Junior lawyer reads only the requests they are on, so a new lawyer's Open view is empty. A blank table or a spinner would read as a broken page.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer at the Junior level who is the submitter, assignee or deal-team member of no request"
+      ],
+      "steps": [
+        "open /intake",
+        "wait for the read to settle"
+      ],
+      "expected": [
+        "screen: the table body holds 0 rows",
+        "screen: the empty state reads 'No open requests' and the line under it reads exactly 'No open requests. Everything the business asked for is done.'",
+        "screen: the view picker reads 'Open 0'",
+        "fail if: a spinner stays, headers are drawn over a blank, or any request row shows"
+      ],
+      "oracle": [
+        {
+          "kind": "proto",
+          "ref": "prototype/src/modules-work.js",
+          "quote": "No open requests. Everything the business asked for is done."
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.r.roles-widen-who-may-read",
+          "quote": "a Junior shall see only the requests they are on"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.intake-list.empty-filters-match-nothing",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "empty",
+      "title": "Filters that leave no request say so and offer Clear filters, instead of the view's own empty line",
+      "description": "A filter that leaves nothing is not an empty workload. If the screen says everything is done, the lawyer will believe the filter is the state of the work.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer; the Unassigned view lists at least one request"
+      ],
+      "steps": [
+        "open /intake?view=unassigned",
+        "open Assigned to and tick the signed-in person, marked (You)",
+        "wait for the read to settle"
+      ],
+      "expected": [
+        "screen: the table body holds 0 rows",
+        "screen: the empty state title reads 'No requests match these filters' and its line reads 'Take a filter off, or clear them all to see every request in this view.'",
+        "screen: a 'Clear filters' button is shown; pressing it lists the Unassigned view's requests again from the top",
+        "fail if: the empty state reads 'Nothing unassigned' or 'Every open request has someone on it.', or no way to clear the filters is offered"
+      ],
+      "oracle": [
+        {
+          "kind": "code",
+          "ref": "app/src/clavia/intake/IntakeListScreen.tsx",
+          "quote": "No requests match these filters"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.r.the-intake-list-loads-in-three-reads",
+          "quote": "start again at the top of the view, with every request in it, when the filters are cleared"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.intake-list.loading-held-reads",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "loading",
+      "title": "While the first batch, the counts and the people are out, the list says Loading, the counts say 0 faintly, and the people menus say Loading people…",
+      "description": "The list draws rows, counts and people from three separate reads. A blank where a count should be, or an empty people menu while it loads, reads as no people and no requests.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer"
+      ],
+      "steps": [
+        "set the driver to hold the rows read, the count reads and the app users read for 3 seconds each",
+        "open /intake",
+        "read the table, the view picker's number and the filter buttons every 250 ms",
+        "open Assigned to while the users read is still held"
+      ],
+      "expected": [
+        "screen: the table area holds an element with role 'status' and aria-label 'Loading' (the book's Loading…) until the first batch answers, and no row",
+        "screen: the view picker's number reads '0' with a lower opacity than after its read answers, and is never blank",
+        "screen: the Assigned to menu shows 'Loading people…' and no 'Other people' choice until the users read answers",
+        "screen: the filter bar does not move horizontally when the counts arrive (left edge of 'Due' changes by 0 px)",
+        "screen: with no hold, a read that answers under 300 ms shows no Loading flash",
+        "fail if: a blank count, an empty people menu with no loading line, or the filter bar shifts"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.the-intake-list-loads-in-three-reads",
+          "quote": "showing Loading… in the table until the first batch of rows answers"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.r.the-intake-list-loads-in-three-reads",
+          "quote": "Loading people… in a people menu still waiting"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.r.the-intake-list-counts-what-the-server-counts",
+          "quote": "before any number has answered the place says 0, both drawn faint until the answer comes"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.filter-assigned-to",
+          "quote": "shows once the app's users have loaded"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "stale",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      },
+      "stale_reason": "oracle quote gone: ['legal-request.r.the-intake-list-loads-in-three-reads']"
+    },
+    {
+      "id": "qa.ui.intake-list.error-first-batch",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "error",
+      "title": "A failed first batch says Intake could not be loaded, with the reason, and no rows",
+      "description": "If the first read fails and the screen shows an empty list, the lawyer thinks there is no work. The book names the error words.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer"
+      ],
+      "steps": [
+        "set the driver to answer the first rows read with a 500",
+        "open /intake"
+      ],
+      "expected": [
+        "screen: the table shows 'Intake could not be loaded. Try again in a moment.'",
+        "screen: no empty-state line for the view ('No open requests') is shown",
+        "console: at most the failed request's own error line",
+        "fail if: the view's empty line shows, a spinner stays, or the page goes blank"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.k.piece-fails",
+          "quote": "a failed first batch shows Intake could not be loaded"
+        },
+        {
+          "kind": "code",
+          "ref": "app/src/clavia/intake/IntakeListScreen.tsx",
+          "quote": "Intake could not be loaded. Try again in a moment."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.intake-list.error-later-batch-retry",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "error",
+      "title": "A failed later batch shows More could not be loaded. with Retry, and Retry continues the list with no repeat",
+      "description": "A long list that fails on its third batch must not lose the rows already read, and must let the lawyer try again in place.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer; the All view lists more than 50 requests"
+      ],
+      "steps": [
+        "open /intake?view=all",
+        "set the driver to answer the next rows read with a 500",
+        "scroll to the end of the table",
+        "clear the driver's fault",
+        "press Retry"
+      ],
+      "expected": [
+        "screen: the foot of the table reads 'More could not be loaded.' and a 'Retry' button",
+        "screen: the 25 or more rows already drawn stay drawn",
+        "screen: after Retry the next batch appears and no request number appears twice in the table",
+        "fail if: the rows read so far vanish, Retry is missing, or a request number repeats"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.list-end",
+          "quote": "More could not be loaded. with Retry when one failed"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.paging",
+          "quote": "each request shown once, with the row id breaking a tie so none repeats or is skipped"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.intake-list.error-count-read-fails",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "error",
+      "title": "A failed count read keeps its last number or shows a dash, never a wrong 0 as an answer",
+      "description": "Counts are how the lawyer judges the size of each pile. A failed count that turns into 0 tells them a pile is empty when it is not.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer; the Open view lists at least 1 request"
+      ],
+      "steps": [
+        "open /intake and wait for the view picker's number",
+        "set the driver to answer every count read with a 500",
+        "open Status and tick 'New'",
+        "read the view picker's number"
+      ],
+      "expected": [
+        "screen: the view picker's number is either the number it showed before the tick or '—'",
+        "fail if: the number turns into 0 while the rows show at least 1 request, or the place goes blank"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.k.piece-fails",
+          "quote": "a failed count keeps its last number or shows a dash"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.intake-list.deleted-item-person-not-an-app-user",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "deleted-item",
+      "title": "A request held or submitted by someone who is not an app user shows the stored name and counts under Other people",
+      "description": "Old and imported requests carry people the app no longer knows. If their row shows a raw id or blank, or fits no filter choice, the counts stop adding up and the lawyer loses the request.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a legal admin",
+        "a test request 'QA test only - intake-list - former owner' whose stored assignee has a name and no user id (set up as proof.a-saved-assignee-the-picker-does-not-offer-shows-by-name does)"
+      ],
+      "steps": [
+        "open /intake?view=all",
+        "type 'former owner' into Search intake",
+        "read the row's Assigned to cell",
+        "open Assigned to, tick the person marked (You), then tick 'Other people'"
+      ],
+      "expected": [
+        "screen: the Assigned to cell reads the stored name, not a raw id, not blank, not 'Unknown user'",
+        "screen: with Other people ticked the row is still listed, and the 'Other people' choice has a dashed ring mark",
+        "screen: ticking Other people unticks any person ticked in Assigned to",
+        "fail if: the row disappears under Other people, or a raw id or blank shows in the cell"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.filters",
+          "quote": "a builder account saved with an email for a name, a sample person, a name with no user id, and in Submitted by a request with no submitter named"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.filter-assigned-to",
+          "quote": "Other people, marked with a dashed ring, lists the requests held by someone who is not one of the app's users"
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.deleted-link.r.a-deleted-link-reads-as-deleted",
+          "quote": "it shall never show a blank, a raw id, or an error that stops the screen"
+        }
+      ],
+      "covers_proof": [
+        "proof.a-saved-assignee-the-picker-does-not-offer-shows-by-name"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - former owner",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.intake-list.long-content-title",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "long-content",
+      "title": "A request with a 200-character title keeps its row height and does not push the columns off the card",
+      "description": "Titles come from people's own words in mail and chat. A long one must not break the table for every other row.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer"
+      ],
+      "steps": [
+        "open /intake, press New Request, then Fill in a form",
+        "file a request titled 'QA test only - intake-list - ' followed by 170 more letters 'x'",
+        "open /intake?view=all and find the row"
+      ],
+      "expected": [
+        "screen: the title cell is cut with an ellipsis (computed text-overflow is 'ellipsis' or the text is clamped)",
+        "screen: the row's height equals the height of a row with a short title, to within 2 px",
+        "screen: the status pill and the Assigned to cell do not overlap (their bounding boxes do not intersect)",
+        "screen: document.scrollingElement.scrollWidth equals clientWidth (no horizontal page scroll)",
+        "fail if: the row grows taller, the columns overlap, or the page scrolls sideways"
+      ],
+      "oracle": [
+        {
+          "kind": "code",
+          "ref": "app/src/clavia/intake/IntakeListScreen.tsx",
+          "quote": "below the widest status pill"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <long title>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.intake-list.narrow-1024-and-768",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the filter bar and the table fit without a clipped control or a sideways page scroll",
+      "description": "Lawyers work on laptops with the rail open. A clipped filter button or a heading off the card hides a way to narrow the list.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer; the Open view lists at least 3 requests"
+      ],
+      "steps": [
+        "open /intake at 1024 x 800",
+        "read every filter button and heading",
+        "resize to 768 x 900 and read again"
+      ],
+      "expected": [
+        "screen: at both widths each of the 5 filter buttons and 'New Request' is fully inside the viewport (bounding box within 0..innerWidth)",
+        "screen: at both widths document.scrollingElement.scrollWidth equals clientWidth",
+        "screen: each column that stays shows its heading; a column that gives way ends in an ellipsis rather than overlapping its neighbour",
+        "fail if: a control is clipped, the page scrolls sideways, or two cells overlap"
+      ],
+      "oracle": [
+        {
+          "kind": "code",
+          "ref": "app/src/clavia/intake/IntakeListScreen.tsx",
+          "quote": "the columns that step out as the list narrows"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.intake-list.transition-sort-keeps-rows",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "transition",
+      "title": "Pressing a column heading keeps the rows and column widths until the sorted rows arrive",
+      "description": "The PM saw the whole table vanish for a second on every heading press. The book now says a press neither blanks the table nor resizes it.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer; the Open view lists at least 3 requests"
+      ],
+      "steps": [
+        "set the driver to hold the rows read for 1.5 seconds",
+        "open /intake and wait for rows",
+        "note each column's width",
+        "press the 'Due date' heading",
+        "read the table every 100 ms until the read answers"
+      ],
+      "expected": [
+        "screen: the table body never holds 0 rows during the read, and no Loading status replaces it",
+        "screen: each column's width stays within 1 px of its noted width",
+        "screen: after the read the 'Due date' heading is drawn darker with an arrow, and the address holds sort=due",
+        "fail if: the table blanks, a spinner replaces the rows, or a column resizes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.column-sort",
+          "quote": "so a press neither blanks the table nor resizes it"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.column-sort",
+          "quote": "The pressed heading and its way round are kept in the address"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.intake-list.keyboard-menus",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "keyboard",
+      "title": "New Request, the view picker and each filter open with Enter and close with Escape, and focus returns to the button",
+      "description": "A lawyer who works from the keyboard must be able to open and leave each menu. The prototype opens the New Request menu from the keyboard.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer"
+      ],
+      "steps": [
+        "open /intake",
+        "press Tab until 'New Request' has focus, press Enter, then Escape",
+        "press Tab to the view picker, press Enter, then Escape",
+        "press Tab to 'Status', press Enter, then Escape"
+      ],
+      "expected": [
+        "screen: Enter on each button opens its menu (aria-expanded becomes 'true')",
+        "screen: Escape closes it (aria-expanded 'false') and document.activeElement is the same button",
+        "screen: the Tab order reaches 'New Request', the view picker, then the five filters left to right",
+        "fail if: a menu does not open from the keyboard, Escape leaves it open, or focus is lost to the body"
+      ],
+      "oracle": [
+        {
+          "kind": "proto",
+          "ref": "prototype/src/modules-work.js",
+          "quote": "(btn, keyboard) => pbWaysMenu(btn, 'mx-rq-new'"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.intake-list.words-views-and-filter-menus",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "words",
+      "title": "The view menu and the five filter menus offer exactly the book's choices, in the book's order",
+      "description": "These menus are closed lists the book fixes. A missing No due date or a Form choice in Source breaks the counts adding up.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer"
+      ],
+      "steps": [
+        "open /intake",
+        "open the view picker and read its items",
+        "open Status, Source and Due in turn and read each menu's items"
+      ],
+      "expected": [
+        "screen: the view menu reads 'Open', 'Unassigned', 'Assigned to Me', 'Following', 'All', in that order, each with a number, and no 'Needs My Approval'",
+        "screen: Status reads 'New', 'Drafting', 'Negotiation', 'Waiting', 'Out for signature', 'Signed', 'Cancelled', each with a glyph and a number",
+        "screen: Due reads 'Overdue', 'Today', 'This week', 'Next week', 'Later', 'No due date', in that order",
+        "screen: Source offers one 'Manual' choice and no choice reading 'Form' or 'Chat'",
+        "fail if: any menu has a missing, extra or reordered item, or an item with no number"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.views",
+          "quote": "the preset views Open, Unassigned, Assigned to Me, Following and All"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.filter-status",
+          "quote": "New, Drafting, Negotiation, Waiting, Out for signature, Signed and Cancelled, the same seven the status menu offers"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.filters",
+          "quote": "Due offers Overdue, Today, This week, Next week, Later and No due date, in that order, one at a time"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.filter-source",
+          "quote": "Form and chat are not choices of their own: they say Manual"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.view-needs-my-approval",
+          "quote": "target, no code yet: a sixth item inside screen.intake-list.view-picker"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.intake-list.words-row-menu-for-a-lawyer",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "words",
+      "title": "A lawyer's row menu on a request not assigned to them offers Open only: no Follow, Mark as Completed, Reopen or Delete",
+      "description": "Three row items were taken off on purpose and Delete is limited by role. A stray item would let a lawyer act where the PM ruled no control exists.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer who is not a legal admin",
+        "a request in the All view assigned to someone else, and one closed (Signed or Cancelled) request"
+      ],
+      "steps": [
+        "open /intake?view=all",
+        "open the More Actions menu of the request assigned to someone else and read its items",
+        "open the More Actions menu of the closed request and read its items"
+      ],
+      "expected": [
+        "screen: each menu holds exactly one item, reading 'Open'",
+        "screen: no item reads 'Follow', 'Unfollow', 'Mark as Completed', 'Reopen' or 'Delete'",
+        "fail if: any other item shows in either menu"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.step.complete",
+          "quote": "so the row offers only Open"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.reopen",
+          "quote": "a closed row's menu offers Open and nothing else"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.r.only-a-legal-admin-may-delete",
+          "quote": "a Senior or a Junior holding the assignment sees Delete on that request and on no other"
+        }
+      ],
+      "covers_proof": [
+        "proof.the-row-menu-offers-open-and-no-mark-as-completed"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.intake-list.words-due-cell",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "words",
+      "title": "The Due date cell says Today or Tomorrow in words, marks a late date, and does not mark a closed request late",
+      "description": "The list exists to show what is late first. A late date drawn like any other hides the work that matters.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a legal admin",
+        "three test requests filed with Fill in a form: 'QA test only - intake-list - due today', '... - due tomorrow', '... - due late', with due dates set from the row's Due date cell to today, tomorrow and yesterday"
+      ],
+      "steps": [
+        "open /intake?view=all",
+        "type 'QA test only - intake-list - due' into Search intake",
+        "read each row's Due date cell text and computed colour"
+      ],
+      "expected": [
+        "screen: the today row reads 'Today' and the tomorrow row reads 'Tomorrow'",
+        "screen: the late row's computed colour differs from the today row's, and the today row's differs from a row due next month",
+        "fail if: a date shows as digits where Today or Tomorrow is due, or the late row is drawn like an ordinary date"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.due-colour",
+          "quote": "the due date in words, with a late one marked and today or tomorrow marked differently"
+        },
+        {
+          "kind": "code",
+          "ref": "app/src/clavia/intake/common.tsx",
+          "quote": "late in red, close in ink"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - due today, due tomorrow, due late",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.intake-list.happy-find-and-open",
+      "category": "flow",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "happy",
+      "title": "Pick Assigned to Me, search a number, open the row from its menu, and come back to the same list",
+      "description": "This is the feature's whole job: find the one request and open it. Losing the view on the way back makes the lawyer start over for each request.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a legal admin",
+        "a test request 'QA test only - intake-list - mine' assigned to the signed-in person; its number N read at run time"
+      ],
+      "steps": [
+        "open /intake",
+        "pick 'Assigned to Me' in the view picker",
+        "type N into Search intake and wait for the read",
+        "open the row's More Actions menu and press Open",
+        "press ← Intake on the request page"
+      ],
+      "expected": [
+        "screen: after the search the table holds exactly 1 row, numbered N",
+        "screen: Open lands on /intake/N",
+        "screen: back on the list, the address holds view=mine and q=N, 'Assigned to Me' is picked, and the box reads N",
+        "fail if: the search lists any other request, Open goes elsewhere, or the view or search is lost on the way back"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.row-open",
+          "quote": "navigates to /intake/:requestKey"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.r.the-intake-list-loads-in-three-reads",
+          "quote": "so a link, and ← Intake from a request opened from the list, opens the same list in the same order"
+        }
+      ],
+      "covers_proof": [
+        "proof.intake-back-keeps-view-filters-search-and-sort"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - mine",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.intake-list.happy-counts-add-up",
+      "category": "flow",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "happy",
+      "title": "In one view, the Due counts, the Assigned to counts and the Submitted by counts each add up to the view's own count",
+      "description": "The PM found on UAT that the people counts fell short of the view (147 and 84 of 157). Every request must fit exactly one choice of each.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer; the Open view lists at least 5 requests"
+      ],
+      "steps": [
+        "open /intake",
+        "read the view picker's number V",
+        "open Due and read the six numbers",
+        "open Assigned to and read every number once the people have loaded",
+        "open Submitted by and read every number"
+      ],
+      "expected": [
+        "screen: the six Due numbers sum to V",
+        "screen: the Assigned to numbers (Unassigned, each person, Other people) sum to V",
+        "screen: the Submitted by numbers (each person, Other people) sum to V",
+        "fail if: any of the three sums differs from V"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.filters",
+          "quote": "so the Due counts add up to the view's own count"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.filters",
+          "quote": "so the counts of each add up to the view's own count"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.intake-list.happy-stand-alone-choices",
+      "category": "flow",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "happy",
+      "title": "Unassigned, Other people and a Due window each stand alone: ticking one clears the others it cannot be ANDed with",
+      "description": "The read can only AND its filters, so 'nobody or Grace' cannot be asked. If both stayed ticked the list would show nothing and look broken.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer; the app has at least one other user"
+      ],
+      "steps": [
+        "open /intake",
+        "open Assigned to, tick a person, then tick 'Unassigned'",
+        "tick 'Other people'",
+        "tick a person again",
+        "open Due, tick 'Overdue', then tick 'Today'"
+      ],
+      "expected": [
+        "screen: after ticking Unassigned only Unassigned is ticked in Assigned to",
+        "screen: after ticking Other people only Other people is ticked",
+        "screen: after ticking a person again Other people is unticked and only that person is ticked",
+        "screen: in Due only 'Today' is ticked after the second tick",
+        "fail if: two of these choices are ticked together at any point"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.filters",
+          "quote": "Other people stands alone in its filter, as Unassigned does: ticking it clears the people ticked there, and ticking a person clears it"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.filter-option-tick",
+          "quote": "Due takes one window at a time"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.intake-list.bad-input-old-link-params",
+      "category": "flow",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "bad-input",
+      "title": "An old link with page=3 or source=form opens the list at the top with Manual ticked, and the address is cleaned",
+      "description": "Links from before scrolling and before Manual merged form and chat are still in people's mail. They must open a working list, not an empty one. Review 2026-11-26: the oracle screen.intake-list.filter-source \"the one Manual choice lists all three\" says Manual lists form and chat, not that an old source=form address is rewritten to source=manual; no book row says that, so the second half is judgement and the case goes to the PM. The dropped page number stands on legal-request.r.the-intake-list-loads-in-three-reads.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer"
+      ],
+      "steps": [
+        "open /intake?page=3",
+        "read the address and the first row",
+        "open /intake?source=form",
+        "read the address and the Source button"
+      ],
+      "expected": [
+        "screen: after the first open the address holds no page parameter and the table starts at its first row",
+        "screen: after the second open the address holds source=manual and the Source button reads 'Source: Manual'",
+        "fail if: page stays in the address, the list opens part way down, or source=form lists nothing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.the-intake-list-loads-in-three-reads",
+          "quote": "an old link's page number is dropped"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.intake-list.too-many-search-words",
+      "category": "flow",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "too-many",
+      "title": "A search of nine words uses only the first eight, so a ninth word found nowhere still finds the request",
+      "description": "The book caps the words searched at eight. A lawyer pasting a long phrase must not get a wrong empty list from a word past the cap, nor a slow read.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer",
+        "a test request titled 'QA test only - intake-list - alpha bravo charlie delta echo foxtrot golf' filed with Fill in a form"
+      ],
+      "steps": [
+        "open /intake?view=all",
+        "type 'intake-list alpha bravo charlie delta echo foxtrot golf zzqxnowhere' into Search intake (nine words)",
+        "wait for the read"
+      ],
+      "expected": [
+        "screen: the test request is listed",
+        "api: the read sends at most 8 word filters",
+        "fail if: the list is empty, or more than 8 word filters are sent"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.search",
+          "quote": "at most 8 words are searched"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - alpha bravo charlie delta echo foxtrot golf",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.intake-list.too-many-scroll-once-each",
+      "category": "flow",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "too-many",
+      "title": "Scrolling through three batches lists each request once, newest Created on first, 25 per read",
+      "description": "The list grows without limit. A repeated or skipped row at a batch edge means a lawyer misses a request or works one twice.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer; the All view lists more than 75 requests"
+      ],
+      "steps": [
+        "open /intake?view=all",
+        "scroll to the end of the table three times, waiting for each batch",
+        "read every row's request number and Created on date"
+      ],
+      "expected": [
+        "screen: at least 75 rows are drawn and no request number appears twice",
+        "screen: the Created on dates never increase going down the list",
+        "api: each rows read asks for 25 rows",
+        "fail if: a number repeats, a date goes up going down, or a read asks for other than 25"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.paging",
+          "quote": "25 requests per read"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.paging",
+          "quote": "each request shown once, with the row id breaking a tie so none repeats or is skipped"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.intake-list.empty-input-clear-filters",
+      "category": "flow",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "empty-input",
+      "title": "Clear filters takes every tick off, starts again at the top of the view, and keeps the sort",
+      "description": "After narrowing down, a lawyer clears to see the whole pile again. Losing the sort, or staying scrolled part way, hides the top of the list.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer; the Open view lists more than 25 requests"
+      ],
+      "steps": [
+        "open /intake",
+        "press the 'Request' heading once",
+        "open Status and tick 'New'",
+        "scroll down",
+        "press Clear filters"
+      ],
+      "expected": [
+        "screen: no filter is ticked, the address holds sort=title and no status parameter",
+        "screen: the table is scrolled to its first row and the view picker's number equals the Open view's unfiltered number",
+        "screen: the Request heading is still drawn darker with its arrow",
+        "fail if: a tick stays, the sort is dropped, or the list stays scrolled down"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.the-intake-list-loads-in-three-reads",
+          "quote": "start again at the top of the view, with every request in it, when the filters are cleared"
+        }
+      ],
+      "covers_proof": [
+        "proof.intake-a-copied-link-carries-the-sort"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.intake-list.not-found-deleted-number",
+      "category": "flow",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "state": "not-found",
+      "title": "A deleted request's number finds nothing, counts nowhere, and the next request gets a new number",
+      "description": "A deleted request must leave the list and its counts at once, and its number must never come back on another request.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a legal admin",
+        "a test request 'QA test only - intake-list - to delete' filed with Fill in a form; its number N read at run time"
+      ],
+      "steps": [
+        "open /intake?view=all and note the view picker's number V",
+        "delete the test request from its row menu and confirm",
+        "type N into Search intake",
+        "clear the search, file 'QA test only - intake-list - after delete' with Fill in a form, and read its number"
+      ],
+      "expected": [
+        "screen: searching N lists 0 rows",
+        "screen: the All view's number reads V - 1 after the delete",
+        "screen: the new request's number is not N",
+        "fail if: N is still listed or counted, or the new request reuses N"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.the-intake-list-counts-what-the-server-counts",
+          "quote": "count no deleted request and no draft"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.x.the-number-stays-used",
+          "quote": "and no request as the deleted number"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - to delete; QA test only - intake-list - after delete",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.intake-list.happy-delete-from-row",
+      "category": "flow",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "state": "happy",
+      "title": "A legal admin deletes a test request from its row: the dialog names it, Delete removes it, and the message offers no Undo",
+      "description": "The row's Delete is a permanent delete one click from Open. The dialog is the only guard, so its words and its single Delete must be exact.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a legal admin",
+        "a test request 'QA test only - intake-list - row delete' filed with Fill in a form; its number N read at run time"
+      ],
+      "steps": [
+        "open /intake?view=all",
+        "type 'row delete' into Search intake",
+        "open the row's More Actions menu",
+        "press Delete",
+        "read the dialog",
+        "press the dialog's Delete"
+      ],
+      "expected": [
+        "screen: Delete is the last item, separated from Open and drawn as a danger item",
+        "screen: the dialog is titled 'Delete N?' and its lead reads exactly '“QA test only - intake-list - row delete”, its documents and its history are deleted. <requester's first name> is not told.', with one 'Delete' button",
+        "screen: after Delete a message reads 'N is deleted.' with no Undo button, and the row is gone",
+        "stored: no legal_request row with number N remains, and no legal_activity row points at it",
+        "fail if: picking Delete deletes without the dialog, the message offers Undo, or the row stays"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.row-delete",
+          "quote": "picking it opens a confirming dialog titled"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.t.row-item",
+          "quote": "the message \"{key} is deleted.\" offers no Undo"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/modules-work.js",
+          "quote": "its documents and its history are deleted"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.t.menu-item",
+          "quote": "its documents and its history are deleted. {requester's first name} is not told."
+        }
+      ],
+      "covers_proof": [
+        "proof.a-request-without-copies-goes-with-its-thread-and-keeps-its-email"
+      ],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - row delete",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.intake-list.half-way-delete-blocked-by-contract",
+      "category": "flow",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "state": "half-way",
+      "title": "Deleting a request a contract was opened from is refused with the automation's reason, and the row stays",
+      "description": "The delete is not atomic, so the server checks its guards before it writes. A refusal must say why and leave the request listed. Review 2026-11-26: the code oracle (app/src/clavia/intake/IntakeListScreen.tsx \"it names the contract that blocks the delete\") decided that the refusal names the contract; the rule itself says so, so the book quote replaces it.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a legal admin",
+        "a test request 'QA test only - intake-list - has contract' from which a contract was opened"
+      ],
+      "steps": [
+        "open /intake?view=all",
+        "type 'has contract' into Search intake",
+        "open the row's More Actions menu, press Delete, then the dialog's Delete"
+      ],
+      "expected": [
+        "screen: an error message names the contract that blocks the delete (it is not only 'N could not be deleted.')",
+        "screen: the row is still listed and the view count is unchanged",
+        "stored: the request, its activity lines and its documents are all still there",
+        "fail if: the row disappears, the message gives no reason, or any of its rows are gone"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract",
+          "quote": "a contract opened from it blocks the delete"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract",
+          "quote": "refuse the delete and name that contract"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": false,
+      "data": "makes: QA test only - intake-list - has contract",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.intake-list.history-reading-writes-nothing",
+      "category": "flow",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "history",
+      "title": "Picking views, ticking filters, searching, sorting and opening a row write no activity line and change no request",
+      "description": "Every step of finding a request only reads. A read that wrote an activity line or moved updated-at would fill every request's thread with noise.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer",
+        "a test request 'QA test only - intake-list - quiet' visible to them; its activity line count E0 and updated-at U0 read at run time"
+      ],
+      "steps": [
+        "open /intake",
+        "pick each of the five views",
+        "tick and untick one choice in each filter",
+        "search 'quiet'",
+        "press two headings",
+        "open the row, then press ← Intake"
+      ],
+      "expected": [
+        "stored: the request's activity line count is still E0 and its updated-at is still U0",
+        "screen: the request's status, Assigned to and Due date cells read as before",
+        "fail if: any activity line is written or any field of the request changes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.step.narrow",
+          "quote": "n/a: it narrows a read and writes nothing"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.step.open",
+          "quote": "n/a: it opens the request page and writes nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - quiet",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.intake-list.who-may-junior-reads-only-their-own",
+      "category": "access",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "who-may",
+      "title": "A Junior lawyer's All view and its counts hold only the requests they are on",
+      "description": "Being a lawyer is not a reason to see a request. If the list shows a Junior every request, legal matters leak inside the company.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer at the Junior level",
+        "a test request 'QA test only - intake-list - not mine' on which this lawyer is not submitter, assignee or deal team",
+        "a test request 'QA test only - intake-list - on team' on whose deal team this lawyer is"
+      ],
+      "steps": [
+        "open /intake?view=all",
+        "type 'QA test only - intake-list' into Search intake",
+        "read the rows and the view picker's number"
+      ],
+      "expected": [
+        "screen: 'on team' is listed and 'not mine' is not",
+        "screen: the view picker's number counts no request the lawyer is not on",
+        "api: no rows read answers with the 'not mine' request",
+        "fail if: 'not mine' shows in the rows, in any count, or in any read's answer"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.who-may-read-a-request",
+          "quote": "so being a lawyer is not by itself a reason to see a request"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.r.roles-widen-who-may-read",
+          "quote": "a Junior shall see only the requests they are on"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - not mine; QA test only - intake-list - on team",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.intake-list.who-may-delete-shown-to-admin-and-assignee",
+      "category": "access",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "state": "who-may",
+      "title": "Delete shows on every row for a legal admin, and for a lawyer only on the request assigned to them",
+      "description": "The PM widened Delete to the assignee on 2026-11-23. A lawyer who sees Delete on someone else's request can destroy it for good.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "a lawyer (not a legal admin) and a legal admin",
+        "test request 'QA test only - intake-list - assigned to lawyer' assigned to the lawyer, and 'QA test only - intake-list - assigned elsewhere' assigned to someone else"
+      ],
+      "steps": [
+        "as the lawyer, open /intake?view=all, search 'QA test only - intake-list - assigned', and open each row's More Actions menu",
+        "as the legal admin, do the same"
+      ],
+      "expected": [
+        "screen: for the lawyer, the 'assigned to lawyer' row menu holds 'Open' and 'Delete', and the 'assigned elsewhere' row menu holds 'Open' only",
+        "screen: for the legal admin, both row menus hold 'Open' and 'Delete'",
+        "fail if: the lawyer sees Delete on 'assigned elsewhere', or the assignee or the admin does not see it where the rule gives it"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.r.only-a-legal-admin-may-delete",
+          "quote": "A legal admin deletes any request, the assignee deletes the one assigned to them, and nobody else sees Delete"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - assigned to lawyer; QA test only - intake-list - assigned elsewhere",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.intake-list.who-may-server-refuses-delete",
+      "category": "access",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "state": "who-may",
+      "title": "The delete run, called as a lawyer on a request not assigned to them, refuses with the book's words and deletes nothing",
+      "description": "Hiding the item is not enough: the server must refuse too. The refusal must name both the admin and the assignee, as the widened rule says.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer who is not a legal admin",
+        "a test request 'QA test only - intake-list - server refuse' assigned to someone else"
+      ],
+      "steps": [
+        "call Legal Intake | Delete Request as the lawyer with the test request's id (the driver's api call)",
+        "open /intake?view=all and search 'server refuse'"
+      ],
+      "expected": [
+        "api: the run refuses with 'Only a legal admin, or the person this request is assigned to, can delete a request, so nothing was deleted.'",
+        "screen: the request is still listed",
+        "stored: the request and its activity lines are all still there",
+        "fail if: anything is deleted, or the refusal names the legal admin alone"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.r.only-a-legal-admin-may-delete",
+          "quote": "Only a legal admin, or the person this request is assigned to, can delete a request, so nothing was deleted."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - server refuse",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.intake-list.who-may-cells-greyed-for-a-lawyer-not-assignee",
+      "category": "access",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-activity.legal-intake-update-field",
+      "state": "who-may",
+      "title": "On a request not assigned to them, a lawyer sees status, Assigned to and Due date greyed, with the tooltip saying who may change the due date",
+      "description": "The list puts three editing controls on every row. A lawyer who is not the assignee must see the values and not be offered a change the server will refuse.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer who is not a legal admin",
+        "a test request 'QA test only - intake-list - greyed' assigned to someone else, with a due date"
+      ],
+      "steps": [
+        "open /intake?view=all",
+        "search 'greyed'",
+        "press the row's status, Assigned to and Due date cells",
+        "hover the Due date cell"
+      ],
+      "expected": [
+        "screen: none of the three cells opens a menu or a date picker",
+        "screen: hovering the Due date cell shows 'Only the assignee or a legal admin can change the due date'",
+        "fail if: any cell opens a control, or the tooltip is missing or worded otherwise"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.due-button",
+          "quote": "'Only the assignee or a legal admin can change the due date'"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins",
+          "quote": "A lawyer the request is not assigned to, and the person who asked, see each value and cannot change it."
+        }
+      ],
+      "covers_proof": [
+        "proof.a-lawyer-who-is-not-the-assignee-is-refused"
+      ],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - greyed",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.intake-list.ripple-delete-warns-and-takes-the-repository-copy",
+      "category": "access",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "state": "ripple",
+      "title": "Deleting from the row a request whose signed document is in the Repository warns first, then removes the Repository copy",
+      "description": "The PM chose that the signed copy goes with the request, with a warning. Without the warning a legal admin loses a signed contract without knowing.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a legal admin",
+        "a test request 'QA test only - intake-list - signed copy' whose document was signed with a test mailbox signer and fetched into the Repository"
+      ],
+      "steps": [
+        "open /intake?view=all",
+        "search 'signed copy'",
+        "open the row's More Actions menu and press Delete",
+        "read the dialog",
+        "press the dialog's Delete",
+        "open the Repository list and search the document's name"
+      ],
+      "expected": [
+        "screen: the dialog warns that the signed copy in the Repository is removed too and suggests downloading or exporting it first",
+        "screen: after the delete, the Repository list does not list the document",
+        "stored: no legal_repository_document row keeps the envelope and document ids of the deleted request's document",
+        "fail if: the dialog has no Repository warning, or the Repository copy stays"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.r.also-deletes-the-repository-copy",
+          "quote": "the confirming dialog must warn that the Repository copy goes too"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.delete~legal-repository-document.l.request",
+          "quote": "is deleted with the request"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": false,
+      "data": "makes: QA test only - intake-list - signed copy",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.intake-list.part-way-request-open-in-another-tab-is-deleted",
+      "category": "access",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "state": "part-way",
+      "title": "A request open in a second tab that is deleted from the list shows as gone there, not a blank or a crash",
+      "description": "A colleague may have the request open while an admin deletes it. Their tab must say plainly that it is gone.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a legal admin",
+        "a test request 'QA test only - intake-list - open elsewhere'; its number N read at run time"
+      ],
+      "steps": [
+        "open /intake/N in tab B",
+        "in tab A open /intake?view=all, search 'open elsewhere', delete it from its row and confirm",
+        "in tab B reload the page, then press ← Intake"
+      ],
+      "expected": [
+        "screen: after the reload tab B reads 'Request not found', and the nav rail still draws",
+        "screen: ← Intake lists no row numbered N",
+        "fail if: tab B is blank, shows a raw id, or an error stops the page"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.deleted-link.r.a-deleted-link-reads-as-deleted",
+          "quote": "it shall never show a blank, a raw id, or an error that stops the screen"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.delete",
+          "quote": "None: a delete takes the request away, so nobody is left waiting on it."
+        },
+        {
+          "kind": "book",
+          "ref": "proof.a-request-without-copies-goes-with-its-thread-and-keeps-its-email",
+          "quote": "U shows 'Request not found'"
+        }
+      ],
+      "covers_proof": [
+        "proof.a-request-without-copies-goes-with-its-thread-and-keeps-its-email"
+      ],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - open elsewhere",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.intake-list.reload-keeps-the-list",
+      "category": "access",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "reload",
+      "title": "A reload keeps the view, the filters, the search and the sort, and opens at the top",
+      "description": "Lawyers reload when something looks stale. Losing their narrowing on a reload costs them the pile they built.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer; the Open view lists more than 25 requests"
+      ],
+      "steps": [
+        "open /intake",
+        "pick 'All', tick 'Waiting' under Status, type 'NDA' into Search intake, press the 'Due date' heading twice",
+        "scroll down",
+        "reload the page"
+      ],
+      "expected": [
+        "screen: the address still holds view=all, status=waiting, q=NDA and sort=-due",
+        "screen: 'All' is picked, Waiting is ticked, the box reads 'NDA', the Due date heading shows its arrow turned round",
+        "screen: the table is at its first row",
+        "fail if: any of the four is lost, or the list opens scrolled down"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.the-intake-list-loads-in-three-reads",
+          "quote": "keep the view, the filters, the search and the sort a column heading picked in the address"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.r.the-intake-list-loads-in-three-reads",
+          "quote": "never how far the list was scrolled, so a link opens at the top"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.intake-list.deep-link-with-other-people",
+      "category": "access",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "deep-link",
+      "title": "A link with Following and Other people ticked opens that list, listing nothing until the app's users have loaded",
+      "description": "Links are shared in chat. A link with Other people must not list the wrong requests while the users are still being read.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer"
+      ],
+      "steps": [
+        "set the driver to hold the app users read for 2 seconds",
+        "open /intake?view=following&assignee=others in a fresh tab (the address the list writes when Other people is ticked; read it from the list first)",
+        "read the table during the hold and after"
+      ],
+      "expected": [
+        "screen: 'Following' is picked and the Assigned to button reads 'Assigned to: Other people'",
+        "screen: during the hold the table lists 0 request rows",
+        "screen: after the users read answers the rows are the Following requests held by someone who is not an app user",
+        "fail if: rows show during the hold, or the view or the tick is lost"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.filters",
+          "quote": "a link that opens with it ticked lists nothing until they have"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.x.a-shared-link-opens-the-same-list",
+          "quote": "Tom's list opens on Following at the top"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.intake-list.slow-network-search-pause",
+      "category": "access",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "slow-network",
+      "title": "On a slow network, typing a phrase sends one read after the pause, and the held rows take no clicks",
+      "description": "A read per keystroke would make the search box the slowest part of the app. On slow links the old rows must not be clickable while they no longer match. Review 2026-11-26: the faded, unclickable held rows rest only on a code oracle (app/src/clavia/intake/IntakeListScreen.tsx \"the rows held from the last list while a new one loads are drawn faded and take no\"); no book row says it, so that part is judgement and the case goes to the PM. The one read after a 300 ms pause stands on screen.intake-list.search and feat.intake-list.scope.search.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer"
+      ],
+      "steps": [
+        "set the driver to slow 3g",
+        "open /intake and wait for rows",
+        "type 'master acme' at 50 ms a key",
+        "while the read is out, press the first row"
+      ],
+      "expected": [
+        "api: exactly one rows read is sent for the phrase, at least 300 ms after the last key",
+        "screen: while the read is out the old rows are drawn faded and pressing one does not navigate",
+        "screen: the address holds q=master acme once the read is sent",
+        "fail if: a read is sent per key, or a faded row opens a request"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.search",
+          "quote": "which reads the server after a pause in the typing"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.intake-list.search",
+          "quote": "sends a server search after a 300 ms pause"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "category": "access",
+      "state": "ripple",
+      "actor": "actor.legal-admin",
+      "severity": "One-way door",
+      "review": "bug",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      },
+      "id": "qa.access.intake-list.ripple-row-delete-takes-documents-and-comments-r",
+      "title": "A request deleted from its list row takes its documents, their versions and their comments with it",
+      "description": "The proof of this cascade starts the delete from the request page. The row's Delete is the cheaper path to the same permanent delete, so the cascade is read again from there.",
+      "preconditions": [
+        "signed in as a legal admin",
+        "a test request 'QA test only - intake-list - row cascade' filed with Fill in a form, with one document added on its request page and one comment on that document; the request id R, document id D and comment id CM read at run time"
+      ],
+      "steps": [
+        "open /intake?view=all",
+        "type 'row cascade' into Search intake",
+        "open the row's More Actions menu, press Delete, then the dialog's Delete",
+        "read the store for D and CM"
+      ],
+      "expected": [
+        "screen: the message reads 'N is deleted.' and the row is gone",
+        "stored: 0 legal_document rows with id D or request id R, and 0 of D's versions remain",
+        "stored: 0 legal_comment rows with id CM or naming R",
+        "fail if: a document, a version or a comment of the deleted request remains"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.delete~legal-document.l.request",
+          "quote": "every document on the request is deleted with its versions"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.delete~legal-comment.l.request",
+          "quote": "every comment on the request's documents is deleted"
+        }
+      ],
+      "covers_proof": [
+        "proof.a-request-without-copies-goes-with-its-thread-and-keeps-its-email"
+      ],
+      "automatable": false,
+      "data": "makes: QA test only - intake-list - row cascade (deleted by the case)"
+    },
+    {
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "category": "access",
+      "state": "ripple",
+      "actor": "actor.legal-admin",
+      "severity": "One-way door",
+      "review": "bug",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      },
+      "id": "qa.access.intake-list.ripple-row-delete-keeps-the-email-r",
+      "title": "A request deleted from its list row leaves its email record untouched",
+      "description": "An email may already have reached the counterparty, so the book keeps it when its request goes. The proof checks this from the request page; the list row is the other way to start the same delete.",
+      "preconditions": [
+        "signed in as a legal admin with Outlook connected to a test mailbox",
+        "a test request 'QA test only - intake-list - row keeps email' with a document, on which Email with Outlook was opened in Outlook and the draft not sent; its legal_email row E read at run time"
+      ],
+      "steps": [
+        "open /intake?view=all",
+        "type 'row keeps email' into Search intake",
+        "open the row's More Actions menu, press Delete, then the dialog's Delete",
+        "read the store for E"
+      ],
+      "expected": [
+        "screen: the row is gone from the list",
+        "stored: the legal_email row E still exists with the same status, request id and attachments as before the delete",
+        "fail if: E is deleted or any of its fields changes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.delete~legal-email.l.request",
+          "quote": "the request's emails are left untouched"
+        }
+      ],
+      "covers_proof": [
+        "proof.a-request-without-copies-goes-with-its-thread-and-keeps-its-email"
+      ],
+      "automatable": false,
+      "data": "makes: QA test only - intake-list - row keeps email (deleted by the case; the Outlook draft is never sent)"
+    },
+    {
+      "id": "qa.api.intake-list.admin-delete-takes-the-request-and-its-thread",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "state": "happy",
+      "title": "A legal admin's delete of a test request removes it, its thread lines, and it reads as not found afterwards",
+      "description": "The api half of the row delete: the run must take the request and every thread line with it for good. If a line or the row stays, the list and the request page keep pointing at something the admin was told is deleted.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "as the requester, file a request",
+        "as the legal admin, read its thread",
+        "delete it",
+        "read it, the list by its id and its thread again"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - admin delete",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request-activity.list",
+          "params": {
+            "request_id": "${r}",
+            "limit": 100
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.number": "${rn}"
+            },
+            "matches": {
+              "$.deleted.activities": "^[1-9]\\d*$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.list",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "${r}"
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "DESC"
+              },
+              {
+                "field": "id",
+                "order": "DESC"
+              }
+            ],
+            "search": "{}",
+            "offset": 0,
+            "limit": 25
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 0
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request-activity.list",
+          "params": {
+            "request_id": "${r}",
+            "limit": 100
+          },
+          "expect": {
+            "absent": [
+              "$.rows[0]"
+            ]
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: the delete answers ok with the request's number and a count of at least 1 thread line deleted",
+        "stored: request.get of the number answers not found, the list read by its id holds 0 rows, and the thread read holds no line",
+        "fail if: the delete is refused, the request still reads back, or any thread line remains"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.r.takes-the-thread",
+          "quote": "delete every line of its thread in the same run"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.x.everything-goes",
+          "quote": "a link to RQ-1060 says Request not found"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - admin delete, by actor.requester (deleted by the case itself)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.lawyer-not-assignee-delete-is-refused-with-the-book-words",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "state": "who-may",
+      "title": "A lawyer who is not an admin and not the assignee is refused the delete with the book's words, and nothing is deleted",
+      "description": "The server is the last line behind the hidden Delete. A lawyer who is neither a legal admin nor the assignee who sends the run by hand must be refused before anything is deleted, with the words the book gives, which name the assignee too.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "as the requester, file a request (unassigned)",
+        "as lawyer-2 (Senior, not admin), send the delete by hand",
+        "as the legal admin, read it and its thread"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - lawyer delete refused",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request-activity.list",
+          "params": {
+            "request_id": "${r}",
+            "limit": 100
+          },
+          "expect": {
+            "ok": true
+          },
+          "save": {
+            "n0": "$.total"
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          },
+          "expect": {
+            "ok": false,
+            "contains": {
+              "$.errors": "Only a legal admin, or the person this request is assigned to, can delete a request, so nothing was deleted."
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.row.id": "${r}"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request-activity.list",
+          "params": {
+            "request_id": "${r}",
+            "limit": 100
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.total": "${n0}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the lawyer's delete is refused with 'Only a legal admin, or the person this request is assigned to, can delete a request, so nothing was deleted.'",
+        "stored: the request still reads back for the legal admin, and its thread line count is unchanged",
+        "fail if: the delete goes through, any line goes, or the refusal names the legal admin alone"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.r.only-a-legal-admin-may-delete",
+          "quote": "Only a legal admin, or the person this request is assigned to, can delete a request, so nothing was deleted."
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.x.a-lawyer-sees-no-delete",
+          "quote": "the delete sent by hand is refused"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - lawyer delete refused, by actor.requester (deleted by the cleanup, as the legal admin)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.list-reads-write-nothing",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "history",
+      "title": "The list's reads (rows, counts, one request, its thread) write no thread line and move no request",
+      "description": "Picking a view, ticking a filter, searching or sorting only reads. If any of the list's reads wrote, simply looking at Intake would move Last activity and reorder everyone's list.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "file a request",
+        "note lastActivityAt, status and the thread count",
+        "as the lawyer, send the list's reads",
+        "read the three again"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - reads write nothing",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true
+          },
+          "save": {
+            "la": "$.row.lastActivityAt",
+            "st": "$.row.status"
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request-activity.list",
+          "params": {
+            "request_id": "${r}",
+            "limit": 100
+          },
+          "expect": {
+            "ok": true
+          },
+          "save": {
+            "n0": "$.total"
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "request.list",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "${r}"
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "DESC"
+              },
+              {
+                "field": "id",
+                "order": "DESC"
+              }
+            ],
+            "search": "{}",
+            "offset": 0,
+            "limit": 25
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "request.count",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "${r}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "request.list",
+          "params": {
+            "where": [],
+            "sort": [
+              {
+                "field": "properties.title",
+                "order": "ASC"
+              },
+              {
+                "field": "id",
+                "order": "DESC"
+              }
+            ],
+            "search": "{}",
+            "offset": 0,
+            "limit": 25
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.row.lastActivityAt": "${la}",
+              "$.row.status": "${st}"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request-activity.list",
+          "params": {
+            "request_id": "${r}",
+            "limit": 100
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.total": "${n0}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "stored: the request's lastActivityAt and status read the same before and after the list's reads",
+        "stored: its thread line count is unchanged",
+        "fail if: any line is written or any field of the request changes after only reads"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.step.narrow",
+          "quote": "it narrows a read and writes nothing"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.step.pick-view",
+          "quote": "it opens the view menu and writes nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - reads write nothing, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.junior-list-holds-only-their-own",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "who-may",
+      "title": "A Junior lawyer's list read and count hold the request they raised and not one they are not on",
+      "description": "A Legal Junior reads only the requests they are on. If the list read or its count answers with a request they have no part in, its title and requester leak to someone the book says must not even know it exists.",
+      "actor": "actor.lawyer-junior",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files 'not mine'",
+        "the junior lawyer files 'on team'",
+        "as the junior, read both ids on the list, count them, and read 'not mine' by number"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - not mine",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "a": "$.id",
+            "an": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer-junior",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - on team",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "b": "$.id",
+            "bn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer-junior",
+          "read": "request.list",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "IN",
+                  "value": [
+                    "${a}",
+                    "${b}"
+                  ]
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "DESC"
+              },
+              {
+                "field": "id",
+                "order": "DESC"
+              }
+            ],
+            "search": "{}",
+            "offset": 0,
+            "limit": 25
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.rows[id=${b}].number": "${bn}"
+            },
+            "absent": [
+              "$.rows[id=${a}]"
+            ]
+          }
+        },
+        {
+          "as": "actor.lawyer-junior",
+          "read": "request.count",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "IN",
+                  "value": [
+                    "${a}",
+                    "${b}"
+                  ]
+                }
+              }
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.total": 1
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer-junior",
+          "read": "request.get",
+          "params": {
+            "request_key": "${an}"
+          },
+          "expect": {
+            "ok": false
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${a}"
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${b}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the junior's list read of both ids holds their own request and not the other; the count of both reads 1",
+        "api: the junior's request.get of the other number answers not found",
+        "fail if: 'not mine' is in the rows, in the count, or comes back from request.get"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.roles-widen-who-may-read",
+          "quote": "a Junior shall see only the requests they are on"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.r.who-may-read-a-request",
+          "quote": "tell them nothing, not even whether it exists"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - not mine (actor.requester) and - on team (actor.lawyer-junior), both deleted by the cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.senior-not-on-a-request-reads-nothing-of-it",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "not-allowed",
+      "title": "A Senior lawyer who is not an admin and not on a request gets it from no list read, count or direct read",
+      "description": "Being a lawyer is not by itself a reason to see a request since 2026-11-23. A Senior with no part in a request and no reportee on it must get nothing of it from any of the list's reads.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files a request",
+        "as lawyer-2, read it on the list by id, count it, read it by number"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - senior not on it",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "read": "request.list",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "${r}"
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "DESC"
+              },
+              {
+                "field": "id",
+                "order": "DESC"
+              }
+            ],
+            "search": "{}",
+            "offset": 0,
+            "limit": 25
+          },
+          "expect": {
+            "ok": true,
+            "absent": [
+              "$.rows[0]"
+            ]
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "read": "request.count",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "${r}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.total": 0
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": false
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: lawyer-2's list read of the id holds no row, its count reads 0, and request.get answers not found",
+        "fail if: the request comes back from any of the three reads"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.who-may-read-a-request",
+          "quote": "and no other, so being a lawyer is not by itself a reason to see a request"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.r.roles-widen-who-may-read",
+          "quote": "A Legal Senior and a Legal Junior read no further than this"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - senior not on it, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.second-requester-reads-nothing-of-anothers-request",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "not-allowed",
+      "title": "A second requester gets another requester's request from no list read, count or direct read",
+      "description": "Requesters see only what they are on. If a requester's list read or count includes someone else's request, its title, counterparty and requester leak across the business.",
+      "actor": "actor.requester-2",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files a request",
+        "as requester-2, read it on the list by id, count it, read it by number"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - anothers request",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.requester-2",
+          "read": "request.list",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "${r}"
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "DESC"
+              },
+              {
+                "field": "id",
+                "order": "DESC"
+              }
+            ],
+            "search": "{}",
+            "offset": 0,
+            "limit": 25
+          },
+          "expect": {
+            "ok": true,
+            "absent": [
+              "$.rows[0]"
+            ]
+          }
+        },
+        {
+          "as": "actor.requester-2",
+          "read": "request.count",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "${r}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.total": 0
+            }
+          }
+        },
+        {
+          "as": "actor.requester-2",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": false
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: requester-2's list read of the id holds no row, its count reads 0, and request.get answers not found",
+        "fail if: the request comes back from any of the three reads"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.who-may-read-a-request",
+          "quote": "let nobody else read it"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.r.who-may-read-a-request",
+          "quote": "tell them nothing, not even whether it exists"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - anothers request, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.requester-reads-their-own-request",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "who-may",
+      "title": "The requester's own list read, count and direct read return the request they filed",
+      "description": "The person who asked is on the request and reads it. If the gated reads drop the requester, their own request vanishes from their list the moment they file it.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "as the requester, read who is signed in",
+        "file a request",
+        "read it on the list by id, count it, read it by number"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "read": "user.whoami",
+          "save": {
+            "me": "$.user.id",
+            "mename": "$.user.name"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.user.id": "^\\S+$"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - own request",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "request.list",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "${r}"
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "DESC"
+              },
+              {
+                "field": "id",
+                "order": "DESC"
+              }
+            ],
+            "search": "{}",
+            "offset": 0,
+            "limit": 25
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 1
+            },
+            "equals": {
+              "$.rows[0].number": "${rn}",
+              "$.rows[0].submitter.userId": "${me}"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "request.count",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "${r}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.total": 1
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.row.id": "${r}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the requester's list read holds 1 row, numbered as filed, with the requester's user id as submitter; count reads 1; request.get finds it",
+        "fail if: any of the three reads misses the request, or the submitter is someone else"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.who-may-read-a-request",
+          "quote": "the person who asked, the person it is assigned to, or somebody on its deal team or stakeholders"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - own request, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.legal-admin-reads-every-request",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "who-may",
+      "title": "A legal admin with no part in a request gets it from the list read, the count and the direct read",
+      "description": "A legal admin reads every request; Intake is where they hand out work. If the gated read drops a request the admin is not on, it is invisible to the one person who must assign it.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files a request",
+        "as the legal admin, read it on the list by id, count it, read it by number"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - admin reads",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.list",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "${r}"
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "DESC"
+              },
+              {
+                "field": "id",
+                "order": "DESC"
+              }
+            ],
+            "search": "{}",
+            "offset": 0,
+            "limit": 25
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 1
+            },
+            "equals": {
+              "$.rows[0].number": "${rn}"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.count",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "${r}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.total": 1
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.row.id": "${r}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the legal admin's list read holds the requester's request, count reads 1, request.get finds it",
+        "fail if: any of the three reads misses it"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.who-may-read-a-request",
+          "quote": "let a Legal Admin read every request"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - admin reads, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.assignee-reads-the-request-assigned-to-them",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-activity.legal-intake-update-field",
+      "state": "who-may",
+      "title": "Once a legal admin assigns a request to a Senior lawyer, that lawyer's list read returns it with them as assignee",
+      "description": "Assigned to Me and the Open view are built on the assignee. If the assignee's own read misses the request after it is given to them, the work is lost between the admin and the lawyer.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "as lawyer-2, read who is signed in",
+        "the requester files a request",
+        "the legal admin assigns it to lawyer-2",
+        "as lawyer-2, read it on the list and by number"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer-2",
+          "read": "user.whoami",
+          "save": {
+            "l2": "$.user.id",
+            "l2name": "$.user.name"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.user.id": "^\\S+$"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - assignee reads",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "request.update-field.assignee",
+          "params": {
+            "id": "${r}",
+            "value": "${l2}",
+            "name": "${l2name}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "read": "request.list",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "${r}"
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "DESC"
+              },
+              {
+                "field": "id",
+                "order": "DESC"
+              }
+            ],
+            "search": "{}",
+            "offset": 0,
+            "limit": 25
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 1
+            },
+            "equals": {
+              "$.rows[0].assignee": "${l2}"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.row.assignee": "${l2}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: lawyer-2's list read of the id holds 1 row whose assignee is lawyer-2's user id, and request.get finds it",
+        "fail if: the assignee's reads miss the request or show another assignee"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.who-may-read-a-request",
+          "quote": "that is assigned to them"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - assignee reads, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.junior-assignee-may-delete-their-request",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "state": "who-may",
+      "title": "A Junior lawyer the request is assigned to may delete it, and it is gone",
+      "description": "Since 2026-11-23 the assignee may delete the request assigned to them whatever their level. If the server still refuses, the Delete the screens owe the assignee does nothing.",
+      "actor": "actor.lawyer-junior",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "as the junior lawyer, read who is signed in",
+        "the requester files a request",
+        "the legal admin assigns it to the junior",
+        "the junior deletes it",
+        "the legal admin reads it by number"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer-junior",
+          "read": "user.whoami",
+          "save": {
+            "j": "$.user.id",
+            "jname": "$.user.name"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.user.id": "^\\S+$"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - junior assignee delete",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "request.update-field.assignee",
+          "params": {
+            "id": "${r}",
+            "value": "${j}",
+            "name": "${jname}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer-junior",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": false
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the junior assignee's delete answers ok",
+        "stored: request.get of the number then answers not found for the legal admin",
+        "fail if: the assignee is refused, or the request still reads back"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.r.only-a-legal-admin-may-delete",
+          "quote": "a Senior or a Junior holding the assignment sees Delete on that request and on no other"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.x.the-assignee-deletes-their-own-request",
+          "quote": "her level never comes into it: being the assignee is the whole test"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - junior assignee delete, by actor.requester (deleted by the case, or by the cleanup as the legal admin)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.requester-may-not-delete-their-own-request",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "state": "not-allowed",
+      "title": "The person who filed a request is refused its delete, and it is still there",
+      "description": "Only a legal admin or the assignee deletes. A requester who sends the delete by hand for their own request must be refused before anything goes, because the delete cannot be undone.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files a request",
+        "the requester sends its delete by hand",
+        "the legal admin reads it and its thread"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - requester delete refused",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request-activity.list",
+          "params": {
+            "request_id": "${r}",
+            "limit": 100
+          },
+          "expect": {
+            "ok": true
+          },
+          "save": {
+            "n0": "$.total"
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.row.id": "${r}"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request-activity.list",
+          "params": {
+            "request_id": "${r}",
+            "limit": 100
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.total": "${n0}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the requester's delete of their own request is refused",
+        "stored: the request still reads back for the legal admin with the same thread line count",
+        "fail if: the delete goes through or any thread line goes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.r.only-a-legal-admin-may-delete",
+          "quote": "the caller is neither a legal admin nor the person the request is assigned to"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - requester delete refused, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.a-deleted-number-is-not-handed-out-again",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "state": "after",
+      "title": "After a request is deleted, the next request filed gets a different number",
+      "description": "A deleted request's number stays used for good. If the counter hands it out again, an old link or email naming that number opens a different request.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files a request",
+        "the legal admin deletes it",
+        "the requester files another",
+        "read the second by number"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - number first",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "a": "$.id",
+            "an": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${a}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - number second",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "b": "$.id",
+            "bn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${bn}"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.row.number": "^(?!${an}$)RQ-\\d+$"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${b}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the second request's number is not the deleted first request's number",
+        "fail if: the second request is given the deleted number"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.delete.r.a-number-is-never-used-again",
+          "quote": "never give its number to another request"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - number first (deleted by the case) and - number second (deleted by the cleanup), by actor.requester",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.a-deleted-request-leaves-the-count",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-request.delete",
+      "state": "linked-gone",
+      "title": "Two test requests count 2; after one is deleted the same count reads 1 and the list read holds only the other",
+      "description": "Every number on Intake is a total the server states and counts no deleted request. If a deleted request still counts, the view picker promises a row the list never draws.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files two requests",
+        "the legal admin counts both",
+        "deletes one",
+        "counts both again and lists both"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - count a",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "a": "$.id",
+            "an": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - count b",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "b": "$.id",
+            "bn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.count",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "IN",
+                  "value": [
+                    "${a}",
+                    "${b}"
+                  ]
+                }
+              }
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.total": 2
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${a}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.count",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "IN",
+                  "value": [
+                    "${a}",
+                    "${b}"
+                  ]
+                }
+              }
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.total": 1
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.list",
+          "params": {
+            "where": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "IN",
+                  "value": [
+                    "${a}",
+                    "${b}"
+                  ]
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "DESC"
+              },
+              {
+                "field": "id",
+                "order": "DESC"
+              }
+            ],
+            "search": "{}",
+            "offset": 0,
+            "limit": 25
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 1
+            },
+            "equals": {
+              "$.rows[0].id": "${b}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${a}"
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${b}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the count of both ids reads 2 before the delete and 1 after",
+        "api: the list read of both ids then holds exactly the remaining request",
+        "fail if: the deleted request is still counted or listed"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.the-intake-list-counts-what-the-server-counts",
+          "quote": "count no deleted request and no draft"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - count a (deleted by the case) and - count b (deleted by the cleanup), by actor.requester",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.count-states-the-list-total",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "happy",
+      "title": "The count read of a filter states the same total as the rows read of that filter",
+      "description": "Each number beside a view or filter is its own one-row read. If the count read and the rows read disagree for the same filter, the picker says one thing and the table shows another.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files two requests sharing a word unique to the run",
+        "as the lawyer, read the rows filtered by that word and the count of the same filter"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - count total tango${run}",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "a": "$.id",
+            "an": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - count total tango${run} two",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "b": "$.id",
+            "bn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "request.list",
+          "params": {
+            "where": [
+              {
+                "property": "properties.title",
+                "filter": {
+                  "operator": "ICONTAINS",
+                  "value": "tango${run}"
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "DESC"
+              },
+              {
+                "field": "id",
+                "order": "DESC"
+              }
+            ],
+            "search": "{}",
+            "offset": 0,
+            "limit": 25
+          },
+          "save": {
+            "lt": "$.total"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 2
+            },
+            "equals": {
+              "$.total": 2
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "request.count",
+          "params": {
+            "where": [
+              {
+                "property": "properties.title",
+                "filter": {
+                  "operator": "ICONTAINS",
+                  "value": "tango${run}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.total": "${lt}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${a}"
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${b}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the rows read of the title word holds 2 rows and states total 2; the count read of the same filter states the same total",
+        "fail if: the two totals differ, or either is not 2"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-request.r.the-intake-list-counts-what-the-server-counts",
+          "quote": "the total that a one-row read of that view, with the filters ticked now, states"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - count total tango<run> and - count total tango<run> two, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.batches-of-25-never-repeat-a-row",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "too-many",
+      "title": "The first two batches of 25 in Created on order hold 25 rows each at most and share no row",
+      "description": "The list loads 25 at a time by Created on, with the row id breaking a tie so none repeats or is skipped. If the second batch repeats a row of the first, a scroll shows the same request twice. The case reads oldest first, so requests other cases make or delete during the run land after both batches and cannot shift them.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the QA tenant holds more than 25 submitted requests the legal admin may read"
+      ],
+      "steps": [
+        "as the legal admin, read the first batch of 25, Created on oldest first with the id as tie-break",
+        "read the second batch"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "request.list",
+          "params": {
+            "where": [],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "ASC"
+              },
+              {
+                "field": "id",
+                "order": "ASC"
+              }
+            ],
+            "search": "{}",
+            "offset": 0,
+            "limit": 25
+          },
+          "save": {
+            "first": "$.rows[0].id",
+            "last": "$.rows[-1].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 25
+            },
+            "equals": {
+              "$.hasMore": true
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.list",
+          "params": {
+            "where": [],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "ASC"
+              },
+              {
+                "field": "id",
+                "order": "ASC"
+              }
+            ],
+            "search": "{}",
+            "offset": 25,
+            "limit": 25
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": "<=25"
+            },
+            "absent": [
+              "$.rows[id=${first}]",
+              "$.rows[id=${last}]"
+            ]
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: the first batch holds exactly 25 rows and says hasMore; the second holds at most 25 and none with the first batch's first or last id",
+        "fail if: a batch holds more than 25, or a row of the first batch comes back in the second"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.paging",
+          "quote": "each request shown once, with the row id breaking a tie so none repeats or is skipped"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.paging",
+          "quote": "25 requests per read"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.search-finds-two-words-in-any-order",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "happy",
+      "title": "Two words of a title, sent in the other order and not side by side, find that request and only it",
+      "description": "The PM chose every word, any order. A search that treats the words as one run of letters finds nothing when the words are apart, which is what QA hit on LB-899.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files a request whose title holds two run-unique words apart",
+        "as the lawyer, read the list with both words, second word first"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - search kilo${run} mid zulu${run}",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "request.list",
+          "params": {
+            "where": [
+              {
+                "property": "properties.title",
+                "filter": {
+                  "operator": "ICONTAINS",
+                  "value": "zulu${run}"
+                }
+              },
+              {
+                "property": "properties.title",
+                "filter": {
+                  "operator": "ICONTAINS",
+                  "value": "kilo${run}"
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "DESC"
+              },
+              {
+                "field": "id",
+                "order": "DESC"
+              }
+            ],
+            "search": "{}",
+            "offset": 0,
+            "limit": 25
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.rows": 1
+            },
+            "equals": {
+              "$.rows[0].id": "${r}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the rows read with the two words as two title filters, in reverse order, holds exactly the test request",
+        "fail if: it finds nothing, or another request"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.search",
+          "quote": "Several words find a request when every word is found, in any order and not only next to each other"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - search kilo<run> mid zulu<run>, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.search-finds-a-request-by-its-number",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "happy",
+      "title": "A one-word search for a request number lists that request",
+      "description": "People look a request up by its number. If the one-word search does not reach the number, typing RQ-1107 from an email finds nothing.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files a request",
+        "as the lawyer, search its number"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - search by number",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "request.list",
+          "params": {
+            "where": [],
+            "sort": [
+              {
+                "field": "createdTime",
+                "order": "DESC"
+              },
+              {
+                "field": "id",
+                "order": "DESC"
+              }
+            ],
+            "search": "{\"fields\":[\"properties.title\",\"properties.number\",\"properties.detail\"],\"expression\":\"${rn}\"}",
+            "offset": 0,
+            "limit": 25
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.rows[id=${r}].number": "${rn}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the rows read with the number as the one search word holds the test request",
+        "fail if: the request is not in the answer"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.search",
+          "quote": "one search box over the request number and the title"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - search by number, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.a-new-request-is-stored-with-a-due-date",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "state": "after",
+      "title": "A request filed from the form is stored with a due date",
+      "description": "The Due filter's No due date choice is meant only for old requests. If a new request is stored with no due date it lands under No due date and is never late, so the list's whole point, what is late first, misses it.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files a request with no routing rule fitting it",
+        "the legal admin reads it back"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - due on create",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.row.due": "^\\d{12,}$"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "stored: the new request read back carries a due date (an epoch ms number)",
+        "fail if: the due date is missing or blank"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.intake-list.scope.filters",
+          "quote": "a new request always gets one when it is stored"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - due on create, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.lawyer-not-assignee-may-not-set-the-due-date",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-activity.legal-intake-update-field",
+      "state": "not-allowed",
+      "title": "A lawyer who is not the assignee and not an admin is refused a due date change, and the due date stays as it was",
+      "description": "On the list the due cell is greyed for a lawyer on someone else's request. The server must hold the same line, or a call sent by hand moves another lawyer's deadline.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files a request",
+        "the legal admin notes its due date",
+        "lawyer-2 sends a due change",
+        "the legal admin reads the due date again"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - due refused",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true
+          },
+          "save": {
+            "d0": "$.row.due"
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "call": "request.update-field.due",
+          "params": {
+            "id": "${r}",
+            "value": 1798761600000
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.row.due": "${d0}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: lawyer-2's due change on an unassigned request is refused",
+        "stored: the request's due date reads as before",
+        "fail if: the change is accepted or the due date moves"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins",
+          "quote": "let only the person the request is assigned to, or a legal admin, do it"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - due refused, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.lawyer-not-admin-may-not-assign",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-activity.legal-intake-update-field",
+      "state": "not-allowed",
+      "title": "A Senior lawyer who is not an admin is refused assigning a request to themselves, with the server's words, and it stays unassigned",
+      "description": "Only a legal admin hands out work from the Assigned to cell. If a lawyer can assign by hand, anyone on the legal side can take or move any request.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "as lawyer-2, read who is signed in",
+        "the requester files a request",
+        "lawyer-2 assigns it to themselves",
+        "the legal admin reads the assignee"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer-2",
+          "read": "user.whoami",
+          "save": {
+            "l2": "$.user.id",
+            "l2name": "$.user.name"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.user.id": "^\\S+$"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - assign refused",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "call": "request.update-field.assignee",
+          "params": {
+            "id": "${r}",
+            "value": "${l2}",
+            "name": "${l2name}"
+          },
+          "expect": {
+            "ok": false,
+            "contains": {
+              "$.errors": "Only a legal admin can assign a request, so nothing was changed."
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.row.assignee": ""
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: lawyer-2's assign is refused with 'Only a legal admin can assign a request, so nothing was changed.'",
+        "stored: the request's assignee is still empty",
+        "fail if: the assign is accepted or the assignee changes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins",
+          "quote": "let only a legal admin do it"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins",
+          "quote": "Only a legal admin can assign a request, so nothing was changed."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - assign refused, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.assignee-sets-the-due-date-and-a-line-is-written",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-activity.legal-intake-update-field",
+      "state": "happy",
+      "title": "The assignee sets the due date from the list's cell: it is stored and a thread line by them is written",
+      "description": "The assignee owns the deadline. If their change is refused, or lands with no thread line, the request page and the list disagree on who moved the date and when.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "as lawyer-2, read who is signed in",
+        "the requester files a request",
+        "the legal admin assigns it to lawyer-2",
+        "lawyer-2 sets its due date",
+        "read the due date and the thread"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer-2",
+          "read": "user.whoami",
+          "save": {
+            "l2": "$.user.id",
+            "l2name": "$.user.name"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.user.id": "^\\S+$"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - assignee due",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "request.update-field.assignee",
+          "params": {
+            "id": "${r}",
+            "value": "${l2}",
+            "name": "${l2name}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "call": "request.update-field.due",
+          "params": {
+            "id": "${r}",
+            "value": 1798761600000
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.row.due": 1798761600000
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request-activity.list",
+          "params": {
+            "request_id": "${r}",
+            "limit": 100
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.rows[0].who.userId": "${l2}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the assignee's due change answers ok",
+        "stored: the request's due reads the value sent, and the newest thread line is by the assignee",
+        "fail if: the change is refused, the due differs, or no line by the assignee is written"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins",
+          "quote": "let only the person the request is assigned to, or a legal admin, do it"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change",
+          "quote": "put that person's handle and name on every line it writes"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - assignee due, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.lawyer-not-assignee-may-not-move-the-status",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-activity.legal-intake-update-field",
+      "state": "not-allowed",
+      "title": "A lawyer who is not the assignee and not an admin is refused a status move from the list, and the status stays New",
+      "description": "The status cell is greyed for a lawyer on someone else's request. A move sent by hand must be refused too, or anyone on the legal side can push another lawyer's request along.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files a request",
+        "lawyer-2 moves its status to Drafting",
+        "the legal admin reads the status"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - status refused",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "call": "request.update-field.status",
+          "params": {
+            "id": "${r}",
+            "value": "drafting",
+            "expected": "new"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.row.status": "new"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: lawyer-2's move to Drafting on an unassigned request is refused",
+        "stored: the request's status is still new",
+        "fail if: the move is accepted or the status changes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins",
+          "quote": "A lawyer the request is not assigned to, and the person who asked, see each value and cannot change it."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - status refused, by actor.requester (deleted by the cleanup)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.intake-list.due-on-a-deleted-request-is-refused",
+      "category": "api",
+      "part": "part-4-requests",
+      "feature": "feat.intake-list",
+      "screen": "screen.intake-list",
+      "action": "legal-activity.legal-intake-update-field",
+      "state": "linked-gone",
+      "title": "A due date change sent from a stale list row for a request that was deleted is refused and writes nothing",
+      "description": "A list left open shows a row another admin has since deleted. A change sent from that row must be refused, not write a thread line or a record for a request that is gone.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the actors are signed in on the QA tenant; every request the case reads it made itself"
+      ],
+      "steps": [
+        "the requester files a request",
+        "the legal admin deletes it",
+        "the legal admin sends a due change for its id",
+        "read it and its thread"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "call": "request.create",
+          "params": {
+            "title": "QA test only - intake-list - ${run} - due after delete",
+            "type": "Contract review",
+            "source": "form",
+            "papers": []
+          },
+          "save": {
+            "r": "$.id",
+            "rn": "$.number"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.number": "^RQ-\\d+$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "request.update-field.due",
+          "params": {
+            "id": "${r}",
+            "value": 1798761600000
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request.get",
+          "params": {
+            "request_key": "${rn}"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "request-activity.list",
+          "params": {
+            "request_id": "${r}",
+            "limit": 100
+          },
+          "expect": {
+            "absent": [
+              "$.rows[0]"
+            ]
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "request.delete",
+          "params": {
+            "id": "${r}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the due change on the deleted request's id is refused",
+        "stored: the request still reads as not found and no thread line exists for its id",
+        "fail if: the change is accepted, the request comes back, or a line is written"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change",
+          "quote": "or the request named cannot be read"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - intake-list - <run> - due after delete, by actor.requester (deleted by the case)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "7727c04c8",
+        "model": "claude-opus-5-5"
+      }
+    }
+  ]
+}

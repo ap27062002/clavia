@@ -1,0 +1,23 @@
+[
+ {
+  "id": "missing-action:canvas.open-template",
+  "kind": "missing-action",
+  "book_id": "canvas.open-template",
+  "part": "part-1-chat",
+  "target_says": "Open a template beside the conversation. Not built yet (`ours: no-code-yet`). Today the canvas takes a playbook or a request, and a template card navigates to the template's own page, leaving the conversation (canvas.conflict.five-card-kinds-two-canvas-kinds). Started from: screen.bot-turn.artifact-card.",
+  "code_does": "A template card under a reply never opens the canvas: getArtifactState maps only playbook and request cards to a canvas state, a template card falls to default and returns undefined, so the card handler navigates to the template's own page (/templates/<key>/use) and leaves the conversation. The canvas has no Template kind at all (CanvasType holds Playbook, RequestDraft, ChatRequest, RequestDocument, PlaybookIncoming), and no template flow or Edit with Chat opens one beside the chat.",
+  "source": "fe:clavia/artifact/getArtifactState.ts \"export function getArtifactState(artifact: Pick<ChatArtifact\"",
+  "severity": "normal",
+  "slice": "slice.canvas-open-template",
+  "feature": "feat.template-page.scope.beside-the-chat",
+  "level": "",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": "",
+  "keep_near": [
+   "fe:clavia/chat/ThreadScreen.tsx \"if (state) openArtifact(state, { route: pathname })\"",
+   "fe:clavia/artifact/getArtifactState.ts \"export function getArtifactRemountKey(artifact: ArtifactState): string\""
+  ]
+ }
+]

@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Download ZIP" on Repository list (ours: the group menu, its only item).
 - **Where the code starts it:** `screen.repository-list.group-download-zip`.
-- **Its own rules:** 4 (3 decided, 1 unknown).
+- **Its own rules:** 4 (4 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -42,7 +42,7 @@ checked is in no group and never in a .zip (legal-repository-import.r.a-file-in-
 
 #### legal-repository-document.download-group.r.the-zip-reads-the-whole-group · The .zip reads every matching document, however many
 **The system shall** read every document of the group that matches, with no row limit, build the .zip on the server, and, while it is built, keep the list usable and let the person ask for no second .zip of the same group.
-- Status: unknown; open: q.legal-repository-document-zip-reads-the-whole-group.
+- Status: decided.
 - Example legal-repository-document.download-group.x.four-hundred-msas: Given 400 documents are of type MSA; the list, grouped by Type, has loaded the first 25. When Meera, a Legal Admin, picks Download ZIP on the MSA group, then picks it again before the file comes. Then the message reads "Downloading 400 documents from MSA as one .zip file"; the second pick starts no second .zip; read back: Meera opens the saved .zip and counts 400 files.
 
 #### legal-repository-document.download-group.r.nothing-ready-says-so · A group with nothing left to put in the .zip says so
@@ -79,9 +79,9 @@ None: no history rule names this action.
 - **copy**: n/a, the copy goes to the person's own computer and is kept nowhere in the app.
 - **deleted-link**: [legal-repository-document.download-group.r.nothing-ready-says-so](../part-6-vault/legal-repository-document/download-group.md) · A group with nothing left to put in the .zip says so (decided).
 - **empty-input**: [legal-repository-document.download-group.r.nothing-ready-says-so](../part-6-vault/legal-repository-document/download-group.md) · A group with nothing left to put in the .zip says so (decided).
-- **input-while-busy**: [legal-repository-document.download-group.r.the-zip-reads-the-whole-group](../part-6-vault/legal-repository-document/download-group.md) · The .zip reads every matching document, however many (unknown; open: q.legal-repository-document-zip-reads-the-whole-group).
+- **input-while-busy**: [legal-repository-document.download-group.r.the-zip-reads-the-whole-group](../part-6-vault/legal-repository-document/download-group.md) · The .zip reads every matching document, however many (decided).
 - **outside**: n/a, the .zip goes only to the browser of the person who asked; nothing is sent to another system.
-- **read-cap**: [legal-repository-document.download-group.r.the-zip-reads-the-whole-group](../part-6-vault/legal-repository-document/download-group.md) · The .zip reads every matching document, however many (unknown; open: q.legal-repository-document-zip-reads-the-whole-group).
+- **read-cap**: [legal-repository-document.download-group.r.the-zip-reads-the-whole-group](../part-6-vault/legal-repository-document/download-group.md) · The .zip reads every matching document, however many (decided).
 - **same-time**: n/a, a .zip writes nothing, so two people downloading one group at once each get their own; a .zip while the retention erase runs is legal-repository-document.erase-after-retention.r.a-download-already-started-finishes.
 - **scope**: [legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered](../part-6-vault/legal-repository-document/download-group.md) · The .zip holds the group's documents as the list filters them (decided).
 - **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
@@ -107,6 +107,6 @@ None: no history rule names this action.
 - [q.legal-repository-document-group-zip-follows-filters](../part-6-vault/legal-repository-document/download-group.md) (two-way door, answered): Download ZIP on a group - does it hold the group's documents shown now (filters and search on), or every document of that group? If no answer: the group's documents shown now, with filters and search on, without In process ones.
 - [q.legal-repository-document-nothing-to-download-yet](../part-6-vault/legal-repository-document/download-group.md) (two-way door, answered): The request shows "Nothing to download yet." when every document in a group is still In process. Since In process rows now sit at the top of the uploader's list and in no group, that never happens. Should the message stay for a group whose documents were all deleted or erased while the list was open? If no answer: yes: it shows when none of the group's documents is left by the time the .zip is built.
 - [q.legal-repository-document-zip-file-names](../part-6-vault/legal-repository-document/download-group.md) (two-way door, answered): What is the .zip called, and how are two documents of one name told apart inside it (two Acme NDA documents with different counterparties, grouped by Type)? If no answer: the .zip is <group>.zip, each file is named after its document, and a second file of one name gets (1) before the extension.
-- [q.legal-repository-document-zip-reads-the-whole-group](../part-6-vault/legal-repository-document/download-group.md) (two-way door, open): A group can hold hundreds of documents, and the list loads 25 at a time. How does Download ZIP read the group, and what does the screen do while the .zip is built? If no answer: the server reads every matching document with no row limit and builds the .zip, the list stays usable, and a second pick on the same group starts nothing.
+- [q.legal-repository-document-zip-reads-the-whole-group](../part-6-vault/legal-repository-document/download-group.md) (two-way door, answered): A group can hold hundreds of documents, and the list loads 25 at a time. How does Download ZIP read the group, and what does the screen do while the .zip is built? If no answer: the server reads every matching document with no row limit and builds the .zip, the list stays usable, and a second pick on the same group starts nothing.
 
 See also: [the legal-repository-document page](../part-6-vault/legal-repository-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

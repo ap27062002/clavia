@@ -35,14 +35,14 @@ draft, a memo, a summary, a comparison and a template are all a Word-like page w
 |---|---|---|---|---|---|---|---|---|
 | kind.chat-job.playbook-redline | `redline` | redline a contract against a playbook, and flag what is off-position — the document editor | planned | chat-thread.redline-against-a-playbook | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
 | kind.chat-job.deal-review-pack | `pack` | redline, then build the issues table, the deck, the memo and the email from it — the memo in the document editor, the other three in their own surfaces | planned | chat-thread.build-a-deal-review-pack | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
-| kind.chat-job.draft-from-a-template | `draft` | open a template as a draft and fill its bracketed fields, from the chat or from a precedent — the document editor | planned | n/a: no action runs this job yet; whether it gets one is the PM's call | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
+| kind.chat-job.draft-from-a-template | `draft` | open a template as a draft and fill its bracketed fields, from the chat or from a precedent — the document editor | planned | n/a: no action is written for it yet: the main chat may draft from a published template, the same way Intake does (dec.2026-11-30.the-main-chat-may-draft-from-a-published-template); the draft is a document beside the conversation, kept with it in History, linked to no request and not put in the Repository (dec.2026-11-30.a-chat-draft-from-a-template-stays-beside-the-conversation, pm:answers.md "a document beside the conversation, kept with the conversation in History, linked to no request and not put in the Repository"), and Clavia fills only what the person states in the chat or what an attached precedent says, never a guess, leaving the rest as their bracketed names and saying which are still empty (pm:answers.md "Clavia fills only what the person states in the chat or what an attached precedent says, never a guess"); its action page is not written yet | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
 | kind.chat-job.edit-a-document | `edit` | open a document as uploaded and turn an instruction into proposals to apply or skip — the document editor | planned | chat-thread.edit-a-document | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
 | kind.chat-job.summarise-a-contract | `summary` | write a summary of a contract: parties, key terms, dates, obligations, and what differs from the playbook — the document editor | planned | chat-thread.summarise-a-contract | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
 | kind.chat-job.memo-from-a-document | `memo` | write a memo on a document, in the house format where one is attached — the document editor, with a redline card beside it | planned | chat-thread.write-a-memo-on-a-document | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
-| kind.chat-job.issues-list | `issues` | pull the issues out of a document into a table — the table, with a redline card beside it | planned | chat-thread.pull-an-issues-list | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
+| kind.chat-job.issues-list | `issues` | pull the issues out of a document into a table — the table, with a redline card beside it; for one document, and never made into a review table (conv.review-table-chat.r.the-renewal-calendar-and-issues-list-stay-their-own-jobs, dec.2026-11-30.home-adds-the-review-table-paths) | planned | chat-thread.pull-an-issues-list | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
 | kind.chat-job.compare-two-versions | `compare` | diff a counterparty's version against ours and show their edits as tracked changes on ours — the document editor | planned | chat-thread.compare-two-versions | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
-| kind.chat-job.template-from-precedents | `template` | build a template from precedents, or from a redline, replacing deal detail with placeholders — the document editor | planned | n/a: no action runs this job yet; whether it gets one is the PM's call | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
-| kind.chat-job.renewal-calendar | `calendar` | read term, renewal, notice and option clauses and lay the dates out — the calendar | planned | chat-thread.build-a-renewal-calendar | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
+| kind.chat-job.template-from-precedents | `template` | build a template from precedents, or from a redline, replacing deal detail with placeholders — the document editor | planned | legal-template.start-extracting or legal-template.start-describing | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | pm:request-2026-11-26-templates.md "part-1's canvas rule that a template from precedents follows the newest one" |
+| kind.chat-job.renewal-calendar | `calendar` | read term, renewal, notice and option clauses and lay the dates out — the calendar; never made into a review table (conv.review-table-chat.r.the-renewal-calendar-and-issues-list-stay-their-own-jobs, dec.2026-11-30.home-adds-the-review-table-paths) | planned | chat-thread.build-a-renewal-calendar | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
 | kind.chat-job.my-actionables | `actionables` | gather the asks that mention the person, wherever they came from — the actionables inbox | planned | chat-thread.gather-my-actionables | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
 
 ### The starter pills, and the job each one reaches
@@ -68,13 +68,71 @@ it fills in. Several reach the same job: a pill is a way in, not a thing of its 
 | Compare two versions | the version we sent and the one that came back marked up | Compare these two versions and redline what changed. | kind.chat-job.compare-two-versions |
 | Template from precedents | three precedents | Create a mutual NDA template from these precedents. | kind.chat-job.template-from-precedents |
 
+**The template-from-precedents job now runs the Templates flows** (the Templates request of 2026-11-26).
+A template from precedents runs Extract when the precedents are
+signed contracts, and Describe when it starts from a redline or the person's words; a skipped wording
+question then keeps what most of the precedents agreed, a tie going to the newest
+(legal-template.extract-group-and-ask.r.skipped-is-majority-and-a-tie-is-the-newest), which replaced the canvas
+rule that the template follows the newest one. It writes no template version: what it
+makes is a Draft at v1 (legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1). Drafting from a
+template in the main chat is the Draft from a template job above: since 2026-11-30 the main chat may draft
+from a published template too, the same way Intake does (dec.2026-11-30.the-main-chat-may-draft-from-a-published-template); a document is no longer drafted
+from a template only through Intake. The Use Template page (section 12 of the request) stays the Intake
+part's, as it already stands (Hitansh Chandra, 2026-11-27).
+
 Two of the pills carry a job's second way in rather than a job of their own: Template + precedent
 is drafting with something to copy from, and Renewal calendar from uploads is the calendar over
 papers the person brought rather than over the Repository. The book keeps them as ways in because
 what they stage differs, and what runs afterwards does not.
 
 ## 3. Open questions
-None of its own. Which playbooks exist beyond the Mutual NDA, and how one is chosen, was answered
+Whether the main chat drafts from a template at all was asked here, and answered: it may, from a
+published template, as Intake drafts (dec.2026-11-30.the-main-chat-may-draft-from-a-published-template, which says what "as Intake" carries and
+for whom). The two things that answer left open were asked after it and answered by Hitansh Chandra on 2026-11-30: the draft is a document beside the conversation, kept in History, linked to no request and not put in the Repository (dec.2026-11-30.a-chat-draft-from-a-template-stays-beside-the-conversation), and Clavia fills only what the person states or an attached precedent says, leaving the rest as bracketed names.
+
+```question
+id: q.chat-job-draft-from-a-template-in-the-main-chat
+blocks: [kind.chat-job.draft-from-a-template]
+ask: May Clavia's main chat draft a document from a template, or must it send people to Intake?
+options: [Only through Intake: in chat, Clavia offers to start a request and drafts nothing itself | Chat may draft from a published template too, the same way Intake does | Chat may draft, but only for Legal roles]
+recommended: Only through Intake: in chat, Clavia offers to start a request and drafts nothing itself
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: not the recommended option: the main chat may draft too, Hitansh Chandra on 2026-11-30 - pm:answers.md "Chat may draft from a published template too, the same way Intake does". Carried by dec.2026-11-30.the-main-chat-may-draft-from-a-published-template
+```
+
+```question
+id: q.chat-job-draft-from-a-template-what-it-writes
+blocks: [kind.chat-job.draft-from-a-template]
+ask: When the main chat drafts a document from a published template, what does the draft become and where is it kept? Intake's draft becomes the request's document; a chat has no request. The book's only other trace is the old Use Template page, whose Create Draft from the list opened a new chat with the draft beside it, saved in History.
+options: [a document beside the conversation, kept with the conversation in History, linked to no request and not put in the Repository | the chat also starts a request, and the draft becomes that request's first document, as Intake's is | a document beside the conversation, and the person may save it to the Repository from there]
+recommended: a document beside the conversation, kept with the conversation in History, linked to no request and not put in the Repository
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-11-30 - pm:answers.md "a document beside the conversation, kept with the conversation in History, linked to no request and not put in the Repository". Carried by dec.2026-11-30.a-chat-draft-from-a-template-stays-beside-the-conversation
+```
+
+```question
+id: q.chat-job-draft-from-a-template-how-blanks-are-filled
+blocks: [kind.chat-job.draft-from-a-template]
+ask: How are the blanks of a template filled when the main chat drafts from it? Intake fills them from the values of the request's document type (legal-template-field.r.what-intake-does-with-a-field); a chat has only the person's words and any precedent they attach, as the Draft from a template and Template + precedent pills do.
+options: [Clavia fills only what the person states in the chat or what an attached precedent says, never a guess, leaves the rest as their bracketed names and says which are still empty | Clavia first asks in the chat for each value Intake's form would ask for that document type, then drafts | the draft keeps every blank as its bracketed name, for the person to fill in the editor]
+recommended: Clavia fills only what the person states in the chat or what an attached precedent says, never a guess, leaves the rest as their bracketed names and says which are still empty
+default_if_no_answer: Clavia fills only what the person states in the chat or what an attached precedent says, never a guess, leaves the rest as their bracketed names and says which are still empty
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-11-30 - pm:answers.md "Clavia fills only what the person states in the chat or what an attached precedent says, never a guess, leaves the rest as their bracketed names and says which are still empty". Carried on kind.chat-job.draft-from-a-template
+```
+
+Which playbooks exist beyond the Mutual NDA, and how one is chosen, was answered
 on 2026-11-18 and is recorded in
 [request-2026-11-18-chat-prd.md](../../prd-work/pm/request-2026-11-18-chat-prd.md): there will be
 more, and when the person does not name one Clavia asks in the chat and never picks by itself. So

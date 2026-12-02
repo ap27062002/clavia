@@ -1,0 +1,20 @@
+[
+ {
+  "id": "access:legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once.lb-1155",
+  "kind": "access",
+  "book_id": "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+  "part": "part-9-settings",
+  "target_says": "A request somebody on the legal team raises is assigned to them as it is stored: When the person raising a request is on the legal team, the system shall store the request with that person as its owner, naming them in both the owner's key and the owner's name, whoever the row records as the submitter, and shall let no routing rule pick an owner for it, so a lawyer or a legal admin who raises a request holds it from the moment it exists and never waits in Unassigned for somebody to hand it to them; a request raised by anybody who is not on the legal team is routed as it is today.",
+  "code_does": "A legal admin's own request had no owner: the gated submit tested the old Legal team, not the Legal access side role (Atlas LB-1155)",
+  "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json \"List legalSide = idsIn(asMap(value('legal_access')).legalSideRoleIds)\"",
+  "severity": "normal",
+  "slice": "slice.lb-1157-gated-submit-and-route-fixes",
+  "feature": "feat.intake-submit.scope.key-and-draft",
+  "level": "",
+  "status": "dropped",
+  "reason": "fixed: LB-1155 built and deployed on QA on 2026-11-30 by engineering (Harshal Kotti): Legal Intake | Create Request (gated) v74 and Legal Intake | Route Request v31, exported in slice.lb-1157-gated-submit-and-route-fixes (2026-11-30)",
+  "found_by": "build-loop LB-1155",
+  "hint": "",
+  "keep_near": ""
+ }
+]

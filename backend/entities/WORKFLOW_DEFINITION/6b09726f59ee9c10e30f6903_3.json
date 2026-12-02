@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b09726f59ee9c10e30f6903",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b09726f59ee9c10e30f6903",
+  "version": 3,
+  "cachedAt": "2026-11-29T09:07:24.896Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b09726f59ee9c10e30f6903",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1795781231846,
+    "deleted": false,
+    "deployedVersion": 3,
+    "deploymentState": {
+      "deployedAt": 1795799926014,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b09bb754e13116f28e49003",
+      "deploymentNotes": "A wholly bold first line is the title; a lone long label line stays a sentence",
+      "status": "DEPLOYED",
+      "version": 3,
+      "workflowVersion": 2
+    },
+    "description": "Turns a message written in markdown into one styled HTML email card (header, title, details table, note boxes, one button, progress, file, footer) that Outlook and Gmail draw alike. Generic: any agent or automation that sends mail can call it; the look is set by its options (an agent's email deployment inputs).",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_render",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_render",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_render",
+        "id": "next@n_render@n_stop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6b09726f59ee9c10e30f6903",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1795782427151,
+    "lcName": "email | styled html",
+    "modifiedTime": 1795799932635,
+    "name": "Email | Styled HTML",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "html": {
+                "type": "string",
+                "title": "HTML"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "subject": {
+                "type": "string",
+                "title": "Subject"
+              },
+              "badge": {
+                "type": "string",
+                "title": "Badge"
+              }
+            },
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "required": [],
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string",
+                "title": "Content",
+                "description": "The message in markdown (# title, **Label:** value lines, > [!NOTE] boxes, one [Button](url) line, [[steps:A|B|C@2]], [[file:name|meta]], lists, tables), or HTML"
+              },
+              "subject": {
+                "type": "string",
+                "title": "Subject",
+                "description": "The mail's subject; the badge is added to it in [ ] when it lacks it"
+              },
+              "options": {
+                "type": "object",
+                "title": "Options",
+                "additionalProperties": true,
+                "properties": {},
+                "description": "emailHeader, emailTeamName, emailFooter, emailFooterWithBadge ({badge} is replaced), emailBrandColor (#hex), emailBadgePattern (regex), badge, footer, firstLineTitle"
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_render",
+        "index": 2,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "html": {
+                "type": "string",
+                "title": "HTML"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "subject": {
+                "type": "string",
+                "title": "Subject"
+              },
+              "badge": {
+                "type": "string",
+                "title": "Badge"
+              },
+              "blocks": {
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "options": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// Markdown to a styled HTML email: one 600px card of tables and inline styles, so Outlook desktop, Outlook web and Gmail\n// draw it alike (no flex, grid, svg or <style>). Conventions any agent can write:\n//   # Title | ## Heading | **Label:** value lines (a details table) | > [!NOTE|WARNING|SUCCESS|STOP] text (a box)\n//   a line that is only [Text](https://...) (the one button; later ones stay links) | [[steps:A|B|C@2]] (progress)\n//   [[file:Name.docx|Version 2 · Word document]] | - lists | 1. lists | markdown tables | ---\ndef asMap = { Object v -> v instanceof Map ? (Map) v : (v instanceof CharSequence && v.toString().trim().startsWith('{') ? (Map) new groovy.json.JsonSlurper().parseText(v.toString()) : [:]) }\ndef str = { Object v -> String s = v == null ? '' : v.toString(); s.trim().startsWith('{{') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\n// options: the deployment's email inputs (emailHeader, emailTeamName, emailFooter, emailFooterWithBadge, emailBrandColor,\n// emailBadgePattern) plus per-call ones (badge, footer, firstLineTitle); a {badge} in a footer is the badge\nMap o = asMap(g('options'))\nString md = str(g('content')).replace('\\r\\n', '\\n').replace('\\r', '\\n').trim()\nString subject = str(g('subject')).trim()\nString badge0 = str(o.badge).trim()\nif (!badge0 && str(o.emailBadgePattern)) {\n    try { def bm = (subject + '\\n' + md) =~ str(o.emailBadgePattern); if (bm.find()) badge0 = bm.group(0) } catch (Exception e) {}\n}\nString foot = str(o.footer) ?: (badge0 && str(o.emailFooterWithBadge) ? str(o.emailFooterWithBadge) : str(o.emailFooter))\nMap st = [header: str(o.emailHeader), team: str(o.emailTeamName), badge: badge0, footer: foot.replace('{badge}', badge0),\n          brandColor: str(o.emailBrandColor), firstLineTitle: str(o.firstLineTitle) ?: 'true', footerMark: str(o.emailHeader)]\nString outSubject = subject && badge0 && !subject.contains(badge0) ? subject + ' [' + badge0 + ']' : subject\n// content that is already HTML (an agent's own markup, the clarification list) goes in the card as it is\nboolean rawHtml = md =~ /(?i)<\\/?(p|br|div|span|ul|ol|li|b|i|u|strong|em|a|table|tr|td|th|h[1-6]|blockquote|pre|code|hr|img|font)\\b[^>]*>/\nboolean firstLineTitle = str(st.firstLineTitle) == 'true' && !rawHtml\n\nString SANS = \"'Segoe UI', Arial, Helvetica, sans-serif\", SERIF = \"Georgia, 'Times New Roman', serif\"\nString INK = '#1A1A18', SOFT = '#6B6862', LINE = '#E8E4DF', BRAND = str(st.brandColor) ==~ /#[0-9A-Fa-f]{6}/ ? str(st.brandColor) : '#0D1F16', ON = '#E3D8C2'\nMap BOX = [NOTE: ['#F4F2EF', INK, SOFT], WARNING: ['#FBF0D9', '#7A5C14', '#7A5C14'], SUCCESS: ['#E6F1EA', '#2F6B45', '#2F6B45'],\n           STOP: ['#F7E3E0', '#8F3A30', '#8F3A30'], NEUTRAL: ['#EFECE7', '#4F4B45', '#4F4B45']]\nMap ALIAS = [TIP: 'SUCCESS', DONE: 'SUCCESS', IMPORTANT: 'WARNING', WAITING: 'WARNING', CAUTION: 'STOP', ERROR: 'STOP', INFO: 'NOTE']\n\ndef esc = { String s -> s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('\"', '&quot;') }\ndef safeUrl = { String u -> u ==~ /(?i)(https?:\\/\\/|mailto:)[^\\s\"<>]+/ ? u : '' }\ndef inline = { String s ->\n    String t = esc(s)\n    t = t.replaceAll(/\\[([^\\]]+)\\]\\(((?:https?:\\/\\/|mailto:)[^\\s)]+)\\)/) { all, String txt, String u -> \"<a href=\\\"${u}\\\" style=\\\"color:#4F4B45;text-decoration:underline\\\">${txt}</a>\" }\n    t = t.replaceAll(/(?<![\"=>])\\b(https?:\\/\\/[^\\s<]+[^\\s<.,;:!?)])/) { all, String u -> \"<a href=\\\"${u}\\\" style=\\\"color:#4F4B45;text-decoration:underline\\\">${u}</a>\" }\n    t = t.replaceAll(/\\*\\*(.+?)\\*\\*/, '<b>$1</b>').replaceAll(/(?<![\\w*])\\*(?!\\s)(.+?)(?<!\\s)\\*(?![\\w*])/, '<i>$1</i>')\n    t.replaceAll(/`([^`]+)`/, \"<span style=\\\"font-family:Consolas,monospace;font-size:13px;background:#F4F2EF;padding:1px 4px\\\">\\$1</span>\")\n}\ndef p = { String html, String extra = '' -> \"<tr><td style=\\\"padding:0 0 16px 0;font-family:${SANS};font-size:14.5px;line-height:23px;color:${INK};${extra}\\\">${html}</td></tr>\" }\n\nList lines = md && !rawHtml ? md.split('\\n', -1) as List : []\nString title = ''\nif (lines && lines[0].startsWith('# ')) { title = lines.remove(0).substring(2).trim() }\n// a short first line that is wholly bold (**RQ-12 created**) is the title too\nelse if (lines && lines[0].trim() ==~ /\\*\\*[^*]{1,90}\\*\\*/ && lines.size() > 1) { title = lines.remove(0).trim().replaceAll(/^\\*\\*|\\*\\*$/, '') }\nelse if (firstLineTitle && lines.size() > 1) {\n    String h = lines[0].trim()\n    if (h && h.length() <= 90 && !(h =~ /[*_`<>\\[\\]]/) && !(h ==~ /.*[,?.!]$/) && lines.subList(1, lines.size()).any { it.trim() }) { title = h.replaceAll(/:$/, ''); lines.remove(0) }\n}\nList rows = []\nboolean buttonUsed = false\nint i = 0\ndef isDetail = { String l -> (l ==~ /\\*\\*[^*]{1,40}:\\*\\*\\s*.+/) || (l ==~ /\\*\\*[^*]{1,40}\\*\\*:\\s*.+/) }\ndef isTable = { int k -> k + 1 < lines.size() && lines[k].trim().startsWith('|') && lines[k + 1].trim() ==~ /\\|?\\s*:?-{2,}:?\\s*(\\|\\s*:?-{2,}:?\\s*)*\\|?/ }\ndef cells = { String l -> String t = l.trim().replaceAll(/^\\|/, '').replaceAll(/\\|$/, ''); t.split(/\\|/, -1).collect { it.trim() } }\nwhile (i < lines.size()) {\n    String raw = lines[i], l = raw.trim()\n    if (!l) { i++; continue }\n    def steps = l =~ /^\\[\\[steps:(.+?)(?:@(\\d+))?\\]\\]$/\n    def file = l =~ /^\\[\\[file:([^|\\]]+)(?:\\|([^\\]]*))?\\]\\]$/\n    def btn = l =~ /^\\[([^\\]]+)\\]\\(((?:https?:\\/\\/)[^\\s)]+)\\)$/\n    if (steps.matches()) {\n        List names = steps.group(1).split(/\\|/).collect { it.trim() }.findAll { it }\n        int cur = steps.group(2) ? steps.group(2).toInteger() : 1\n        String cellsHtml = names.withIndex().collect { String n, int k ->\n            boolean done = k < cur, now = k == cur - 1\n            String dot = done ? \"<td width=\\\"18\\\" height=\\\"18\\\" style=\\\"width:18px;height:18px;background:${BRAND};border-radius:9px;font-size:0;line-height:0\\\">&nbsp;</td>\"\n                              : \"<td width=\\\"16\\\" height=\\\"16\\\" style=\\\"width:16px;height:16px;border:1px solid #CFC9C0;border-radius:9px;background:#FFFFFF;font-size:0;line-height:0\\\">&nbsp;</td>\"\n            String bar = k < names.size() - 1 ? \"<td style=\\\"padding:0 6px\\\"><div style=\\\"height:2px;background:${done && k < cur - 1 ? BRAND : LINE};font-size:0;line-height:0\\\">&nbsp;</div></td>\" : ''\n            \"<td valign=\\\"top\\\" width=\\\"${(int) (100 / names.size())}%\\\" style=\\\"padding:0\\\"><table role=\\\"presentation\\\" ${bar ? 'width=\\\"100%\\\" ' : ''}cellpadding=\\\"0\\\" cellspacing=\\\"0\\\"><tr>${dot}${bar}</tr></table>\" +\n                \"<div style=\\\"padding-top:8px;font-family:${SANS};font-size:12px;line-height:18px;color:${done ? INK : SOFT};font-weight:${now ? 600 : 400}\\\">${esc(n)}</div></td>\"\n        }.join('')\n        rows << \"<tr><td style=\\\"padding:6px 0 18px 0\\\"><table role=\\\"presentation\\\" width=\\\"100%\\\" cellpadding=\\\"0\\\" cellspacing=\\\"0\\\"><tr>${cellsHtml}</tr></table></td></tr>\"\n        i++; continue\n    }\n    if (file.matches()) {\n        String name = file.group(1).trim(), meta = (file.group(2) ?: '').trim()\n        String ext = name.contains('.') ? name.substring(name.lastIndexOf('.') + 1).toUpperCase().take(4) : 'FILE'\n        String tint = ext.startsWith('DOC') ? '#2B579A' : ext == 'PDF' ? '#B4312A' : ext.startsWith('XLS') ? '#1E7145' : ext.startsWith('PPT') ? '#C4462B' : '#6B6862'\n        rows << \"<tr><td style=\\\"padding:0 0 16px 0\\\"><table role=\\\"presentation\\\" width=\\\"100%\\\" cellpadding=\\\"0\\\" cellspacing=\\\"0\\\" style=\\\"border:1px solid ${LINE};border-radius:6px\\\"><tr>\" +\n            \"<td width=\\\"34\\\" style=\\\"padding:12px 0 12px 14px\\\"><div style=\\\"width:34px;height:40px;background:${tint};border-radius:3px;color:#FFFFFF;font-family:${SANS};font-size:10px;font-weight:700;line-height:52px;text-align:center\\\">${esc(ext)}</div></td>\" +\n            \"<td style=\\\"padding:12px 14px\\\"><div style=\\\"font-family:${SANS};font-size:14px;line-height:20px;color:${INK};font-weight:600\\\">${esc(name)}</div>\" +\n            (meta ? \"<div style=\\\"font-family:${SANS};font-size:12.5px;line-height:18px;color:${SOFT}\\\">${esc(meta)}</div>\" : '') + \"</td></tr></table></td></tr>\"\n        i++; continue\n    }\n    if (btn.matches() && !buttonUsed) {\n        buttonUsed = true\n        rows << \"<tr><td style=\\\"padding:4px 0 20px 0\\\"><table role=\\\"presentation\\\" cellpadding=\\\"0\\\" cellspacing=\\\"0\\\"><tr><td style=\\\"background:${BRAND};border-radius:6px\\\">\" +\n            \"<a href=\\\"${btn.group(2)}\\\" style=\\\"display:inline-block;padding:12px 22px;font-family:${SANS};font-size:14px;font-weight:600;color:${ON};text-decoration:none\\\">${esc(btn.group(1))}</a></td></tr></table></td></tr>\"\n        i++; continue\n    }\n    if (l.startsWith('## ') || l.startsWith('### ')) {\n        rows << \"<tr><td style=\\\"padding:4px 0 10px 0;font-family:${SANS};font-size:15px;line-height:22px;font-weight:600;color:${INK}\\\">${inline(l.replaceAll(/^#+\\s*/, ''))}</td></tr>\"\n        i++; continue\n    }\n    if (l ==~ /-{3,}|\\*{3,}/) { rows << \"<tr><td style=\\\"padding:4px 0 20px 0\\\"><div style=\\\"height:1px;background:${LINE};font-size:0;line-height:0\\\">&nbsp;</div></td></tr>\"; i++; continue }\n    if (l.startsWith('>')) {\n        List q = []\n        while (i < lines.size() && lines[i].trim().startsWith('>')) { q << lines[i].trim().replaceAll(/^>\\s?/, ''); i++ }\n        String kind = 'NOTE'\n        def k = q[0] =~ /^\\[!(\\w+)\\]\\s*/\n        if (k.find()) { String w = k.group(1).toUpperCase(); kind = BOX.containsKey(w) ? w : (ALIAS[w] ?: 'NOTE'); q[0] = q[0].substring(k.end()) }\n        q = q.findAll { it.trim() }\n        List c = BOX[kind]\n        String head = '', body\n        def hm = q ? (q[0] =~ /^\\*\\*(.+?)\\*\\*\\s*(.*)$/) : null\n        if (hm && hm.matches()) { head = hm.group(1).replaceAll(/:$/, ''); q[0] = hm.group(2) }\n        body = q.findAll { it.trim() }.collect { inline(it) }.join('<br>')\n        rows << \"<tr><td style=\\\"padding:0 0 16px 0\\\"><table role=\\\"presentation\\\" width=\\\"100%\\\" cellpadding=\\\"0\\\" cellspacing=\\\"0\\\"><tr><td style=\\\"background:${c[0]};border-radius:6px;padding:12px 14px;font-family:${SANS}\\\">\" +\n            (head ? \"<div style=\\\"font-size:13px;line-height:20px;font-weight:600;color:${c[1]}\\\">${inline(head)}</div>\" : '') +\n            (body ? \"<div style=\\\"font-size:13.5px;line-height:21px;color:${c[2]};${head ? '' : 'font-weight:' + (kind == 'NOTE' ? 400 : 600)}\\\">${body}</div>\" : '') + \"</td></tr></table></td></tr>\"\n        continue\n    }\n    if (isDetail(l)) {\n        List d = []\n        while (i < lines.size() && isDetail(lines[i].trim())) {\n            def m = lines[i].trim() =~ /^\\*\\*([^*]{1,40}?):?\\*\\*:?\\s*(.+)$/\n            m.matches(); d << [m.group(1), m.group(2)]; i++\n        }\n        // one label with a long value is a sentence, not a table\n        if (d.size() == 1 && d[0][1].length() > 80) { rows << p('<b>' + esc(d[0][0]) + ':</b> ' + inline(d[0][1])); continue }\n        String tr = d.collect { List kv ->\n            String v = kv[1].trim(), vs = v ==~ /(?i)(not assigned yet|none|not set|-|—)/ ? \"<span style=\\\"color:${SOFT}\\\">${inline(v)}</span>\" : inline(v)\n            \"<tr><td width=\\\"140\\\" valign=\\\"top\\\" style=\\\"padding:10px 12px 10px 0;border-top:1px solid ${LINE};font-family:${SANS};font-size:13px;line-height:20px;color:${SOFT}\\\">${esc(kv[0])}</td>\" +\n                \"<td valign=\\\"top\\\" style=\\\"padding:10px 0;border-top:1px solid ${LINE};font-family:${SANS};font-size:14px;line-height:20px;color:${INK}\\\">${vs}</td></tr>\"\n        }.join('')\n        rows << \"<tr><td style=\\\"padding:0 0 18px 0\\\"><table role=\\\"presentation\\\" width=\\\"100%\\\" cellpadding=\\\"0\\\" cellspacing=\\\"0\\\" style=\\\"border-bottom:1px solid ${LINE}\\\">${tr}</table></td></tr>\"\n        continue\n    }\n    if (isTable(i)) {\n        List head = cells(lines[i]); i += 2\n        List body = []\n        while (i < lines.size() && lines[i].trim().startsWith('|')) { body << cells(lines[i]); i++ }\n        String th = head.collect { \"<td style=\\\"padding:8px 10px;border-bottom:1px solid ${LINE};font-family:${SANS};font-size:12.5px;line-height:18px;color:${SOFT};font-weight:600\\\">${inline(it)}</td>\" }.join('')\n        String tb = body.collect { List r -> '<tr>' + r.collect { \"<td valign=\\\"top\\\" style=\\\"padding:9px 10px;border-bottom:1px solid ${LINE};font-family:${SANS};font-size:13.5px;line-height:20px;color:${INK}\\\">${inline(it)}</td>\" }.join('') + '</tr>' }.join('')\n        rows << \"<tr><td style=\\\"padding:0 0 18px 0\\\"><table role=\\\"presentation\\\" width=\\\"100%\\\" cellpadding=\\\"0\\\" cellspacing=\\\"0\\\" style=\\\"border:1px solid ${LINE};border-radius:4px\\\"><tr>${th}</tr>${tb}</table></td></tr>\"\n        continue\n    }\n    if (l ==~ /([-*•]|\\d+[.)])\\s+.+/) {\n        boolean ordered = l ==~ /\\d+[.)]\\s+.+/\n        List items = []\n        while (i < lines.size() && lines[i].trim() ==~ /([-*•]|\\d+[.)])\\s+.+/) { items << lines[i].trim().replaceAll(/^([-*•]|\\d+[.)])\\s+/, ''); i++ }\n        String tag = ordered ? 'ol' : 'ul'\n        rows << \"<tr><td style=\\\"padding:0 0 16px 0;font-family:${SANS};font-size:14.5px;line-height:23px;color:${INK}\\\"><${tag} style=\\\"margin:0;padding:0 0 0 22px\\\">\" +\n            items.collect { \"<li style=\\\"margin:0 0 4px 0\\\">${inline(it)}</li>\" }.join('') + \"</${tag}></td></tr>\"\n        continue\n    }\n    List para = []\n    while (i < lines.size() && lines[i].trim() && !(lines[i].trim() =~ /^(#{1,3} |>|\\[\\[|[-*•] |\\d+[.)] |\\||-{3,}$)/) && !isDetail(lines[i].trim()) && !(lines[i].trim() ==~ /\\[[^\\]]+\\]\\(https?:\\/\\/[^\\s)]+\\)/ && !buttonUsed)) { para << lines[i].trim(); i++ }\n    if (!para) { para << l; i++ }\n    rows << p(para.collect { inline(it) }.join('<br>'))\n}\n\nif (rawHtml) rows << \"<tr><td style=\\\"padding:0 0 16px 0;font-family:${SANS};font-size:14.5px;line-height:23px;color:${INK}\\\">${md}</td></tr>\"\nString header = str(st.header), team = str(st.team), badge = str(st.badge), footer = str(st.footer), mark = str(st.footerMark) ?: header\nString headHtml = (header || team || badge) ? \"<tr><td style=\\\"padding:18px 28px;border-bottom:1px solid ${LINE}\\\"><table role=\\\"presentation\\\" width=\\\"100%\\\" cellpadding=\\\"0\\\" cellspacing=\\\"0\\\"><tr>\" +\n    (header ? \"<td width=\\\"24\\\" style=\\\"padding-right:8px\\\"><div style=\\\"width:24px;height:24px;background:${BRAND};border-radius:6px;color:${ON};font-family:${SERIF};font-size:15px;line-height:24px;text-align:center\\\">${esc(header.take(1))}</div></td>\" +\n        \"<td style=\\\"font-family:${SERIF};font-size:18px;line-height:24px;color:${INK}\\\">${esc(header)}</td>\" : '<td>&nbsp;</td>') +\n    \"<td align=\\\"right\\\" style=\\\"font-family:${SANS};font-size:12px;line-height:18px;color:#76716A;white-space:nowrap\\\">${esc(team)}\" +\n    (badge ? \"&nbsp;&nbsp;<span style=\\\"display:inline-block;padding:3px 10px;border:1px solid ${LINE};border-radius:999px;color:${SOFT}\\\">${esc(badge)}</span>\" : '') + \"</td></tr></table></td></tr>\" : ''\nString titleHtml = title ? \"<tr><td style=\\\"padding:0 0 18px 0;font-family:${SERIF};font-size:24px;line-height:31px;color:${INK}\\\">${inline(title)}</td></tr>\" : ''\nString footHtml = footer || mark ? \"<tr><td style=\\\"padding:16px 28px 18px;background:#FAF9F7;border-top:1px solid ${LINE}\\\"><table role=\\\"presentation\\\" width=\\\"100%\\\" cellpadding=\\\"0\\\" cellspacing=\\\"0\\\"><tr>\" +\n    \"<td style=\\\"font-family:${SANS};font-size:12px;line-height:18px;color:#76716A\\\">${inline(footer)}</td>\" +\n    (mark ? \"<td align=\\\"right\\\" style=\\\"padding-left:16px;font-family:${SERIF};font-size:14px;color:#C9C3BA;white-space:nowrap\\\">${esc(mark)}</td>\" : '') + \"</tr></table></td></tr>\" : ''\nString pre = str(st.preheader) ?: title\nString html = \"<!DOCTYPE html><html><head><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width\\\"></head>\" +\n    \"<body style=\\\"margin:0;padding:0;background:#ECE8E1\\\">\" +\n    (pre ? \"<div style=\\\"display:none;max-height:0;overflow:hidden;opacity:0;color:#ECE8E1\\\">${esc(pre)}</div>\" : '') +\n    \"<table role=\\\"presentation\\\" width=\\\"100%\\\" cellpadding=\\\"0\\\" cellspacing=\\\"0\\\" style=\\\"background:#ECE8E1\\\"><tr><td align=\\\"center\\\" style=\\\"padding:24px 12px\\\">\" +\n    \"<table role=\\\"presentation\\\" width=\\\"600\\\" cellpadding=\\\"0\\\" cellspacing=\\\"0\\\" style=\\\"width:600px;max-width:100%;background:#FFFFFF;border:1px solid ${LINE};border-radius:4px\\\">\" +\n    headHtml + \"<tr><td style=\\\"padding:28px 28px 14px\\\"><table role=\\\"presentation\\\" width=\\\"100%\\\" cellpadding=\\\"0\\\" cellspacing=\\\"0\\\">\" + titleHtml + rows.join('') + \"</table></td></tr>\" + footHtml +\n    \"</table></td></tr></table></body></html>\"\nreturn [html: html, title: title, subject: outSubject, badge: badge0, blocks: rows.size()]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "content": "{{ n_start.outputs.content }}",
+            "subject": "{{ n_start.outputs.subject }}",
+            "options": "{{ n_start.outputs.options }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "The styled mail",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_stop",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "html": "{{ n_render.outputs.result.html }}",
+            "title": "{{ n_render.outputs.result.title }}",
+            "subject": "{{ n_render.outputs.result.subject }}",
+            "badge": "{{ n_render.outputs.result.badge }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197426,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "version": 3,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

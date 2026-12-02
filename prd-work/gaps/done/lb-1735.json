@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse.lb-1735",
+  "kind": "rule-differs",
+  "book_id": "chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse",
+  "part": "part-1-chat",
+  "target_says": "The Add menu's four drive rows read only their names and are disabled until the connectors are supported: Where the box is the one Clavia's agent answers in, the system shall draw the four drive rows in the Add menu, SharePoint, Google Drive, OneDrive and Dropbox, in that order and in that place, each reading only its own name, and shall disable all four while the connectors are not supported: not choosable, with no submenu, no picker and no jump to Settings, so pressing one of them does nothing.",
+  "code_does": "the Add menu draws the four drive rows with a › and a Recent/Browse submenu when the organization's connection is active, and as Connect and the drive's name when it is not, so each row is choosable and opens a picker or Settings (Atlas LB-1735)",
+  "source": "fe:clavia/chat/CloudFilePicker.tsx \"One Add menu row per service, after SharePoint\"",
+  "severity": "normal",
+  "slice": "slice.lb-1735-drive-rows-plain-names-off",
+  "feature": "feat.chat-composer.scope.one-chip",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1735: read on origin/main c4c32bd; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1735",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:chat-thread.attach-context.r.the-drives-go-through-the-organizations-connections.lb-1735",
+  "kind": "rule-differs",
+  "book_id": "chat-thread.attach-context.r.the-drives-go-through-the-organizations-connections",
+  "part": "part-1-chat",
+  "target_says": "Google Drive, OneDrive and Dropbox are read through the organization's one connection each: Where the box is the one Clavia's agent answers in, the system shall read Google Drive, OneDrive and Dropbox only through the organization's one connection for each, the one the settings row names (legal-intake-settings.f.google-drive, legal-intake-settings.f.one-drive, legal-intake-settings.f.dropbox), as SharePoint is read through the organization's one SharePoint connection: a read of that account's files and the copy of every picked file into the chat shall both go through it, for every signed-in person alike, and shall not use a connection of the person's own or any connection the browser names. The system shall count a drive as connected only when that connection is named and is active, as Settings › Connectors shows it. The system shall not offer a connect page for any of the three anywhere in the app. If a list or a copy is asked for while the drive has no organization connection, then t",
+  "code_does": "the Add menu draws the four drive rows with a › and a Recent/Browse submenu when the organization's connection is active, and as Connect and the drive's name when it is not, so each row is choosable and opens a picker or Settings (Atlas LB-1735)",
+  "source": "fe:clavia/chat/CloudFilePicker.tsx \"One Add menu row per service, after SharePoint\"",
+  "severity": "normal",
+  "slice": "slice.lb-1735-drive-rows-plain-names-off",
+  "feature": "feat.chat-composer.scope.one-chip",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1735: read on origin/main c4c32bd; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1735",
+  "hint": "",
+  "keep_near": ""
+ }
+]

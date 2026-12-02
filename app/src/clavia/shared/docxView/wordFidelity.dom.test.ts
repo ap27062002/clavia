@@ -128,12 +128,13 @@ describe('laying out tabs takes time in proportion to the tabs', () => {
     return performance.now() - t0
   }
 
-  it('four times the tabs take about four times as long, not sixteen (no live range per tab)', () => {
+  // three trees cost ~4.6s on an idle machine and the 5s default cuts them off on a loaded one; the ratio is the check
+  it('four times the tabs take about four times as long, not sixteen (no live range per tab)', { timeout: 30000 }, () => {
     time(many(50, 20))
     const small = time(many(500, 20))
     const big = time(many(2000, 20))
     expect(big / small).toBeLessThan(6)
-  })
+  }, 30000)
 })
 
 describe('a contents line whose number is right-aligned at a near stop', () => {

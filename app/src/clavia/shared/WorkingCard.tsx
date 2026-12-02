@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { Work } from '@/clavia/shared/waitCards'
 import {
+  FINISH_GONE_MS,
+  FINISH_HOLD_MS,
   SLOW_AFTER_MS,
   runAt,
   stepMeta,
@@ -114,7 +116,8 @@ export function WorkingCard({
   failed?: string
   /** Try again, shown on a failure when given */
   onRetry?: () => void
-  /** Close, shown on a failure when given */
+  /** Close, shown on a failure when given: the card leaves as the prototype's leave() does
+   *  (quill done, held FINISH_HOLD_MS, faded FINISH_FADE_MS), then this runs */
   onClose?: () => void
   /** a failure's buttons sit at the right as a dialog footer's do, Close then Try again (LB-631) */
   actionsEnd?: boolean
@@ -132,11 +135,34 @@ export function WorkingCard({
     return () => clearTimeout(t)
   }, [key, slow, slowAfterMs, failed])
   const onStep = Date.now() - since.current.t
+  // every step ticked: the quill says done, and after the hold the card fades (wc-leaving), as
+  // the prototype's leave() does; the caller takes it away at FINISH_GONE_MS
+  const finished = steps.length > 0 && at >= steps.length && failed == null
+  const [leaving, setLeaving] = useState(false)
+  // Close pressed on a failure: the prototype's Close calls leave() too, so the card says done,
+  // holds, fades, and only then goes
+  const [closing, setClosing] = useState(false)
+  const close = useRef(onClose)
+  close.current = onClose
+  useEffect(() => {
+    if (!finished && !closing) {
+      setLeaving(false)
+      return
+    }
+    const t = setTimeout(() => setLeaving(true), FINISH_HOLD_MS)
+    const gone = closing ? setTimeout(() => close.current?.(), FINISH_GONE_MS) : undefined
+    return () => {
+      clearTimeout(t)
+      clearTimeout(gone)
+    }
+  }, [finished, closing])
+  // a new failure (Try again failed again) offers Close afresh
+  useEffect(() => setClosing(false), [failed])
 
   return (
-    <div className="wc-card" role="status" aria-live="polite">
+    <div className={leaving ? 'wc-card wc-leaving' : 'wc-card'} role="status" aria-live="polite">
       <div className="wc-head">
-        <ClaviaQuill tone="paper" state="work" className="wc-mark" />
+        <ClaviaQuill tone="paper" state={finished || closing ? 'done' : 'work'} className="wc-mark" />
         <div className="wc-title">{title}</div>
         {sub && <div className="wc-sub">{sub}</div>}
       </div>
@@ -157,20 +183,22 @@ export function WorkingCard({
         })}
       </ol>
       {failed != null && (onRetry || onClose) && (
+        // still there while a Closed card fades, as the prototype's; Try again then Close on the
+        // left as the prototype draws them, or at the right as a dialog footer's (actionsEnd)
         <div className={actionsEnd ? 'wc-actions wc-actions--end' : 'wc-actions'}>
           {/* at the right, Close comes first in the page too, so Tab meets them in the order they show */}
           {actionsEnd && onClose && (
-            <button type="button" className="pb-btn wc-btn" onClick={onClose}>
+            <button type="button" className="pb-btn wc-btn" onClick={() => setClosing(true)}>
               Close
             </button>
           )}
           {onRetry && (
-            <button type="button" className="pb-btn pb-btn--primary wc-btn" onClick={onRetry}>
+            <button type="button" className="pb-btn pb-btn--primary wc-btn" onClick={() => !closing && onRetry()}>
               Try again
             </button>
           )}
           {!actionsEnd && onClose && (
-            <button type="button" className="pb-btn wc-btn" onClick={onClose}>
+            <button type="button" className="pb-btn wc-btn" onClick={() => setClosing(true)}>
               Close
             </button>
           )}

@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b0422599d836a3dd1cd137d",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b0422599d836a3dd1cd137d",
+  "version": 1,
+  "cachedAt": "2026-11-29T09:07:24.854Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b0422599d836a3dd1cd137d",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [
+      "slack"
+    ],
+    "createdTime": 1795433049756,
+    "deleted": false,
+    "deployedVersion": 2,
+    "deploymentState": {
+      "deployedAt": 1795461101370,
+      "deployedBy": 197426,
+      "deployedDefinitionId": "6b048fed8978713208e07d0e",
+      "deploymentNotes": "Slack request form: step 1 Next is answered in place by Legal Intake | Slack Form Step (signed requests only)",
+      "status": "PAUSED",
+      "version": 2,
+      "workflowVersion": 1
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_iyRlp",
+        "id": "next@n_iyRlp@n_zrhra",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zrhra",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zrhra",
+        "id": "next@n_zrhra@n_wb1YD",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wb1YD",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wb1YD",
+        "id": "if@n_wb1YD@n_C5RgE",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_C5RgE",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_C5RgE",
+        "id": "next@n_C5RgE@n_XQBME",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_XQBME",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wb1YD",
+        "id": "next@n_wb1YD@n_fMYa3",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fMYa3",
+        "type": "next"
+      }
+    ],
+    "id": "6b0422599d836a3dd1cd137d",
+    "lastModifiedBy": 197426,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1795516919537,
+    "lcName": "legal intake | slack form open",
+    "modifiedTime": 1795516919537,
+    "name": "Legal Intake | Slack Form Open",
+    "nodes": [
+      {
+        "context": {
+          "appName": "slack",
+          "resourceVersion": 3019,
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_on_button_click"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_Y1v9R-1",
+        "id": "n_iyRlp",
+        "index": 1,
+        "inputs": {},
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "On button click or form submit",
+        "trigger": {
+          "type": "EVENT"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "resourceVersion": 3060,
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_open_view",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_Y1v9R-1",
+        "id": "n_zrhra",
+        "index": 2,
+        "inputs": {
+          "submitText": "Next",
+          "Blocks": [
+            {
+              "blockType": "plainTextInput",
+              "plainTextInputBlock": {
+                "type": "input",
+                "block_id": "pick~kind",
+                "label": {
+                  "type": "plain_text",
+                  "text": "What do you need?"
+                },
+                "element": {
+                  "type": "radio_buttons",
+                  "action_id": "v",
+                  "options": [
+                    {
+                      "text": {
+                        "type": "plain_text",
+                        "text": "Ask legal a question"
+                      },
+                      "value": "ask"
+                    },
+                    {
+                      "text": {
+                        "type": "plain_text",
+                        "text": "Get a contract drafted from our template"
+                      },
+                      "value": "ours"
+                    },
+                    {
+                      "text": {
+                        "type": "plain_text",
+                        "text": "Get their paper reviewed"
+                      },
+                      "value": "theirs"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "trigger_id": "{{ n_iyRlp.outputs.trigger_id }}",
+          "closeText": "Cancel",
+          "private_metadata": "{\"workflowId\":\"6b04817441f6a14c91d040e4\",\"respond\":true}",
+          "type": "modal",
+          "title": "Create request",
+          "clear_on_close": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Open the form",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 869,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_Y1v9R-1",
+        "id": "n_wb1YD",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_zrhra.outputs.ok }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Did Slack refuse to open it?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "resourceVersion": 3060,
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_respond_to_button_click",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_wb1YD@_Y1v9R-1@y",
+        "id": "n_C5RgE",
+        "index": 4,
+        "inputs": {
+          "payload": {
+            "response_type": "ephemeral",
+            "replace_original": false,
+            "text": "The form did not open in time. Press the button again."
+          },
+          "buttonURL": "{{ n_iyRlp.outputs.response_url }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Tell the presser to press again",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wb1YD@_Y1v9R-1@y",
+        "id": "n_XQBME",
+        "index": 5,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "Stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_Y1v9R-1",
+        "id": "n_fMYa3",
+        "index": 6,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "Stop",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197426,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 1,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

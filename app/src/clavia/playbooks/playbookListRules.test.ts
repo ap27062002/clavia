@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import {
   clauseCell,
+  clauseCountFor,
   copyRowLink,
   downloadsCurrent,
   inStatusView,
@@ -13,6 +14,7 @@ import {
   rowFailureWords,
   rowMenuItems,
   runOnce,
+  shownName,
   type RowMenuState,
 } from './playbookListRules'
 import type { PlaybookChatRights, Viewer } from '@/data/playbookAccess'
@@ -198,7 +200,7 @@ describe("a row's Copy Link (obj-lb-playbook.r.a-row-copy-link-copies-the-link-p
   }
   it("copies a published playbook's link page", async () => {
     const r = await copied({ playbook_key: 'nda', status: 'live', unique_name: 'nda-x1y2z3' })
-    expect(r.url).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details?isArtifactPreview=true`)
+    expect(r.url).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details`)
     expect(r.ok).toBe(true)
     expect(r.said).toEqual(['Link copied.'])
   })
@@ -250,6 +252,44 @@ describe('a Clauses cell', () => {
     expect(clauseCell(12, { ...ok, loading: true })).toBe('—')
     expect(clauseCell(undefined, { ...ok, error: new Error('x') })).toBe('—')
     expect(clauseCell(300, { ...ok, complete: false })).toBe('—')
+  })
+})
+
+describe("a Clauses figure for a row that is not the reader's own (LB-1277)", () => {
+  const ok = { loading: false, error: undefined, complete: true }
+  // the published version holds two clauses; the playbook's own clause rows hold three, because a
+  // clause was added after publishing. A non-owner is shown the published version.
+  const published = {
+    id: 'v1',
+    version_key: 'pb-3-v1',
+    playbook: 'pb-3',
+    number: 1,
+    snapshot: JSON.stringify({ name: 'Theirs', clauses: [{ id: 'a' }, { id: 'b' }] }),
+  }
+  const counts = new Map([['pb-3', 3]])
+  const versions = new Map([['pb-3', [published]]])
+  const row = { playbook_key: 'pb-3', status: 'live' as const, published_version: 1 }
+
+  it("counts the published version's clauses, not every clause row the playbook has", () => {
+    expect(clauseCountFor({ row, owner: false, counts, versions })).toBe(2)
+  })
+  it("counts every clause row for the owner, who is shown the draft", () => {
+    expect(clauseCountFor({ row, owner: true, counts, versions })).toBe(3)
+  })
+  it('counts the draft\'s own clauses for a never-published playbook, which is what anyone let in is shown', () => {
+    expect(clauseCountFor({ row: { ...row, published_version: undefined }, owner: false, counts, versions })).toBe(3)
+  })
+  it('says nothing when the published version row is not in the read, so the cell shows a dash', () => {
+    expect(clauseCountFor({ row, owner: false, counts, versions: new Map() })).toBe('unknown')
+    expect(clauseCell(clauseCountFor({ row, owner: false, counts, versions: new Map() }), ok)).toBe('—')
+  })
+  it('says nothing when the published version carries no readable saved text', () => {
+    const unreadable = new Map([['pb-3', [{ ...published, snapshot: '{not json' }]]])
+    expect(clauseCountFor({ row, owner: false, counts, versions: unreadable })).toBe('unknown')
+    expect(clauseCell('unknown', ok)).toBe('—')
+  })
+  it('counts 0 for a playbook the clause read found no clause for', () => {
+    expect(clauseCountFor({ row: { ...row, published_version: undefined }, owner: false, counts: new Map(), versions })).toBe(0)
   })
 })
 
@@ -319,5 +359,16 @@ describe("a row's Duplicate while its copy is being made", () => {
     expect(view.disabled).toBeUndefined()
     expect(playbookRowMenu(['duplicate'], actions)[0]).toMatchObject({ label: 'Duplicate' })
     expect(playbookRowMenu(['duplicate'], actions)[0].disabled).toBeUndefined()
+  })
+})
+
+describe('shownName', () => {
+  it('shows and sorts a playbook with no name as Untitled playbook', () => {
+    expect(shownName('')).toBe('Untitled playbook')
+    expect(shownName('   ')).toBe('Untitled playbook')
+    expect(shownName(undefined)).toBe('Untitled playbook')
+    expect(shownName('NDA')).toBe('NDA')
+    const sorted = ['', 'admin testing', 'Zeta', 'untouched'].map((n) => shownName(n).toLowerCase()).sort()
+    expect(sorted).toEqual(['admin testing', 'untitled playbook', 'untouched', 'zeta'])
   })
 })

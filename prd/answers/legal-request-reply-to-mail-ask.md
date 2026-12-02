@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal.
-- **Its own rules:** 4 (4 decided).
+- **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -31,6 +31,10 @@ legal-activity.send-reply-to-channel, and it is reply-all, as this page's own re
 (legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to). What Clavia may say about a
 request holds in a mail reply as in Slack (legal-request.answer-update-ask.r.the-same-in-teams-and-mail),
 so a reply-all about a request holds only what its requester view shows.
+
+**Mail asks first too.** Nishtha Sharma's choice of 2026-11-25 named Slack and Teams; on 2026-11-27
+she added mail (dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm). See
+legal-request.ask-for-missing-details.r.mail-asks-too.
 
 **Aashima Chopra's request of 2026-11-24 keeps this page's rules.** It said a mail raises at once,
 with no confirm, and that every mail asking for something raises a request. She answered in chat the
@@ -49,18 +53,23 @@ request holds (legal-request.raise-from-mail), an ask for details when a mail sa
 **When** a mail ask arrives, **the system shall** read it as a channel ask is read, and reply first in the same mail thread, the reply decided by the kind of ask, before anything is raised.
 - Status: decided.
 - Example legal-request.reply-to-mail-ask.x.a-question-by-mail: Given legal@acme.example is legal's connected mailbox; the Sales MSA playbook says 30 days. When Omar mails legal@acme.example "what is our standard payment term?". Then Omar gets a reply in the same mail thread "Our standard is 30 days (Sales MSA playbook). Did this do? Reply no to raise it as a request."; read back: the Intake list shows no new request.
-- Example legal-request.reply-to-mail-ask.x.an-msa-by-mail: Given legal@acme.example is legal's connected mailbox, on Outlook. When Omar mails "please review the attached Globex MSA", gets the reply "I read this as an agreement to review: the Globex MSA. Reply yes to raise it as a request.", and replies "yes". Then a request is raised with source outlook, where legal@acme.example, and Omar as the submitter; Omar gets a reply with the request's number and a link; read back: the Intake list shows the request with Source Outlook.
+- Example legal-request.reply-to-mail-ask.x.an-msa-by-mail: Given legal@acme.example is legal's connected mailbox, on Outlook. When Omar mails "please review the attached Globex MSA, it is their paper, no due date", gets the reply "I read this as an agreement to review: the Globex MSA. Reply yes to raise it as a request.", and replies "yes". Then a request is raised with source outlook, where legal@acme.example, and Omar as the submitter; Omar gets a reply with the request's number and a link; read back: the Intake list shows the request with Source Outlook.
 
 #### legal-request.reply-to-mail-ask.r.what-each-reply-says · A general ask gets the answer; an agreement gets the reading and a question
-**When** Clavia replies to a mail ask, **the system shall** send a general ask the answer, with "Did this do? Reply no to raise it as a request.", and an agreement or a negotiation the reading, with "Reply yes to raise it as a request."
+**When** Clavia replies to a mail ask, **the system shall** send a general ask the answer, leading with it, each of several questions under its own bold heading in the order asked, the source linked or attached when Clavia has it, with "Did this do? Reply no to raise it as a request.", and an agreement or a negotiation the reading, with "Reply yes to raise it as a request.", once it holds what a contract request needs; until then the reply is the ask for what is missing (legal-request.ask-for-missing-details.r.mail-asks-too, dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm).
 - Status: decided; answered: q.legal-request-mail-a-question-is-raised-not-answered.
 - Example legal-request.reply-to-mail-ask.x.a-question-by-mail: Given legal@acme.example is legal's connected mailbox; the Sales MSA playbook says 30 days. When Omar mails legal@acme.example "what is our standard payment term?". Then Omar gets a reply in the same mail thread "Our standard is 30 days (Sales MSA playbook). Did this do? Reply no to raise it as a request."; read back: the Intake list shows no new request.
-- Example legal-request.reply-to-mail-ask.x.an-msa-by-mail: Given legal@acme.example is legal's connected mailbox, on Outlook. When Omar mails "please review the attached Globex MSA", gets the reply "I read this as an agreement to review: the Globex MSA. Reply yes to raise it as a request.", and replies "yes". Then a request is raised with source outlook, where legal@acme.example, and Omar as the submitter; Omar gets a reply with the request's number and a link; read back: the Intake list shows the request with Source Outlook.
+- Example legal-request.reply-to-mail-ask.x.an-msa-by-mail: Given legal@acme.example is legal's connected mailbox, on Outlook. When Omar mails "please review the attached Globex MSA, it is their paper, no due date", gets the reply "I read this as an agreement to review: the Globex MSA. Reply yes to raise it as a request.", and replies "yes". Then a request is raised with source outlook, where legal@acme.example, and Omar as the submitter; Omar gets a reply with the request's number and a link; read back: the Intake list shows the request with Source Outlook.
+
+#### legal-request.reply-to-mail-ask.r.a-gap-or-a-judgement-is-offered-to-legal · A general question Clavia cannot fully answer, or that needs legal judgement on a case, is offered to legal, not guessed
+**When** a general ask by mail asks something the playbooks, standard clauses and signed contracts do not cover, or cover only in part, **the system shall** say so in one line, with no guess, and offer to raise it with legal; and **when** it needs legal judgement on a specific case, such as whether a clause is acceptable, **shall** not answer it and offer to raise a request; in neither case **shall** it raise one unless the person asks.
+- Status: decided.
+- Example legal-request.reply-to-mail-ask.x.is-this-clause-ok: Given Ken (ken@acme.example) is in the company. When Ken mails legal@acme.example "Is clause 7 of the attached Northwind order form acceptable for us?". Then Clavia does not say whether clause 7 is acceptable; its plain email says this needs a lawyer to look at the case and offers to raise it with legal; read back: the Intake list shows no new request until Ken asks for one.
 
 #### legal-request.reply-to-mail-ask.r.the-sender-confirms-by-reply · The request is raised when the sender confirms in a reply mail
 **When** the sender replies in the same mail thread confirming the ask, **the system shall** start legal-request.raise-from-mail, with the mail thread's handles as the thread.
 - Status: decided; answered: q.legal-request-mail-raises-with-no-confirm.
-- Example legal-request.reply-to-mail-ask.x.an-msa-by-mail: Given legal@acme.example is legal's connected mailbox, on Outlook. When Omar mails "please review the attached Globex MSA", gets the reply "I read this as an agreement to review: the Globex MSA. Reply yes to raise it as a request.", and replies "yes". Then a request is raised with source outlook, where legal@acme.example, and Omar as the submitter; Omar gets a reply with the request's number and a link; read back: the Intake list shows the request with Source Outlook.
+- Example legal-request.reply-to-mail-ask.x.an-msa-by-mail: Given legal@acme.example is legal's connected mailbox, on Outlook. When Omar mails "please review the attached Globex MSA, it is their paper, no due date", gets the reply "I read this as an agreement to review: the Globex MSA. Reply yes to raise it as a request.", and replies "yes". Then a request is raised with source outlook, where legal@acme.example, and Omar as the submitter; Omar gets a reply with the request's number and a link; read back: the Intake list shows the request with Source Outlook.
 
 #### legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail · The reply goes to everyone on the mail, as reply-all
 **When** Clavia replies to a mail ask, **the system shall** reply to everyone on the mail, as reply-all, so the people on To and Cc get Clavia's reading or answer too.
@@ -116,6 +125,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 10. Open questions on the way
 
+- [q.legal-request-channel-a-reply-that-did-not-go-out](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, open): Clavia's reply into a channel or a mail fails or times out. What happens? If no answer: wait.
 - [q.legal-request-channel-what-a-mail-reply-says](../part-4-requests/legal-request/reply-to-mail-ask.md) (one-way door, answered): The PM said a mail reply depends on the request type. What does each reply say? If no answer: wait.
 - [q.legal-request-channel-where-the-waiting-is-remembered](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, answered): A reading waits on the person, and an answer waits a few days for "it did not do". The PM ruled that nothing of an answered ask is kept. Where does the run find what it is waiting on, and when it asked? If no answer: wait.
 - [q.legal-request-channel-who-the-mail-reply-goes-to](../part-4-requests/legal-request/reply-to-mail-ask.md) (one-way door, answered): A mail ask often has other people on To and Cc, some outside the company. Who gets Clavia's reply? If no answer: wait.
@@ -123,7 +133,6 @@ None: no row on its page says the screen and the system disagree.
 - [q.legal-request-mail-raises-with-no-confirm](../part-4-requests/legal-request/reply-to-mail-ask.md) (one-way door, answered): Your request of 2026-11-24 says a mail that says what is needed raises the request straight away, and Clavia does not wait for the person to confirm. Today a mail gets a reply first, by the kind of ask, and the request is raised only when the sender confirms by reply (Apoorva Ankit). Which holds? If no answer: wait.
 - [q.intake-channels-how-many-days-is-a-few](../part-4-requests/feature-intake-channels.md) (two-way door, answered): An answered ask can be rejected for a few days and not after. How many days? If no answer: seven, so a working week covers somebody who asked on a Friday and read it on the Monday.
 - [q.legal-request-channel-a-paper-that-is-gone](../part-4-requests/legal-request/answer-channel-ask.md) (two-way door, answered): An answer would rest on a playbook that is archived or a contract that was deleted from the repository. Is it used? If no answer: only published playbooks and documents still in the repository are read; archived and deleted ones are never a source.
-- [q.legal-request-channel-a-reply-that-did-not-go-out](../part-4-requests/legal-request/read-channel-ask.md) (two-way door, open): Clavia's reply into a channel or a mail fails or times out. What happens? If no answer: it tries again up to 3 times over a few minutes, then gives up and keeps nothing.
 - [q.legal-request-channel-a-second-delivery](../part-4-requests/legal-request/notice-channel-ask.md) (two-way door, open): A channel can deliver the same message twice, and nothing on the platform drops the second one. How is the second delivery known? If no answer: by the message's own id from the channel (Slack's event id, the Teams message id, the mail's message id), checked before anything is read or sent.
 - [q.legal-request-channel-an-ask-with-no-words](../part-4-requests/legal-request/read-channel-ask.md) (two-way door, answered): A tag arrives with no words, only a file, or only the tag. What does Clavia say? If no answer: it asks what the person needs from legal, and reads their next line.
 - [q.legal-request-channel-how-much-the-answer-reads](../part-4-requests/legal-request/answer-channel-ask.md) (two-way door, open): How much does one answer read? The repository may hold thousands of contracts. If no answer: a search over all published playbooks, standard clauses and the whole repository, and at most the 10 best matches are read in full.

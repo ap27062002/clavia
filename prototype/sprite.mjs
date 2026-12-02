@@ -27,6 +27,7 @@ const LINE = {
   playbooks: { file: 'icon-playbooks.svg' },
   vault:     { file: 'icon-vault.svg' },
   templates: { file: 'icon-templates.svg' },
+  'review-tables': { file: 'icon-review-tables.svg' },
   requests:  { file: 'icon-requests.svg' },
   intake:    { file: 'icon-intake.svg' },
   agents:    { file: 'icon-agents.svg' },
@@ -118,7 +119,7 @@ for (const [name, file] of [['logomark', 'logo-symbol.svg'], ['wordmark', 'logo-
    stay monochrome, and a brand mark only appears where it names a system */
 for (const name of ['gmail', 'outlook', 'drive', 'sharepoint', 'salesforce', 'slack', 'gdocs',
                     'teams', 'onedrive', 'zoom', 'meet', 'gcal', 'google', 'microsoft',
-                    'claude', 'gemini', 'mistral', 'qwen', 'openai', 'apple', 'chrome', 'box', 'imanage', 'dropbox']) {
+                    'claude', 'gemini', 'mistral', 'qwen', 'openai', 'apple', 'chrome', 'box', 'imanage', 'dropbox', 'docusign']) {
   const svg = readFileSync(join(src, 'assets', 'brand', `${name}.svg`), 'utf8');
   /* A fill set on the root <svg> is lost when only its children move into
      the symbol, and the mark comes out black — Anthropic's does exactly

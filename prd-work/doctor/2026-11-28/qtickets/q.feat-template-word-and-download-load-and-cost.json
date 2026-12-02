@@ -1,0 +1,30 @@
+{
+ "kind": "question",
+ "title": "How busy and how costly may Open in Word and Download be",
+ "why": "Engineering answers this. The build needs a number for how much Open in Word and Download is used at once and each day. It also needs what one use may cost, to set limits.",
+ "question": "How many template Word sessions are open at once, how many opens and downloads a day, and what may one cost?",
+ "options": [
+  "10 sessions at once, 100 opens and downloads a day, one under 0.5 cent",
+  "50 sessions at once, 1000 a day, one under 2 cents"
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: 10 sessions at once, 100 opens and downloads a day, one under 0.5 cent.",
+ "details": [
+  "Book question q.feat-template-word-and-download-load-and-cost, a two-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.feat-template-word-and-download-load-and-cost"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.feat-template-word-and-download-load-and-cost",
+ "feature": "feat.template-word-and-download",
+ "key": "question:q.feat-template-word-and-download-load-and-cost",
+ "priority": "medium"
+}

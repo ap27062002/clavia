@@ -13,6 +13,7 @@ import { compareDocxText, docxBodyText, type TextCheck } from '@/clavia/shared/d
 import { cellFill, darkFill } from '@/data/liveDocMd'
 import { drawDocxInPage, loadDocxWeighed } from '@/clavia/shared/docxView/drawInPage'
 import { applyHighlightToContainer } from '@/lib/textHighlight'
+import OpeningNote from '@/clavia/shared/OpeningNote'
 
 export type DocxState = 'loading' | 'drawn' | 'failed'
 
@@ -157,7 +158,7 @@ export function DocxPreview({
 
   return (
     <div className="docx-preview" data-state={state}>
-      {state === 'loading' && <p className="docx-preview-note">Opening the document…</p>}
+      {state === 'loading' && <OpeningNote text="Opening the document…" />}
       {check && !check.same && (
         <p className="docx-preview-warn" role="alert">
           This preview may not match the file exactly. Download it to read the original.

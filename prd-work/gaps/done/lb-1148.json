@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs.lb-1148",
+  "kind": "rule-differs",
+  "book_id": "chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs",
+  "part": "part-1-chat",
+  "target_says": "Only the newest reply shows follow-ups, and they go when the next message is sent: While a reply in the open conversation is still running, when somebody looks at an earlier reply, then the system shall show no follow-ups under it, since only the newest reply shows its own set and that set goes when the next message is sent, so no press under an older reply can start a second reply.",
+  "code_does": "the reply the app reaches draws its Suggestions list only while it is the newest one, and the set goes when the next message is sent, so no press under an older reply starts a second reply (Atlas LB-1148)",
+  "source": "fe:clavia/chat/ThreadScreen.tsx \"{m.suggest?.length && !suggestUsed ? (\"",
+  "severity": "normal",
+  "slice": "slice.lb-1148-newest-reply-only-follow-ups",
+  "feature": "feat.chat-ask.scope.composer",
+  "level": "",
+  "status": "dropped",
+  "reason": "the book was wrong, not the code: the rule said a press under an older reply is taken and starts a second reply, and waited on q.chat-ask-no-screen-reaches-the-chat-store-flows, while the chat the app reaches already shows follow-ups under the newest reply alone and clears them when the next message is sent (the automated QA run of 2026-11-28 saw 1 Suggestions list before the send and 0 a second after it). Engineering decided on 2026-11-29 (Harshal Kotti) that only the newest reply shows follow-ups and they go when the next message is sent, no code change: the book gains that wording through chg.2026-11-29.lb-1148-newest-reply-only-follow-ups and dec.2026-11-29.a-suggestion-is-not-refused-while-a-reply-runs, and the code keeps doing what it already did (Atlas LB-1148). Was: rule-differs on the rule's unknown wording",
+  "found_by": "build-loop LB-1148",
+  "hint": "",
+  "keep_near": ""
+ }
+]

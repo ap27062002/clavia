@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Where a template's wording is kept",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEngineering answers this. The wording is shown as its Word file sets it out, but today it is kept as plain paragraphs. Editing, Word mode and versions all depend on this.\n\n**Question for the PM**\nThe wording is shown as in its Word file: numbering, titles, strong text, tables. Today a template keeps plain paragraphs. Where is the draft's wording kept?\nA. The Word file in the shared library folder is the draft's wording. The paragraph list keeps its text for search, placeholders and Clavia. Both are written together.\nB. The paragraph list grows to hold numbering, strong text and tables. The Word file is made from it when opened.\nC. The Word file only.\n\n**Done when**\n- Engineering picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: the Word file in the shared library folder is the wording. The paragraph list keeps its text for search, placeholders and Clavia.\n\n**For the developer**\n- Book question q.legal-template-wording-is-kept-as, a one-way door\n- Answered by engineering\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-wording-is-kept-as`\n\nBook text version: db81b5ca7191\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "high",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-wording-is-kept-as"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-wording-is-kept-as"
+      }
+    ]
+  }
+}

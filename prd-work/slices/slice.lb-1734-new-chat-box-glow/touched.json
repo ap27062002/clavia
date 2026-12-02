@@ -1,0 +1,22 @@
+{
+ "slice": "slice.lb-1734-new-chat-box-glow",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-01T13:53:59Z",
+ "seeds": [
+  "screen.home-screen",
+  "screen.home-screen"
+ ],
+ "rows": [
+  {
+   "id": "screen.home-screen",
+   "kind": "screen",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

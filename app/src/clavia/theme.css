@@ -27,3 +27,16 @@
 .cv-serif {
   font-family: var(--cv-serif);
 }
+
+/* The working card's turning step on its own (Ring.tsx): for a busy button, a menu's list or a
+   list's foot. The same ring, colour and turn as .wc-spin in the card (clavia.css). */
+.cv-ring { display: inline-block; flex: none; color: #C28A1E; animation: cv-ring .9s linear infinite; transform-origin: 50% 50%; }
+.cv-ring--sm { width: 16px; height: 16px; }
+.cv-ring--md { width: 24px; height: 24px; }
+@keyframes cv-ring { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cv-ring { animation: none; } }
+/* a menu's list waiting for its first answer: the ring in its middle, where the rows will be */
+.cv-ring-note { display: flex; align-items: center; justify-content: center; padding: 24px 0; }
+/* the ring with its words beside it (RingWords): a page, list, table, menu or Settings wait */
+.cv-ring-words { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; line-height: 20px; color: var(--text-faint, #8A8580); }
+.cv-ring-words--md { gap: 10px; font-size: 14px; }

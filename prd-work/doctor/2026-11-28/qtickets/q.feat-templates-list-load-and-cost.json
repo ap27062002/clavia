@@ -1,0 +1,30 @@
+{
+ "kind": "question",
+ "title": "How busy and how costly may the Templates list be",
+ "why": "Engineering answers this. The build needs a number for how much the Templates list is used at once and each day. It also needs what one load may cost, to set limits.",
+ "question": "How many people use the Templates list at once, how many loads a day, and what may one load cost?",
+ "options": [
+  "50 people at once, 1000 list loads a day, a load under 0.1 cent",
+  "300 people at once, 10000 list loads a day, a load under 0.5 cent"
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: 50 people at once, 1000 list loads a day, a load under 0.1 cent.",
+ "details": [
+  "Book question q.feat-templates-list-load-and-cost, a two-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.feat-templates-list-load-and-cost"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.feat-templates-list-load-and-cost",
+ "feature": "feat.templates-list",
+ "key": "question:q.feat-templates-list-load-and-cost",
+ "priority": "medium"
+}

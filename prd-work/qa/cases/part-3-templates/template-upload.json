@@ -1,0 +1,2437 @@
+{
+  "feature": "feat.template-upload",
+  "part": "part-3-templates",
+  "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+  },
+  "not_applicable": [
+    {
+      "screen": "screen.upload-templates-dialog",
+      "state": "deleted-item",
+      "reason": "the dialog names no stored record: its files are the person's own until Upload is pressed (proofs.md Screen states: n/a); a Repository file deleted after it is listed has no rule (book hole, see the note)"
+    },
+    {
+      "screen": "screen.template-grouping-card",
+      "state": "empty",
+      "reason": "with one file holding one agreement there is no card (conv.template-drafting.r.upload-and-extract-build-only-after-the-grouping-is-confirmed); proof.upload-a-renamed-single-file-names-its-template already proves it"
+    },
+    {
+      "screen": "screen.template-grouping-card",
+      "state": "error",
+      "reason": "files left out and every file left out are proved by proof.upload-a-german-file-and-two-bad-files and proof.upload-files-that-cannot-be-used-make-nothing; no further state"
+    },
+    {
+      "screen": "screen.template-grouping-card",
+      "state": "deleted-item",
+      "reason": "the card's rows are files uploaded in this chat, not stored records; a kept template gone later is met on the blanks card (proof.upload-kept-template-deleted-before-the-save)"
+    },
+    {
+      "screen": "screen.template-grouping-card",
+      "state": "long-content",
+      "reason": "proof.upload-cards-with-long-names-and-many-rows covers long names and many rows; the narrow case adds 1024 and 768"
+    },
+    {
+      "screen": "screen.template-grouping-card",
+      "state": "transition",
+      "reason": "the card opens no dialog and changes by a new card in the chat (screen.template-grouping-card.k.dialogs n/a); the change is the flow case grouping-changed-by-chat"
+    },
+    {
+      "screen": "screen.template-blanks-card",
+      "state": "loading",
+      "reason": "screen.template-blanks-card.k.before-first-answer is n/a: the card is drawn whole, under Clavia's message, once the values are read"
+    },
+    {
+      "screen": "screen.template-blanks-card",
+      "state": "error",
+      "reason": "the kept template gone before the save is proof.upload-kept-template-archived-before-the-save; other typed words are the flow case other-words-on-blanks-card-change-nothing"
+    },
+    {
+      "screen": "screen.template-blanks-card",
+      "state": "deleted-item",
+      "reason": "proof.upload-kept-template-deleted-before-the-save"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "normal",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "empty",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "loading",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "error",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "deleted-item",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "long-content",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "narrow",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "keyboard",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.template-page",
+      "state": "normal",
+      "reason": "owned by feat.template-page; Upload's own words on it are read inside this feature's flow cases"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "normal",
+      "reason": "owned by part 1 chat features; Upload's own words on it are read inside this feature's flow cases"
+    },
+    {
+      "screen": "screen.composer",
+      "state": "normal",
+      "reason": "owned by part 1 chat features; Upload's own words on it are read inside this feature's flow cases"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "normal",
+      "reason": "owned by part 1 chat features; Upload's own words on it are read inside this feature's flow cases"
+    },
+    {
+      "category": "flow",
+      "state": "not-allowed",
+      "reason": "proof.upload-a-non-legal-person-cannot-start-upload proves the refusal (no New Template, a drop opens nothing, the hand-made call refused); the access case that re-ran it was cut"
+    },
+    {
+      "category": "flow",
+      "state": "not-found",
+      "reason": "Upload opens no record by key: its files are the person's own until Upload is pressed; the one linked record, a kept template, is the linked-gone row"
+    },
+    {
+      "category": "flow",
+      "state": "linked-gone",
+      "reason": "a kept template archived or deleted before the save: proof.upload-kept-template-archived-before-the-save and proof.upload-kept-template-deleted-before-the-save (legal-template.start-uploading.k.deleted-link)"
+    },
+    {
+      "category": "flow",
+      "state": "too-many",
+      "reason": "proof.upload-five-uploads-at-once-fifty-files proves target.template-upload-load (5 uploads of 10 files at once, none refused or queued); the case that re-ran it with one file each was cut; the book sets no cap on files per upload (book hole in the note)"
+    },
+    {
+      "category": "access",
+      "state": "who-may",
+      "actor": "actor.requester",
+      "reason": "proof.upload-a-non-legal-person-cannot-start-upload, with nothing to add"
+    },
+    {
+      "category": "access",
+      "state": "ripple",
+      "reason": "~legal-template.l.owner is proved by proof.upload-four-files-reads-back-after-a-reload (Owner Ana, Share dialog lists nobody but Ana) with nothing to add; ~legal-template.l.conversation is qa.access.template-upload.one-chat-is-the-conversation-of-each-template"
+    },
+    {
+      "category": "access",
+      "state": "slow-network",
+      "reason": "qa.ui.template-upload.dialog-upload-button-while-its-call-runs presses Upload on slow 3g and reads the button until the answer (the access case was a duplicate, merged into it)"
+    },
+    {
+      "category": "access",
+      "state": "part-way",
+      "reason": "legal-template.upload-build-and-reply section 5: none for a new template; a new version into a kept template open in Word is proof.upload-new-version-while-the-kept-template-is-open-in-word"
+    }
+  ],
+  "cases": [
+    {
+      "id": "qa.ui.template-upload.dialog-empty-shows-the-drop-zone",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.upload-templates-dialog",
+      "state": "empty",
+      "title": "The Upload Templates dialog with no file shows the drop zone, Choose Files, Add From and an Upload that is off",
+      "description": "Every upload starts here. If the empty dialog lacks a way in, or lets Upload be pressed with nothing, a lawyer either cannot start or opens an empty chat.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "the Templates list is open at /templates"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Upload templates",
+        "read the dialog before adding any file"
+      ],
+      "expected": [
+        "screen: the dialog title reads exactly 'Upload Templates'",
+        "screen: the body reads 'Drop your templates here' with a 'Choose Files' button and an 'Add From' button after it",
+        "screen: the second footer button reads 'Upload' and is disabled; pressing it opens no chat (the address stays /templates)",
+        "fail if: the drop zone or either button is missing, or Upload is enabled with 0 files"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.upload-templates-dialog.drop-zone",
+          "quote": "Drop your templates here"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.upload-templates-dialog.upload",
+          "quote": "Upload, or Upload N Files; off with no files"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/template-new.js",
+          "quote": "Drop your templates here"
+        }
+      ],
+      "covers_proof": [
+        "proof.upload-dialog-cancel-and-close-keep-nothing"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.dialog-normal-file-rows",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.upload-templates-dialog",
+      "state": "normal",
+      "title": "With three files in, each row shows its type tile, its name without the extension, Rename and Remove ×, and + Add sits under the list",
+      "description": "The list is where a lawyer checks what will be read and renames what will name a template. A row that shows the extension or hides Rename makes the rename rule unreachable.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "three files on the computer: 'QA test only - template-upload - 1.docx', 'QA test only - template-upload - 2.pdf', 'QA test only - template-upload - 3.doc'"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Upload templates",
+        "press Choose Files and pick the three files",
+        "read each file row and the footer"
+      ],
+      "expected": [
+        "screen: the list holds exactly 3 rows reading 'QA test only - template-upload - 1', 'QA test only - template-upload - 2' and 'QA test only - template-upload - 3' (no '.docx', '.pdf' or '.doc')",
+        "screen: each row has a type tile, a Rename control and a Remove × control",
+        "screen: a '+ Add' control sits under the list, and the Context box with the hint 'e.g. Keep governing law as a field' sits under the files",
+        "screen: the main button reads 'Upload 3 Files' and is enabled",
+        "fail if: a row shows its extension, a row lacks Rename or Remove ×, or the button reads anything but 'Upload 3 Files'"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.upload-templates-dialog.file-row",
+          "quote": "its name without the extension"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.upload-templates-dialog.add-more",
+          "quote": "+ Add, with From Computer, Repository and the apps"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.upload-templates-dialog.context",
+          "quote": "e.g. Keep governing law as a field"
+        }
+      ],
+      "covers_proof": [
+        "proof.upload-four-files-opens-a-chat-and-reads"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: nothing stored (files only listed)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.dialog-upload-button-while-its-call-runs",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.upload-templates-dialog",
+      "state": "loading",
+      "title": "While the Upload call is out the button is off and says it is working; a fast answer shows no flash",
+      "description": "A lawyer who presses Upload twice on a slow answer could open two chats from one set of files. The held state stops it, and a fast answer must not flicker.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "one file 'QA test only - template-upload - 4.docx' on the computer"
+      ],
+      "steps": [
+        "open /templates, New Template, Upload templates",
+        "choose the file",
+        "with network throttled to slow 3g, press Upload and read the button at once",
+        "restore the network, reopen the dialog with the file, press Upload and watch the button for 300 ms"
+      ],
+      "expected": [
+        "screen: on the slow press, within 200 ms the Upload button is disabled and shows a working mark, and the dialog stays until the answer comes",
+        "screen: a second click on the disabled button opens no second chat: after the answer, History holds exactly 1 new chat",
+        "screen: on the fast press, when the answer comes in under 300 ms, no working mark is drawn before the chat opens",
+        "fail if: the button stays enabled while the call is out, two chats appear, or a working mark flashes on a fast answer"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-dialog-while-its-call-runs",
+          "quote": "turn its main button off and show that it is working, close the dialog when the answer comes"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 2 chats 'QA test only - template-upload - 4'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      },
+      "merged_into_me": [
+        "qa.access.template-upload.slow-network-on-upload"
+      ]
+    },
+    {
+      "id": "qa.ui.template-upload.dialog-refuses-other-file-kinds",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.upload-templates-dialog",
+      "state": "error",
+      "title": "A .dotx, a .txt and an upper-case .DOCX: the two that are not PDF, DOC or DOCX are refused with the plural line, the .DOCX is kept",
+      "description": "Templates are often saved as .dotx; the book takes PDF, DOC and DOCX only, and the prototype also took .dotx. A refused file must say why, and a DOCX named in capitals is still a DOCX.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "files 'QA test only - template-upload - 5.dotx', 'QA test only - template-upload - 6.txt' and 'QA test only - template-upload - 7.DOCX' on the computer"
+      ],
+      "steps": [
+        "open the Upload Templates dialog",
+        "press Choose Files and pick the three files at once",
+        "read the message and the list"
+      ],
+      "expected": [
+        "screen: the message reads exactly '2 files weren't PDF, DOC or DOCX'",
+        "screen: the list holds exactly 1 row, 'QA test only - template-upload - 7', and the dialog stays open",
+        "fail if: the .dotx or the .txt is listed, the .DOCX is refused, or no message shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-uploading.r.only-pdf-doc-docx",
+          "quote": "N files weren't PDF, DOC or DOCX"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.start-uploading.t.wrong-file-type",
+          "quote": "Only PDF, DOC or DOCX files can be added"
+        }
+      ],
+      "covers_proof": [
+        "proof.upload-dialog-refuses-wrong-types-and-second-copies"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.dialog-long-context-note",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.upload-templates-dialog",
+      "state": "long-content",
+      "title": "A 3,000-character Context note stays inside the dialog and becomes the first chat message whole",
+      "description": "A lawyer may paste a long brief as the note. If the box pushes the buttons off the dialog or the message is cut, Upload cannot be pressed or the instruction is lost.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "one file 'QA test only - template-upload - 8.docx'",
+        "a note of 3,000 characters that ends with the words 'END OF NOTE'"
+      ],
+      "steps": [
+        "open the Upload Templates dialog at 1280 wide",
+        "choose the file",
+        "paste the note into Context",
+        "read the dialog",
+        "press Upload and read the chat's first message"
+      ],
+      "expected": [
+        "screen: with the note in, Cancel and Upload are fully inside the dialog and the dialog fits the window (no page scroll needed to reach Upload)",
+        "screen: the chat's first message is from the person, holds all 3,000 characters and ends 'END OF NOTE', with one file chip under it",
+        "fail if: the note is cut, the buttons leave the dialog, or 'Turn this into a template.' shows instead of the note"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-uploading.r.the-context-is-the-first-message",
+          "quote": "post it as the person's first message in the chat, with the files as chips under it"
+        }
+      ],
+      "covers_proof": [
+        "proof.upload-the-context-note-is-the-first-message-and-is-followed"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - 8'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.dialog-narrow-1024-and-768",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.upload-templates-dialog",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the dialog with 14 files keeps every row's Rename and Remove × and the footer buttons whole",
+      "description": "Laptops and split screens run at these widths. A clipped Remove × or a footer pushed off the dialog strands the lawyer with files they cannot take off or upload.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "14 files 'QA test only - template-upload - n01.docx' to 'QA test only - template-upload - n14.docx', one with a 120-character name"
+      ],
+      "steps": [
+        "open the Upload Templates dialog",
+        "choose the 14 files",
+        "resize the window to 1024 wide and read every row",
+        "resize to 768 wide and read again"
+      ],
+      "expected": [
+        "screen: at each width, every row's type tile, Rename and Remove × lie inside the row's box, and the 120-character name ends in an ellipsis",
+        "screen: at each width, 'Upload 14 Files' and 'Cancel' are fully visible or reachable by scrolling inside the dialog, and the page has no horizontal scroll",
+        "fail if: any control is clipped, overlaps another, or the page scrolls sideways"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.upload-templates-dialog.file-row",
+          "quote": "one row per file, once files are in"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.upload-templates-dialog.upload",
+          "quote": "Upload, or Upload N Files"
+        }
+      ],
+      "covers_proof": [
+        "proof.upload-dialog-long-names-and-many-files",
+        "proof.tpl-make-dialogs-and-share-long-names-stay-inside-at-two-widths"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.dialog-zone-swaps-for-the-list-and-back",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.upload-templates-dialog",
+      "state": "transition",
+      "title": "The drop zone gives way to the file list when the first file is in, and comes back when the last is removed",
+      "description": "The zone shows only before any file is in. If it stays under the list, or does not come back after Remove, the dialog jumps or offers no way to add again.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "one file 'QA test only - template-upload - 9.docx'"
+      ],
+      "steps": [
+        "open the Upload Templates dialog",
+        "choose the file",
+        "read the dialog",
+        "press the row's Remove ×",
+        "read the dialog"
+      ],
+      "expected": [
+        "screen: with the file in, 'Drop your templates here' is not drawn and the list holds 1 row",
+        "screen: after Remove ×, the list holds 0 rows, 'Drop your templates here' with Choose Files is drawn again, and Upload is disabled",
+        "screen: the dialog's top edge moves by no more than 0 px between the two states (it does not re-open or flash)",
+        "fail if: the zone and the list show together, the zone does not come back, or the dialog closes and re-opens"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.upload-templates-dialog.drop-zone",
+          "quote": "the dialog's body, before any file is in"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.upload-templates-dialog.file-remove",
+          "quote": "takes the file off the list"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.dialog-keyboard",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.upload-templates-dialog",
+      "state": "keyboard",
+      "title": "Tab reaches every control of the dialog, Enter presses Upload, Escape cancels",
+      "description": "Keyboard users must be able to add, rename, remove and upload without a mouse; Escape must keep nothing, as Cancel does.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "one file 'QA test only - template-upload - 10.docx'"
+      ],
+      "steps": [
+        "open /templates",
+        "Tab to New Template, Enter, arrow to Upload templates, Enter",
+        "with the file added by Choose Files, press Tab repeatedly and note each focused control",
+        "press Escape",
+        "open History",
+        "reopen the dialog, add the file, put focus on the dialog away from any button or text box, and press Enter"
+      ],
+      "expected": [
+        "screen: Tab reaches each of the file's Rename, Remove ×, + Add, the Context box, Cancel, Upload and × (order not checked: the book sets none)",
+        "screen: Escape closes the dialog and History holds no new chat",
+        "screen: Enter opens the chat whose first message reads 'Turn this into a template.'",
+        "fail if: a control cannot be reached by Tab, Escape leaves the dialog open or makes a chat, or Enter does not press Upload"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-keys-follow-the-intake-list",
+          "quote": "in a dialog or box Enter presses its main button and Escape cancels"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - 10'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.dialog-words",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.upload-templates-dialog",
+      "state": "words",
+      "title": "Every word of the Upload Templates dialog matches the book letter for letter",
+      "description": "The book fixes these words; the prototype differs (it said 'Upload N Templates'). A wrong button label tells the lawyer something else will happen.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "files 'QA test only - template-upload - 11.docx' and 'QA test only - template-upload - 12.docx'"
+      ],
+      "steps": [
+        "open the Upload Templates dialog",
+        "read every label",
+        "choose both files and read the footer"
+      ],
+      "expected": [
+        "screen: the title reads 'Upload Templates'; the buttons read 'Choose Files' and 'Add From'; the Context hint reads 'e.g. Keep governing law as a field'; the first footer button reads 'Cancel'",
+        "screen: with 2 files the main button reads exactly 'Upload 2 Files'",
+        "fail if: any label differs by a letter, or the button reads 'Upload 2 Templates'"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.upload-templates-dialog.choose-files",
+          "quote": "Choose Files"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.upload-templates-dialog.context",
+          "quote": "e.g. Keep governing law as a field"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.upload-templates-dialog.upload",
+          "quote": "Upload, or Upload N Files"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/template-new.js",
+          "quote": "Upload Templates"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.list-new-template-upload-item-words",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.templates-list",
+      "state": "words",
+      "title": "New Template's second item reads 'Upload templates' with the line 'Upload one or more of your existing templates.'",
+      "description": "The menu is the main way into Upload. The prototype's line added 'as Word files', which would wrongly tell lawyers PDFs are refused.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template",
+        "read the menu's second item"
+      ],
+      "expected": [
+        "screen: the second item's title reads exactly 'Upload templates' and its line reads exactly 'Upload one or more of your existing templates.'",
+        "fail if: the line reads anything else, for example ends 'as Word files.'"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.templates-list.new-upload",
+          "quote": "Upload templates, with the line Upload one or more of your existing templates."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.list-drop-opens-the-dialog-with-the-files",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.templates-list",
+      "state": "transition",
+      "title": "Files dragged onto the list open the Upload Templates dialog with those files already in it",
+      "description": "Dragging is the quickest way in. If the drop opens the dialog empty, or the browser opens the file instead, the lawyer loses the files and the page.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "files 'QA test only - template-upload - 13.docx' and 'QA test only - template-upload - 14.pdf'"
+      ],
+      "steps": [
+        "open /templates",
+        "drag both files from the computer and drop them on the list's rows"
+      ],
+      "expected": [
+        "screen: the Upload Templates dialog opens with 2 rows, 'QA test only - template-upload - 13' and 'QA test only - template-upload - 14', and the main button reads 'Upload 2 Files'",
+        "screen: the address stays /templates and the browser opens no file",
+        "fail if: the dialog opens empty, no dialog opens, or the page navigates to the file"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.templates-list.drop-files",
+          "quote": "opens screen.upload-templates-dialog with the files in it"
+        }
+      ],
+      "covers_proof": [
+        "proof.upload-four-files-opens-a-chat-and-reads"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.grouping-one-file-two-agreements",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.template-grouping-card",
+      "state": "normal",
+      "title": "One file holding an MSA and its order form shows the grouping card with one row per agreement",
+      "description": "A single pack file is the case where a lawyer could get one muddled template. The card must show both agreements before anything is built.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - pack.docx' holding an MSA followed by its Order Form"
+      ],
+      "steps": [
+        "upload the one file from the Upload Templates dialog",
+        "wait for the grouping card (look again every 10 s, up to 5 min)"
+      ],
+      "expected": [
+        "screen: a grouping card shows even though there is one file, and it has two rows reading 'QA test only - template-upload - pack: MSA' and 'QA test only - template-upload - pack: Order Form'",
+        "screen: the card ends with 'Build these'",
+        "stored: no legal-template row with a name starting 'QA test only - template-upload - pack' exists yet",
+        "fail if: no card shows, one row covers both, or a template is stored before Build these"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.one-file-with-several-agreements",
+          "quote": "show one row per agreement found on the grouping card"
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.x.the-northwind-pack",
+          "quote": "Northwind pack: Order Form"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - pack'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.grouping-drawn-whole-after-reading",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.template-grouping-card",
+      "state": "loading",
+      "title": "While Clavia reads four files the working steps show and no part of the grouping card is drawn",
+      "description": "A half-drawn card could be answered before every file is read. The card must come whole, once every file is read.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "four contract files 'QA test only - template-upload - g1.docx' to 'QA test only - template-upload - g4.docx'"
+      ],
+      "steps": [
+        "upload the four files",
+        "every 2 s until the card shows, read the chat"
+      ],
+      "expected": [
+        "screen: before the card, working steps show (a 'Read 4 documents' step) and no 'Build these' control exists",
+        "screen: when the card first appears it already lists every template and Left out (its row count does not change on later reads)",
+        "fail if: a card appears and then gains rows, or Build these is pressable before every Read row is done"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-grouping-card.k.loads-in-pieces",
+          "quote": "the card is drawn whole, once Clavia has read every file"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.start-uploading.r.the-working-steps-of-upload",
+          "quote": "Read N documents"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - g'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.grouping-narrow-1024-and-768",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.template-grouping-card",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the grouping card with five templates and a left-out file keeps names and Build these inside the chat",
+      "description": "The card is read in a chat column narrower than the page. A clipped Build these blocks the whole upload.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "five contract files of different types with 100-character names, and 'QA test only - template-upload - memo.docx' (a memo)"
+      ],
+      "steps": [
+        "upload the six files",
+        "wait for the grouping card",
+        "resize to 1024 wide and read the card",
+        "resize to 768 and read again"
+      ],
+      "expected": [
+        "screen: at each width every template line and the memo's Left out line lie inside the card, long names end in an ellipsis, and 'Build these' is whole",
+        "screen: the chat column has no horizontal scroll",
+        "fail if: any line or Build these is clipped or overlaps"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-grouping-card.build-these",
+          "quote": "the foot of the card"
+        }
+      ],
+      "covers_proof": [
+        "proof.upload-cards-with-long-names-and-many-rows"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - narrow'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.grouping-keyboard",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.template-grouping-card",
+      "state": "keyboard",
+      "title": "Tab reaches Build these on the grouping card and Enter presses it",
+      "description": "A keyboard user must be able to confirm the grouping; otherwise the upload stops there.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "two contract files 'QA test only - template-upload - k1.docx' and 'QA test only - template-upload - k2.docx'"
+      ],
+      "steps": [
+        "upload both files",
+        "wait for the grouping card",
+        "Tab until Build these has focus",
+        "press Enter"
+      ],
+      "expected": [
+        "screen: Build these takes a visible focus ring by Tab",
+        "screen: Enter does what Build these does: within 30 s the grouping card's Build these can no longer be pressed and one new card shows under it, a question card or the blanks card",
+        "fail if: Build these cannot be reached by Tab or Enter does nothing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-keys-follow-the-intake-list",
+          "quote": "Tab reaches each control"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - k'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.grouping-file-count-leaves-out-the-memo",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.template-grouping-card",
+      "state": "words",
+      "title": "The card's first line counts only the files that read like a contract: three contracts and a memo read 'from these 3 files'",
+      "description": "The book fixes the count; counting the memo tells the lawyer a file was used that was not.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "three English customer MSAs of the same law and side 'QA test only - template-upload - w1.docx' to 'QA test only - template-upload - w3.docx', and 'QA test only - template-upload - memo.docx' (a pricing memo)"
+      ],
+      "steps": [
+        "upload the four files",
+        "wait for the grouping card",
+        "read its first line and its Left out lines"
+      ],
+      "expected": [
+        "screen: the first line reads 'I'd make N templates from these 3 files:' with N a whole number",
+        "screen: under 'Left out:' the memo's line reads 'QA test only - template-upload - memo: it doesn't read like a contract' with no button",
+        "fail if: the line says 'these 4 files', or the memo has a Use it button"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.what-the-grouping-cards-file-count-counts",
+          "quote": "the number of files that read like a contract"
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.x.the-grouping-card",
+          "quote": "Pricing memo: it doesn't read like a contract"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - w'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.blanks-normal-rows",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.template-blanks-card",
+      "state": "normal",
+      "title": "The blanks card's heading row has Select all, and a value that appears three times shows 3×",
+      "description": "The lawyer decides here what becomes a field. A missing N× hides that one tick changes several places.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - nda.docx', a blank NDA with 4 blanks marked [ ] and the words '30 days' written three times"
+      ],
+      "steps": [
+        "upload the file",
+        "wait for the blanks card",
+        "untick one of the ticked rows",
+        "read the heading row and the rows"
+      ],
+      "expected": [
+        "screen: the heading row holds a Select all box and the labels 'In the document' and 'Placeholder'",
+        "screen: the row for 30 days shows '3×'",
+        "screen: with one row unticked and others ticked, the Select all box shows a dash",
+        "screen: the button reads 'Apply N Placeholders' with N the count of ticked rows",
+        "fail if: N× is missing, Select all shows a tick or a blank while the rows are mixed, or N is not the ticked count"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.a-blanks-card-row",
+          "quote": "when it appears more than once"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-blanks-card.select-all",
+          "quote": "Select all, a box that shows a dash when some are ticked"
+        }
+      ],
+      "covers_proof": [
+        "proof.upload-a-blank-template-keeps-its-marked-blanks"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - nda'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.blanks-none-ticked-apply-off",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.template-blanks-card",
+      "state": "empty",
+      "title": "Unticking every row turns Apply off",
+      "description": "With nothing ticked there is nothing to apply; an Apply that stays on would build a template the lawyer did not mean to confirm.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - nda2.docx', a blank NDA with 4 blanks marked"
+      ],
+      "steps": [
+        "upload the file",
+        "wait for the blanks card",
+        "untick Select all",
+        "read the Apply button",
+        "tick one row",
+        "read the Apply button"
+      ],
+      "expected": [
+        "screen: with 0 ticked rows the Apply button is disabled",
+        "screen: with 1 ticked row it reads 'Apply 1 Placeholders' or 'Apply 1 Placeholder' and is enabled",
+        "fail if: Apply is enabled with 0 ticked rows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-blanks-card.apply",
+          "quote": "Apply N Placeholders, off when none are ticked"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - nda2'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.blanks-show-more",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.template-blanks-card",
+      "state": "long-content",
+      "title": "A group of twelve rows shows its first eight then 'Show 4 more'; with several templates each group shows five first",
+      "description": "A long blanks card must stay readable; the book fixes how many rows show before Show N more.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - long.docx' with 12 blanks marked, and a second upload of 'QA test only - template-upload - long.docx' plus 'QA test only - template-upload - dpa.docx' (a DPA with 9 blanks)"
+      ],
+      "steps": [
+        "upload the long file alone and wait for the blanks card",
+        "count the rows shown and read the line under them",
+        "in a new upload, upload both files, Build these, and wait for the blanks card",
+        "count the rows shown in each group"
+      ],
+      "expected": [
+        "screen: alone, 8 rows show and the line under them reads 'Show 4 more'; pressing it shows 12 rows",
+        "screen: with two templates, each group shows 5 rows first, then 'Show N more' with N the rest of that group",
+        "fail if: the counts differ from 8 and 5, or Show N more names a wrong N"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-blanks-card.show-more",
+          "quote": "under a group's first eight rows, five with several templates"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 2 chats 'QA test only - template-upload - long'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.blanks-narrow-1024-and-768",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.template-blanks-card",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the blanks card's rows, names and Apply stay inside the chat",
+      "description": "The card sits in the chat column; a clipped Apply or placeholder name stops the build.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "three files of different types, each with 6 or more blanks and one 80-character value"
+      ],
+      "steps": [
+        "upload the three files, Build these",
+        "wait for the blanks card",
+        "resize to 1024 then to 768, reading the card each time"
+      ],
+      "expected": [
+        "screen: at each width every row's tick, value and placeholder name lie inside the card; long values end in an ellipsis; Apply is whole",
+        "fail if: anything is clipped or the chat column scrolls sideways"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-blanks-card.apply",
+          "quote": "the foot of the card"
+        }
+      ],
+      "covers_proof": [
+        "proof.upload-cards-with-long-names-and-many-rows"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - narrow-b'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.blanks-folds-after-apply",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.template-blanks-card",
+      "state": "transition",
+      "title": "After Apply the person's message reads 'Placeholders: N applied, M kept as written' and the card folds and reopens to read only",
+      "description": "The fold is how the lawyer sees what was decided; a card that stays open invites a second Apply.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - fold.docx', a blank NDA with 4 blanks marked and 1 unticked suggestion"
+      ],
+      "steps": [
+        "upload the file and wait for the blanks card",
+        "press Apply",
+        "read the chat",
+        "press the folded card",
+        "read it"
+      ],
+      "expected": [
+        "screen: a message from the person reads 'Placeholders: 4 applied, 1 kept as written'",
+        "screen: the card shows folded as 'Applied 4 placeholders · 1 kept as written'",
+        "screen: pressing it opens the rows to read, with no tick box or Apply that can be used",
+        "fail if: the card stays open, the counts differ, or the reopened card can be applied again"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.after-apply-the-card-folds",
+          "quote": "fold the card to \"Applied N placeholders · M kept as written\""
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-blanks-card.reopen",
+          "quote": "opens the folded card to read; nothing changes"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template 'QA test only - template-upload - fold'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.blanks-rename-keys",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.template-blanks-card",
+      "state": "keyboard",
+      "title": "On the blanks card, Enter finishes a placeholder rename, and an empty name finished with Escape puts the old name back",
+      "description": "Lawyers rename placeholders before Apply; a rename that cannot be finished by key, or that saves an empty name, breaks the fields made.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - rn.docx', a blank NDA with a blank named Party name"
+      ],
+      "steps": [
+        "upload and wait for the blanks card",
+        "click the placeholder name 'Party name', type 'Discloser', press Enter",
+        "click it again, clear it, press Escape"
+      ],
+      "expected": [
+        "screen: after Enter the row's name reads 'Discloser'",
+        "screen: after clearing the name and pressing Escape it reads 'Discloser' again, not an empty name",
+        "fail if: an empty name is kept, or Enter does not finish the rename"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-blanks-card.rename",
+          "quote": "Enter or Escape finishes, and an empty name puts the old one back"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - rn'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-upload.blanks-group-heading-and-add-box-words",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "screen": "screen.template-blanks-card",
+      "state": "words",
+      "title": "With several templates each group is headed '<name>  N of M', and + Add a placeholder shows its hint and its live count",
+      "description": "The words tell the lawyer which template a row belongs to and whether the text they typed is in the document.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - h1.docx' (an MSA) and 'QA test only - template-upload - h2.docx' (a DPA), each with blanks marked"
+      ],
+      "steps": [
+        "upload both, Build these, wait for the blanks card",
+        "read each group heading",
+        "open + Add a placeholder and read its first box",
+        "type a phrase that is not in the document, then '30 days' which is in it twice"
+      ],
+      "expected": [
+        "screen: each group heading reads '<template name>' then 'N of M' with N the ticked and M the rows of that group",
+        "screen: the first box's hint reads 'Text as it reads, e.g. 30 days'",
+        "screen: the live count reads 'Not in the document' for the missing phrase and '2×' for 30 days",
+        "fail if: a heading lacks N of M, or the count does not change as typed"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.the-blanks-card-groups-by-template",
+          "quote": "headed \"<name>  N of M\""
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-blanks-card.add-text",
+          "quote": "a live count shows N× or Not in the document"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - h'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.one-file-chosen-to-draft",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.start-uploading",
+      "state": "happy",
+      "title": "One DOCX chosen with Choose Files becomes a Draft v1 owned by the uploader, with one Activity line",
+      "description": "This is the plain path most lawyers take. It proves the Upload button starts the flow, nothing is grouped for one file, and the record and its history are right.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - one.docx', a blank English-law NDA with 3 blanks marked; no template named 'QA test only - template-upload - one' exists"
+      ],
+      "steps": [
+        "open /templates, New Template, Upload templates",
+        "press Choose Files and pick the file",
+        "press Upload",
+        "wait for the blanks card and press Apply",
+        "read the reply",
+        "reload /templates",
+        "open the new template's Activity"
+      ],
+      "expected": [
+        "screen: the chat's first message reads 'Turn this into a template.' with one chip; no grouping card shows",
+        "screen: the reply begins 'Made QA test only - template-upload - one as a draft.' and ends 'Tell me what to change, and publish it when it reads right.'",
+        "screen: one template card shows under the reply and the template opens beside the chat",
+        "screen: after the reload, 'QA test only - template-upload - one' is the top row, Status Draft, v1, Owner the uploader",
+        "screen: its Activity has one line reading 'created the template (uploaded QA test only - template-upload - one.docx)'",
+        "fail if: a grouping card or a content question shows, a second template is made, or the Activity line is missing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-uploading.r.upload-opens-a-chat",
+          "quote": "Turn this into a template."
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.upload-build-and-reply.r.makes-one-draft-per-template",
+          "quote": "created the template (uploaded <file>)"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.upload-build-and-reply.t.made-one",
+          "quote": "Made <name> as a draft."
+        }
+      ],
+      "covers_proof": [
+        "proof.upload-a-renamed-single-file-names-its-template"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template 'QA test only - template-upload - one'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.grouping-changed-by-chat",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.upload-group-and-name",
+      "state": "happy",
+      "title": "Typing 'put <file> in its own template' shows the grouping card again with one more template",
+      "description": "Lawyers will often disagree with a grouping; the only way to change it is to say so in the chat, so it must work.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "three English customer MSAs, same law and side: 'QA test only - template-upload - a.docx', 'QA test only - template-upload - b.docx', 'QA test only - template-upload - c.docx'"
+      ],
+      "steps": [
+        "upload the three",
+        "wait for the grouping card proposing 1 template",
+        "type 'put QA test only - template-upload - c in its own template' and send",
+        "read the new card"
+      ],
+      "expected": [
+        "screen: a new grouping card shows 2 templates, one of them from 'QA test only - template-upload - c' alone",
+        "stored: no legal-template row with a name starting 'QA test only - template-upload' is made by the change",
+        "fail if: the card does not change, or anything is built before Build these"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.the-grouping-changes-by-chat",
+          "quote": "show the grouping card again, changed"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.upload-group-and-name.r.files-are-grouped-as-extract-groups",
+          "quote": "where the person can split them"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - a'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.unclear-grouping-change-asks",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.upload-group-and-name",
+      "state": "bad-input",
+      "title": "Typing 'split them' on a grouping card asks with a card how to split, and changes nothing yet",
+      "description": "An unclear change must not be guessed: a guessed split builds templates the lawyer did not ask for.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "three same-four MSAs 'QA test only - template-upload - s1.docx' to 'QA test only - template-upload - s3.docx'"
+      ],
+      "steps": [
+        "upload the three",
+        "wait for the grouping card",
+        "type 'split them' and send"
+      ],
+      "expected": [
+        "screen: Clavia answers with a question card asking how to split, and no new grouping card shows until it is answered",
+        "fail if: the card is changed without asking, or a plain-text question with no card is the only answer"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.the-grouping-changes-by-chat",
+          "quote": "when it is unclear what they mean, Clavia asks"
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.x.harbor-in-its-own-template",
+          "quote": "Clavia would ask with a card"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - s'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.typed-go-ahead-confirms-grouping",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.upload-group-and-name",
+      "state": "after",
+      "title": "Typing 'go ahead' in place of pressing Build these confirms the grouping",
+      "description": "Many lawyers type rather than click. The typed words must confirm exactly as the button does.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "two different contracts 'QA test only - template-upload - t1.docx' (MSA) and 'QA test only - template-upload - t2.docx' (DPA)"
+      ],
+      "steps": [
+        "upload both",
+        "wait for the grouping card",
+        "type 'go ahead' and send"
+      ],
+      "expected": [
+        "screen: the flow goes on to the blanks card (or a new-or-version card first) exactly as after Build these",
+        "fail if: Clavia asks what 'go ahead' means, or nothing happens"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.build-these-or-yes-confirms",
+          "quote": "or types \"yes\", \"build\" or \"go ahead\""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - t'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.leave-out-one-agreement-of-a-pack",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.upload-group-and-name",
+      "state": "after",
+      "title": "Typing 'leave out the order form' on a pack's grouping card shows it again with the MSA only, and only the MSA is made",
+      "description": "A lawyer often wants only the main agreement from a pack; leaving one out must stop it being built.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - pack2.docx' holding an MSA and its Order Form"
+      ],
+      "steps": [
+        "upload the file",
+        "wait for the grouping card with two rows",
+        "type 'leave out the order form' and send",
+        "press Build these, then Apply",
+        "reload /templates"
+      ],
+      "expected": [
+        "screen: the new card has one row, 'QA test only - template-upload - pack2: MSA'",
+        "screen: after the reload exactly 1 new template from the pack is listed",
+        "fail if: the order form is still built"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.one-file-with-several-agreements",
+          "quote": "let the person keep both or leave one out"
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.x.the-northwind-pack",
+          "quote": "leave out the order form"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template from 'QA test only - template-upload - pack2'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.typed-apply-words-apply",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.upload-build-and-reply",
+      "state": "after",
+      "title": "Typing 'looks good' while the blanks card is up applies the list as it is",
+      "description": "Typing is the other way to apply; it must give the same template as the button.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - lg.docx', a blank NDA with 4 blanks marked"
+      ],
+      "steps": [
+        "upload and wait for the blanks card",
+        "note N, the ticked rows, M, the unticked rows, and the ticked rows' placeholder names",
+        "type 'looks good' and send",
+        "reload the new template's Fields tab"
+      ],
+      "expected": [
+        "screen: the person's message reads 'Placeholders: N applied, M kept as written' and the card folds to 'Applied N placeholders · M kept as written', with N and M as noted",
+        "screen: the reply begins 'Made QA test only - template-upload - lg as a draft.'",
+        "screen: the Fields tab lists exactly the N noted placeholder names",
+        "fail if: Clavia asks again, nothing is made, or N, M or the field names differ from the card"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.typed-apply-words-apply",
+          "quote": "\"apply\", \"go ahead\", \"looks good\", \"yes\" or \"ok\""
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.after-apply-the-card-folds",
+          "quote": "Applied N placeholders · M kept as written"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template 'QA test only - template-upload - lg'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.other-words-on-blanks-card-change-nothing",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.upload-build-and-reply",
+      "state": "bad-input",
+      "title": "Other typed words while the blanks card is up get the fixed line and change nothing",
+      "description": "A lawyer who types an instruction here could think it was done; the book says it is not, and says how to change the list.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - ow.docx', a blank NDA with 4 blanks marked"
+      ],
+      "steps": [
+        "upload and wait for the blanks card",
+        "type 'also make the notice period a field' and send",
+        "read Clavia's answer and the card"
+      ],
+      "expected": [
+        "screen: Clavia answers exactly 'Untick or rename them in the list above, then Apply. Or say “apply” and I'll use the list as it is.'",
+        "screen: the card's rows and ticks are unchanged and no template is made",
+        "fail if: a row is added or ticked, or a template is built"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.typed-apply-words-apply",
+          "quote": "Untick or rename them in the list above, then Apply."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - ow'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.unticked-deal-value-listed",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.upload-read-template-files",
+      "state": "after",
+      "title": "A filled-in value the lawyer unticks stays written and the reply names it as a deal value left in the wording",
+      "description": "Leaving a client's name in a template is a privacy risk; the book keeps the lawyer's choice but must say so.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - filled.docx', a filled-in NDA naming the party 'Brightwell Ltd'"
+      ],
+      "steps": [
+        "upload and wait for the blanks card",
+        "untick the row 'Brightwell Ltd'",
+        "press Apply",
+        "read the reply",
+        "reload the template"
+      ],
+      "expected": [
+        "screen: the reply holds one line naming 'Brightwell Ltd' as a deal value left in the wording",
+        "screen: after the reload the wording still reads 'Brightwell Ltd' and no field holds it",
+        "fail if: the value is made a field anyway, or the reply says nothing of it"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.an-unticked-deal-value",
+          "quote": "list it in the reply under Please check as a deal value left in the wording"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template 'QA test only - template-upload - filled'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.renamed-placeholder-is-the-field",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.upload-build-and-reply",
+      "state": "after",
+      "title": "A placeholder renamed on the blanks card is the field's name after Apply, an ordinary field with no suggested mark",
+      "description": "The rename is the lawyer's decision; a field kept under Clavia's name, or marked suggested, undoes it.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - rf.docx', a blank NDA with a blank Clavia names 'Party name'"
+      ],
+      "steps": [
+        "upload and wait for the blanks card",
+        "rename 'Party name' to 'Discloser'",
+        "Apply",
+        "reload the template's Fields tab"
+      ],
+      "expected": [
+        "screen: the Fields tab lists 'Discloser' and not 'Party name'",
+        "screen: no field shows a suggested mark or a Keep All control",
+        "fail if: the old name is kept or a suggested mark shows"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.a-ticked-row-is-an-ordinary-field",
+          "quote": "an ordinary field of the template with no \"suggested\" mark and no Keep All afterwards"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template 'QA test only - template-upload - rf'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.add-a-placeholder-only-when-found",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.upload-build-and-reply",
+      "state": "bad-input",
+      "title": "+ Add a placeholder adds nothing for words not in the document, and adds a ticked row for words that are",
+      "description": "A placeholder for words that are not there would make a field with no place; the book allows an add only when found and named.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - add.docx', whose text holds '45 days' once and no 'ninety days'"
+      ],
+      "steps": [
+        "upload and wait for the blanks card",
+        "open + Add a placeholder, type 'ninety days' and the name 'Term'",
+        "try to add",
+        "clear it, type '45 days' and the name 'Payment period'",
+        "add",
+        "Apply and reload the Fields tab"
+      ],
+      "expected": [
+        "screen: for 'ninety days' the count reads 'Not in the document' and no row is added",
+        "screen: for '45 days' the count reads '1×' and a ticked row 'Payment period' is added",
+        "screen: after the reload the Fields tab lists 'Payment period'",
+        "fail if: a row is added for text not in the document"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-blanks-card.add",
+          "quote": "it adds only when the words are found and named"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template 'QA test only - template-upload - add'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.removing-every-file-turns-upload-off",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.start-uploading",
+      "state": "empty-input",
+      "title": "Adding two files then removing both turns Upload off again and reads 'Upload'",
+      "description": "A dialog that keeps Upload on after the list empties would start a chat with no file.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - e1.docx' and 'QA test only - template-upload - e2.docx'"
+      ],
+      "steps": [
+        "open the dialog, choose both",
+        "press Remove × on each",
+        "read the footer, press Upload"
+      ],
+      "expected": [
+        "screen: the main button reads 'Upload' and is disabled",
+        "screen: pressing it opens no chat; History holds no new chat",
+        "fail if: Upload is enabled or a chat opens"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-uploading.r.upload-opens-a-chat",
+          "quote": "is off while the list holds no file"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.spaces-only-context",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.start-uploading",
+      "state": "empty-input",
+      "title": "A Context note of only spaces is not posted as a blank message",
+      "description": "A blank first message would hide what was asked; the book says the note is posted when one was typed, and is silent on a note of spaces.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - sp.docx'"
+      ],
+      "steps": [
+        "open the dialog, choose the file",
+        "type five spaces into Context",
+        "press Upload",
+        "read the first message and the steps"
+      ],
+      "expected": [
+        "screen: the first message reads 'Turn this into a template.' with one chip, and no 'Read your note' step shows",
+        "fail if: the first message is blank or only spaces, or a Read your note step shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-uploading.r.upload-opens-a-chat",
+          "quote": "or the Context note when one was typed"
+        },
+        {
+          "kind": "judgement",
+          "ref": "judgement",
+          "quote": "a note of only spaces is not a typed note"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - sp'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.double-press-upload-one-chat",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.start-uploading",
+      "state": "same-time",
+      "title": "Two fast clicks on Upload open one chat, not two",
+      "description": "A double click on a slow tenant is common; two chats would read and build the same files twice.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - dbl.docx'"
+      ],
+      "steps": [
+        "open the dialog, choose the file",
+        "double-click Upload within 100 ms",
+        "open History"
+      ],
+      "expected": [
+        "screen: exactly 1 new chat with the chip 'QA test only - template-upload - dbl' is in History",
+        "fail if: 2 chats are made"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-dialog-while-its-call-runs",
+          "quote": "turn its main button off and show that it is working"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - dbl'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.leave-mid-way-and-come-back",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.upload-group-and-name",
+      "state": "half-way",
+      "title": "Leaving the chat while the grouping card waits and reopening it from History finds the card still answerable, with nothing built",
+      "description": "Lawyers get pulled away; if leaving loses the card, the files must be uploaded again.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "two contracts 'QA test only - template-upload - hw1.docx' and 'QA test only - template-upload - hw2.docx'"
+      ],
+      "steps": [
+        "upload both and wait for the grouping card",
+        "go to /templates",
+        "open the chat again from History",
+        "press Build these"
+      ],
+      "expected": [
+        "screen: the reopened chat holds every message and the grouping card with an active Build these",
+        "stored: no template starting 'QA test only - template-upload - hw' exists before Build these",
+        "screen: Build these goes on to the next card",
+        "fail if: the card is gone or dead, or a template was built while away"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.leaving-the-chat-loses-nothing",
+          "quote": "the card that was waiting still there to answer"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - hw'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.repository-file-from-add-from",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.start-uploading",
+      "state": "after",
+      "title": "Add From lists only connected sources and the Repository; a Repository file joins the list with a source mark",
+      "description": "Lawyers keep templates in the Repository; a source that is offered but not connected leads nowhere.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "the Repository holds 'QA test only - template-upload - repo.docx'; on the tenant SharePoint is connected and OneDrive is not"
+      ],
+      "steps": [
+        "open the dialog, press Add From",
+        "read the menu",
+        "pick Repository, choose the file",
+        "read the row",
+        "close the dialog with Cancel, then remove 'QA test only - template-upload - repo.docx' from the Repository (the file the run made)"
+      ],
+      "expected": [
+        "screen: the menu lists Repository and SharePoint, and does not list OneDrive",
+        "screen: the row reads 'QA test only - template-upload - repo' with a source mark",
+        "fail if: an unconnected source shows, or the row has no source mark"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection",
+          "quote": "leave out a source that is not connected, and offer the Repository only to a Legal role"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.upload-templates-dialog.file-row",
+          "quote": "a source mark when it did not come from the computer"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 Repository file 'QA test only - template-upload - repo.docx', made for the run by actor.lawyer and removed in the last step",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-upload.drop-of-mixed-files-on-the-list",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.start-uploading",
+      "state": "bad-input",
+      "title": "Dropping a .docx and a .zip on the list opens the dialog with the .docx only and the wrong-type line",
+      "description": "The drop path skips Choose Files; the type rule must hold there too.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - dz.docx' and 'QA test only - template-upload - dz.zip'"
+      ],
+      "steps": [
+        "open /templates",
+        "drop both files on the list",
+        "read the dialog and the message"
+      ],
+      "expected": [
+        "screen: the dialog opens with 1 row, 'QA test only - template-upload - dz', and the message reads 'Only PDF, DOC or DOCX files can be added'",
+        "fail if: the zip is listed or no message shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-uploading.r.only-pdf-doc-docx",
+          "quote": "refuse that file as it is added and keep the others"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-upload.legal-admin-may-upload",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.start-uploading",
+      "state": "who-may",
+      "title": "A Legal Admin sees Upload templates and can upload",
+      "description": "Legal Admins look after the library and must be able to bring in paper.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a Legal Admin (actor.legal-admin)",
+        "'QA test only - template-upload - la.docx'"
+      ],
+      "steps": [
+        "open /templates, New Template, Upload templates",
+        "choose the file and Upload"
+      ],
+      "expected": [
+        "screen: the menu shows 'Upload templates' and the dialog opens",
+        "screen: a chat opens with 'Turn this into a template.'",
+        "fail if: the item is missing or the upload is refused"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-uploading.r.who-may",
+          "quote": "Any Legal role (Legal Admin, Senior, Junior)."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - la'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-upload.legal-junior-may-upload",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.start-uploading",
+      "state": "who-may",
+      "title": "A Legal Junior sees Upload templates and can upload",
+      "description": "Juniors are a Legal role; refusing them would leave half the team unable to add their paper.",
+      "actor": "actor.lawyer-junior",
+      "preconditions": [
+        "signed in as a Legal Junior (actor.lawyer-junior)",
+        "'QA test only - template-upload - lj.docx'"
+      ],
+      "steps": [
+        "open /templates, New Template, Upload templates",
+        "choose the file and Upload",
+        "wait for the blanks card and Apply",
+        "reload /templates"
+      ],
+      "expected": [
+        "screen: the chat opens and the reply begins 'Made'",
+        "screen: the list shows 'QA test only - template-upload - lj' owned by the Junior",
+        "fail if: the item is missing or the upload is refused"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-uploading.r.who-may",
+          "quote": "Any Legal role (Legal Admin, Senior, Junior)."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template 'QA test only - template-upload - lj'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-upload.one-chat-is-the-conversation-of-each-template",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.upload-build-and-reply",
+      "state": "ripple",
+      "title": "Two templates made in one Upload chat each open that same chat from Edit with Chat, and History titles it after the template",
+      "description": "The chat holds why each template reads as it does. If the second template opens a new chat, that record is lost.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - cv1.docx' (an MSA) and 'QA test only - template-upload - cv2.docx' (a DPA)"
+      ],
+      "steps": [
+        "upload both, Build these, Apply",
+        "open the second template's page, press Edit with Chat",
+        "note the chat's address",
+        "do the same for the first",
+        "open History"
+      ],
+      "expected": [
+        "screen: both open the same chat address, each with its own template beside it",
+        "screen: History lists the chat once, titled after a template it made",
+        "fail if: a second chat opens, or History titles it 'Upload templates'"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-chat-a-template-was-made-in-is-its-conversation",
+          "quote": "when one chat made several templates it is the conversation of all of them"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.upload-build-and-reply~legal-template.l.conversation",
+          "quote": "the Upload chat is kept in History, titled after the template"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 2 templates 'QA test only - template-upload - cv1', 'QA test only - template-upload - cv2'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-upload.reload-while-card-waits",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.upload-build-and-reply",
+      "state": "reload",
+      "title": "Reloading the chat's address while the blanks card waits shows the same card, still answerable",
+      "description": "A reload is the first thing a lawyer tries when a page looks stuck; it must not lose the card.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - rl.docx'"
+      ],
+      "steps": [
+        "upload and wait for the blanks card",
+        "reload the page",
+        "press Apply"
+      ],
+      "expected": [
+        "screen: after the reload the blanks card shows with the same rows and ticks",
+        "screen: Apply makes exactly 1 template",
+        "fail if: the card is gone or Apply makes 2 templates"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.leaving-the-chat-loses-nothing",
+          "quote": "keep the chat as it stands"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template 'QA test only - template-upload - rl'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-upload.other-lawyer-opens-the-chat-address",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.start-uploading",
+      "state": "deep-link",
+      "title": "Another Legal person who opens the Upload chat's address does not see its files or cards",
+      "description": "Nobody else is in an Upload chat; the files may hold client deal values. Reaching it by address would leak them.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "actor.lawyer has an Upload chat for 'QA test only - template-upload - dl.docx' waiting on its blanks card",
+        "signed in as actor.legal-admin in a separate session"
+      ],
+      "steps": [
+        "as actor.lawyer note the chat's address",
+        "as actor.legal-admin open that address"
+      ],
+      "expected": [
+        "screen: the Legal Admin sees no message, chip or card of that chat",
+        "fail if: the chat's messages or cards show"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.upload-build-and-reply.r.the-person-owns-each-template-and-no-one-else-is-added",
+          "quote": "the chat was opened by the Upload, so nobody else is in it"
+        },
+        {
+          "kind": "judgement",
+          "ref": "judgement",
+          "quote": "what another person sees at the address is not written"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - dl'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-upload.back-after-upload",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.start-uploading",
+      "state": "back",
+      "title": "Browser back from the new Upload chat returns to the Templates list with no dialog and keeps the chat",
+      "description": "Back is how people undo a step; it must neither reopen the dialog with stale files nor lose the chat.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - bk.docx'"
+      ],
+      "steps": [
+        "upload the file",
+        "once the chat opens press Back",
+        "open History"
+      ],
+      "expected": [
+        "screen: the address is /templates and no Upload Templates dialog is open",
+        "screen: History holds the new chat",
+        "fail if: the dialog reopens or the chat is gone"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement",
+          "ref": "judgement",
+          "quote": "the book has no rule for Back after Upload"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - bk'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-upload.apply-in-two-tabs",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.upload-build-and-reply",
+      "state": "second-tab",
+      "title": "The same Upload chat open in two tabs: Apply in the first, then Apply in the second makes no second template",
+      "description": "Lawyers keep tabs open; a second Apply on a stale card would make a duplicate template.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - 2t.docx'"
+      ],
+      "steps": [
+        "upload and wait for the blanks card",
+        "open the chat's address in a second tab",
+        "press Apply in tab 1",
+        "press Apply in tab 2",
+        "reload /templates"
+      ],
+      "expected": [
+        "screen: the list holds exactly 1 template 'QA test only - template-upload - 2t'",
+        "fail if: 2 templates are made"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.upload-build-and-reply.r.the-building-steps",
+          "quote": "with no second template or version"
+        },
+        {
+          "kind": "judgement",
+          "ref": "judgement",
+          "quote": "the rule names a lost answer, not a second tab"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: 1 template 'QA test only - template-upload - 2t'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-upload.offline-on-upload",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.start-uploading",
+      "state": "offline",
+      "title": "Offline when Upload is pressed keeps the dialog with its files and note and says the upload did not start",
+      "description": "Losing the files and the typed note on a dropped link forces the lawyer to start again.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - off.docx'"
+      ],
+      "steps": [
+        "open the dialog, choose the file, type 'Keep governing law as a field' into Context",
+        "go offline",
+        "press Upload"
+      ],
+      "expected": [
+        "screen: the dialog stays open with the file row and the note",
+        "screen: a message says the upload did not start",
+        "screen: no chat is in History",
+        "fail if: the dialog closes and the files and note are lost, or an empty chat is made"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-dialog-while-its-call-runs",
+          "quote": "keep it open with its message when the call is refused"
+        },
+        {
+          "kind": "judgement",
+          "ref": "judgement",
+          "quote": "the rule names a refusal, not a dropped connection"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-upload.very-large-file",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-upload",
+      "action": "legal-template.start-uploading",
+      "state": "large-input",
+      "title": "A 300-page, 40 MB DOCX is accepted and read, or refused with a reason, never left spinning",
+      "description": "Long master agreements exist; the book names no size limit, so the outcome must at least be said.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-upload - big.docx', 300 pages, 40 MB"
+      ],
+      "steps": [
+        "upload the file",
+        "wait up to 10 minutes"
+      ],
+      "expected": [
+        "screen: within 10 minutes either the blanks card shows or a step shows failed with a reason and Try again",
+        "fail if: a working step spins past 10 minutes with no reason"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-turn.r.a-failed-step-offers-try-again",
+          "quote": "show on that step the reason it failed and a Try again button"
+        },
+        {
+          "kind": "judgement",
+          "ref": "judgement",
+          "quote": "the book sets no file size limit for Upload"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-upload - big'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    }
+  ]
+}

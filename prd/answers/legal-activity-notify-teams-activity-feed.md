@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Channel (`actor.channel`).
-- **Started from:** Channel (outside); the action Post the one standard "request created" message, in the thread or in the form's direct message; the action Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread; the action Send legal's reply to the asker out to the joined channel thread or mail; the action Answer an edit of the Teams post that raised a request with a private note, and change nothing.
+- **Started from:** Channel (outside); the action Post the one standard "request created" message, in the thread or in the form's direct message; the action Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread; the action Send legal's reply to the asker out to the joined channel thread or mail; the action Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing; the action Tell a person in Slack, Teams and by email that a request has been assigned to them; the action Send each person a daily digest of the work assigned to them, every working day at their time, in Slack, Teams and by email.
 - **Where the code starts it:** `actor.channel`.
 - **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
@@ -22,7 +22,9 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 Not built yet (`ours: no-code-yet`). In Teams, anything Clavia sends a person directly also appears
 in that person's Activity feed, with a badge: the request-created card in their 1:1 chat, an update
-or legal's message in that chat, and the private note about an edited post. A person Clavia
+or legal's message in that chat, the private note about an edited post, and since 2026-11-27 a
+New assignment card (legal-activity.tell-the-assignee) and the daily digest
+(legal-request.send-daily-digest). A person Clavia
 @-mentions in a conversation, the requester or anybody tagged with them, also gets it in their
 Activity feed. Nothing is written on the request.
 

@@ -1,0 +1,3722 @@
+{
+  "feature": "feat.template-review",
+  "part": "part-3-templates",
+  "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+  },
+  "not_applicable": [
+    {
+      "screen": "screen.template-comments",
+      "state": "long-content",
+      "reason": "proof.template-comments-long-content is the whole cell (30 threads, 1,500-character comments, 400-word quotes, at 1280 and 390 wide); a case here would only re-run it"
+    },
+    {
+      "screen": "screen.template-share-dialog",
+      "state": "transition",
+      "reason": "the book names no focus place for the dialog's open or its × close (book hole, see the note)"
+    },
+    {
+      "screen": "screen.template-share-dialog",
+      "state": "empty",
+      "reason": "the dialog always lists the owner first (legal-template.share.r.the-owner-is-first-and-stays), so it is never empty"
+    },
+    {
+      "screen": "screen.template-share-dialog",
+      "state": "error",
+      "reason": "no decided rule gives the dialog's words for a failed read or a refused change (book hole, see the note); the failed add is proof.template-share-a-share-that-is-not-saved"
+    },
+    {
+      "screen": "screen.template-share-dialog",
+      "state": "deleted-item",
+      "reason": "the dialog names people only, and no decided rule says what it shows for a person who has left the company (book hole, see the note)"
+    },
+    {
+      "screen": "screen.template-share-dialog",
+      "state": "long-content",
+      "reason": "proof.template-share-dialog-long-content and proof.tpl-make-dialogs-and-share-long-names-stay-inside-at-two-widths cover long names at 1280 and 390; the narrow case adds 1024 and 768"
+    },
+    {
+      "screen": "screen.template-thread-delete-dialog",
+      "state": "transition",
+      "reason": "the book names no focus place after a dialog opened from a menu item is cancelled (book hole, see the note)"
+    },
+    {
+      "screen": "screen.template-thread-delete-dialog",
+      "state": "empty",
+      "reason": "the dialog always holds its one question, Delete this thread?, and two buttons"
+    },
+    {
+      "screen": "screen.template-thread-delete-dialog",
+      "state": "loading",
+      "reason": "the dialog reads nothing; it draws at once (screen.template-thread-delete-dialog.k.before-first-answer)"
+    },
+    {
+      "screen": "screen.template-thread-delete-dialog",
+      "state": "error",
+      "reason": "a delete on a thread someone else changed is proof.template-comment-two-people-on-one-thread; the dialog itself reads nothing that can fail"
+    },
+    {
+      "screen": "screen.template-thread-delete-dialog",
+      "state": "deleted-item",
+      "reason": "a thread deleted by another person while this dialog is open is proof.template-comment-two-people-on-one-thread, order 1"
+    },
+    {
+      "screen": "screen.template-thread-delete-dialog",
+      "state": "long-content",
+      "reason": "the dialog names no thread, person or words; it holds one fixed question and two buttons"
+    },
+    {
+      "screen": "screen.template-page",
+      "state": "empty",
+      "reason": "owned by feat.template-page"
+    },
+    {
+      "screen": "screen.template-page",
+      "state": "loading",
+      "reason": "owned by feat.template-page"
+    },
+    {
+      "screen": "screen.template-page",
+      "state": "error",
+      "reason": "owned by feat.template-page"
+    },
+    {
+      "screen": "screen.template-page",
+      "state": "transition",
+      "reason": "owned by feat.template-page"
+    },
+    {
+      "screen": "screen.template-page",
+      "state": "long-content",
+      "reason": "proof.template-page-suggestion-marks-long-content covers long suggestion marks; the page's other long content is owned by feat.template-page"
+    },
+    {
+      "screen": "screen.thread-screen",
+      "state": "normal",
+      "reason": "owned by feat.chat-threads"
+    },
+    {
+      "screen": "screen.thread-screen",
+      "state": "empty",
+      "reason": "owned by feat.chat-threads"
+    },
+    {
+      "screen": "screen.thread-screen",
+      "state": "loading",
+      "reason": "owned by feat.chat-threads"
+    },
+    {
+      "screen": "screen.thread-screen",
+      "state": "error",
+      "reason": "owned by feat.chat-threads"
+    },
+    {
+      "screen": "screen.thread-screen",
+      "state": "deleted-item",
+      "reason": "owned by feat.chat-threads"
+    },
+    {
+      "screen": "screen.thread-screen",
+      "state": "long-content",
+      "reason": "owned by feat.chat-threads"
+    },
+    {
+      "screen": "screen.thread-screen",
+      "state": "narrow",
+      "reason": "owned by feat.chat-threads"
+    },
+    {
+      "screen": "screen.thread-screen",
+      "state": "transition",
+      "reason": "owned by feat.chat-threads"
+    },
+    {
+      "screen": "screen.thread-screen",
+      "state": "keyboard",
+      "reason": "owned by feat.chat-threads"
+    },
+    {
+      "screen": "screen.thread-screen",
+      "state": "words",
+      "reason": "the chat share's warning words for a template's chat are proof.template-share-the-shared-chat-warning (legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal); a case here would only re-run it"
+    },
+    {
+      "screen": null,
+      "action": "legal-template.share",
+      "state": "linked-gone",
+      "reason": "proof.template-share-on-a-template-deleted-while-the-dialog-is-open is the whole cell (the cut qa.flow.template-review.share-on-a-deleted-template only re-ran it)"
+    },
+    {
+      "screen": null,
+      "action": "legal-template.share",
+      "state": "same-time",
+      "reason": "proof.template-share-two-changes-at-once is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template.share",
+      "state": "half-way",
+      "reason": "proof.template-share-a-share-that-is-not-saved is the whole cell; its words are a book hole (see the note)"
+    },
+    {
+      "screen": null,
+      "action": "legal-template.share",
+      "state": "not-found",
+      "reason": "proof.template-share-the-people-picker-finds-no-one is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template.share",
+      "state": "empty-input",
+      "reason": "the add box sends nothing until a person is picked (legal-template.share .k.empty-input is n/a in the book)"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-comment.add",
+      "state": "empty-input",
+      "reason": "proof.template-comment-an-empty-comment-or-reply-is-not-sent is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-comment.add",
+      "state": "not-allowed",
+      "reason": "proof.template-comment-who-sees-and-who-writes is the whole cell; qa.access.template-review.share-who-may-published-only-viewer adds the published-only viewer"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-comment.add",
+      "state": "half-way",
+      "reason": "proof.template-comment-a-lost-answer-is-looked-for-once is the whole cell; qa.access.template-review.comment-send-offline adds offline"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-comment.add",
+      "state": "history",
+      "reason": "proof.template-comment-each-action-writes-one-activity-line is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-comment.reply",
+      "state": "not-allowed",
+      "reason": "proof.template-comment-a-resolved-thread-has-no-reply-box is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-comment.reply",
+      "state": "same-time",
+      "reason": "proof.template-comment-two-people-on-one-thread is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-comment.resolve",
+      "state": "not-allowed",
+      "reason": "proof.template-comment-who-may-resolve-and-reopen is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-comment.resolve",
+      "state": "same-time",
+      "reason": "proof.template-comment-two-people-on-one-thread is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-comment.reopen",
+      "state": "not-allowed",
+      "reason": "proof.template-comment-who-may-resolve-and-reopen is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-comment.delete",
+      "state": "same-time",
+      "reason": "proof.template-comment-two-people-on-one-thread is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-comment.delete",
+      "state": "history",
+      "reason": "proof.template-comment-delete-asks-takes-the-thread-keeps-the-line is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-suggestion.create",
+      "state": "not-allowed",
+      "reason": "proof.template-suggestion-only-who-may-change-makes-one is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-suggestion.accept",
+      "state": "not-allowed",
+      "reason": "proof.template-suggestion-only-the-owner-and-legal-admins-settle is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-suggestion.accept",
+      "state": "same-time",
+      "reason": "proof.template-suggestion-already-settled-is-not-settled-again and proof.template-suggestion-two-on-the-same-words are the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-suggestion.accept",
+      "state": "half-way",
+      "reason": "proof.template-suggestion-an-accept-lands-whole-or-not-at-all is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-suggestion.accept",
+      "state": "linked-gone",
+      "reason": "proof.template-suggestion-whose-text-or-field-is-gone; qa.ui.template-review.suggestion-mark-gone-text adds the Commenter"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-suggestion.reject",
+      "state": "not-allowed",
+      "reason": "proof.template-suggestion-only-the-owner-and-legal-admins-settle is the whole cell"
+    },
+    {
+      "screen": null,
+      "action": "legal-template-suggestion.reject",
+      "state": "same-time",
+      "reason": "proof.template-suggestion-already-settled-is-not-settled-again is the whole cell"
+    },
+    {
+      "screen": "screen.template-thread-delete-dialog",
+      "state": "words",
+      "reason": "qa.ui.template-review.delete-dialog-normal reads 'Delete this thread?', 'Cancel' and 'Delete' letter for letter; 'Delete thread' and 'Thread deleted' with Undo are read by qa.ui.template-review.comments-pane-words (the duplicate delete-dialog-words was merged)"
+    }
+  ],
+  "cases": [
+    {
+      "id": "qa.ui.template-review.comments-pane-normal",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "state": "normal",
+      "title": "The Comments pane draws its header, the three tabs with counts, and the button's number equals the Open count",
+      "description": "Everyone who works on a draft reads the pane to see what is still open. If the tab counts and the header number disagree, an owner publishes believing nothing is open.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'",
+        "actor.lawyer added a second thread with + Comment, then resolved it"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "wait for the page and the Comments count to settle",
+        "read the Comments button's number",
+        "press Comments",
+        "read the pane's header and each tab's label and count"
+      ],
+      "expected": [
+        "screen: the pane's header reads 'Comments', then '+ Comment', then '×' at its right end",
+        "screen: the tabs read All 2, Open 1 and Resolved 1",
+        "screen: the Comments button in the page header shows 1, equal to the Open tab's count",
+        "fail if: a tab or its count is missing, the button's number differs from Open's count, or + Comment sits outside the pane's header"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.r.threads-open-first-then-in-wording-order",
+          "quote": "show the number of open threads on the Comments button"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-comments.add-comment",
+          "quote": "the pane's header, after the title Comments"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/template-chat.js",
+          "quote": "'aria-label': 'Close Comments'"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-comment-open-first-then-in-wording-order"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.comments-pane-empty-for-a-commenter",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "state": "empty",
+      "title": "A Commenter opening the pane of a template with no thread reads the empty lines and still gets + Comment",
+      "description": "The proof reads the empty pane as the owner. A Commenter is the person the pane exists for; if their empty pane hides + Comment they cannot start the first thread.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T has no thread"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer-2 (Commenter)",
+        "press Comments",
+        "wait for the threads read to answer",
+        "read the pane"
+      ],
+      "expected": [
+        "screen: the pane reads 'No comments yet' and 'Select any words in the template and choose Comment.' letter for letter",
+        "screen: '+ Comment' is drawn in the pane's header and is enabled",
+        "screen: the Comments button shows no number",
+        "fail if: the pane is blank, + Comment is missing or disabled for the Commenter, or the button shows 0"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.r.the-empty-pane-says-how-to-comment",
+          "quote": "No comments yet"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-comments.add-comment",
+          "quote": "as the owner, a Legal Admin, an Editor or a Commenter"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/template-chat.js",
+          "quote": "Select any words in the template and choose Comment."
+        }
+      ],
+      "covers_proof": [
+        "proof.template-comment-the-empty-pane"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.comments-tab-with-no-thread",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "state": "empty",
+      "title": "The Open tab with every thread resolved says 'No open threads.' and the Resolved tab with none says 'No resolved threads.'",
+      "description": "Once every thread is resolved, a reviewer on the Open tab must read that nothing is left, not a blank list that looks like a failed read.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "press Comments",
+        "open the Resolved tab and read the list",
+        "on the thread's ⋯ pick Resolve thread",
+        "open the Open tab and read the list"
+      ],
+      "expected": [
+        "screen: with 0 resolved threads, the Resolved tab's list reads 'No resolved threads.'",
+        "screen: after the resolve, the Open tab's list reads 'No open threads.' and Open's count reads 0",
+        "fail if: either tab draws a blank list, or shows 'No comments yet' while a thread exists"
+      ],
+      "oracle": [
+        {
+          "kind": "proto",
+          "ref": "prototype/src/template-chat.js",
+          "quote": "No open threads."
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/template-chat.js",
+          "quote": "No resolved threads."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.comments-count-loading",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "state": "loading",
+      "title": "While the threads read is out, the Comments count shows a still placeholder; a read under 300 ms shows none",
+      "description": "The page draws in pieces. A count that flashes 0 before the real number makes a reviewer think the threads were lost.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer with the threads read held 3 seconds in the browser's network layer",
+        "read the Comments button and the wording every 100 ms until the read answers",
+        "reload with no hold and sample the Comments button every 50 ms for the first second"
+      ],
+      "expected": [
+        "screen: during the hold the wording is drawn and the Comments button shows a still placeholder (no number, no spinning element)",
+        "screen: when the read answers, the button shows 1",
+        "screen: with no hold (read under 300 ms) no placeholder is drawn on any sample: the button goes straight to 1",
+        "fail if: the button shows 0 or another number before the read answers, the wording waits on the threads read, or a placeholder flashes on a fast read"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-template-page-loads-in-pieces",
+          "quote": "a still placeholder in the side panel, the Comments count and the Versions list"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.comments-read-fails",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "state": "error",
+      "title": "A failed threads read shows 'Couldn't load' with Try again in the pane, and the rest of the page stays",
+      "description": "If the threads read fails and the pane shows the empty lines, a reviewer believes there are no comments and publishes over open questions.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer while the browser fails the threads read once (HTTP 500)",
+        "press Comments",
+        "read the pane",
+        "press Try again"
+      ],
+      "expected": [
+        "screen: the pane reads 'Couldn't load' with a 'Try again' control, and not 'No comments yet'",
+        "screen: the wording and the header stay drawn",
+        "screen: after Try again the pane lists the 1 thread",
+        "fail if: the pane shows the empty lines, the whole page shows an error, or Try again does nothing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-template-page-loads-in-pieces",
+          "quote": "a read that fails shows \"Couldn't load\" in its own place with Try again, and the rest of the page stays"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.thread-whose-words-are-gone",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "state": "deleted-item",
+      "title": "A thread whose words were changed away stays listed, readable by a Commenter, and lights nothing",
+      "description": "The proof reads this as the owner; a Commenter who asked the question must still find it after the Editor rewrote the clause.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'",
+        "actor.requester (Editor) then replaced all of clause 7 with 'Notice is given within thirty days.'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer-2",
+        "scroll the wording to clause 1",
+        "press Comments",
+        "click the thread"
+      ],
+      "expected": [
+        "screen: the pane lists the thread with its comment 'QA test only - template-review - thread' and its author",
+        "screen: after the click no words in the wording are lit and clause 1 stays on show",
+        "fail if: the thread is missing, its comment is gone, or the click lights or scrolls to other words"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.r.a-thread-outlives-its-words",
+          "quote": "keep the thread, with its comments and replies, and light nothing when it is clicked"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-comment-a-thread-outlives-its-words"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.comments-pane-narrow",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the pane, its tabs, a thread's ⋯ and the Reply box stay whole and nothing scrolls sideways",
+      "description": "Lawyers review on laptops and split screens. A clipped ⋯ hides Resolve and Delete; a clipped Reply box stops a reply.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer at 1024 x 768",
+        "press Comments",
+        "measure the pane, the tabs, the thread's ⋯ and its Reply box",
+        "resize to 768 x 1024 and measure again"
+      ],
+      "expected": [
+        "screen: at both widths every tab label and count, the thread's author, time and ⋯, and the Reply box lie inside the pane's box",
+        "screen: document.documentElement.scrollWidth equals clientWidth at both widths",
+        "fail if: a count, a name, a time, the ⋯ or the Reply box is cut, or the page scrolls sideways"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "proof.template-comments-long-content",
+          "quote": "or the page scrolls sideways"
+        },
+        {
+          "kind": "book",
+          "ref": "proof.template-comments-long-content",
+          "quote": "each thread's author name, time and ⋯ are whole and inside the thread's box"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.comments-pane-folds-side-panel",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "state": "transition",
+      "title": "Opening Comments folds the side panel; closing the pane brings back the tab that was open, with no second draw",
+      "description": "The page keeps one side open at a time. If closing the pane loses the Activity tab the reviewer was on, or the wording jumps twice, reading a long template is tiring.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "open the Activity tab of the side panel",
+        "note the wording's left edge x",
+        "press Comments",
+        "read whether the side panel shows",
+        "press × in the pane's header",
+        "read the side panel's open tab and the wording's left edge"
+      ],
+      "expected": [
+        "screen: while the pane is open the side panel is folded (not drawn)",
+        "screen: after ×, the side panel is back with the Activity tab open",
+        "screen: across the open and the close, the pane and the side panel are each drawn once (no frame shows both, or neither, for more than one animation)",
+        "fail if: both sides show at once, the side panel comes back on another tab, or the wording jumps more than once"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.one-side-open-at-a-time",
+          "quote": "fold the side panel, and bring the side panel back when Comments closes"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-comments.close",
+          "quote": "closes the pane and brings the side panel back"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.comments-pane-keyboard",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "state": "keyboard",
+      "title": "Tab reaches + Comment, the tabs and a thread's ⋯; Escape closes the ⋯ with focus back on it",
+      "description": "A reviewer who works from the keyboard must reach every control of the pane the way they do on the Intake list.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "press Comments",
+        "press Tab repeatedly from the pane's header and record document.activeElement each time",
+        "with focus on the thread's ⋯ press Enter",
+        "press ↓ then Escape"
+      ],
+      "expected": [
+        "screen: Tab reaches '+ Comment', '×', each of All, Open and Resolved, and the thread's ⋯",
+        "screen: Enter on ⋯ opens its menu; ↓ moves to the next item; Escape closes the menu and focus returns to the ⋯",
+        "fail if: a control is skipped by Tab, Escape leaves the menu open, or focus lands on the page body after Escape"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-keys-follow-the-intake-list",
+          "quote": "Escape closes it, with focus going back to the control that opened it"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.comments-pane-words",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "state": "words",
+      "title": "Every label and message of the comment flow matches the book letter for letter",
+      "description": "These are the words a Commenter sees every day. A different word ('Resolve' for 'Resolve thread') breaks the help pages and the tests that read them.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "press Comments and read the header, the tabs and the thread's Reply box",
+        "open the thread's ⋯ and read its items",
+        "pick Resolve thread and read the message",
+        "open Resolved, open the thread's ⋯ and read its items",
+        "pick Reopen thread and read the message",
+        "pick Delete thread in its ⋯, press Delete and read the message",
+        "select 'Notice' in clause 7 and read the button over it"
+      ],
+      "expected": [
+        "screen: the pane title reads 'Comments' and the header button '+ Comment'; the tabs read 'All', 'Open', 'Resolved'",
+        "screen: an open thread's ⋯ reads 'Resolve thread' then 'Delete thread'; a resolved thread's reads 'Reopen thread' then 'Delete thread'",
+        "screen: the messages read 'Thread resolved', 'Thread reopened' and 'Thread deleted', each with 'Undo'",
+        "screen: the button over selected words reads 'Comment'; a thread's box reads 'Reply'",
+        "fail if: any word differs, a full stop is added or dropped, or Undo is missing from one of the three messages"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.resolve.t.thread-resolved",
+          "quote": "Thread resolved"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.reopen.t.thread-reopened",
+          "quote": "Thread reopened"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.delete.t.thread-deleted",
+          "quote": "Thread deleted"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.add.t.plus-comment",
+          "quote": "+ Comment"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/template-chat.js",
+          "quote": "Resolve thread"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.share-dialog-normal",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-share-dialog",
+      "state": "normal",
+      "title": "The Share dialog lists the owner first with no role and no remove, each other person with a role, the add box on top and Copy link at the foot",
+      "description": "The owner reads this dialog to see who can change a draft. A role missing beside a name, or a remove on the owner, lets the wrong person in or out.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "press Share in the header",
+        "read the dialog top to bottom"
+      ],
+      "expected": [
+        "screen: the first listed person is actor.lawyer's name, with no role choice and no remove control",
+        "screen: actor.requester is listed with 'Editor' and actor.lawyer-2 with 'Commenter', each with a remove control",
+        "screen: the add box is above the list, 'Copy link' at the foot and '×' at the top right",
+        "fail if: the owner is not first, the owner has a role choice or a remove, or a listed person shows no role"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.the-owner-is-first-and-stays",
+          "quote": "list the template's owner first in the Share dialog, with no role choice and no Remove"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-share-dialog.copy-link",
+          "quote": "the foot of the dialog"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-share-dialog.add-person",
+          "quote": "the top of the dialog"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-share-the-owner-is-first-and-stays"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.share-dialog-loading",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-share-dialog",
+      "state": "loading",
+      "title": "While the share list read is out the dialog shows a holding state, not an owner-only list; a read under 300 ms shows none",
+      "description": "If the dialog draws the owner alone while the list loads, an owner adds someone who is already there or thinks a person was removed.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "hold the share list read 3 seconds in the browser's network layer",
+        "press Share and read the dialog every 100 ms",
+        "close, release the hold, press Share again and sample every 50 ms"
+      ],
+      "expected": [
+        "screen: during the hold the dialog draws no person list that omits actor.requester and actor.lawyer-2 (either a holding state or nothing)",
+        "screen: after the read answers it lists the owner, the Editor and the Commenter",
+        "screen: on the fast read no holding state is drawn on any sample",
+        "fail if: an owner-only list shows during the hold, or a holding state flashes on a read under 300 ms"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement",
+          "ref": "",
+          "quote": "the book gives the dialog one read (screen.template-share-dialog.k.loads-in-pieces) but no words or look for it while that read is out"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.share-dialog-narrow",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-share-dialog",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the Share dialog's names, roles, removes and Copy link stay inside it",
+      "description": "The proof measures 1280 and 390; the laptop and tablet widths in between are where a role menu or remove is usually cut.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer at 1024 x 768",
+        "press Share and measure each row, its role and remove, Copy link and ×",
+        "resize to 768 x 1024 and measure again"
+      ],
+      "expected": [
+        "screen: at both widths each row's name, role and remove and the Copy link and × controls lie inside the dialog's box",
+        "screen: the page does not scroll sideways (scrollWidth equals clientWidth)",
+        "fail if: a control is cut or outside the dialog, or the page scrolls sideways"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "proof.template-share-dialog-long-content",
+          "quote": "390 px wide"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-share-dialog-long-content"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.share-dialog-keyboard",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-share-dialog",
+      "state": "keyboard",
+      "title": "Tab reaches every control of the Share dialog, Escape closes it, and Escape on the shared-chat warning writes nothing",
+      "description": "Sharing is a privacy act. A keyboard Escape that confirms instead of cancelling would give a stranger access.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T was made in one Upload chat together with a second template U, 'QA test only - template-review - <n> U', both owned by actor.lawyer"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "press Share; press Tab repeatedly and record document.activeElement",
+        "in the add box type actor.requester-2's name, pick them with ↓ and Enter, pick Commenter",
+        "when the warning shows press Escape",
+        "press Escape again",
+        "reload, press Share and read the list"
+      ],
+      "expected": [
+        "screen: Tab reaches the add box, each listed person's role and remove (none for the owner), Copy link and ×",
+        "screen: Escape on the warning closes it and the list does not hold actor.requester-2",
+        "screen: a second Escape closes the dialog; after the reload actor.requester-2 is on neither T's nor U's list",
+        "fail if: a control is skipped, Escape on the warning shares, or the dialog stays open after Escape"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-share-dialog.warning-cancel",
+          "quote": "Cancel; Escape cancels"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-keys-follow-the-intake-list",
+          "quote": "in a dialog or box Enter presses its main button and Escape cancels"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.share-dialog-words",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-share-dialog",
+      "state": "words",
+      "title": "The Share dialog's words, its role names, Copy link's message and the shared-chat warning match the book letter for letter",
+      "description": "People decide who gets access from these words. 'Viewer' for 'Commenter' or a warning that names the wrong templates misleads the person sharing.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T was made in one Upload chat together with a second template U, 'QA test only - template-review - <n> U', both owned by actor.lawyer"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "press Share; open a listed person's role choice and read its options",
+        "press Copy link and read the message",
+        "add actor.requester-2 as Commenter and read the warning",
+        "press Cancel",
+        "press remove on actor.lawyer-2 and read the warning",
+        "press Cancel"
+      ],
+      "expected": [
+        "screen: the role options read exactly 'Editor' and 'Commenter', and nothing else",
+        "screen: the button reads 'Copy link' and its message 'Link copied.'",
+        "screen: the add warning reads 'Sharing QA test only - template-review - <n> also shares QA test only - template-review - <n> U, made in the same chat.' with 'Share' and 'Cancel'",
+        "screen: the removal warning reads 'This also changes access to QA test only - template-review - <n> U, made in the same chat.' with 'Share' and 'Cancel'",
+        "fail if: any word differs, a role other than Editor and Commenter is offered, or a warning names the wrong template"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.share.t.roles",
+          "quote": "Editor · Commenter"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.share.t.link-copied",
+          "quote": "Link copied."
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.the-shared-chat-warning",
+          "quote": "also shares <other names>, made in the same chat."
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal",
+          "quote": "This also changes access to <other names>, made in the same chat."
+        }
+      ],
+      "covers_proof": [
+        "proof.template-share-the-shared-chat-warning",
+        "proof.template-share-a-removal-or-role-change-in-a-shared-chat"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.delete-dialog-normal",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-thread-delete-dialog",
+      "state": "normal",
+      "title": "Delete thread opens the small dialog with Cancel first and Delete second, and Cancel changes nothing",
+      "description": "Deleting a thread erases a colleague's question for everyone. The question must come first, and the safe button must sit where the eye lands first.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.requester (the thread's author)",
+        "press Comments",
+        "on the thread's ⋯ pick Delete thread",
+        "read the dialog and the order of its buttons",
+        "press Cancel",
+        "read the pane"
+      ],
+      "expected": [
+        "screen: the dialog reads 'Delete this thread?' with 'Cancel' as the first button and 'Delete' as the second",
+        "screen: after Cancel the dialog is gone and the pane still lists the thread, Open, with its words lit on click",
+        "fail if: the thread is deleted without the dialog, the buttons are in the other order, or Cancel changes anything"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.delete.r.delete-thread-asks-first",
+          "quote": "\"Delete this thread?\" with Cancel and Delete"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-thread-delete-dialog.cancel",
+          "quote": "the dialog's buttons, first"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-thread-delete-dialog.delete",
+          "quote": "the dialog's buttons, second"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-comment-delete-asks-takes-the-thread-keeps-the-line"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      },
+      "merged_into_me": [
+        "qa.ui.template-review.delete-dialog-words"
+      ]
+    },
+    {
+      "id": "qa.ui.template-review.delete-dialog-keyboard",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-thread-delete-dialog",
+      "state": "keyboard",
+      "title": "In the Delete this thread? dialog Escape cancels and keeps the thread; Enter presses Delete",
+      "description": "A person who presses Escape to back out must never lose the thread.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.requester",
+        "press Comments; on the thread's ⋯ pick Delete thread",
+        "press Escape and read the pane",
+        "pick Delete thread again and press Enter",
+        "read the pane and the message"
+      ],
+      "expected": [
+        "screen: after Escape the dialog is gone and the thread is still listed",
+        "screen: after Enter the thread is gone and the message reads 'Thread deleted' with 'Undo'",
+        "fail if: Escape deletes the thread, or Enter does nothing or cancels"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-keys-follow-the-intake-list",
+          "quote": "in a dialog or box Enter presses its main button and Escape cancels"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.delete-dialog-narrow",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-thread-delete-dialog",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the Delete this thread? dialog keeps its question and both buttons whole",
+      "description": "On a narrow window a cut Cancel leaves only the destructive button to press.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.requester at 1024 x 768",
+        "press Comments; on the thread's ⋯ pick Delete thread",
+        "measure the dialog, its question and both buttons",
+        "press Cancel, resize to 768 x 1024 and do it again"
+      ],
+      "expected": [
+        "screen: at both widths 'Delete this thread?', 'Cancel' and 'Delete' are whole and inside the dialog, and the dialog inside the window",
+        "fail if: either button or the question is cut, or the page scrolls sideways"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.delete.r.delete-thread-asks-first",
+          "quote": "open a small dialog"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.suggestion-mark-normal",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-page",
+      "state": "normal",
+      "title": "A waiting suggestion is marked as Word marks it: inserted words marked, deleted words struck through, and pointing shows who and when",
+      "description": "The owner settles suggestions from these marks. A deleted word not struck through reads as kept, and the owner accepts the wrong text.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds S1, a waiting suggestion by actor.requester: with Track changes on in Clavia's editor he selected '60' in clause 4 and typed '30'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "read clause 4's computed styles for '60' and '30'",
+        "point at the mark and read what shows",
+        "read the controls on the mark"
+      ],
+      "expected": [
+        "screen: '60' has text-decoration line-through and '30' is drawn with an inserted mark (an underline or a colour other than the wording's)",
+        "screen: pointing shows actor.requester's name and a time",
+        "screen: the mark offers 'Accept' and 'Reject' to the owner",
+        "fail if: '60' is not struck through, '30' looks like the plain wording, the pointer shows no name, or Accept and Reject are missing for the owner"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.r.shown-as-word-shows-tracked-changes",
+          "quote": "inserted words marked, deleted words struck through, and pointing at one shows who made it and when"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-page.suggestion-accept",
+          "quote": "on a suggestion's mark, one at a time"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-suggestion-a-tracked-change-waits"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.suggestion-mark-gone-text",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-page",
+      "state": "deleted-item",
+      "title": "A suggestion whose words were deleted stays, marked 'This suggestion is no longer valid.', on a Commenter's screen too",
+      "description": "Everyone who sees the draft sees every suggestion. A Commenter who sees a stale mark with no warning comments on text that no longer exists.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds S1, a waiting suggestion by actor.requester: with Track changes on in Clavia's editor he selected '60' in clause 4 and typed '30'",
+        "actor.lawyer then deleted all of clause 4 in the draft"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer-2 (Commenter)",
+        "find S1's mark and point at it",
+        "read its words"
+      ],
+      "expected": [
+        "screen: S1 is still shown, marked 'This suggestion is no longer valid.'",
+        "screen: the Commenter is offered no Accept and no Reject on it",
+        "fail if: S1 is gone, shows no mark, or offers Accept or Reject to the Commenter"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone",
+          "quote": "This suggestion is no longer valid."
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.r.who-sees-the-marks",
+          "quote": "show every waiting suggestion of a template, whoever made it, to everyone who can see its draft"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-suggestion-whose-text-or-field-is-gone"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.review-header-narrow",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-page",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the header's Share and Comments with its number stay whole",
+      "description": "The review controls sit together at the header's right end; at narrow widths the Comments number is the first thing to be cut.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer at 1024 x 768",
+        "measure Share, Comments and its number, and every control after them in the header",
+        "resize to 768 x 1024 and measure again"
+      ],
+      "expected": [
+        "screen: at both widths Share and 'Comments' with '1' are whole and inside the header, and every control after them is whole",
+        "screen: Share comes before Comments, and no control reads 'Open in Word' in Clavia mode",
+        "fail if: a label or the number is cut, a control wraps out of the header, or the page scrolls sideways"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-page.share",
+          "quote": "the header, on the right, first"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-page.comments",
+          "quote": "the header, on the right, after Share"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "43a8d2efa",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.suggestion-keyboard",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-page",
+      "state": "keyboard",
+      "title": "The owner reaches a suggestion's Accept and Reject with Tab, and Enter on Accept settles it",
+      "description": "An owner working from the keyboard must be able to settle suggestions as with any other control.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds S1, a waiting suggestion by actor.requester: with Track changes on in Clavia's editor he selected '60' in clause 4 and typed '30'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "press Tab from the wording's start until focus is on S1's Accept; record each stop",
+        "press Tab once more",
+        "press Shift+Tab, then Enter",
+        "read clause 4"
+      ],
+      "expected": [
+        "screen: Tab reaches S1's 'Accept', then its 'Reject'",
+        "screen: Enter on Accept takes the mark away and clause 4 reads 'Payment is due within 30 days.'",
+        "fail if: Accept or Reject cannot be reached by Tab, or Enter does nothing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-keys-follow-the-intake-list",
+          "quote": "Tab reaches each control"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-page.suggestion-reject",
+          "quote": "on a suggestion's mark, beside Accept"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-review.review-words-on-page",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-page",
+      "state": "words",
+      "title": "The page's review words read as the book says: Share, Comments, Comment over selected words, Accept and Reject, and the changed-text mark",
+      "description": "The words on the template page are how an Editor or Commenter finds review; they must match the book and the help.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds S1, a waiting suggestion by actor.requester: with Track changes on in Clavia's editor he selected '60' in clause 4 and typed '30'",
+        "actor.lawyer then changed '60' in clause 4 to '45' with Track changes off, so S1's text changed"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "read the header's buttons",
+        "select 'Notice' in clause 7 and read the button over it",
+        "point at S1's mark and read its words and controls",
+        "open the Activity tab and read the newest line"
+      ],
+      "expected": [
+        "screen: the header reads 'Share' and 'Comments'",
+        "screen: the button over the selected words reads 'Comment'",
+        "screen: S1's mark reads 'The text changed since this was suggested' and offers 'Accept' and 'Reject'",
+        "screen: Activity holds a line '<actor.requester's name> suggested a change'",
+        "fail if: any word differs, or S1 is gone because its text changed"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.accept.t.text-changed",
+          "quote": "The text changed since this was suggested"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.add.t.comment-button",
+          "quote": "opens a new comment tied to the selected words"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.create.t.activity-line",
+          "quote": "suggested a change"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-review.share-add-from-the-list-row",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-share-dialog",
+      "action": "legal-template.share",
+      "state": "happy",
+      "title": "The owner shares from the list row ⋯: the person is added as Editor at once and their Templates list shows the draft",
+      "description": "The proof shares from the page header; the list row ⋯ is the other way in and must write the same one list.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T is shared with no one"
+      ],
+      "steps": [
+        "open /templates as actor.lawyer",
+        "on T's row open ⋯ and pick Share",
+        "in the add box type actor.requester-2's name, pick them and pick Editor",
+        "close the dialog with ×",
+        "as actor.requester-2 open /templates and search 'QA test only - template-review'",
+        "open T"
+      ],
+      "expected": [
+        "screen: the dialog lists actor.lawyer first, then actor.requester-2 with 'Editor', with no Save step",
+        "screen: actor.requester-2's list shows T as a Draft, and T's page offers them Share and lets them type in the wording",
+        "stored: T's chat share holds actor.requester-2 as Contributor (read on T's chat: Share lists them as Contributor)",
+        "fail if: the add needs a second press to save, actor.requester-2 does not see T, or the chat lists them as anything but Contributor"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.anyone-in-the-company-with-a-role",
+          "quote": "save it at once, and give them that role's access to the draft at once"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.who-may",
+          "quote": "offer Share in the row ⋯ and in the template page header"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.template-review.scope.one-share-list",
+          "quote": "an Editor shows in the chat as Contributor"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-share-anyone-in-the-company-with-a-role"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-review.share-role-editor-to-commenter",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-share-dialog",
+      "action": "legal-template.share",
+      "state": "happy",
+      "title": "Making an Editor a Commenter takes away Open in Word and typing at once, and leaves commenting",
+      "description": "A role change is how an owner stops someone editing without shutting them out; if Open in Word stays, the new Commenter still changes the draft.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "the company edits templates in Word for this case: actor.legal-admin picks Edit in Word and puts the noted mode back at the end"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer; press Share",
+        "on actor.requester's row pick Commenter",
+        "close the dialog",
+        "as actor.requester reload T's page and read the header",
+        "press Comments, select 'Notice' in clause 7, press Comment, type 'QA test only - template-review - role' and send"
+      ],
+      "expected": [
+        "screen: the dialog shows actor.requester with 'Commenter' at once",
+        "screen: after the reload actor.requester's header shows no 'Open in Word' (not drawn, not disabled) and no Share",
+        "screen: the comment is added and 'Comment added' shows",
+        "stored: T's chat share lists actor.requester as Commenter",
+        "fail if: Open in Word or Share is still drawn for actor.requester, or their comment is refused"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.open-in-editor.r.a-commenter-is-not-offered-open-in-word",
+          "quote": "not show Open in Word, nor a disabled one, to a Commenter"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.anyone-in-the-company-with-a-role",
+          "quote": "a role picked for a person already listed changes their role"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-review.share-remove-from-a-never-published-draft",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-share-dialog",
+      "action": "legal-template.share",
+      "state": "happy",
+      "title": "Removing an Editor from a never-published draft: their next open says to ask the owner and shows nothing of the template",
+      "description": "The proof removes from a Published template, where the person still sees the published version; a never-published draft must disappear for them entirely.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "steps": [
+        "as actor.requester open /templates/<T's key> and leave the tab open",
+        "as actor.lawyer open T, press Share, press remove on actor.requester",
+        "as actor.requester, in the open tab, type ' x' at the end of clause 4",
+        "reload the tab",
+        "open /templates and search 'QA test only - template-review'"
+      ],
+      "expected": [
+        "screen: the dialog no longer lists actor.requester, at once",
+        "screen: actor.requester's typing is refused and changes nothing",
+        "screen: after the reload the page reads 'You don't have access to this template. Ask its owner to share it.' and shows no name or wording",
+        "screen: actor.requester's Templates list shows no row for T",
+        "fail if: the typing lands, the page shows T's name or wording, or the list still shows T"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.a-removal-takes-access-at-once",
+          "quote": "or nothing for a template never published"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-draft-you-may-not-see-says-ask-the-owner",
+          "quote": "You don't have access to this template. Ask its owner to share it."
+        }
+      ],
+      "covers_proof": [
+        "proof.template-share-a-removal-takes-access-at-once"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-review.copy-link-to-someone-not-shared",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-share-dialog",
+      "action": "legal-template.share",
+      "state": "not-allowed",
+      "title": "A copied link opened by someone not on the list of a never-published draft says to ask the owner and shows no name",
+      "description": "Copy link copies the address, not access. A link pasted into the wrong chat must leak nothing of a draft, not even its name.",
+      "actor": "actor.requester-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "steps": [
+        "as actor.lawyer open T, press Share, press Copy link and read the clipboard",
+        "as actor.requester-2 open the copied address"
+      ],
+      "expected": [
+        "screen: the owner's message reads 'Link copied.' and the clipboard holds T's page address",
+        "screen: actor.requester-2's page reads 'You don't have access to this template. Ask its owner to share it.'",
+        "screen: nowhere on actor.requester-2's page, title or tab title is the text 'QA test only - template-review'",
+        "fail if: the name or any wording of T shows, or the page opens T"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.the-dialog-and-copy-link",
+          "quote": "You don't have access to this"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-draft-you-may-not-see-says-ask-the-owner",
+          "quote": "show nothing of the template, its name included"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-share-the-dialog-and-copy-link"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-review.comment-on-selected-words",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "action": "legal-template-comment.add",
+      "state": "happy",
+      "title": "A Commenter's comment on selected words is listed, counted on the button and written to Activity, with no reload",
+      "description": "The proof runs this as an Editor. A Commenter commenting is the reason the role exists; the button count and the Activity line must move for them too.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T has no thread"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer-2",
+        "select 'fourteen days' in clause 7, press Comment, type 'QA test only - template-review - c' and press Send",
+        "read the message, the pane and the Comments button",
+        "open the Activity tab"
+      ],
+      "expected": [
+        "screen: 'Comment added' shows",
+        "screen: the pane lists 1 Open thread by actor.lawyer-2 quoting 'fourteen days', and the Comments button shows 1, with no reload",
+        "screen: the newest Activity line reads '<actor.lawyer-2's name> commented' and does not hold 'QA test only - template-review - c'",
+        "fail if: the Commenter's send is refused, the count does not move, or the Activity line holds the comment's words"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.add.r.a-comment-on-selected-words",
+          "quote": "list it in the Comments pane, and say \"Comment added\""
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.add.r.writes-a-commented-line",
+          "quote": "never the comment's words"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-comment-on-selected-words"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-review.comment-on-a-deleted-template",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "action": "legal-template-comment.add",
+      "state": "linked-gone",
+      "title": "A comment sent from a page still open after the template was deleted makes no thread and the page says the template is gone",
+      "description": "A Commenter mid-sentence when an admin deletes the template must not believe their comment was kept.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "steps": [
+        "as actor.lawyer-2 open T, press Comments and + Comment, type 'QA test only - template-review - late'",
+        "as actor.legal-admin delete T and wait 11 seconds until Undo is gone",
+        "as actor.lawyer-2 press Send"
+      ],
+      "expected": [
+        "screen: no 'Comment added' shows; the page reads 'This template has been deleted.'",
+        "fail if: 'Comment added' shows, or the page keeps showing T as if the comment was kept"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement",
+          "ref": "",
+          "quote": "legal-template-comment.add.k.deleted-link points at legal-template.r.a-deleted-templates-link-says-so, which is about opening a link; legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends does not list a comment, so what a comment sent from a still-open page shows is not decided"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-review.reply-shows-no-message",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "action": "legal-template-comment.reply",
+      "state": "happy",
+      "title": "A reply joins the end of the thread and shows no message; the thread stays Open and keeps its author",
+      "description": "The rule says a reply shows no message; a 'Comment added' after a reply makes people think they started a new thread.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer-2",
+        "press Comments",
+        "in the thread's Reply box type 'QA test only - template-review - r' and press Enter",
+        "read the message area for 3 seconds and the thread"
+      ],
+      "expected": [
+        "screen: the reply shows last in the thread with actor.lawyer-2's name",
+        "screen: no message shows in the message area",
+        "screen: the thread is still Open, its first comment and author unchanged, and Open's count unchanged",
+        "fail if: a message shows, the reply lands anywhere but last, or the thread's state changes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.reply.r.a-reply-joins-the-thread",
+          "quote": "leave the thread's author, its first comment and whether it is Open or Resolved unchanged, and show no message"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-comment-a-reply-joins-the-end-of-the-thread"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-review.resolve-then-undo",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "action": "legal-template-comment.resolve",
+      "state": "happy",
+      "title": "Resolve thread, then Undo within 10 seconds puts the thread back Open in its place and the count back",
+      "description": "The proof reads the message's life; this adds the Undo press, the way a reviewer takes back a resolve made by mistake.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "press Comments; on the thread's ⋯ pick Resolve thread",
+        "read the tabs and the button",
+        "press Undo within 5 seconds",
+        "read the tabs, the button and the Activity tab"
+      ],
+      "expected": [
+        "screen: after the resolve, Open reads 0, Resolved 1 and the button no number",
+        "screen: after Undo, the thread is Open again, Open reads 1, Resolved 0 and the button 1",
+        "fail if: Undo is missing, does nothing, or leaves the thread Resolved"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.what-undo-takes-back",
+          "quote": "a resolve or a reopen the thread's state before it"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.resolve.t.thread-resolved",
+          "quote": "Undo for 10 seconds brings it back Open"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-comment-resolve-settles-the-thread"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-review.reopen-then-undo",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "action": "legal-template-comment.reopen",
+      "state": "happy",
+      "title": "Reopen thread, then Undo within 10 seconds puts the thread back Resolved",
+      "description": "Reopen is undone the same way as resolve; if its Undo is missing, an author who reopens by mistake leaves a thread open on the owner's count.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'",
+        "the thread was resolved by actor.lawyer"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.requester (the thread's author)",
+        "press Comments, open Resolved; on the thread's ⋯ pick Reopen thread",
+        "read the message",
+        "press Undo within 5 seconds",
+        "read the tabs"
+      ],
+      "expected": [
+        "screen: the message reads 'Thread reopened' with 'Undo'",
+        "screen: after Undo, Resolved reads 1, Open 0 and the button shows no number",
+        "fail if: Undo is missing or leaves the thread Open"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.reopen.t.thread-reopened",
+          "quote": "Undo for 10 seconds puts it back Resolved"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-comment-reopen-opens-it-in-its-place"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-review.delete-thread-takes-replies",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-thread-delete-dialog",
+      "action": "legal-template-comment.delete",
+      "state": "happy",
+      "title": "Deleting a thread with replies takes the replies too, drops the button's count at once and unlights its words",
+      "description": "Delete is final for everyone after 10 seconds; a reply left behind, or a count that still counts it, misleads the owner.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'",
+        "actor.lawyer-2 replied 'QA test only - template-review - r1' in it"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer (the owner, not the author)",
+        "press Comments; on the thread's ⋯ pick Delete thread and press Delete",
+        "read the pane and the button",
+        "wait 11 seconds, then as actor.lawyer-2 reload T and open Comments"
+      ],
+      "expected": [
+        "screen: at once the pane reads 'No comments yet', the button shows no number and 'fourteen days' is not lit",
+        "screen: actor.lawyer-2's pane reads 'No comments yet' and 'QA test only - template-review - r1' shows nowhere",
+        "fail if: the reply or the thread stays for anyone, or the count still shows 1"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.delete.r.delete-takes-the-whole-thread",
+          "quote": "with its first comment and every reply, out of the Comments pane for everyone"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-comment-a-long-comment-typed-fast-then-deleted"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-review.suggest-in-word",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-page",
+      "action": "legal-template.open-in-editor",
+      "state": "happy",
+      "title": "An Editor's tracked change in Word comes back as a waiting suggestion named as theirs, seen by the Commenter",
+      "description": "This is the only way a suggestion is made now. If it lands straight in the draft, the owner never gets to approve the wording.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Word; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "the company's SharePoint connection is set up"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.requester; press Open in Word",
+        "in Word for the web turn Track changes on, select '60' in clause 4 and type '30', then close Word",
+        "as actor.lawyer-2 reload T's page and point at clause 4",
+        "as actor.lawyer read clause 4 and the Publish box"
+      ],
+      "expected": [
+        "screen: clause 4 shows '60' struck through and '30' marked, and pointing names actor.requester",
+        "screen: actor.lawyer-2 (Commenter) sees the same mark",
+        "screen: in Word mode the mark offers no Accept or Reject in Clavia",
+        "fail if: clause 4 reads '30' unmarked (the change went into the draft), the Commenter sees no mark, or Accept shows in Word mode"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion",
+          "quote": "keep it as a waiting suggestion on that template"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-page.suggestion-accept",
+          "quote": "Clavia mode only, hidden in Word mode"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-suggestion-a-word-session-gives-one-per-tracked-change"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": false,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-review.accept-takes-the-mark-for-everyone",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-page",
+      "action": "legal-template-suggestion.accept",
+      "state": "happy",
+      "title": "The owner's Accept puts the change in the draft and the mark is gone for the Commenter too",
+      "description": "A mark left on another person's screen after it was accepted invites a second settle or a comment on settled wording.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds S1, a waiting suggestion by actor.requester: with Track changes on in Clavia's editor he selected '60' in clause 4 and typed '30'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "point at S1's mark and press Accept",
+        "read clause 4",
+        "as actor.lawyer-2 reload T and read clause 4",
+        "as actor.requester open the Activity tab"
+      ],
+      "expected": [
+        "screen: actor.lawyer's clause 4 reads 'Payment is due within 30 days.' with no mark",
+        "screen: actor.lawyer-2's clause 4 reads the same with no mark",
+        "screen: actor.requester's newest Activity line reads '<actor.lawyer's name> accepted <actor.requester's name>'s change to ' followed by the name of clause 4's section",
+        "fail if: a mark remains for anyone, clause 4 still reads 60, or no accepted line is written"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft",
+          "quote": "take its mark away for everyone"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.accept.r.the-editor-sees-it-in-activity",
+          "quote": "names who settled it and whose change it was"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.accept.t.activity-line",
+          "quote": "Roger Bennett accepted Matt Rivera's change to Liability"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-suggestion-accept-goes-into-the-draft"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-review.reject-takes-the-mark-for-everyone",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-page",
+      "action": "legal-template-suggestion.reject",
+      "state": "happy",
+      "title": "The owner's Reject leaves clause 4 as it was and the mark is gone for the Commenter too",
+      "description": "Reject must leave the draft untouched and settle the mark for everyone; a mark left on another screen reads as still waiting.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds S1, a waiting suggestion by actor.requester: with Track changes on in Clavia's editor he selected '60' in clause 4 and typed '30'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer",
+        "point at S1's mark and press Reject",
+        "read clause 4",
+        "as actor.lawyer-2 reload T and read clause 4",
+        "as actor.requester open the Activity tab"
+      ],
+      "expected": [
+        "screen: actor.lawyer's clause 4 reads 'Payment is due within 60 days.' with no mark",
+        "screen: actor.lawyer-2's clause 4 reads the same with no mark",
+        "screen: actor.requester's newest Activity line reads '<actor.lawyer's name> rejected <actor.requester's name>'s change to ' followed by the name of clause 4's section",
+        "fail if: the draft changes, a mark remains, or no rejected line is written"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.reject.r.a-rejected-change-leaves-the-draft-as-it-was",
+          "quote": "take its mark away for everyone, and leave the draft's wording"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.reject.t.activity-line",
+          "quote": "Roger Bennett rejected Matt Rivera's change to Liability"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-suggestion-reject-leaves-the-draft"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-review.share-who-may-commenter-refused",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-share-dialog",
+      "action": "legal-template.share",
+      "state": "who-may",
+      "title": "A Commenter is offered no Share in the row ⋯ or the header",
+      "description": "A Commenter who could share would widen access the owner chose to keep narrow.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "steps": [
+        "open /templates as actor.lawyer-2; open T's row ⋯ and read it",
+        "open T's page and read the header"
+      ],
+      "expected": [
+        "screen: the row ⋯ holds no 'Share' and the header holds no 'Share' (not drawn, not disabled)",
+        "fail if: Share is drawn anywhere for the Commenter"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.who-may",
+          "quote": "a Commenter and everyone else are offered no Share"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-share-who-may-share"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-review.share-who-may-published-only-viewer",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-page",
+      "action": "legal-template.share",
+      "state": "who-may",
+      "title": "A person on no list who sees only the Published version gets no Share, no thread, no count and no suggestion",
+      "description": "Everyone sees a published template; nobody but the draft's people should see its review. A count or a thread leaks the draft's words.",
+      "actor": "actor.requester-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'",
+        "T holds S1, a waiting suggestion by actor.requester: with Track changes on in Clavia's editor he selected '60' in clause 4 and typed '30'",
+        "actor.lawyer published T as v1 before the thread and S1 were made"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.requester-2",
+        "read the header",
+        "press Comments if drawn and read the pane",
+        "read clause 4"
+      ],
+      "expected": [
+        "screen: the header shows no 'Share' and the Comments button no number",
+        "screen: the pane, if it opens, lists no thread",
+        "screen: clause 4 reads 'Payment is due within 60 days.' with no suggestion mark",
+        "fail if: Share, a count, a thread or S1's mark shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.r.who-sees-the-threads-on-the-draft",
+          "quote": "show them none of its threads, no open-thread count on the Comments button"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.r.who-sees-the-marks",
+          "quote": "anyone who sees only the published version sees no suggestion"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-comment-who-sees-and-who-writes"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-review.chat-contributor-cannot-share-in-chat",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.thread-screen",
+      "action": "legal-template.share",
+      "state": "who-may",
+      "title": "An Editor, a Contributor on the template's chat, finds no way to share in the chat but shares from the list",
+      "description": "Chat share is the owner's, a chat Admin's or a Legal Admin's; a Contributor sharing there would bypass that rule.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "steps": [
+        "open T's chat (screen.thread-screen) as actor.requester",
+        "read the header for Share and try to reach an add box",
+        "open /templates/<T's key>, press Share and add actor.requester-2 as Commenter",
+        "as actor.lawyer reopen Share and read the list"
+      ],
+      "expected": [
+        "screen: the chat offers actor.requester no way to add a person",
+        "screen: list Share adds actor.requester-2, and the owner reads actor.requester-2 with 'Commenter'",
+        "fail if: the chat lets actor.requester add a person, or list Share refuses the Editor"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.a-chat-contributor-shares-from-the-chat",
+          "quote": "offer them no way to share in the chat and refuse the call on the server"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-share-a-chat-contributor-shares-only-from-the-list"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-review.commenter-deletes-own-thread",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "action": "legal-template-comment.delete",
+      "state": "who-may",
+      "title": "A Commenter who started a thread may delete it; the Commenter is offered no Delete on another person's thread",
+      "description": "The proof refuses non-authors; this checks the author side for the narrowest role, who must still own their words.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'",
+        "actor.lawyer-2 started a second thread with + Comment, 'QA test only - template-review - own'"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer-2",
+        "press Comments; open the ⋯ of actor.requester's thread and read it; press Escape",
+        "open the ⋯ of their own thread, pick Delete thread and press Delete"
+      ],
+      "expected": [
+        "screen: actor.requester's thread's ⋯ holds no 'Delete thread'",
+        "screen: their own thread is deleted and 'Thread deleted' shows",
+        "fail if: the Commenter can delete another's thread or is refused deleting their own"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.delete.r.who-may",
+          "quote": "someone who is not the thread's author, the template's owner or a Legal Admin"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-comment-who-may-delete"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-review.commenter-not-offered-open-in-word",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-page",
+      "action": "legal-template.open-in-editor",
+      "state": "who-may",
+      "title": "A Commenter is offered Open in Word in neither mode: hidden in Word mode, and in Clavia mode no one has it",
+      "description": "The proof covers Word mode. In Clavia mode, since 30 Nov, there is no Open in Word button at all and nothing stands in for it by rule; a Commenter offered Word in either mode could change the draft.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "actor.legal-admin notes the edit mode and switches it as the steps say, putting it back at the end"
+      ],
+      "steps": [
+        "actor.legal-admin picks Edit in Word",
+        "open /templates/<T's key> as actor.lawyer-2 and read the header",
+        "actor.legal-admin picks Edit in Clavia",
+        "reload and read the header"
+      ],
+      "expected": [
+        "screen: in Word mode the header holds no 'Open in Word' (not drawn, not disabled)",
+        "screen: in Clavia mode the header holds no 'Open in Word' either (not drawn, not disabled)",
+        "fail if: Open in Word is drawn for the Commenter in either mode"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode",
+          "quote": "show no Open in Word button at all, for anyone, open no Word session"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.open-in-editor.r.a-commenter-is-not-offered-open-in-word",
+          "quote": "nor a disabled one, to a Commenter"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-open-in-word-for-owner-admin-and-editor-and-never-for-a-commenter"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "43a8d2efa",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-review.removed-person-stays-a-user",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-share-dialog",
+      "action": "legal-template.share",
+      "state": "ripple",
+      "title": "A person removed from T keeps their own templates and other shares; only T's draft is taken from them",
+      "description": "Removing someone from one draft must not touch their account or anything else they work on.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "actor.lawyer also made T2, 'QA test only - template-review - <n> T2', in another chat and shared it with actor.requester as Editor"
+      ],
+      "steps": [
+        "as actor.lawyer open T, press Share and remove actor.requester",
+        "as actor.requester open /templates and search 'QA test only - template-review'",
+        "open T2 and type ' y' at the end of its clause 4"
+      ],
+      "expected": [
+        "screen: actor.requester's list shows T2 and no T",
+        "screen: the typing in T2 is saved (after a reload clause 4 of T2 ends with ' y')",
+        "fail if: actor.requester loses T2, cannot sign in, or loses edit on T2"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.share~legal-template.l.shared-with",
+          "quote": "the people added or removed are platform users and stay as they are; only their access to this template's draft changes, at once"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-review.comment-keeps-last-updated",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "action": "legal-template-comment.add",
+      "state": "ripple",
+      "title": "A new thread leaves T's wording and Last updated as they were; only Activity gains a line",
+      "description": "Last updated tells the owner the draft changed. A comment that moves it sends people looking for a change that never happened.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "the test notes T's Last updated on the Templates list as L0"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer-2",
+        "select 'fourteen days' in clause 7, press Comment, type 'QA test only - template-review - lu' and send",
+        "as actor.lawyer open /templates and read T's Last updated"
+      ],
+      "expected": [
+        "screen: T's Last updated reads L0",
+        "screen: T's Activity has one new 'commented' line",
+        "fail if: Last updated moves, or the wording changes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.add~legal-template-comment.l.template",
+          "quote": "the template's wording, fields, details and Last updated stay as they were; only its Activity gains a line"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-review.share-reload-keeps-the-add",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-share-dialog",
+      "action": "legal-template.share",
+      "state": "reload",
+      "title": "An add in the Share dialog followed by an immediate reload is still on the list: each change saved when made",
+      "description": "There is no Save in the dialog; if a reload loses an add the owner thinks they shared and the person never gets in.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T is shared with no one"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer; press Share",
+        "add actor.requester-2 as Commenter and reload within 500 ms of the pick",
+        "press Share and read the list"
+      ],
+      "expected": [
+        "screen: after the reload the list holds actor.requester-2 with 'Commenter'",
+        "fail if: the add is lost by the reload"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-share-dialog.close",
+          "quote": "each change was saved when it was made"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-review.back-with-the-share-dialog-open",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-share-dialog",
+      "action": "legal-template.share",
+      "state": "back",
+      "title": "Browser Back with the Share dialog open leaves the template page and saves no half-made change",
+      "description": "People use Back to escape a dialog. It must neither keep a ghost dialog nor write a change they did not finish.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "steps": [
+        "open /templates, then T, as actor.lawyer; press Share",
+        "type actor.requester-2's name in the add box without picking",
+        "press the browser's Back",
+        "open T again, press Share and read the list"
+      ],
+      "expected": [
+        "screen: Back shows the Templates list as it was and no dialog",
+        "screen: T's list does not hold actor.requester-2",
+        "fail if: the dialog stays drawn over the list, or actor.requester-2 was added"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement",
+          "ref": "",
+          "quote": "the book says Back returns to the list as it was (legal-template.r.the-list-comes-back-as-it-was) but not what Back does while a dialog is open"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-review.second-tab-sees-new-thread-on-reopen",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "action": "legal-template-comment.add",
+      "state": "second-tab",
+      "title": "A thread added in one tab shows in a second tab's pane when the pane is next opened, and a reply being typed there is kept",
+      "description": "Reviewers keep the template open in two windows. The rule is next open or reload, never a lost reply.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "open T in tab A and tab B as actor.lawyer; in tab B press Comments and type 'QA test only - template-review - typing' in the thread's Reply box without sending",
+        "in tab A add a thread with + Comment, 'QA test only - template-review - tabA'",
+        "in tab B read the pane and the Reply box",
+        "in tab B close the pane and open it again"
+      ],
+      "expected": [
+        "screen: before the reopen, tab B's Reply box still holds 'QA test only - template-review - typing'",
+        "screen: after the reopen, tab B lists 'QA test only - template-review - tabA'",
+        "fail if: tab B's reply being typed is lost, or the new thread does not show after the reopen"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.reply.r.what-the-open-pane-shows-of-others",
+          "quote": "when the pane is next opened or the page reloaded, and never drop a reply being typed"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-comment-the-open-pane-keeps-a-reply-being-typed"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-review.threads-read-on-slow-network",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "action": "legal-template-comment.add",
+      "state": "slow-network",
+      "title": "On slow 3G the wording draws first and the Comments count waits on its own read, never blocking the page",
+      "description": "Reviewers on hotel wifi must read the draft while the comments load.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T holds one Open thread by actor.requester tied to 'fourteen days' in clause 7, reading 'QA test only - template-review - thread'"
+      ],
+      "steps": [
+        "set the driver to slow3g",
+        "open /templates/<T's key> as actor.lawyer",
+        "record when the wording's first clause and the Comments number first show",
+        "press Comments as soon as it is drawn"
+      ],
+      "expected": [
+        "screen: clause 1 shows before the Comments number",
+        "screen: the Comments number, once drawn, reads 1 and the pane lists the thread",
+        "fail if: the wording waits for the threads read, or the count shows 0 before its read answers"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-template-page-loads-in-pieces",
+          "quote": "draw the frame and the wording first"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-review.comment-send-offline",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "action": "legal-template-comment.add",
+      "state": "offline",
+      "title": "A comment sent while offline is not shown as added; the words stay in the box and a second Send makes one thread",
+      "description": "A lost comment must never look sent, and resending must not double it.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T has no thread"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer-2; select 'fourteen days', press Comment, type 'QA test only - template-review - off'",
+        "set the browser offline and press Send",
+        "wait 10 seconds and read the box and the message",
+        "set the browser online and press Send",
+        "reload and open Comments"
+      ],
+      "expected": [
+        "screen: 10 seconds after the offline Send, the message area holds 1 message that is not 'Comment added', the pane lists 0 threads, and the box still reads 'QA test only - template-review - off'",
+        "screen: after going online and Send, the pane lists exactly 1 thread with the words",
+        "fail if: 'Comment added' shows offline, the box empties, or 2 threads are listed after the reload"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.add.r.a-lost-answer",
+          "quote": "keep the words in the box and say the comment was not sent, so a second press makes no copy"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-comment-a-lost-answer-is-looked-for-once"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-review.very-long-comment",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "screen": "screen.template-comments",
+      "action": "legal-template-comment.add",
+      "state": "large-input",
+      "title": "A 20,000-character comment is either sent whole or refused with words; it is never cut silently",
+      "description": "Lawyers paste whole clauses into comments. A comment cut without a word loses the end of the argument.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - <n>', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T has no thread"
+      ],
+      "steps": [
+        "open /templates/<T's key> as actor.lawyer-2; press + Comment",
+        "paste a 20,000-character text starting 'QA test only - template-review - long' and press Send",
+        "reload, open Comments and read the thread's length"
+      ],
+      "expected": [
+        "screen: either the thread shows all 20,000 characters, or the send is refused with a message and no thread is made",
+        "fail if: a thread is made holding fewer than 20,000 characters with no message"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement",
+          "ref": "",
+          "quote": "legal-template-comment.add.r.an-empty-comment-is-not-sent says only 'no length limit beyond what Intake's comments take' and gives no number, so whether 20,000 characters is sent whole or refused is not decided"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - template-review - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-review.owner-rights",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "action": "legal-template.share",
+      "state": "who-may",
+      "title": "The owner's template read answers share, comment and change true for T",
+      "description": "The page draws Share and the comment controls from these rights; a false here hides Share from the owner.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - 1', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-review - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 25
+          },
+          "save": {
+            "tid": "$.data.rows[0].id",
+            "tkey": "$.data.rows[0].key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "template.get",
+          "params": {
+            "key": "${tkey}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.rights.share": true,
+              "$.data.rights.comment": true,
+              "$.data.rights.change": true,
+              "$.data.rights.seeDraft": true
+            }
+          }
+        }
+      ],
+      "expected": [
+        "api: template.get as the owner answers rights.share true, rights.comment true, rights.change true and rights.seeDraft true",
+        "fail if: any of the four is false or the read is refused"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.who-may",
+          "quote": "to the template's owner, Legal Admins and the Editors on its share list"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (T is made by hand in the preconditions)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-review.legal-admin-rights",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "action": "legal-template.share",
+      "state": "who-may",
+      "title": "A Legal Admin on no list reads T with share, comment and see-draft true",
+      "description": "A Legal Admin must be able to manage any template's list; a false share here locks them out of fixing it.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - 1', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-review - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 25
+          },
+          "save": {
+            "tid": "$.data.rows[0].id",
+            "tkey": "$.data.rows[0].key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${tkey}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.rights.share": true,
+              "$.data.rights.comment": true,
+              "$.data.rights.seeDraft": true
+            }
+          }
+        }
+      ],
+      "expected": [
+        "api: template.get as the Legal Admin answers rights.share true, rights.comment true and rights.seeDraft true",
+        "fail if: the read is refused or one of the three is false"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.who-may",
+          "quote": "to the template's owner, Legal Admins and the Editors on its share list"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (T is made by hand in the preconditions)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-review.editor-rights",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "action": "legal-template.share",
+      "state": "who-may",
+      "title": "An Editor reads T with share, comment, change and editContent true",
+      "description": "Editors edit the draft directly and may share from the list; a false right makes their edits suggestions or hides Share.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - 1', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-review - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 25
+          },
+          "save": {
+            "tid": "$.data.rows[0].id",
+            "tkey": "$.data.rows[0].key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "template.get",
+          "params": {
+            "key": "${tkey}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.rights.share": true,
+              "$.data.rights.comment": true,
+              "$.data.rights.change": true,
+              "$.data.rights.editContent": true
+            }
+          }
+        }
+      ],
+      "expected": [
+        "api: template.get as the Editor answers rights.share, rights.comment, rights.change and rights.editContent all true",
+        "fail if: any is false or the read is refused"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.who-may",
+          "quote": "the Editors on its share list, Legal or Non-legal"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.anyone-in-the-company-with-a-role",
+          "quote": "Editors edit the draft directly in both places, like the owner and Legal Admins"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (T is made by hand in the preconditions)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-review.commenter-rights",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "action": "legal-template.share",
+      "state": "who-may",
+      "title": "A Commenter reads T's draft with comment true and share, change and editContent false",
+      "description": "A Commenter reads and comments only. A true share or change right here lets them widen access or edit.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - 1', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-review - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 25
+          },
+          "save": {
+            "tid": "$.data.rows[0].id",
+            "tkey": "$.data.rows[0].key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "read": "template.get",
+          "params": {
+            "key": "${tkey}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.rights.seeDraft": true,
+              "$.data.rights.comment": true,
+              "$.data.rights.share": false,
+              "$.data.rights.change": false,
+              "$.data.rights.editContent": false
+            }
+          }
+        }
+      ],
+      "expected": [
+        "api: template.get as the Commenter answers rights.seeDraft true and rights.comment true",
+        "api: and rights.share false, rights.change false and rights.editContent false",
+        "fail if: the read is refused, or share, change or editContent is true"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.who-may",
+          "quote": "a Commenter and everyone else are offered no Share"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-commenter-reads-the-draft-and-comments-in-clavia-only",
+          "quote": "let a person shared as Commenter read the template's draft and comment on it, in Clavia only: they change nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (T is made by hand in the preconditions)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-review.unshared-person-refused-a-never-published-draft",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "action": "legal-template.share",
+      "state": "not-allowed",
+      "title": "A person on no list who is not a Legal Admin is refused the read of a never-published draft",
+      "description": "A never-published draft is the owner's and their list's only; a read that answers leaks its name and wording.",
+      "actor": "actor.requester-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - 1', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-review - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 25
+          },
+          "save": {
+            "tid": "$.data.rows[0].id",
+            "tkey": "$.data.rows[0].key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.requester-2",
+          "read": "template.get",
+          "params": {
+            "key": "${tkey}"
+          },
+          "expect": {
+            "ok": false
+          }
+        }
+      ],
+      "expected": [
+        "api: template.get as actor.requester-2 is refused (not-allowed)",
+        "fail if: the read answers with any template data"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-draft-you-may-not-see-says-ask-the-owner",
+          "quote": "show nothing of the template, its name included"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (T is made by hand in the preconditions)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-review.published-only-viewer-rights",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "action": "legal-template.share",
+      "state": "who-may",
+      "title": "A person on no list reads a Published template with seeDraft, comment and share false",
+      "description": "Everyone may use a published template, but its draft's review is for its people; a true comment right lets a stranger write on the draft.",
+      "actor": "actor.requester-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - 2', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was published as v1",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-review - 2",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 25
+          },
+          "save": {
+            "tid": "$.data.rows[0].id",
+            "tkey": "$.data.rows[0].key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.requester-2",
+          "read": "template.get",
+          "params": {
+            "key": "${tkey}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.rights.seeDraft": false,
+              "$.data.rights.comment": false,
+              "$.data.rights.share": false
+            }
+          }
+        }
+      ],
+      "expected": [
+        "api: template.get as actor.requester-2 answers, with rights.seeDraft false, rights.comment false and rights.share false",
+        "fail if: the read is refused, or any of the three is true"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-published-template-is-seen-by-everyone",
+          "quote": "its sharing decides only who sees and works on its draft"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-comment.r.who-sees-the-threads-on-the-draft",
+          "quote": "show them none of its threads"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (T is made by hand in the preconditions)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-review.removed-editor-refused",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "action": "legal-template.share",
+      "state": "ripple",
+      "title": "An Editor removed from a never-published draft is refused its read and a rename at once",
+      "description": "Removal takes access away at once; a read or a write that still answers keeps a removed person inside the draft.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - 3', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T was shared with actor.requester as Editor, then actor.lawyer pressed remove on actor.requester in T's Share dialog"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-review - 3",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 25
+          },
+          "save": {
+            "tid": "$.data.rows[0].id",
+            "tkey": "$.data.rows[0].key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "template.get",
+          "params": {
+            "key": "${tkey}"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "template.rename",
+          "params": {
+            "templateId": "${tid}",
+            "name": "QA test only - template-review - 3 removed"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "template.get",
+          "params": {
+            "key": "${tkey}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.name": "QA test only - template-review - 3"
+            }
+          }
+        }
+      ],
+      "expected": [
+        "api: template.get as the removed person is refused",
+        "api: template.rename as the removed person is refused",
+        "stored: the owner's read of T still has its name 'QA test only - template-review - 3'",
+        "fail if: the read answers, the rename lands, or the name changed"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.share.r.a-removal-takes-access-at-once",
+          "quote": "their next action on the draft is refused"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (T is made by hand in the preconditions); cleanup puts T's name back as the owner in case a refused rename landed",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      },
+      "cleanup": [
+        {
+          "as": "actor.lawyer",
+          "call": "template.rename",
+          "params": {
+            "templateId": "${tid}",
+            "name": "QA test only - template-review - 3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "qa.api.template-review.editor-changes-land-directly",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "action": "legal-template-suggestion.create",
+      "state": "happy",
+      "title": "An Editor's rename, detail and field changes go straight into the draft, with no suggestion waiting",
+      "description": "Since 27 Nov no change is a suggestion because of who made it. If an Editor's rename waits as a suggestion, the owner's draft never changes.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - 4', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T",
+        "T has no waiting suggestion"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-review - 4",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 25
+          },
+          "save": {
+            "tid": "$.data.rows[0].id",
+            "tkey": "$.data.rows[0].key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "template.rename",
+          "params": {
+            "templateId": "${tid}",
+            "name": "QA test only - template-review - 4 by editor"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "template-field.add",
+          "params": {
+            "templateId": "${tid}",
+            "name": "QA Editor Field ${run}"
+          },
+          "save": {
+            "fk": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "template.get",
+          "params": {
+            "templateId": "${tid}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.name": "QA test only - template-review - 4 by editor"
+            },
+            "contains": {
+              "$.data.template.fields": "QA Editor Field ${run}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.lawyer",
+          "call": "template-field.delete",
+          "params": {
+            "templateId": "${tid}",
+            "key": "${fk}"
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "template.rename",
+          "params": {
+            "templateId": "${tid}",
+            "name": "QA test only - template-review - 4"
+          }
+        }
+      ],
+      "expected": [
+        "api: the Editor's template.rename and template-field.add are accepted",
+        "stored: the owner's read shows the new name and the new field at once (a suggestion would leave the name as it was)",
+        "fail if: either call is refused, or the owner's read still shows the old name or no new field"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.template-review.scope.suggested-changes",
+          "quote": "No change is a suggestion because of who made it"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.r.only-wording-is-suggested",
+          "quote": "go straight into the draft, whoever makes them, and are never suggestions"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: a field 'QA Editor Field <run>' on QA test only - template-review - 4, deleted in cleanup; the name is put back",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-review.commenter-changes-refused",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-review",
+      "action": "legal-template.share",
+      "state": "not-allowed",
+      "title": "A Commenter's rename, detail change and field add are refused, and T's name and Last updated stay",
+      "description": "A Commenter changes nothing. A write that slips past the hidden controls lets a reviewer rewrite the template.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "the company edits templates in Clavia: actor.legal-admin opens Settings › Templates, notes the edit mode and picks Edit in Clavia; the run picks the noted mode again at the end (one setting for the whole company: cases that set it run one at a time)",
+        "actor.lawyer (the owner) made T, a Draft named 'QA test only - template-review - 5', through New Template → Upload templates with a test .docx whose clause 4 reads 'Payment is due within 60 days.' and clause 7 reads 'Notice is given within fourteen days.'; T was never published unless the case says so",
+        "T's Share dialog lists actor.requester as Editor and actor.lawyer-2 as Commenter; actor.requester-2 is on no share list of T and is not a Legal Admin; actor.legal-admin is a Legal Admin on no share list of T"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-review - 5",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 25
+          },
+          "save": {
+            "tid": "$.data.rows[0].id",
+            "tkey": "$.data.rows[0].key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "template.get",
+          "params": {
+            "templateId": "${tid}"
+          },
+          "save": {
+            "lu0": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "call": "template.rename",
+          "params": {
+            "templateId": "${tid}",
+            "name": "QA test only - template-review - 5 by commenter"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "call": "template.set-detail",
+          "params": {
+            "templateId": "${tid}",
+            "detail": "language",
+            "value": ""
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "call": "template-field.add",
+          "params": {
+            "templateId": "${tid}",
+            "name": "QA Commenter Field ${run}"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "template.get",
+          "params": {
+            "templateId": "${tid}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.name": "QA test only - template-review - 5",
+              "$.data.template.lastUpdated": "${lu0}"
+            }
+          }
+        }
+      ],
+      "expected": [
+        "api: the Commenter's template.rename, template.set-detail and template-field.add are each refused",
+        "stored: the owner's read of T has the name 'QA test only - template-review - 5' and the same lastUpdated as before",
+        "fail if: any call is accepted, or the name or lastUpdated changed"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-commenter-reads-the-draft-and-comments-in-clavia-only",
+          "quote": "they change nothing"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-server-checks-every-action",
+          "quote": "refuse it on the server and change nothing, whatever the screen showed"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (T is made by hand in the preconditions); cleanup puts T's name back as the owner in case a refused rename landed",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      },
+      "cleanup": [
+        {
+          "as": "actor.lawyer",
+          "call": "template.rename",
+          "params": {
+            "templateId": "${tid}",
+            "name": "QA test only - template-review - 5"
+          }
+        }
+      ]
+    }
+  ]
+}

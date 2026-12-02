@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook.r.an-empty-playbooks-view-says-what-would-fill-it.lb-1282",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.r.an-empty-playbooks-view-says-what-would-fill-it",
+  "part": "part-2-playbooks",
+  "target_says": "An empty view of the Playbooks list says, under its title, what would fill it: While no playbook is drawn, the system shall show, under the view's title, \"Define playbooks with baselines, fallbacks, and negotiation guidelines for contract reviews\" when no status is chosen, \"Nothing is published yet. Publish a draft and reviews will start using it.\" under Published, \"No drafts. New Playbook starts one.\" under Draft, and \"Nothing is archived.\" under Archived.",
+  "code_does": "the four empty views of the Playbooks list drew a second line the book did not hold, and the Intake list's own empty titles and lines were not in the book either (Atlas LB-1282)",
+  "source": "fe:clavia/playbooks/PlaybooksListScreen.tsx \"const emptyLabel =\"",
+  "severity": "normal",
+  "slice": "slice.lb-1282-playbooks-empty-view-lines",
+  "feature": "feat.playbooks-archive-and-delete.scope.change-owner",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1282: read on origin/main 010d8f8d2; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1282",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:screen.intake-list.lb-1282",
+  "kind": "rule-differs",
+  "book_id": "screen.intake-list",
+  "part": "part-4-requests",
+  "target_says": "the book row screen.intake-list",
+  "code_does": "the four empty views of the Playbooks list drew a second line the book did not hold, and the Intake list's own empty titles and lines were not in the book either (Atlas LB-1282)",
+  "source": "fe:clavia/playbooks/PlaybooksListScreen.tsx \"const emptyLabel =\"",
+  "severity": "normal",
+  "slice": "slice.lb-1282-playbooks-empty-view-lines",
+  "feature": "feat.playbooks-archive-and-delete.scope.change-owner",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1282: read on origin/main 010d8f8d2; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1282",
+  "hint": "",
+  "keep_near": ""
+ }
+]

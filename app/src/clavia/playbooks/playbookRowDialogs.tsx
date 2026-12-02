@@ -2,6 +2,7 @@
 // (playbooks.js renamePlaybook, sharePlaybook): Rename Playbook, and Share, in the Share
 // Chat dialog's look.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { RingNote, RingWords } from '@/clavia/shared/Ring'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 
@@ -122,7 +123,13 @@ function PublishFromList({ playbookKey, onClose }: { playbookKey: string; onClos
     toast('This playbook could not be opened. Try again.')
     onClose()
   }, [failed, onClose])
-  if (!editor.playbook || !editor.row) return null
+  // the playbook is still being read before its Publish dialog can open: the ring and words (LB-571)
+  if (!editor.playbook || !editor.row)
+    return failed ? null : (
+      <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'grid', placeItems: 'center' }}>
+        <RingWords size="md" label="Opening the playbook…" />
+      </div>
+    )
   return (
     <PublishPlaybookDialog
       pb={editor.playbook}
@@ -248,12 +255,20 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
     )
 
   const name = row?.name?.trim() || 'Untitled playbook'
-  const title = `Share “${name}”`
+  // while the row is read there is no name yet: say Share alone, never Untitled (LB-571)
+  const naming = loading && !row
+  const title = naming ? 'Share' : `Share “${name}”`
   // the name in its own span, so a long one ends in an ellipsis before the close button
   // (the prototype's `Share <span>“name”</span>`); the whole name is its tooltip
   const heading = (
     <h2 className="sh-title">
-      Share <span title={name}>“{name}”</span>
+      {naming ? (
+        'Share'
+      ) : (
+        <>
+          Share <span title={name}>“{name}”</span>
+        </>
+      )}
     </h2>
   )
   const closeBtn = (close: () => void) => (
@@ -379,9 +394,7 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
             </header>
             <div className="sh-body">
               {loading && !row ? (
-                <p className="sh-pick-state" role="status">
-                  Loading…
-                </p>
+                <RingNote label="Loading…" />
               ) : !row ? (
                 <p className="sh-pick-state">Couldn’t load who has access</p>
               ) : (

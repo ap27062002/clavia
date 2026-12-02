@@ -1,0 +1,4112 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b011e0f9c6ddc2267b73934",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b011e0f9c6ddc2267b73934",
+  "version": 17,
+  "cachedAt": "2026-11-29T09:07:24.772Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b011e0f9c6ddc2267b73934",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [
+      "slack"
+    ],
+    "createdTime": 1795235343181,
+    "deleted": false,
+    "deployedVersion": 17,
+    "deploymentState": {
+      "deployedAt": 1795861270083,
+      "deployedBy": 195542,
+      "deployedDefinitionId": "6b0aab15824a0c7afb7702d9",
+      "deploymentNotes": "Restore n_door: takeFirst = dmThread || tagged, untagged thread reply = !fromBot. Thread messages reach Take Channel Reply again, so they land on Activity and a form-filed request is found by its thread (v16 had both off)",
+      "status": "DEPLOYED",
+      "version": 17,
+      "workflowVersion": 17
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_Eirmu",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_c8INk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_c8INk",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gN5th",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_gN5th",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4Ekm6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_c8INk",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4Ekm6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4Ekm6",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wvIIB",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_wvIIB",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dSO83",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4Ekm6",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dSO83",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dSO83",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_URZvR",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_URZvR",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cH8j4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dSO83",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cH8j4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cH8j4",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4xLBw",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_4xLBw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5wbbn",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cH8j4",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5wbbn",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5wbbn",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_j8sfP",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "2e5Ob",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5CrEh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5CrEh",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_EfDZw",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_EfDZw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_YY2mE",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5CrEh",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lLo0I",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_j8sfP",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_isCl2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5wbbn",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_isCl2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_thrIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_thrRoot",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_thrRoot",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_thrRep",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_thrRep",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_thrCase",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_thrIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_thrCase",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fList",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_fList",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fLoop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fLoop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fDl",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_fDl",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fAdd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fAdd",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fLoop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fLoop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_caseCl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_caseCl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_door",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_Eirmu",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "h77A8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_isCl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_isCl",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_keys",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_keys",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dSet",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_isCl",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_Eirmu",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_isCl2",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_thrIf",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_isCl2",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "_BQoJf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "_BQoJf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cvOld",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cvOld",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "0vkKV",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_caseCl",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dupIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dupIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dupStop",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_dupIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cvCl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "0vkKV",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_isCl3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_isCl3",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cvName",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_isCl3",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "2e5Ob",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dSet",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tzSet",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cvCl",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "0vkKV",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_thrCase",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ctxIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ctxIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ctxGet",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ctxIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ctxBuild",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ctxGet",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ctxBuild",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ctxBuild",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cvQ",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cvQ",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rIf",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_rIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rRoot",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_rRoot",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rRep",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rRep",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rCase",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rCase",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rHas",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rHas",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rWho",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_rWho",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rFIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rFIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rFList",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_rFList",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rFLoop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rFLoop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rFDl",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_rFDl",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rFAdd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rFAdd",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rFLoop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rFLoop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rTake",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rFIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rTake",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rTake",
+        "id": "next@n_rTake@n_rStop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rStop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rHas",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rStop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dStop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cvName",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dmIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dmIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dmTake",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_dmTake",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dmTIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dmTIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dmUn",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_dmUn",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dmStop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dmTIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dmDone",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dmIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "2e5Ob",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tzSet",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_door",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dmDone",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dmNIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dmNIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dmTell",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_dmNIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "2e5Ob",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dmTell",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "2e5Ob",
+        "type": "next"
+      }
+    ],
+    "id": "6b011e0f9c6ddc2267b73934",
+    "lastModifiedBy": 195542,
+    "lastPlatformUpdateBy": 195542,
+    "lastPlatformUpdateOn": 1795861270084,
+    "lcName": "ai agent(slack deployment)",
+    "modifiedTime": 1795861270084,
+    "name": "AI Agent(Slack Deployment)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "slack",
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_on_new_message",
+          "resourceVersion": 1166
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "h77A8",
+        "index": 1,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "true"
+                },
+                "property": "{{ h77A8.outputs.authorizations[0].is_bot }}"
+              },
+              {
+                "filter": {
+                  "operator": "MISSING"
+                },
+                "property": "{{ h77A8.outputs.event.bot_id }}"
+              },
+              {
+                "filter": {
+                  "operator": "MISSING"
+                },
+                "property": "{{ h77A8.outputs.event.bot_profile.id }}"
+              },
+              {
+                "filter": {
+                  "operator": "NOT_EQUAL",
+                  "value": "message_deleted"
+                },
+                "property": "{{ h77A8.outputs.event.subtype }}"
+              }
+            ],
+            "operator": "AND"
+          }
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "On new message",
+        "trigger": {
+          "type": "EVENT"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_set_session_variable",
+          "resourceVersion": 1452,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "n_Eirmu",
+        "index": 2,
+        "inputSchema": {
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "eventTimestamp": {
+                "title": "Event Timestamp",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "type": "SCHEMA_AND_LAYOUT"
+        },
+        "inputs": {
+          "eventTimestamp": "{{ h77A8.outputs.event.event_ts }}"
+        },
+        "outputSchema": {
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "eventTimestamp": {
+                "title": "Event Timestamp",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Set Session Variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "n_c8INk",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "true"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_set_session_variable",
+          "resourceVersion": 1452,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_c8INk@WXTwJ-1@y",
+        "id": "n_gN5th",
+        "index": 4,
+        "inputSchema": {
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "citation": {
+                "title": "Citation",
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "type": "SCHEMA_AND_LAYOUT"
+        },
+        "inputs": {
+          "citation": true
+        },
+        "outputSchema": {
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "citation": {
+                "title": "Citation",
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Set Session Variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "n_4Ekm6",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "true"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_set_session_variable",
+          "resourceVersion": 1452,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4Ekm6@WXTwJ-1@y",
+        "id": "n_wvIIB",
+        "index": 6,
+        "inputSchema": {
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "deleteCOT": {
+                "title": "Delete COT",
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "type": "SCHEMA_AND_LAYOUT"
+        },
+        "inputs": {
+          "deleteCOT": true
+        },
+        "outputSchema": {
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "deleteCOT": {
+                "title": "Delete COT",
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Set Session Variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 463,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "n_dSO83",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "true"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_set_session_variable",
+          "resourceVersion": 689,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dSO83@WXTwJ-1@y",
+        "id": "n_URZvR",
+        "index": 8,
+        "inputSchema": {
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "threadTimestamp": {
+                "title": "Thread Timestamp",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "type": "SCHEMA_AND_LAYOUT"
+        },
+        "inputs": {
+          "threadTimestamp": "{{ h77A8.outputs.event.thread_ts }}"
+        },
+        "outputSchema": {
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "threadTimestamp": {
+                "title": "Thread Timestamp",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Set Session Variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 463,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "n_cH8j4",
+        "index": 9,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "true"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_set_session_variable",
+          "resourceVersion": 689,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cH8j4@WXTwJ-1@y",
+        "id": "n_4xLBw",
+        "index": 10,
+        "inputSchema": {
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "replyWithEmoji": {
+                "title": "Reply With Emoji",
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "type": "SCHEMA_AND_LAYOUT"
+        },
+        "inputs": {
+          "replyWithEmoji": true
+        },
+        "outputSchema": {
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "replyWithEmoji": {
+                "title": "Reply With Emoji",
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Set Session Variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "n_5wbbn",
+        "index": 11,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_4xLBw.outputs.replyWithEmoji }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_reactions_add",
+          "resourceVersion": 2360,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_5wbbn@WXTwJ-1@y",
+        "id": "n_j8sfP",
+        "index": 12,
+        "inputs": {
+          "channel": "{{ h77A8.outputs.event.channel }}",
+          "name": "loading",
+          "timestamp": "{{ n_Eirmu.outputs.eventTimestamp }}"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Add reaction",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "resourceVersion": 89,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl2@WXTwJ-1@n",
+        "id": "_BQoJf",
+        "index": 13,
+        "inputs": {
+          "automationId": "674afe5adefb851816d61959",
+          "parameters": {
+            "caseAssociationType": "PREVIOUS_FAN_MESSAGE_IN_ONE_DAY",
+            "channelName": "slack",
+            "channelSpecificUserId": "{{ h77A8.outputs.event.user }}",
+            "fromCustomerUserId": "{{ h77A8.outputs.event.user }}",
+            "messageType": "FAN",
+            "text": "{{ h77A8.outputs.event.text }}",
+            "toCustomerUserId": "clavia_agent",
+            "triggerInput": "{{ h77A8.outputs }}",
+            "triggeredFromAutomationId": "{{ __RUN__.outputs.workflowId }}"
+          },
+          "runtimeConnections": {},
+          "synchronous": true
+        },
+        "skip": false,
+        "subTitle": "Case management",
+        "title": "Call automation",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "resourceVersion": 48,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "0vkKV",
+        "index": 14,
+        "inputs": {
+          "automationId": "66acfe1b663a6211bbc40233",
+          "parameters": {
+            "userId": "{{ h77A8.outputs.event.user }}"
+          },
+          "runtimeConnections": {
+            "slack": "6afec1237758030c417ef761"
+          },
+          "synchronous": true
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Call automation",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "resourceVersion": 48,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "2e5Ob",
+        "index": 15,
+        "inputs": {
+          "automationId": "6732f70850384a29acf312fd",
+          "parameters": {
+            "aiAgentId": "clavia_agent",
+            "caseId": "{{ n_cv.outputs.caseId }}",
+            "messageId": "{{ n_cv.outputs.messageId }}",
+            "promptResolvableVariables": "{}",
+            "userEmailAddress": "{{ 0vkKV.outputs.emailAddress }}",
+            "userName": "{{ n_cv.outputs.userName }}",
+            "userQuery": "{{ n_cv.outputs.query }}"
+          },
+          "runtimeConnections": {},
+          "synchronous": true,
+          "triggerWorkflowWithRuntimeType": "IN_MEMORY"
+        },
+        "skip": false,
+        "subTitle": "Trigger AI Agent",
+        "title": "Call automation",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "n_5CrEh",
+        "index": 16,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_4xLBw.outputs.replyWithEmoji }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_reactions_remove",
+          "resourceVersion": 2350,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_5CrEh@WXTwJ-1@y",
+        "id": "n_EfDZw",
+        "index": 17,
+        "inputs": {
+          "channel": "{{ h77A8.outputs.event.channel }}",
+          "name": "loading",
+          "timestamp": "{{ n_Eirmu.outputs.eventTimestamp }}"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Remove reaction",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_reactions_add",
+          "resourceVersion": 2290,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_5CrEh@WXTwJ-1@y",
+        "id": "n_YY2mE",
+        "index": 18,
+        "inputs": {
+          "channel": "{{ h77A8.outputs.event.channel }}",
+          "name": "white_check_mark",
+          "timestamp": "{{ n_Eirmu.outputs.eventTimestamp }}",
+          "token_type": "bot_token"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Add reaction",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_5CrEh@WXTwJ-1@n",
+        "id": "n_lLo0I",
+        "index": 19,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "Stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl2@WXTwJ-1@y",
+        "id": "n_thrIf",
+        "index": 101,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EXISTS"
+              },
+              "property": "{{ h77A8.outputs.event.thread_ts }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Is this a thread reply?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "resourceVersion": 0,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_thrIf@n_isCl2@WXTwJ-1@y@y",
+        "id": "n_thrRoot",
+        "index": 102,
+        "inputs": {
+          "includeCurrentUserPermissions": false,
+          "includeRoleMappings": false,
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "SINGLE",
+          "object_type": "service_hub_message",
+          "page": {
+            "limit": 20,
+            "paginateBy": "OFFSET"
+          },
+          "readThroughSessionVariables": false,
+          "shouldSearchInAnalyticsStore": false,
+          "sortBy": [],
+          "translationsOption": "DEFAULT",
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_keys.outputs.result.rootKey }}"
+                },
+                "property": "properties_messageId"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "slack"
+                },
+                "property": "properties_channelName"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "fan"
+                },
+                "property": "properties_type"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_cv.outputs.aiAgentId }}"
+                },
+                "property": "properties_toCustomerUserId"
+              }
+            ],
+            "operator": "AND"
+          }
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "The thread's first message",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "resourceVersion": 0,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_thrIf@n_isCl2@WXTwJ-1@y@y",
+        "id": "n_thrRep",
+        "index": 103,
+        "inputs": {
+          "includeCurrentUserPermissions": false,
+          "includeRoleMappings": false,
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "SINGLE",
+          "object_type": "service_hub_message",
+          "page": {
+            "limit": 20,
+            "paginateBy": "OFFSET"
+          },
+          "readThroughSessionVariables": false,
+          "shouldSearchInAnalyticsStore": false,
+          "sortBy": [
+            {
+              "field": "cTm",
+              "order": "DESC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_keys.outputs.result.rootKey }}"
+                },
+                "property": "properties_additional_inReplyToMessageId"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "slack"
+                },
+                "property": "properties_channelName"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "fan"
+                },
+                "property": "properties_type"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_cv.outputs.aiAgentId }}"
+                },
+                "property": "properties_toCustomerUserId"
+              }
+            ],
+            "operator": "AND"
+          }
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "An earlier reply in the thread",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "resourceVersion": 56,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl2@WXTwJ-1@y",
+        "id": "n_thrCase",
+        "index": 104,
+        "inputs": {
+          "captureStdOutput": false,
+          "code": "String rootCase = binding.hasVariable('rootCase') ? rootCase?.toString()?.trim() : null\nString replyCase = binding.hasVariable('replyCase') ? replyCase?.toString()?.trim() : null\nString caseId = rootCase ?: replyCase ?: null\nreturn [caseId: caseId, association: caseId ? 'PREVIOUS_FAN_MESSAGE' : 'NEW_CASE_ON_EVERY_MESSAGE']\n",
+          "compile_static": false,
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "replyCase": {
+                "title": "Reply case",
+                "type": "string"
+              },
+              "rootCase": {
+                "title": "Root case",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "association": {
+                "title": "Association",
+                "type": "string"
+              },
+              "caseId": {
+                "title": "Case Id",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "parameters": {
+            "replyCase": "{{ n_thrRep.outputs.properties.caseId }}",
+            "rootCase": "{{ n_thrRoot.outputs.properties.caseId }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "The thread's conversation",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl2@WXTwJ-1@y",
+        "id": "n_fIf",
+        "index": 105,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EXISTS"
+              },
+              "property": "{{ h77A8.outputs.event.files }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Did the message carry files?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_list",
+          "resourceVersion": 711,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_fIf@n_isCl2@WXTwJ-1@y@y",
+        "id": "n_fList",
+        "index": 106,
+        "inputSchema": {
+          "dynamic": false,
+          "layout": {
+            "createList": {
+              "items": {
+                "ui:description": "Set the initial values of the list (defaults to empty)",
+                "ui:title": "Initial list items"
+              },
+              "ua:type": {
+                "ui:widget": "hidden"
+              },
+              "ui:order": [
+                "*",
+                "items"
+              ],
+              "ui:title": ""
+            },
+            "ua:list_type": {
+              "ui:widget": "hidden"
+            },
+            "ua:title": {
+              "ui:widget": "hidden"
+            }
+          },
+          "schema": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "OBJECT"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "properties": {},
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "STRING"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of String",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "INTEGER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "integer"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Integers",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "NUMBER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Numbers",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "BOOLEAN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "boolean"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Booleans",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            ],
+            "format": "ua:list",
+            "properties": {
+              "createList": {
+                "properties": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {},
+                    "type": [
+                      "object",
+                      "string",
+                      "number",
+                      "boolean",
+                      "integer"
+                    ]
+                  },
+                  "source": {
+                    "format": "ua:source",
+                    "title": "List Item Source",
+                    "type": "string"
+                  },
+                  "ua:type": {
+                    "default": "mappedArray",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "ua:list_type": {
+                "default": "OBJECT",
+                "oneOf": [
+                  {
+                    "const": "OBJECT",
+                    "title": "Object"
+                  },
+                  {
+                    "const": "STRING",
+                    "title": "String"
+                  },
+                  {
+                    "const": "NUMBER",
+                    "title": "Number"
+                  },
+                  {
+                    "const": "INTEGER",
+                    "title": "Integer"
+                  },
+                  {
+                    "const": "BOOLEAN",
+                    "title": "Boolean"
+                  }
+                ],
+                "title": "List Type",
+                "type": "string"
+              },
+              "ua:title": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "SCHEMA_AND_LAYOUT"
+        },
+        "inputs": {
+          "createList": {
+            "ua:type": "mappedArray"
+          },
+          "ua:list_type": "OBJECT",
+          "ua:title": "attachments"
+        },
+        "outputSchema": {
+          "dynamic": false,
+          "schema": {
+            "properties": {
+              "items": {
+                "disableActions": true,
+                "items": {
+                  "properties": {
+                    "fileType": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "title": "attachments",
+                "type": "array"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Create list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_for_each",
+          "resourceVersion": 493,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_fIf@n_isCl2@WXTwJ-1@y@y",
+        "id": "n_fLoop",
+        "index": 107,
+        "inputs": {
+          "captureIterations": false,
+          "listSource": "{{ h77A8.outputs.event.files }}",
+          "repeatMode": "SINGLE"
+        },
+        "skip": false,
+        "subTitle": "Loop",
+        "title": "For each file",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_download_file",
+          "resourceVersion": 2750,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_fLoop@n_fIf@n_isCl2@WXTwJ-1@y@y@l",
+        "id": "n_fDl",
+        "index": 108,
+        "inputs": {
+          "file_url": "{{ n_fLoop.outputs.item.url_private_download }}",
+          "token_type": "bot_token"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Download file",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_add_item_to_list",
+          "resourceVersion": 0,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_fLoop@n_fIf@n_isCl2@WXTwJ-1@y@y@l",
+        "id": "n_fAdd",
+        "index": 109,
+        "inputs": {
+          "captureAddedItem": false,
+          "insertLocation": "END",
+          "itemToAdd": {
+            "fileType": "{{ n_fDl.outputs.file.fileType }}",
+            "mimeType": "{{ n_fLoop.outputs.item.mimetype }}",
+            "name": "{{ n_fLoop.outputs.item.name }}",
+            "size": "{{ n_fLoop.outputs.item.size }}",
+            "source": "{{ n_fDl.outputs.file.source }}",
+            "sourceType": "{{ n_fDl.outputs.file.sourceType }}",
+            "url": "{{ n_fDl.outputs.file.source }}"
+          },
+          "listName": "{{ n_fList.outputs.items[0] }}"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Add item to list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "resourceVersion": 1673,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_isCl@WXTwJ-1@y",
+        "id": "n_dSet",
+        "index": 201,
+        "inputs": {
+          "includeCurrentUserPermissions": false,
+          "includeRoleMappings": false,
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "object_type": "legal_intake_settings",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "readThroughSessionVariables": false,
+          "shouldSearchInAnalyticsStore": false,
+          "translationsOption": "DEFAULT",
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Intake settings (legal's own channel)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "resourceVersion": 56,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl@WXTwJ-1@y",
+        "id": "n_door",
+        "index": 205,
+        "inputs": {
+          "captureStdOutput": false,
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); s.startsWith('{{') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nMap ev = asMap(g('event'))\nString type = str(ev.type), subtype = str(ev.subtype), text = str(ev.text), channel = str(ev.channel)\nString bot = str(g('bot')), legalChannel = str(g('legalChannel'))\nboolean onlyMentions = str(g('onlyMentions')).toLowerCase() == 'true'\nboolean inThread = str(ev.thread_ts) != '' && str(ev.thread_ts) != str(ev.ts)\nboolean tagsApp = bot && text.contains('<@' + bot + '>')\nif (!str(g('intake'))) return [go: true, doorway: '']             // no legal intake on this tenant: every message goes on, as before\nString doorway = ''\nboolean reply = false\nboolean fromBot = str(ev.bot_id) != '' || (bot && str(ev.user) == bot)\n// LB-1027: a DM message inside a thread; once that thread's request is filed it is a reply for legal, not a turn\nboolean dmThread = str(ev.channel_type) == 'im' && inThread && !fromBot\n// a tag inside a channel thread also comes to the request first: once it is filed, as a line, and then the turn answers it\nboolean tagged = type == 'app_mention' && inThread && !fromBot\nboolean takeFirst = dmThread || tagged\nif (subtype && !(subtype in ['file_share', 'thread_broadcast'])) doorway = ''\nelse if (type == 'app_mention') doorway = 'mention'\nelse if (type == 'message') {\n    if (str(ev.channel_type) == 'im') doorway = 'dm'\n    else if (tagsApp) doorway = ''                       // its app_mention twin goes on instead\n    else if (inThread) { doorway = ''; reply = !fromBot }  // an untagged reply starts no turn: it comes into a filed request, else it is context for the next tag\n    else if (!onlyMentions && legalChannel && channel == legalChannel) doorway = 'own-channel'\n}\nreturn [go: doorway != '', doorway: doorway, reply: reply, dmThread: dmThread, takeFirst: takeFirst, tagged: tagged]\n",
+          "compile_static": false,
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bot": {
+                "type": "string"
+              },
+              "event": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "intake": {
+                "type": "string"
+              },
+              "legalChannel": {
+                "type": "string"
+              },
+              "onlyMentions": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "dmThread": {
+                "type": "boolean"
+              },
+              "doorway": {
+                "type": "string"
+              },
+              "go": {
+                "type": "boolean"
+              },
+              "reply": {
+                "type": "boolean"
+              },
+              "takeFirst": {
+                "type": "boolean"
+              },
+              "tagged": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "parameters": {
+            "bot": "{{ h77A8.outputs.authorizations[0].user_id }}",
+            "event": "{{ h77A8.outputs.event }}",
+            "intake": "{{ n_dSet.outputs.objects[0].id }}",
+            "legalChannel": "{{ n_dSet.outputs.objects[0].properties.channels.slack.legalChannelId }}",
+            "onlyMentions": "{{ n_dSet.outputs.objects[0].properties.channels.slack.onlyMentions }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Which doorway did it come through?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl@WXTwJ-1@y",
+        "id": "n_dIf",
+        "index": 206,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_door.outputs.result.go }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Through no doorway?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rIf@n_dIf@n_isCl@WXTwJ-1@y@y@n",
+        "id": "n_dStop",
+        "index": 207,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "Not an ask: stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "resourceVersion": 0,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "n_cv",
+        "index": 300,
+        "inputSchema": {
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "aiAgentId": {
+                "title": "AI Agent Id",
+                "type": "string"
+              },
+              "caseId": {
+                "title": "Case Id",
+                "type": "string"
+              },
+              "messageId": {
+                "title": "Message Id",
+                "type": "string"
+              },
+              "query": {
+                "title": "Query",
+                "type": "string"
+              },
+              "userName": {
+                "title": "User Name",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "type": "SCHEMA_AND_LAYOUT"
+        },
+        "inputs": {
+          "aiAgentId": "clavia_agent",
+          "caseId": "",
+          "messageId": "",
+          "query": "{{ h77A8.outputs.event.text }}",
+          "userName": ""
+        },
+        "outputSchema": {
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "aiAgentId": {
+                "title": "AI Agent Id",
+                "type": "string"
+              },
+              "caseId": {
+                "title": "Case Id",
+                "type": "string"
+              },
+              "messageId": {
+                "title": "Message Id",
+                "type": "string"
+              },
+              "query": {
+                "title": "Query",
+                "type": "string"
+              },
+              "userName": {
+                "title": "User Name",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "This deployment's agent, and the chat it lands in",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "n_isCl",
+        "index": 308,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "clavia_agent"
+              },
+              "property": "{{ n_cv.outputs.aiAgentId }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Is this Clavia? (doorways)",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "resourceVersion": 56,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl@WXTwJ-1@y",
+        "id": "n_keys",
+        "index": 301,
+        "inputs": {
+          "captureStdOutput": false,
+          "code": "def str = { Object v -> String s = v == null ? '' : v.toString().trim(); s.startsWith('{{') ? '' : s }\nMap ev = binding.hasVariable('event') && event instanceof Map ? (Map) event : [:]\nString agent = str(binding.hasVariable('agent') ? agent : null), channel = str(ev.channel)\n// the agent and channel make the key: a Slack ts is unique only in its channel, and another agent may get the same message\ndef key = { String ts -> ts ? 'slack:' + agent + ':' + channel + ':' + ts : '' }\nreturn [msgKey: key(str(ev.ts)), rootKey: key(str(ev.thread_ts))]\n",
+          "compile_static": false,
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "agent": {
+                "type": "string"
+              },
+              "event": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "msgKey": {
+                "type": "string"
+              },
+              "rootKey": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "parameters": {
+            "agent": "{{ n_cv.outputs.aiAgentId }}",
+            "event": "{{ h77A8.outputs.event }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Clavia's keys for this message and its thread",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "n_isCl2",
+        "index": 309,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "clavia_agent"
+              },
+              "property": "{{ n_cv.outputs.aiAgentId }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Is this Clavia? (Clavia's chat per thread)",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "resourceVersion": 89,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl2@WXTwJ-1@y",
+        "id": "n_caseCl",
+        "index": 302,
+        "inputs": {
+          "automationId": "674afe5adefb851816d61959",
+          "parameters": {
+            "attachments": "{{ n_fList.outputs.items }}",
+            "caseAssociationType": "{{ n_thrCase.outputs.result.association }}",
+            "caseId": "{{ n_thrCase.outputs.result.caseId }}",
+            "channelName": "slack",
+            "channelSpecificMessageId": "{{ n_keys.outputs.result.msgKey }}",
+            "channelSpecificUserId": "{{ h77A8.outputs.event.user }}",
+            "fromCustomerUserId": "{{ h77A8.outputs.event.user }}",
+            "inReplyToMessageId": "{{ n_keys.outputs.result.rootKey }}",
+            "messageType": "FAN",
+            "text": "{{ n_cv.outputs.query }}",
+            "toCustomerUserId": "clavia_agent",
+            "triggerInput": "{{ h77A8.outputs }}",
+            "triggeredFromAutomationId": "{{ __RUN__.outputs.workflowId }}"
+          },
+          "runtimeConnections": {},
+          "synchronous": true
+        },
+        "skip": false,
+        "subTitle": "Case management",
+        "title": "Clavia's chat for this thread",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl2@WXTwJ-1@y",
+        "id": "n_dupIf",
+        "index": 303,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "MISSING"
+              },
+              "property": "{{ n_caseCl.outputs.caseId }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Was it already taken (a repeat of the same message)?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dupIf@n_isCl2@WXTwJ-1@y@y",
+        "id": "n_dupStop",
+        "index": 304,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "Already taken: stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "resourceVersion": 59,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl2@WXTwJ-1@y",
+        "id": "n_cvCl",
+        "index": 305,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_cv.outputs.caseId }}",
+              "value": "{{ n_caseCl.outputs.caseId }}"
+            },
+            {
+              "source": "{{ n_cv.outputs.messageId }}",
+              "value": "{{ n_caseCl.outputs.messageId }}"
+            }
+          ]
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "The chat it landed in",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "resourceVersion": 59,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl2@WXTwJ-1@n",
+        "id": "n_cvOld",
+        "index": 306,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_cv.outputs.caseId }}",
+              "value": "{{ _BQoJf.outputs.caseId }}"
+            },
+            {
+              "source": "{{ n_cv.outputs.messageId }}",
+              "value": "{{ _BQoJf.outputs.messageId }}"
+            }
+          ]
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "The chat it landed in",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "WXTwJ-1",
+        "id": "n_isCl3",
+        "index": 310,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "clavia_agent"
+              },
+              "property": "{{ n_cv.outputs.aiAgentId }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Is this Clavia? (the sender's name)",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "resourceVersion": 59,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl3@WXTwJ-1@y",
+        "id": "n_cvName",
+        "index": 307,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_cv.outputs.userName }}",
+              "value": "{{ 0vkKV.outputs.userName }}"
+            }
+          ]
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "The sender's name, for Clavia",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl2@WXTwJ-1@y",
+        "id": "n_ctxIf",
+        "index": 311,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EXISTS"
+              },
+              "property": "{{ h77A8.outputs.event.thread_ts }}"
+            },
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "im"
+              },
+              "property": "{{ h77A8.outputs.event.channel_type }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "A tagged message inside a channel thread?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_list_conversations_replies",
+          "resourceVersion": 131,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_ctxIf@n_isCl2@WXTwJ-1@y@y",
+        "id": "n_ctxGet",
+        "index": 312,
+        "inputs": {
+          "channel": "{{ h77A8.outputs.event.channel }}",
+          "limit": 200,
+          "token_type": "bot_token",
+          "ts": "{{ h77A8.outputs.event.thread_ts }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "The thread's messages",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "resourceVersion": 56,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl2@WXTwJ-1@y",
+        "id": "n_ctxBuild",
+        "index": 313,
+        "inputs": {
+          "captureStdOutput": false,
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); s.startsWith('{{') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\ndef num = { String s -> try { s ? new BigDecimal(s) : null } catch (Exception e) { null } }\ndef tsOf = { Object key -> String k = str(key); k.contains(':') ? k.substring(k.lastIndexOf(':') + 1) : '' }\nString bot = str(g('bot')), current = str(g('current')), said = str(g('text'))\nBigDecimal now = num(current)\n// the thread's newest message already in Clavia's chat: everything up to it was a turn or rode on one\nBigDecimal mark = num(tsOf(g('lastTurn')) ?: tsOf(g('rootTurn')))\nList all = ((g('messages') instanceof Collection) ? (g('messages') as List) : []).collect { asMap(it) }.findAll { num(str(it.ts)) != null }\nall = all.sort { Map a, Map b -> num(str(a.ts)) <=> num(str(b.ts)) }\nList lines = []\nall.each { Map m ->\n    BigDecimal ts = num(str(m.ts))\n    if (str(m.ts) == current || (now != null && ts > now) || (mark != null && ts <= mark)) return\n    // Clavia's own posts: its answers are in the chat already\n    if (bot && str(m.user) == bot) return\n    String text = str(m.text)\n    Map profile = asMap(m.user_profile)\n    String who = str(profile.real_name) ?: str(profile.display_name) ?: (str(m.user) ? '<@' + str(m.user) + '>' : (str(m.username) ?: 'someone'))\n    List files = (m.files instanceof Collection ? (m.files as List) : []).collect { str(asMap(it).name) }.findAll { it }\n    lines << '- ' + who + ': ' + (text.length() > 1000 ? text.substring(0, 1000) + '...' : text) + (files ? ' [files: ' + files.join(', ') + ']' : '')\n}\nif (lines.size() > 40) lines = lines.subList(lines.size() - 40, lines.size())\n// the context rides on the tagged message itself: a separate message would start a turn of its own\nString combined = lines ? ('Messages written in this Slack thread since your last turn in it, which are not in your chat yet. They are part of the conversation: use them to answer, but do not reply to each of them.\\n' + lines.join('\\n') + '\\n\\nThe message that tagged you:\\n' + said) : said\nreturn [text: combined, count: lines.size()]",
+          "compile_static": false,
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bot": {
+                "type": "string"
+              },
+              "current": {
+                "type": "string"
+              },
+              "messages": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "text": {
+                "type": "string"
+              },
+              "lastTurn": {
+                "type": "string"
+              },
+              "rootTurn": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "parameters": {
+            "bot": "{{ h77A8.outputs.authorizations[0].user_id }}",
+            "current": "{{ h77A8.outputs.event.ts }}",
+            "messages": "{{ n_ctxGet.outputs.messages }}",
+            "text": "{{ h77A8.outputs.event.text }}",
+            "lastTurn": "{{ n_thrRep.outputs.properties.messageId }}",
+            "rootTurn": "{{ n_thrRoot.outputs.properties.messageId }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "The tagged message, with what was said in the thread since its last turn",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "resourceVersion": 59,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl2@WXTwJ-1@y",
+        "id": "n_cvQ",
+        "index": 314,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_cv.outputs.query }}",
+              "value": "{{ n_ctxBuild.outputs.result.text }}"
+            }
+          ]
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "What the turn reads",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dIf@n_isCl@WXTwJ-1@y@y",
+        "id": "n_rIf",
+        "index": 315,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_door.outputs.result.reply }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "An untagged reply in a thread?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "resourceVersion": 0,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rIf@n_dIf@n_isCl@WXTwJ-1@y@y@y",
+        "id": "n_rRoot",
+        "index": 316,
+        "inputs": {
+          "includeCurrentUserPermissions": false,
+          "includeRoleMappings": false,
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "SINGLE",
+          "object_type": "service_hub_message",
+          "page": {
+            "limit": 20,
+            "paginateBy": "OFFSET"
+          },
+          "readThroughSessionVariables": false,
+          "shouldSearchInAnalyticsStore": false,
+          "sortBy": [],
+          "translationsOption": "DEFAULT",
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_keys.outputs.result.rootKey }}"
+                },
+                "property": "properties_messageId"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "slack"
+                },
+                "property": "properties_channelName"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "fan"
+                },
+                "property": "properties_type"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_cv.outputs.aiAgentId }}"
+                },
+                "property": "properties_toCustomerUserId"
+              }
+            ],
+            "operator": "AND"
+          }
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "The thread's first message",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "resourceVersion": 0,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rIf@n_dIf@n_isCl@WXTwJ-1@y@y@y",
+        "id": "n_rRep",
+        "index": 317,
+        "inputs": {
+          "includeCurrentUserPermissions": false,
+          "includeRoleMappings": false,
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "SINGLE",
+          "object_type": "service_hub_message",
+          "page": {
+            "limit": 20,
+            "paginateBy": "OFFSET"
+          },
+          "readThroughSessionVariables": false,
+          "shouldSearchInAnalyticsStore": false,
+          "sortBy": [
+            {
+              "field": "cTm",
+              "order": "DESC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_keys.outputs.result.rootKey }}"
+                },
+                "property": "properties_additional_inReplyToMessageId"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "slack"
+                },
+                "property": "properties_channelName"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "fan"
+                },
+                "property": "properties_type"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_cv.outputs.aiAgentId }}"
+                },
+                "property": "properties_toCustomerUserId"
+              }
+            ],
+            "operator": "AND"
+          }
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "An earlier reply in the thread",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "resourceVersion": 56,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rIf@n_dIf@n_isCl@WXTwJ-1@y@y@y",
+        "id": "n_rCase",
+        "index": 318,
+        "inputs": {
+          "captureStdOutput": false,
+          "code": "String rootCase = binding.hasVariable('rootCase') ? rootCase?.toString()?.trim() : null\nString replyCase = binding.hasVariable('replyCase') ? replyCase?.toString()?.trim() : null\nString caseId = [rootCase, replyCase].find { it && !it.startsWith('{{') }\nreturn [caseId: caseId ?: '', has: caseId != null]\n",
+          "compile_static": false,
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "replyCase": {
+                "title": "Reply case",
+                "type": "string"
+              },
+              "rootCase": {
+                "title": "Root case",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "caseId": {
+                "type": "string"
+              },
+              "has": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "parameters": {
+            "replyCase": "{{ n_rRep.outputs.properties.caseId }}",
+            "rootCase": "{{ n_rRoot.outputs.properties.caseId }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "The thread's chat",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rIf@n_dIf@n_isCl@WXTwJ-1@y@y@y",
+        "id": "n_rHas",
+        "index": 319,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_rCase.outputs.result.has }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Does the thread have a chat?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "resourceVersion": 48,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rHas@n_rIf@n_dIf@n_isCl@WXTwJ-1@y@y@y@y",
+        "id": "n_rWho",
+        "index": 320,
+        "inputs": {
+          "automationId": "66acfe1b663a6211bbc40233",
+          "parameters": {
+            "userId": "{{ h77A8.outputs.event.user }}"
+          },
+          "runtimeConnections": {
+            "slack": "6afec1237758030c417ef761"
+          },
+          "synchronous": true
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Who wrote it",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rHas@n_rIf@n_dIf@n_isCl@WXTwJ-1@y@y@y@y",
+        "id": "n_rFIf",
+        "index": 321,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EXISTS"
+              },
+              "property": "{{ h77A8.outputs.event.files }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Did the reply carry files?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_list",
+          "resourceVersion": 711,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rFIf@n_rHas@n_rIf@n_dIf@n_isCl@WXTwJ-1@y@y@y@y@y",
+        "id": "n_rFList",
+        "index": 322,
+        "inputSchema": {
+          "dynamic": false,
+          "layout": {
+            "createList": {
+              "items": {
+                "ui:description": "Set the initial values of the list (defaults to empty)",
+                "ui:title": "Initial list items"
+              },
+              "ua:type": {
+                "ui:widget": "hidden"
+              },
+              "ui:order": [
+                "*",
+                "items"
+              ],
+              "ui:title": ""
+            },
+            "ua:list_type": {
+              "ui:widget": "hidden"
+            },
+            "ua:title": {
+              "ui:widget": "hidden"
+            }
+          },
+          "schema": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "OBJECT"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "properties": {},
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "STRING"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of String",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "INTEGER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "integer"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Integers",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "NUMBER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Numbers",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "BOOLEAN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "boolean"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Booleans",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            ],
+            "format": "ua:list",
+            "properties": {
+              "createList": {
+                "properties": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {},
+                    "type": [
+                      "object",
+                      "string",
+                      "number",
+                      "boolean",
+                      "integer"
+                    ]
+                  },
+                  "source": {
+                    "format": "ua:source",
+                    "title": "List Item Source",
+                    "type": "string"
+                  },
+                  "ua:type": {
+                    "default": "mappedArray",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "ua:list_type": {
+                "default": "OBJECT",
+                "oneOf": [
+                  {
+                    "const": "OBJECT",
+                    "title": "Object"
+                  },
+                  {
+                    "const": "STRING",
+                    "title": "String"
+                  },
+                  {
+                    "const": "NUMBER",
+                    "title": "Number"
+                  },
+                  {
+                    "const": "INTEGER",
+                    "title": "Integer"
+                  },
+                  {
+                    "const": "BOOLEAN",
+                    "title": "Boolean"
+                  }
+                ],
+                "title": "List Type",
+                "type": "string"
+              },
+              "ua:title": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "SCHEMA_AND_LAYOUT"
+        },
+        "inputs": {
+          "createList": {
+            "ua:type": "mappedArray"
+          },
+          "ua:list_type": "OBJECT",
+          "ua:title": "attachments"
+        },
+        "outputSchema": {
+          "dynamic": false,
+          "schema": {
+            "properties": {
+              "items": {
+                "disableActions": true,
+                "items": {
+                  "properties": {
+                    "fileType": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "title": "attachments",
+                "type": "array"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Create list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_for_each",
+          "resourceVersion": 493,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rFIf@n_rHas@n_rIf@n_dIf@n_isCl@WXTwJ-1@y@y@y@y@y",
+        "id": "n_rFLoop",
+        "index": 323,
+        "inputs": {
+          "captureIterations": false,
+          "listSource": "{{ h77A8.outputs.event.files }}",
+          "repeatMode": "SINGLE"
+        },
+        "skip": false,
+        "subTitle": "Loop",
+        "title": "For each file",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_download_file",
+          "resourceVersion": 2750,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_rFLoop@n_rFIf@n_rHas@n_rIf@n_dIf@n_isCl@WXTwJ-1@y@y@y@y@y@l",
+        "id": "n_rFDl",
+        "index": 324,
+        "inputs": {
+          "file_url": "{{ n_rFLoop.outputs.item.url_private_download }}",
+          "token_type": "bot_token"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Download file",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_add_item_to_list",
+          "resourceVersion": 0,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rFLoop@n_rFIf@n_rHas@n_rIf@n_dIf@n_isCl@WXTwJ-1@y@y@y@y@y@l",
+        "id": "n_rFAdd",
+        "index": 325,
+        "inputs": {
+          "captureAddedItem": false,
+          "insertLocation": "END",
+          "itemToAdd": {
+            "fileType": "{{ n_rFDl.outputs.file.fileType }}",
+            "mimeType": "{{ n_rFLoop.outputs.item.mimetype }}",
+            "name": "{{ n_rFLoop.outputs.item.name }}",
+            "size": "{{ n_rFLoop.outputs.item.size }}",
+            "source": "{{ n_rFDl.outputs.file.source }}",
+            "sourceType": "{{ n_rFDl.outputs.file.sourceType }}",
+            "url": "{{ n_rFDl.outputs.file.source }}"
+          },
+          "listName": "{{ n_rFList.outputs.items[0] }}"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Add item to list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "resourceVersion": 89,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rHas@n_rIf@n_dIf@n_isCl@WXTwJ-1@y@y@y@y",
+        "id": "n_rTake",
+        "index": 326,
+        "inputs": {
+          "automationId": "6b016e524116f0432c093de3",
+          "parameters": {
+            "app": "slack",
+            "attachments": "{{ n_rFList.outputs.items }}",
+            "caseId": "{{ n_rCase.outputs.result.caseId }}",
+            "key": "{{ n_keys.outputs.result.msgKey }}",
+            "sender": {
+              "channelUserId": "{{ h77A8.outputs.event.user }}",
+              "email": "{{ n_rWho.outputs.emailAddress }}",
+              "name": "{{ n_rWho.outputs.userName }}",
+              "realName": "{{ n_rWho.outputs.realName }}"
+            },
+            "text": "{{ h77A8.outputs.event.text }}",
+            "thread": {
+              "app": "slack",
+              "channel": "{{ h77A8.outputs.event.channel }}",
+              "ts": "{{ h77A8.outputs.event.thread_ts }}"
+            }
+          },
+          "runtimeConnections": {},
+          "synchronous": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Case management",
+        "title": "Bring it into the request",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rIf@n_dIf@n_isCl@WXTwJ-1@y@y@y",
+        "id": "n_rStop",
+        "index": 327,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "A reply, not an ask: stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isCl3@WXTwJ-1@y",
+        "id": "n_dmIf",
+        "index": 328,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_door.outputs.result.takeFirst }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "A DM or a tag in the thread of a request? (LB-1027)",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "resourceVersion": 89,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dmIf@n_isCl3@WXTwJ-1@y@y",
+        "id": "n_dmTake",
+        "index": 329,
+        "inputs": {
+          "automationId": "6b016e524116f0432c093de3",
+          "parameters": {
+            "app": "slack",
+            "attachments": "{{ n_fList.outputs.items }}",
+            "caseId": "{{ n_cv.outputs.caseId }}",
+            "key": "{{ n_keys.outputs.result.msgKey }}",
+            "sender": {
+              "channelUserId": "{{ h77A8.outputs.event.user }}",
+              "email": "{{ 0vkKV.outputs.emailAddress }}",
+              "name": "{{ 0vkKV.outputs.userName }}",
+              "realName": "{{ 0vkKV.outputs.realName }}"
+            },
+            "text": "{{ h77A8.outputs.event.text }}",
+            "thread": {
+              "app": "slack",
+              "channel": "{{ h77A8.outputs.event.channel }}",
+              "ts": "{{ h77A8.outputs.event.thread_ts }}"
+            },
+            "tagged": "{{ n_door.outputs.result.tagged }}",
+            "bot": "{{ h77A8.outputs.authorizations[0].user_id }}"
+          },
+          "runtimeConnections": {},
+          "synchronous": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Case management",
+        "title": "Bring it into the request",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dmIf@n_isCl3@WXTwJ-1@y@y",
+        "id": "n_dmTIf",
+        "index": 330,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "written"
+              },
+              "property": "{{ n_dmTake.outputs.status }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "repeat"
+              },
+              "property": "{{ n_dmTake.outputs.status }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "closed"
+              },
+              "property": "{{ n_dmTake.outputs.status }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "gone"
+              },
+              "property": "{{ n_dmTake.outputs.status }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "update"
+              },
+              "property": "{{ n_dmTake.outputs.status }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "not-asker"
+              },
+              "property": "{{ n_dmTake.outputs.status }}"
+            }
+          ],
+          "operator": "OR"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Did the request take it?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_reactions_remove",
+          "resourceVersion": 2350,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dmTIf@n_dmIf@n_isCl3@WXTwJ-1@y@y@y",
+        "id": "n_dmUn",
+        "index": 331,
+        "inputs": {
+          "channel": "{{ h77A8.outputs.event.channel }}",
+          "name": "loading",
+          "timestamp": "{{ n_Eirmu.outputs.eventTimestamp }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Remove the working reaction",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dmTIf@n_dmIf@n_isCl3@WXTwJ-1@y@y@y",
+        "id": "n_dmStop",
+        "index": 332,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "A reply for legal, not a turn: stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_set_session_variable",
+          "resourceVersion": 1452,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_isCl@WXTwJ-1@y",
+        "id": "n_tzSet",
+        "index": 333,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "ua_timeZone": {
+                "type": "string",
+                "title": "Ua Time Zone"
+              }
+            },
+            "required": []
+          }
+        },
+        "inputs": {
+          "ua_timeZone": "=IF(ISBLANK({{ n_dSet.outputs.objects[0].properties.timezone }}), \"Asia/Kolkata\", {{ n_dSet.outputs.objects[0].properties.timezone }})"
+        },
+        "outputSchema": {
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "ua_timeZone": {
+                "type": "string",
+                "title": "Ua Time Zone"
+              }
+            },
+            "required": []
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "The chat's time zone (the intake settings')",
+        "type": "ACTION",
+        "options": {
+          "stepError": "CONTINUE"
+        }
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "resourceVersion": 56,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dmTIf@n_dmIf@n_isCl3@WXTwJ-1@y@y@n",
+        "id": "n_dmDone",
+        "index": 334,
+        "inputs": {
+          "captureStdOutput": false,
+          "code": "def str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\ntry {\n    String done = str(g('done'))\n    // dec.2026-11-27.a-tag-after-filing-runs-clavia: the request took the tag as a line (status logged); what it did is left on the\n    // chat for Before Turn, which tells the turn: a chat message of its own would be a second message to answer\n    if (str(g('status')) != 'logged' || !done) return [note: '']\n    return [note: 'This is a hidden message, not from the person and not shown to them. What was done with the message that tagged you, before this turn: ' + done +\n            ' Say this in your reply with exactly these facts.']\n} catch (Exception e) {\n    // the turn still runs; it is only not told\n    return [note: '']\n}\n",
+          "compile_static": false,
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "done": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          },
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "parameters": {
+            "done": "{{ n_dmTake.outputs.done }}",
+            "status": "{{ n_dmTake.outputs.status }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "What the request did with it, on the message the turn reads",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 869,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dmTIf@n_dmIf@n_isCl3@WXTwJ-1@y@y@n",
+        "id": "n_dmNIf",
+        "index": 335,
+        "inputs": {
+          "operator": "AND",
+          "filters": [
+            {
+              "property": "{{ n_dmDone.outputs.result.note }}",
+              "filter": {
+                "operator": "MIN_LENGTH",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Anything to tell the turn?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "resourceVersion": 509,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_dmNIf@n_dmTIf@n_dmIf@n_isCl3@WXTwJ-1@y@y@n@y",
+        "id": "n_dmTell",
+        "index": 336,
+        "inputs": {
+          "object_type": "service_hub_case",
+          "recordId": "{{ n_cv.outputs.caseId }}",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "skipSchemaValidation": true,
+          "unsetIfNull": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.additional.legalTagNote",
+              "setValue": "{{ n_dmDone.outputs.result.note }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.additional.legalTagNoteFor",
+              "setValue": "{{ n_cv.outputs.messageId }}"
+            }
+          ],
+          "writeThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Leave what the request did on the chat, for the turn",
+        "type": "ACTION",
+        "options": {
+          "stepError": "CONTINUE"
+        }
+      }
+    ],
+    "ownerUserId": 195542,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "tags": [
+      "AI Agent Deployment"
+    ],
+    "version": 17,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

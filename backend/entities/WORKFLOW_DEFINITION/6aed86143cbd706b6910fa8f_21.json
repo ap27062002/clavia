@@ -1,0 +1,875 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6aed86143cbd706b6910fa8f",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6aed86143cbd706b6910fa8f",
+  "version": 21,
+  "cachedAt": "2026-11-29T09:07:24.795Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6aed86143cbd706b6910fa8f",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794322906013,
+    "deleted": false,
+    "deployedVersion": 12,
+    "deploymentState": {
+      "deployedAt": 1795523168417,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6b05826018e58e0a351eb2bd",
+      "deploymentNotes": "Restore V9 (last non-system deploy) over QA config-sync import, 24 Nov",
+      "status": "DEPLOYED",
+      "version": 12,
+      "workflowVersion": 21
+    },
+    "description": "LB-507: who is editing which paragraph of a request document, on the platform presence store (/api/collaborators, 15 s per session). op here {documentId, tab, blockId, prevBlockId} or leave; answers others [{userId, blockId}]. Legal only.",
+    "edges": [
+      {
+        "fromNodeId": "n_lgAcc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_doc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_doc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_roles",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_roles",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_check",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_check",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_okIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_okIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sess",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_okIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopE",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_sess",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dropIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dropIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_drop",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_dropIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hereIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_drop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hereIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hereIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_here",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_hereIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_list",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_here",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_list",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_list",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_out",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_out",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopOk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lgAcc",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6aed86143cbd706b6910fa8f",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795523168418,
+    "lcName": "legal document | presence",
+    "modifiedTime": 1795523168418,
+    "name": "Legal Document | Presence",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation",
+          "resourceVersion": 1394
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "others": {
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "blockId": {
+                "description": "the paragraph the cursor is in (empty: in the document, no paragraph)",
+                "title": "Paragraph",
+                "type": "string"
+              },
+              "documentId": {
+                "title": "Document",
+                "type": "string"
+              },
+              "op": {
+                "description": "here (default): this tab is in blockId; leave: this tab closed the editor",
+                "title": "Op",
+                "type": "string"
+              },
+              "prevBlockId": {
+                "description": "the paragraph this tab reported last, when it moved",
+                "title": "Previous paragraph",
+                "type": "string"
+              },
+              "tab": {
+                "description": "this browser tab's own id, the same on every call from it",
+                "title": "Tab",
+                "type": "string"
+              }
+            },
+            "required": [
+              "documentId",
+              "tab"
+            ],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "resourceVersion": 3072,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_doc",
+        "index": 2,
+        "inputs": {
+          "id": "{{ n_start.outputs.documentId }}",
+          "includeCurrentUserPermissions": false,
+          "includeRoleMappings": false,
+          "object_type": "legal_document",
+          "readThroughSessionVariables": false,
+          "translationsOption": "DEFAULT"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_roles",
+        "index": 3,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "skip": false,
+        "subTitle": "Standard entities",
+        "title": "The caller's roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "resourceVersion": 1072,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_check",
+        "index": 4,
+        "inputs": {
+          "captureStdOutput": false,
+          "code": "// who counts as legal on this tenant: legal_intake_settings.legalAccess, else Orbit's ids\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nLEGAL_ROLE_IDS_T = (LEGAL_ACCESS_T.legalRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.legalRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.legalRoleIds).collect { String.valueOf(it) } : ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nADMIN_ROLE_IDS_T = (LEGAL_ACCESS_T.adminRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.adminRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.adminRoleIds).collect { String.valueOf(it) } : ['66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nLEGAL_TEAM_T = LEGAL_ACCESS_T.legalTeamId ? String.valueOf(LEGAL_ACCESS_T.legalTeamId) : '6ae6e719bb03e47586493e1c'\nTEAM_ADMIN_T = LEGAL_ACCESS_T.teamAdminRoleId ? String.valueOf(LEGAL_ACCESS_T.teamAdminRoleId) : '6ae6e7c19bb47a32e2e9219a'\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nSet LEGAL_ROLES = LEGAL_ROLE_IDS_T as Set\nMap rec = asMap(given('doc'))\nMap d = [id: str(rec.id)] + asMap(rec.properties)\nString me = str(given('caller'))\nList myRoles = asList(given('roles')).collect { str(it) }\nString op = str(given('op')).toLowerCase() ?: 'here'\nString tab = str(given('tab')), blk = str(given('blockId')), prev = str(given('prevBlockId'))\nString base = (str(given('docApiBaseUrl')) ?: str(given('platformBaseUrl'))).replaceAll('/+$', '')\nMap out = [ok: false, error: '', op: op, baseUrl: base, resourceKey: '', session: '', prevSession: '', here: false, leave: false]\nif (!d.id || d.removed == true) { out.error = 'That document is not on the request any more.'; return out }\nif (!(me && me != '-1' && myRoles.any { it in LEGAL_ROLES })) { out.error = 'Only the legal team edits this document.'; return out }\nif (!(op in ['here', 'leave'])) { out.error = 'op is here or leave.'; return out }\n// the platform keys a session as <userId>/<sessionId>: no slash, and nothing that is not an id\nif (!(tab ==~ /[A-Za-z0-9_-]{1,64}/)) { out.error = 'tab is this browser tab\\'s own id (letters, digits, - and _).'; return out }\nif (blk && !(blk ==~ /[A-Za-z0-9_.-]{1,80}/)) { out.error = 'blockId is a paragraph id of the document.'; return out }\nif (prev && !(prev ==~ /[A-Za-z0-9_.-]{1,80}/)) prev = ''\nif (!base) { out.error = 'set EB_DOC_API_BASE_URL (or base_URL) to this platform\\'s own URL'; return out }\nout.ok = true\nout.resourceKey = 'legal-doc/' + d.id\nout.session = tab + '~' + blk\nout.prevSession = prev && prev != blk ? (tab + '~' + prev) : ''\nout.here = op == 'here'\nout.leave = op == 'leave'\nout.hereBody = [resourceKey: out.resourceKey, sessionId: out.session]\nout.dropBody = [resourceKey: out.resourceKey, sessionId: op == 'leave' ? out.session : out.prevSession]\nout.drop = op == 'leave' || out.prevSession != ''\nout.listBody = [resourceKey: out.resourceKey]\nreturn out",
+          "compile_static": false,
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "blockId": {},
+              "caller": {},
+              "doc": {},
+              "docApiBaseUrl": {},
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "op": {},
+              "platformBaseUrl": {},
+              "prevBlockId": {},
+              "roles": {},
+              "tab": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": true,
+            "properties": {
+              "baseUrl": {
+                "type": "string"
+              },
+              "drop": {
+                "type": "boolean"
+              },
+              "dropBody": {
+                "type": "object"
+              },
+              "error": {
+                "type": "string"
+              },
+              "here": {
+                "type": "boolean"
+              },
+              "hereBody": {
+                "type": "object"
+              },
+              "leave": {
+                "type": "boolean"
+              },
+              "listBody": {
+                "type": "object"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "op": {
+                "type": "string"
+              },
+              "prevSession": {
+                "type": "string"
+              },
+              "resourceKey": {
+                "type": "string"
+              },
+              "session": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "parameters": {
+            "blockId": "{{ n_start.outputs.blockId }}",
+            "caller": "{{ __RUN__.outputs.userId }}",
+            "doc": "{{ n_doc.outputs }}",
+            "docApiBaseUrl": "{{ __ENV__.outputs.EB_DOC_API_BASE_URL }}",
+            "legalAccess": "{{ n_lgAcc.outputs.objects[0].properties.legalAccess }}",
+            "op": "{{ n_start.outputs.op }}",
+            "platformBaseUrl": "{{ __ENV__.outputs.base_URL }}",
+            "prevBlockId": "{{ n_start.outputs.prevBlockId }}",
+            "roles": {
+              "items": "{{ n_roles.outputs.userRoles[0] }}",
+              "source": "{{ n_roles.outputs.userRoles }}",
+              "ua:type": "mappedArray"
+            },
+            "tab": "{{ n_start.outputs.tab }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "May this person show here",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 195,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_okIf",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_check.outputs.result.ok }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Allowed?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "auth_by_unifyapps",
+          "resourceName": "auth_by_unifyapps_create_user_session",
+          "resourceVersion": 0,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_okIf@_rr-1@y",
+        "id": "n_sess",
+        "index": 6,
+        "inputs": {
+          "sessionDuration": 600000
+        },
+        "skip": false,
+        "subTitle": "Auth",
+        "title": "A session as the person",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 195,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_okIf@_rr-1@y",
+        "id": "n_dropIf",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_check.outputs.result.drop }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "A session to drop (the paragraph it left, or the tab closing)?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "resourceVersion": 0,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_dropIf@n_okIf@_rr-1@y@y",
+        "id": "n_drop",
+        "index": 8,
+        "inputs": {
+          "authType": "CUSTOM",
+          "baseUrl": "{{ n_check.outputs.result.baseUrl }}",
+          "body": "{{ n_check.outputs.result.dropBody }}",
+          "certificateType": "CERT_STRING",
+          "connectionType": "DIRECT",
+          "enableProxy": false,
+          "followRedirects": "NORMAL",
+          "headersList": [
+            {
+              "key": "Cookie",
+              "value": "_at={{ n_sess.outputs.sessionId }}"
+            },
+            {
+              "key": "accept",
+              "value": "application/json"
+            },
+            {
+              "key": "content-type",
+              "value": "application/json"
+            }
+          ],
+          "httpMethod": "POST",
+          "httpVersion": "HTTP_2",
+          "ignoreTrailingSlashes": false,
+          "isAsync": false,
+          "path": "/api/collaborators/disconnect",
+          "requestContentType": "application/json",
+          "requestTimeoutInSecs": -1,
+          "responseContentType": "application/json",
+          "responseSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "sslVerify": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Custom HTTP Endpoint",
+        "title": "Drop the old place",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceName": "if_else_condition",
+          "resourceVersion": 195,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_okIf@_rr-1@y",
+        "id": "n_hereIf",
+        "index": 9,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_check.outputs.result.here }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Report where this tab is?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "resourceVersion": 0,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_hereIf@n_okIf@_rr-1@y@y",
+        "id": "n_here",
+        "index": 10,
+        "inputs": {
+          "authType": "CUSTOM",
+          "baseUrl": "{{ n_check.outputs.result.baseUrl }}",
+          "body": "{{ n_check.outputs.result.hereBody }}",
+          "certificateType": "CERT_STRING",
+          "connectionType": "DIRECT",
+          "enableProxy": false,
+          "followRedirects": "NORMAL",
+          "headersList": [
+            {
+              "key": "Cookie",
+              "value": "_at={{ n_sess.outputs.sessionId }}"
+            },
+            {
+              "key": "accept",
+              "value": "application/json"
+            },
+            {
+              "key": "content-type",
+              "value": "application/json"
+            }
+          ],
+          "httpMethod": "POST",
+          "httpVersion": "HTTP_2",
+          "ignoreTrailingSlashes": false,
+          "isAsync": false,
+          "path": "/api/collaborators/connect",
+          "requestContentType": "application/json",
+          "requestTimeoutInSecs": -1,
+          "responseContentType": "application/json",
+          "responseSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "sslVerify": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Custom HTTP Endpoint",
+        "title": "This tab is here",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "resourceVersion": 0,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_okIf@_rr-1@y",
+        "id": "n_list",
+        "index": 11,
+        "inputs": {
+          "authType": "CUSTOM",
+          "baseUrl": "{{ n_check.outputs.result.baseUrl }}",
+          "body": "{{ n_check.outputs.result.listBody }}",
+          "certificateType": "CERT_STRING",
+          "connectionType": "DIRECT",
+          "enableProxy": false,
+          "followRedirects": "NORMAL",
+          "headersList": [
+            {
+              "key": "Cookie",
+              "value": "_at={{ n_sess.outputs.sessionId }}"
+            },
+            {
+              "key": "accept",
+              "value": "application/json"
+            },
+            {
+              "key": "content-type",
+              "value": "application/json"
+            }
+          ],
+          "httpMethod": "POST",
+          "httpVersion": "HTTP_2",
+          "ignoreTrailingSlashes": false,
+          "isAsync": false,
+          "path": "/api/collaborators/active-users",
+          "requestContentType": "application/json",
+          "requestTimeoutInSecs": -1,
+          "responseContentType": "application/json",
+          "responseSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "sslVerify": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Custom HTTP Endpoint",
+        "title": "Who else is here",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "resourceVersion": 1072,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_okIf@_rr-1@y",
+        "id": "n_out",
+        "index": 12,
+        "inputs": {
+          "captureStdOutput": false,
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nMap chk = asMap(given('check'))\nMap ls = asMap(given('list'))\nString tab = str(given('tab'))\ndef failed = { Map r -> r.containsKey('status_code') || r.containsKey('errorMessage') || r.containsKey('rootCauseMessage') }\nMap body = asMap(ls.result) ?: ls\nString err = ''\n[given('here'), given('drop')].each { Object r -> if (!err && r instanceof Map && failed((Map) r)) err = 'the presence store did not answer: ' + str(((Map) r).status_code ?: ((Map) r).errorMessage ?: ((Map) r).rootCauseMessage) }\nif (!err && failed(ls)) err = 'the presence store did not answer: ' + str(ls.status_code ?: ls.errorMessage ?: ls.rootCauseMessage)\nList others = []\nSet seen = [] as Set\nasList(body.activeSessions).collect { asMap(it) }.each { Map s ->\n    String sid = str(s.sessionId)\n    int k = sid.indexOf('~')\n    if (k < 0 || sid.startsWith(tab + '~')) return\n    String key = str(s.userId) + '|' + sid.substring(k + 1)\n    if (seen.add(key)) others << [userId: str(s.userId), blockId: sid.substring(k + 1)]\n}\nreturn [ok: !err, error: err, others: others]",
+          "compile_static": false,
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "check": {},
+              "drop": {},
+              "here": {},
+              "list": {},
+              "tab": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": true,
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "others": {
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "parameters": {
+            "check": "{{ n_check.outputs.result }}",
+            "drop": "{{ n_drop.outputs }}",
+            "here": "{{ n_here.outputs }}",
+            "list": "{{ n_list.outputs }}",
+            "tab": "{{ n_start.outputs.tab }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Everyone else, by paragraph",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "resourceVersion": 1395,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_okIf@_rr-1@y",
+        "id": "n_stopOk",
+        "index": 13,
+        "inputs": {
+          "result": {
+            "error": "{{ n_out.outputs.result.error }}",
+            "ok": "{{ n_out.outputs.result.ok }}",
+            "others": "{{ n_out.outputs.result.others }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "resourceVersion": 1395,
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_stopE",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "error": "{{ n_check.outputs.result.error }}",
+            "ok": false,
+            "others": []
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_lgAcc",
+        "index": 15,
+        "inputs": {
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeCurrentUserPermissions": false,
+          "includeRoleMappings": false,
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "object_type": "legal_intake_settings",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "readThroughSessionVariables": false,
+          "shouldSearchInAnalyticsStore": false,
+          "translationsOption": "DEFAULT",
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      }
+    ],
+    "ownerUserId": -1,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 21,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

@@ -4,10 +4,12 @@
 // on the platform's e_skill_ai_agent object (@/data/skills); `Legal Intake | Skills` saves them
 // and decides who may: anyone signed in adds one, only its author changes or deletes it.
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import Ring, { RingWords } from '@/clavia/shared/Ring'
 import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { Markdown } from '@/clavia/chat/Markdown'
 import { failureMessage } from '@/data/callable'
 import {
+  hasDescriptionLine,
   matchesSkill,
   parseSkillMarkdown,
   skillFromFile,
@@ -17,6 +19,10 @@ import {
   type Skill,
 } from '@/data/skills'
 import './skills.css'
+
+// A save or delete whose call never landed rejects with the browser's own words ("Failed to fetch"):
+// the dialog shows its own sentence instead (skill.edit-skill / skill.delete-skill, LB-1241, LB-1242)
+const skillFailure = (e: unknown, fallback: string) => (e instanceof TypeError ? fallback : failureMessage(e, fallback))
 
 const Svg = ({ d, box = 24, width = 1.5 }: { d: string; box?: number; width?: number }) => (
   <svg viewBox={`0 0 ${box} ${box}`} fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -44,10 +50,20 @@ const I = {
   code: 'm16 18 6-6-6-6M8 6l-6 6 6 6',
 }
 
+const NAME_MAX = 100
+const DESCRIPTION_MAX = 1024
+// the count shows only once the text is close to its limit (skill.create-skill.r.length-limits): a line from
+// the first keystroke reads as a score on a short name
+const NAME_COUNT_FROM = 90
+const DESCRIPTION_COUNT_FROM = 920
 const NAME_PLACEHOLDER = 'e.g. Lead Qualifier'
 const DESCRIPTION_PLACEHOLDER =
   'Describe what this skill does and when it should be used.\n\nFor example: Qualifies inbound leads against the ICP and routes high-priority leads to the right sales representative.\n\nUse when a new lead is created or when a user asks to qualify, prioritize, or route a lead.'
 const NOT_YET = 'Uploading a .zip or .skill file is not available yet. Upload a .md file, or create the skill by hand.'
+
+/** "100 of 100" once the text nears its limit, else nothing: the box stops at the limit, so the count is
+ *  the only thing that says so (skill.create-skill.r.length-limits, LB-1379). */
+const countLine = (value: string, from: number, max: number) => (value.length >= from ? `${value.length} of ${max}` : null)
 
 /** While one of the tab's own dialogs is up, Escape is that dialog's, not the Settings modal's. */
 function HoldSettingsEscape() {
@@ -61,10 +77,11 @@ function Menu({ onClose, className, children }: { onClose: () => void; className
   const owner = useContext(DialogEscapeOwner)
   useEffect(() => {
     // the menu takes the focus on its first item, and gives it back to what opened it when it closes
+    const node = ref.current
     const opener = document.activeElement as HTMLElement | null
-    ref.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+    node?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
     return () => {
-      if (opener && document.contains(opener) && ref.current?.contains(document.activeElement)) opener.focus()
+      if (opener && document.contains(opener) && node?.contains(document.activeElement)) opener.focus()
     }
   }, [])
   useEffect(() => {
@@ -115,6 +132,8 @@ function CreateSkillDialog({
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
   const ready = name.trim() !== '' && description.trim() !== '' && !busy
+  const nameCount = countLine(name, NAME_COUNT_FROM, NAME_MAX)
+  const descriptionCount = countLine(description, DESCRIPTION_COUNT_FROM, DESCRIPTION_MAX)
   const create = async (close: () => void) => {
     // a second press (or Enter) while the first create runs sends nothing
     if (sending.current) return
@@ -129,7 +148,7 @@ function CreateSkillDialog({
     } catch (e) {
       sending.current = false
       setBusy(false)
-      setFailed(failureMessage(e, 'The skill was not saved. Try again.'))
+      setFailed(skillFailure(e, 'The skill was not saved. Try again.'))
     }
   }
   return (
@@ -151,20 +170,50 @@ function CreateSkillDialog({
             </button>
           </header>
           <div className="sk-create-b">
-            <label className="sk-field">
-              <span>
+            <div className="sk-field">
+              <label htmlFor="sk-name">
                 Skill name<span className="sk-req" aria-hidden="true">*</span>
-              </span>
+              </label>
               {/* the dialog opens to name the skill, so the first box takes the focus */}
               {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
-              <input autoFocus required aria-required="true" value={name} maxLength={100} placeholder={NAME_PLACEHOLDER} onChange={(e) => setName(e.target.value)} />
-            </label>
-            <label className="sk-field">
-              <span>
+              <input
+                id="sk-name"
+                autoFocus
+                required
+                aria-required="true"
+                value={name}
+                maxLength={NAME_MAX}
+                placeholder={NAME_PLACEHOLDER}
+                aria-describedby={nameCount ? 'sk-name-count' : undefined}
+                onChange={(e) => setName(e.target.value)}
+              />
+              {nameCount && (
+                <span className="sk-count" id="sk-name-count">
+                  {nameCount}
+                </span>
+              )}
+            </div>
+            <div className="sk-field">
+              <label htmlFor="sk-description">
                 Description<span className="sk-req" aria-hidden="true">*</span>
-              </span>
-              <textarea required aria-required="true" value={description} maxLength={1024} rows={7} placeholder={DESCRIPTION_PLACEHOLDER} onChange={(e) => setDescription(e.target.value)} />
-            </label>
+              </label>
+              <textarea
+                id="sk-description"
+                required
+                aria-required="true"
+                value={description}
+                maxLength={DESCRIPTION_MAX}
+                rows={7}
+                placeholder={DESCRIPTION_PLACEHOLDER}
+                aria-describedby={descriptionCount ? 'sk-description-count' : undefined}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+              {descriptionCount && (
+                <span className="sk-count" id="sk-description-count">
+                  {descriptionCount}
+                </span>
+              )}
+            </div>
             {failed && (
               <p className="sm-error" role="alert">
                 {failed}
@@ -200,6 +249,11 @@ function SkillEditor({ skill, onClose }: { skill: Skill; onClose: () => void }) 
   const title = parsed.name || skill.name
 
   const save = async (close: () => void) => {
+    // an emptied description line is a mistake, not "no change" (skill.edit-skill.r.save-rewrites-the-skill)
+    if (hasDescriptionLine(draft) && !parsed.description.trim()) {
+      setFailed('A skill needs a description. Nothing was saved.')
+      return
+    }
     setBusy(true)
     setFailed(null)
     try {
@@ -214,7 +268,7 @@ function SkillEditor({ skill, onClose }: { skill: Skill; onClose: () => void }) 
       close()
     } catch (e) {
       setBusy(false)
-      setFailed(failureMessage(e, 'The skill was not saved. Try again.'))
+      setFailed(skillFailure(e, 'The skill was not saved. Try again.'))
     }
   }
 
@@ -354,7 +408,7 @@ function DeleteSkillDialog({ skill, onClose }: { skill: Skill; onClose: () => vo
       close()
     } catch (e) {
       setBusy(false)
-      setFailed(failureMessage(e, 'The skill was not deleted. Try again.'))
+      setFailed(skillFailure(e, 'The skill was not deleted. Try again.'))
     }
   }
   return (
@@ -397,6 +451,9 @@ export function SkillsTab() {
   const act = useSkillAction()
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
+  // while the search box holds words and has the focus, Escape is the box's (it empties it), not the Settings modal's
+  const [searchFocused, setSearchFocused] = useState(false)
+  const escapeOwner = useContext(DialogEscapeOwner)
   const [addMenu, setAddMenu] = useState(false)
   const [rowMenu, setRowMenu] = useState<string | null>(null)
   const [dialog, setDialog] = useState<Open>(null)
@@ -430,7 +487,7 @@ export function SkillsTab() {
         <div className="sm-head-t">
           <div className="sm-title">
             <h2>Skills</h2>
-            <span className="sm-count">{skills.length}</span>
+            <span className="sm-count">{loading ? <Ring label="Counting…" /> : skills.length}</span>
             <span className="sm-help">
               <Svg d={I.help} />
             </span>
@@ -439,7 +496,7 @@ export function SkillsTab() {
         </div>
         <div className="sm-skills-acts">
           {searching ? (
-            <div className="sm-in sk-search">
+            <div className="sm-in sk-search" data-own-escape={query && searchFocused ? (escapeOwner ?? undefined) : undefined}>
               <Svg box={20} d={I.search} />
               {/* the box opens because the person asked to search, so it takes the focus */}
               {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
@@ -450,7 +507,8 @@ export function SkillsTab() {
                 placeholder="Search skills"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                onBlur={() => !query && setSearching(false)}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => (setSearchFocused(false), !query && setSearching(false))}
                 onKeyDown={(e) => {
                   if (e.key === 'Escape' && query) {
                     e.stopPropagation()
@@ -534,7 +592,7 @@ export function SkillsTab() {
             {loading ? (
               <tr>
                 <td colSpan={4} className="sm-table-empty">
-                  <span className="sk-spin" role="status" aria-label="Loading skills" />
+                  <RingWords label="Loading skills…" />
                 </td>
               </tr>
             ) : error ? (
@@ -546,7 +604,7 @@ export function SkillsTab() {
             ) : shown.length === 0 ? (
               <tr>
                 <td colSpan={4} className="sm-table-empty">
-                  {skills.length === 0 ? 'No skills yet' : 'No skills match your search'}
+                  {query ? 'No skills match your search' : 'No skills yet'}
                 </td>
               </tr>
             ) : (

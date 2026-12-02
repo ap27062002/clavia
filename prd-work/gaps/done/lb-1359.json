@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import.lb-1359",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import",
+  "part": "part-2-playbooks",
+  "target_says": "An archived playbook takes no import: If a later import would write into a playbook that is archived, then the system shall skip it, write nothing for it, and give the reason that it must be restored to a draft first.",
+  "code_does": "in an archived playbook's chat the composer stays open, so a message can be sent and Clavia replies that it changed the playbook, which the import then refuses (Atlas LB-1359)",
+  "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"<CopilotDock placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER} hidden={!canSend || hiding} />\"",
+  "severity": "normal",
+  "slice": "slice.lb-1359-archived-playbook-chat-takes-no-message",
+  "feature": "feat.playbooks-build.scope.import-from-eb",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1359: read on origin/main 3d6ee2dfa; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1359",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only.lb-1359",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only",
+  "part": "part-2-playbooks",
+  "target_says": "The clauses of an archived playbook cannot be changed; restore it to a draft first: While a playbook is archived, the system shall refuse every clause write on it (an edit, an add, a delete, a move, a section rename, a Restore version), skip bringing the agent's playbook in with that reason, write nothing, and say to restore it to a draft first; the sheet shows the clauses read only, with no control that writes, and says the playbook is archived; the words are the developers' to choose.",
+  "code_does": "in an archived playbook's chat the composer stays open, so a message can be sent and Clavia replies that it changed the playbook, which the import then refuses (Atlas LB-1359)",
+  "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"<CopilotDock placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER} hidden={!canSend || hiding} />\"",
+  "severity": "normal",
+  "slice": "slice.lb-1359-archived-playbook-chat-takes-no-message",
+  "feature": "feat.playbooks-build.scope.import-from-eb",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1359: read on origin/main 3d6ee2dfa; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1359",
+  "hint": "",
+  "keep_near": ""
+ }
+]

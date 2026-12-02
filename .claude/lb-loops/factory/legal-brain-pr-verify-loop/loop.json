@@ -1,0 +1,488 @@
+{
+  "id": "e_6b0bef4609ddfd3dc55f0372",
+  "properties": {
+    "kind": "PIPELINE",
+    "control": "ENGINE",
+    "observe": {
+      "notify": {
+        "on": [
+          "needs_human",
+          "done",
+          "stopped",
+          "failed"
+        ],
+        "via": [
+          "in_app"
+        ]
+      }
+    },
+    "agents": {
+      "analyst": "coding_explorer_agent",
+      "coder": "coding_coder_agent",
+      "investigator": "coding_explorer_agent",
+      "judge": "loop_judge_agent",
+      "lead": "coding_coder_agent",
+      "live-tester": "coding_live_tester_agent",
+      "reviewer": "coding_reviewer_agent",
+      "runner": "coding_coordinator_agent",
+      "tester": "coding_test_writer_agent",
+      "writer": "coding_docs_agent"
+    },
+    "approvals": [
+      {
+        "action": "push"
+      },
+      {
+        "action": "deploy",
+        "to": [
+          "qa",
+          "uat",
+          "prod"
+        ]
+      }
+    ],
+    "defaultScope": [
+      {
+        "kind": "repository",
+        "key": "repo_f5e6269b2f97c684f122570d3f745e59c1304823",
+        "workspace": "e_6afc21a42f94fa6a745d5434"
+      }
+    ],
+    "name": "legal-brain-pr-verify-loop",
+    "status": "ACTIVE",
+    "description": "Takes one Legal Brain ticket that already has a PR: rebuilds the PR as one commit on its latest base, runs the book check, types and the tests related to what it changed, has one agent review it (resolving any real conflict, checking the screen for an app change), then pushes it with a lease and merges it when CI is green, and moves the ticket to In QA, or writes what is left at the end of the ticket's description.",
+    "goal": "Merge a ticket's PR only when it is proven to fix the ticket without regression; otherwise say exactly what is left on the ticket.",
+    "triggers": [
+      {
+        "loopFinished": false,
+        "id": "t1",
+        "event": false,
+        "type": "MANUAL",
+        "watch": false,
+        "scheduled": false
+      }
+    ],
+    "doneWhen": [
+      {
+        "type": "PREDICATE",
+        "expression": "report.report != null"
+      }
+    ],
+    "stopWhen": {
+      "maxWallClockMillis": 21600000,
+      "maxPasses": 2,
+      "maxCostUsd": 25,
+      "noProgressPasses": 2
+    },
+    "input": {
+      "task": {
+        "type": "text",
+        "required": true,
+        "description": "the ticket key LB-n, its link and text"
+      },
+      "key": {
+        "type": "text",
+        "description": "the ticket key, LB-n"
+      },
+      "pr": {
+        "type": "text",
+        "description": "optional PR number or link; default: the PR linked on the ticket"
+      },
+      "dryRun": {
+        "type": "text",
+        "default": "true"
+      },
+      "qaUser": {
+        "type": "text",
+        "default": "lb-qa-legal-admin",
+        "description": "the default QA test user secret (see .claude/lb-loops/qa-users.json)"
+      },
+      "verify": {
+        "type": "text",
+        "default": "true",
+        "description": "\"false\" = rebase only: merge the latest base into the PR's own branch (generated book files and the gap list settled by script), push to that branch, nothing else. No review, checks, merge or ticket change. Default \"true\": the full verify and merge."
+      }
+    },
+    "outputs": {
+      "merge": "steps.review.output.pass",
+      "merged": "steps.push_merge.output",
+      "report": "steps.report.output.report",
+      "refreshed": "steps.refresh.output",
+      "refreshPushed": "steps.refresh_push.output"
+    },
+    "iteration": {
+      "context": "FRESH",
+      "steps": [
+        {
+          "command": "set -e\nmkdir -p .loop\nR=$(git rev-parse --show-toplevel 2>/dev/null || pwd)\nB=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo none)\nS=$(git rev-parse HEAD 2>/dev/null || echo none)\nprintf '{\"ready\": true, \"root\": \"%s\", \"branch\": \"%s\", \"sha\": \"%s\", \"mode\": \"%s\", \"dryRun\": \"%s\"}\\n' \"$R\" \"$B\" \"$S\" \"{{input.mode}}\" \"{{input.dryRun}}\" > .loop/checkout.json\ncat .loop/checkout.json",
+          "limits": {
+            "timeoutMillis": 900000
+          },
+          "name": "checkout",
+          "parse": ".loop/checkout.json",
+          "proof": {
+            "check": "output.ready == true",
+            "evidence": "the run's own checkout is the repository this triage reads, on its current branch and head"
+          },
+          "retries": 1,
+          "type": "STAGE"
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_read",
+          "when": "input.key != null && input.key != ''",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "get_issues",
+              "record": {
+                "issues": [
+                  "{{input.key}}"
+                ],
+                "fields": [
+                  "description",
+                  "links",
+                  "customFields"
+                ],
+                "fullValues": [
+                  "rows"
+                ]
+              }
+            }
+          },
+          "command": ""
+        },
+        {
+          "type": "STAGE",
+          "name": "pr_search",
+          "when": "input.key != null && input.key != ''",
+          "retries": 1,
+          "gitCredential": true,
+          "parse": ".loop/pr-search.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop\nK=\"{{input.key}}\"\nif [ -z \"$K\" ]; then echo '{\"searched\": false, \"prs\": []}' > .loop/pr-search.json; cat .loop/pr-search.json; exit 0; fi\nJ=$(gh pr list --repo unify-apps/legal-brain --search \"$K in:title,body\" --state all --limit 20 --json number,title,state,url,headRefName,body 2>/dev/null) || J='[]'\nprintf '%s' \"$J\" | K=\"$K\" node -e '\nlet d=\"\";process.stdin.on(\"data\",c=>d+=c).on(\"end\",()=>{let a=[];try{a=JSON.parse(d||\"[]\")}catch(e){}\nconst k=process.env.K;const re=new RegExp(\"(^|[^0-9A-Za-z-])\"+k.replace(\"-\",\"\\\\-\")+\"(?![0-9])\");\nconst prs=a.filter(p=>re.test(p.title||\"\")||re.test(p.body||\"\")).map(p=>({number:p.number,title:p.title,state:p.state,url:p.url,head:p.headRefName,inTitle:re.test(p.title||\"\")}));\nconsole.log(JSON.stringify({searched:true,key:k,prs}))})' > .loop/pr-search.json\ncat .loop/pr-search.json"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "pr_find",
+          "run": "analyst",
+          "retries": 1,
+          "outputSchema": {
+            "required": [
+              "pr",
+              "version",
+              "description"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "Loop legal-brain-pr-verify-loop, step \"pr_find\". Open .claude/lb-loops/steps/pr-verify/pr_find.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: {{input.key}}\nPR: {{input.pr}}\nTicket now: {{steps.ticket_read.output}}\nGitHub search: {{steps.pr_search.output}}",
+          "command": ""
+        },
+        {
+          "type": "STAGE",
+          "name": "pr_info",
+          "when": "pr_find.pr != null && pr_find.pr != ''",
+          "retries": 1,
+          "gitCredential": true,
+          "parse": ".loop/pr-info.json",
+          "limits": {
+            "timeoutMillis": 180000
+          },
+          "command": "mkdir -p .loop\nN=\"{{steps.pr_find.output.pr}}\"\nJ=$(gh pr view \"$N\" --repo unify-apps/legal-brain --json number,title,state,isDraft,headRefName,baseRefName,mergeable,url,files,statusCheckRollup 2>.loop/pr-info.err) || J=''\nif [ -z \"$J\" ]; then E=$(head -c 300 .loop/pr-info.err 2>/dev/null | tr -d '\"\\\\' | tr '\\n\\t' '  '); printf '{\"state\": \"UNKNOWN\", \"toolFailed\": true, \"failed\": \"gh pr view %s could not read the PR: %s\"}\\n' \"$N\" \"$E\" > .loop/pr-info.json; cat .loop/pr-info.json; exit 0; fi\nprintf '%s' \"$J\" | node -e '\nlet d=\"\";process.stdin.on(\"data\",c=>d+=c).on(\"end\",()=>{const j=JSON.parse(d);const rs=j.statusCheckRollup||[];const st=r=>(r.conclusion||r.state||r.status||\"\").toUpperCase();\nconst pending=rs.filter(r=>[\"\",\"PENDING\",\"QUEUED\",\"IN_PROGRESS\",\"EXPECTED\",\"WAITING\"].includes(st(r))).map(r=>r.name||r.context);\nconst failed=rs.filter(r=>[\"FAILURE\",\"ERROR\",\"CANCELLED\",\"TIMED_OUT\",\"ACTION_REQUIRED\",\"STARTUP_FAILURE\"].includes(st(r))).map(r=>r.name||r.context);\nconsole.log(JSON.stringify({number:j.number,title:j.title,url:j.url,state:j.state,draft:j.isDraft,head:j.headRefName,base:j.baseRefName,mergeable:j.mergeable,files:(j.files||[]).map(f=>f.path).slice(0,150),fileCount:(j.files||[]).length,checksGreen:!pending.length&&!failed.length,pending,failed}))})' > .loop/pr-info.json\ncat .loop/pr-info.json"
+        },
+        {
+          "type": "STAGE",
+          "name": "refresh",
+          "when": "pr_info.state == 'OPEN' && input.verify == 'false'",
+          "retries": 0,
+          "gitCredential": true,
+          "parse": ".loop/refresh.json",
+          "limits": {
+            "timeoutMillis": 1500000
+          },
+          "proof": {
+            "check": "output.rc != null",
+            "evidence": "refresh-pr.sh merged the PR's base into its own branch and pushed it (no force), or named the real conflicts and pushed nothing"
+          },
+          "command": "mkdir -p .loop\nN=\"{{steps.pr_find.output.pr}}\"\nexport GIT_AUTHOR_NAME=loop GIT_AUTHOR_EMAIL=loop@local GIT_COMMITTER_NAME=loop GIT_COMMITTER_EMAIL=loop@local HUSKY=0 UNIFY_SKIP_GIT_HOOKS=1\nF=\"\"; [ \"{{input.dryRun}}\" = \"true\" ] && F=\"--no-push\"\nset +e\nbash .claude/lb-loops/scripts/refresh-pr.sh \"$N\" $F > .loop/refresh.log 2>&1; RC=$?\nset -e\ntail -40 .loop/refresh.log\nnode -e '\nconst fs=require(\"fs\"),[rc,dry]=process.argv.slice(1),log=fs.readFileSync(\".loop/refresh.log\",\"utf8\")\nconst sha=(log.match(/refresh-pr: pushed (\\w+)/)||[])[1]||\"\"\nconst up=/already has the latest/.test(log), notOpen=/refresh-pr: PR #\\d+ is (MERGED|CLOSED)/.test(log)\nlet files=[];if(rc===\"3\"){const a=log.split(\"\\n\"),k=a.findIndex(l=>/real conflicts, merge aborted|settle by hand/.test(l));if(k>=0)for(const l of a.slice(k+1)){const t=l.trim();if(!/^[\\w.@\\/()\\[\\] -]+$/.test(t)||t.startsWith(\"refresh-pr:\"))break;files.push(t)}}\nfs.writeFileSync(\".loop/refresh.json\",JSON.stringify({ok:rc===\"0\",rc:Number(rc),pushed:!!sha,sha,upToDate:up,notOpen,dryRun:dry===\"true\",conflicts:files,log:log.slice(-1500)})+\"\\n\")' \"$RC\" \"{{input.dryRun}}\"\ncat .loop/refresh.json\n"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "settle",
+          "run": "coder",
+          "retries": 0,
+          "when": "refresh.rc == 3 && input.verify == 'false' && input.dryRun != 'true'",
+          "outputSchema": {
+            "required": [
+              "settled",
+              "files"
+            ]
+          },
+          "with": "Loop legal-brain-pr-verify-loop, step \"settle\". Its rules are below (the same as .claude/lb-loops/steps/pr-verify/settle.md); you need no file. Answer only with the JSON its ANSWER part shows.\nRULES:\n# legal-brain-pr-verify-loop: settle\n\nFACTS in your prompt hold this run's values. Where this file says \"from FACTS\", use them.\n\nFirst read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.\nGOAL: Rebase only (verify \"false\"). The refresh stage merged the PR's base into its branch and stopped on real\nconflicts. Settle ONLY those conflicts, commit the merge on branch pr-head. No review, no regression, no dev server,\nno browser, no test suite. Never change what the PR does. Never push: the refresh_push stage pushes.\nREAD: FACTS: PR (head, base), Refresh (its conflicts list and log).\nDO:\n1. git fetch -q origin <base> <head>; git checkout -q -B pr-head origin/<head>; git merge --no-edit origin/<base>.\n   It stops on conflicts. git diff --name-only --diff-filter=U lists them.\n2. Settle each conflicted file by its kind, after reading both sides (git diff origin/<base>...origin/<head> -- <file>\n   and git diff origin/<head>...origin/<base> -- <file>):\n   - prd/generated/*, prd/answers/*, prd/00-contents.md, prd-work/gaps/gaps.json, prd-work/gaps/gaps.md (generated):\n     git checkout --theirs <file>. After all files: python3 .claude/skills/write-prd/book/scripts/build.py prd and\n     python3 .claude/skills/scan-gaps/scripts/join.py prd-work/gaps (it may exit 1 with old \"problem:\" lines; carry on\n     when both gap files were written), then git add prd prd-work/gaps.\n   - prd-work/pm/answers.md, prd/CHANGES.md, prd-work/gaps/*.md, prd-work/notes/* (append-only): keep both sides'\n     lines, each once.\n   - prd/part-*/ pages, prd/proofs.md: keep both sides' rule text and both proof rows, no id twice.\n   - A file where both sides made the same fix (common: app/src/clavia/playbooks/archivedPlaybookImport.test.ts):\n     take the base's whole file (git checkout --theirs <file>).\n   - Code where both sides changed the same lines (imports, CSS rules, hooks): keep the base's additions AND the PR's.\n3. git add the settled files. grep -rn '^<<<<<<< ' prd prd-work app .claude prints nothing. git commit --no-edit.\n4. Only when step 2 touched app code: cd app && npx tsc --noEmit -p . (bun install only when tsc cannot run). A type\n   error the merge made: fix it in the same spirit and amend. A type error main has too: leave it, say so.\n5. Book: python3 .claude/skills/write-prd/book/scripts/check.py prd --changed-since origin/<base> shows no\n   \" block 1\" or more on a page the PR changed. Blocking: settled false.\nSTOP: a conflict whose right answer needs a person (the two sides want different behaviour)? Do not guess:\ngit merge --abort, settled false, and name the file and the two behaviours in why.\nANSWER (this shape, your values):\n{\"settled\":true,\"files\":[\"app/src/clavia/playbooks/archivedPlaybookImport.test.ts: base's whole file, same fix on both sides\",\"prd-work/gaps/gaps.md: base's copy, rebuilt by join.py\"],\"tsc\":\"not run, no app code settled\",\"why\":\"\"}\n\nFACTS:\nTask: {{task}}\nPR: {{steps.pr_info.output.url}} head {{steps.pr_info.output.head}} base {{steps.pr_info.output.base}}\nRefresh: {{steps.refresh.output}}",
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on pr-head; the loop's refresh_push stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. A rebase-only run never merges."
+              }
+            ]
+          },
+          "command": ""
+        },
+        {
+          "type": "STAGE",
+          "name": "refresh_push",
+          "when": "settle.settled == true && input.verify == 'false' && input.dryRun != 'true'",
+          "retries": 0,
+          "gitCredential": true,
+          "parse": ".loop/refresh-push.json",
+          "limits": {
+            "timeoutMillis": 300000
+          },
+          "proof": {
+            "check": "output.pushed != null",
+            "evidence": "the settled merge went to the PR's own branch as a plain push (it contains both the PR branch and the latest base), or the reason it did not"
+          },
+          "command": "mkdir -p .loop\nH=\"{{steps.pr_info.output.head}}\"; B=\"{{steps.pr_info.output.base}}\"; [ -z \"$B\" ] && B=main\nexport HUSKY=0 UNIFY_SKIP_GIT_HOOKS=1\nout() { printf '{\"pushed\": %s, \"sha\": \"%s\", \"error\": \"%s\"}\\n' \"$1\" \"$2\" \"$3\" > .loop/refresh-push.json; cat .loop/refresh-push.json; exit 0; }\ngit fetch -q origin \"+refs/heads/$B:refs/remotes/origin/$B\" \"+refs/heads/$H:refs/remotes/origin/$H\" || out false \"\" \"fetch failed\"\n[ \"$(git rev-parse --abbrev-ref HEAD)\" = pr-head ] || out false \"\" \"not on pr-head\"\ngit diff --quiet && git diff --cached --quiet || out false \"\" \"uncommitted changes left\"\ngrep -rIl '^<<<<<<< ' app/src prd prd-work .claude 2>/dev/null | head -1 | grep -q . && out false \"\" \"conflict markers left\"\ngit merge-base --is-ancestor \"origin/$H\" HEAD || out false \"\" \"pr-head does not contain the PR branch: a push would drop its commits\"\ngit merge-base --is-ancestor \"origin/$B\" HEAD || out false \"\" \"pr-head does not contain the latest $B\"\n# a plain push: the branch only moves forward, never a force push\nif git push -q origin \"HEAD:refs/heads/$H\" > .loop/refresh-push.log 2>&1; then out true \"$(git rev-parse --short HEAD)\" \"\"\nelse out false \"\" \"$(head -c 300 .loop/refresh-push.log | tr -d '\"\\\\' | tr '\\n\\t' '  ')\"; fi\n"
+        },
+        {
+          "type": "STAGE",
+          "name": "rebuild",
+          "when": "pr_info.state == 'OPEN' && input.verify != 'false'",
+          "retries": 0,
+          "gitCredential": true,
+          "parse": ".loop/rebuild.json",
+          "limits": {
+            "timeoutMillis": 1800000
+          },
+          "proof": {
+            "check": "output.ok == true",
+            "evidence": "pr-head is the PR's net change as one commit on the latest origin/<base> (or its real conflicts are left in the tree), and .loop/pr-original.diff holds the PR's own diff"
+          },
+          "command": "mkdir -p .loop\n# .loop/ stays out of git, even before sandbox-setup.sh runs (a book PR never runs it)\nEX=\"$(git rev-parse --git-path info/exclude 2>/dev/null || echo .git/info/exclude)\"; mkdir -p \"$(dirname \"$EX\")\"; grep -qxF '.loop/' \"$EX\" 2>/dev/null || echo '.loop/' >> \"$EX\"\nexport GIT_AUTHOR_NAME=loop GIT_AUTHOR_EMAIL=loop@local GIT_COMMITTER_NAME=loop GIT_COMMITTER_EMAIL=loop@local HUSKY=0 UNIFY_SKIP_GIT_HOOKS=1\ncat > .loop/squash.sh <<'EOF_LB_SQUASH'\n#!/usr/bin/env bash\n# bash .loop/squash.sh <base> <head> <message>   (written by the rebuild stage; push_merge uses it again)\n# Puts the PR's net change as ONE commit on origin/<base>, on branch pr-head: a squash, not a merge of the base\n# into the PR and not a commit-by-commit rebase. Mechanical conflicts are settled by script, as sync_main.sh does:\n# the book's generated files and the gap list take the base's copy and are rebuilt (build.py, join.py),\n# append-only notes keep both sides, lockfiles take the base's copy.\n# exit 0: committed (.loop/squash-empty when the PR changes nothing on this base)\n# exit 3: real conflicts left in the tree with markers, uncommitted, listed in .loop/conflicts.txt\n# exit 2: git failed (see .loop/squash.log)\nset -u\nB=\"$1\"; H=\"$2\"; MSG=\"$3\"\nexport GIT_AUTHOR_NAME=loop GIT_AUTHOR_EMAIL=loop@local GIT_COMMITTER_NAME=loop GIT_COMMITTER_EMAIL=loop@local HUSKY=0 UNIFY_SKIP_GIT_HOOKS=1\n: > .loop/conflicts.txt; : > .loop/settled.txt; rm -f .loop/squash-empty\ngit fetch -q origin \"+refs/heads/$B:refs/remotes/origin/$B\" \"+refs/heads/$H:refs/remotes/origin/$H\" > .loop/squash.log 2>&1 || exit 2\ngit merge --abort > /dev/null 2>&1\ngit reset -q --hard > /dev/null 2>&1\ngit checkout -q -f -B pr-head \"origin/$B\" >> .loop/squash.log 2>&1 || exit 2\nif ! git merge --squash -q \"origin/$H\" >> .loop/squash.log 2>&1; then\n  [ -n \"$(git diff --name-only --diff-filter=U)\" ] || exit 2\n  T=$(mktemp -d)\n  while IFS= read -r f; do\n    case \"$f\" in\n      prd/generated/*|prd/answers/*|prd/00-contents.md|prd-work/gaps/gaps.json|prd-work/gaps/gaps.md|bun.lock|*/bun.lock|pnpm-lock.yaml|*/pnpm-lock.yaml|package-lock.json|*/package-lock.json)\n        # the base's copy (\"ours\" in a squash onto the base); generated files are rebuilt below\n        if git cat-file -e \":2:$f\" 2>/dev/null; then git checkout --ours -- \"$f\" && git add -- \"$f\"; else git rm -q -- \"$f\"; fi\n        echo \"$f: took $B's copy\" >> .loop/settled.txt ;;\n      prd-work/pm/answers.md|prd/CHANGES.md|prd-work/gaps/*.md)\n        git show \":1:$f\" > \"$T/base\" 2>/dev/null || : > \"$T/base\"\n        git show \":2:$f\" > \"$T/ours\" 2>/dev/null || : > \"$T/ours\"\n        git show \":3:$f\" > \"$T/theirs\" 2>/dev/null || : > \"$T/theirs\"\n        git merge-file --union \"$T/ours\" \"$T/base\" \"$T/theirs\" > /dev/null 2>&1 || true\n        cp \"$T/ours\" \"$f\"; git add -- \"$f\"\n        echo \"$f: kept both sides' lines\" >> .loop/settled.txt ;;\n      *) echo \"$f\" >> .loop/conflicts.txt ;;\n    esac\n  done < <(git diff --name-only --diff-filter=U)\n  rm -rf \"$T\"\n  [ -s .loop/conflicts.txt ] && exit 3\nfi\npython3 .claude/skills/write-prd/book/scripts/build.py prd > .loop/squash-build.log 2>&1 || echo \"build.py failed: see .loop/squash-build.log\"\n# join.py exits 1 for old problems already on the base; it still writes both files\npython3 .claude/skills/scan-gaps/scripts/join.py prd-work/gaps > /dev/null 2>&1 || true\ngit add -A -- prd prd-work/gaps\nif git diff --cached --quiet; then touch .loop/squash-empty; exit 0; fi\ngit commit -q --no-verify -m \"$MSG\" >> .loop/squash.log 2>&1 || exit 2\nexit 0\nEOF_LB_SQUASH\ncat > .loop/checks.sh <<'EOF_LB_CHECKS'\n#!/usr/bin/env bash\n# bash .loop/checks.sh   (written by the rebuild stage; the checks stage and the review agent run it)\n# Checks the rebuilt PR (HEAD on origin/<base>) the way one local session would, on what it changed only:\n#   book   ci-local.sh on base main (JSON, conflict markers, gap list, book check on changed pages);\n#          on another base: build.py + check.py --changed-since origin/<base>\n#   types  tsc -b in app/, when the PR changes app/ code (not only tests that read the book)\n#   tests  vitest related --run on the changed app files\n# A test or type error that fails on origin/<base> too goes in failsOnBase, not in failed.\n# Writes .loop/checks.json {green, book, types, tests, failed, failsOnBase, flaky, logs}. Always exits 0.\nset -u\nR=$(git rev-parse --show-toplevel 2>/dev/null || pwd); cd \"$R\" || exit 0\njget() { node -e 'try{const v=JSON.parse(require(\"fs\").readFileSync(process.argv[1],\"utf8\"))[process.argv[2]];process.stdout.write(v==null?\"\":String(v))}catch(e){}' \"$1\" \"$2\"; }\nB=$(jget .loop/rebuild.json base); [ -z \"$B\" ] && B=main\nKIND=$(jget .loop/rebuild.json kind)\nexport HUSKY=0 UNIFY_SKIP_GIT_HOOKS=1 CI=1\n[ -f .loop/env.sh ] && . .loop/env.sh\nrm -f .loop/check-*.log .loop/checks-*.txt\n: > .loop/checks-failed.txt; : > .loop/checks-base.txt; : > .loop/checks-flaky.txt\n\n# hb <name> <limit s> <command>: runs in the background, prints a line every 30 s (a silent command is killed)\nhb() {\n  local name=\"$1\" limit=\"$2\" cmd=\"$3\" log=\".loop/check-$1.log\" pid t=0\n  ( bash -c \"$cmd\"; echo \"exit=$?\" ) > \"$log\" 2>&1 &\n  pid=$!\n  while kill -0 \"$pid\" 2>/dev/null; do\n    sleep 10; t=$((t + 10))\n    [ $((t % 30)) = 0 ] && echo \"[$name] ${t}s: $(tail -1 \"$log\" 2>/dev/null | cut -c1-160)\"\n    if [ \"$t\" -ge \"$limit\" ]; then kill \"$pid\" 2>/dev/null; echo \"exit=timeout\" >> \"$log\"; break; fi\n  done\n  wait \"$pid\" 2>/dev/null\n  tail -1 \"$log\" | grep -qx 'exit=0'\n}\n\ngit diff --name-only \"origin/$B...HEAD\" > .loop/checks-files.txt 2>/dev/null\nAPP=$(grep -E '^app/' .loop/checks-files.txt | grep -vE '(^|/)(bun\\.lock|package\\.json)$' || true)\nSRC=\"\"; for f in $APP; do case \"$f\" in *.ts|*.tsx|*.js|*.jsx|*.mjs) [ -f \"$f\" ] && SRC=\"$SRC ${f#app/}\" ;; esac; done\n\n# 1. book\nBOOK=true\nif [ \"$B\" = main ]; then hb book 900 \"bash .claude/lb-loops/scripts/ci-local.sh\" || BOOK=false\nelse hb book 900 \"python3 .claude/skills/write-prd/book/scripts/build.py prd > /dev/null && ! python3 .claude/skills/write-prd/book/scripts/check.py prd --changed-since origin/$B | grep -E ' block [1-9]'\" || BOOK=false\nfi\n[ $BOOK = true ] || echo book >> .loop/checks-failed.txt\n\n# the app's packages, only when app/ code changed (setup already ran for a ui PR)\nTYPES=null; TESTS=null\nif [ -n \"$SRC\" ] && [ ! -x app/node_modules/.bin/vitest ]; then\n  bash .claude/lb-loops/scripts/sandbox-setup.sh > .loop/check-setup.log 2>&1 || true\n  [ -f .loop/env.sh ] && . .loop/env.sh\nfi\n\n# 2. types (the PR's own errors: an error in a file the PR does not change, while the base fails too, is the base's)\n\n# 3. tests related to the changed app files; a failure is run once more alone, then on the base\nif [ -n \"$SRC\" ]; then\n  TESTS=true\n  if ! hb tests 1500 \"cd app && vitest related --run --passWithNoTests $SRC\"; then\n    FILES=$(sed 's/\\x1b\\[[0-9;]*m//g' .loop/check-tests.log | grep -oE 'FAIL +(\\|[^|]*\\| +)?src/[^ >]+' | grep -oE 'src/[^ >]+' | sort -u)\n    if [ -z \"$FILES\" ]; then TESTS=false; echo tests >> .loop/checks-failed.txt\n    else\n      for f in $FILES; do\n        if hb \"again\" 600 \"cd app && vitest run $f\"; then echo \"$f\" >> .loop/checks-flaky.txt; continue; fi\n        ON_BASE=false\n        if git cat-file -e \"origin/$B:app/$f\" 2>/dev/null && ! grep -qxF \"app/$f\" .loop/checks-files.txt; then\n          [ -d .loop/basewt ] || { git worktree add -q -f --detach .loop/basewt \"origin/$B\" > /dev/null 2>&1 && ln -s \"$R/app/node_modules\" .loop/basewt/app/node_modules; }\n          hb \"base\" 600 \"cd .loop/basewt/app && vitest run $f\" || ON_BASE=true\n        fi\n        if [ $ON_BASE = true ]; then echo \"$f (fails on $B too)\" >> .loop/checks-base.txt\n        else TESTS=false; echo \"tests: $f\" >> .loop/checks-failed.txt; fi\n      done\n    fi\n  fi\n  [ -d .loop/basewt ] && git worktree remove --force .loop/basewt > /dev/null 2>&1\nfi\n\nnode -e '\nconst fs = require(\"fs\")\nconst lines = (p) => { try { return fs.readFileSync(p, \"utf8\").split(\"\\n\").map((s) => s.trim()).filter(Boolean) } catch (e) { return [] } }\nconst tail = (p) => { try { return fs.readFileSync(p, \"utf8\").replace(/\\x1b\\[[0-9;]*m/g, \"\").split(\"\\n\").slice(-25).join(\"\\n\").slice(-2000) } catch (e) { return \"\" } }\nconst val = (s) => (s === \"null\" ? null : s === \"true\")\nconst [book, types, tests] = process.argv.slice(1).map(val)\nconst failed = lines(\".loop/checks-failed.txt\")\nconst logs = {}\nfor (const n of [\"book\", \"types\", \"tests\"]) if (failed.some((f) => f === n || f.startsWith(n + \":\"))) logs[n] = tail(\".loop/check-\" + n + \".log\")\nconst o = { green: failed.length === 0, book, types, tests, failed, failsOnBase: lines(\".loop/checks-base.txt\"), flaky: lines(\".loop/checks-flaky.txt\"), logs }\nfs.writeFileSync(\".loop/checks.json\", JSON.stringify(o) + \"\\n\")\n' \"$BOOK\" \"$TYPES\" \"$TESTS\" || printf '{\"green\": false, \"failed\": [\"checks.sh could not write its result\"]}\\n' > .loop/checks.json\ncat .loop/checks.json\nexit 0\nEOF_LB_CHECKS\nchmod +x .loop/squash.sh .loop/checks.sh\nN=\"{{steps.pr_find.output.pr}}\"\njget() { node -e 'try{const v=JSON.parse(require(\"fs\").readFileSync(process.argv[1],\"utf8\"))[process.argv[2]];process.stdout.write(v==null?\"\":String(v))}catch(e){}' \"$1\" \"$2\"; }\n# head, base and title from pr_info's own file: a title can hold quotes or $ that would break a template\nH=$(jget .loop/pr-info.json head); B=$(jget .loop/pr-info.json base); [ -z \"$B\" ] && B=main\nTITLE=$(jget .loop/pr-info.json title); [ -z \"$TITLE\" ] && TITLE=\"PR #$N\"\nstop() { node -e 'const [h,b,f]=process.argv.slice(1);require(\"fs\").writeFileSync(\".loop/rebuild.json\",JSON.stringify({ok:false,head:h,base:b,failed:f,conflicts:[],clean:false,files:[],fileCount:0,green:false})+\"\\n\")' \"$H\" \"$B\" \"$1\"; cat .loop/rebuild.json; exit 0; }\n[ -n \"$H\" ] || stop \"no head branch in .loop/pr-info.json\"\ngit fetch -q origin \"+refs/heads/$B:refs/remotes/origin/$B\" \"+refs/heads/$H:refs/remotes/origin/$H\" > .loop/rebuild.log 2>&1 || stop \"cannot fetch origin/$B and origin/$H: $(tail -2 .loop/rebuild.log | tr '\\n' ' ' | cut -c1-200)\"\nHEAD0=$(git rev-parse \"origin/$H\")\nMB=$(git merge-base \"origin/$B\" \"origin/$H\") || stop \"origin/$H shares no history with origin/$B\"\n# the PR's own change, before any rebuild: the review agent reads it to learn what the PR is for\ngit diff \"$MB\" \"origin/$H\" > .loop/pr-original.diff\ngit diff --name-only \"$MB\" \"origin/$H\" > .loop/pr-files.txt\n# kind: book (prd/, prd-work/, or a test that only reads the book), ui (app/), backend (backend/ only), other\nKIND=$(H=\"$H\" node -e '\nconst fs = require(\"fs\"), { execFileSync } = require(\"child_process\")\nconst files = fs.readFileSync(\".loop/pr-files.txt\", \"utf8\").split(\"\\n\").filter(Boolean)\nconst show = (f) => { try { return execFileSync(\"git\", [\"show\", \"origin/\" + process.env.H + \":\" + f], { encoding: \"utf8\", maxBuffer: 1 << 26 }) } catch (e) { return null } }\nconst bookTest = (f) => { if (!/\\.test\\.[cm]?[jt]sx?$/.test(f)) return false; const s = show(f); return s != null && /prd(-work)?\\//.test(s) && !/from [\"\\x27](\\.\\.?\\/|@\\/)/.test(s) }\nconst book = (f) => /^prd(-work)?\\//.test(f) || bookTest(f)\nlet k = \"other\"\nif (files.length && files.every(book)) k = \"book\"\nelse if (files.some((f) => f.startsWith(\"app/\") && !bookTest(f))) k = \"ui\"\nelse if (files.length && files.every((f) => f.startsWith(\"backend/\") || book(f))) k = \"backend\"\nprocess.stdout.write(k)')\n[ -n \"$KIND\" ] || KIND=other\ngit checkout -q -f -B pr-head \"origin/$B\" >> .loop/rebuild.log 2>&1 || stop \"cannot check out origin/$B\"\nBASESHA=$(git rev-parse HEAD)\n# setup runs in its own step (a long silent install inside this git-credential stage was killed at 2 min)\nGREEN=false\nbash .loop/squash.sh \"$B\" \"$H\" \"$TITLE\"; SR=$?\n[ \"$SR\" = 2 ] && stop \"git failed while squashing origin/$H onto origin/$B: $(tail -3 .loop/squash.log | tr '\\n' ' ' | cut -c1-300)\"\nif [ \"$KIND\" = ui ]; then\n  if grep -qE '(^|/)(bun\\.lock|package\\.json)$' .loop/pr-files.txt; then\n    # the PR changes the app's packages: install again from its lockfile, on a fresh dev server\n    DEVPORT=5173; pkill -f \"[v]ite.*--port $DEVPORT\" 2>/dev/null; rm -f .loop/installed.ok .loop/setup.json\n    bash .claude/lb-loops/scripts/sandbox-setup.sh || true\n  fi\n  bash .loop/dev.sh / > /dev/null 2>&1 || true\n  grep -q '\"green\": true' .loop/setup.json 2>/dev/null && GREEN=true\n  if [ $GREEN != true ]; then for f in .loop/*.log; do [ -f \"$f\" ] && { echo \"--- $f\"; tail -15 \"$f\"; }; done; fi\nfi\n[ -f .loop/squash-empty ] && EMPTY=true || EMPTY=false\nH=\"$H\" B=\"$B\" HEAD0=\"$HEAD0\" BASESHA=\"$BASESHA\" KIND=\"$KIND\" GREEN=\"$GREEN\" EMPTY=\"$EMPTY\" SR=\"$SR\" node -e '\nconst fs = require(\"fs\"), e = process.env\nconst lines = (p) => { try { return fs.readFileSync(p, \"utf8\").split(\"\\n\").map((s) => s.trim()).filter(Boolean) } catch (x) { return [] } }\nconst all = lines(\".loop/pr-files.txt\")\nconst files = all.length > 150 ? all.slice(0, 150).concat([\"… and \" + (all.length - 150) + \" more files\"]) : all\nconst conflicts = e.SR === \"3\" ? lines(\".loop/conflicts.txt\") : []\nconst o = { ok: true, head: e.H, base: e.B, baseSha: e.BASESHA, head0: e.HEAD0, sha: e.SR === \"0\" ? require(\"child_process\").execFileSync(\"git\", [\"rev-parse\", \"HEAD\"], { encoding: \"utf8\" }).trim() : \"\",\n  kind: e.KIND, empty: e.EMPTY === \"true\", clean: conflicts.length === 0, conflicts, settled: lines(\".loop/settled.txt\"), files, fileCount: all.length,\n  green: e.KIND === \"ui\" ? e.GREEN === \"true\" : null }\nfs.writeFileSync(\".loop/rebuild.json\", JSON.stringify(o) + \"\\n\")' || stop \"could not write .loop/rebuild.json\"\ncat .loop/rebuild.json\n"
+        },
+        {
+          "type": "STAGE",
+          "name": "setup",
+          "when": "rebuild.ok == true && rebuild.kind == 'ui'",
+          "retries": 1,
+          "parse": ".loop/setup.json",
+          "limits": {
+            "timeoutMillis": 1500000
+          },
+          "command": "mkdir -p .loop\n# a ui PR: install app/ and start the dev server on the rebuilt tree, the way the old setup step did\nif grep -qE '(^|/)(bun\\.lock|package\\.json)$' .loop/pr-files.txt 2>/dev/null; then DEVPORT=5173; pkill -f \"[v]ite.*--port $DEVPORT\" 2>/dev/null; rm -f .loop/installed.ok .loop/setup.json; fi\nbash .claude/lb-loops/scripts/sandbox-setup.sh || true\nbash .loop/dev.sh / > /dev/null 2>&1 || true\nif [ ! -f .loop/setup.json ]; then node -e 'require(\"fs\").writeFileSync(\".loop/setup.json\",JSON.stringify({green:false,failed:\"sandbox-setup.sh wrote no setup.json\"})+\"\\n\")'; fi\nif ! grep -q '\"green\": true' .loop/setup.json; then for f in .loop/*.log; do [ -f \"$f\" ] && { echo \"--- $f\"; tail -15 \"$f\"; }; done; fi\ncat .loop/setup.json",
+          "proof": {
+            "check": "output.green == true",
+            "evidence": "bun installed app/, the Vite dev server answered on 127.0.0.1:5173, and .loop/dev.sh and .loop/env.sh are written for the review"
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "checks",
+          "when": "rebuild.ok == true && rebuild.clean == true",
+          "retries": 0,
+          "parse": ".loop/checks.json",
+          "limits": {
+            "timeoutMillis": 2400000
+          },
+          "command": "mkdir -p .loop\nif [ ! -f .loop/checks.sh ]; then printf '{\"green\": false, \"failed\": [\"no .loop/checks.sh: the rebuild stage did not run in this sandbox\"]}\\n' > .loop/checks.json; cat .loop/checks.json; exit 0; fi\nbash .loop/checks.sh\nnode -e 'JSON.parse(require(\"fs\").readFileSync(\".loop/checks.json\",\"utf8\"))' 2>/dev/null || printf '{\"green\": false, \"failed\": [\"checks.sh wrote no valid .loop/checks.json\"]}\\n' > .loop/checks.json\ncat .loop/checks.json\n"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "review",
+          "run": "coder",
+          "retries": 1,
+          "when": "rebuild.ok == true",
+          "outputSchema": {
+            "required": [
+              "pass",
+              "checksGreen",
+              "problems"
+            ]
+          },
+          "with": "Loop legal-brain-pr-verify-loop, step \"review\". Its rules are below (the same as .claude/lb-loops/steps/pr-verify/review.md); you need no file. Answer only with the JSON its ANSWER part shows.\nRULES:\n# legal-brain-pr-verify-loop: review\n\nFACTS in your prompt hold this run's values. Where this file says \"from FACTS\", use them.\n\nFirst read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.\nYou may commit. Never push. Never open or merge a PR (push_merge does that).\nGOAL: Review this PR like one careful engineer in one local session: understand it, settle conflicts,\nsee it on screen when it changes the app, read the diff, say pass or not. Never change what the PR does.\n\nTHE CHECKOUT (Rebuild from FACTS gives base, baseSha, kind, conflicts):\n- Branch `pr-head` is the PR's whole change as ONE commit on `origin/<base>`.\n- With conflicts: the change is uncommitted, and the files in `conflicts` hold markers.\n- `.loop/pr-original.diff` is the PR's own diff before the rebuild.\n- `.loop/checks.json` holds the script checks (none yet when there were conflicts).\n- `.loop/checks.sh` runs them again.\n\nDO, in this order:\n0. Sign in first (kind \"ui\" only).\n   a. Pick the user by the `pick` rule of `.claude/lb-loops/qa-users.json`.\n      Read who_may of the ticket's action quickly (`grep -rn \"<book id>\" prd | head`).\n      No who_may: qaUser from FACTS.\n   b. Never use `hk` / `lb-qa-lawyer` (locked). For a lawyer use `lb-qa-lawyer-2`.\n   c. Before any command that can run past 120 s or in the background, run ONE Bash command with secrets `[\"<secret>\"]`:\n      `. .loop/env.sh; node .claude/lb-loops/scripts/pw-login.mjs <secret>` (sandbox rule 12a). Once, not per check.\n1. Understand. Read:\n   - the Ticket from FACTS (its description: what is wrong, what is expected, how to check it);\n   - the prd/ rows of its Book ids (rule, screen and proof ids; also the ids the PR body or its slice names);\n   - `.loop/pr-original.diff`.\n   Write in notes, in one line, what the PR is for.\n2. Conflicts, only when Rebuild conflicts is not empty. Resolve each listed file knowing what the PR is for:\n   a. Code and book text: read the base (`git show :1:<file>`), the base branch's side (`:2:`) and the PR's side (`:3:`).\n      Keep both sides' changes.\n      They truly contradict: the base's behaviour wins, unless the PR's ticket is about exactly that line. Say so in notes.\n   b. Table pages (`prd/proofs.md`, `prd/screens/*.md`, rule tables): row by row, keyed by the first cell (the id).\n      - Only one side changed a row: take it.\n      - Both changed it: keep both changes in one row.\n      - A row one side added: keep it.\n      - Never keep the same id twice.\n   c. `app/package.json` changed on both sides: keep both, then `cd app && bun install` so `app/bun.lock` matches.\n   d. No marker may remain: `git diff --check` and `grep -rnE '^(<<<<<<<|>>>>>>>) ' -- <files>` print nothing.\n   e. Book files touched: run `python3 .claude/skills/write-prd/book/scripts/build.py prd`\n      and `python3 .claude/skills/scan-gaps/scripts/join.py prd-work/gaps || true`.\n   f. Commit ONE commit with the PR title:\n      `git add -A && git -c user.name=loop -c user.email=loop@local commit -q --no-verify -m \"<PR title>\"`.\n      Then `git rev-list --count origin/<base>..HEAD` must print 1.\n   g. Run the checks yourself: `( bash .loop/checks.sh; echo \"exit=$?\" ) > .loop/checks-agent.log 2>&1 &`.\n      Poll `tail -3 .loop/checks-agent.log` once a minute until `exit=`. Then read `.loop/checks.json`.\n   conflictsResolved: true only when committed, one commit, no marker. No conflicts: null.\n3. Screen. Kind \"ui\" only. Book-only and backend PRs: no browser.\n   a. Start the dev server: `bash .loop/dev.sh <route>`.\n   b. Check the ticket's expected result end to end on the changed screen(s), with\n      `node .claude/lb-loops/scripts/pw-check.mjs <secret> <route> <name> [--wait \"<text>\"] [--steps .loop/steps/<name>.mjs]`.\n   c. Open a neighbouring screen only when the diff changes a shared component. Say which and why.\n   d. A check needs an automation, data source or object not on QA yet: \"needs QA publish\".\n   e. Delete the QA records you made.\n4. Read the rebuilt diff: `git diff --stat origin/<base>...HEAD`, then the diff itself. Ask:\n   a. Does it do what the ticket and its book rows say, and nothing else?\n   b. Scope: nothing in `.claude/skills/` or `.claude/scripts/`; no secret, token or password;\n      no lockfile change without a package change.\n   c. Do the book rows the change serves have proof rows?\n      Does it depend on an open PM question (an `unknown` rule or an open `q.` on those pages)?\n      Such a question goes in pmQuestions with its options, the recommended one marked.\n   d. Bugs: a real one goes in problems as `file:line: what is wrong`. Never fix it.\n5. Checks: checksGreen is `.loop/checks.json` green.\n   An error in failsOnBase fails on the base too: not this PR's problem. Name it in notes for engineering.\n6. Never change the PR's behaviour. Your only edits are step 2's conflict resolution. Never push.\n\nANSWER (this shape, your values):\n{\"pass\":true,\"conflictsResolved\":null,\"checksGreen\":true,\"checked\":[\"Playbooks list as lb-qa-legal-admin: each row has Run, no step before it (proof/run-1.png)\",\"diff: 4 app files, 2 book rows, matches rule.playbook-run\"],\"problems\":[],\"pmQuestions\":[],\"notes\":\"Lets a playbook run from its row. wordFidelity.dom.test.ts fails on main too (engineering).\"}\n\npass is true only when ALL hold:\n- problems is empty;\n- checksGreen is true (or only failsOnBase fails);\n- any conflicts are resolved and committed.\nRebuild empty true (the PR changes nothing on its base): pass false, problem \"the PR changes nothing on <base>: it may be merged already\".\nSTOP: you cannot check something the ticket needs (no sign-in, no browser, setup not green)?\nThen pass false, and say what was not checked and why. Never pass on a guess.\n\nFACTS:\nTask: {{task}}\nTicket: {{steps.pr_find.output}}\nPR: {{steps.pr_info.output.url}} title {{steps.pr_info.output.title}} head {{steps.pr_info.output.head}} base {{steps.pr_info.output.base}}\nRebuild: {{steps.rebuild.output}}\nChecks: {{steps.checks.output}}\nSetup (ui only; the dev server for the browser check): {{steps.setup.output}}\nqaUser: {{input.qaUser}}",
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on pr-head; the loop's push_merge stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop's push_merge stage merges it."
+              }
+            ]
+          },
+          "inputs": {
+            "defaultTools": {
+              "httpCheck": true
+            }
+          },
+          "command": ""
+        },
+        {
+          "type": "STAGE",
+          "name": "push_merge",
+          "when": "review.pass == true && input.dryRun != 'true'",
+          "retries": 0,
+          "gitCredential": true,
+          "parse": ".loop/merge.json",
+          "limits": {
+            "timeoutMillis": 3300000
+          },
+          "command": "mkdir -p .loop\nN=\"{{steps.pr_find.output.pr}}\"\nREPO=unify-apps/legal-brain\nexport GIT_AUTHOR_NAME=loop GIT_AUTHOR_EMAIL=loop@local GIT_COMMITTER_NAME=loop GIT_COMMITTER_EMAIL=loop@local HUSKY=0 UNIFY_SKIP_GIT_HOOKS=1\njget() { node -e 'try{const v=JSON.parse(require(\"fs\").readFileSync(process.argv[1],\"utf8\"))[process.argv[2]];process.stdout.write(v==null?\"\":String(v))}catch(e){}' \"$1\" \"$2\"; }\nH=$(jget .loop/rebuild.json head); B=$(jget .loop/rebuild.json base); [ -z \"$B\" ] && B=main\nHEAD0=$(jget .loop/rebuild.json head0); BASESHA=$(jget .loop/rebuild.json baseSha)\nTITLE=$(jget .loop/pr-info.json title); [ -z \"$TITLE\" ] && TITLE=\"PR #$N\"\nPUSHED=false; MERGED=false; SHA=\"\"; STATE=\"\"; ERR=\"\"; TRIES=0\nfinish() {\n  node -e 'const [p,m,s,st,e,t]=process.argv.slice(1);require(\"fs\").writeFileSync(\".loop/merge.json\",JSON.stringify({pushed:p===\"true\",merged:m===\"true\",sha:s,state:st,error:e,tries:Number(t)||0})+\"\\n\")' \"$PUSHED\" \"$MERGED\" \"$SHA\" \"$STATE\" \"$ERR\" \"$TRIES\"\n  cat .loop/merge.json; exit 0\n}\nif [ -z \"$H\" ] || [ -z \"$HEAD0\" ] || [ ! -f .loop/squash.sh ]; then ERR=\"no .loop/rebuild.json or .loop/squash.sh: the rebuild stage did not run in this sandbox\"; finish; fi\n# the script judge: prints why it refuses, nothing when the commit may go\ngate() {\n  local P\n  P=$(git rev-parse -q --verify 'HEAD^1' 2>/dev/null) || { echo \"HEAD has no parent\"; return; }\n  git rev-parse -q --verify 'HEAD^2' > /dev/null 2>&1 && { echo \"HEAD is a merge commit, not one squashed commit\"; return; }\n  [ \"$P\" = \"$BASESHA\" ] || [ \"$P\" = \"$(git rev-parse \"origin/$B\")\" ] || { echo \"HEAD is not one new commit on origin/$B\"; return; }\n  git diff --quiet \"$P\" HEAD && { echo \"the rebuilt commit changes nothing\"; return; }\n  git diff \"$P\" HEAD | grep -qE '^\\+(<<<<<<< |>>>>>>> )' && { echo \"conflict markers are left in the commit\"; return; }\n  python3 .claude/skills/write-prd/book/scripts/check.py prd --changed-since \"$P\" 2>&1 | grep -E ' block [1-9]' > .loop/merge-book.txt && { echo \"the book check blocks: $(head -3 .loop/merge-book.txt | tr '\\n' ' ' | cut -c1-200)\"; return; }\n  return 0\n}\n# wait for the PR's checks on sha $1: one line a poll so the sandbox never sees 5 silent minutes\nwait_ci() {\n  local i J R\n  CI=pending; CIWHY=\"\"\n  sleep 30\n  for i in $(seq 1 60); do\n    J=$(gh pr view \"$N\" --repo \"$REPO\" --json headRefOid,statusCheckRollup 2>/dev/null) || J='{}'\n    R=$(printf '%s' \"$J\" | S=\"$1\" I=\"$i\" node -e '\nlet d=\"\";process.stdin.on(\"data\",c=>d+=c).on(\"end\",()=>{let j={};try{j=JSON.parse(d||\"{}\")}catch(e){}\nconst r=j.statusCheckRollup||[],name=c=>c.name||c.context||\"?\";\nif(j.headRefOid!==process.env.S){console.log(\"pending the PR head is not \"+String(process.env.S).slice(0,8)+\" yet\");return}\nif(!r.length){console.log(Number(process.env.I)>=10?\"green no checks ran\":\"pending no checks yet\");return}\nconst failed=r.filter(c=>[\"FAILURE\",\"ERROR\",\"TIMED_OUT\",\"CANCELLED\",\"ACTION_REQUIRED\",\"STARTUP_FAILURE\"].includes(c.conclusion||c.state)).map(name);\nconst pending=r.filter(c=>(c.status&&c.status!==\"COMPLETED\")||[\"PENDING\",\"EXPECTED\"].includes(c.state)).map(name);\nconsole.log(failed.length?\"failed \"+failed.join(\", \"):pending.length?\"pending \"+pending.length+\" pending\":\"green \"+r.length+\" checks\")})')\n    CI=${R%% *}; CIWHY=${R#* }\n    echo \"ci poll $i: $CI $CIWHY\"\n    [ \"$CI\" = pending ] || return 0\n    sleep 30\n  done\n  CIWHY=\"still pending after 30 minutes: $CIWHY\"\n}\nSHA=$(git rev-parse HEAD)\nWHY=$(gate); [ -n \"$WHY\" ] && { ERR=\"refused: $WHY\"; finish; }\nLEASE=\"$HEAD0\"\nfor t in 1 2 3; do\n  TRIES=$t\n  if ! git push -q --force-with-lease=\"refs/heads/$H:$LEASE\" origin \"HEAD:refs/heads/$H\" >> .loop/merge.log 2>&1; then\n    ERR=\"push refused: the PR branch moved since this run read it, or no rights ($(tail -2 .loop/merge.log | tr '\\n\"' '  ' | cut -c1-200))\"; finish\n  fi\n  PUSHED=true; LEASE=\"$SHA\"\n  [ $t = 1 ] && { gh pr ready \"$N\" --repo \"$REPO\" >> .loop/merge.log 2>&1 || true; }\n  wait_ci \"$SHA\"\n  [ \"$CI\" = green ] || { ERR=\"CI $CI on $SHA: $CIWHY\"; finish; }\n  if gh pr merge \"$N\" --repo \"$REPO\" --squash --delete-branch --match-head-commit \"$SHA\" >> .loop/merge.log 2>&1; then break; fi\n  echo \"merge try $t failed\" >> .loop/merge.log\n  # the base moved under the PR: rebuild by script onto the newer base (mechanical conflicts only) and go again\n  git fetch -q origin \"+refs/heads/$B:refs/remotes/origin/$B\" >> .loop/merge.log 2>&1\n  if [ \"$(git rev-parse \"origin/$B\")\" = \"$(git rev-parse 'HEAD^1')\" ]; then\n    ERR=\"merge refused and $B did not move: $(tail -3 .loop/merge.log | tr '\\n\"' '  ' | cut -c1-300)\"; finish\n  fi\n  bash .loop/squash.sh \"$B\" \"$H\" \"$TITLE\" >> .loop/merge.log 2>&1; SR=$?\n  if [ \"$SR\" = 3 ]; then ERR=\"a real conflict after $B moved, in: $(tr '\\n' ' ' < .loop/conflicts.txt | cut -c1-300)\"; git reset -q --hard; finish; fi\n  [ \"$SR\" = 0 ] && [ ! -f .loop/squash-empty ] || { ERR=\"could not rebuild onto the newer $B (squash exit $SR)\"; finish; }\n  BASESHA=$(git rev-parse \"origin/$B\"); SHA=$(git rev-parse HEAD)\n  WHY=$(gate); [ -n \"$WHY\" ] && { ERR=\"refused after $B moved: $WHY\"; finish; }\n  [ $t = 3 ] && ERR=\"merge failed 3 times\"\ndone\nsleep 5\nS=$(gh pr view \"$N\" --repo \"$REPO\" --json state,mergeCommit -q '.state+\" \"+(.mergeCommit.oid // \"\")' 2>/dev/null)\nSTATE=${S%% *}; MSHA=${S#* }\nif [ \"$STATE\" = MERGED ]; then MERGED=true; SHA=\"$MSHA\"; ERR=\"\"; else [ -z \"$ERR\" ] && ERR=\"not merged: state $STATE\"; fi\nfinish\n"
+        },
+        {
+          "type": "STAGE",
+          "name": "pr_comment",
+          "when": "review.pass == false && input.dryRun != 'true' && pr_info.state == 'OPEN' && input.verify != 'false'",
+          "retries": 0,
+          "gitCredential": true,
+          "parse": ".loop/pr-comment.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop\nN=\"{{steps.pr_find.output.pr}}\"\ncat > .loop/pr-comment.md <<'EOF_LB_PROBLEMS'\nNot merged by legal-brain-pr-verify-loop (run {{runId}}). Fix these on this PR's branch:\n\n{{steps.review.output.problems}}\n\nQuestions for the PM (empty when none):\n\n{{steps.review.output.pmQuestions}}\nEOF_LB_PROBLEMS\nif gh pr comment \"$N\" --repo unify-apps/legal-brain --body-file .loop/pr-comment.md > .loop/pr-comment.log 2>&1; then P=true; else P=false; fi\nprintf '{\"posted\": %s}\\n' \"$P\" > .loop/pr-comment.json; cat .loop/pr-comment.json\n"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "ticket_note",
+          "run": "writer",
+          "retries": 1,
+          "when": "input.key != null && input.key != '' && pr_find.version != null && input.verify != 'false'",
+          "outputSchema": {
+            "required": [
+              "case",
+              "status",
+              "updateDescription",
+              "comment"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "Loop legal-brain-pr-verify-loop, step \"ticket_note\". Its rules are below (the same as .claude/lb-loops/steps/pr-verify/ticket_note.md); you need no file. Answer only with the JSON its ANSWER part shows.\nRULES:\n# legal-brain-pr-verify-loop: ticket_note\n\nFACTS in your prompt hold this run's values. Where this file says \"from FACTS\", use them.\n\nFirst read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.\nGOAL: Write what goes on the Atlas ticket. Read-only. Run no commands.\nREAD: FACTS (this run's values): PR info, Rebuild, Checks, Review, Merged.\n\nDO: take the FIRST case that applies.\n1. TOOLFAIL: PR info has toolFailed true (the loop could not read a PR it did find).\n   - status \"\". updateDescription false. comment \"\".\n   - Write nothing on the ticket: the fault is the loop's.\n2. NOPR: the Ticket's pr is \"\" (no PR found). Write even when dryRun is \"true\": nothing is merged.\n   - status \"\". updateDescription true.\n   - description = the ticket's description from FACTS, EXACTLY as given, with one block added at the very end:\n     ---\n     **🤖 legal-brain-pr-verify-loop, <today's date>: PR couldn't be found**\n     - the Ticket's why from FACTS, as given\n     - Add the PR link to this ticket, then run the loop again.\n     (AI Factory run <runId from FACTS>)\n   - comment: \"🤖 legal-brain-pr-verify-loop: PR couldn't be found. Details are at the end of the description.\"\n3. DRY: dryRun is \"true\". status \"\", updateDescription false, comment \"\".\n4. MERGED: Merged shows merged true.\n   - status \"In QA\" only when PR info's base is main.\n   - Merged into another PR's branch (a stacked fix): status \"\" (the ticket moves when that PR reaches main).\n     The comment says which PR now holds the fix.\n   - updateDescription false.\n   - comment: \"🤖 legal-brain-pr-verify-loop: merged <PR url> (<merge sha>).\" Then one line each:\n     - rebuilt as one commit on <base> (and the conflicts resolved, if any);\n     - checks (book, types, tests): pass, or not run for a book-only PR;\n     - what Review checked, as given;\n     - anything that fails on the base too, for engineering;\n     - How to test on QA: numbered steps from the ticket.\n5. BLOCKED: anything else (review not passed, rebuild failed, push or merge failed, PR not open).\n   - status \"Dev Blocked\" when Review pmQuestions is not empty. Else \"\".\n   - updateDescription true.\n   - description = the ticket's description from FACTS, EXACTLY as given, with one block added at the very end:\n     ---\n     **🤖 legal-brain-pr-verify-loop, <today's date>: not merged** (PR <PR url>)\n     - the PR is not open (PR info state), when so\n     - Rebuild failed, as given, when Rebuild ok is false\n     - one line per Review problem, as given\n     - Merged error, as given, when Merged ran and merged is false\n     - each PM question with its options, starting @[apoorva_ankit](user:511370)\n     (AI Factory run <runId from FACTS>)\n   - Keep every word that was there before. Never remove an older 🤖 block. Add the new one under it.\n   - comment: \"🤖 legal-brain-pr-verify-loop: not merged. What is left is now at the end of the description.\"\n\nANSWER (this shape, your values):\n{\"case\":\"BLOCKED\",\"status\":\"\",\"updateDescription\":true,\"description\":\"**What is wrong today**\\n...\\n\\n---\\n**🤖 legal-brain-pr-verify-loop, 2026-11-30: not merged** (PR https://github.com/unify-apps/legal-brain/pull/950)\\n- app/src/clavia/playbooks/List.tsx:88: Run shows for archived playbooks too\\n(AI Factory run lr0c62)\",\"comment\":\"🤖 legal-brain-pr-verify-loop: not merged. What is left is now at the end of the description.\"}\n\nSTOP: never set a status other than \"In QA\" or \"Dev Blocked\". Never shorten the description.\n\nFACTS:\nTicket: {{input.key}}\nTicket: {{steps.pr_find.output}}\nPR info: {{steps.pr_info.output}}\nRebuild: ok {{steps.rebuild.output.ok}} base {{steps.rebuild.output.base}} kind {{steps.rebuild.output.kind}} conflicts {{steps.rebuild.output.conflicts}} empty {{steps.rebuild.output.empty}} failed {{steps.rebuild.output.failed}}\nChecks: {{steps.checks.output}}\nReview: {{steps.review.output}}\nMerged: {{steps.push_merge.output}}\ndryRun: {{input.dryRun}}\nrunId: {{runId}}",
+          "command": ""
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_comment",
+          "when": "ticket_note.comment != null && ticket_note.comment != ''",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "create_comments",
+              "record": {
+                "comments": [
+                  {
+                    "issue": "{{input.key}}",
+                    "body": "{{steps.ticket_note.output.comment}}"
+                  }
+                ]
+              }
+            }
+          },
+          "command": ""
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_description",
+          "when": "ticket_note.updateDescription == true",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "update_issues",
+              "record": {
+                "updates": [
+                  {
+                    "issue": "{{input.key}}",
+                    "description": "{{steps.ticket_note.output.description}}"
+                  }
+                ]
+              }
+            }
+          },
+          "command": ""
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_status",
+          "when": "ticket_note.status == 'In QA' || ticket_note.status == 'Dev Blocked'",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "update_issues",
+              "record": {
+                "updates": [
+                  {
+                    "issue": "{{input.key}}",
+                    "status": "{{steps.ticket_note.output.status}}"
+                  }
+                ]
+              }
+            }
+          },
+          "command": ""
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "report",
+          "run": "writer",
+          "retries": 1,
+          "outputSchema": {
+            "required": [
+              "report"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "Loop legal-brain-pr-verify-loop, step \"report\". Its rules are below (the same as .claude/lb-loops/steps/pr-verify/report.md); you need no file. Answer only with the JSON its ANSWER part shows.\nRULES:\n# legal-brain-pr-verify-loop: report\n\nFACTS in your prompt hold this run's values. Where this file says \"from FACTS\", use them.\n\nFirst read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.\nGOAL: Write ONE plain-words report of this run. Read-only.\nDO:\n1. First line: merged, not merged, or no PR, and the one-line reason.\n2. Then, one part each:\n   - Rebuild: kind, one commit on which base, conflicts and whether Review resolved them.\n   - Checks: book, types, tests, and what fails on the base too.\n   - Review: pass, what it checked, its problems and PM questions.\n   - Merged: pushed, merged, sha, or its error.\n3. Then what went on the ticket (status move, comment, description block). Claim one only when its output in FACTS shows it worked.\n4. Never claim a merge that Merged in FACTS does not show. A step with no output did not run: say so.\n5. Verify \"false\" (rebase only): the report is about the rebase alone; review, checks, merge and the ticket are skipped\n   by design, so do not list them as missing. First line: \"rebased PR #n (<sha>) on <base>, pushed\", \"already up to date\",\n   \"PR is merged or closed\", or \"not rebased\" with the reason. Then: the files settled by script (Refresh log), the\n   files Settle settled and how, and Refresh push (pushed, sha, or its error). dryRun \"true\": say it merged locally only.\nANSWER (this shape, your values):\n{\"report\":\"merged PR #950 (a1b2c3d): rebuilt as one commit on main, checks green, review passed; LB-123 moved to In QA with a comment.\",\"merged\":true,\"pr\":\"https://github.com/unify-apps/legal-brain/pull/950\"}\nSTOP: none. Always answer.\n\nFACTS:\nTask: {{task}}\nPR: {{steps.pr_find.output.url}} {{steps.pr_find.output.why}}\nPR info: state {{steps.pr_info.output.state}} base {{steps.pr_info.output.base}} {{steps.pr_info.output.failed}}\nRebuild: ok {{steps.rebuild.output.ok}} kind {{steps.rebuild.output.kind}} base {{steps.rebuild.output.base}} conflicts {{steps.rebuild.output.conflicts}} settled {{steps.rebuild.output.settled}} empty {{steps.rebuild.output.empty}} failed {{steps.rebuild.output.failed}}\nChecks: {{steps.checks.output}}\nReview: {{steps.review.output}}\nMerged: {{steps.push_merge.output}}\nVerify: {{input.verify}}\nRefresh: {{steps.refresh.output}}\nSettle: {{steps.settle.output}}\nRefresh push: {{steps.refresh_push.output}}\nPR comment: {{steps.pr_comment.output}}\nTicket note: {{steps.ticket_note.output.case}} {{steps.ticket_note.output.status}}\nComment: {{steps.ticket_comment.output}}\nDescription: {{steps.ticket_description.output}}\nStatus move: {{steps.ticket_status.output}}",
+          "command": ""
+        }
+      ]
+    }
+  }
+}

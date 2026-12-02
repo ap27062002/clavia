@@ -73,9 +73,9 @@ uses: [legal-repository-document.f.file]
 cases: [read-cap, input-while-busy]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-repository-document-zip-reads-the-whole-group]
+status: decided
+decision: dec.2026-11-29.the-zip-reads-the-whole-group
+questions: []
 examples: [legal-repository-document.download-group.x.four-hundred-msas]
 proofs: []
 sources:
@@ -248,8 +248,8 @@ default_if_no_answer: the server reads every matching document with no row limit
 door: two-way
 level: edge
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the first option, decided by engineering (Harshal Kotti) on 2026-11-29: the server reads every matching document with no row limit and builds the .zip, the list stays usable, and a second pick on the same group starts nothing. Carried by dec.2026-11-29.the-zip-reads-the-whole-group
 ```
 
 It is recommended because the card answer names the group's documents, not the rows on screen, and

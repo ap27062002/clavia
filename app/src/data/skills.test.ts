@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchesSkill, parseSkillMarkdown, skillFromFile, skillRequest, skillsOf, updatedAgo } from './skills'
+import { hasDescriptionLine, matchesSkill, parseSkillMarkdown, skillFromFile, skillRequest, skillsOf, updatedAgo } from './skills'
 
 const row = (over: Record<string, unknown>) => ({
   id: 'e_1',
@@ -45,6 +45,34 @@ describe('SKILL.md', () => {
   it('a file called SKILL.md with no name asks for one', () => {
     expect(skillFromFile('SKILL.md', 'x').name).toBe('')
   })
+  it('a file whose front matter gives a name and no description asks for one, taking nothing from the file name or the first line', () => {
+    expect(skillFromFile('lease-review.md', '---\nname: lease-review\n---\nBody line.')).toEqual({
+      name: 'lease-review',
+      description: '',
+      body: 'Body line.',
+    })
+  })
+  it('a file whose front matter gives a description and no name asks for the name', () => {
+    expect(skillFromFile('lease-review.md', '---\ndescription: Review a lease\n---\nBody line.')).toEqual({
+      name: '',
+      description: 'Review a lease',
+      body: 'Body line.',
+    })
+  })
+  it('a file whose front matter gives neither a name nor a description asks for both', () => {
+    expect(skillFromFile('lease-review.md', '---\n---\nBody line.')).toEqual({
+      name: '',
+      description: '',
+      body: 'Body line.',
+    })
+  })
+  it('a file whose front matter holds only other keys asks for both too', () => {
+    expect(skillFromFile('lease-review.md', '---\nallowed-tools: Read\n---\nBody line.')).toEqual({
+      name: '',
+      description: '',
+      body: 'Body line.',
+    })
+  })
 })
 
 describe('search and time', () => {
@@ -88,6 +116,14 @@ describe('the front matter reader', () => {
   })
   it('drops a plain value comment', () => {
     expect(parseSkillMarkdown('---\nname: nda # note\ndescription: d\n---\n').name).toBe('nda')
+  })
+  it('tells a description line left empty from one that is missing (LB-1315)', () => {
+    expect(hasDescriptionLine('---\nname: x\ndescription: when y\n---\nBody')).toBe(true)
+    expect(hasDescriptionLine('---\nname: x\ndescription: ""\n---\nBody')).toBe(true)
+    expect(hasDescriptionLine('---\nname: x\ndescription:\n---\nBody')).toBe(true)
+    expect(hasDescriptionLine('---\nname: x\n---\nBody')).toBe(false)
+    expect(hasDescriptionLine('Body only')).toBe(false)
+    expect(parseSkillMarkdown('---\nname: x\ndescription: ""\n---\nBody').description).toBe('')
   })
   it('an uploaded file with a block description takes it whole', () => {
     expect(skillFromFile('a.md', '---\nname: lease\ndescription: >\n  Review a\n  lease\n---\nText')).toEqual({

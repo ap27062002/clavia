@@ -1,0 +1,258 @@
+[
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Templates library",
+          "description": "**7 tickets, 9 gaps.** 7 ready to build, 0 wait for a PM answer first.\n\n**Ready to build**\n- The owner or a Legal Admin can archive a template, with Undo\n- A change sent to a template after it is archived is refused\n- The owner or a Legal Admin can delete a template, with Undo\n- A delete that stops part way is tried again, or the template returns\n- An archived template can be restored, and always comes back a draft\n- A restore of a template that is not archived changes nothing\n- Publish puts a template's latest version in use for new drafts\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 85a54218e884\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "feat.templates-library"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            }
+          ],
+          "priority": "low",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:feat.templates-library"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Templates library | Archive | Templates list \u203a Archive | The owner or a Legal Admin can archive a template, with Undo",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). There is no archive: a template is only live or draft, the row menu has no Archive and nothing sets an Archived status or offers Undo.\n\n**What it should do**\n- Archive a template, with Undo. The owner of a template, or a Legal Admin, archives it from the row \u22ef on the list, from Name \u25be on the template page, or by picking Archived in the list's Status cell or the Status row of Details. There is no dialog: the template becomes Archived at once and the message \"<name> is archived.\" offers Undo for 10 seconds. An Archived template is the way to take a template out of use, since there is no Unpublish (legal-template.r.there-is-no-unpublish): it is read only, offered nowhere, and keeps its versions, comments, activity, fields and waiting suggestions. Documents already drafted from it are not touched. Restore brings it back as a Draft (legal-template.restore). Clavia never archives a template (conv.template-drafting.r.never-publishes-or-manages-a-template). Nothing of it is built (`ours: no-code-yet`). Started from: screen.templates-list.row-archive, screen.template-page.archive, screen.templates-list.status-cell-option, screen.template-page.detail-status-option.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-archive` \u00b7 `part-3-templates/legal-template/archive.md`\nRules: `legal-template.archive`\n\nBook text version: 87370d3d1619\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-archive"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-archive",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Archive | Templates list \u203a Archive | A change sent to a template after it is archived is refused",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). There is no archive: a template is only live or draft, the row menu has no Archive and nothing sets an Archived status or offers Undo. With no archive, nothing refuses a change to an archived template.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). There is no archive: a template is only live or draft, the row menu has no Archive and nothing sets an Archived status or offers Undo. With no archive and no Word session, nothing brings Word changes in before an archive.\n\n**What it should do**\n- A change that arrives after the archive is refused: If a change to an Archived template arrives from a page still open on it (typing, a field change, a detail, a suggestion, an accept), then the system shall refuse it, keep nothing of it, and the page shall show the template Archived and read only.\n- A Word session open at the archive comes into the draft first: While someone has the template open in Word, when the owner or a Legal Admin archives it, the system shall bring the session's changes into the draft, the owner's, a Legal Admin's and an Editor's alike, a change Word tracked coming in as a waiting suggestion (legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion), and only then make it read only.\n\n**How to check it**\n1. Given \"Old MSA\" is Archived; Roger is a Legal Admin. When Roger opens it and tries to type in clause 3, rename a field and change its Jurisdiction:\n   - nothing he types goes in, Fields offers no Rename or Delete, and Details offers no choices except Restore in Status\n   - read back: Roger reloads \"Old MSA\"; clause 3, its fields and its Jurisdiction are as before\n2. Given the company edits templates in Clavia; Matt Rivera, an Editor, is typing in clause 3 of \"SaaS MSA\" when Roger archives it in another tab, and the message goes. When Matt's typing is saved a moment later:\n   - the save is refused and nothing of it goes into the draft\n   - Matt's page shows \"SaaS MSA\" Archived and read only\n3. Given the company edits templates in Word; Grace owns \"Mutual NDA\" and has it open in Word, with a changed clause 5 not yet back; Matt Rivera, an Editor, has it open in Word too, with a changed clause 8 and, with Track changes on, a tracked change to clause 11. When Roger archives it:\n   - Grace's clause 5 and Matt's clause 8 are brought into the draft, Matt's tracked change to clause 11 comes in as a waiting suggestion, and then the template is Archived and read only\n   - read back: Roger opens the Archived \"Mutual NDA\"; clauses 5 and 8 read as Grace and Matt left them in Word, and Matt's suggestion on clause 11 is still marked\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-archive-edge` \u00b7 `part-3-templates/legal-template/archive.md`\nRules: `legal-template.archive.r.a-change-that-arrives-after-the-archive-is-refused`, `legal-template.archive.r.an-open-word-session-goes-into-the-draft-first`\n\nBook text version: 8d8fc98b1888\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-archive-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-archive-edge",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Delete | Delete dialog \u203a Delete | The owner or a Legal Admin can delete a template, with Undo",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). The row menu Delete drops the template from the browser list at once, with no ask, no stored delete and no clean-up of versions, threads or a Word file; a reload brings it back from the seed.\n\n**What it should do**\n- Delete a template, after a dialog, with Undo. The owner of a template, or a Legal Admin, picks Delete in its row \u22ef or in Name \u25be, in any status. A dialog asks first. On Delete the template leaves Templates for everyone and the message \"<name> deleted.\" offers Undo while it is on screen; Undo puts it back where it was, highlighted. Documents already drafted from it are not changed. A link to it then reads \"This template has been deleted.\" (legal-template.r.a-deleted-templates-link-says-so), and it is offered nowhere. Clavia never deletes a template (conv.template-drafting.r.never-publishes-or-manages-a-template). Unlike a playbook, a template's delete has Undo and its owner may delete it. Nothing of it is built (`ours: no-code-yet`). Started from: screen.template-delete-dialog.delete.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-delete` \u00b7 `part-3-templates/legal-template/delete.md`\nRules: `legal-template.delete`\n\nBook text version: 376cb18fb031\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-delete"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-delete",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Delete | Delete dialog \u203a Delete | A delete that stops part way is tried again, or the template returns",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). The row menu Delete drops the template from the browser list at once, with no ask, no stored delete and no clean-up of versions, threads or a Word file; a reload brings it back from the seed. Nothing stored is deleted, so there is no retry and no bring-back message.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). The row menu Delete drops the template from the browser list at once, with no ask, no stored delete and no clean-up of versions, threads or a Word file; a reload brings it back from the seed. A page on a removed template just redirects to /templates; no server refuses anything and the words This template has been deleted are never shown.\n\n**What it should do**\n- A delete that stops part way finishes on retry: If a delete stops part way (the template is gone but a version, a suggestion, a thread or its Word file is not), then the system shall retry the rest by itself, keep the template off every list and read it as deleted meanwhile, and, when it still cannot finish, bring it back with a message that it could not be fully deleted, so Delete can be pressed again. It retries up to 3 times over 10 minutes; then the template comes back, and the person who deleted it is told by a message on the Templates list the next time they open it (a notice wherever they are waits for notifications, later).\n- A gone template refuses what a page still showing it sends: If a change, a publish, an archive, a share, a download, a Use Template or a second delete arrives for a template that is already deleted, then the system shall refuse it, change nothing, and the page that sent it shall show \"This template has been deleted.\" with the way back to the list.\n\n**How to check it**\n1. Given Roger's delete of \"Old MSA\" removes the template, its versions and its threads, and SharePoint does not answer for its Word file. When Grace searches Templates for \"Old MSA\" a minute later:\n   - the list does not show it, and the Word file is removed on a later retry with nothing for anyone to do\n2. Given Matt Rivera has \"DPA (EU)\" open; Roger deletes it and the message goes. When Matt types in clause 2 and the page saves:\n   - the save is refused and no suggestion is made\n   - Matt's page reads \"This template has been deleted.\" with \u2039 Back to Templates\n3. Given Grace and Roger both have the list open on \"SoW (US)\", which Grace owns. When both delete it, and Grace's message goes first:\n   - Grace's delete takes it; Roger's, when his message goes, is refused as deleted and changes nothing\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-delete-edge` \u00b7 `part-3-templates/legal-template/delete.md`\nRules: `legal-template.delete.r.a-delete-that-stops-part-way`, `legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends`\n\nBook text version: 5456261f4c04\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-delete-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-delete-edge",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Publish | Publish box \u203a Publish v1 | Publish puts a template's latest version in use for new drafts",
+          "description": "**What is wrong today**\n- Nothing makes or saves a template version, no Publish vN box, no published vN Activity line. The only code is the hidden template page's Publish button, which sets the in-memory template's status to live and shows a toast; it makes no version, keeps the version number, saves nothing on a server and is lost on reload. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Publish a template, putting its latest version in use. The owner of a template, or a Legal Admin, presses **Publish** above the template; a small box says what publishing will do, and **Publish vN** in it puts the template's latest version in use and sets the template Published: from then on Intake and Use Template draft from it (legal-template.r.drafts-come-from-the-published-version). The latest version may be one Clavia saved when it changed the draft (legal-template-version.r.each-clavia-change-saves-a-version); when the draft holds no change since it, Publish makes no new number. When the draft holds changes no version has, typed by hand or made in Word, Publish makes the next number from it. Earlier versions stay in the history, read only (legal-template-version.r.every-published-version-is-kept-and-opens-read-only). Only accepted wording goes in; suggestions still waiting stay waiting and are named in the box. Since 27 Nov the only suggestions are the changes Word tracked, because someone turned on Word's own Track changes, whoever made them; nobody's change is a suggestion because they are an Editor (dec.2026-11-27.editors-edit-the-draft-directly). Whichever edit mode the company has set, Publish is offered: in Word mode, where the template's content is read only in Clavia, Publish still works in Clavia (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia), though not while someone has the template open in Word (legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft). A name another Published template already has is refused. An Archived template is never published. There is no approval in this version and no Unpublish (legal-template.r.there-is-no-unpublish). Nothing of it is built (`ours: no-code-yet`): today Publish sets a status in browser memory (legal-template.conflict.screens-read-another-store). Started from: screen.template-publish-box.publish.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-version-publish` \u00b7 `part-3-templates/legal-template-version/publish.md`\nRules: `legal-template-version.publish`\n\nBook text version: a3131ed873b4\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-version-publish"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-version-publish",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Restore | Templates list \u203a Restore | An archived template can be restored, and always comes back a draft",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). There is no Archived status, so there is nothing to restore and no Restore control.\n\n**What it should do**\n- Restore an archived template as a draft. The owner of an Archived template, or a Legal Admin, restores it from the row \u22ef, from Name \u25be, or by picking Draft in the Status cell or the Status row of Details. It always comes back as a **Draft**, whatever it was before it was archived, and the message says \"<name> is restored as a draft.\" A restored template is offered nowhere until it is published again (legal-template-version.publish). Its versions, fields, comments, Activity and waiting suggestions are as the archive kept them (legal-template.archive.r.archive-keeps-versions-comments-and-activity). The message has no Undo. Clavia never restores a template (conv.template-drafting.r.never-publishes-or-manages-a-template). Nothing of it is built (`ours: no-code-yet`). Started from: screen.templates-list.row-restore, screen.template-page.restore, screen.templates-list.status-cell-option, screen.template-page.detail-status-option.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-restore` \u00b7 `part-3-templates/legal-template/restore.md`\nRules: `legal-template.restore`\n\nBook text version: 91bb38398765\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-restore"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-restore",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Restore | Templates list \u203a Restore | A restore of a template that is not archived changes nothing",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). There is no Archived status, so there is nothing to restore and no Restore control. There is no restore to refuse.\n\n**What it should do**\n- Only an Archived template is restored: If a restore arrives for a template that is not Archived (two people restored it at once, or a page still showed it Archived), then the system shall change nothing and write no Activity line, and the page shall show the template as it is now.\n\n**How to check it**\n1. Given \"Old MSA\" is Archived; Grace owns it and Roger is a Legal Admin. When both press Restore at once:\n   - \"Old MSA\" is a Draft, with one \"restored\" line in Activity\n   - the second restore changes nothing\n   - read back: Grace reopens Activity; it has one \"restored\" line, not two\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-restore-edge` \u00b7 `part-3-templates/legal-template/restore.md`\nRules: `legal-template.restore.r.only-an-archived-template-is-restored`\n\nBook text version: 9cbfd0cb2a0c\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-restore-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-restore-edge",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        }
+      ]
+    }
+  }
+]

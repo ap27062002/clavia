@@ -11,7 +11,6 @@ import {
   defaultLinkName,
   detailsPath,
   detailsUrl,
-  listDetailsUrl,
   linkHost,
   linkPageState,
   mayArchiveOrDeletePlaybook,
@@ -20,6 +19,7 @@ import {
   rowOpensAt,
   isOwner,
   linkCandidate,
+  linkNameWrites,
   linkStatusOf,
   normalizeLinkInput,
   ownerTab,
@@ -215,6 +215,41 @@ describe('the link name', () => {
     expect(linkCandidate('my-')).toBe('my')
     expect(linkCandidate('my---')).toBe('my')
   })
+  // obj-lb-playbook.set-link-name.r.the-link-name-shape, decided 2026-11-30
+  // (dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing): the box may show a dash at the
+  // end while the name is being typed, and Publish's own moment of setting it drops that dash, so
+  // the name that is written carries none.
+  it('the box may show a dash at the end while typing, and the committed name carries none', () => {
+    // while typing, the dash at the end stays in the box
+    expect(normalizeLinkInput('vendor-')).toBe('vendor-')
+    expect(normalizeLinkInput('vendor msa!')).toBe('vendor-msa-')
+    // the moment the name is set — Publish's commit — takes it away
+    expect(linkCandidate(normalizeLinkInput('vendor-'))).toBe('vendor')
+    expect(linkCandidate(normalizeLinkInput('vendor msa!'))).toBe('vendor-msa')
+  })
+  // proof.playbook-link-name-keeps-the-dash-at-the-end-while-typing: the whole chain the row
+  // states — while the name is being typed the box shows vendor-msa-, the name set at Publish is
+  // vendor-msa, and the link the playbook carries is /playbooks/vendor-msa/details
+  it("while typing, the box shows the dash at the end: 'Vendor MSA!' reads vendor-msa-", () => {
+    expect(normalizeLinkInput('Vendor MSA!')).toBe('vendor-msa-')
+  })
+  it('when the name is set at Publish, the dash at the end is gone: vendor-msa', () => {
+    expect(linkCandidate(normalizeLinkInput('Vendor MSA!'))).toBe('vendor-msa')
+  })
+  it('the link the playbook carries is /playbooks/vendor-msa/details, with no dash at the end', () => {
+    expect(detailsPath(linkCandidate(normalizeLinkInput('Vendor MSA!')))).toBe('/playbooks/vendor-msa/details')
+  })
+  it('bad input: a run of other characters is one dash while typing, and the set name is clean', () => {
+    expect(normalizeLinkInput('Vendor  MSA!')).toBe('vendor-msa-')
+    expect(linkCandidate(normalizeLinkInput('Vendor  MSA!'))).toBe('vendor-msa')
+    expect(normalizeLinkInput('--a--b')).toBe('a-b')
+  })
+  it('empty input: an emptied name goes back to the offered one, and a dash at the end is never an error', () => {
+    expect(linkCandidate(normalizeLinkInput('   '))).toBe('')
+    expect(defaultLinkName('Vendor MSA!', 'playbook-a1b2c3')).toBe('vendor-msa-a1b2c3')
+    expect(linkStatusOf({ name: '-', settled: '-', checking: false, available: true })).toBe('empty')
+    expect(linkStatusOf({ name: 'my-nda-', settled: 'my-nda', checking: false, available: true })).toBe('available')
+  })
   it('opens /playbooks/<name>/details', () => {
     expect(detailsPath('my-nda-1z26lt')).toBe('/playbooks/my-nda-1z26lt/details')
   })
@@ -282,6 +317,21 @@ describe('the Publish gate', () => {
   })
 })
 
+describe('where Publish sends the link name (LB-1299, LB-1356)', () => {
+  const name = 'vendor-msa'
+  it("an owner's first publish sends it with the publish, never on its own", () => {
+    expect(linkNameWrites({ viewerIsOwner: true, linkSet: false, contentChanged: true, name })).toEqual({ withPublish: name })
+  })
+  it('a viewer who is not the owner sends it nowhere, Legal Admin included', () => {
+    expect(linkNameWrites({ viewerIsOwner: false, linkSet: false, contentChanged: true, name })).toEqual({})
+    expect(linkNameWrites({ viewerIsOwner: false, linkSet: false, contentChanged: false, name })).toEqual({})
+  })
+  it('an owner whose press publishes nothing sends it on its own; a set link is never sent again', () => {
+    expect(linkNameWrites({ viewerIsOwner: true, linkSet: false, contentChanged: false, name })).toEqual({ separately: name })
+    expect(linkNameWrites({ viewerIsOwner: true, linkSet: true, contentChanged: true, name })).toEqual({})
+  })
+})
+
 describe('the people search', () => {
   it('reads the lookup array, skipping the platform itself', () => {
     expect(
@@ -311,11 +361,6 @@ describe('the link keeps the path the app is mounted under', () => {
   it('puts it between the origin and /playbooks/<name>/details', () => {
     vi.stubGlobal('location', { origin: 'https://clavia.example' })
     expect(detailsUrl('nda-x1y2z3')).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details`)
-    vi.unstubAllGlobals()
-  })
-  it("adds ?isArtifactPreview=true on a list row's link, as the Playbooks page copies it", () => {
-    vi.stubGlobal('location', { origin: 'https://clavia.example' })
-    expect(listDetailsUrl('nda-x1y2z3')).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details?isArtifactPreview=true`)
     vi.unstubAllGlobals()
   })
 })

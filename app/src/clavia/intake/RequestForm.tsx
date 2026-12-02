@@ -25,14 +25,15 @@ import {
   type UploadedFile,
 } from '@/data'
 import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
-import { useTemplateStore } from '@/clavia/data/templateStore'
+import { goneLine } from '@/clavia/templates/api/use'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { AddMenu } from '@/clavia/shared/Menus'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
-import { uploadWhy } from '@/clavia/shared/waitCards'
+import { namedAsPicked, uploadWhy } from '@/clavia/shared/waitCards'
 import { paperOf, papersNotAdded } from './requestPaper'
 import { pickerTop } from './requestFormPicker'
+import { choicesOnTheForm, offerLine, useOfferedTemplates, type OfferedTemplate } from './requestFormTemplates'
 import { submittedTo } from './submittedTo'
 
 const PLUS = (
@@ -63,10 +64,23 @@ const TICK = (
   </svg>
 )
 
-/** The template picker: find one by name, tick as many as the work needs, Done. */
-function TemplatePicker({ anchor, chosen, onToggle, onClose }: { anchor: HTMLElement; chosen: string[]; onToggle: (id: string) => void; onClose: () => void }) {
-  const all = useTemplateStore((s) => s.templates)
-  const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])
+/**
+ * The template picker: find one by name, tick as many as the work needs, Done. It lists the Published templates
+ * the form read, and opens only once that read has answered.
+ */
+function TemplatePicker({
+  anchor,
+  templates,
+  chosen,
+  onToggle,
+  onClose,
+}: {
+  anchor: HTMLElement
+  templates: OfferedTemplate[]
+  chosen: string[]
+  onToggle: (id: string) => void
+  onClose: () => void
+}) {
   const [q, setQ] = useState('')
   const el = useRef<HTMLDivElement>(null)
   // Measured once, as it opens. Ticking the first template swaps the control it hangs from for
@@ -86,7 +100,7 @@ function TemplatePicker({ anchor, chosen, onToggle, onClose }: { anchor: HTMLEle
     addEventListener('mousedown', out, true)
     return () => removeEventListener('mousedown', out, true)
   }, [anchor, onClose])
-  const shown = templates.filter((t) => !q.trim() || `${t.name} ${t.kind}`.toLowerCase().includes(q.trim().toLowerCase()))
+  const shown = templates.filter((t) => !q.trim() || `${t.name} ${t.typeName}`.toLowerCase().includes(q.trim().toLowerCase()))
   return createPortal(
     <div className="cv-app mx-tpk mx-tpk--multi" ref={el} style={{ position: 'fixed', width: at.width, left: at.left, top, zIndex: 300 }}>
       <div className="mx-tpk-head">
@@ -111,7 +125,12 @@ function TemplatePicker({ anchor, chosen, onToggle, onClose }: { anchor: HTMLEle
             </button>
           )
         })}
-        {!shown.length && <div className="mx-tpk-none">No template called “{q.trim()}”</div>}
+        {!templates.length ? (
+          // the book gives the picker no words of its own for an empty library: the Templates list's are used
+          <div className="mx-tpk-none">No templates yet.</div>
+        ) : (
+          !shown.length && <div className="mx-tpk-none">No template called “{q.trim()}”</div>
+        )}
       </div>
       <div className="mx-tpk-foot">
         <span className="mx-tpk-n">{chosen.length ? `${chosen.length} ${chosen.length === 1 ? 'template' : 'templates'} chosen` : 'Choose one or more'}</span>
@@ -125,8 +144,9 @@ function TemplatePicker({ anchor, chosen, onToggle, onClose }: { anchor: HTMLEle
 }
 
 export default function RequestForm({ onClose }: { onClose: () => void }) {
-  const all = useTemplateStore((s) => s.templates)
-  const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])
+  // every template Intake offers, read from the server as the form opens (LB-1580, LB-1554: Legal Intake | List Templates)
+  const offer = useOfferedTemplates()
+  const templates = offer.templates
   const { createRequest, isPending: creating } = useCreateRequest()
   const { addDocument, isPending: adding } = useAddLegalDocument()
   const upload = useIntakeUpload('intake-request-form-their-paper')
@@ -134,15 +154,30 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
   const [tpls, setTpls] = useState<string[]>([])
+  // each chosen template's name as it was picked, so one deleted since can still be named (feat.use-template.scope.intake)
+  const [tplNames, setTplNames] = useState<Record<string, string>>({})
   // their paper, as finished uploads — an upload that failed is never listed here
   const [files, setFiles] = useState<UploadedFile[]>([])
   // one submission at a time (dec.2026-10-29.one-call-at-a-time-per-control): the gate is set
   // before the call, so a double click inside one frame cannot submit twice
   const gate = useOneAtATime()
-  const isPending = creating || adding || gate.busy
+  // a submit that landed stays Submitting… until the form has gone: the gate opens again as the
+  // run ends, a moment before the dialog unmounts, and a second press there would send it twice
+  const [sent, setSent] = useState(false)
+  const isPending = creating || adding || gate.busy || sent
   const [cp, setCp] = useState('')
   const [address, setAddress] = useState('')
   const [picker, setPicker] = useState<HTMLElement | null>(null)
+  // A press held while the templates are read opens the picker once they answer. If the read fails, the press
+  // is dropped and the person told: the tile it hung from is swapped for the failed tile, so there is nothing
+  // left to open it under (legal-request.r.the-request-form-before-its-templates-are-read).
+  const held = useRef(false)
+  held.current = !!picker
+  useEffect(() => {
+    if (offer.state !== 'failed' || !held.current) return
+    setPicker(null)
+    toast.error(offerLine('failed', 0))
+  }, [offer.state])
   const [addMenu, setAddMenu] = useState<HTMLElement | null>(null)
   const fileIn = useRef<HTMLInputElement>(null)
   // The uploader is shared by the whole app and outlives this form. A file left in it makes the
@@ -159,7 +194,9 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   )
   // the live templates behind the chosen ids. One resolved list, so the rows the screen
   // lists and the paper Submit sends are counted from the same thing.
-  const picked = useMemo(() => tpls.map((id) => templates.find((t) => t.id === id)!).filter(Boolean), [tpls, templates])
+  // `gone`: chosen, then archived or deleted; the form says each is no longer available and raises nothing
+  // until it is taken off (legal-request.r.a-picked-template-that-is-gone)
+  const { live: picked, gone } = useMemo(() => choicesOnTheForm(tpls, templates, tplNames), [tpls, templates, tplNames])
   // GATES ON `picked`, NOT `tpls`. `picked` is the chosen ids that still resolve to a live
   // template; `tpls` is the raw ids. If one leaves the store between choosing and submitting,
   // the two disagree — Submit would enable while `paperOf` and the add-documents loop, which
@@ -167,7 +204,7 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   // paper. Reading the same list everywhere makes that disagreement impossible rather than
   // unlikely.
   const can =
-    !!title.trim() && (picked.length > 0 || files.length > 0) && !upload.isUploading
+    !!title.trim() && (picked.length > 0 || gone.length > 0 || files.length > 0) && !upload.isUploading
 
   /**
    * Submit the request: create it (the server numbers and routes it), then add its documents.
@@ -181,6 +218,20 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
 
   const submitOnce = async (close: () => void) => {
     if (!can || creating || adding) return
+    if (gone.length) {
+      toast.error(goneLine(gone))
+      return
+    }
+    // the choices again against what the server offers now: one archived or deleted since the form read its
+    // templates is marked no longer available and nothing is raised (legal-request.r.a-picked-template-that-is-gone).
+    // A read that fails here checks against the last answer, and the submit run still answers per paper.
+    if (tpls.length) {
+      const now = choicesOnTheForm(tpls, (await offer.readAgain()) ?? templates, tplNames)
+      if (now.gone.length) {
+        toast.error(goneLine(now.gone))
+        return
+      }
+    }
     // our type CODE; the legal object gets its label
     const type = !picked.length
       ? 'contract_review'
@@ -232,6 +283,7 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
       }
     }
     refresh(ENTITY.legalRequest, ENTITY.legalDocument, ENTITY.legalActivity)
+    setSent(true)
     close()
     navigate(`/intake/${number}`)
     // a request legal raised comes back with its raiser on the row, not from routing (LB-867)
@@ -251,6 +303,7 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   // values, so the list shows which route it came down and not only what it is called.
   const items = [
     ...picked.map((t) => ({ key: t.id, tile: <Tile kind="tpl" />, n: t.name, s: PAPER_LABEL.ours, x: () => setTpls((x) => x.filter((y) => y !== t.id)) })),
+    ...gone.map((g) => ({ key: g.id, tile: <Tile kind="tpl" />, n: g.name, s: 'No longer available', x: () => setTpls((x) => x.filter((y) => y !== g.id)) })),
     ...files.map((f) => ({ key: f.id, tile: <Tile kind="file" ext={extOf(f.name)} />, n: f.name, s: `${PAPER_LABEL.theirs} · Uploaded, ready to send`, x: () => (upload.removeFile(f.id), setFiles((x) => x.filter((y) => y.id !== f.id))) })),
   ]
 
@@ -295,16 +348,33 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
                   </>
                 ) : (
                   <div className="mx-rqf-tiles">
-                    <button className="mx-rqf-tile" type="button" aria-haspopup="listbox" onClick={(e) => setPicker(e.currentTarget)}>
-                      <span className="mx-rqf-tile-ic is-tpl">
-                        <Tile kind="tpl" />
-                      </span>
-                      <span className="mx-rqf-tile-t">
-                        <b>Our templates</b>
-                        <span>{`${templates.length} approved, ready to fill`}</span>
-                      </span>
-                      <span className="mx-rqf-tile-go">{PLUS}</span>
-                    </button>
+                    {offer.state === 'failed' ? (
+                      // the read failed: the tile says so with Try again, and Their paper still works
+                      <div className="mx-rqf-tile is-failed" role="group" aria-label="Our templates">
+                        <span className="mx-rqf-tile-ic is-tpl">
+                          <Tile kind="tpl" />
+                        </span>
+                        <span className="mx-rqf-tile-t">
+                          <b>Our templates</b>
+                          <span>{offerLine(offer.state, 0)}</span>
+                        </span>
+                        <button className="mx-rqf-retry" type="button" onClick={offer.retry}>
+                          Try again
+                        </button>
+                      </div>
+                    ) : (
+                      // while the read is out a press is held, and the picker opens once it has answered
+                      <button className="mx-rqf-tile" type="button" aria-haspopup="listbox" aria-busy={offer.state === 'loading'} onClick={(e) => setPicker(e.currentTarget)}>
+                        <span className="mx-rqf-tile-ic is-tpl">
+                          <Tile kind="tpl" />
+                        </span>
+                        <span className="mx-rqf-tile-t">
+                          <b>Our templates</b>
+                          <span>{offerLine(offer.state, templates.length)}</span>
+                        </span>
+                        <span className="mx-rqf-tile-go">{PLUS}</span>
+                      </button>
+                    )}
                     <button className="mx-rqf-tile" type="button" onClick={() => fileIn.current?.click()}>
                       <span className="mx-rqf-tile-ic is-up">{UP}</span>
                       <span className="mx-rqf-tile-t">
@@ -332,9 +402,12 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
                     void upload
                       .addFiles(picked)
                       .then((results) => {
-                        const ok = results.filter((f) => f.status === 'success' && f.url)
+                        // each row named as the person named its file: the uploader's name has "_" for
+                        // each space, and the list and Legal Document | Add both read it (LB-1305)
+                        const named = namedAsPicked(results, picked)
+                        const ok = named.filter((f) => f.status === 'success' && f.url)
                         // one that failed leaves the uploader too, or trying the same file again resolves as nothing new
-                        results
+                        named
                           .filter((f) => f.status !== 'success' || !f.url)
                           .forEach((f) => {
                             toast.error(`${f.name} could not be uploaded`, { description: uploadWhy(f.error) })
@@ -370,13 +443,26 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
             <AddMenu
               anchor={addMenu}
               items={[
-                { key: 'template', label: 'A template', icon: TEMPLATE, run: () => setPicker(addMenu) },
+                {
+                  key: 'template',
+                  label: 'A template',
+                  icon: TEMPLATE,
+                  // after a failed read the templates are read again first; the picker opens once they answer
+                  run: () => {
+                    if (offer.state === 'failed') offer.retry()
+                    setPicker(addMenu)
+                  },
+                },
                 { key: 'theirs', label: 'Their paper', icon: UP, run: () => fileIn.current?.click() },
               ]}
               onClose={() => setAddMenu(null)}
             />
           )}
-          {picker && <TemplatePicker anchor={picker} chosen={tpls} onToggle={(id) => setTpls((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]))} onClose={() => setPicker(null)} />}
+          {picker && offer.state === 'ready' && <TemplatePicker anchor={picker} templates={templates} chosen={tpls} onToggle={(id) => {
+                const name = templates.find((t) => t.id === id)?.name
+                if (name) setTplNames((n) => ({ ...n, [id]: name }))
+                setTpls((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]))
+              }} onClose={() => setPicker(null)} />}
         </>
       )}
     </ClaviaDialog>

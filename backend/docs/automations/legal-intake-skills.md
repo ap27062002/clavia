@@ -5,10 +5,10 @@ name: "Settings › Skills (Legal Intake | Skills)"
 summary: "One callable automation creates, updates and deletes a Clavia skill on e_skill_ai_agent: anyone signed in adds, only the author changes or deletes, built-in and hidden skills are refused, names are unique among Clavia's skills. Data source e_6afb052e28ac06493f1dd978."
 entities: [{"kind":"automation","name":"Legal Intake | Skills"}]
 planIds: []
-updatedAt: "2026-11-16T18:00:00.000Z"
+updatedAt: "2026-12-01T03:15:00.000Z"
 ---
 ## What it does
-`Legal Intake | Skills` (6afb046bd2aaf318a5db7891, version 4, deployed) is the only writer of the
+`Legal Intake | Skills` (6afb046bd2aaf318a5db7891; on QA version 10, deployed 2026-12-01) is the only writer of the
 Settings › Skills tab (book: skill, skill.create-skill, skill.edit-skill, skill.delete-skill). The
 page calls it through the code-app data source `Skills` (e_6afb052e28ac06493f1dd978, binding `SKILLS`
 in `app/src/data/callables.ts`). The tab reads the list itself with `useData` on `e_skill_ai_agent`
@@ -28,7 +28,11 @@ platform from the run user; it is the author.
 ## Checks, in order
 1. Guest (no signed-in user): "Not signed in. Nothing was saved."
 2. Unknown op.
-3. update/delete: row gone: "That skill is gone. It may have been deleted. Nothing was saved." (or "deleted").
+3. update/delete: the caller's own read (fetch by id) finds no row. Then `storage_by_unifyapps_get_record_by_id`
+   (node n_1atb6) asks whether it exists: it answers `{_hasPermission: false}` for a row the caller may not
+   read and `{}` for no row (or a deleted one), and gives nothing of the row. `_hasPermission` false:
+   "Only the person who added a skill can change or delete it. Nothing was saved." (or "deleted").
+   Otherwise: "That skill is gone. It may have been deleted. Nothing was saved." (or "deleted").
 4. update/delete: not a Clavia row, one of the five built-ins (clavia_intake_drafting_skill,
    clavia_request_assistant_skill, clavia_word_addin_skill, clavia_document_review_skill,
    clavia_clause_guidance_skill) or hidden: "That skill cannot be changed here. Nothing was saved."
@@ -39,6 +43,12 @@ platform from the run user; it is the author.
    `A skill named "<name>" already exists. Pick another name. Nothing was saved.`
 
 Then delete_record_by_id, update_record_fields_by_id (name, description, skill) or create_record.
+After create_record (n_ao2kv), before the deploy, it reads Clavia's skills again (n_zurqy) and a Groovy
+step (n_sw7b1) looks for another Clavia skill of the same name (ignoring case and end spaces) made earlier:
+an earlier `createdTime`, or the same time and a lower record id. Every run of a race agrees on the first,
+and the later create's re-read runs after both creates; any later add deletes its own row (n_1wcv7) and answers
+`A skill named "<name>" already exists. Pick another name. Nothing was saved.` with `skillId` "".
+A failed re-read keeps the skill.
 After a create or an update it deploys the row (`standard_entities_deploy_entity`,
 deployChildEntities true) as the caller, as the enterprise chat's own saves do (Skill | Save Skill
 with Tools 6a27dce19d9dda32c2f9b9d4, Skill Creator | Save Skill From The UI 6ad7e4311528004d23380dfc).
@@ -88,3 +98,34 @@ people's included, and their text must not land in run logs. Run logging stays o
 Clavia loaded a skill made on the tab and followed it (case e_6afb06a85ba6a72d79c77e9e). As user
 86073 it loaded the same skill (case e_6afb06ed5f427533ee615a6f): skills reach every Clavia chat,
 which is open with the PM (q.skill-whose-chats-use-a-skill).
+
+## Who can read which skill (QA, 2026-12-01)
+Every read in this automation runs with the caller's own rights. A person reads their own skills and the
+rows with a workspace grant (`grants: [{permissions: ["V"], principalType: "GLOBAL"}]`, the built-ins); a
+tenant admin reads all. As qa-legal-admin, on hk2's skill: fetch_records and count_records by id gave
+nothing (count 0), get_records_by_ids gave `{}`, and get_record_by_id gave `{_hasPermission: false}`.
+For a made-up id, "none" and a deleted id it gave `{}`. A built-in came back whole. No automation
+read lists other people's skills (no skipPermissionCheck on reads, no run-as setting), so:
+- the change and delete refusal for a skill the caller cannot read uses the by-id existence answer;
+- the name checks, before and after a create, see only the caller's own skills and the shared ones.
+  Two different people adding one name at the same moment still keep two rows (finding
+  F-2026-12-01-118201; LB-1197 is partly fixed).
+
+## Versions 9 and 10 on QA (LB-1182, LB-1194, LB-1381, LB-1197), 2026-12-01
+Saved v7 to v9 on live v6 (deployment 2), deployed v9 (deployment 3). The review found that v9 ordered the race
+by record id alone (ids order by the second, then by a per-process random part, so two adds in one second on
+two pods could both stay); v10 orders by `createdTime` and uses the id for a tie, without the field projection
+(the projected read dropped `createdTime`). Deployed v10 (deployment 4); every check below was run again on v10. Rollback: redeploy v6's code
+(`backend/entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json` on main before this change).
+Linked to QA's Legal Brain solution e_6af4bf612d067e7ff85c719f (`find_entity_solutions`: direct).
+Node and variable logging stay off.
+
+| check | how | seen |
+|---|---|---|
+| legal admin changes and deletes a lawyer's skill | qa_api case qa.api.settings-app.skill-legal-admin-cannot-change-or-delete-a-lawyers (deployed, as qa-legal-admin and hk2) | "Only the person who added a skill can change or delete it. Nothing was saved." / "... Nothing was deleted."; the row is unchanged |
+| requester changes and deletes a lawyer's skill | qa.api.settings-app.skill-requester-cannot-change-or-delete-a-lawyers (as qa-requester) | same two answers; the row is unchanged |
+| one person, two adds of one name at once | qa.api.settings-app.skill-two-creates-of-one-name-at-once, 3 runs on v9 and 3 on v10 (as hk2) | one "Skill created.", one "already exists"; 1 row each time (the 28 Nov run kept 2) |
+| own skill: create, save, delete, then save again | as hk2 | "Skill created.", "Skill saved.", "Skill deleted.", "That skill is gone..." |
+| legal admin deletes a deleted skill | as qa-legal-admin | "That skill is gone. It may have been deleted. Nothing was deleted." |
+| test lane (bridge user, an admin) | runs 6b0deb143f3b26613f91f98e create, 6b0deb1a3f3b26613f91fa3e duplicate, 6b0deb1d3f3b26613f91fa68 missing id, 6b0deb203f3b26613f91fad4 / 6b0deb223f3b26613f91fae8 not the author | as expected |
+| screen, as hk2 on localhost against QA | Settings > Skills: create, a duplicate name, delete | the row appears as You; the duplicate shows the "already exists" alert; the delete removes the row |

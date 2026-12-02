@@ -1,0 +1,11 @@
+{
+  "tool": "create_comments",
+  "args": {
+    "comments": [
+      {
+        "issue": "LB-1110",
+        "body": "Answer: A, decided by Vinay Khatri on 28 Nov 2026. 50 people at once, 2000 opens a day, an open under 0.1 cent. Why: the template page is used by the legal team, which is a few dozen people, so A is well above normal use. This is easy to raise later."
+      }
+    ]
+  }
+}

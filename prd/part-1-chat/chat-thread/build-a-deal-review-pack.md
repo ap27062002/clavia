@@ -47,7 +47,7 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-thread-build-a-deal-review-pack-nothing-to-build-from, q.chat-thread-build-a-deal-review-pack-from-a-comparison]
+questions: [q.chat-thread-build-a-deal-review-pack-from-a-comparison]
 examples: [chat-thread.build-a-deal-review-pack.x.a-pack-is-built-and-opened]
 proofs: []
 sources:
@@ -163,7 +163,7 @@ of this book holds its id.
 | chat-thread.build-a-deal-review-pack.k.who-may | who-may | q.chat-thread-who-may-run-a-job |
 | chat-thread.build-a-deal-review-pack.k.time | time | n/a: nothing in the job turns on a date or a timer. What it keeps of time is the moment it was built (canvas.r.a-derived-thing-says-when-it-was-built) |
 | chat-thread.build-a-deal-review-pack.k.empty-input | empty-input | canvas.open-an-output-from-its-card.x.no-card-for-a-doc-that-was-never-made |
-| chat-thread.build-a-deal-review-pack.k.deleted-link | deleted-link | q.chat-thread-a-job-input-is-gone |
+| chat-thread.build-a-deal-review-pack.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
 | chat-thread.build-a-deal-review-pack.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
 | chat-thread.build-a-deal-review-pack.k.input-while-busy | input-while-busy | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.build-a-deal-review-pack.k.outside-value | outside-value | q.chat-thread-a-job-email-is-really-sent |
@@ -185,8 +185,8 @@ default_if_no_answer: it says there is nothing to build from and names the job t
 door: two-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, decided by engineering (Harshal Kotti) on 2026-11-30: no card is drawn, and the reply says "There's nothing to build a pack from yet. Run a review or comparison first." (pm:engineering-2026-11-30-lb-1186.md "There's nothing to build a pack from yet. Run a review or comparison first."). Carried by dec.2026-11-30.a-pack-with-nothing-to-build-from-says-so
 ```
 
 ```question

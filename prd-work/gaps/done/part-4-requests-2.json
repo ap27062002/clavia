@@ -306,7 +306,7 @@
  {
   "id": "rule-differs:screen.playbook-comments-pane.comment.not-ok-answer",
   "kind": "rule-differs",
-  "book_id": "screen.playbook-comments-pane.comment",
+  "book_id": "screen.playbook-comments-pane",
   "part": "part-2-playbooks",
   "target_says": "for every call this screen makes (6ae85901f6f76639f80ab5ec), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer.",
   "code_does": "refused: a refused write shows the automation's own words in a toast; a refused list read shows its reason in the pane. failed: a list read that fails after threads were shown is not told: the error is drawn only while there are no threads, so the old threads stay on screen as if current, with Reply, Resolve, Edit and Delete still live. no status: an answer with no success field is taken as success (fe:data/callable.ts tests only success === false), so the draft closes and Delete says Thread deleted. new scope: n/a, the pane reads one playbook, and another playbook is a new read with nothing kept. dialog input: the new-comment box keeps its words after a failure (onSend returns false), and the Delete question stays open.",

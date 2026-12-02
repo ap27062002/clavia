@@ -15,6 +15,9 @@ export const requestDocumentArtifact = (documentId: string, requestNumber: strin
   props: { documentId, requestNumber, stamp },
 })
 
+/** a template beside the chat that made or changes it (feat.template-page.scope.beside-the-chat) */
+export const templateArtifact = (templateId: string): ArtifactState => ({ type: CanvasType.Template, props: { templateId } })
+
 export const requestDraftArtifact = (draftId: string): ArtifactState => ({ type: CanvasType.RequestDraft, props: { draftId } })
 
 /**
@@ -30,6 +33,10 @@ export function getArtifactState(artifact: Pick<ChatArtifact, 'kind' | 'href'>):
     case 'request': {
       const draftId = /^\/chat\/rq-ses-(.+)$/.exec(artifact.href)?.[1]
       return draftId ? requestDraftArtifact(draftId) : undefined
+    }
+    case 'template': {
+      const id = /^\/templates\/([^/]+)$/.exec(artifact.href)?.[1]
+      return id ? templateArtifact(id) : undefined
     }
     default:
       return undefined
@@ -48,5 +55,7 @@ export function getArtifactRemountKey(artifact: ArtifactState): string {
       return artifact.type
     case CanvasType.RequestDocument:
       return `${artifact.type}:${artifact.props.documentId}:${artifact.props.stamp}`
+    case CanvasType.Template:
+      return `${artifact.type}:${artifact.props.templateId}`
   }
 }

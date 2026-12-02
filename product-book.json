@@ -69,7 +69,8 @@
         "part-6-vault": "Repository",
         "part-7-contracts": "Contracts",
         "part-8-projects": "Projects",
-        "part-9-settings": "Settings"
+        "part-9-settings": "Settings",
+      "part-10-review-tables": "Review Tables"
       }
     },
     "priority_by_severity": {
@@ -165,7 +166,21 @@
       "calendar",
       "Slack",
       "Gmail",
-      "mailbox"
+      "mailbox",
+      "placeholder",
+      "placeholders",
+      "jurisdiction",
+      "rename",
+      "renamed",
+      "rework",
+      "brackets",
+      "vinay",
+      "khatri",
+      "naman",
+      "pranshu",
+      "hitansh",
+      "variants",
+      "blank"
     ]
   }
 }

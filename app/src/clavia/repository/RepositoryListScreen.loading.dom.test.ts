@@ -96,7 +96,9 @@ describe('a value chip opened while the first read is still out (LB-880)', () =>
     // checks for — or the "Nothing matches" pseudo-content draws over the loading note (the bug).
     const sec = secs.querySelector(':scope > .mx-fpop-sec')
     expect(sec).not.toBeNull()
-    expect(sec!.querySelector('.mx-ap-none')?.textContent).toBe('Loading…')
+    // the wait is the ring with its words beside it (LB-571, PM answer 5 C), and nothing else
+    expect(sec!.querySelector('.cv-ring-words[role="status"] .cv-ring')).not.toBeNull()
+    expect(sec!.textContent).toBe('Loading…')
     // no option row was drawn from an answer that has not come back yet
     expect(secs.querySelectorAll('.mx-fpop-opt').length).toBe(0)
   })
@@ -107,6 +109,7 @@ describe('the End date menu opened while the first read is still out (LB-880)', 
     await act(async () => chipButton('End date').click())
     const secs = document.querySelector('.rp-endpop .mx-fpop-secs')!
     expect(secs).not.toBeNull()
+    expect(secs.querySelector('.cv-ring-words[role="status"] .cv-ring')).not.toBeNull()
     expect(secs.textContent).toBe('Loading…')
     // none of the End date windows (Expiring this month, ...) drew with a fake 0 count
     expect(secs.querySelectorAll('.mx-fpop-opt').length).toBe(0)

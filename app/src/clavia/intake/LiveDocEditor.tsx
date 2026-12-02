@@ -59,7 +59,6 @@ import { toast } from 'sonner'
 import { registerUnsavedWork } from '@/clavia/unsavedWork'
 import { createPortal } from 'react-dom'
 import { ClaviaQuill } from '@/clavia/Quill'
-import { LoaderCircle } from 'lucide-react'
 import { docxLook, docxLookNow, NO_LOOK, type DocxLookFile, type DocxPara } from '@/clavia/intake/docxRuns'
 import { alignTabs, blockAt, coversGap, openGaps, pastHidden, takeSpace, watchTabs } from '@/clavia/intake/tabGaps'
 import { authorLabel, whenShort } from '@/data/trackChanges'
@@ -98,6 +97,7 @@ import {
   joinAtEdge,
   wrapHighlight,
 } from '@/clavia/intake/trackedTyping'
+import OpeningNote from '@/clavia/shared/OpeningNote'
 
 /**
  * The leave-save of an editor that just closed, per live doc: an editor opened on the same doc
@@ -134,6 +134,33 @@ export function lostReason(message: string): string | null {
   return null
 }
 
+/** The live doc's own size limit, as the service counts the words it is sent. */
+export const MAX_LIVE_DOC_BYTES = 4 * 1024 * 1024
+
+/** What the page says for a paste or a drop it refused before it landed (LB-1193). */
+export const PASTE_OVER_LIMIT = 'That paste would take the document over the 4 MB limit, so nothing was added.'
+
+/** A string's bytes, as the service counts the words it is sent. */
+const bytesOf = (text: string) => new TextEncoder().encode(text).length
+
+/**
+ * Whether adding `text` would take a live doc already `docBytes` big over the 4 MB limit.
+ * `replacedBytes` is what the paste or drop takes away first: words it lands on are deleted
+ * before it is inserted, so only what it adds counts (LB-1193 review).
+ */
+export function pasteWouldPassLimit(docBytes: number, text: string, replacedBytes = 0): boolean {
+  return docBytes - replacedBytes + bytesOf(text) > MAX_LIVE_DOC_BYTES
+}
+
+/**
+ * The bytes a paste or a drop takes away first: the words of the range it lands on, when it is
+ * not a tracked one (a tracked paste strikes them instead of removing them, so nothing is taken
+ * away) and the range is not collapsed. Plain words, the smaller measure, so the check can only
+ * refuse a little early, never let an over-limit paste land (LB-1193 review).
+ */
+const replacedBytes = (r: Range | null, tracked: boolean) =>
+  !tracked && r && !r.collapsed ? bytesOf(r.toString()) : 0
+
 type Status =
   | { k: 'idle' }
   | { k: 'saving' }
@@ -141,8 +168,19 @@ type Status =
   | { k: 'failed'; why: string }
   /** the words are lost: nothing to try again */
   | { k: 'lost'; why: string }
+  /** a paste or a drop over the 4 MB limit: the document is kept as it was, typing goes on */
+  | { k: 'refused'; why: string }
   /** `gone`: a clashing paragraph was removed by someone else, so only their version can stand */
   | { k: 'conflict'; ids: string[]; gone?: boolean }
+
+/**
+ * The status a refused paste or drop leaves behind. A clash the reader has not settled keeps its
+ * bar, as every other status change here does (`changed`): the clash's Use theirs and Keep mine are
+ * not an outcome a refused paste may take away (LB-1193 regression).
+ */
+export function statusAfterPasteRefusal(s: Status): Status {
+  return s.k === 'conflict' ? s : { k: 'refused', why: PASTE_OVER_LIMIT }
+}
 
 /** The page's own blocks; anything else straight on the page is words that belong in one. */
 const BLOCKISH = /^(P|DIV|UL|OL|H[1-6]|BLOCKQUOTE|TABLE|PRE|HR|FIGURE)$/
@@ -177,6 +215,19 @@ const pageEls = (root: HTMLElement): HTMLElement[] =>
 const readPage = (root: HTMLElement): { els: HTMLElement[]; page: PageEl[] } => {
   const els = pageEls(root)
   return { els, page: els.map((el) => ({ id: el.dataset.id, md: elementToMd(el as unknown as MiniNode) })) }
+}
+
+/**
+ * The document's size in bytes, as a save counts it: its blocks read back as markdown, the same
+ * `elementToMd` a save sends, never the page's plain words, which are smaller, so a paste the
+ * service would take is never refused (LB-1193 review; settles o.01). Read on the page as it
+ * stands: `readPage` normalizes the page as it reads it, which a check before a paste may not do.
+ */
+export function pageDocBytes(root: HTMLElement): number {
+  return Array.from(root.childNodes).reduce(
+    (n, node) => n + bytesOf(elementToMd(node as unknown as MiniNode)),
+    0,
+  )
 }
 
 export default function LiveDocEditor({
@@ -476,7 +527,7 @@ export default function LiveDocEditor({
       unavailable.current?.()
       return false
     }
-  }, [artifactId, callDoc])
+  }, [artifactId, callDoc, syncSteps])
 
   useEffect(() => {
     setStatus({ k: 'idle' })
@@ -709,7 +760,7 @@ export default function LiveDocEditor({
     } finally {
       if (saving.current === run) saving.current = null
     }
-  }, [artifactId, callDoc, documentId, version, readHashes, recordEdit, setLost])
+  }, [artifactId, callDoc, documentId, version, readHashes, recordEdit, setLost, syncSteps])
 
   const flush = useCallback(async () => {
     window.clearTimeout(timer.current)
@@ -758,6 +809,7 @@ export default function LiveDocEditor({
           })
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- set up once: `save` and `artifactId` are read from a ref/at cleanup time
   }, [])
 
   /** The id of the block the caret is in, or undefined when the caret is not in the page. */
@@ -1222,8 +1274,15 @@ export default function LiveDocEditor({
         e.preventDefault()
         const text = e.dataTransfer?.getData('text/plain') ?? ''
         if (!text) return
-        remember('drop')
+        // LB-1193: a drop that would take the live doc over the 4 MB limit never lands. A clash the
+        // reader has not settled keeps its bar, as every other status change here does (LB-1193
+        // regression): the clash's Use theirs and Keep mine are not an outcome to be overwritten
         let r = target()
+        if (pasteWouldPassLimit(pageDocBytes(el), text, replacedBytes(r, tracked))) {
+          setStatus(statusAfterPasteRefusal)
+          return
+        }
+        remember('drop')
         if (tracked) {
           insertTrackedLines(r.collapsed ? r : markDeleted(r, false, me.current, el), text, me.current, el)
           changedNow.current()
@@ -1695,9 +1754,8 @@ export default function LiveDocEditor({
         </div>
       )}
       {load.k === 'loading' && (
-        <div className="rqp-live-loading" role="status">
-          <LoaderCircle className="rqp-live-spin" size={22} aria-hidden="true" />
-          <span>Opening the document…</span>
+        <div className="rqp-live-loading">
+          <OpeningNote text="Opening the document…" />
         </div>
       )}
       <div className={`rqp-live-body${showChanges && ready && changesSlot === undefined ? ' has-chg' : ''}`}>
@@ -1744,6 +1802,14 @@ export default function LiveDocEditor({
             // the browser does not tell its own beforeinput about a command, so a tracked paste, or
             // one next to a mark, is put in here: one paragraph per line
             const r = el && sel?.rangeCount ? sel.getRangeAt(0).cloneRange() : null
+            // LB-1193: a paste that would take the live doc over the 4 MB limit never lands, and
+            // the document is left as it was. A clash the reader has not settled keeps its bar,
+            // as every other status change here does (LB-1193 regression). What the paste takes
+            // away first counts too: those words are deleted before it is inserted.
+            if (el && pasteWouldPassLimit(pageDocBytes(el), text, replacedBytes(r, tracking))) {
+              setStatus(statusAfterPasteRefusal)
+              return
+            }
             if (tracking && el && r) {
               remember('paste')
               insertTrackedLines(r.collapsed ? r : markDeleted(r, false, me.current, el), text, me.current, el)
@@ -2311,6 +2377,12 @@ function LiveStatus({
     )
   }
   if (status.k === 'lost')
+    return (
+      <div className="rqp-live-bar is-failed" role="alert">
+        <span>{status.why}</span>
+      </div>
+    )
+  if (status.k === 'refused')
     return (
       <div className="rqp-live-bar is-failed" role="alert">
         <span>{status.why}</span>

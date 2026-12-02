@@ -1,0 +1,11 @@
+{
+  "tool": "create_comments",
+  "args": {
+    "comments": [
+      {
+        "issue": "LB-1105",
+        "body": "The engineering answer above is in the book. One part is left: which service it is. Pranshu and Naman, please name it, and check that its terms keep no search words. The book asks it as a new open question."
+      }
+    ]
+  }
+}

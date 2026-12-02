@@ -76,6 +76,8 @@ export interface BotMessage {
   text: string
   cites?: Cite[]
   artifact?: ChatArtifact
+  /** more cards after the first, one per further thing the turn made (Templates: one card per template) */
+  more?: ChatArtifact[]
   suggest?: string[]
   /** True while the turn is still running. */
   thinking?: boolean
@@ -85,7 +87,13 @@ export interface BotMessage {
   reaction?: 'like' | 'dislike'
   /** what the turn really cost, when the platform says; otherwise it is estimated */
   cost?: number
+  /** how its steps line reads: a template flow's reply leads with "Reasoned over the results" and shows each
+   * step's result after a middle dot (conv.template-drafting.r.working-steps-name-what-and-the-result) */
+  trace?: TraceKind
 }
+
+/** The kind of steps line a reply draws; every chat but the template flows draws the default. */
+export type TraceKind = 'template'
 
 export type Message = UserMessage | BotMessage
 

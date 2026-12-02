@@ -42,14 +42,14 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.raj-is-added-with-no-title]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json "no UnifyApps user "
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json "' is already on the deal team'"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_44.json "no UnifyApps user "
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_44.json "' is already on the deal team'"
   - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_7.json "String side = str(p.side) == 'legal' ? 'legal' : 'business'"
   - fe:clavia/intake/RequestPage.tsx "onPick={(id) => void changeTeam('add', id)}"
 ```
 
 #### legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns · Taking the assignee off the deal team unassigns the request
-**When** a person is taken off the deal team, **the system shall** remove their entry, and **if** they are the person the request is assigned to, **then it shall** clear the assignee too; taking off somebody not on the team is refused.
+**When** a person is taken off the deal team, **the system shall** remove their entry, and **if** they are the person the request is assigned to, **then it shall** clear the assignee too, both the stored key and the stored name, so the request shows no owner and leaves that person's list of work; taking off somebody not on the team is refused.
 
 ```rule
 id: legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns
@@ -58,14 +58,17 @@ uses: [legal-request.f.deal-team, legal-request.f.assignee]
 cases: [outside]
 states: []
 status: today
-decision: none
+decision: dec.2026-11-30.removing-the-assignee-clears-the-stored-name
 questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.priya-is-taken-off]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json "removing the assignee also unassigns the request"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json "that person is not on the deal team"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_44.json "removing the assignee also unassigns the request"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_44.json "that person is not on the deal team"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_44.json "fieldName: 'properties.assigneeName'"
 ```
+
+**The stored name goes too, since 2026-11-30 (LB-1161).** Until version 43 the run cleared only the key (`properties.assignee`) and left `properties.assigneeName` behind, so an unassigned request still showed the old owner's name. Engineering decided on 2026-11-30 (Harshal Kotti, Atlas LB-1161) that the same removal clears the name as well: dec.2026-11-30.removing-the-assignee-clears-the-stored-name. Built and deployed on QA in version 44.
 
 #### legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side · A deal-team member is an entry on the request with the part they play
 **When** somebody adds a person to a request's deal team, **the system shall** add an entry to the request's own deal-team list naming that person, with the part they play and their side, and show them on the Deal Team tab. The PM's answer to q.legal-activity-change-deal-team-title-from-the-member-row was that the job title on their member row, copied in, is enough. Since dec.2026-11-02.no-member-records no member row is read and the app keeps no title of its own for a platform user, so today no title is sent, the side defaults to business, and nobody is asked; `f.2026-11-02-deal-team-title-has-no-source` in `prd-work/findings.md` records it.
@@ -102,7 +105,10 @@ examples: [legal-activity.legal-intake-change-deal-team.x.raj-reads-but-does-not
 proofs: []
 sources:
   - pm:answers.md "read and post on the requester-visible layer only, as freely as the person who asked, and never see a comment or an internal note"
+  - be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_35.json "askerRequestId: (submitter || dealTeam) ? wanted : 'none'"
 ```
+
+**The read half is built on the server since 2026-11-30 (LB-1291).** `Legal Intake | List Activity (gated)` already let a deal-team member in, but asked for the rows marked for the requester only when the caller was the person who asked, so a deal-team member got back only the notes that named them and never legal's reply. Engineering decided on 2026-11-30 (Harshal Kotti, Atlas LB-1291) to ask for the requester's rows for a deal-team member too: dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows. Built and deployed on QA in version 32: a deal-team member now gets the rows marked for the requester and still no internal note. The rule stays `decided` because this note does not check the posting half.
 
 #### legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes · The deal team and the assignee add; only the assignee, or a requester who is on the legal side, removes
 **When** somebody is **added** to the deal team, **the system shall** carry the change out for the person the request is assigned to or for anybody already on its deal team, and **shall** refuse it for anybody else, writing nothing. **When** somebody is **removed**, **the system shall** carry it out only for the person the request is assigned to, or for the person who raised the request when that person is on the legal side, and **shall** refuse every other caller, a legal admin who is neither of those included; and **shall** refuse, for every caller, a removal of the person who raised the request. **If** the caller may not make the change, **then the system shall** write nothing at all.
@@ -121,7 +127,11 @@ proofs: []
 sources:
   - pm:answers.md "requester who is a legal team member"
   - pm:answers.md "no owner the requester"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_44.json "if (!(isAssignee || (callerLegal && isRequester)))"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_44.json "Only the person this request is assigned to, or a legal requester, can remove people, so nothing was changed."
 ```
+
+**The removing half is built on the server since 2026-11-30 (LB-1326, LB-1337); the rest is not.** Engineering decided on 2026-11-30 (Harshal Kotti, Atlas LB-1326) to build the removal test now: dec.2026-11-30.only-the-assignee-or-a-legal-requester-removes. From version 44 of `Legal Intake | Change Deal Team` a removal goes through only for the assignee, or for the requester (matched by user id or email) when they hold a legal-side role; every other caller, a legal admin who is neither included, is refused before anything is written, with no thread line. Two halves of this rule are still not built, so it stays `decided`: an **add** still runs the older test, legal side only, so a deal-team member who is not legal is refused an add this rule allows; and nothing refuses a removal of the person who raised the request (f.change-deal-team-has-no-caller-test).
 
 **Adding is wider than it was, and removing is narrower.** On 2026-10-27 the PM said `pm:answers.md "legal, and the person the request is assigned to, and nobody else"`, and that was carried into this page on 2026-11-23 as one test for both halves. Rows R-16 and R-30 of the role test sheet of 21 November split them the same day, and the 2026-10-27 answer is withdrawn by dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away. The two ends moved in opposite directions: a deal-team member who is not legal may now **add** somebody, which the old answer refused in as many words, and a legal admin who is neither the assignee nor the requester may no longer **remove** anybody.
 
@@ -145,7 +155,7 @@ sources:
   - pm:answers.md "no owner the requester"
 ```
 
-**Written on 2026-11-23, and this is the half of R-30 that was missing.** The row was marked Fail on the role test sheet of 21 November, and only one of the two things it expects was in the book: the unassign has been built since the run's seventh version (legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns), and the requester being unremovable is on the screen-control row below. What nothing said was that the person removed loses the request. It falls out of legal-request.r.who-may-read-a-request now that the base is the requests a person is on, so no new store is wanted — but the read is not built to it either, so a removed person keeps the request today. That is f.2026-11-23-a-deal-team-removal-leaves-the-request-readable. The caller test the rule above wants is not built (f.change-deal-team-has-no-caller-test), so today anybody who can reach the run can remove anybody.
+**Written on 2026-11-23, and this is the half of R-30 that was missing.** The row was marked Fail on the role test sheet of 21 November, and only one of the two things it expects was in the book: the unassign has been built since the run's seventh version (legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns), and the requester being unremovable is on the screen-control row below. What nothing said was that the person removed loses the request. It falls out of legal-request.r.who-may-read-a-request now that the base is the requests a person is on, so no new store is wanted — but the read is not built to it either, so a removed person keeps the request today. That is f.2026-11-23-a-deal-team-removal-leaves-the-request-readable. Since version 44 (2026-11-30, LB-1326) the removal half of the caller test is built — only the assignee or a legal requester removes — but the add half and the guard on the requester are not (f.change-deal-team-has-no-caller-test).
 
 ## 3. Examples
 
@@ -248,7 +258,7 @@ proof: none
 |---|---|---|---|---|---|---|
 | legal-activity.legal-intake-change-deal-team~legal-activity.l.request | legal-activity.l.request | keep | the request keeps its thread and gains one line | legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once | today | see legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once |
 | legal-activity.legal-intake-change-deal-team~legal-request.l.deal-team-member | legal-request.l.deal-team-member | keep | the user is not changed; only the request's entry for them is added or taken away | legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once | today | see legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once |
-| legal-activity.legal-intake-change-deal-team~legal-request.l.assignee | legal-request.l.assignee | clear | taking the assignee off the deal team clears the request's assignee | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | today | see legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns |
+| legal-activity.legal-intake-change-deal-team~legal-request.l.assignee | legal-request.l.assignee | clear | taking the assignee off the deal team clears the request's assignee, its stored key and its stored name (dec.2026-11-30.removing-the-assignee-clears-the-stored-name) | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | today | see legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns |
 
 ## 5. People part way through
 None: the deal team changes nobody's wait.
@@ -269,7 +279,7 @@ None: the deal team changes nobody's wait.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-activity.legal-intake-change-deal-team.t.remove | screen.request-page.remove-stakeholder | Remove, inside the ⋯ (More for <name>) | on a deal-team row the person's entry is taken off, and if they had the request it is unassigned too, which the item does not say. On the row of the person who has the request the same item unassigns them through legal-activity.legal-intake-update-field instead, for a legal admin only, which since 2026-11-23 is the wrong gate at both ends; anyone else sees it greyed with the tooltip Only a legal admin can assign a request., which names the wrong action and, under dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away, the wrong person — removing is the assignee's, or a legal requester's, and an admin who is neither does not remove. The words and the gate both have to be rewritten (f.2026-11-23-remove-tooltip-names-the-wrong-gate); On the row of the person who asked it is shown and cannot be picked | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | no |
+| legal-activity.legal-intake-change-deal-team.t.remove | screen.request-page.remove-stakeholder | Remove, inside the ⋯ (More for <name>) | on a deal-team row the person's entry is taken off, and if they had the request it is unassigned too, its stored name cleared with it (dec.2026-11-30.removing-the-assignee-clears-the-stored-name), which the item does not say. On the row of the person who has the request the same item unassigns them through legal-activity.legal-intake-update-field instead, for a legal admin only, which since 2026-11-23 is the wrong gate at both ends; anyone else sees it greyed with the tooltip Only a legal admin can assign a request., which names the wrong action and, under dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away, the wrong person — removing is the assignee's, or a legal requester's, and an admin who is neither does not remove. The words and the gate both have to be rewritten (f.2026-11-23-remove-tooltip-names-the-wrong-gate); On the row of the person who asked it is shown and cannot be picked | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | no |
 
 ## 8. Open questions
 

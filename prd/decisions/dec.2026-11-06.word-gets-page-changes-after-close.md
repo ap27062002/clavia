@@ -63,7 +63,7 @@ made here reach Word after everyone closes it." and "so nothing typed in Word is
 
 ### 4. What our code does today
 Legal Document | SharePoint marks the file behind and makes it again at the next closed-session open:
-be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_62.json "F('behind', true), F('rebuildError', say)".
+be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_73.json "F('behind', true), F('rebuildError', say)".
 The book rule is legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later.
 
 ### 5. Options

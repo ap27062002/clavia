@@ -29,11 +29,12 @@ export const PUBLISH_PLAYBOOK = {
   "parameters": {
     "playbook_key": "{{playbook_key}}",
     "change_note": "{{change_note}}",
-    "by_member_key": "{{by_member_key}}"
+    "by_member_key": "{{by_member_key}}",
+    "link_name": "{{link_name}}"
   },
   "synchronous": true
 },
-  overridable: ["playbook_key", "change_note", "by_member_key"],
+  overridable: ["playbook_key", "change_note", "by_member_key", "link_name"],
 } as const
 // <<< callable 6ae185a10b29da15b96fce87
 
@@ -1348,3 +1349,515 @@ export const LEGAL_REPOSITORY_FILING = {
   overridable: ["envelopeId"],
 } as const
 // <<< callable 6afb456e3f798f3a6f5f5042
+
+// >>> callable 6b0177b24116f0432c094bd6
+export const LEGAL_LIFT_OUT_JOINED_ASK = {
+  id: "e_6b07f6e812e2ef3120200ce9",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10276},
+  automationId: "6b0177b24116f0432c094bd6",
+  storedInputs: {
+  "automationId": "6b0177b24116f0432c094bd6",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "requestId": "{{requestId}}",
+    "lineId": "{{lineId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["requestId", "lineId"],
+} as const
+// <<< callable 6b0177b24116f0432c094bd6
+
+// >>> callable 6b0c847ea101da58106e0558
+export const LEGAL_TEMPLATE_READ = {
+  id: "e_6b0d23110fcbed3d16f6e26d",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10322},
+  automationId: "6b0c847ea101da58106e0558",
+  storedInputs: {
+  "automationId": "6b0c847ea101da58106e0558",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "templateId": "{{templateId}}",
+    "key": "{{key}}",
+    "n": "{{n}}",
+    "draft": "{{draft}}",
+    "view": "{{view}}",
+    "filters": "{{filters}}",
+    "search": "{{search}}",
+    "sort": "{{sort}}",
+    "groupBy": "{{groupBy}}",
+    "offset": "{{offset}}",
+    "limit": "{{limit}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "templateId", "key", "n", "draft", "view", "filters", "search", "sort", "groupBy", "offset", "limit"],
+} as const
+// <<< callable 6b0c847ea101da58106e0558
+
+// >>> callable 6b0c847ea101da58106e0862
+export const LEGAL_TEMPLATE_CHANGE = {
+  id: "e_6b0d23120fcbed3d16f6e270",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10322},
+  automationId: "6b0c847ea101da58106e0862",
+  storedInputs: {
+  "automationId": "6b0c847ea101da58106e0862",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "templateId": "{{templateId}}",
+    "key": "{{key}}",
+    "caseId": "{{caseId}}",
+    "draftName": "{{draftName}}",
+    "type": "{{type}}",
+    "language": "{{language}}",
+    "jurisdiction": "{{jurisdiction}}",
+    "placeholderStyle": "{{placeholderStyle}}",
+    "description": "{{description}}",
+    "markdown": "{{markdown}}",
+    "fields": "{{fields}}",
+    "removeFields": "{{removeFields}}",
+    "rows": "{{rows}}",
+    "target": "{{target}}",
+    "artifactId": "{{artifactId}}",
+    "replace": "{{replace}}",
+    "name": "{{name}}",
+    "detail": "{{detail}}",
+    "value": "{{value}}",
+    "style": "{{style}}",
+    "example": "{{example}}",
+    "suggested": "{{suggested}}",
+    "blockId": "{{blockId}}",
+    "nth": "{{nth}}",
+    "undo": "{{undo}}",
+    "chatId": "{{chatId}}",
+    "changes": "{{changes}}",
+    "rev": "{{rev}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "templateId", "key", "caseId", "draftName", "type", "language", "jurisdiction", "placeholderStyle", "description", "markdown", "fields", "removeFields", "rows", "target", "artifactId", "replace", "name", "detail", "value", "style", "example", "suggested", "blockId", "nth", "undo", "chatId", "changes", "rev"],
+} as const
+// <<< callable 6b0c847ea101da58106e0862
+
+// >>> callable 6b0c848091f33f70ab72bdf1
+export const LEGAL_TEMPLATE_MANAGE = {
+  id: "e_6b0d23120fcbed3d16f6e313",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10322},
+  automationId: "6b0c848091f33f70ab72bdf1",
+  storedInputs: {
+  "automationId": "6b0c848091f33f70ab72bdf1",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "templateId": "{{templateId}}",
+    "key": "{{key}}",
+    "n": "{{n}}",
+    "name": "{{name}}",
+    "undo": "{{undo}}",
+    "blockId": "{{blockId}}",
+    "by": "{{by}}",
+    "at": "{{at}}",
+    "tag": "{{tag}}",
+    "userId": "{{userId}}",
+    "role": "{{role}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "templateId", "key", "n", "name", "undo", "blockId", "by", "at", "tag", "userId", "role"],
+} as const
+// <<< callable 6b0c848091f33f70ab72bdf1
+
+// >>> callable 6b0c847da101da58106e01ba
+export const LEGAL_TEMPLATE_DOC = {
+  id: "e_6b0d23130fcbed3d16f6e316",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10322},
+  automationId: "6b0c847da101da58106e01ba",
+  storedInputs: {
+  "automationId": "6b0c847da101da58106e01ba",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "method": "{{method}}",
+    "path": "{{path}}",
+    "body": "{{body}}"
+  },
+  "synchronous": true
+},
+  overridable: ["method", "path", "body"],
+} as const
+// <<< callable 6b0c847da101da58106e01ba
+
+// >>> callable 6b0c848091f33f70ab72c337
+export const LEGAL_TEMPLATE_COMMENTS = {
+  id: "e_6b0d23130fcbed3d16f6e323",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10322},
+  automationId: "6b0c848091f33f70ab72c337",
+  storedInputs: {
+  "automationId": "6b0c848091f33f70ab72c337",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "templateId": "{{templateId}}",
+    "key": "{{key}}",
+    "commentId": "{{commentId}}",
+    "text": "{{text}}",
+    "quote": "{{quote}}",
+    "blockId": "{{blockId}}",
+    "undo": "{{undo}}",
+    "logName": "{{logName}}",
+    "clientId": "{{clientId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "templateId", "key", "commentId", "text", "quote", "blockId", "undo", "logName", "clientId"],
+} as const
+// <<< callable 6b0c848091f33f70ab72c337
+
+// >>> callable 6b0d33549e14ed1e16ff2c32
+export const LEGAL_TEMPLATE_WORD = {
+  id: "e_6b0d3b48540b9323ab6b8cd1",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d33549e14ed1e16ff2c32",
+  storedInputs: {
+  "automationId": "6b0d33549e14ed1e16ff2c32",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "templateId": "{{templateId}}",
+    "key": "{{key}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "templateId", "key"],
+} as const
+// <<< callable 6b0d33549e14ed1e16ff2c32
+// >>> callable 6b018d594116f0432c096093
+export const LEGAL_CHANNEL_ROOM = {
+  id: "e_6b07f5ac12e2ef31201ff504",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10276},
+  automationId: "6b018d594116f0432c096093",
+  storedInputs: {
+  "automationId": "6b018d594116f0432c096093",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "requestId": "{{requestId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["requestId"],
+} as const
+// <<< callable 6b018d594116f0432c096093
+
+// >>> callable 6b0d2aea9077941300d37284
+export const LB_IMPROVE_PROMPT = {
+  id: "e_6b0d3f8e759b3f1c23f8152c",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2aea9077941300d37284",
+  storedInputs: {
+  "automationId": "6b0d2aea9077941300d37284",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "mode": "{{mode}}",
+    "text": "{{text}}",
+    "body": "{{body}}",
+    "sources": "{{sources}}",
+    "hasAttachments": "{{hasAttachments}}",
+    "surface": "{{surface}}",
+    "aiAgentId": "{{aiAgentId}}",
+    "mentions": "{{mentions}}",
+    "attachments": "{{attachments}}"
+  },
+  "synchronous": true
+},
+  overridable: ["mode", "text", "body", "sources", "hasAttachments", "surface", "aiAgentId", "mentions", "attachments"],
+} as const
+// <<< callable 6b0d2aea9077941300d37284
+
+// >>> callable 6b0d2c6d9e14ed1e16e3c16c
+export const LB_PROMPT_LIST = {
+  id: "e_6b0d3f8f759b3f1c23f8152f",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2c6d9e14ed1e16e3c16c",
+  storedInputs: {
+  "automationId": "6b0d2c6d9e14ed1e16e3c16c",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "search": "{{search}}",
+    "cursor": "{{cursor}}",
+    "limit": "{{limit}}"
+  },
+  "synchronous": true
+},
+  overridable: ["search", "cursor", "limit"],
+} as const
+// <<< callable 6b0d2c6d9e14ed1e16e3c16c
+
+// >>> callable 6b0d2cc59e14ed1e16e3d88b
+export const LB_PROMPT_SAVE = {
+  id: "e_6b0d3f8f759b3f1c23f81533",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2cc59e14ed1e16e3d88b",
+  storedInputs: {
+  "automationId": "6b0d2cc59e14ed1e16e3d88b",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}",
+    "name": "{{name}}",
+    "body": "{{body}}",
+    "scope": "{{scope}}",
+    "people": "{{people}}",
+    "expectedUpdatedAt": "{{expectedUpdatedAt}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id", "name", "body", "scope", "people", "expectedUpdatedAt"],
+} as const
+// <<< callable 6b0d2cc59e14ed1e16e3d88b
+
+// >>> callable 6b0d2cc79077941300db70f7
+export const LB_PROMPT_SHARE = {
+  id: "e_6b0d3f90759b3f1c23f81537",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2cc79077941300db70f7",
+  storedInputs: {
+  "automationId": "6b0d2cc79077941300db70f7",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}",
+    "scope": "{{scope}}",
+    "people": "{{people}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id", "scope", "people"],
+} as const
+// <<< callable 6b0d2cc79077941300db70f7
+
+// >>> callable 6b0d2cc89e14ed1e16e3d925
+export const LB_PROMPT_DELETE = {
+  id: "e_6b0d3f90759b3f1c23f8153b",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2cc89e14ed1e16e3d925",
+  storedInputs: {
+  "automationId": "6b0d2cc89e14ed1e16e3d925",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id"],
+} as const
+// <<< callable 6b0d2cc89e14ed1e16e3d925
+
+// >>> callable 6b0d2cc99e14ed1e16e3d94d
+export const LB_PROMPT_PIN = {
+  id: "e_6b0d3f91759b3f1c23f8153e",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2cc99e14ed1e16e3d94d",
+  storedInputs: {
+  "automationId": "6b0d2cc99e14ed1e16e3d94d",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}",
+    "pinned": "{{pinned}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id", "pinned"],
+} as const
+// <<< callable 6b0d2cc99e14ed1e16e3d94d
+
+// >>> callable 6b0d2cca9e14ed1e16e3d9a3
+export const LB_PROMPT_OFFER = {
+  id: "e_6b0d3f92759b3f1c23f8154f",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2cca9e14ed1e16e3d9a3",
+  storedInputs: {
+  "automationId": "6b0d2cca9e14ed1e16e3d9a3",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "action": "{{action}}",
+    "text": "{{text}}"
+  },
+  "synchronous": true
+},
+  overridable: ["action", "text"],
+} as const
+// <<< callable 6b0d2cca9e14ed1e16e3d9a3
+
+// >>> callable 6b0d2be59e14ed1e16e3a1f8
+export const LB_TAG_SOURCE_SEARCH = {
+  id: "e_6b0d3f92759b3f1c23f81552",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2be59e14ed1e16e3a1f8",
+  storedInputs: {
+  "automationId": "6b0d2be59e14ed1e16e3a1f8",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "query": "{{query}}",
+    "kinds": "{{kinds}}",
+    "perKind": "{{perKind}}",
+    "cursor": "{{cursor}}",
+    "chatId": "{{chatId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["query", "kinds", "perKind", "cursor", "chatId"],
+} as const
+// <<< callable 6b0d2be59e14ed1e16e3a1f8
+
+// >>> callable 6b0d2bb19e14ed1e16e39663
+export const LEGAL_REPOSITORY_GROUPS = {
+  id: "e_6b0d3f93759b3f1c23f81556",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2bb19e14ed1e16e39663",
+  storedInputs: {
+  "automationId": "6b0d2bb19e14ed1e16e39663",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "search": "{{search}}",
+    "groupBy": "{{groupBy}}",
+    "sample": "{{sample}}",
+    "cursor": "{{cursor}}",
+    "limit": "{{limit}}"
+  },
+  "synchronous": true
+},
+  overridable: ["search", "groupBy", "sample", "cursor", "limit"],
+} as const
+// <<< callable 6b0d2bb19e14ed1e16e39663
+
+// >>> callable 6b0d2bc19e14ed1e16e39896
+export const LEGAL_REPOSITORY_RESOLVE_LINK = {
+  id: "e_6b0d3f93759b3f1c23f8155a",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2bc19e14ed1e16e39896",
+  storedInputs: {
+  "automationId": "6b0d2bc19e14ed1e16e39896",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "url": "{{url}}"
+  },
+  "synchronous": true
+},
+  overridable: ["url"],
+} as const
+// <<< callable 6b0d2bc19e14ed1e16e39896
+
+// >>> callable 6b0d2bc39e14ed1e16e3993f
+export const LEGAL_REPOSITORY_COPY_TO_CHAT = {
+  id: "e_6b0d3f94759b3f1c23f81566",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2bc39e14ed1e16e3993f",
+  storedInputs: {
+  "automationId": "6b0d2bc39e14ed1e16e3993f",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "docIds": "{{docIds}}"
+  },
+  "synchronous": true
+},
+  overridable: ["docIds"],
+} as const
+// <<< callable 6b0d2bc39e14ed1e16e3993f
+
+// >>> callable 6b0d2b689e14ed1e16e380cd
+export const LB_CLOUD_CONNECTIONS = {
+  id: "e_6b0d3f95759b3f1c23f8156d",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2b689e14ed1e16e380cd",
+  storedInputs: {
+  "automationId": "6b0d2b689e14ed1e16e380cd",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {},
+  "synchronous": true
+},
+  overridable: [],
+} as const
+// <<< callable 6b0d2b689e14ed1e16e380cd
+
+// >>> callable 6b0d2c6f9e14ed1e16e3c1dd
+export const LB_CLOUD_LIST_FILES = {
+  id: "e_6b0d3f95759b3f1c23f81596",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2c6f9e14ed1e16e3c1dd",
+  storedInputs: {
+  "automationId": "6b0d2c6f9e14ed1e16e3c1dd",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "appName": "{{appName}}",
+    "connectionId": "{{connectionId}}",
+    "search": "{{search}}",
+    "folderId": "{{folderId}}",
+    "cursor": "{{cursor}}",
+    "pageSize": "{{pageSize}}",
+    "allowedTypes": "{{allowedTypes}}"
+  },
+  "synchronous": true
+},
+  overridable: ["appName", "connectionId", "search", "folderId", "cursor", "pageSize", "allowedTypes"],
+} as const
+// <<< callable 6b0d2c6f9e14ed1e16e3c1dd
+
+// >>> callable 6b0d2c789e14ed1e16e3c4f7
+export const LB_CLOUD_COPY_FILE = {
+  id: "e_6b0d3f96759b3f1c23f81599",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2c789e14ed1e16e3c4f7",
+  storedInputs: {
+  "automationId": "6b0d2c789e14ed1e16e3c4f7",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "appName": "{{appName}}",
+    "connectionId": "{{connectionId}}",
+    "file": "{{file}}",
+    "maxFileSizeInMB": "{{maxFileSizeInMB}}"
+  },
+  "synchronous": true
+},
+  overridable: ["appName", "connectionId", "file", "maxFileSizeInMB"],
+} as const
+// <<< callable 6b0d2c789e14ed1e16e3c4f7
+
+// >>> callable 6b0d2eda9077941300e4ec5c
+export const LB_COMPOSER_EVENT = {
+  id: "e_6b0d3f97759b3f1c23f8159e",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d2eda9077941300e4ec5c",
+  storedInputs: {
+  "automationId": "6b0d2eda9077941300e4ec5c",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "event": "{{event}}",
+    "props": "{{props}}"
+  },
+  "synchronous": true
+},
+  overridable: ["event", "props"],
+} as const
+// <<< callable 6b0d2eda9077941300e4ec5c

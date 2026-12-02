@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "title": "Which web and legal search Clavia uses for templates",
+ "why": "Engineering answers this. Describe, Upload and Extract research the law and the market. We need the service named, and what words may leave the app in a search.",
+ "question": "Which web and legal search does Clavia use, and what may leave the app in a search? The request names no service.",
+ "options": [
+  "One named service for web and legal search. A search holds only words with no customer data. Deep web research is offered only while that service is on.",
+  "Two services, a web search and a licensed legal database, each with the same limit on search words.",
+  "No outside search in this version. Clavia reads only the company's templates, its signed contracts and the files given. The web options are not offered."
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: one named service for web and legal search. A search holds no customer data. Deep web research is offered only while that service is on.",
+ "details": [
+  "Book question q.legal-template-which-research-service, a one-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-which-research-service"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-which-research-service",
+ "feature": "feat.template-describe",
+ "key": "question:q.legal-template-which-research-service",
+ "priority": "high"
+}

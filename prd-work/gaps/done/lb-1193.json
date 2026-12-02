@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-document.edit-in-place.r.a-paste-over-the-limit-is-refused.lb-1193",
+  "kind": "rule-differs",
+  "book_id": "legal-document.edit-in-place.r.a-paste-over-the-limit-is-refused",
+  "part": "part-4-requests",
+  "target_says": "A paste or a drop that would take the document over the 4 MB limit is refused before it lands: If a paste or a drop would take the live doc over the 4 MB limit, then the system shall add nothing, leave the document exactly as it was, and say \"That paste would take the document over the 4 MB limit, so nothing was added.\", with no Try again, and the page shall keep taking typing.",
+  "code_does": "A paste or drop inserts the copied words with no size check, so a paste that takes the live doc past 4 MB lands and is saved, instead of being refused with the document left as it was (Atlas LB-1193)",
+  "source": "fe:clavia/intake/LiveDocEditor.tsx \"document.execCommand('insertText', false, text)\"",
+  "severity": "normal",
+  "slice": "slice.lb-1193-paste-over-four-mb-refused",
+  "feature": "feat.intake-documents.scope.edit-in-place",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1193: read on origin/main 9f4621e8a; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1193",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost.lb-1193",
+  "kind": "rule-differs",
+  "book_id": "legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost",
+  "part": "part-4-requests",
+  "target_says": "Words a save can never take are lost, and the page says so: If a save is refused because the document is over the 4 MB limit, or because the document was deleted while it was being edited, then the system shall stop taking typing on the page and say, with no Try again, \"The document is over the 4 MB limit, so the words typed since the last save could not be saved and are lost.\" or \"This document was deleted while you were editing, so the words typed since the last save are lost.\"; the words typed since the last save are not kept.",
+  "code_does": "A paste or drop inserts the copied words with no size check, so a paste that takes the live doc past 4 MB lands and is saved, instead of being refused with the document left as it was (Atlas LB-1193)",
+  "source": "fe:clavia/intake/LiveDocEditor.tsx \"document.execCommand('insertText', false, text)\"",
+  "severity": "normal",
+  "slice": "slice.lb-1193-paste-over-four-mb-refused",
+  "feature": "feat.intake-documents.scope.edit-in-place",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1193: read on origin/main 9f4621e8a; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1193",
+  "hint": "",
+  "keep_near": ""
+ }
+]

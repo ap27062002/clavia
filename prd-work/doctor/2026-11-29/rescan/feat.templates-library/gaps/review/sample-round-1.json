@@ -1,0 +1,60 @@
+[
+ {
+  "id": "missing-action:legal-template-version.open-publish-box.r.a-restored-draft-is-published-with-publish",
+  "kind": "missing-action",
+  "book_id": "legal-template-version.open-publish-box.r.a-restored-draft-is-published-with-publish",
+  "part": "part-3-templates",
+  "target_says": "[decided] A Draft brought back from the archive is published with Publish: While a template is a Draft brought back from the archive, when the owner or a Legal Admin presses the button above it, the system shall show the button as Publish and offer Publish vN in the box, even when nothing has changed since its last published version, because a Draft is in use nowhere and becomes Published only through Publish.",
+  "code_does": "There is no Publish box and no restore-aware button: the button shows for any draft and a press publishes at once, offering no Publish vN. The Templates section is also hidden this phase (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.",
+  "source": "fe:clavia/templates/TemplatePage.tsx \"{!use && t.status === 'draft' && (\"",
+  "severity": "normal",
+  "slice": "slice.legal-template-version-open-publish-box",
+  "feature": "feat.templates-library.scope.publish",
+  "level": "edge",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": "",
+  "keep_near": [
+   "fe:clavia/railNav.ts \"new Set(['/templates', '/agents', '/requests', '/projects'])\""
+  ]
+ },
+ {
+  "id": "missing-action:legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint",
+  "kind": "missing-action",
+  "book_id": "legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint",
+  "part": "part-9-settings",
+  "target_says": "[decided] Word mode needs the SharePoint connection: While the company has no SharePoint connection (legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection), the system shall show Edit in Word greyed and not pickable, with \"Connect SharePoint first\", and refuse on the server a pick of Word mode; if the connection drops while the mode is Edit in Word, then the system shall keep the setting as Edit in Word but treat every template as Clavia mode until the connection is back (legal-template.c.wording-is-edited-in-word), so the wording is typed in Clavia and the header offers Download, and turn Word mode on again when the connection is back.",
+  "code_does": "No Edit in Word choice exists to grey with Connect SharePoint first, no server check refuses Word mode without the SharePoint connection, and the template page never falls back by connection state: Open in Word is a local .doc download either way.",
+  "source": "fe:clavia/settings/settingsStore.ts \"SETTINGS_TABS = ['general', 'connectors', 'skills', 'get-app']\"",
+  "severity": "normal",
+  "slice": "slice.legal-intake-settings-set-template-edit-mode",
+  "feature": "feat.templates-library.scope.edit-in-word-or-in-clavia",
+  "level": "edge",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": "",
+  "keep_near": []
+ },
+ {
+  "id": "missing-action:legal-template-version.publish.r.the-version-and-the-status-land-together",
+  "kind": "missing-action",
+  "book_id": "legal-template-version.publish.r.the-version-and-the-status-land-together",
+  "part": "part-3-templates",
+  "target_says": "[decided] The version and the status land together: If writing the version or setting the status fails part way, then the system shall undo the other, so the template never stands Published with no new version, nor holds a new version while still a Draft, and shall say the publish did not go through.",
+  "code_does": "Publish makes no version and writes nothing stored: it sets only the in-memory status to live, so there is no two-part write to undo and no failure is ever said. The Templates section is also hidden this phase (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.",
+  "source": "fe:clavia/templates/TemplatePage.tsx \"update(t.id, { status: 'live' })\"",
+  "severity": "normal",
+  "slice": "slice.legal-template-version-publish",
+  "feature": "feat.templates-library.scope.publish",
+  "level": "edge",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": "",
+  "keep_near": [
+   "fe:clavia/railNav.ts \"new Set(['/templates', '/agents', '/requests', '/projects'])\""
+  ]
+ }
+]

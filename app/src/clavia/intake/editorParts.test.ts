@@ -13,11 +13,11 @@ vi.mock('./SnapshotView', () => ({ default: () => createElement('div', { 'data-s
 vi.mock('@/clavia/shared/DocxPreview', () => ({ DocxPreview: () => createElement('div', { 'data-docx': '' }) }))
 
 describe('the editor parts, once loaded, draw in the same render', () => {
-  it('draws nothing before the load, and the editor itself at once after it', async () => {
+  it('says the document is opening before the load, and draws the editor itself at once after it', async () => {
     const parts = await import('./editorParts')
     const draw = () => renderToStaticMarkup(createElement(parts.LiveDocEditor, { artifactId: 'a1', documentId: 'd1' } as never))
-    // before: the place stays empty for a moment (no fallback)
-    expect(draw()).toBe('')
+    // before: the words the document panel says while it opens (LB-571), not an empty place
+    expect(draw()).toContain('Opening the document…')
     await parts.preloadEditorParts()
     // after: no Suspense in between, so the element exists when the page's effects run
     expect(draw()).toBe('<div data-editor="a1"></div>')

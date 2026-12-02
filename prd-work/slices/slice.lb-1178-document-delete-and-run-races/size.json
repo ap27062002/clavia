@@ -1,0 +1,18 @@
+{
+  "slice": "slice.lb-1178-document-delete-and-run-races",
+  "decision": "full",
+  "reasons": [
+    "4 confirmed gap rows (max for short path is 3)",
+    "severity ['One-way door'] is not all 'normal'",
+    "changes an automation with 2 or more callers: {'Legal Document | SharePoint': 10, 'Legal Document | Change': 3}",
+    "chg.md hits door word(s): [('sends to real people', 'leaves the app'), ('permissions', 'who may')]",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "marked-not-built:legal-document.delete.r.a-delete-erases-every-versions-editable-doc.lb-1322",
+    "rule-differs:legal-document.open-in-editor.r.a-documents-file-is-made-once.lb-1142",
+    "rule-differs:legal-document.run-playbook.r.where-a-run-is-kept.lb-1178",
+    "rule-differs:legal-document.run-playbook.r.where-a-run-is-kept.lb-1180"
+  ],
+  "gap_row_count": 4
+}

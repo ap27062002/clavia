@@ -1,0 +1,215 @@
+name: AI Factory badge
+
+# Marks a PR's description with a badge saying whether its commits are all the AI Factory's:
+# green = every commit (or the PR was opened by the AI Factory's account), yellow = some, red = none.
+# Report only -- never a required check. The same workflow runs in unify-apps/www, agent-platform,
+# ai-factory, cp-marketwise and legal-brain; keep the copies in step.
+# No `edited` trigger: our own PATCH is made with GITHUB_TOKEN, whose events start no workflow run, so
+# subscribing would only re-run this job on every human body edit.
+
+# The verdict is also a label on the PR (ai-factory-green, ai-factory-partial, ai-factory-none), so the
+# pull requests page can filter by it: `is:pr label:ai-factory-green`. The workflow owns those three
+# labels. When a person adds or removes one, it runs again and puts back the one the commits earn.
+#
+# pull_request_target, not pull_request: GitHub then runs this file as it is on the default branch, so a
+# PR cannot edit the workflow that judges it. That is safe here because the job checks out nothing and
+# runs none of the PR's code; it reads the PR through the API and treats commit messages as data.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write   # to set the badge line in the PR description
+  issues: write          # to create the verdict labels and set one on the PR
+
+jobs:
+  badge:
+    # A label event re-runs the job only when it touched one of the verdict labels.
+    if: >-
+      github.event.pull_request.draft != true &&
+      ((github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
+       contains(fromJSON('["ai-factory-green","ai-factory-partial","ai-factory-none"]'), github.event.label.name))
+    # At job level, not workflow level: a run the `if:` skips (any other label) must not cancel a run
+    # that is putting a verdict label back.
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Classify the commits and set the badge
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # No `set -e`: a body-writing bot logs a transient API failure and exits 0 instead of reddening the PR.
+          # `shell: bash` runs this as `bash -e -o pipefail`, so turn -e off here, or a grep that matches
+          # nothing (a PR with no stale verdict label) ends the step with exit 1.
+          set +e -uo pipefail
+          cd "$RUNNER_TEMP"
+          MARKER='<!-- ai-factory-badge -->'
+
+          # Who the AI Factory is: the default branch's copy of .github/ai-factory.json,
+          # read through the API so no checkout is needed. Without it a missed email match would show a
+          # wrong colour on a genuinely AI-Factory PR, so write no badge at all instead of guessing.
+          if ! gh api "repos/$REPO/contents/.github/ai-factory.json" --jq .content > identity.b64 2> identity.err \
+             || ! base64 --decode < identity.b64 > identity.json 2>> identity.err \
+             || ! jq -e '(.logins | type == "array") and (.commitEmails | type == "array")' identity.json > /dev/null 2>> identity.err; then
+            echo "ai-factory-badge: could not read .github/ai-factory.json; writing no badge"
+            cat identity.err || true
+            exit 0
+          fi
+          echo "ai-factory-badge: identity from .github/ai-factory.json"
+
+          # Every commit of the PR, one {"login": ..., "email": ..., "message": ...} per line, 100 per page.
+          : > commits.jsonl
+          page=1
+          while :; do
+            if ! batch="$(gh api "repos/$REPO/pulls/$PR/commits?per_page=100&page=$page" 2> commits.err)"; then
+              echo "ai-factory-badge: could not list the PR's commits; leaving the description alone"
+              cat commits.err || true
+              exit 0
+            fi
+            printf '%s' "$batch" | jq -c '.[] | {login: (.author.login // ""), email: (.commit.author.email // ""), message: (.commit.message // "")}' >> commits.jsonl
+            count="$(printf '%s' "$batch" | jq 'length')"
+            [ "$count" -eq 100 ] || break
+            page=$((page + 1))
+          done
+
+          if ! gh api "repos/$REPO/pulls/$PR" > pr.json 2> pr.err; then
+            echo "ai-factory-badge: could not read the PR; leaving the description alone"
+            cat pr.err || true
+            exit 0
+          fi
+
+          python3 - <<'PY'
+          import json, re
+
+          MARKER = '<!-- ai-factory-badge -->'
+          ident = json.load(open('identity.json'))
+          logins = {str(x).lower() for x in ident.get('logins') or []}
+          emails = {str(x).lower() for x in ident.get('commitEmails') or []}
+          # Same rule as www's PR gate (its ai-factory-origin check): a commit is also the AI Factory's when a
+          # Co-authored-by trailer names its address or its login's GitHub noreply address.
+          noreply = re.compile(r'^(?:\d+\+)?(?:' + '|'.join(map(re.escape, sorted(logins))) +
+                               r')@users\.noreply\.github\.com$') if logins else None
+          co_author = re.compile(r'^co-authored-by:[^\n<]*<([^>\n]+)>', re.I | re.MULTILINE)
+
+          total = ai = 0
+          for line in open('commits.jsonl'):
+              line = line.strip()
+              if not line:
+                  continue
+              c = json.loads(line)
+              total += 1
+              if (c.get('login') or '').lower() in logins or (c.get('email') or '').lower() in emails:
+                  ai += 1
+                  continue
+              named = [x.strip().lower() for x in co_author.findall(c.get('message') or '')]
+              if any(x in emails or (noreply and noreply.match(x)) for x in named):
+                  ai += 1
+
+          pr = json.load(open('pr.json'))
+          # The commits API stops at 250; judging a longer PR on a truncated list could show a wrong colour.
+          if pr.get('commits') != total:
+              print('ai-factory-badge: read %s of %s commit(s); writing no badge' % (total, pr.get('commits')))
+              raise SystemExit(0)
+          opened_by_ai = ((pr.get('user') or {}).get('login') or '').lower() in logins
+
+          # A PR the AI Factory opened is its own whatever the commit emails say; a PR with no commits reads as `none`.
+          if opened_by_ai or (total and ai == total):
+              verdict, colour = 'green', 'brightgreen'
+          elif ai:
+              verdict, colour = 'partial', 'yellow'
+          else:
+              verdict, colour = 'none', 'red'
+
+          body = pr.get('body') or ''
+          badge = '![ai-factory](https://img.shields.io/badge/ai--factory-%s-%s)' % (verdict, colour)
+
+          # Drop the marker line and our own earlier badge -- the one at the top, or one a person left behind
+          # right after the marker -- but never a badge image somebody wrote as prose further down. Then put
+          # the fresh pair at the very top, so N runs leave exactly one badge and the rest is unchanged.
+          badge_line = re.compile(r'!\[ai-factory\]\(https://img\.shields\.io/badge/ai--factory-[^)]*\)')
+          lines = body.splitlines(keepends=True)
+          marker_at = [i for i, l in enumerate(lines) if l.strip() == MARKER]
+          keep = []
+          for i, l in enumerate(lines):
+              if l.strip() == MARKER:
+                  continue
+              if badge_line.fullmatch(l.strip()) and (i < 5 or any(i - 3 <= m < i for m in marker_at)):
+                  continue
+              keep.append(l)
+          rest = ''.join(keep).lstrip('\r\n')
+          new_body = MARKER + '\n' + badge + '\n'
+          if rest:
+              new_body += '\n' + rest
+
+          print('%d of %d commit(s) by the AI Factory -> ai-factory: %s' % (ai, total, verdict))
+          with open('verdict.txt', 'w') as f:
+              f.write('ai-factory: **%s** (%d of %d commit(s) by the AI Factory)\n' % (verdict, ai, total))
+          with open('verdict.name', 'w') as f:
+              f.write(verdict)
+
+          if new_body.rstrip('\r\n') == body.rstrip('\r\n'):
+              print('ai-factory-badge: the description already carries this badge; not patching')
+          else:
+              json.dump({'body': new_body}, open('payload.json', 'w'))
+              print('ai-factory-badge: description to update')
+          PY
+
+          cat verdict.txt >> "$GITHUB_STEP_SUMMARY" || true
+
+          # The verdict label: exactly one of the three, the one the commits earn. It is set before the
+          # description, because the description step can stop early when someone is editing it.
+          if [ -f verdict.name ]; then
+            WANT="ai-factory-$(cat verdict.name)"
+            case "$WANT" in
+              ai-factory-green) COLOR=0e8a16 ;;
+              ai-factory-partial) COLOR=fbca04 ;;
+              *) COLOR=d73a4a ;;
+            esac
+            # First use in a repository: create the label. A parallel run may create it first; that is fine.
+            if ! gh api "repos/$REPO/labels/$WANT" > /dev/null 2>&1; then
+              gh api -X POST "repos/$REPO/labels" -f name="$WANT" -f color="$COLOR" \
+                -f description="Set by the AI Factory badge workflow from the PR's commits" > /dev/null 2> label.err \
+                || { echo "ai-factory-badge: could not create the label $WANT"; cat label.err || true; }
+            fi
+            if have="$(gh api "repos/$REPO/issues/$PR/labels?per_page=100" --jq '.[].name' 2> labels.err)"; then
+              printf '%s\n' "$have" | grep -ixE 'ai-factory-(green|partial|none)' | grep -ivxF "$WANT" | while IFS= read -r old; do
+                if gh api -X DELETE "repos/$REPO/issues/$PR/labels/$old" > /dev/null 2> unlabel.err; then
+                  echo "ai-factory-badge: removed the label $old"
+                else
+                  echo "ai-factory-badge: could not remove the label $old"; cat unlabel.err || true
+                fi
+              done
+              if printf '%s\n' "$have" | grep -iqxF "$WANT"; then
+                echo "ai-factory-badge: the PR already has the label $WANT"
+              elif gh api -X POST "repos/$REPO/issues/$PR/labels" -f "labels[]=$WANT" > /dev/null 2> addlabel.err; then
+                echo "ai-factory-badge: added the label $WANT"
+              else
+                echo "ai-factory-badge: could not add the label $WANT"; cat addlabel.err || true
+              fi
+            else
+              echo "ai-factory-badge: could not read the PR's labels; leaving them alone"
+              cat labels.err || true
+            fi
+          fi
+
+          # PATCH replaces the whole description, so skip it if someone edited it since we read it.
+          if [ -f payload.json ]; then
+            if ! gh api "repos/$REPO/pulls/$PR" --jq '.body // ""' > body.now 2> body.err \
+               || [ "$(jq -r '.body // ""' pr.json)" != "$(cat body.now)" ]; then
+              echo "ai-factory-badge: the description changed while this ran; leaving it for the next run"
+              exit 0
+            fi
+            if gh api -X PATCH "repos/$REPO/pulls/$PR" --input payload.json > /dev/null 2> patch.err; then
+              echo "ai-factory-badge: description updated"
+            else
+              echo "ai-factory-badge: could not update the description; leaving it as it was"
+              cat patch.err || true
+            fi
+          fi

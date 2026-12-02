@@ -1,0 +1,3442 @@
+{
+ "feature": "feat.template-word-and-download",
+ "part": "part-3-templates",
+ "generated": {
+  "at": "2026-11-30",
+  "commit": "58b67e20c",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.template-page",
+   "state": "empty",
+   "reason": "owned by feat.template-page; the one empty case this flow reaches (an empty draft opened in Word) is qa.flow.template-word-and-download.an-empty-draft-opens-as-an-empty-file"
+  },
+  {
+   "screen": "screen.templates-list",
+   "state": "empty",
+   "reason": "owned by feat.templates-list"
+  },
+  {
+   "screen": "screen.templates-list",
+   "state": "loading",
+   "reason": "owned by feat.templates-list"
+  },
+  {
+   "screen": "screen.templates-list",
+   "state": "long-content",
+   "reason": "owned by feat.templates-list; the long name's row and its Download are run by proof.template-download-a-long-name-in-the-list-fits-at-two-widths and qa.ui.template-word-and-download.row-menu-download-at-1024-and-768"
+  },
+  {
+   "screen": "screen.templates-list",
+   "state": "deleted-item",
+   "reason": "proof.template-download-and-open-in-word-on-a-deleted-template-say-so runs the row Download on a deleted template exactly as a case would; nothing to add"
+  },
+  {
+   "category": "flow",
+   "state": "same-time",
+   "reason": "download: legal-template.download.k.same-time is n/a (a download writes nothing); open in Word: proof.template-two-quick-opens-in-word-join-the-one-file runs two opens in the same instant whole (qa.flow.template-word-and-download.two-people-open-a-new-file-at-once was cut as a re-run of it)"
+  },
+  {
+   "category": "flow",
+   "state": "half-way",
+   "reason": "the one half-way case, folder made then file fails, is q.legal-template-open-in-editor-folder-made-then-file-fails, left to the developers with nothing recorded (book hole in the note); a close whose file cannot be read is proved by the agreed reclaim proof an-unreadable-word-file-keeps-the-session-open-for-the-next-try"
+  },
+  {
+   "category": "flow",
+   "state": "too-many",
+   "reason": "the only number is target.template-word-and-download-load (10 sessions at once, 100 a day), a load target, not a case; download .k.read-cap and open-in-editor .k.read-cap are n/a"
+  },
+  {
+   "category": "flow",
+   "state": "not-allowed",
+   "reason": "run in the api lane: qa.api.template-word-and-download.a-requester-may-not-download-an-unshared-draft and a-requester-may-not-download-an-unshared-archived; the screen half by proof.template-download-of-a-draft-nora-may-not-see-is-refused"
+  },
+  {
+   "category": "flow",
+   "state": "not-found",
+   "reason": "run in the api lane: qa.api.template-word-and-download.download-of-a-key-that-names-nothing"
+  },
+  {
+   "category": "access",
+   "state": "ripple",
+   "reason": "open-in-editor~legal-template.l.editor-session-users (who has the file open) has no callmap key to read and is proved by proof.template-first-open-in-word-makes-the-one-folder-and-the-file and proof.template-two-quick-opens-in-word-join-the-one-file; the three reclaim ripple rows have a case each"
+  },
+  {
+   "category": "access",
+   "state": "who-may",
+   "actor": "actor.editor-connector",
+   "reason": "no person presses anything: reclaim-into-the-draft .k.who-may is n/a (the idle timer and the editor connector start it)"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "error",
+   "reason": "the header Download whose failure this cell read is gone from Clavia mode (dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle); whether a Download stays on the page waits on q.legal-template-a-download-on-the-template-page-in-clavia-mode; the row Download's failure is qa.ui.template-word-and-download.row-download-failure-says-why, and the book gives no failure words for Open in Word"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "deleted-item",
+   "reason": "Open in Word on a template deleted meanwhile is run whole by proof.template-download-and-open-in-word-on-a-deleted-template-say-so; the header Download leg is gone with dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.template-word-and-download.header-open-in-word-sits-after-comments",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "normal",
+   "title": "In Word mode the owner's header shows Open in Word on the right, straight after Comments",
+   "description": "The owner reaches Word from the header. If the button is missing or sits somewhere else, the owner cannot find the way into Word, or presses the wrong control.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.legal-admin, the owner"
+   ],
+   "steps": [
+    "open /templates, search 'QA test only - template-word-and-download - 1' and open its row",
+    "wait for the page to settle",
+    "read the header's controls on the right, left to right"
+   ],
+   "expected": [
+    "screen: the header's right side holds Comments, then a button reading exactly 'Open in Word' straight after it",
+    "screen: no button reading 'Download' stands in the header",
+    "fail if: Open in Word is missing, greyed, reads other words, or sits before Comments"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.template-page.open-in-word",
+     "quote": "the header, on the right, after Comments"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.who-may-and-in-which-mode",
+     "quote": "offer Open in Word to the template's owner, Legal Admins and Editors"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.t.menu-item",
+     "quote": "Open in Word"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-open-in-word-for-owner-admin-and-editor-and-never-for-a-commenter"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-word-and-download.header-button-words-follow-the-mode",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "words",
+   "title": "The header reads 'Open in Word' after Comments in Word mode, and holds no Open in Word at all in Clavia mode",
+   "description": "The one button follows the company setting. Since 30 Nov Clavia mode has no Open in Word at all, and no Download stands in for it by rule; a stale label sends an Editor into Word when the company edits in Clavia.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.lawyer, an Editor of the template",
+    "a Legal Admin can switch Settings › Templates between Edit in Word and Edit in Clavia"
+   ],
+   "steps": [
+    "with Edit in Word set and SharePoint live, open /templates/<key of the fixture> and read the header button after Comments",
+    "a Legal Admin sets Edit in Clavia; reload the page and read the header's controls after Comments",
+    "last: the Legal Admin sets Settings › Templates back to Edit in Word"
+   ],
+   "expected": [
+    "screen: in Word mode the button after Comments reads exactly 'Open in Word'",
+    "screen: in Clavia mode the header holds no control whose text is 'Open in Word', enabled or greyed",
+    "fail if: the Word-mode label differs by a letter, or any Open in Word is drawn in Clavia mode (whether a Download stands after Comments in Clavia mode is not checked: it waits on q.legal-template-a-download-on-the-template-page-in-clavia-mode)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.t.menu-item",
+     "quote": "Open in Word"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode",
+     "quote": "show no Open in Word button at all, for anyone, open no Word session"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.template-page.open-in-word",
+     "quote": "in Clavia mode there is no Open in Word button at all"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-open-in-word-for-owner-admin-and-editor-and-never-for-a-commenter"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (the mode is set back to Edit in Word in the last step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-word-and-download.header-download-message-words",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.download",
+   "state": "words",
+   "title": "The header Download shows 'Downloading <name>.docx' in the one message area, with a close button",
+   "description": "The message is how a person knows the file is on its way. Other words, or a message with no close button, differ from every other download in the app.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.requester, a Commenter of the template"
+   ],
+   "steps": [
+    "open /templates/<key of the fixture>",
+    "press Download in the header",
+    "read the message area"
+   ],
+   "expected": [
+    "screen: the message reads exactly 'Downloading QA test only - template-word-and-download - 1.docx'",
+    "screen: the message carries a close button, and pressing it removes the message",
+    "fail if: the words differ, the name is not the template's, two messages show, or there is no close button"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.t.downloading",
+     "quote": "Downloading <name>.docx"
+    },
+    {
+     "kind": "conv",
+     "ref": "conv.messages.r.every-message-uses-the-one-message-area",
+     "quote": "shall give each message a close button"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "book changed on main: in Clavia mode there is no Open in Word button and no header Download by rule (dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle); whether the page keeps a Download waits on q.legal-template-a-download-on-the-template-page-in-clavia-mode; the row Download's words are qa.ui.template-word-and-download.row-download-message-and-close"
+  },
+  {
+   "id": "qa.ui.template-word-and-download.header-button-busy-while-its-call-runs",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "loading",
+   "title": "While the header Open in Word call is out, the button shows it is busy and a second press opens nothing more",
+   "description": "A slow first open makes the folder and the file, so the person is unsure the press took. They press again and get two Word tabs. The book gives no busy state for this button. Since 30 Nov the button shows only in Word mode.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.lawyer, an Editor",
+    "the browser driver holds the open in Word call 3 seconds, then once more with no delay"
+   ],
+   "steps": [
+    "open /templates/<key of the fixture>",
+    "press Open in Word in the header and read the button within 300 ms",
+    "press it again while the call is held",
+    "close the Word tab; repeat with no delay and read the button for 1 s"
+   ],
+   "expected": [
+    "screen: within 300 ms of the press, while the held call is out, the button has the disabled attribute or aria-busy='true', and the network log holds exactly 1 open in Word call after the second press",
+    "screen: with no delay (call under 300 ms) the button never has disabled or aria-busy='true' in a read every 50 ms",
+    "fail if: 2 open calls or 2 Word tabs come from one held call, the button has neither disabled nor aria-busy for the 3 s, or a busy state shows for a call under 300 ms"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "the book gives no loading or busy state for the header Open in Word button and does not say whether a second press during the call opens a second tab"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-word-and-download.header-download-failure-says-why",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.download",
+   "state": "error",
+   "title": "When the header Download fails, the message area says it failed with a reason and no 'Downloading' message stays",
+   "description": "A download that fails silently leaves the person waiting for a file that never comes. The book has no words for a failed download, so the PM decides them.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.lawyer, an Editor",
+    "the browser driver makes the download call answer a server error"
+   ],
+   "steps": [
+    "open /templates/<key of the fixture>",
+    "press Download in the header",
+    "read the message area and the downloads folder"
+   ],
+   "expected": [
+    "screen: the one message area holds exactly 1 message; its text does not start 'Downloading' and holds at least 3 words; it carries a close button",
+    "screen: no 'Downloading' message stays on screen and the page keeps drawing",
+    "console: no uncaught error",
+    "fail if: the message area is empty, the message holds a 3-digit status code or an id starting 'e_', or a file arrives"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "the book gives no words for a download or Open in Word that fails for a reason other than a deleted template"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "book changed on main: the header Download is gone from Clavia mode (dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle), pending q.legal-template-a-download-on-the-template-page-in-clavia-mode; the row Download's failure is qa.ui.template-word-and-download.row-download-failure-says-why"
+  },
+  {
+   "id": "qa.ui.template-word-and-download.header-download-on-a-template-deleted-meanwhile",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.download",
+   "state": "deleted-item",
+   "title": "In Clavia mode the header Download on a page whose template was deleted meanwhile says 'This template has been deleted.'",
+   "description": "Someone deletes a template while another person still has its page open. Their Download must say the template is gone, not hand out a file of a deleted template or fail blank.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "actor.legal-admin clones the fixture as 'QA test only - template-word-and-download - <run> - gone' and shares it with actor.lawyer as Editor",
+    "signed in as actor.lawyer in one browser, actor.legal-admin in another"
+   ],
+   "steps": [
+    "actor.lawyer opens the clone's page",
+    "actor.legal-admin deletes the clone and lets its message go",
+    "with no reload, actor.lawyer presses Download in the header"
+   ],
+   "expected": [
+    "screen: actor.lawyer's page shows 'This template has been deleted.' with the way back to the list",
+    "screen: no 'Downloading' message shows",
+    "fail if: a file arrives, a blank page or 'not found' shows, or a raw id shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends",
+     "quote": "the page that sent it shall show \"This template has been deleted.\" with the way back to the list"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.k.deleted-link",
+     "quote": "legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-and-open-in-word-on-a-deleted-template-say-so"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - template-word-and-download - <run> - gone, a clone deleted by the case",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "book changed on main: the header Download is gone from Clavia mode (dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle), pending q.legal-template-a-download-on-the-template-page-in-clavia-mode; Open in Word on a deleted template is run whole by proof.template-download-and-open-in-word-on-a-deleted-template-say-so"
+  },
+  {
+   "id": "qa.ui.template-word-and-download.header-download-long-name-message",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.download",
+   "state": "long-content",
+   "title": "The header Download of a 150-character template shows its whole name in the message and names the file with all 150 characters",
+   "description": "The agreed proof checks the long name on the list's Download; the header's button runs the same download from the page and its message must fit too.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 7 - Mutual non-disclosure agreement for long names Mutual non-disclosure agreement for long names Mutual n' exists (exactly 150 characters): Published v1, owned by actor.lawyer",
+    "signed in as actor.lawyer, the owner"
+   ],
+   "steps": [
+    "open the long template's page at 1280 px wide",
+    "press Download in the header",
+    "read the message and the saved file's name"
+   ],
+   "expected": [
+    "screen: the message 'Downloading <the 150-character name>.docx' stays inside the message area, wrapping or ending in an ellipsis, with its close button whole",
+    "screen: the saved file is named '<the 150-character name>.docx' with no character cut",
+    "fail if: the message spills out of its box, the close button is cut, or the file name is cut"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.a-docx-with-placeholders-in-the-style",
+     "quote": "hand the person's browser a .docx named"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.t.downloading",
+     "quote": "Downloading <name>.docx"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-a-long-name-in-the-list-fits-at-two-widths"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "book changed on main: the header Download is gone from Clavia mode (dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle), pending q.legal-template-a-download-on-the-template-page-in-clavia-mode; the long name's row Download is qa.ui.template-word-and-download.row-menu-download-at-1024-and-768"
+  },
+  {
+   "id": "qa.ui.template-word-and-download.header-open-in-word-whole-at-1024-and-768",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "narrow",
+   "title": "At 1024 and 768 px wide the header's Open in Word stays whole and inside the header next to a long name",
+   "description": "The agreed proof measures 1280 and 390 px; laptops and tablets in portrait sit at 1024 and 768, where the header is tightest with the side panel open.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "'QA test only - template-word-and-download - 7 - Mutual non-disclosure agreement for long names Mutual non-disclosure agreement for long names Mutual n' exists (exactly 150 characters): Published v1, owned by actor.lawyer",
+    "signed in as actor.lawyer, the owner"
+   ],
+   "steps": [
+    "open the long template's page at 1024 px wide",
+    "measure the header's children",
+    "resize to 768 px and measure again"
+   ],
+   "expected": [
+    "screen: at both widths Open in Word's box lies wholly inside the header and the window, its text on one line",
+    "screen: the name ends in an ellipsis and no header child overlaps another",
+    "fail if: Open in Word wraps, is cut, is pushed off screen, or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.template-page.open-in-word",
+     "quote": "the header, on the right, after Comments"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.t.menu-item",
+     "quote": "Open in Word"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-open-in-word-button-stays-whole-with-a-long-name-at-two-widths"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-word-and-download.open-in-word-keeps-the-clavia-tab",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "transition",
+   "title": "Open in Word opens Word in a new tab and leaves the template page where it was, with no jump or reload",
+   "description": "The lawyer comes back to Clavia to watch the page follow Word. If the press reloads or moves the page, they lose their place and the side panel they had open.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.legal-admin, the owner",
+    "the Fields tab is open in the side panel"
+   ],
+   "steps": [
+    "open /templates/<key of the fixture>",
+    "note the address, the scroll position and the open tab",
+    "press Open in Word",
+    "come back to the first tab"
+   ],
+   "expected": [
+    "screen: a new browser tab opens for Word",
+    "screen: the first tab keeps the same address, the same scroll position within 10 px and the Fields tab open; the page was not drawn again from blank",
+    "fail if: the Clavia tab itself navigates to Word, reloads, or loses its panel or scroll"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection",
+     "quote": "open the template's Word file in Word in a new tab"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-word-and-download.header-button-by-keys",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "keyboard",
+   "title": "Tab reaches the header's Open in Word after Comments, and Enter or Space presses it",
+   "description": "A person who works by keyboard must reach the way to Word and the file. The Templates screens follow the Intake list's keys.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.lawyer, an Editor"
+   ],
+   "steps": [
+    "open /templates/<key of the fixture>",
+    "press Tab from the page start until Open in Word in the header has focus",
+    "press Enter and close the Word tab it opens",
+    "Tab back to it and press Space, and close the Word tab"
+   ],
+   "expected": [
+    "screen: Open in Word gets a visible focus ring when Tab reaches it, after Comments in the Tab order",
+    "screen: Enter opens one new Word tab and Space opens one again, and the template page stays where it was",
+    "fail if: Tab skips the button, focus is not visible, or Enter or Space does nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-keys-follow-the-intake-list",
+     "quote": "Tab reaches each control; ↑ ↓ move in a menu or list, Enter or Space picks, and Escape closes it, with focus going back to the control that opened it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-word-and-download.row-menu-download-fifth-before-the-divider",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.templates-list",
+   "action": "legal-template.download",
+   "state": "normal",
+   "title": "A template's row ⋯ holds Download fifth, just before the divider, for each of the three roles",
+   "description": "Download is how anyone takes a copy. If it moves or is missing for one role, that person has no way to get the file.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in, in turn, as actor.legal-admin (owner), actor.lawyer (Editor) and actor.requester (Commenter)"
+   ],
+   "steps": [
+    "open /templates and search 'QA test only - template-word-and-download - 1'",
+    "press the row's ⋯",
+    "read the menu items in order"
+   ],
+   "expected": [
+    "screen: for each of the three, the menu holds an item reading exactly 'Download', the last item before the divider",
+    "screen: for the owner it is the fifth item",
+    "fail if: Download is missing for any of them, reads other words, or sits after the divider"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.row-download",
+     "quote": "ours: the row menu, fifth, before the divider"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-may",
+     "quote": "offer Download in the row ⋯ of every template the person may see, in any status"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-word-and-download.row-download-message-and-close",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.templates-list",
+   "action": "legal-template.download",
+   "state": "words",
+   "title": "The row's Download shows 'Downloading <name>.docx' in the one message area, with a close button",
+   "description": "The row ⋯ is where everyone who may see a template takes a copy; since 30 Nov the template page's header has no Download by rule. The message is how a person knows the file is on its way.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 5' exists: Published v1, owned by actor.lawyer, on nobody's share list",
+    "signed in as actor.requester, a Non-legal person on no share list"
+   ],
+   "steps": [
+    "open /templates and search 'QA test only - template-word-and-download - 5'",
+    "press the row's ⋯ and Download",
+    "read the message, then press its close button"
+   ],
+   "expected": [
+    "screen: the message reads exactly 'Downloading QA test only - template-word-and-download - 5.docx'",
+    "screen: the message sits in the one message area and carries a close button; pressing it removes the message",
+    "fail if: the words differ by a letter, two messages show, or there is no close button"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.t.downloading",
+     "quote": "Downloading <name>.docx"
+    },
+    {
+     "kind": "conv",
+     "ref": "conv.messages.r.every-message-uses-the-one-message-area",
+     "quote": "shall give each message a close button"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-gives-priya-the-published-version-in-its-style"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-word-and-download.row-download-failure-says-why",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.templates-list",
+   "action": "legal-template.download",
+   "state": "error",
+   "title": "When the row's Download fails, the message area says it failed with a reason, and the list stays as it was",
+   "description": "A Non-legal person who downloads from the list and gets nothing cannot tell whether to wait or try again.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 5' exists: Published v1, owned by actor.lawyer, on nobody's share list",
+    "signed in as actor.requester",
+    "the browser driver makes the download call answer a server error"
+   ],
+   "steps": [
+    "open /templates and search 'QA test only - template-word-and-download - 5'",
+    "press the row's ⋯ and Download",
+    "read the message area"
+   ],
+   "expected": [
+    "screen: the one message area holds exactly 1 message; its text does not start 'Downloading' and holds at least 3 words; it carries a close button",
+    "screen: the list still shows the row 'QA test only - template-word-and-download - 5' and the search box still holds that name",
+    "fail if: the message area is empty, the message holds a 3-digit status code or an id starting 'e_', or the list empties"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "the book gives no words for a failed Download from the row"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-word-and-download.row-menu-download-at-1024-and-768",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.templates-list",
+   "action": "legal-template.download",
+   "state": "narrow",
+   "title": "At 1024 and 768 px wide the row menu with Download opens wholly inside the window on a 150-character name",
+   "description": "The agreed proof measures 1280 and 390 px; the common laptop and tablet widths can push the ⋯ menu off the right edge.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 7 - Mutual non-disclosure agreement for long names Mutual non-disclosure agreement for long names Mutual n' exists (exactly 150 characters): Published v1, owned by actor.lawyer",
+    "signed in as actor.lawyer"
+   ],
+   "steps": [
+    "open /templates at 1024 px wide and search 'QA test only - template-word-and-download - 7'",
+    "press the row's ⋯ and measure the menu",
+    "resize to 768 px and repeat"
+   ],
+   "expected": [
+    "screen: at both widths the ⋯ button and the whole menu, Download included, lie inside the window",
+    "screen: the name cell ends in an ellipsis and the page does not scroll sideways",
+    "fail if: Download is cut, off screen, or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.row-download",
+     "quote": "ours: the row menu, fifth, before the divider"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-a-long-name-in-the-list-fits-at-two-widths"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-word-and-download.row-download-leaves-the-list-still",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.templates-list",
+   "action": "legal-template.download",
+   "state": "transition",
+   "title": "After Download the row menu closes and the list keeps its order and Last updated: nothing moves",
+   "description": "A download writes nothing, so the list sorted by Last updated must not jump. A row that jumps makes a lawyer think they changed the template.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "'QA test only - template-word-and-download - 5' exists: Published v1, owned by actor.lawyer, on nobody's share list",
+    "signed in as actor.legal-admin",
+    "the list is sorted by Last updated, newest first"
+   ],
+   "steps": [
+    "open /templates and note the order of the first 10 rows and the fixture's Last updated",
+    "press the fixture's ⋯ and Download",
+    "wait 5 s"
+   ],
+   "expected": [
+    "screen: the row menu is closed after the press",
+    "screen: the first 10 rows are in the same order and the fixture's Last updated reads as before",
+    "fail if: a row moves, Last updated changes, or the list draws again from blank"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.a-docx-with-placeholders-in-the-style",
+     "quote": "store nothing and write no Activity line"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-word-and-download.row-download-by-keys",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.templates-list",
+   "action": "legal-template.download",
+   "state": "keyboard",
+   "title": "On the list, ⋯ opens by keyboard, ↓ reaches Download, Enter downloads and focus goes back to ⋯",
+   "description": "Keyboard users must reach Download in the row menu. The Templates list follows the Intake list's keys.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 5' exists: Published v1, owned by actor.lawyer, on nobody's share list",
+    "signed in as actor.requester"
+   ],
+   "steps": [
+    "open /templates and search 'QA test only - template-word-and-download - 5'",
+    "Tab to the row's ⋯ and press Enter",
+    "press ↓ until Download has focus and press Enter",
+    "open it again and press Escape"
+   ],
+   "expected": [
+    "screen: Enter on Download shows 'Downloading QA test only - template-word-and-download - 5.docx' and closes the menu",
+    "screen: Escape closes the menu and focus returns to the row's ⋯",
+    "fail if: Download cannot be reached by ↓, Enter does nothing, or focus is lost after Escape"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-keys-follow-the-intake-list",
+     "quote": "Tab reaches each control; ↑ ↓ move in a menu or list, Enter or Space picks, and Escape closes it, with focus going back to the control that opened it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-word-and-download.download-from-the-row",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.templates-list",
+   "action": "legal-template.download",
+   "state": "happy",
+   "title": "An Editor's Download from the row ⋯ gives '<name>.docx' with the draft's clause 10 and no suggestion or comment",
+   "description": "The button must send the download call and the Editor must get the draft they work on. The agreed proofs cover the owner and the Commenter; this runs the press end to end for the Editor.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.lawyer, an Editor of the template"
+   ],
+   "steps": [
+    "open /templates and search 'QA test only - template-word-and-download - 1'",
+    "press the row's ⋯ and Download",
+    "open the saved file"
+   ],
+   "expected": [
+    "screen: 'Downloading QA test only - template-word-and-download - 1.docx' shows",
+    "stored: the saved file is named 'QA test only - template-word-and-download - 1.docx', holds clause 10 'QA draft only clause' and [Counterparty] in clauses 1 and 7",
+    "stored: the file holds 0 tracked changes and 0 comments",
+    "fail if: clause 10 is missing, a tracked change or comment is in the file, or no file arrives"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-gets-which-version",
+     "quote": "give the owner, a Legal Admin or an Editor the draft as it stands, and everyone else, a Commenter included, the last published version"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.what-a-download-holds",
+     "quote": "with no waiting suggestion as a tracked change and no comment thread"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.t.downloading",
+     "quote": "Downloading <name>.docx"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-gives-the-draft-to-the-owner-admin-and-editor-and-v1-to-a-commenter"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-word-and-download.open-in-word-from-the-header",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "happy",
+   "title": "The owner's Open in Word opens the template's Word file in a new tab and Activity's top line reads 'You opened in Word'",
+   "description": "The button must start the open and write the one Activity line. The agreed proof covers the first-ever open; this checks a template whose file already exists is opened, not made again.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "the fixture was opened in Word once before, so its Word file exists",
+    "signed in as actor.legal-admin, the owner"
+   ],
+   "steps": [
+    "open /templates/<key of the fixture>",
+    "press Open in Word",
+    "come back to the Clavia tab and open Activity"
+   ],
+   "expected": [
+    "screen: a new tab opens Word on 'QA test only - template-word-and-download - 1.docx'",
+    "screen: Activity's top line reads 'You opened in Word'",
+    "stored: the SharePoint library folder still holds exactly one file for the fixture",
+    "fail if: no Word tab opens, a second file is made, or Activity has no new line"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection",
+     "quote": "open the template's Word file in Word in a new tab"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.a-templates-file-is-made-once",
+     "quote": "reuse that same file on every later open, by anyone"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.x.grace-opens-the-nda-first",
+     "quote": "You opened in Word"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-first-open-in-word-makes-the-one-folder-and-the-file",
+    "proof.tpl-open-in-word-makes-the-file-once-through-the-one-sharepoint-connection"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-word-and-download.an-empty-draft-opens-as-an-empty-file",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "empty-input",
+   "title": "Open in Word on a draft whose wording is empty opens an empty Word file, with no error",
+   "description": "A lawyer may start a template straight in Word. If an empty draft refuses to open, Word mode has no way to begin one.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "actor.legal-admin makes a Draft 'QA test only - template-word-and-download - <run> - empty' and clears all its wording",
+    "signed in as actor.legal-admin"
+   ],
+   "steps": [
+    "open the empty draft's page",
+    "press Open in Word",
+    "last: actor.legal-admin deletes what this case made"
+   ],
+   "expected": [
+    "screen: a Word tab opens on 'QA test only - template-word-and-download - <run> - empty.docx'",
+    "stored: the file holds no paragraph of wording",
+    "fail if: an error shows, no tab opens, or the file holds words the draft did not"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.k.empty-input",
+     "quote": "a template with empty wording opens as an empty file"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - template-word-and-download - <run> - empty, deleted at the end",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-word-and-download.a-name-a-file-cannot-hold",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.templates-list",
+   "action": "legal-template.download",
+   "state": "bad-input",
+   "title": "Download of a template named with / : ? gives a file whose name keeps the rest of the name and ends in .docx",
+   "description": "Template names are free text; a slash or colon cannot be in a file name. The book says only '<name>.docx', so what the file is called is the PM's.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "actor.legal-admin clones the fixture as 'QA test only - template-word-and-download - <run> - A/B: v2?'",
+    "signed in as actor.legal-admin"
+   ],
+   "steps": [
+    "open /templates and search for the clone",
+    "press its ⋯ and Download",
+    "read the message and the saved file's name",
+    "last: actor.legal-admin deletes what this case made"
+   ],
+   "expected": [
+    "screen: the message reads exactly 'Downloading QA test only - template-word-and-download - <run> - A/B: v2?.docx'",
+    "stored: one file is saved, its name ending '.docx' and holding 'QA test only - template-word-and-download' and 'v2'",
+    "fail if: no file is saved, the browser saves it with no .docx, or the name is cut at the slash"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "the book says the file is named '<name>.docx' and does not say what happens to characters a file name cannot hold"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.t.downloading",
+     "quote": "Downloading <name>.docx"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: the clone, deleted at the end",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-word-and-download.a-closed-session-with-no-change-brings-nothing",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.reclaim-into-the-draft",
+   "state": "after",
+   "title": "A Word session closed with no change brings nothing in: Last updated, the wording and the versions stay as they were",
+   "description": "Opening a file to read it must not mark the template as changed. A moved Last updated sends people looking for a change that is not there.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.legal-admin, the owner"
+   ],
+   "steps": [
+    "open the fixture's page and note Last updated, the version detail and the Versions list",
+    "press Open in Word and close the Word tab with no change",
+    "wait the idle length",
+    "reload the page"
+   ],
+   "expected": [
+    "screen: Last updated, the version detail and the Versions list read as before",
+    "screen: the wording is the same, word for word",
+    "fail if: Last updated moves, a version is added, or the wording changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.reclaim-into-the-draft.k.empty-input",
+     "quote": "a session whose file did not change brings nothing in and is only stamped closed"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-word-and-download.open-in-word-writes-one-activity-line",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "history",
+   "title": "An Editor's Open in Word writes one 'opened in Word' line, and the Download before it writes none",
+   "description": "Activity is where the owner sees who touched the template. A missing line hides who opened it; a download line would say something that is not a change.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.lawyer, an Editor; actor.legal-admin in another browser"
+   ],
+   "steps": [
+    "actor.legal-admin opens the fixture's Activity and counts its lines",
+    "actor.lawyer presses the row's ⋯ and Download, then opens the page and presses Open in Word",
+    "actor.legal-admin reloads Activity"
+   ],
+   "expected": [
+    "screen: Activity holds exactly 1 more line than before; its text holds 'opened in Word' and actor.lawyer's display name",
+    "screen: no line names a download",
+    "fail if: no line, two lines, or a download line is added"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.a-docx-with-placeholders-in-the-style",
+     "quote": "store nothing and write no Activity line"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection",
+     "quote": "write the Activity line \"opened in Word\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.a-legal-admin-not-on-the-list-opens-in-word",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "who-may",
+   "title": "A Legal Admin who neither owns nor is shared a draft is offered Open in Word on it",
+   "description": "Legal Admins change every template. If the button shows only to owners and Editors, an admin covering for an absent lawyer is stuck.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "'QA test only - template-word-and-download - 3' exists: a Draft never published, owned by actor.lawyer, on nobody's share list",
+    "signed in as actor.legal-admin"
+   ],
+   "steps": [
+    "open /templates, view Draft, search 'QA test only - template-word-and-download - 3' and open it",
+    "read the header"
+   ],
+   "expected": [
+    "screen: the header shows 'Open in Word' after Comments",
+    "fail if: Open in Word is missing or greyed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.who-may-and-in-which-mode",
+     "quote": "offer Open in Word to the template's owner, Legal Admins and Editors"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-open-in-word-for-owner-admin-and-editor-and-never-for-a-commenter"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.an-editor-is-offered-open-in-word",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "who-may",
+   "title": "An Editor is offered Open in Word and Download in Word mode",
+   "description": "Editors change the draft directly since 27 Nov, in Word as in Clavia; if they lose the button they fall back to typing nowhere, as the content is read only in Clavia.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.lawyer, an Editor"
+   ],
+   "steps": [
+    "open /templates/<key of the fixture>",
+    "read the header",
+    "go back to the list and open the row's ⋯"
+   ],
+   "expected": [
+    "screen: the header shows 'Open in Word'",
+    "screen: the row ⋯ holds Download",
+    "fail if: either is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.who-may-and-in-which-mode",
+     "quote": "offer Open in Word to the template's owner, Legal Admins and Editors"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.in-word-mode-the-content-is-read-only-in-clavia",
+     "quote": "Publish, Versions (view and Restore this version), Share, Archive, Restore, Delete, Clone, Download, comments and the Details tab still work in Clavia"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.a-commenter-has-no-open-in-word-but-downloads",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "who-may",
+   "title": "In Word mode a Commenter sees no Open in Word, not even greyed, and still downloads from the row",
+   "description": "The agreed proof checks the hidden button; the Commenter must still be able to take a copy, which the header no longer offers them in Word mode.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.requester, a Commenter"
+   ],
+   "steps": [
+    "open /templates/<key of the fixture> and read the header",
+    "go to /templates, press the row's ⋯ and Download"
+   ],
+   "expected": [
+    "screen: the header holds no Open in Word and no greyed button in its place",
+    "screen: the row ⋯ holds Download and pressing it shows 'Downloading QA test only - template-word-and-download - 1.docx'",
+    "fail if: Open in Word shows in any state, or Download is missing from the row"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.a-commenter-is-not-offered-open-in-word",
+     "quote": "not show Open in Word, nor a disabled one, to a Commenter or to anyone else who may not change the template"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.in-word-mode-the-content-is-read-only-in-clavia",
+     "quote": "Publish, Versions (view and Restore this version), Share, Archive, Restore, Delete, Clone, Download, comments and the Details tab still work in Clavia"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-open-in-word-for-owner-admin-and-editor-and-never-for-a-commenter"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.access.template-word-and-download.a-published-only-reader-has-no-open-in-word"
+   ]
+  },
+  {
+   "id": "qa.access.template-word-and-download.no-open-in-word-on-an-archived-template",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "who-may",
+   "title": "The owner of an Archived template sees no Open in Word and keeps Download in the row",
+   "description": "An Archived template is read only; Word would let its owner change it behind Clavia's back. The agreed proof checks it for one owner; this adds the row's Download as the owner sees it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "'QA test only - template-word-and-download - 4' exists: Archived (it was Published v1), owned by actor.lawyer, on nobody's share list",
+    "signed in as actor.lawyer, the owner"
+   ],
+   "steps": [
+    "open /templates, view Archived, open the fixture",
+    "read the header",
+    "go back and open the row's ⋯"
+   ],
+   "expected": [
+    "screen: the header holds no Open in Word",
+    "screen: the row ⋯ holds Download",
+    "fail if: Open in Word shows, or Download is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.not-for-a-read-only-template",
+     "quote": "offer no Open in Word, and Download stays the way to take a copy"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-no-open-in-word-on-an-archived-template-or-an-older-version"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.a-suggestion-on-words-changed-in-word-is-marked",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.reclaim-into-the-draft",
+   "state": "ripple",
+   "title": "A waiting suggestion whose words were changed in Word stays, marked 'The text changed since this was suggested'",
+   "description": "An owner must not accept a suggestion against words that are no longer there without being told. Losing the suggestion would lose an Editor's work.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "actor.legal-admin clones the fixture as 'QA test only - template-word-and-download - <run> - ripple' (a clone carries no suggestion and no share list) and shares it with actor.lawyer as Editor",
+    "actor.lawyer opens the clone in Word, turns Track changes on, changes one word of clause 2, closes Word, and the idle length passes, so 1 waiting suggestion by actor.lawyer sits on clause 2",
+    "signed in as actor.legal-admin"
+   ],
+   "steps": [
+    "open the clone's page and press Open in Word",
+    "in Word, with Track changes off, rewrite the rest of the sentence of clause 2 that holds the tracked change",
+    "close Word and wait the idle length",
+    "reload the page and point at the suggestion on clause 2",
+    "last: actor.legal-admin deletes the clone"
+   ],
+   "expected": [
+    "screen: the suggestion still shows, marked exactly 'The text changed since this was suggested'",
+    "screen: clause 2 reads as rewritten in Word",
+    "fail if: the suggestion is gone, or it carries no mark"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.reclaim-into-the-draft~legal-template-suggestion.l.template",
+     "quote": "a waiting suggestion on words changed in Word stays, marked \"The text changed since this was suggested\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: the clone, deleted at the end",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.a-thread-on-words-changed-in-word-stays",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.reclaim-into-the-draft",
+   "state": "ripple",
+   "title": "A comment thread whose words were taken out in Word stays in Comments, with nothing highlighted",
+   "description": "Comments hold the reasons behind the wording. Losing a thread because its words changed loses that record.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "actor.legal-admin clones the fixture as 'QA test only - template-word-and-download - <run> - thread' (a clone carries no thread) and, on the clone's page, selects the first sentence of clause 3 and sends the comment 'QA thread on clause 3' (comments still work in Word mode)",
+    "signed in as actor.legal-admin"
+   ],
+   "steps": [
+    "open the clone's page and press Open in Word",
+    "in Word delete the first sentence of clause 3, the words the thread is on",
+    "close Word and wait the idle length",
+    "reload and open Comments",
+    "last: actor.legal-admin deletes the clone"
+   ],
+   "expected": [
+    "screen: Comments holds the thread whose first comment reads exactly 'QA thread on clause 3'",
+    "screen: the wording holds 0 highlighted ranges for that thread",
+    "fail if: the thread is gone, or any words are highlighted for it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.reclaim-into-the-draft~legal-template-comment.l.template",
+     "quote": "a thread whose words were changed away in Word stays, with nothing highlighted"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: the clone, deleted at the end",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.after-the-close-no-one-counts-as-in-word",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.reclaim-into-the-draft",
+   "state": "ripple",
+   "title": "After a Word session closes, the template no longer counts as open in Word: Publish is not stopped by it",
+   "description": "Publish is stopped while someone is in Word. If the closed session still counts, the owner can never publish.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "actor.legal-admin clones the fixture as 'QA test only - template-word-and-download - <run> - close'",
+    "signed in as actor.legal-admin"
+   ],
+   "steps": [
+    "open the clone, press Open in Word and change one word in Word",
+    "close Word and wait the idle length",
+    "reload the page and press Publish",
+    "last: actor.legal-admin deletes what this case made"
+   ],
+   "expected": [
+    "screen: the publish box opens and its button reads 'Publish v1'",
+    "screen: no line on the page says Word editing is still going on",
+    "fail if: the press is stopped with the Word editing warning after the session closed, or the box does not open"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.reclaim-into-the-draft~legal-template.l.editor-session-users",
+     "quote": "the people who had the file open no longer count as in Word"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft",
+     "quote": "once the session closes and its changes are in the draft, Publish works"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template-version",
+     "quote": "a draft that holds no version yet (a clone) gets v1 at its first Publish"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: the clone, deleted at the end",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.a-second-open-after-the-close-opens-the-same-file",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.reclaim-into-the-draft",
+   "state": "part-way",
+   "title": "Open in Word after a session closed opens the same file again, holding the changes brought back",
+   "description": "A lawyer returns the next day. A new file would lose the link to what they did; an old one would show stale words.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "actor.legal-admin clones the fixture as 'QA test only - template-word-and-download - <run> - again'",
+    "signed in as actor.legal-admin"
+   ],
+   "steps": [
+    "open the clone, press Open in Word, add 'QA again' to clause 4 and close Word",
+    "wait the idle length and reload",
+    "press Open in Word again",
+    "last: actor.legal-admin deletes what this case made"
+   ],
+   "expected": [
+    "screen: the Word tab opens a file of the same name, and clause 4 holds 'QA again'",
+    "stored: the library folder holds one file for the clone",
+    "fail if: a second file is made, or clause 4 lacks 'QA again'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.reclaim-into-the-draft~legal-template.s.open-in-word",
+     "quote": "their next Open in Word opens the same file again"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: the clone, deleted at the end",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.someone-joins-a-file-another-has-open",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "part-way",
+   "title": "While the owner is in Word, an Editor's Open in Word takes them into the same file and the owner goes on",
+   "description": "Two people in Word on one template must share one file; a second copy would make the later close overwrite the earlier.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "actor.legal-admin clones the fixture 'QA test only - template-word-and-download - 1' as 'QA test only - template-word-and-download - <run> - join', so the shared fixture is not changed, and shares it with actor.lawyer as Editor",
+    "actor.legal-admin has the clone open in Word",
+    "signed in as actor.lawyer, an Editor of the clone"
+   ],
+   "steps": [
+    "open the clone's page",
+    "press Open in Word",
+    "actor.legal-admin types one word in Word",
+    "last: both close Word, wait the idle length, and actor.legal-admin deletes the clone"
+   ],
+   "expected": [
+    "screen: actor.lawyer's Word tab opens the same file name",
+    "screen: actor.lawyer sees actor.legal-admin's word appear in the file",
+    "stored: the library folder holds one file for the clone",
+    "fail if: a second file is made or the owner's Word session ends"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor~kind.legal-template-editor.sharepoint",
+     "quote": "others already in it go on, in the same file"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.a-templates-file-is-made-once",
+     "quote": "reuse that same file on every later open, by anyone"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - template-word-and-download - <run> - join, a clone deleted in the last step",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.archive-while-someone-is-in-word",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "part-way",
+   "title": "Archiving a template while an Editor is in Word brings their changes into the draft before it turns read only",
+   "description": "Archive must not lose the work of someone still in Word. Their changes come in first, then the template locks.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "actor.legal-admin clones the fixture as 'QA test only - template-word-and-download - <run> - archive' and shares it with actor.lawyer as Editor",
+    "actor.lawyer has the clone open in Word and changed clause 5 to read 'QA archived change', Track changes off"
+   ],
+   "steps": [
+    "actor.legal-admin opens the clone and archives it from Name ▾",
+    "actor.legal-admin opens the Archived clone",
+    "last: actor.legal-admin deletes what this case made"
+   ],
+   "expected": [
+    "screen: clause 5 reads 'QA archived change'",
+    "screen: the header holds no Open in Word",
+    "fail if: clause 5 lacks the change, or Open in Word still shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.r.an-open-word-session-goes-into-the-draft-first",
+     "quote": "bring the session's changes into the draft, the owner's, a Legal Admin's and an Editor's alike"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.not-for-a-read-only-template",
+     "quote": "offer no Open in Word, and Download stays the way to take a copy"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: the clone, deleted at the end",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.an-editor-removed-while-in-word",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.reclaim-into-the-draft",
+   "state": "part-way",
+   "title": "An Editor taken off the share list while in Word has their next change refused; what came back before stays",
+   "description": "Removing someone must stop their changes at once, without throwing away what they already did.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "actor.legal-admin clones the fixture as 'QA test only - template-word-and-download - <run> - removed' and shares it with actor.lawyer as Editor",
+    "actor.lawyer has it open in Word and changed clause 6 to 'QA before removal', which reached the page"
+   ],
+   "steps": [
+    "actor.legal-admin removes actor.lawyer from Share",
+    "actor.lawyer changes clause 8 to 'QA after removal' in Word",
+    "wait the idle length; actor.legal-admin reloads",
+    "last: actor.legal-admin deletes what this case made"
+   ],
+   "expected": [
+    "screen: clause 6 reads 'QA before removal'",
+    "screen: clause 8 does not read 'QA after removal'",
+    "fail if: clause 8 takes the change, or clause 6 loses it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.share.r.a-removed-editors-work-in-progress",
+     "quote": "refuse their next change from that Word session, tracked or not"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: the clone, deleted at the end",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.mode-switch-while-someone-is-in-word",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "part-way",
+   "title": "Switching to Clavia mode while someone is in Word lets their session go on, and the header then holds no Open in Word",
+   "description": "A Legal Admin may switch the setting at any time; a lawyer mid-edit in Word must not lose work, and nobody new should enter Word.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "actor.legal-admin clones the fixture as 'QA test only - template-word-and-download - <run> - switch' and shares it with actor.lawyer as Editor; actor.lawyer has it open in Word"
+   ],
+   "steps": [
+    "actor.legal-admin sets Settings › Templates to Edit in Clavia",
+    "actor.lawyer changes clause 4 to 'QA after switch' in Word and closes it",
+    "wait the idle length; actor.legal-admin opens the clone",
+    "last: actor.legal-admin sets Settings › Templates back to Edit in Word and deletes the clone"
+   ],
+   "expected": [
+    "screen: clause 4 reads 'QA after switch'",
+    "screen: the header holds no control whose text is 'Open in Word', enabled or greyed",
+    "fail if: the Word change is lost, or Open in Word still shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched",
+     "quote": "let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word is gone for every new press"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode",
+     "quote": "show no Open in Word button at all, for anyone, open no Word session"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: the clone, deleted at the end; the setting is set back",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.reload-after-open-in-word",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "reload",
+   "title": "Reloading the template page while it is open in Word shows the changes already made there and keeps Open in Word",
+   "description": "Reload is the first thing a person does when unsure; the page must come back with Word's changes, not the old draft.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "actor.legal-admin clones the fixture 'QA test only - template-word-and-download - 1' as 'QA test only - template-word-and-download - <run> - reload', so the shared fixture is not changed",
+    "signed in as actor.legal-admin, the owner"
+   ],
+   "steps": [
+    "open the clone, press Open in Word and add 'QA reload' to clause 4 in Word",
+    "reload the Clavia tab",
+    "last: close Word, wait the idle length, and actor.legal-admin deletes the clone"
+   ],
+   "expected": [
+    "screen: clause 4 holds 'QA reload'",
+    "screen: the header still shows 'Open in Word'",
+    "fail if: the change is missing after reload, or the button is gone"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.the-page-follows-word",
+     "quote": "follow the changes made there, without a reload, for everyone who has the page open"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - template-word-and-download - <run> - reload, a clone deleted in the last step",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.deep-link-then-download",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.download",
+   "state": "deep-link",
+   "title": "Opening a template's address directly and pressing the header Download gives the person their version",
+   "description": "People share template links in chat. Coming in from a link must give the same download as coming from the list.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.requester, a Commenter"
+   ],
+   "steps": [
+    "paste /templates/<key of the fixture> in a fresh tab",
+    "press Download in the header",
+    "open the file"
+   ],
+   "expected": [
+    "screen: 'Downloading QA test only - template-word-and-download - 1.docx' shows",
+    "stored: the file holds v1, with no clause 10",
+    "fail if: the button is missing, or clause 10 is in the file"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.the-header-download-in-clavia-mode",
+     "quote": "show the header button where Open in Word stands in Word mode as Download to everyone who may see the template"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-gets-which-version",
+     "quote": "give the owner, a Legal Admin or an Editor the draft as it stands, and everyone else, a Commenter included, the last published version"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-header-download-in-clavia-mode-gives-each-their-version"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "book changed on main: the header Download is gone from Clavia mode (dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle), pending q.legal-template-a-download-on-the-template-page-in-clavia-mode; the deep link is now qa.access.template-word-and-download.deep-link-then-open-in-word"
+  },
+  {
+   "id": "qa.access.template-word-and-download.back-after-a-row-download",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.templates-list",
+   "action": "legal-template.download",
+   "state": "back",
+   "title": "Browser Back after a row Download leaves the person where they came from, not on a blank download page",
+   "description": "A download must not add a step to the history. Back that lands on a blank page or nowhere confuses people.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 5' exists: Published v1, owned by actor.lawyer, on nobody's share list",
+    "signed in as actor.requester"
+   ],
+   "steps": [
+    "open /chat, then /templates and search 'QA test only - template-word-and-download - 5'",
+    "press the row's ⋯ and Download",
+    "press browser Back"
+   ],
+   "expected": [
+    "screen: the address is /chat after Back",
+    "fail if: Back stays on /templates, lands on a blank page, or a download address"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "the book does not say a download adds no step to the browser history; this asks that it behaves as every other download"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.second-tab-follows-word",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "second-tab",
+   "title": "A second tab of the same template page follows a change made in Word without a reload",
+   "description": "The agreed proof uses a second person; the same person with two tabs open must not see a stale one.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "actor.legal-admin clones the fixture 'QA test only - template-word-and-download - 1' as 'QA test only - template-word-and-download - <run> - tabs', so the shared fixture is not changed",
+    "signed in as actor.legal-admin, with the clone's page open in two tabs"
+   ],
+   "steps": [
+    "in tab A press Open in Word",
+    "in Word add 'QA two tabs' to clause 4",
+    "wait 10 s and read tab B with no reload",
+    "last: close Word, wait the idle length, and actor.legal-admin deletes the clone"
+   ],
+   "expected": [
+    "screen: tab B's clause 4 holds 'QA two tabs'",
+    "fail if: tab B shows the old clause 4 after 10 s"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.the-page-follows-word",
+     "quote": "follow the changes made there, without a reload, for everyone who has the page open"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-page-follows-a-change-made-in-word-without-a-reload"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - template-word-and-download - <run> - tabs, a clone deleted in the last step",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.slow-3g-download",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.templates-list",
+   "action": "legal-template.download",
+   "state": "slow-network",
+   "title": "Under slow 3G the row Download shows its message and gives exactly one file",
+   "description": "On a hotel network the file takes long; the person must see it is coming and must not end up with two files.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 5' exists: Published v1, owned by actor.lawyer, on nobody's share list",
+    "signed in as actor.requester",
+    "the driver runs slow 3g"
+   ],
+   "steps": [
+    "open /templates and search 'QA test only - template-word-and-download - 5'",
+    "press the row's ⋯ and Download",
+    "wait up to 60 s"
+   ],
+   "expected": [
+    "screen: 'Downloading QA test only - template-word-and-download - 5.docx' shows",
+    "stored: exactly one file named 'QA test only - template-word-and-download - 5.docx' is saved",
+    "fail if: no message, no file, or two files"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.t.downloading",
+     "quote": "Downloading <name>.docx"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.a-docx-with-placeholders-in-the-style",
+     "quote": "hand the person's browser a .docx named"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.offline-download-says-so",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.templates-list",
+   "action": "legal-template.download",
+   "state": "offline",
+   "title": "Pressing Download offline shows a message that it did not work, and no 'Downloading' message",
+   "description": "A download offline cannot work; a message that says it is downloading when nothing will come is a lie the person waits on.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 5' exists: Published v1, owned by actor.lawyer, on nobody's share list",
+    "signed in as actor.requester",
+    "the driver takes the browser offline after the list loads"
+   ],
+   "steps": [
+    "open /templates and search 'QA test only - template-word-and-download - 5'",
+    "go offline",
+    "press the row's ⋯ and Download"
+   ],
+   "expected": [
+    "screen: within 10 s the one message area holds exactly 1 message whose text does not start 'Downloading' and holds at least 3 words",
+    "stored: 0 files are saved",
+    "fail if: 'Downloading QA test only - template-word-and-download - 5.docx' shows, or the message area stays empty for 10 s"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "the book gives no words for Download or Open in Word with no network"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.template-word-and-download.owner-gets-the-draft",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "action": "legal-template.download",
+   "state": "who-may",
+   "title": "The owner's download answers the draft, named '<name>.docx'",
+   "description": "The owner downloads to work on the latest words. Getting v1 would hand them a file without clause 10.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter"
+   ],
+   "steps": [
+    "find the fixture",
+    "download it as the owner"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "search": "QA test only - template-word-and-download - 1",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "k": "$.data.rows[0].key"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.download",
+     "params": {
+      "key": "${k}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.which": "draft",
+       "$.data.fileName": "QA test only - template-word-and-download - 1.docx"
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: the download answers ok with which 'draft' and fileName 'QA test only - template-word-and-download - 1.docx'",
+    "fail if: it answers 'published', a refusal, or another file name"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-gets-which-version",
+     "quote": "give the owner, a Legal Admin or an Editor the draft as it stands, and everyone else, a Commenter included, the last published version"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.a-docx-with-placeholders-in-the-style",
+     "quote": "hand the person's browser a .docx named"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-gives-the-draft-to-the-owner-admin-and-editor-and-v1-to-a-commenter"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.template-word-and-download.editor-gets-the-draft",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "action": "legal-template.download",
+   "state": "who-may",
+   "title": "An Editor's download answers the draft",
+   "description": "Editors change the draft; a published copy would be out of date the moment they open it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter"
+   ],
+   "steps": [
+    "find the fixture as the owner",
+    "download it as the Editor"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "search": "QA test only - template-word-and-download - 1",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "k": "$.data.rows[0].key"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.download",
+     "params": {
+      "key": "${k}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.which": "draft"
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: the Editor's download answers ok with which 'draft'",
+    "fail if: it answers 'published' or a refusal"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-gets-which-version",
+     "quote": "give the owner, a Legal Admin or an Editor the draft as it stands, and everyone else, a Commenter included, the last published version"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-gives-the-draft-to-the-owner-admin-and-editor-and-v1-to-a-commenter"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.template-word-and-download.commenter-gets-the-published-version",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "action": "legal-template.download",
+   "state": "who-may",
+   "title": "A Commenter's download answers the published version 1, not the draft",
+   "description": "A Commenter may read the draft on the page but must not take it away as a file; the draft is not agreed wording.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter"
+   ],
+   "steps": [
+    "find the fixture as the owner",
+    "download it as the Commenter"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "search": "QA test only - template-word-and-download - 1",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "k": "$.data.rows[0].key"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.download",
+     "params": {
+      "key": "${k}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.which": "published",
+       "$.data.version": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: the Commenter's download answers ok with which 'published' and version 1",
+    "fail if: it answers 'draft' or a refusal"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-gets-which-version",
+     "quote": "give the owner, a Legal Admin or an Editor the draft as it stands, and everyone else, a Commenter included, the last published version"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-gives-the-draft-to-the-owner-admin-and-editor-and-v1-to-a-commenter"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.template-word-and-download.a-reader-on-no-list-gets-the-published-version",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "action": "legal-template.download",
+   "state": "who-may",
+   "title": "A Non-legal person on no share list gets the published version of a Published template",
+   "description": "Everyone sees a Published template and may download it. A refusal would block a requester from the paper they need.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - template-word-and-download - 5' exists: Published v1, owned by actor.lawyer, on nobody's share list"
+   ],
+   "steps": [
+    "find the fixture as its owner",
+    "download it as actor.requester"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - template-word-and-download - 5",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "k": "$.data.rows[0].key"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.download",
+     "params": {
+      "key": "${k}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.which": "published"
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: actor.requester's download answers ok with which 'published'",
+    "fail if: it is refused or answers 'draft'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-gets-which-version",
+     "quote": "give the owner, a Legal Admin or an Editor the draft as it stands, and everyone else, a Commenter included, the last published version"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-may",
+     "quote": "offer Download in the row ⋯ of every template the person may see, in any status"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-gives-priya-the-published-version-in-its-style"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.template-word-and-download.a-legal-admin-downloads-a-draft-not-shared",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "action": "legal-template.download",
+   "state": "who-may",
+   "title": "A Legal Admin downloads someone else's unshared draft and gets the draft",
+   "description": "Legal Admins see and manage every template; a refusal would stop an admin preparing a template for a lawyer.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "'QA test only - template-word-and-download - 3' exists: a Draft never published, owned by actor.lawyer, on nobody's share list"
+   ],
+   "steps": [
+    "find the draft as its owner",
+    "download it as actor.legal-admin"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "draft",
+      "search": "QA test only - template-word-and-download - 3",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "k": "$.data.rows[0].key"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.download",
+     "params": {
+      "key": "${k}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.which": "draft"
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: actor.legal-admin's download answers ok with which 'draft'",
+    "fail if: it is refused or answers 'published'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-gets-which-version",
+     "quote": "give the owner, a Legal Admin or an Editor the draft as it stands, and everyone else, a Commenter included, the last published version"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.template-word-and-download.a-requester-may-not-download-an-unshared-draft",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "action": "legal-template.download",
+   "state": "not-allowed",
+   "title": "A Non-legal person not on a draft's list gets a refusal with no file",
+   "description": "The agreed proof uses a lawyer; a Non-legal person is refused by the same rule and must leak nothing either.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - template-word-and-download - 3' exists: a Draft never published, owned by actor.lawyer, on nobody's share list"
+   ],
+   "steps": [
+    "find the draft as its owner",
+    "download it as actor.requester"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "draft",
+      "search": "QA test only - template-word-and-download - 3",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "k": "$.data.rows[0].key"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.download",
+     "params": {
+      "key": "${k}"
+     },
+     "expect": {
+      "ok": false,
+      "absent": [
+       "$.data.file",
+       "$.data.fileName"
+      ]
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: actor.requester's download is refused with no file",
+    "fail if: it answers ok or holds a file or a name"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-may",
+     "quote": "refuse a download of a template they may not see"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-of-a-draft-nora-may-not-see-is-refused"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.api.template-word-and-download.a-lawyer-may-not-download-an-unshared-draft"
+   ]
+  },
+  {
+   "id": "qa.api.template-word-and-download.a-requester-may-not-download-an-unshared-archived",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "action": "legal-template.download",
+   "state": "not-allowed",
+   "title": "A Non-legal person on no list gets a refusal for an Archived template, which is seen as a draft is",
+   "description": "An Archived template is seen only by the owner, admins and its share list; a reader of the old published version may not take it.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - template-word-and-download - 4' exists: Archived (it was Published v1), owned by actor.lawyer, on nobody's share list"
+   ],
+   "steps": [
+    "find it as its owner",
+    "download it as actor.requester"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "archived",
+      "search": "QA test only - template-word-and-download - 4",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "k": "$.data.rows[0].key"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.download",
+     "params": {
+      "key": "${k}"
+     },
+     "expect": {
+      "ok": false,
+      "absent": [
+       "$.data.file"
+      ]
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: actor.requester's download is refused with no file",
+    "fail if: it answers ok or holds a file"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-may",
+     "quote": "refuse a download of a template they may not see"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.c.may-see",
+     "quote": "An Archived template is seen by the same people as a draft"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.template-word-and-download.the-owner-downloads-an-archived-template",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "action": "legal-template.download",
+   "state": "happy",
+   "title": "The owner's download of an Archived template answers a file",
+   "description": "Download stays the way to take a copy of a read-only template; a refusal leaves the owner with no copy at all.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "'QA test only - template-word-and-download - 4' exists: Archived (it was Published v1), owned by actor.lawyer, on nobody's share list"
+   ],
+   "steps": [
+    "find it",
+    "download it as the owner"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "archived",
+      "search": "QA test only - template-word-and-download - 4",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "k": "$.data.rows[0].key"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.download",
+     "params": {
+      "key": "${k}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.fileName": "QA test only - template-word-and-download - 4.docx"
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: the download answers ok with fileName 'QA test only - template-word-and-download - 4.docx'",
+    "fail if: it is refused"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.not-for-a-read-only-template",
+     "quote": "offer no Open in Word, and Download stays the way to take a copy"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-may",
+     "quote": "offer Download in the row ⋯ of every template the person may see, in any status"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-no-open-in-word-on-an-archived-template-or-an-older-version"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.template-word-and-download.a-commenter-gets-a-never-published-draft",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "action": "legal-template.download",
+   "state": "empty-input",
+   "title": "A Commenter's download of a never-published draft answers the draft, not a refusal",
+   "description": "With no published version there is nothing else to give; the PM chose that the draft's accepted wording is given.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - template-word-and-download - 2' exists: a Draft never published, owned by actor.legal-admin, shared with actor.requester as Commenter, with 1 waiting suggestion by actor.legal-admin"
+   ],
+   "steps": [
+    "find the draft as its owner",
+    "download it as the Commenter"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "draft",
+      "search": "QA test only - template-word-and-download - 2",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "k": "$.data.rows[0].key"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.download",
+     "params": {
+      "key": "${k}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.which": "draft"
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: the Commenter's download answers ok with which 'draft'",
+    "fail if: it is refused"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.when-there-is-no-version-for-them",
+     "quote": "give them the draft's accepted wording, since there is no published version to give"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-of-a-never-published-draft-gives-lena-its-accepted-wording"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.flow.template-word-and-download.a-commenter-downloads-a-never-published-draft"
+   ]
+  },
+  {
+   "id": "qa.api.template-word-and-download.download-stores-nothing",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "action": "legal-template.download",
+   "state": "after",
+   "title": "A download leaves Last updated, the status and the versions of the template as they were",
+   "description": "A download writes nothing. If it moved Last updated, the list would reorder and people would look for a change that never happened.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter"
+   ],
+   "steps": [
+    "read the template and its versions",
+    "download it as the owner and as the Commenter",
+    "read them again"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "search": "QA test only - template-word-and-download - 1",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "k": "$.data.rows[0].key",
+      "id": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${k}"
+     },
+     "save": {
+      "lu": "$.data.template.lastUpdated",
+      "st": "$.data.template.status",
+      "lv": "$.data.template.latestVersion"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.download",
+     "params": {
+      "key": "${k}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.download",
+     "params": {
+      "key": "${k}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${k}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.lastUpdated": "${lu}",
+       "$.data.template.status": "${st}",
+       "$.data.template.latestVersion": "${lv}"
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: both downloads answer ok",
+    "stored: Last updated, the status and the latest version read the same after as before",
+    "fail if: any of the three changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.a-docx-with-placeholders-in-the-style",
+     "quote": "store nothing and write no Activity line"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-gives-priya-the-published-version-in-its-style"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.template-word-and-download.download-of-a-deleted-template-is-refused",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "action": "legal-template.download",
+   "state": "linked-gone",
+   "title": "A download sent for a template already deleted is refused, with no file",
+   "description": "A page left open after a delete still holds the key. The server must refuse, or a deleted template's wording walks out.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter"
+   ],
+   "steps": [
+    "clone the fixture",
+    "delete the clone",
+    "download it by its key"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "search": "QA test only - template-word-and-download - 1",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "src": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - template-word-and-download - ${run} - gone"
+     },
+     "save": {
+      "key": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${key}"
+     },
+     "save": {
+      "id": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${id}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.download",
+     "params": {
+      "key": "${key}"
+     },
+     "expect": {
+      "ok": false,
+      "absent": [
+       "$.data.file"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${id}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the download of the deleted clone is refused",
+    "api: the answer holds no file",
+    "fail if: it answers ok or holds a file"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends",
+     "quote": "refuse it, change nothing"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.k.deleted-link",
+     "quote": "legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-and-open-in-word-on-a-deleted-template-say-so"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - template-word-and-download - ${run} - gone, deleted by the case itself",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.template-word-and-download.download-of-a-key-that-names-nothing",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "action": "legal-template.download",
+   "state": "not-found",
+   "title": "A download sent with a key no template has is refused, with no file",
+   "description": "A mistyped or stale link must get a refusal, not a server error or someone else's file.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "none"
+   ],
+   "steps": [
+    "download a made-up key"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.download",
+     "params": {
+      "key": "qa-no-such-template-${run}"
+     },
+     "expect": {
+      "ok": false,
+      "absent": [
+       "$.data.file"
+      ]
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: the download is refused with no file",
+    "fail if: it answers ok, holds a file, or the call throws a 500"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-may",
+     "quote": "refuse a download of a template they may not see"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.template-word-and-download.a-reader-is-refused-until-publish-then-gets-it",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "action": "legal-template.download",
+   "state": "after",
+   "title": "A Non-legal reader is refused a draft clone on no share list, and after its first Publish gets the published version",
+   "description": "Publish is what puts a template in everyone's hands. A reader refused after publish cannot get the paper; one served before publish sees a private draft.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter"
+   ],
+   "steps": [
+    "clone the fixture as actor.legal-admin",
+    "download the clone as actor.requester",
+    "publish the clone",
+    "download it again as actor.requester"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "search": "QA test only - template-word-and-download - 1",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "src": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - template-word-and-download - ${run} - publish"
+     },
+     "save": {
+      "key": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${key}"
+     },
+     "save": {
+      "id": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.download",
+     "params": {
+      "key": "${key}"
+     },
+     "expect": {
+      "ok": false,
+      "absent": [
+       "$.data.file"
+      ]
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${id}"
+     },
+     "save": {
+      "v": "$.data.version"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.download",
+     "params": {
+      "key": "${key}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.which": "published",
+       "$.data.version": "${v}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${id}"
+     }
+    }
+   ],
+   "expected": [
+    "api: before Publish actor.requester's download is refused with no file",
+    "api: after Publish it answers which 'published' with the version Publish made",
+    "fail if: the first download answers a file, or the second is refused or answers 'draft'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-gets-which-version",
+     "quote": "give the owner, a Legal Admin or an Editor the draft as it stands, and everyone else, a Commenter included, the last published version"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-may",
+     "quote": "refuse a download of a template they may not see"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - template-word-and-download - ${run} - publish, deleted in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-word-and-download.clavia-mode-no-open-in-word-for-anyone",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "who-may",
+   "title": "In Clavia mode nobody sees Open in Word: not the owner, a Legal Admin, an Editor or a Commenter",
+   "description": "Since 30 Nov Clavia mode has no Open in Word button at all, for anyone. The agreed proof checks only Word mode, and its Clavia-mode twin still proves the old Download; an owner or Editor offered Word here would edit outside the one place the company chose.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "actor.legal-admin owns the fixture; actor.lawyer is its Editor and actor.requester its Commenter; each is signed in in a browser of their own"
+   ],
+   "steps": [
+    "each of actor.legal-admin, actor.lawyer and actor.requester pastes /templates/<key of the fixture> in a fresh tab",
+    "each waits for the page to settle and reads every control in the header"
+   ],
+   "expected": [
+    "screen: for each of the three, the header holds no control whose text is 'Open in Word', enabled or greyed",
+    "screen: for actor.legal-admin and actor.lawyer the wording takes typing in Clavia (a ' QA' typed at the end of clause 1 shows, then is taken out with Undo)",
+    "fail if: Open in Word is drawn for anyone in any state, or the owner's or the Editor's wording is read only in Clavia mode"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode",
+     "quote": "show no Open in Word button at all, for anyone, open no Word session"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.template-page.open-in-word",
+     "quote": "in Clavia mode there is no Open in Word button at all"
+    },
+    {
+     "kind": "book",
+     "ref": "kind.template-edit-mode.clavia",
+     "quote": "there is no Open in Word button at all"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (the typed words are undone)",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   },
+   "status": "active"
+  },
+  {
+   "id": "qa.flow.template-word-and-download.no-sharepoint-open-in-word-asks-to-sign-in",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "linked-gone",
+   "title": "In Word mode with SharePoint gone, Open in Word asks the person to sign in to SharePoint: nothing downloads, Word and Clavia's editor do not open",
+   "description": "Since 30 Nov Open in Word never falls back to a download. An Editor who presses it while the company's SharePoint connection is down must be told to sign in, not handed a stray file or let type in Clavia; the agreed proof row still proves the old download.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "Settings › Templates shows Edit in Word; the test notes the mode and turns the company's SharePoint connection off at the start and on again at the end, as proof.settings-word-mode-needs-sharepoint does",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.lawyer, an Editor; actor.legal-admin in another browser reads Activity"
+   ],
+   "steps": [
+    "actor.legal-admin opens the fixture's Activity and counts its lines",
+    "with the connection off, actor.lawyer opens /templates/<key of the fixture> and tries to type ' QA' at the end of clause 1",
+    "actor.lawyer presses Open in Word in the header and reads the page for 10 s",
+    "actor.legal-admin reloads Activity; the test turns the connection on again"
+   ],
+   "expected": [
+    "screen: clause 1 takes no typing and stays as it was",
+    "screen: after the press a message or prompt names SharePoint and asks the person to sign in (its words are not in the book: a finding for the PM if they do not say so)",
+    "screen: no download arrives in 10 s, no new Word tab opens, and no editor in Clavia turns clause 1 editable",
+    "screen: Activity holds the same number of lines as before; no new 'opened in Word' line",
+    "fail if: a .docx downloads, Word or Clavia's own editor opens, the wording takes typing, or an 'opened in Word' line is written"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in",
+     "quote": "nudge the person to sign in to SharePoint, never download the template in its place nor open it in Clavia's own editor, make no library folder"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint",
+     "quote": "its content stays read only in Clavia, with a nudge to reconnect SharePoint, and is never edited in Clavia's own editor meanwhile"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (the connection and the mode are put back at the end)",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   },
+   "status": "active"
+  },
+  {
+   "id": "qa.access.template-word-and-download.deep-link-then-open-in-word",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-word-and-download",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "deep-link",
+   "title": "Opening a template's address directly in Word mode and pressing Open in Word opens Word in a new tab",
+   "description": "People share template links in chat. An Editor coming in from a link must reach Word the same way as from the list.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the company edits templates in Word (Settings › Templates shows Edit in Word) and its SharePoint connection is live",
+    "'QA test only - template-word-and-download - 1' exists: Published v1, owned by actor.legal-admin; after v1 the owner added clause 10 reading 'QA draft only clause' to the draft; 1 waiting suggestion by actor.lawyer on clause 2; 1 open comment thread on clause 3; Placeholder Style Square brackets; field Counterparty in clauses 1 and 7; shared with actor.lawyer as Editor and actor.requester as Commenter",
+    "signed in as actor.lawyer, an Editor"
+   ],
+   "steps": [
+    "paste /templates/<key of the fixture> in a fresh tab",
+    "press Open in Word in the header",
+    "read the tabs, then close the Word tab"
+   ],
+   "expected": [
+    "screen: the header shows 'Open in Word' after Comments on the deep-linked page",
+    "screen: one new tab opens on the template's Word file and the template page stays at /templates/<key of the fixture>",
+    "fail if: the button is missing, a file downloads instead, or the template page navigates away"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection",
+     "quote": "open the template's Word file in Word in a new tab"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.template-page.open-in-word",
+     "quote": "the header, on the right, after Comments"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-open-in-word-for-owner-admin-and-editor-and-never-for-a-commenter"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   },
+   "status": "active"
+  }
+ ]
+}

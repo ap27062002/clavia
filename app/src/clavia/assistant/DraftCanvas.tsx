@@ -30,6 +30,7 @@ import {
   statusLabel,
   useLegalRequestById,
 } from '@/data'
+import { RingNote } from '@/clavia/shared/Ring'
 
 /** The request page's details cell, at canvas width. An empty value reads as a dash. */
 const cell = (label: string, value: ReactNode | null) => (
@@ -54,7 +55,7 @@ export default function DraftCanvas() {
   if (loading) {
     return (
       <Panel>
-        <p className="pb-empty mx-alt">Loading the draft…</p>
+        <RingNote label="Loading the draft…" />
       </Panel>
     )
   }

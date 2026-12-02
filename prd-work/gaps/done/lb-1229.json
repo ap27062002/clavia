@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days.lb-1229",
+  "kind": "rule-differs",
+  "book_id": "legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days",
+  "part": "part-9-settings",
+  "target_says": "A request no rule fits, with no date asked, is due on the third working day: When Route Request finds no routing rule that fits a new request and the person asked for no date, the system shall set its due date at five in the afternoon of the team's timezone on the third working day after it arrived, counted as a rule's working days are, and shall record the due source as default; a date the person asked for is kept as before, with the source requester.",
+  "code_does": "With no rule that fits and no date asked, Route Request stored no due date (LB-428: no default due date), so a request with the routing rules off had none (Atlas LB-1229)",
+  "source": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json \"dueSource = 'default'\"",
+  "severity": "normal",
+  "slice": "slice.lb-1157-gated-submit-and-route-fixes",
+  "feature": "feat.intake-submit.scope.key-and-draft",
+  "level": "",
+  "status": "dropped",
+  "reason": "fixed: LB-1229 built and deployed on QA on 2026-11-30 by engineering (Harshal Kotti): Legal Intake | Create Request (gated) v74 and Legal Intake | Route Request v31, exported in slice.lb-1157-gated-submit-and-route-fixes (2026-11-30)",
+  "found_by": "build-loop LB-1229",
+  "hint": "",
+  "keep_near": ""
+ }
+]

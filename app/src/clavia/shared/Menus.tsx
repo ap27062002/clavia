@@ -8,6 +8,7 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNod
 import { createPortal } from 'react-dom'
 import { DialogEscapeOwner } from './ClaviaDialog'
 import { onPressInFrame } from '@/lib/menuOutside'
+import { RingNote } from './Ring'
 
 /** Which control a menu is open under, as state a button can own. */
 export function useMenuAnchor() {
@@ -47,7 +48,7 @@ export interface PopoverPoint {
 /** How a popover was closed, for the few that save on a click outside but not on Escape. */
 export type PopoverClose = 'outside' | 'escape'
 
-function usePopover(anchor: HTMLElement, onClose: (how: PopoverClose) => void, alignRight: boolean, at?: PopoverPoint, span = false) {
+function usePopover(anchor: HTMLElement, onClose: (how: PopoverClose) => void, alignRight: boolean, at?: PopoverPoint, span: boolean | number = false) {
   const el = useRef<HTMLDivElement>(null)
   // Read apart so the effect re-runs as the point MOVES. A caret moves on every keystroke, and an
   // object identity in the dependency list would either re-run on every render or never.
@@ -70,7 +71,8 @@ function usePopover(anchor: HTMLElement, onClose: (how: PopoverClose) => void, a
       // anchor (Type, Renewal's full-row `rqv-pick`) already clears 210px, so this changes
       // nothing for it.
       m.style.minWidth = '0'
-      m.style.width = `${Math.max(a.right - a.left, 210)}px`
+      // a number is the floor instead (a template's Details lists: never under the prototype's 300px)
+      m.style.width = `${Math.max(a.right - a.left, typeof span === 'number' ? span : 210)}px`
     }
     const below = innerHeight - a.bottom > m.offsetHeight + 16
     m.style.top = `${below ? a.bottom + 6 : Math.max(12, a.top - m.offsetHeight - 6)}px`
@@ -89,21 +91,44 @@ function usePopover(anchor: HTMLElement, onClose: (how: PopoverClose) => void, a
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
+        // a close from inside the card gives the focus back to the control that opened it, not
+        // the page body (legal-repository-document.r.the-keys-the-request-does-not-give)
+        const inside = !!el.current?.contains(document.activeElement)
         onClose('escape')
+        if (inside) anchor.focus()
       }
+    }
+    // ↓ / ↑ on the button that opened the card go into it: to its first row, or its last
+    // (legal-repository-document.r.the-keys-the-request-does-not-give, LB-1404). Only from a button,
+    // so a caret in a text box that opened a list keeps its own arrows.
+    const into = (e: KeyboardEvent) => {
+      if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.defaultPrevented || document.activeElement !== anchor || anchor.tagName !== 'BUTTON') return
+      const rows = pickable(el.current)
+      if (!rows.length) return
+      e.preventDefault()
+      rows[e.key === 'ArrowDown' ? 0 : rows.length - 1]!.focus()
     }
     addEventListener('mousedown', out, true)
     addEventListener('keydown', esc, true)
+    addEventListener('keydown', into)
     // a press in the Word preview's frame never reaches `out` (LB-901)
     const offFrame = onPressInFrame(() => onClose('outside'), (n) => !!el.current?.contains(n))
     return () => {
       removeEventListener('mousedown', out, true)
       removeEventListener('keydown', esc, true)
+      removeEventListener('keydown', into)
       offFrame()
     }
   }, [anchor, onClose])
 
   return el
+}
+
+/** The rows of any of these cards that can be picked, in order: what ↑ and ↓ move between. */
+const ROWS = '.mx-fpop-opt, .menu-item, .pb-way, .mx-ap-row, .mx-tpk-row, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]'
+function pickable(card: HTMLElement | null): HTMLElement[] {
+  if (!card) return []
+  return [...card.querySelectorAll<HTMLElement>(ROWS)].filter((r) => !(r as HTMLButtonElement).disabled && r.getAttribute('aria-disabled') !== 'true')
 }
 
 /* ↑ and ↓ move between the rows that can be picked */
@@ -144,8 +169,8 @@ export function WaysMenu({
   onPick: (key: string) => void
   onClose: () => void
   small?: boolean
-  /** as wide as the anchor, edge to edge */
-  span?: boolean
+  /** as wide as the anchor, edge to edge; a number is the narrowest it may be */
+  span?: boolean | number
   /** a line above the rows that is not one of them, such as whose menu it is */
   head?: string
   className?: string
@@ -350,6 +375,7 @@ export function PeopleMenu({
   search,
   rows,
   empty,
+  loading,
   remove,
   onPick,
   onClose,
@@ -366,6 +392,8 @@ export function PeopleMenu({
   search?: string
   rows: PersonRow[]
   empty: string
+  /** Set while the people are still on their way: a ring stands where `empty` would (it is what a screen reader hears). */
+  loading?: string
   remove?: { label: string; run: () => void }
   onPick: (key: string) => void
   onClose: () => void
@@ -413,7 +441,11 @@ export function PeopleMenu({
       ) : null}
       <div className="mx-ap-list" role="listbox">
         {shown.length === 0 ? (
-          <div className="mx-ap-none">{rows.length === 0 ? empty : `No one matches “${query.trim()}”`}</div>
+          rows.length === 0 && loading ? (
+            <RingNote label={loading} />
+          ) : (
+            <div className="mx-ap-none">{rows.length === 0 ? empty : `No one matches “${query.trim()}”`}</div>
+          )
         ) : (
           shown.map((p) => (
             <button
@@ -486,7 +518,7 @@ const BOX_TICK = (
  * One field's choices as the prototype's filter panel (modules.js mxFilterPop / mxViewPop,
  * `mx-fpop is-one`): a box per option, ticked when it is on. A filter stays open while you
  * tick; `one` (a view) closes on the pick. `note` stands in for the list when there is
- * nothing to choose from yet.
+ * nothing to choose from yet; `loading` (what a screen reader hears) draws the ring instead.
  */
 export function FilterPop({
   anchor,
@@ -496,6 +528,7 @@ export function FilterPop({
   onClose,
   one = false,
   note,
+  loading,
 }: {
   anchor: HTMLElement
   label: string
@@ -504,6 +537,7 @@ export function FilterPop({
   onClose: () => void
   one?: boolean
   note?: string
+  loading?: string
 }) {
   const el = usePopover(anchor, onClose, false)
   return createPortal(
@@ -516,14 +550,12 @@ export function FilterPop({
       onKeyDown={(e) => arrowKeys(e, '.mx-fpop-opt')}
     >
       <div className="mx-fpop-secs">
-        {note ? (
+        {loading || note ? (
           // wrapped in `.mx-fpop-sec` so the "Nothing matches" pseudo-element
-          // (`.mx-fpop-secs:not(:has(.mx-fpop-sec))::after`) does not draw over a real note —
-          // "Loading…" and "Nothing matches" showing at once (LB-880). The same wrap
-          // RepositoryDocumentPage's switcher list already uses for its own "Loading…".
-          <div className="mx-fpop-sec">
-            <div className="mx-ap-none">{note}</div>
-          </div>
+          // (`.mx-fpop-secs:not(:has(.mx-fpop-sec))::after`) does not draw over the ring or a
+          // real note — a wait and "Nothing matches" showing at once (LB-880). The same wrap
+          // RepositoryDocumentPage's switcher list already uses for its own wait.
+          <div className="mx-fpop-sec">{loading ? <RingNote label={loading} /> : <div className="mx-ap-none">{note}</div>}</div>
         ) : (
           <div className="mx-fpop-sec">
             {options.map((o) => (
@@ -559,6 +591,8 @@ export interface ListRow {
   /** A tile, a version badge: what stands before the name. */
   lead: ReactNode
   name: string
+  /** the whole name on hover, where `name` may end in an ellipsis */
+  title?: string
   sub?: string
   /** a second, quieter line under `sub` (a version edited in place, LB-459) */
   note?: string
@@ -617,6 +651,7 @@ export function ListFrom({
           type="button"
           role="option"
           aria-selected={r.on}
+          title={r.title}
           onClick={() => {
             onClose()
             r.run()
@@ -671,6 +706,7 @@ export function Popover({
   className,
   label,
   alignRight = false,
+  span = false,
   children,
 }: {
   anchor: HTMLElement
@@ -679,11 +715,23 @@ export function Popover({
   className: string
   label: string
   alignRight?: boolean
+  /** as wide as the anchor from its left edge; a number is the narrowest it may be */
+  span?: boolean | number
   children: ReactNode
 }) {
-  const el = usePopover(anchor, onClose, alignRight)
+  const el = usePopover(anchor, onClose, alignRight, undefined, span)
+  // ↑ and ↓ move between its rows while one has the focus (the End date and Group menus); a
+  // calendar's days or a text box inside keep their own arrows
+  const rowKeys = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    const rows = pickable(e.currentTarget)
+    const i = rows.indexOf(document.activeElement as HTMLElement)
+    if (i < 0) return
+    e.preventDefault()
+    rows[e.key === 'ArrowDown' ? (i + 1) % rows.length : (i - 1 + rows.length) % rows.length]!.focus()
+  }
   return createPortal(
-    <div ref={el} className={`cv-app ${className}`} role="dialog" aria-label={label} onClick={(e) => e.stopPropagation()}>
+    <div ref={el} className={`cv-app ${className}`} role="dialog" aria-label={label} onClick={(e) => e.stopPropagation()} onKeyDown={rowKeys}>
       {children}
     </div>,
     document.body,

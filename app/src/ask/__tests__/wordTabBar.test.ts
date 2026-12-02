@@ -27,4 +27,12 @@ describe('WordTabBar', () => {
     expect(current(render(true))).toContain('Playbook')
     expect(current(render(false))).toContain('Ask Clavia')
   })
+
+  it('is the Word pane’s bar by default; the Google Docs sidebar names its own (LB-1077)', () => {
+    expect(render(true)).toContain('aria-label="Word pane"')
+    const google = renderToStaticMarkup(createElement(WordTabBar, { isPlaybook: true, onSwitch: () => {}, label: 'Google Docs sidebar' }))
+    expect(google).toContain('aria-label="Google Docs sidebar"')
+    // the same two tabs, drawn the same way
+    expect(google.replace('Google Docs sidebar', 'Word pane')).toBe(render(true))
+  })
 })

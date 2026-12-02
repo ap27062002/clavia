@@ -16,8 +16,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Started from:** "Delete (the request page's own menu keeps Delete Request)" on Intake list (the last item of screen.intake-list.row-more, the row kebab, separated from the rest and drawn as a danger item so it is not a click away from Open. **This has code now and is no longer a target**: ae288f3 built it on 2026-10-30, and since 2026-11-23 (LB-1022) it is offered to a legal admin and to the person the request is assigned to (legal-request.delete.r.only-a-legal-admin-may-delete). It never deletes on its own — picking it opens a confirming dialog titled "Delete {key}?" with the words of legal-request.delete.t.row-item (LB-577, the prototype's), and the dialog's Delete is what calls `Legal Intake | Delete Request`; the message after it offers no Undo. What stands here is a permanent delete, not the `removed` flag: nothing in the app sets that flag on a request any more); "Delete Request" on Request page (the last item of screen.request-page.more, the request menu, after a rule and drawn as a danger item. **This has code now and is no longer a target**: ae288f3 built it on 2026-10-30, and since 2026-11-04 (LB-336) it is offered to a legal admin only. The item itself deletes nothing — it opens the confirming dialog, titled "Delete {key}?", in the prototype's words (LB-577): the request's title, that its documents and its history are deleted, and that the requester is not told, as legal-request.delete.t.menu-item has it; its Delete is what calls the automation and Cancel closes it. The message after it, "{key} is deleted.", offers no Undo. The dialog's state is held on the page rather than in the menu, because the menu unmounts on select. The permanent delete the PM kept on 2026-10-29 is what runs here; the `removed` flag is set by nothing in the app).
 - **Where the code starts it:** `screen.intake-list.row-delete`, `screen.request-page.more-delete`.
 - **Its own rules:** 7 (6 decided, 1 removed).
-- **Linked things it reaches:** 15 rows. **People part way through:** 0 rows.
-- **At a glance:** legal-activity.l.request → cascade; legal-comment.l.request → cascade; legal-document.l.request → cascade; legal-email.l.request → keep; legal-repository-document.l.request → cascade; legal-activity.l.request → cascade; legal-comment.l.request → cascade; legal-document.l.request → cascade; legal-comment.l.document → cascade; legal-email.l.attachment-document → keep; legal-email.l.document → keep; legal-request.l.main-document → clear; legal-email.l.request → keep; legal-repository-document.l.request → cascade; legal-repository-import.l.document → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Linked things it reaches:** 16 rows. **People part way through:** 0 rows.
+- **At a glance:** legal-activity.l.request → cascade; legal-comment.l.request → cascade; legal-document.l.request → cascade; legal-email.l.request → keep; legal-repository-document.l.request → cascade; legal-activity.l.request → cascade; legal-comment.l.request → cascade; legal-document.l.request → cascade; legal-comment.l.document → cascade; legal-email.l.attachment-document → keep; legal-email.l.document → keep; legal-request.l.main-document → clear; legal-email.l.request → keep; legal-repository-document.l.request → cascade; legal-repository-import.l.document → cascade; legal-review-row.l.repository-document → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -119,6 +119,8 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
   - Rule [legal-request.delete.r.also-deletes-the-repository-copy](../part-4-requests/legal-request/delete.md) · Deleting a request also deletes its signed copy in the Repository (its words are above).
   - **legal-repository-import.l.document** (legal-repository-import stores it at `repositoryDocumentId`): **cascade**. Home: [legal-repository-import.l.document](../part-6-vault/legal-repository-import/00-about.md).
     - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) (decided): **When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from, its stored file and, for a Clavia document, its certificate of completion, together and for good, so nothing of the document is left to open, find, list or download; the Intake request keeps its own copy of the certificate.
+  - **legal-review-row.l.repository-document** (legal-review-row stores it at `repositoryDocumentId`): **keep**. Home: [legal-review-row.l.repository-document](../part-10-review-tables/legal-review-row/00-about.md).
+    - Rule [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) (decided): **When** the Repository document a row reads is deleted from the Repository (legal-repository-document.delete) or erased after its seven years (legal-repository-document.erase-after-retention), **the system shall** keep the row in every table that holds it, with its answers, their comments and their History, show No longer in the Repository under its name, and no longer open the document from the row or from a citation; a later reading (a new column, a re-run) skips the row, so its kept answers stay as they are and a new column's cell on it stays empty.
 
 ## 4. People part way through
 
@@ -127,7 +129,9 @@ None: no part-way state reaches this action.
 
 ## 5. Step kinds and triggers it reaches
 
-None: no kind runs it, it edits no kind list, it writes no history type, and no kind stores a link it reaches.
+Step kinds, content kinds and filters that store a link it reaches (section 3 says what happens to each link):
+
+- legal-review-row.l.repository-document: Repository — picked in Add from Repository, found by a search, or named in the chat; only what the person may open there. The document is read where it is (kind.legal-review-source.repository).
 
 ## 6. History rows it writes
 
@@ -158,6 +162,7 @@ None: no row on its page says the screen and the system disagree.
 - [legal-email.r.an-email-outlives-its-document](../part-4-requests/legal-email/00-about.md) · Deleting the document an email was sent from does not touch the email (decided).
 - [legal-document.delete.r.a-delete-takes-the-threads-and-the-row](../part-4-requests/legal-document/delete.md) · A delete takes the comment threads and the row with every version, for good (today).
 - [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) · A delete takes the document's custom fields, its import and its stored file with it (decided).
+- [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (decided).
 
 ## 10. Open questions on the way
 

@@ -190,8 +190,8 @@ door_tests:
 blocks: [obj-lb-playbook.c.may-create]
 who: the PM, Apoorva Ankit
 batch: 1
-status: open
-answer: none
+status: answered
+answer: yes, a legal junior has exactly a legal senior's rights over playbooks: create one, edit the ones they own and the ones whose chat they may open, publish their own, and see what is shared with them (dec.2026-11-23.obj-lb-playbook-whether-a-junior-matches-a-senior)
 ```
 
 ### 1. Restate the case

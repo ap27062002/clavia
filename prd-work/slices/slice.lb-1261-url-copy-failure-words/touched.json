@@ -1,0 +1,39 @@
+{
+ "slice": "slice.lb-1261-url-copy-failure-words",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-29T18:30:13Z",
+ "seeds": [
+  "feat.playbooks-publish.step.copy-link",
+  "screen.url-field.copied-copy-link",
+  "screen.url-field"
+ ],
+ "rows": [
+  {
+   "id": "feat.playbooks-publish.step.copy-link",
+   "kind": "feature-row",
+   "page": "part-2-playbooks/feature-playbooks-publish.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.url-field",
+   "kind": "screen",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.url-field.copied-copy-link",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

@@ -1,0 +1,5073 @@
+{
+ "feature": "feat.repository-list",
+ "part": "part-6-vault",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.rail",
+   "state": "empty",
+   "reason": "the rail's own states belong to feat.chat-threads (its proofs fill screen.rail's Screen states row); this feature owns only the Repository item, tested in qa.ui.repository-list.rail-repository-item-after-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "loading",
+   "reason": "the rail's own states belong to feat.chat-threads (its proofs fill screen.rail's Screen states row); this feature owns only the Repository item, tested in qa.ui.repository-list.rail-repository-item-after-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "error",
+   "reason": "the rail's own states belong to feat.chat-threads (its proofs fill screen.rail's Screen states row); this feature owns only the Repository item, tested in qa.ui.repository-list.rail-repository-item-after-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "deleted-item",
+   "reason": "the rail's own states belong to feat.chat-threads (its proofs fill screen.rail's Screen states row); this feature owns only the Repository item, tested in qa.ui.repository-list.rail-repository-item-after-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "long-content",
+   "reason": "the rail's own states belong to feat.chat-threads (its proofs fill screen.rail's Screen states row); this feature owns only the Repository item, tested in qa.ui.repository-list.rail-repository-item-after-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "narrow",
+   "reason": "the rail's own states belong to feat.chat-threads (its proofs fill screen.rail's Screen states row); this feature owns only the Repository item, tested in qa.ui.repository-list.rail-repository-item-after-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "transition",
+   "reason": "the rail's own states belong to feat.chat-threads (its proofs fill screen.rail's Screen states row); this feature owns only the Repository item, tested in qa.ui.repository-list.rail-repository-item-after-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "keyboard",
+   "reason": "the rail's own states belong to feat.chat-threads (its proofs fill screen.rail's Screen states row); this feature owns only the Repository item, tested in qa.ui.repository-list.rail-repository-item-after-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "words",
+   "reason": "the rail's own states belong to feat.chat-threads (its proofs fill screen.rail's Screen states row); this feature owns only the Repository item, tested in qa.ui.repository-list.rail-repository-item-after-intake"
+  },
+  {
+   "screen": "screen.repository-end-date-calendar",
+   "state": "loading",
+   "reason": "the calendar reads nothing and draws at once (screen.repository-end-date-calendar.k.before-first-answer); the End date menu's own Loading… is a list case"
+  },
+  {
+   "screen": "screen.repository-end-date-calendar",
+   "state": "error",
+   "reason": "the calendar reads and saves nothing; a lone pick keeps Apply off with its line, which proof.repository-custom-range-picked-backwards-includes-both-ends shows"
+  },
+  {
+   "screen": "screen.repository-end-date-calendar",
+   "state": "deleted-item",
+   "reason": "the calendar names no record, only days (book Screen states row: n/a)"
+  },
+  {
+   "screen": "screen.repository-end-date-calendar",
+   "state": "narrow",
+   "reason": "proof.repository-custom-range-starts-over-goes-back-and-replaces measures the calendar at 1280 and 390 px; nothing between adds a control"
+  },
+  {
+   "screen": "screen.repository-share-dialog",
+   "state": "long-content",
+   "reason": "proof.repository-share-dialog-long-name-and-many-viewers-at-two-widths covers a 60-character name and 9 rows at two widths; a case would repeat it"
+  },
+  {
+   "screen": "screen.repository-share-dialog",
+   "state": "narrow",
+   "reason": "the same proof measures the dialog at 1280 and 390 px; the dialog has a fixed width below those, so 1024 and 768 add nothing"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.repository-list.normal-first-view-toolbar-and-columns",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "normal",
+   "title": "The Repository list draws its heading, Upload, All N, the five chips in order, Group, Search documents and the six column headings",
+   "description": "This is the first thing a Legal user sees of the Repository. A missing chip or column, or the wrong order, means the person cannot narrow the list the way the PM named it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who may see at least one document"
+   ],
+   "steps": [
+    "open /repository",
+    "wait for the first rows to settle"
+   ],
+   "expected": [
+    "screen: the page heading reads exactly 'Repository' and the only primary button reads 'Upload'",
+    "screen: the toolbar reads, left to right, 'All <n>' with n a whole number, then the chips 'Counterparty', 'Type', 'Status', 'End date', 'Source' (5 chips), then 'Group', then a search box whose placeholder is 'Search documents'",
+    "screen: the column headings read, in order, 'Name', 'Counterparty', 'Type', 'Status', 'End date', 'Source', then a last heading with no words (the row menu column)",
+    "screen: 'Clear filters' is not drawn while nothing is ticked, and no 'Ask Clavia' control is on the page",
+    "fail if: a chip or heading is missing, extra or out of order, Clear filters shows with nothing ticked, or Ask Clavia shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.repository-list.scope.table",
+     "quote": "Name, Counterparty, Type, Status, End date and Source"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-list.search",
+     "quote": "Search documents (the placeholder)"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-list.clear-filters",
+     "quote": "only while anything is ticked"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.where-the-repository-sits",
+     "quote": "the Repository shall offer no Ask Clavia"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.empty-repository-says-no-documents-yet",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "empty",
+   "title": "A Legal user who may see no document gets 'No documents yet.', not a blank table or a no-match line",
+   "description": "A new Legal Junior on no share sees nothing in the Repository. A bare table or a filter message would make them think something is broken or filtered, when there is simply nothing yet.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side who owns no document, is no document's Viewer and sees no document set to Everyone (a run-time list read as that user returns 0 rows; not-run if no such user exists)"
+   ],
+   "steps": [
+    "open /repository with no filter, no search and no grouping in the address",
+    "wait for the read to settle"
+   ],
+   "expected": [
+    "screen: the toolbar's first button reads exactly 'All 0'",
+    "screen: the table area reads 'No documents yet.' and holds 0 document rows",
+    "screen: neither 'No documents match these filters' nor 'Nothing matches' is drawn, and no 'Clear filters' button shows",
+    "fail if: the area is blank, a spinner stays, or a filter or search no-match line shows when nothing is filtered or searched"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/repository.js",
+     "quote": "'No documents yet.'"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.all-n-clears-filters-only",
+     "quote": "N is the number of documents the person can see"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.empty-filters-and-search-together-says-which",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "empty",
+   "title": "With a filter ticked and a search that together leave nothing, the screen says one plain reason and offers the way back",
+   "description": "The book names one empty line for filters and one for a search, but not which shows when both are on. A person who sees the search line with a hidden filter still ticked cannot tell why the list is empty.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least one Active document"
+   ],
+   "steps": [
+    "open /repository",
+    "open the Status chip and tick Active",
+    "type zzqx into Search documents and wait for the pause in typing to pass"
+   ],
+   "expected": [
+    "screen: 0 document rows show",
+    "screen: exactly one empty line shows: either 'No documents match these filters' with a 'Clear filters' button, or 'Nothing matches “zzqx”' with 'Try another word, or clear the search.' and a 'Clear filters' button because a filter is on",
+    "screen: pressing that Clear filters unticks Active (the chip reads 'Status') and keeps zzqx in the box",
+    "fail if: both lines show, no line shows, or the line offers no way to clear the filter that is still ticked"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.nothing-matches-says-why",
+     "quote": "show \"No documents match these filters\" with a Clear filters button"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryListScreen.tsx",
+     "quote": "actions={filtersOn ? [{ label: 'Clear filters', onClick: clearFilters }] : undefined}"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.loading-first-read-under-300ms-does-not-flash",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "loading",
+   "title": "A first read that answers fast draws no loading flash, and a slow one holds a loading state with no empty words",
+   "description": "A spinner that blinks for 50 ms reads as a glitch, and a held read that shows 'No documents yet.' for a beat tells a person their documents are gone. The book only says the list loads as Intake does.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least one document"
+   ],
+   "steps": [
+    "open /repository with the driver adding no delay, and read the table every 25 ms for 1 s",
+    "open /repository again with the driver holding the first read of documents for 2 s, and read the table every 100 ms until rows show"
+   ],
+   "expected": [
+    "screen: with no delay, no reading shows the loading spinner (role status, label 'Loading') for longer than 300 ms before the rows",
+    "screen: with the 2 s hold, every reading before the rows shows the loading state and none shows 'No documents yet.', 'No documents match these filters' or 'Nothing matches'",
+    "fail if: the loading state flashes under 300 ms on a fast read, or any empty-list line shows while the first read is held"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
+     "quote": "show its loading and error states the way the Intake list does"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryListScreen.tsx",
+     "quote": "role=\"status\" aria-label=\"Loading\""
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-list-scrolls-in-batches-of-25"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['app/src/clavia/repository/RepositoryListScreen.tsx']"
+  },
+  {
+   "id": "qa.ui.repository-list.loading-access-check-holds-before-the-list",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "loading",
+   "title": "While the person's side is still being read, /repository says it is opening and never bounces a Legal user to New Chat",
+   "description": "The Legal side is read from the settings row on each load. If the page decides before that read answers, a Legal user on a slow line is thrown to New Chat and thinks the Repository is gone.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side"
+   ],
+   "steps": [
+    "with the driver holding the settings read for 3 s, open /repository",
+    "read the page every 200 ms until the list shows"
+   ],
+   "expected": [
+    "screen: until the settings read answers, the page shows 'Opening the Repository…' and the address stays /repository",
+    "screen: after it answers, the Repository list draws with its heading 'Repository'",
+    "fail if: the address changes to / or New Chat shows at any reading, or a blank page shows for more than 300 ms"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/LegalOnly.tsx",
+     "quote": "Opening the Repository…"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.only-legal-roles-use-the-repository",
+     "quote": "a person on the Legal side, at any level, sees the Repository"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.loading-chip-menu-while-counts-are-held",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "loading",
+   "title": "A chip opened while its counts are still read says Loading…, never 'No values yet' or counts of 0",
+   "description": "The chip counts come from their own server read. A menu that says there are no values, or shows 0s, while that read is out tells the person the Repository is empty.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see documents of at least 2 statuses"
+   ],
+   "steps": [
+    "with the driver holding the count reads for 3 s, open /repository",
+    "as soon as the rows show, open the Status chip and read it every 200 ms until counts show"
+   ],
+   "expected": [
+    "screen: while the counts are held, the Status menu reads 'Loading…' and lists no value with a count",
+    "screen: once they answer, it lists each status in use with a whole-number count above 0",
+    "fail if: 'No values yet' shows while the read is held, or any value shows with 0 or a blank count"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryListScreen.tsx",
+     "quote": "note={!answer ? 'Loading…' : offered.length ? undefined : 'No values yet'}"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-chip-offers-only-values-in-use",
+     "quote": "list in each chip only the values that at least one added document has"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['app/src/clavia/repository/RepositoryListScreen.tsx']"
+  },
+  {
+   "id": "qa.ui.repository-list.error-first-read-fails-words-and-retry",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "error",
+   "title": "A failed first read shows an error with its words and Retry, and Retry brings the rows once the network is back",
+   "description": "The book says the list fails as Intake does but gives the Repository no words of its own. The code draws its own title and line, which the PM has not seen; the person must at least be told the read failed and be given a way back.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least one document"
+   ],
+   "steps": [
+    "with the driver failing the first read of documents, open /repository",
+    "read the table area",
+    "stop failing reads, press Retry",
+    "wait for the rows to settle"
+   ],
+   "expected": [
+    "screen: the table area reads 'Couldn't load the Repository' and 'Check your connection and try again. If it keeps happening, contact your admin.' with a 'Retry' button",
+    "screen: no 'No documents yet.', 'No documents match these filters' or 'Nothing matches' shows",
+    "screen: after Retry, document rows show (up to 25) and the error is gone",
+    "fail if: the failed read reads as an empty list, there is no Retry, or Retry leaves the error"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
+     "quote": "show its loading and error states the way the Intake list does"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryListScreen.tsx",
+     "quote": "Check your connection and try again. If it keeps happening, contact your admin."
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-a-failed-read-and-a-re-sort"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.error-access-check-fails-says-could-not-open",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "error",
+   "title": "When the settings read fails, /repository says it could not be opened, and does not treat the person as not Legal",
+   "description": "A failed settings read is not proof the person is off the Legal side. Bouncing them to New Chat hides the Repository from someone who may use it, with no reason given.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side"
+   ],
+   "steps": [
+    "with the driver failing the settings read, open /repository"
+   ],
+   "expected": [
+    "screen: the page reads 'The Repository could not be opened' and 'Try again in a moment.'",
+    "screen: the address stays /repository and New Chat does not open",
+    "fail if: the address changes to /, the list draws with no rows, or a blank page shows"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/LegalOnly.tsx",
+     "quote": "The Repository could not be opened"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.only-legal-roles-use-the-repository",
+     "quote": "an empty or unreadable setting refuses"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.error-one-group-fails-only-that-group",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "error",
+   "title": "Grouped, a group whose own read fails twice shows 'This group could not be loaded.' with Retry, and every other group keeps drawing",
+   "description": "One group's failure must stay that group's. A page-wide error for one bad group would hide every document the person could still read.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin who sees documents under at least 6 counterparties, so some groups are outside the first grouped read"
+   ],
+   "steps": [
+    "open /repository",
+    "press Group and pick Counterparty",
+    "with the driver failing every read for one group outside the first set (by its groupKey), scroll to that group and open it",
+    "read the page",
+    "stop failing reads and press that group's Retry"
+   ],
+   "expected": [
+    "screen: that group's body reads 'This group could not be loaded.' with a Retry button",
+    "screen: every other group header still shows its name and count, and the groups already filled keep their rows",
+    "screen: no page-wide error ('Couldn't load the Repository') shows",
+    "screen: after Retry the group fills with its rows and the line is gone",
+    "fail if: the page-wide error shows, another group empties, or Retry does nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
+     "quote": "\"This group could not be loaded.\" with Retry if its own call also fails, never the page-wide error"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.error-server-refuses-the-list-read",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "error",
+   "title": "When the server refuses the list read for a person the screens treat as Legal, the page says the Repository is not available, not 'No documents yet.'",
+   "description": "The screens and the server read the side apart. If they disagree, a refusal drawn as an empty Repository tells a lawyer every document is gone.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side"
+   ],
+   "steps": [
+    "with the driver answering the first read of documents as refused (the server's refusal answer), open /repository"
+   ],
+   "expected": [
+    "screen: the table area reads 'The Repository is not available' and 'It is open to the legal team only.'",
+    "screen: no row, no 'No documents yet.' and no count other than the toolbar's own",
+    "fail if: the refusal reads as an empty Repository or a blank area"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryListScreen.tsx",
+     "quote": "It is open to the legal team only."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "and not only by hiding the Repository from the rail or a control from the page"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.deleted-item-row-open-after-another-user-deleted-it",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "deleted-item",
+   "title": "A row still on screen after another person deleted its document opens to say the document was deleted, and the list keeps drawing",
+   "description": "Two Legal users share one Repository. The one whose list is stale must be told plainly that the document is gone, never a blank details page, an error code or a raw id.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns 2 test documents and both show on her list",
+    "actor.legal-admin is signed in on a second browser session"
+   ],
+   "steps": [
+    "as Ana, open /repository and leave it open",
+    "as the Legal Admin, open the row menu of QA test only - repository-list - 1 and press Delete, confirm, and let 'QA test only - repository-list - 1 deleted.' leave the screen with no Undo",
+    "as Ana, with no reload, click the QA test only - repository-list - 1 row"
+   ],
+   "expected": [
+    "screen: Ana sees a page that says the document was deleted, in words, and none of its fields or its file",
+    "screen: going back, the QA test only - repository-list - 2 row still shows and opens its details page",
+    "fail if: a blank page, an error code, a raw document id or a crash shows, or the details of the deleted document show"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-document-has-its-own-address",
+     "quote": "the address of a document since deleted or erased opens to say it is deleted"
+    },
+    {
+     "kind": "conv",
+     "ref": "conv.deleted-link",
+     "quote": "never show a blank, a raw id, or an error that stops the screen"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf and QA test only - repository-list - 2.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana; QA test only - repository-list - 1 is deleted by the Legal Admin during the case",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.long-content-several-counterparty-names-plus-n",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "long-content",
+   "title": "A document holding several counterparty names shows the first name and ' +N', and hovering shows every name",
+   "description": "A tri-party contract must not look like a two-party one. The '+N' tells the person more names hide behind the first, and the hover lets them read them.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin",
+    "the Repository holds a document whose counterparty was read on arrival as 2 or more names (a run-time read of counterpartyName finds one; not-run if none)"
+   ],
+   "steps": [
+    "open /repository",
+    "find that document's row (search a word from its name)",
+    "rest the pointer on its Counterparty cell"
+   ],
+   "expected": [
+    "screen: the cell reads '<first name> +<N>' where N is the number of names after the first in the stored list",
+    "screen: the hover shows every stored name in full",
+    "screen: grouped by Counterparty, the document shows once under each of its names",
+    "fail if: only the first name shows with no +N, N is wrong, the hover is missing a name, or the document shows under only one group"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.several-counterparty-names-on-the-list",
+     "quote": "show its first name and \" +N\" in the list's Counterparty cell"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.several-counterparty-names-on-the-list",
+     "quote": "show it under each of its names, so it appears once per name"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.long-content-chip-menu-with-many-values",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "long-content",
+   "title": "A Counterparty chip with many names keeps its menu inside the window and scrolls inside itself",
+   "description": "A company with hundreds of counterparties opens a long menu. If it runs off the bottom of the window, the last names cannot be ticked.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin who sees documents under at least 20 counterparty names (not-run if fewer)"
+   ],
+   "steps": [
+    "set the window to 1280 by 800",
+    "open /repository",
+    "open the Counterparty chip",
+    "scroll inside the menu to its end"
+   ],
+   "expected": [
+    "screen: the menu's bottom edge is inside the window, measured in the browser",
+    "screen: the menu scrolls inside itself and its last value can be ticked (the run notes that value's words; it does not judge whether a 'No counterparty' value should be there, since legal-repository-document.r.the-counterparty-chip-offers-no-counterparty is unknown)",
+    "fail if: the menu runs past the window's bottom edge, the page scrolls instead of the menu, or the last value cannot be reached"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-chip-offers-only-values-in-use",
+     "quote": "Counterparty and Type A to Z"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.narrow-1024-and-768-no-overflow",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "narrow",
+   "title": "At 1024 and 768 px wide the toolbar, the headings and the row menu stay whole and inside the window",
+   "description": "Phones are out of scope, but laptops and split screens are not. The proofs measure 1280 and 390 px; the widths between are where the toolbar's right side is most often pushed off.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least 5 documents"
+   ],
+   "steps": [
+    "open /repository at 1024 by 768",
+    "measure the toolbar and the first row",
+    "resize to 768 by 1024 and measure again"
+   ],
+   "expected": [
+    "screen: at both widths All N, the five chips, Group and Search documents each sit inside the window and none overlaps another",
+    "screen: at both widths each row's Status word, End date, Source and ⋯ button show whole, and cut text ends in …",
+    "screen: the page has no sideways scroll bar of its own (the table may scroll sideways inside its card)",
+    "fail if: a toolbar control leaves the window or overlaps another, the ⋯ is cut, or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.cut-text-shows-in-full-on-hover",
+     "quote": "cut a list cell's text that does not fit with"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-long-text-is-cut-and-shows-on-hover"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.transition-regroup-never-flashes-empty",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "transition",
+   "title": "Switching from Group: Counterparty to Group: Type never shows 'No documents yet.' or an empty table for a beat",
+   "description": "A regroup reads again from the server. If the screen draws the empty line while the new grouping is out, the person thinks their documents vanished.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see documents of at least 2 types"
+   ],
+   "steps": [
+    "open /repository",
+    "press Group and pick Counterparty, wait for the groups",
+    "with the driver holding the next read for 1 s, press Group and pick Type",
+    "read the table every 50 ms until the Type groups show"
+   ],
+   "expected": [
+    "screen: at every reading, either the old rows (faded or not) or the loading state show; never 'No documents yet.' and never 0 rows with no loading state",
+    "screen: once settled, the button reads 'Group: Type' and the headers are the types in use, A to Z",
+    "fail if: any reading shows an empty-list line or a bare empty table"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
+     "quote": "never keeping an older read's"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryListScreen.tsx",
+     "quote": "the group switch fallback keeps the plain rows faded until the new grouping"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.transition-back-from-details-keeps-scroll-place",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "transition",
+   "title": "Back from a document opened far down the list returns to the same place in the list, not the top",
+   "description": "The book says the list comes back with its filters, search, grouping and sort, but not its scroll. A person who opened row 40 and lands back at row 1 must scroll and find their place again.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin who sees at least 40 documents"
+   ],
+   "steps": [
+    "open /repository",
+    "scroll until row 30 or later is on screen and note its name and its top edge",
+    "click that row",
+    "press ← Repository"
+   ],
+   "expected": [
+    "screen: the list shows again with the same row on screen, its top edge within one row height of where it was",
+    "screen: the filters, search, grouping and sort are as before",
+    "fail if: the list comes back scrolled to the top, or any filter, search, grouping or sort is lost"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-details-page-opens-in-place",
+     "quote": "bring the list back with its filters, search, grouping and sort as they were"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-details-opens-in-place-and-gives-the-list-back"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.keyboard-tab-order-through-the-toolbar",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "keyboard",
+   "title": "Tab moves through Upload, All N, the five chips, Group, Search documents, the headings and the rows in the order they are drawn",
+   "description": "A keyboard user must reach every control once, in the order the eye reads it. The book gives the keys but not the order.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least 2 documents"
+   ],
+   "steps": [
+    "open /repository",
+    "click on the page heading, then press Tab 14 times, noting the focused control's name each time"
+   ],
+   "expected": [
+    "screen: focus moves through, in this order: Upload, All N, Counterparty, Type, Status, End date, Source, Group, Search documents, then the headings Name to Source, then the first row",
+    "screen: every focused control shows a visible focus ring",
+    "fail if: a control is skipped or reached twice, the order differs from the drawn order, or focus has no visible mark"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-keyboard-way",
+     "quote": "The list and the details page work from the keyboard"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-the-list-and-details-from-the-keyboard"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.keyboard-row-menu-view-details",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "keyboard",
+   "title": "From the keyboard, a row's ⋯ menu opens with Enter, the arrows move to View details, Enter opens the details page, and Escape closes the menu with focus back on ⋯",
+   "description": "The row menu is the only way to Share or Delete. A keyboard user who cannot move through it, or loses focus after closing it, is stuck.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns at least one document"
+   ],
+   "steps": [
+    "open /repository",
+    "Tab to the first row's ⋯ button and press Enter",
+    "press the down arrow, then Escape",
+    "press Enter again, then Enter on View details"
+   ],
+   "expected": [
+    "screen: Enter opens the menu with its items View details, Share, Download and Delete",
+    "screen: Escape closes it with no change and focus back on the same ⋯ button",
+    "screen: Enter on View details opens that document's details page in place of the list",
+    "fail if: a step needs the mouse, Escape leaves focus on the page body, or Enter on View details does nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+     "quote": "the arrow keys move between items"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+     "quote": "focus goes back to the control that opened it"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-menus-calendars-and-dialogs-use-standard-keys"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.words-row-menu-items-and-order",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "words",
+   "title": "An owner's row menu reads View details, Share, Download, a divider, Delete, in that order",
+   "description": "The order and the divider keep Delete away from the safe items. A menu with Delete first, or no divider, invites a wrong click.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns at least one document"
+   ],
+   "steps": [
+    "open /repository",
+    "open the row menu of a document she owns"
+   ],
+   "expected": [
+    "screen: the menu items read, top to bottom, exactly 'View details', 'Share', 'Download', then a divider line, then 'Delete' (4 items)",
+    "screen: no 'Terminate', 'Edit', 'Rename' or 'Archive' item shows",
+    "fail if: an item is missing, extra, renamed or out of order, or the divider is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.repository-list.row-more",
+     "quote": "View details, Share, Download, a divider, Delete"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.repository-list.scope.terminate-from-row-menu",
+     "quote": "Terminate from a row's menu"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/repository.js",
+     "quote": "label: 'Share', icon: 'share', run: () => rpShare(d)"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.words-search-no-match-quotes-the-trimmed-text",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "words",
+   "title": "A search with spaces around it reads 'Nothing matches “<text>”' with the text trimmed, in curly quotes",
+   "description": "The no-match line repeats what the person typed so they can see a typo. Stray spaces or straight quotes make it read like a different search.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least one document"
+   ],
+   "steps": [
+    "open /repository",
+    "type '  zzqx  ' (two spaces each side) into Search documents and wait for the pause to pass"
+   ],
+   "expected": [
+    "screen: the table area reads exactly 'Nothing matches “zzqx”' and under it 'Try another word, or clear the search.'",
+    "screen: 0 document rows show",
+    "fail if: the spaces show inside the quotes, straight quotes are used, or the hint line is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/repository.js",
+     "quote": "`Nothing matches “${st.find.trim()}”`"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.nothing-matches-says-why",
+     "quote": "it shall show \"Nothing matches\" with the text and a hint to clear the search"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-nothing-matches-says-why"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.rail-repository-item-after-intake",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.rail",
+   "state": "normal",
+   "title": "The rail shows Repository right after Intake, no Vault item, and pressing it opens the list at /repository",
+   "description": "Repository took the Vault's place. A Vault item left behind, or Repository in the wrong place, sends Legal users to an old page or hides the new one.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side"
+   ],
+   "steps": [
+    "open /",
+    "read the rail's items top to bottom",
+    "press Repository"
+   ],
+   "expected": [
+    "screen: the rail item right after 'Intake' reads 'Repository', and no rail item reads 'Vault'",
+    "screen: pressing it opens the page headed 'Repository' and the address is /repository",
+    "fail if: Repository is missing or not right after Intake, a Vault item shows, or the press opens another page"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.where-the-repository-sits",
+     "quote": "show Repository as a top-level rail item after Intake, where Vault was"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/app.js",
+     "quote": "{ id: 'repository', label: 'Repository', icon: 'vault' }"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-only-legal-roles-and-where-it-sits"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.calendar-next-month-crosses-the-year",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-end-date-calendar",
+   "state": "normal",
+   "title": "Next month from December shows January of the next year, with Monday as the first weekday column",
+   "description": "A range that ends next year must be pickable. A month title or grid that goes wrong at the year edge picks the wrong days.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least one document"
+   ],
+   "steps": [
+    "open /repository",
+    "open the End date chip and press Custom range…",
+    "press Next month until the title reads December of some year, then press it once more"
+   ],
+   "expected": [
+    "screen: the title reads 'January <the next year>'",
+    "screen: the first weekday column is Monday and 1 January sits under the weekday it falls on in that year",
+    "screen: the line under the calendar still reads 'Pick a start date' and Apply is off",
+    "fail if: the year does not move on, the grid starts on Sunday, or a day sits under the wrong weekday"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-custom-range-includes-both-ends",
+     "quote": "The calendar shows Previous month and Next month arrows and the month title, starts its weeks on Monday and marks today"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.calendar-range-with-no-document-says-no-match",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-end-date-calendar",
+   "state": "empty",
+   "title": "A custom range in which no document ends leaves the filter on and shows 'No documents match these filters'",
+   "description": "A range is a filter like any other. If an empty range draws a blank table, the person cannot tell whether the range or the Repository is empty.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least one document",
+    "no document she may see ends in the year 2099 (a run-time read confirms)"
+   ],
+   "steps": [
+    "open /repository",
+    "open the End date chip and press Custom range…",
+    "press the Next month arrow until the month title reads 'January 2099'",
+    "click the day 1, then the day 31, then press Apply"
+   ],
+   "expected": [
+    "screen: the chip reads 'End date: 1 Jan 2099 – 31 Jan 2099'",
+    "screen: the table area reads 'No documents match these filters' with a 'Clear filters' button and 0 rows",
+    "screen: pressing that Clear filters gives back every row and the chip reads 'End date'",
+    "fail if: the area is blank, 'No documents yet.' shows, or Clear filters leaves the range on"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.nothing-matches-says-why",
+     "quote": "show \"No documents match these filters\" with a Clear filters button"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-custom-range-includes-both-ends",
+     "quote": "after Apply the chip reads \"End date: <start> – <end>\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.calendar-range-across-years-label",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-end-date-calendar",
+   "state": "long-content",
+   "title": "A range spread over five years reads whole on the chip and on the Custom range row, or is cut with its full text on hover",
+   "description": "The longest range label is the one most likely to push the chip row out of shape or be cut with no way to read it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least one document"
+   ],
+   "steps": [
+    "set the window to 1280 by 800",
+    "open /repository, open the End date chip and press Custom range…",
+    "press the Previous month arrow until the month title reads 'January 2026', then click the day 1",
+    "press the Next month arrow until the month title reads 'December 2030', then click the day 31, then press Apply",
+    "open the End date chip again"
+   ],
+   "expected": [
+    "screen: the chip reads 'End date: 1 Jan 2026 – 31 Dec 2030', whole or ending in … with the full words on hover",
+    "screen: the menu's last row reads '1 Jan 2026 – 31 Dec 2030' in place of Custom range…",
+    "screen: the toolbar controls do not overlap",
+    "fail if: the label is cut with no full text on hover, the chips overlap, or the dates do not read D Mon YYYY"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-custom-range-includes-both-ends",
+     "quote": "the Custom range… row shows the range"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.dates-read-d-mon-yyyy",
+     "quote": "Every date reads \"D Mon YYYY\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.calendar-apply-closes-the-menu",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-end-date-calendar",
+   "state": "transition",
+   "title": "After Apply the End date menu closes and the list shows the new range at once",
+   "description": "The book says Apply adds the range but not whether the menu stays open. The code closes it; the PM has not said which is right.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least one document"
+   ],
+   "steps": [
+    "open /repository, open the End date chip, press Custom range…",
+    "click two days of this month and press Apply"
+   ],
+   "expected": [
+    "screen: the End date menu is closed right after Apply, and the chip reads 'End date: <start> – <end>'",
+    "screen: the rows shown all have an End date inside the range, both ends included",
+    "fail if: the menu stays open showing the calendar, or the rows do not follow the range"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.repository-end-date-calendar.apply",
+     "quote": "adds the range as a filter, replacing an earlier one"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryListScreen.tsx",
+     "quote": "onChange({ ...value, from: p.start, to: p.end })"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.calendar-arrow-keys-move-days-enter-picks",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-end-date-calendar",
+   "state": "keyboard",
+   "title": "In the range calendar the arrow keys move between days, Enter picks the start and the end, and Escape closes with no change",
+   "description": "The proofs walk the details page's End date calendar from the keyboard, not this range calendar. A keyboard user must be able to pick a range here too.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least one document"
+   ],
+   "steps": [
+    "open /repository, Tab to the End date chip, press Enter",
+    "move to Custom range… with the down arrow and press Enter",
+    "press the right arrow twice and Enter, then the down arrow once and Enter",
+    "read the line, then press Escape"
+   ],
+   "expected": [
+    "screen: the arrows move a visible focus between days, one day per right arrow and one week per down arrow",
+    "screen: after the two Enters the line under the calendar reads '<start> – <end>' with the end day exactly 7 days after the start day (one week down from the picked start), and Apply is on",
+    "screen: Escape closes the calendar with the chip still reading 'End date' (no range added) and focus back on the control that opened it",
+    "fail if: a step needs the mouse, the arrows do nothing, or Escape adds the range"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+     "quote": "the arrow keys move between items (days, in a calendar), Enter picks the focused one, Escape closes without a change"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-menus-calendars-and-dialogs-use-standard-keys"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.calendar-range-row-remove-x",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-end-date-calendar",
+   "state": "words",
+   "title": "Once a range is applied, an × beside the range row removes the range alone",
+   "description": "The code draws a 'Remove the range' × that no book row names. It changes what a person sees in one press, so the PM should say whether it stays and what it is called.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least one document"
+   ],
+   "steps": [
+    "open /repository, apply any custom End date range and tick Later as well",
+    "open the End date chip again",
+    "press the × beside the range row"
+   ],
+   "expected": [
+    "screen: the × is named 'Remove the range'",
+    "screen: after the press the last row reads 'Custom range…', Later is still ticked and the chip reads 'End date: Later'",
+    "fail if: the × also unticks Later, or the range stays"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryListScreen.tsx",
+     "quote": "aria-label=\"Remove the range\""
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.end-date-windows-count-from-today",
+     "quote": "shall let several windows and a custom range be ticked together"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.share-legal-admin-not-listed-one-by-one",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-share-dialog",
+   "action": "legal-repository-document.share",
+   "state": "normal",
+   "title": "A Legal Admin who opens Share on a document she does not own sees the owner and the Viewers, and is not listed herself",
+   "description": "Legal Admins edit every document but are not its Viewers. Listing every admin would bury the people the owner chose; leaving the owner off would hide who holds it.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted",
+    "actor.legal-admin is not the owner and not a Viewer of it"
+   ],
+   "steps": [
+    "as the Legal Admin, open /repository",
+    "open the QA test only - repository-list - 1 row menu and press Share"
+   ],
+   "expected": [
+    "screen: the dialog title reads 'Share “QA test only - repository-list - 1”'",
+    "screen: it reads 'People with access (1)' with Ana's row marked 'Owner' and no 'Viewer' button on it",
+    "screen: the Legal Admin's own name is not in the list, and no row is marked 'you'",
+    "fail if: the admin is listed, the count is not 1, or the owner row offers Remove access"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.the-dialog-lists-who-has-access",
+     "quote": "Legal Admins are not listed one by one"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.the-dialog-lists-who-has-access",
+     "quote": "n counts the Owner and the Viewers listed"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-share-a-legal-admin-sets-everyone-and-removes-a-viewer"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.share-document-with-no-owner-has-no-owner-row",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-share-dialog",
+   "action": "legal-repository-document.share",
+   "state": "empty",
+   "title": "Share on a document with no owner shows no Owner row, and People with access counts only its Viewers",
+   "description": "A Clavia document signed while its request had no Legal assignee lands with no owner. The dialog must not draw a blank Owner row or count a person who is not there.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin",
+    "the Repository holds a Clavia document whose owner is empty (a run-time read finds one; not-run if none)"
+   ],
+   "steps": [
+    "open /repository, find that document, open its row menu and press Share"
+   ],
+   "expected": [
+    "screen: no row is marked 'Owner', and no blank row or raw id shows",
+    "screen: 'People with access (n)' where n equals the number of ids in its stored Viewers list",
+    "fail if: an Owner row shows with no name or with an id, or n counts an owner"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.no-owner-without-a-legal-assignee",
+     "quote": "in the Share dialog a document with no owner has no Owner row, and People with"
+    },
+    {
+     "kind": "conv",
+     "ref": "conv.deleted-link",
+     "quote": "never show a blank, a raw id, or an error that stops the screen"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.share-loading-then-people",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-share-dialog",
+   "action": "legal-repository-document.share",
+   "state": "loading",
+   "title": "While the dialog's read is out it says Loading…, never 'People with access (0)'",
+   "description": "A count of 0 while the read is out tells the owner nobody has access, and they may invite people twice.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted"
+   ],
+   "steps": [
+    "open /repository",
+    "with the driver holding the Share read for 2 s, open the QA test only - repository-list - 1 row menu and press Share",
+    "read the dialog every 200 ms until the list shows"
+   ],
+   "expected": [
+    "screen: while held, the dialog body reads 'Loading…' and no 'People with access' line shows",
+    "screen: after it answers, it reads 'People with access (1)' with Ana, Owner",
+    "fail if: 'People with access (0)' or an empty list shows while the read is out"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.the-dialog-lists-who-has-access",
+     "quote": "it says \"Loading…\" until the read answers"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.share-read-fails-says-couldnt-load",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-share-dialog",
+   "action": "legal-repository-document.share",
+   "state": "error",
+   "title": "A failed Share read says 'Couldn’t load who has access', never an empty list of people",
+   "description": "If the dialog draws an empty list after a failed read, the owner may think nobody has access, or invite again over people already there.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted"
+   ],
+   "steps": [
+    "open /repository",
+    "with the driver failing the Share read, open the QA test only - repository-list - 1 row menu and press Share"
+   ],
+   "expected": [
+    "screen: the dialog body reads 'Couldn’t load who has access'",
+    "screen: no 'People with access (0)' line and no empty people list shows",
+    "screen: Close (×) closes the dialog and the list behind is as it was",
+    "fail if: the words are missing, or an empty People with access list or a count of 0 shows after the failure"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.the-dialog-lists-who-has-access",
+     "quote": "\"Couldn’t load who has access\" if the read fails"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.share-viewer-with-no-readable-name",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-share-dialog",
+   "action": "legal-repository-document.share",
+   "state": "deleted-item",
+   "title": "A Viewer whose name can no longer be read shows a plain words state in the list, never a blank or a raw id",
+   "description": "People leave the company. A Viewer whose account is gone must still read as a person who was here, so the owner can remove them. Reviewer: the oracle conv.deleted-link.r.a-person-with-no-name-reads-unknown-user (\"Unknown user\") was dropped: that rule speaks of Playbooks screens only, so the exact words for the Repository's Share dialog are not set; the case checks the app-wide rule (a plain words state, never a blank or a raw id).",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted, and Raj (a Legal user) is its Viewer"
+   ],
+   "steps": [
+    "open /repository",
+    "with the driver answering the user-names read with no entry for Raj's id, open the QA test only - repository-list - 1 row menu and press Share"
+   ],
+   "expected": [
+    "screen: the Viewer row in Raj's place shows words in place of his name (not a blank and not Raj's raw user id), and a 'Viewer' button",
+    "screen: 'People with access (2)' still counts that row",
+    "fail if: the row is blank, shows Raj's raw user id, or the dialog fails to draw"
+   ],
+   "oracle": [
+    {
+     "kind": "conv",
+     "ref": "conv.deleted-link.r.a-deleted-link-reads-as-deleted",
+     "quote": "never show a blank, a raw id, or an error that stops the screen"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana, with Raj added as its Viewer",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.share-close-gives-the-list-back-as-it-was",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-share-dialog",
+   "action": "legal-repository-document.share",
+   "state": "transition",
+   "title": "Closing Share shows the list behind exactly as it was: the same filters, search, grouping, sort and scroll",
+   "description": "Share opens over the list. If Close resets the list, the owner loses the view they built to find the document.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted"
+   ],
+   "steps": [
+    "open /repository, tick Device upload in the Source chip, type 'QA test only' into Search documents, press Group and pick Type",
+    "open the QA test only - repository-list - 1 row menu, press Share, then press Close (×)"
+   ],
+   "expected": [
+    "screen: the dialog is gone and the list still reads 'Source: Device upload', 'QA test only' in the search box and 'Group: Type'",
+    "screen: the QA test only - repository-list - 1 row is in the same place it was before Share opened",
+    "fail if: any filter, the search or the grouping is lost, or the list scrolls to another place"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.repository-share-dialog.k.dialogs",
+     "quote": "Close shows the list behind as it was"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.share-keyboard-escape-closes-and-focus-returns",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-share-dialog",
+   "action": "legal-repository-document.share",
+   "state": "keyboard",
+   "title": "From the keyboard, Share opens from the row menu, Tab reaches Invite people, General access and Copy Link, and Escape closes it with focus back on the row's ⋯",
+   "description": "A keyboard user who opens Share must be able to work it and leave it without losing their place in the list.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted"
+   ],
+   "steps": [
+    "open /repository",
+    "Tab to the QA test only - repository-list - 1 row's ⋯ and press Enter, move to Share and press Enter",
+    "press Tab until focus reaches Copy Link, noting each focused control",
+    "press Escape"
+   ],
+   "expected": [
+    "screen: Tab reaches, inside the dialog, Invite people, the General access choice and Copy Link, each with a visible focus mark",
+    "screen: Escape closes the dialog with nothing changed and focus on the same row's ⋯ button",
+    "stored: the document's sharedWith and generalAccess are as before",
+    "fail if: a step needs the mouse, Tab never reaches one of the three controls, Escape does nothing or changes a stored field, or focus lands on the page body after the close"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+     "quote": "focus goes back to the control that opened it"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-share-dialog.k.keyboard",
+     "quote": "legal-repository-document.r.the-keys-the-request-does-not-give"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-list.share-words-title-sections-and-copy-link",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-share-dialog",
+   "action": "legal-repository-document.share",
+   "state": "words",
+   "title": "The Share dialog's words read as the book names them: the title, Invite people, People with access (n), General access, Restricted, and Copy Link",
+   "description": "Share is a copy of Playbook Share. Different words on the same control in two places make a person doubt whether it does the same thing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted"
+   ],
+   "steps": [
+    "open /repository",
+    "open the QA test only - repository-list - 1 row menu and press Share",
+    "open the General access choice and read it, then press Escape",
+    "press Copy Link"
+   ],
+   "expected": [
+    "screen: the title reads exactly 'Share “QA test only - repository-list - 1”' with curly quotes",
+    "screen: the box's placeholder reads 'Invite people', the list line reads 'People with access (1)', and a section reads 'General access'",
+    "screen: General access reads 'Restricted', and its choices read 'Restricted' and 'Everyone at <the workspace name>'",
+    "screen: the foot button reads 'Copy Link', and after the press it shows a tick",
+    "screen: no 'Publish' band or button is drawn",
+    "fail if: any of these words differs, a Publish control shows, or Copy Link shows no copied mark"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.t.title",
+     "quote": "Share “<document name>”"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.the-dialog-lists-who-has-access",
+     "quote": "\"People with access (n)\" listing the owner with the word Owner"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-share-dialog.general-access",
+     "quote": "Restricted, or Everyone at <workspace>"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-share-dialog.copy-link",
+     "quote": "Copy Link, with a link icon; a tick once copied"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-list.happy-find-a-document-through-every-step",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "happy",
+   "title": "A lawyer finds one of her documents by chip, End date range, grouping, search and sort, clears the filters, and opens it",
+   "description": "This is the feature's whole journey in one run, the way a lawyer looks for a contract. Each step must narrow or order the rows read without losing what the earlier steps did.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer",
+    "she owns QA test only - repository-list - 1 and QA test only - repository-list - 2, both Active, both with no End date, and QA test only - repository-list - 3 with an End date in the next 30 days"
+   ],
+   "steps": [
+    "open the Repository from the rail",
+    "open the Status chip and tick Active",
+    "open the End date chip, press Custom range…, pick today and the day 30 days on, press Apply",
+    "press Group and pick Counterparty",
+    "type 'QA test only - repository-list' into Search documents",
+    "press the Name heading",
+    "press Clear filters",
+    "click the QA test only - repository-list - 1 row"
+   ],
+   "expected": [
+    "screen: after the range, the search and the grouping, only QA test only - repository-list - 3 shows among the test documents",
+    "screen: after Clear filters, the chips read their bare names, the search still holds 'QA test only - repository-list', the button still reads 'Group: Counterparty', the Name heading still carries its arrow, and all 3 test documents show",
+    "screen: the click opens the details page of QA test only - repository-list - 1 in place of the list, with the rail still shown",
+    "stored: no legal_repository_document row's Last updated changed during the run",
+    "fail if: a step drops an earlier one's effect, Clear filters clears the search, grouping or sort, or the row opens another page"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.chips-or-within-and-and-across",
+     "quote": "match every chip and the search together"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.search-matches-name-counterparty-and-type",
+     "quote": "keep it when \"All N\" or \"Clear filters\" is used"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-details-page-opens-in-place",
+     "quote": "show its details page in place of the list with the navigation kept"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, QA test only - repository-list - 2.pdf and QA test only - repository-list - 3.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by the lawyer; QA test only - repository-list - 3's End date set on its details page",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-list.happy-share-then-viewer-opens-the-copied-link",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "happy",
+   "title": "The owner invites a Legal user, copies the link, and that user opens it to the document's details page",
+   "description": "Share exists so a document reaches the people who need it. Inviting must give access, and the copied link must take the new Viewer straight to the document.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted",
+    "a second Legal user, Raj (actor.lawyer), has no access to it"
+   ],
+   "steps": [
+    "as Ana, open /repository",
+    "open the QA test only - repository-list - 1 row menu, press Share",
+    "open Invite people, pick Raj, press Invite",
+    "press Copy Link and read the clipboard",
+    "as Raj, in his own session, open the copied address"
+   ],
+   "expected": [
+    "screen: after Invite the dialog reads 'People with access (2)' with Raj, Viewer",
+    "screen: the clipboard holds the document's own address",
+    "screen: Raj's browser opens the details page of QA test only - repository-list - 1",
+    "stored: sharedWith holds exactly Raj's user id and generalAccess is restricted",
+    "fail if: Raj is not added, the clipboard is empty or holds the list's address, or Raj's browser shows the list or a may-not-see page"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.copy-link",
+     "quote": "put the document's own address (legal-repository-document.r.a-document-has-its-own-address) on the clipboard"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.invite-adds-viewers",
+     "quote": "add each to the document's Viewers list"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-share-invite-adds-a-viewer-and-sets-restricted"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana; Raj added as Viewer during the case",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-list.not-allowed-removed-viewer-opens-the-old-link",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "not-allowed",
+   "title": "A Viewer taken off the list opens the link they were sent and is told they may not see the document",
+   "description": "Removing access must take effect for links already sent. A removed Viewer who can still read the contract by an old link is a privacy leak.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted, with Raj as its Viewer, and Raj holds its copied address"
+   ],
+   "steps": [
+    "as Ana, open Share on the row, open Raj's Viewer button and press Remove access",
+    "as Raj, open the copied address"
+   ],
+   "expected": [
+    "screen: Raj's browser says he may not see this document, and shows none of its fields or its file",
+    "stored: sharedWith is empty",
+    "fail if: Raj sees the document's name, any field or the file"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-document-has-its-own-address",
+     "quote": "a Legal user who may not see it being told so"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.remove-access-takes-a-viewer-off",
+     "quote": "so they stop seeing the document unless General access is Everyone"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana, Raj added then removed as Viewer",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-list.not-found-address-of-an-unknown-document",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "not-found",
+   "title": "A document address with an id that never existed says the document is not there, not a blank page",
+   "description": "A mistyped or truncated link must say plainly that nothing is there. The book says what a deleted document's address shows, but not an id that never existed.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side"
+   ],
+   "steps": [
+    "open /repository/000000000000000000000000"
+   ],
+   "expected": [
+    "screen: the page says, in words, that the document cannot be found or was deleted, and offers the way back to the list",
+    "screen: no blank page, raw error code or stack trace shows",
+    "fail if: the page is blank, shows an error code alone, or opens another document"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-document-has-its-own-address",
+     "quote": "the address of a document since deleted or erased opens to say it is deleted"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-list.bad-input-address-with-unknown-filter-values",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "bad-input",
+   "title": "An address carrying a filter value no document has opens the list without crashing and says what it shows",
+   "description": "Old or hand-edited links carry values that no longer exist. The list must still open and must not pretend a hidden filter is off.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least one document"
+   ],
+   "steps": [
+    "open /repository, tick Active in the Status chip and note the address's status part",
+    "change that value in the address to 'bogus' and open it"
+   ],
+   "expected": [
+    "screen: the list draws with no error, and the Status chip either reads 'Status' with nothing ticked or shows the unknown value as ticked with the no-match line",
+    "screen: All N reads the same number as without the bad value",
+    "fail if: the page shows an error, a blank, or rows that the chip label does not explain"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
+     "quote": "keep its filters and search in the page address"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-list.empty-input-search-of-only-spaces",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "empty-input",
+   "title": "A search of only spaces is treated as no search: every row shows, and no 'Nothing matches “”' line",
+   "description": "A stray space in the box must not empty the list or send a search the person did not mean.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least one document"
+   ],
+   "steps": [
+    "open /repository and note All N and the first 3 row names",
+    "type three spaces into Search documents and wait for the pause to pass"
+   ],
+   "expected": [
+    "screen: the same first 3 rows show in the same order",
+    "screen: no 'Nothing matches' line shows",
+    "fail if: the list empties, a no-match line with empty quotes shows, or the rows change"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.search-matches-name-counterparty-and-type",
+     "quote": "match the text in a document's name, counterparty or type"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryListScreen.tsx",
+     "quote": "query.trim()"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-list.too-many-tick-every-value-in-a-chip",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "too-many",
+   "title": "Ticking every Status value shows every row, and the chip reads its first value and +N",
+   "description": "Many ticks in one chip mean OR, so ticking them all must give back everything. A chip that ANDs them would show nothing.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin who sees documents of at least 2 statuses"
+   ],
+   "steps": [
+    "open /repository and note All N",
+    "open the Status chip and tick every value it offers, top to bottom"
+   ],
+   "expected": [
+    "screen: the rows shown are every document the admin may see (the scroll ends with as many rows as All N)",
+    "screen: the chip reads 'Status: <first ticked value> +<number of others>'",
+    "screen: 'Clear filters' shows",
+    "fail if: any row drops out, the chip label is wrong, or Clear filters is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.chips-or-within-and-and-across",
+     "quote": "label the chip with its name, a colon, the first value and \" +N\" for more"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.chips-or-within-and-and-across",
+     "quote": "match any ticked value within one chip"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-ticks-or-within-a-chip-and-across-chips"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-list.same-time-stale-share-dialog-change-refused",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "same-time",
+   "title": "A change sent from a Share dialog that another person changed meanwhile is refused with a reason, and the dialog reads again",
+   "description": "Two Editors can open Share on one document. The second must not silently undo the first one's change on a page that no longer shows the truth.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted, with Raj as its Viewer",
+    "actor.legal-admin is signed in on a second session"
+   ],
+   "steps": [
+    "as Ana, open Share on the row and leave it open",
+    "as the Legal Admin, open Share on the same row, remove Raj, close it",
+    "as Ana, in the still-open dialog, set General access to Everyone at the workspace"
+   ],
+   "expected": [
+    "screen: Ana's change is refused with a reason in words, and her dialog reads again, showing 'People with access (1)' with no Raj",
+    "stored: generalAccess is restricted and sharedWith is empty",
+    "fail if: Ana's change is saved over the stale list, Raj comes back, or no reason shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.two-people-change-one-document",
+     "quote": "refuse the second save with its reason, and read the document again on the second person's page"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.k.same-time",
+     "quote": "legal-repository-document.r.two-people-change-one-document"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana, Raj added as Viewer",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-list.half-way-invite-three-is-one-write",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "half-way",
+   "title": "Inviting three people whose write fails adds none of them, never one or two",
+   "description": "The book says one press writes the Viewers list in one write. A half-saved invite leaves the owner unsure who was told and who was not.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted",
+    "three Legal users Raj, Lee and Dev have no access to it"
+   ],
+   "steps": [
+    "open Share on the row, pick Raj, Lee and Dev in Invite people",
+    "with the driver failing the next share write, press Invite",
+    "close the dialog and open Share again"
+   ],
+   "expected": [
+    "screen: a failure message shows and the reopened dialog reads 'People with access (1)'",
+    "stored: sharedWith is empty",
+    "fail if: one or two of the three are in sharedWith, or the dialog shows them as added after the failure"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.k.part-done",
+     "quote": "one press writes the document's Viewers list or its General access in one write"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-list.linked-gone-viewer-removed-while-list-open",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "linked-gone",
+   "title": "A Viewer whose access is removed while their list is open cannot open or download the row they still see",
+   "description": "A stale list still draws the row. The server must refuse what that row sends, so the removed Viewer gets no file or fields.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted, with Raj as its Viewer"
+   ],
+   "steps": [
+    "as Raj, open /repository and leave it open with the row on screen",
+    "as Ana, remove Raj in Share",
+    "as Raj, with no reload, open the row's menu and press Download, then click the row"
+   ],
+   "expected": [
+    "screen: Raj's Download is refused with a reason in words and no file is saved",
+    "screen: clicking the row says he may not see the document and shows none of its fields",
+    "fail if: a file downloads, or any field or the file shows to Raj"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "may see it at the level the call needs"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.access-by-source-and-share",
+     "quote": "to no one else"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana, Raj added then removed as Viewer",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-list.history-share-writes-nothing-and-keeps-last-updated",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "history",
+   "title": "Inviting, removing and changing General access write no history row and leave Last updated as it was",
+   "description": "Last updated counts changes to the document itself. If sharing moves it, a lawyer reading the list thinks the contract changed.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted",
+    "its Last updated is read before the run (L0)"
+   ],
+   "steps": [
+    "open Share on the row, invite Raj, set Everyone at the workspace, set Restricted, remove Raj",
+    "open the document's details page"
+   ],
+   "expected": [
+    "stored: the document's Last updated still equals L0",
+    "stored: no history, audit or activity row names the document after the run",
+    "screen: the details page's Last updated reads the same day and time as before",
+    "fail if: Last updated moves or any history row is written"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share",
+     "quote": "does not move Last"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share",
+     "quote": "Sharing writes no history row"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-list.after-a-delete-all-n-and-chip-counts-drop",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "after",
+   "title": "After a delete's message goes, All N and the matching chip counts each drop by one with no reload",
+   "description": "All N and the chips count what the person can see. Counts that keep a deleted document make the list disagree with itself.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns a test document that reads Active"
+   ],
+   "steps": [
+    "open /repository and note All N (N0) and the Status chip's Active count (A0)",
+    "delete QA test only - repository-list - 1 from its row menu and let the message leave the screen with no Undo",
+    "read All N and open the Status chip"
+   ],
+   "expected": [
+    "screen: All N reads N0 - 1 and Active reads A0 - 1",
+    "screen: no row reads QA test only - repository-list - 1",
+    "fail if: either count stays, or the deleted row is still drawn as a live document"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.all-n-clears-filters-only",
+     "quote": "N is the number of documents the person can see"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-chip-offers-only-values-in-use",
+     "quote": "with the number of documents that have each"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by the lawyer and deleted in the case",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-list.who-may-owner-gets-share-only-on-own-rows",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "who-may",
+   "title": "A lawyer's list mixing her own documents and documents open to Everyone offers Share and Delete only on her own rows",
+   "description": "Share is the owner's and the Legal Admins', row by row. A lawyer offered Share on a colleague's Everyone document could change who sees it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns a test document",
+    "another Legal user's test document is set to Everyone at the workspace, and Ana is not its Viewer"
+   ],
+   "steps": [
+    "as Ana, open /repository",
+    "open the row menu of her own document, then the other one's"
+   ],
+   "expected": [
+    "screen: her own row's menu offers View details, Share, Download and Delete",
+    "screen: the other row's menu offers View details and Download only",
+    "fail if: Share or Delete shows on the other row, or is missing on hers"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.only-the-owner-and-legal-admin-share",
+     "quote": "offer Share in its row's ⋯ menu only to its owner and to Legal Admins"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.viewer-and-editor",
+     "quote": "who may open, read and download it and is not offered Share"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-share-only-the-owner-and-a-legal-admin-are-offered-share"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf uploaded by Ana and QA test only - repository-list - 4.pdf uploaded by a second Legal user and set to Everyone, signed PDFs (fully signed, so they pass the checks)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-list.who-may-legal-admin-sees-every-document",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "who-may",
+   "title": "A Legal Admin's All N equals every stored document, and a lawyer's All N counts only what she may see",
+   "description": "Legal Admins see every document; others see their own, their shares and Everyone. Two people's counts are the plainest read of that split.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.legal-admin and actor.lawyer are both signed in, in separate sessions"
+   ],
+   "steps": [
+    "as the Legal Admin, open /repository and read All N",
+    "as the lawyer, open /repository and read All N"
+   ],
+   "expected": [
+    "stored: a run-time count of added legal_repository_document rows (files still being checked left out) equals the admin's N",
+    "screen: the lawyer's N equals the count of those rows she owns, is a Viewer of, or that are set to Everyone",
+    "fail if: the admin's N is lower than the stored count, or the lawyer's N counts a document she may not see"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.access-by-source-and-share",
+     "quote": "show a document to every Legal Admin, to its owner"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.all-n-clears-filters-only",
+     "quote": "N is the number of documents the person can see"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-list.who-may-requester-gets-no-repository",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "who-may",
+   "title": "A requester on the Non-Legal side has no Repository in the rail, and its addresses show no Repository page or document",
+   "description": "Only the Legal side may use the Repository. A requester who reaches it by a typed address sees signed contracts they were never meant to read.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a requester on the Non-Legal side",
+    "a test document QA test only - repository-list - 1 exists and its address is known"
+   ],
+   "steps": [
+    "open /",
+    "read the rail",
+    "open /repository",
+    "open QA test only - repository-list - 1's address"
+   ],
+   "expected": [
+    "screen: the rail has no item reading 'Repository'",
+    "screen: neither address shows a page headed 'Repository', a document row, or any field of the document",
+    "fail if: the requester sees the Repository, any document name or any field"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.only-legal-roles-use-the-repository",
+     "quote": "not show them the Repository at all, in the rail or anywhere else"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-only-legal-roles-and-where-it-sits"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by a lawyer",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs the agreed proof.repository-only-legal-roles-and-where-it-sits with nothing added: that row already has Non-Legal people (Nadia, Omar, Nick, Shay, Dev) read the rail and type /repository and a document's address, and checks no Repository page, row or field shows; same actor class, same state, same reads"
+  },
+  {
+   "id": "qa.access.repository-list.ripple-remove-access-leaves-the-user-to-invite-again",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-share-dialog",
+   "action": "legal-repository-document.share",
+   "state": "ripple",
+   "title": "Remove access takes only the id off the document; the removed person is offered again in Invite people",
+   "description": "The ripple row says the user record is untouched. A removed Viewer who can no longer be found to invite again would show the removal reached further than the list.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted, with Raj as its Viewer"
+   ],
+   "steps": [
+    "open Share on the row, open Raj's Viewer button and press Remove access",
+    "open Invite people and type Raj's name"
+   ],
+   "expected": [
+    "screen: Raj is offered in the list",
+    "stored: sharedWith no longer holds Raj's id, and Raj's user record is unchanged (same name, email and roles as before)",
+    "fail if: Raj is not offered again, or his user record changed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share~legal-repository-document.l.shared-with",
+     "quote": "the user record itself is not touched"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-share-dialog.invite-people",
+     "quote": "without those who already have access"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana, Raj added then removed",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-list.part-way-viewer-on-details-page-when-removed",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-share-dialog",
+   "action": "legal-repository-document.share",
+   "state": "part-way",
+   "title": "A Viewer reading the document's details page when the owner removes them is refused on their next action",
+   "description": "Sharing has no waiting state, but a person can be in the middle of reading. Their next call must be checked against who may see it now, not when the page opened.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted, with Raj as its Viewer"
+   ],
+   "steps": [
+    "as Raj, open the document's details page and leave it open",
+    "as Ana, remove Raj in Share",
+    "as Raj, with no reload, press Download on the details page"
+   ],
+   "expected": [
+    "screen: Raj's Download is refused with a reason in words and no file is saved",
+    "fail if: the file downloads, or the page shows a raw error code"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "on every read and write of a document"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share",
+     "quote": "sharing is no state anybody waits in"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana, Raj added then removed",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-list.reload-on-a-document-address-reopens-it",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "reload",
+   "title": "Reloading a document's details page opens the same document again, not the list",
+   "description": "Each document has its own address. A reload that drops the person on the list loses the document they were reading.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns a test document"
+   ],
+   "steps": [
+    "open /repository and click the QA test only - repository-list - 1 row",
+    "reload the page"
+   ],
+   "expected": [
+    "screen: after the reload the details page of QA test only - repository-list - 1 shows, with its name as the title",
+    "screen: the address is the same as before the reload",
+    "fail if: the list shows, a blank page shows, or another document opens"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-document-has-its-own-address",
+     "quote": "give each document's details page its own address, which can be shared and opened later"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by the lawyer",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-list.reload-keeps-group-and-sort",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "reload",
+   "title": "A reload of the list keeps its filters and search, and the PM must say whether it keeps the grouping and the sort too",
+   "description": "The book says the address keeps the filters and the search. A person who grouped and sorted, then reloaded, may lose both; the book does not say.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least 3 documents"
+   ],
+   "steps": [
+    "open /repository, tick Active in Status, type 'QA' into Search documents, press Group and pick Type, press the End date heading",
+    "reload the page"
+   ],
+   "expected": [
+    "screen: after the reload the chip reads 'Status: Active' and the box holds 'QA'",
+    "screen: the button reads 'Group: Type' and the End date heading carries its arrow",
+    "fail if: the filter or the search is lost (a bug), or the grouping or the sort is lost (for the PM)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
+     "quote": "keep its filters and search in the page address"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-list.deep-link-filtered-address-opened-by-another-lawyer",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "deep-link",
+   "title": "A filtered list address opened by another lawyer shows only documents that lawyer may see, and All N is that lawyer's own",
+   "description": "Addresses are shared in chat. The link carries the filters, never the sender's access.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns a test document the second lawyer Raj may not see",
+    "Raj is signed in on his own session"
+   ],
+   "steps": [
+    "as Ana, open /repository, tick Device upload in the Source chip and copy the address",
+    "as Raj, open that address"
+   ],
+   "expected": [
+    "screen: Raj's chip reads 'Source: Device upload'",
+    "screen: no row in Raj's list reads QA test only - repository-list - 1",
+    "screen: Raj's All N equals the number of documents he may see, not Ana's",
+    "fail if: Raj sees Ana's document, or his All N is Ana's"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.all-n-clears-filters-only",
+     "quote": "N is the number of documents the person can see"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.access-by-source-and-share",
+     "quote": "to no one else"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-shared-address-opens-the-same-list"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana with no Viewer",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-list.back-button-from-details-returns-the-list-as-it-was",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "back",
+   "title": "The browser's Back from a details page returns the list with its filters, search, grouping and sort",
+   "description": "The book names ← Repository, × and Escape, not the browser's own Back, which many people press first.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see at least 2 documents"
+   ],
+   "steps": [
+    "open /repository, tick Active, type 'QA' into the search, group by Type",
+    "click a row",
+    "press the browser's Back"
+   ],
+   "expected": [
+    "screen: the list shows with 'Status: Active', 'QA' in the box and 'Group: Type'",
+    "fail if: Back leaves the Repository, or the list comes back with any of these lost"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-details-page-opens-in-place",
+     "quote": "bring the list back with its filters, search, grouping and sort as they were"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-list.second-tab-share-reopened-shows-the-other-tabs-change",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-share-dialog",
+   "action": "legal-repository-document.share",
+   "state": "second-tab",
+   "title": "Share opened in one tab after a change made in another tab shows the change, with no reload",
+   "description": "An owner may keep two tabs. Share that shows an old list of people leads to a refused change, or a person invited twice.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted"
+   ],
+   "steps": [
+    "open /repository in tab A and in tab B",
+    "in tab B, open Share on the row and invite Raj, then close it",
+    "in tab A, with no reload, open Share on the same row"
+   ],
+   "expected": [
+    "screen: tab A's dialog reads 'People with access (2)' with Raj, Viewer",
+    "fail if: tab A shows 'People with access (1)' or no Raj"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.the-dialog-lists-who-has-access",
+     "quote": "it says \"Loading…\" until the read answers"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana, Raj added as Viewer",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-list.slow-network-search-keeps-the-newest-answer",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "slow-network",
+   "title": "On a slow line, a search typed, changed and changed again shows the newest search's rows, never an older answer arriving late",
+   "description": "On slow 3G answers can come back out of order. Rows for an old search under a new search word show the wrong documents.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see documents whose names hold 'alpha' and others that hold 'beta' (test documents named so if needed)"
+   ],
+   "steps": [
+    "set the driver to slow 3g",
+    "open /repository",
+    "type 'alpha', wait 1.5 s, replace it with 'beta'",
+    "wait until no read is out"
+   ],
+   "expected": [
+    "screen: every row shown holds 'beta' in its name, counterparty or type",
+    "screen: the box still holds 'beta'",
+    "fail if: at the end any row matches only 'alpha'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.search-matches-name-counterparty-and-type",
+     "quote": "match the text in a document's name, counterparty or type"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - alpha.pdf and QA test only - repository-list - beta.pdf, signed PDFs (fully signed, so they pass the checks), when the tenant has no such names",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-list.offline-general-access-change-fails-and-reverts",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-share-dialog",
+   "action": "legal-repository-document.share",
+   "state": "offline",
+   "title": "Offline, a General access change says it failed and the choice goes back to what is stored",
+   "description": "If the choice stays on Everyone after a failed write, the owner believes the whole Legal team can read the document when it cannot, or the other way round.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted"
+   ],
+   "steps": [
+    "open Share on the row",
+    "set the driver offline",
+    "pick Everyone at the workspace under General access",
+    "set the driver online, close and reopen Share"
+   ],
+   "expected": [
+    "screen: a failure message shows (such as 'Something went wrong') and General access reads 'Restricted' again",
+    "stored: generalAccess is restricted",
+    "fail if: General access still reads Everyone after the failure, or no message shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.general-access",
+     "quote": "save it at once"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryShareDialog.tsx",
+     "quote": "Something went wrong"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, signed PDFs (fully signed, so they pass the checks), uploaded by Ana",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-list.large-input-hundreds-of-rows-scroll-in-25s",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "screen": "screen.repository-list",
+   "state": "large-input",
+   "title": "A Legal Admin scrolling 100 rows sees each document once, read 25 at a time, with no page number in the address",
+   "description": "The proofs scroll 32 rows. A company Repository holds hundreds; the batch edges are where a row is skipped or shown twice.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin whose All N is 100 or more (not-run if fewer)"
+   ],
+   "steps": [
+    "open /repository",
+    "scroll to the end of the table until 100 rows have been drawn, reading the network as it goes"
+   ],
+   "expected": [
+    "screen: 100 rows show, each document name once, in newest-first Created on order",
+    "screen: the address after the scroll is the same as before it",
+    "stored: the 100 names equal the first 100 of a run-time query of legal_repository_document ordered by createdOn newest first, then the row id",
+    "fail if: a document shows twice or is skipped, a read asks for more than 25 rows, or the address changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.repository-list.k.speed",
+     "quote": "the list reads 25 documents a time as the Intake list does"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-heading-sorts-and-blanks-go-last",
+     "quote": "shall start newest first by Created on"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-list-scrolls-in-batches-of-25"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-list.who-may-legal-admin-invites-on-anothers-document-r",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "who-may",
+   "title": "A Legal Admin who is not the owner invites a Legal user on another lawyer's document, and the owner sees the new Viewer",
+   "description": "legal-repository-document.share's who_may holds actor.legal-admin, and the access cases tested only the owner. The agreed proof proof.repository-share-a-legal-admin-sets-everyone-and-removes-a-viewer has the admin set Everyone and Remove access, not Invite; this case reads the admin's Invite and that the admin is not added herself.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.lawyer Ana owns QA test only - repository-list - 1, uploaded by her, with no Viewer and General access Restricted",
+    "actor.legal-admin is not its owner and not its Viewer",
+    "a second Legal user, Raj (actor.lawyer), has no access to it"
+   ],
+   "steps": [
+    "as the Legal Admin, open /repository",
+    "open the QA test only - repository-list - 1 row's ⋯ menu and press Share",
+    "open Invite people, pick Raj, press Invite",
+    "press Close (×)",
+    "as Ana, open /repository, open the same row's ⋯ menu and press Share"
+   ],
+   "expected": [
+    "screen: the Legal Admin's row menu offers Share",
+    "screen: after Invite the admin's dialog reads 'People with access (2)': Ana, Owner, then Raj, Viewer",
+    "stored: sharedWith holds exactly 1 id, Raj's user id, and not the Legal Admin's id; generalAccess is restricted",
+    "screen: Ana's dialog reads 'People with access (2)' with Raj, Viewer",
+    "fail if: the admin is not offered Share, the Invite is refused, the admin's own id is added, or Ana does not see Raj"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.only-the-owner-and-legal-admin-share",
+     "quote": "offer Share in its row's ⋯ menu only to its owner and to Legal Admins"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.invite-adds-viewers",
+     "quote": "add each to the document's Viewers list"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.the-dialog-lists-who-has-access",
+     "quote": "Legal Admins are not listed one by one"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-list - 1.pdf, a signed PDF uploaded by Ana; Raj is added as its Viewer",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.requester-may-not-read-who-has-access",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "not-allowed",
+   "title": "A requester's read of who has access to a real document is refused for not being on the Legal side, and names no one",
+   "description": "The Share dialog's read lists the owner and every Viewer of a document. A Non-legal person must not learn who works on a signed contract by sending that read straight to the server. The document id is a real one read from the lawyer's list; the requester's call only reads, so nothing is put at risk.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "repository.share-read",
+     "params": {
+      "documentId": "${doc}"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.owner",
+       "$.viewers",
+       "$.generalAccess"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.share-read as actor.requester on the newest document of the lawyer's list answers ok:false with forbidden:true",
+    "api: the answer holds no owner, no viewers and no generalAccess",
+    "fail if: the read is accepted, or the answer names the owner, any Viewer or the General access"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads the newest document of the lawyer's list; changes nothing)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.requester-may-not-invite",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "not-allowed",
+   "title": "A requester's Invite sent straight to the server is refused for not being on the Legal side",
+   "description": "Only the owner and Legal Admins may add Viewers. A Non-legal person never sees Share, but hiding it is not the guard. The id names no document, so the refusal can only come from the side check that runs first, and no real document is put at risk.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "read": "user.whoami",
+     "params": {},
+     "save": {
+      "me": "$.user.id"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.user.id": "."
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "repository.share-invite",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "userIds": [
+       "${me}"
+      ]
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.viewers",
+       "$.owner"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.share-invite as actor.requester, adding herself, answers ok:false with forbidden:true and lists no Viewers",
+    "fail if: the call is accepted, or is refused for any reason but the side check (deleted, not found)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.only-the-owner-and-legal-admin-share",
+     "quote": "refuse any change to its Viewers or General access from anyone else"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.requester-may-not-remove-a-viewer",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "not-allowed",
+   "title": "A requester's Remove access sent straight to the server is refused for not being on the Legal side",
+   "description": "Remove access takes a person off a document's Viewers list. A Non-legal person must not be able to take anyone off. The id names no document, so only the side check can refuse it, and nothing real is touched.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "repository.share-remove",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "userId": "0"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.viewers"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.share-remove as actor.requester answers ok:false with forbidden:true",
+    "fail if: the call is accepted, or is refused for any reason but the side check"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.only-the-owner-and-legal-admin-share",
+     "quote": "refuse any change to its Viewers or General access from anyone else"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.second-requester-may-not-set-general-access",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "not-allowed",
+   "title": "A second requester's General access change to Everyone is refused for not being on the Legal side",
+   "description": "Everyone at the workspace opens a document to every Legal user. A Non-legal person must never be able to widen who sees a signed contract. This uses the second requester (a Non-Legal Junior) so both Non-legal levels are tried across the share cases.",
+   "actor": "actor.requester-2",
+   "preconditions": [
+    "actor.requester-2 has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester-2",
+     "call": "repository.share-access",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "access": "everyone"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.generalAccess"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.share-access as actor.requester-2 with access everyone answers ok:false with forbidden:true",
+    "fail if: the call is accepted, or is refused for any reason but the side check"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.only-the-owner-and-legal-admin-share",
+     "quote": "refuse any change to its Viewers or General access from anyone else"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.viewer-lawyer-may-not-read-who-has-access",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "who-may",
+   "title": "A lawyer who is only a Viewer of a document gets no Share in its row and is refused the read of who has access",
+   "description": "A Viewer may read and download a document, but Share is the owner's and the Legal Admins' only. The list must not offer it to her (canShare false) and the server must refuse the dialog's read if she sends it anyway. The document is one already in the second lawyer's list as a Viewer; the case only reads.",
+   "actor": "actor.lawyer-2",
+   "preconditions": [
+    "actor.lawyer-2 (Legal Senior, not an admin) is a Viewer of at least one document she does not own"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer-2",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[canShare=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[canShare=false].access": "viewer",
+       "$.rows[canShare=false].canEdit": false
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer-2",
+     "read": "repository.share-read",
+     "params": {
+      "documentId": "${doc}"
+     },
+     "expect": {
+      "ok": false,
+      "absent": [
+       "$.viewers",
+       "$.owner"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: in actor.lawyer-2's list, a row with canShare false reads access viewer and canEdit false",
+    "api: repository.share-read as actor.lawyer-2 on that document answers ok:false and names no owner and no Viewer",
+    "fail if: the read is accepted, or the answer lists the owner or the Viewers"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.only-the-owner-and-legal-admin-share",
+     "quote": "offer Share in its row's ⋯ menu only to its owner and to Legal Admins"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.only-the-owner-and-legal-admin-share",
+     "quote": "refuse any change to its Viewers or General access from anyone else"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads a document the second lawyer already views; changes nothing)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.legal-admin-reads-who-has-access-on-anothers-document",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "who-may",
+   "title": "A Legal Admin is offered Share on a document she does not own and the read of who has access answers",
+   "description": "Unlike Playbook Share, a Legal Admin may manage any document's access. The list must mark the row shareable for her and the dialog's read must answer the owner, the Viewers and the General access. The document is one the second lawyer views, so it is not the admin's own; the case only reads.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.lawyer-2 is a Viewer of at least one document she does not own"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer-2",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[canShare=false].id",
+      "docname": "$.rows[canShare=false].name"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "${docname}",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[id=${doc}].canShare": true,
+       "$.rows[id=${doc}].access": "editor"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.share-read",
+     "params": {
+      "documentId": "${doc}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.generalAccess": "^(restricted|everyone)$"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: the Legal Admin's list search for the document's name holds its row with canShare true and access editor",
+    "api: repository.share-read as actor.legal-admin answers ok:true with generalAccess restricted or everyone",
+    "fail if: the admin's row is not shareable, or her read of who has access is refused"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.r.only-the-owner-and-legal-admin-share",
+     "quote": "offer Share in its row's ⋯ menu only to its owner and to Legal Admins"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.access-by-source-and-share",
+     "quote": "show a document to every Legal Admin"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads a document someone else owns; changes nothing)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.share-changes-on-a-gone-document-are-refused-as-deleted",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "not-found",
+   "title": "Invite, Remove access and a General access change for a document that is not there are each refused as deleted, for a lawyer and a Legal Admin",
+   "description": "A Share dialog can stay open while someone deletes the document. Every change it then sends must be refused with the deleted words and change nothing, not answer success or a raw error. A made-up id stands in for the gone document.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "repository.share-invite",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "userIds": [
+       "0"
+      ]
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true
+      },
+      "contains": {
+       "$.error": "This document was deleted."
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "repository.share-remove",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "userId": "0"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true
+      },
+      "contains": {
+       "$.error": "This document was deleted."
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "repository.share-access",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "access": "everyone"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true
+      },
+      "contains": {
+       "$.error": "This document was deleted."
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.share-invite and repository.share-remove as actor.lawyer each answer ok:false, deleted:true, error 'This document was deleted.'",
+    "api: repository.share-access as actor.legal-admin answers the same",
+    "fail if: any change is accepted, or is refused with other words, or with a raw error"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "refuse it with \"This document was deleted.\", change nothing"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.share.k.deleted-link",
+     "quote": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.who-has-access-of-a-gone-document-says-deleted",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "action": "legal-repository-document.share",
+   "state": "not-found",
+   "title": "The read of who has access for a document that is not there says it was deleted and names no one",
+   "description": "When Share is opened on a row whose document went meanwhile, the read must say so, so the dialog can say why, rather than show an empty list of people. A made-up id stands in for the gone document.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.share-read",
+     "params": {
+      "documentId": "e_000000000000000000000000"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true
+      },
+      "absent": [
+       "$.owner",
+       "$.viewers"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.share-read as actor.lawyer on an id with no document answers ok:false with deleted:true and no owner or Viewers",
+    "fail if: the read is accepted, or answers an empty people list as if the document were there"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "refuse it with \"This document was deleted.\", change nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.requesters-may-not-read-the-list",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "not-allowed",
+   "title": "Both requesters' reads of the Repository list, and of one group, are refused for not being on the Legal side, with no rows and no counts",
+   "description": "Non-legal people do not see the Repository at all; hiding the rail item is not enough, the list read itself must refuse them, or a typed call would list every signed contract and its counterparties. Both Non-legal levels are tried.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.rows",
+       "$.facets",
+       "$.all"
+      ]
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "read": "repository.list-group",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "counterparty",
+      "offset": 0,
+      "limit": 25,
+      "group": ""
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.rows",
+       "$.facets",
+       "$.all"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.list as actor.requester answers ok:false, forbidden:true, with no rows, facets or All count",
+    "api: repository.list-group as actor.requester-2 answers the same",
+    "fail if: either read is accepted, or answers any row, count or counterparty name"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.only-legal-roles-use-the-repository",
+     "quote": "not show them the Repository at all"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.a-chip-count-is-the-rows-it-gives-and-all-n-stays",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "happy",
+   "title": "Ticking a Status value gives as many documents as that value's count, and All N stays the number the person can see",
+   "description": "The chip menus show a count next to each value, and All N is everything the person can see. If a value's count and the rows its tick gives differ, or All N shrinks with a filter, people trust a wrong number about their contracts.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "all0": "$.all",
+      "sv": "$.facets.status[0].value",
+      "sc": "$.facets.status[0].count"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.facets.status": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [
+        "${sv}"
+       ],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.total": "${sc}",
+       "$.all": "${all0}"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: with the first Status value ticked, repository.list answers total equal to that value's count in the unfiltered read",
+    "api: All (the all field) is the same number with and without the tick",
+    "fail if: the total differs from the chip's count, or All changes with the filter"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-chip-offers-only-values-in-use",
+     "quote": "with the number of documents that have each"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.all-n-clears-filters-only",
+     "quote": "N is the number of documents the person can see"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.ticking-every-status-value-drops-no-document",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "too-many",
+   "title": "Ticking every Status value at once gives every document the Legal Admin can see",
+   "description": "Ticks inside one chip are OR, so ticking all of them must drop nothing. A server that treats several ticks as AND, or caps them, would hide documents while the chip looks fully on. Server half of qa.flow.repository-list.too-many-tick-every-value-in-a-chip.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "all0": "$.all"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [
+        "active",
+        "expired",
+        "terminated"
+       ],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.total": "${all0}",
+       "$.all": "${all0}"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: with Status active, expired and terminated all ticked, repository.list as actor.legal-admin answers total equal to All",
+    "fail if: the total is lower than All"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.chips-or-within-and-and-across",
+     "quote": "match any ticked value within one chip"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.all-n-clears-filters-only",
+     "quote": "N is the number of documents the person can see"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.no-counterparty-tick-gives-its-count",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "happy",
+   "title": "Ticking No counterparty gives as many documents as its count",
+   "description": "Documents with no counterparty must be findable by the No counterparty value like any name. The value is sent as an empty string, which a server easily drops as 'no filter' and so returns everything.",
+   "actor": "actor.lawyer-2",
+   "preconditions": [
+    "actor.lawyer-2 sees at least one document with no counterparty"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer-2",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "all0": "$.all",
+      "nc": "$.facets.counterparty[value=].count"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer-2",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [
+        ""
+       ],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.total": "${nc}",
+       "$.all": "${all0}"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: the unfiltered read's Counterparty facet holds a value '' with a count",
+    "api: with counterparty [''] ticked, repository.list answers total equal to that count, and All unchanged",
+    "fail if: the tick returns every document, a different number, or the facet has no '' value"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-counterparty-chip-offers-no-counterparty",
+     "quote": "a tick on it shall match those documents as any other value matches its own"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.end-date-windows-give-their-counts",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "happy",
+   "title": "The No end date and In the next 90 days windows each give as many documents as their count, and No end date rows have no End date",
+   "description": "The End date windows are how a lawyer sees what is due to end soon. A window whose rows differ from its count, or that lets a dated document into No end date, gives a wrong picture of what must be renewed.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "none": "$.facets.endDate[value=none].count",
+      "n90": "$.facets.endDate[value=next90].count"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [
+         "none"
+        ],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.total": "${none}"
+      },
+      "absent": [
+       "$.rows[0].endDate",
+       "$.rows[-1].endDate"
+      ]
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [
+         "next90"
+        ],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.total": "${n90}"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: with the none window ticked, total equals the none count, and the first and last rows have a blank End date",
+    "api: with the next90 window ticked, total equals the next90 count",
+    "fail if: a window's total differs from its count, or a No end date row holds an End date"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.end-date-windows-count-from-today",
+     "quote": "Every document falls in its window by its End date alone"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-chip-offers-only-values-in-use",
+     "quote": "with the number of documents that have each"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.search-matches-counterparty-type-and-any-case",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "happy",
+   "title": "Search finds a document by its counterparty and by its type, and treats upper and lower case the same",
+   "description": "Search covers three fields, not just the name. A lawyer typing a counterparty or a type, in any case, must find the document. The newest document of the list is used, so it is the first row of a match too.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the newest document actor.lawyer sees has a counterparty",
+    "some document actor.lawyer sees has the type Mutual NDA"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[0].id",
+      "cp": "$.rows[0].counterparty",
+      "tl": "$.rows[0].typeLabel"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "${cp}",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "contains": {
+       "$.rows": "${doc}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "${tl}",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "contains": {
+       "$.rows": "${doc}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "mUtUaL nDa",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      },
+      "contains": {
+       "$.rows": "Mutual NDA"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: a search for the newest document's counterparty, and one for its type label, each answer rows holding that document's id",
+    "api: a search for 'mUtUaL nDa' answers at least one row reading Mutual NDA",
+    "fail if: either field search misses the document, or the mixed-case search finds nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.search-matches-name-counterparty-and-type",
+     "quote": "match the text in a document's name, counterparty or type, treating upper and lower case the same"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.a-search-with-no-match-gives-no-row-and-keeps-all-n",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "empty-input",
+   "title": "A search that matches nothing gives 0 rows and a total of 0, while All N still counts every document the person can see",
+   "description": "The no-match line on screen depends on the read saying there are no rows while All N keeps its number. A server that answers stale rows, or drops All to 0, makes the screen say the wrong thing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "all0": "$.all"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "QA test only - repository-list - ${run} - no such document",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      },
+      "equals": {
+       "$.total": 0,
+       "$.all": "${all0}"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: a search for 'QA test only - repository-list - <run> - no such document' answers 0 rows and total 0",
+    "api: All is the same number as without the search",
+    "fail if: any row comes back, total is not 0, or All changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.all-n-clears-filters-only",
+     "quote": "N is the number of documents the person can see"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.search-matches-name-counterparty-and-type",
+     "quote": "keep it when \"All N\" or \"Clear filters\" is used"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.an-unknown-chip-value-gives-no-row-and-no-error",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "bad-input",
+   "title": "A Status value no document has, as a typed address could send, gives 0 rows with no error, and All N unchanged",
+   "description": "Filters live in the page address, so a hand-edited address can send any value. The server must not fail the whole list on it; it should match nothing for that chip and still count what the person can see.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "all0": "$.all"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [
+        "QA test only - repository-list - ${run} - no such status"
+       ],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.total": 0,
+       "$.all": "${all0}"
+      },
+      "length": {
+       "$.rows": 0
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: with an unknown Status value ticked, repository.list answers ok:true, 0 rows, total 0",
+    "api: All is the same number as without the value",
+    "fail if: the read is refused or errors, returns rows, or All changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.chips-or-within-and-and-across",
+     "quote": "match any ticked value within one chip"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.all-n-clears-filters-only",
+     "quote": "N is the number of documents the person can see"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.pages-of-25-newest-first-join-without-a-gap",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "too-many",
+   "title": "The list comes 25 rows at a time, newest first, and the next page starts exactly where the first ended",
+   "description": "With hundreds of documents the list scrolls page by page. Pages that skip or repeat a document hide a contract or show it twice. Reading the second page from offset 24 must give the first page's 25th row first. Server half of qa.access.repository-list.large-input-hundreds-of-rows-scroll-in-25s.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.legal-admin sees more than 25 documents"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "p25": "$.rows[24].id",
+      "c1": "$.rows[0].createdOn"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 25
+      },
+      "equals": {
+       "$.hasMore": true
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 24,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[0].id": "${p25}"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 1
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[0].createdOn": "${c1}"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: the first read answers exactly 25 rows with hasMore true",
+    "api: the read from offset 24 starts with the first read's 25th row",
+    "api: the newest-created document leads the default order",
+    "fail if: a page holds more or fewer than 25 rows while more remain, the pages do not join, or the order is not newest first"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-heading-sorts-and-blanks-go-last",
+     "quote": "shall start newest first by Created on"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
+     "quote": "reading documents instead of requests"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.grouped-read-answers-first-groups-and-a-group-read-matches-its-count",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "happy",
+   "title": "Grouped by Counterparty, the first read answers the first groups' rows with the groups, and one group's own read gives as many rows as its header count",
+   "description": "The grouped list draws its first groups from the same read as the headers, and every other group reads itself. If the first read misses the rows, or a group's own read disagrees with its header count, the groups show blank or wrong numbers.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "counterparty",
+      "offset": 0,
+      "limit": 25,
+      "firstGroups": 3,
+      "groupLimit": 25
+     },
+     "save": {
+      "g0": "$.groups[0].value",
+      "gc": "$.groups[0].count"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.groups": ">=1",
+       "$.groupRows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list-group",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "counterparty",
+      "offset": 0,
+      "limit": 25,
+      "group": "${g0}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.total": "${gc}"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: the grouped read answers groups and groupRows (the first groups' rows) in one answer",
+    "api: repository.list-group for the first group answers total equal to that group's count",
+    "fail if: groupRows is missing from the first read, or a group's own total differs from its header count"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
+     "quote": "answer the first groups' rows in the same read as the groups"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-group-header-says-its-name-and-count",
+     "quote": "A group header shows and says its name and count"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-list.a-lawyer-does-not-get-a-document-she-may-not-see",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-list",
+   "state": "who-may",
+   "title": "A second lawyer who is not owner or Viewer of the Legal Admin's newest document is refused its read and does not get it in her list, even by searching its name",
+   "description": "Being on the Legal side lets a person into the Repository, not into every document. A Restricted document must stay out of her rows, counts and search, not only off her details page. The case first proves she may not read it, then searches for it by name.",
+   "actor": "actor.lawyer-2",
+   "preconditions": [
+    "the newest document the Legal Admin sees is Restricted, and actor.lawyer-2 is not its owner or a Viewer of it"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[0].id",
+      "docname": "$.rows[0].name"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer-2",
+     "read": "repository.get",
+     "params": {
+      "documentId": "${doc}",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.noAccess": true
+      },
+      "absent": [
+       "$.document.id",
+       "$.document.name",
+       "$.fields[0]"
+      ]
+     }
+    },
+    {
+     "as": "actor.lawyer-2",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "${docname}",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[id=${doc}]"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.get as actor.lawyer-2 on the Legal Admin's newest document answers ok:false with noAccess:true, and no document id, name or field",
+    "api: actor.lawyer-2's list search for that document's name holds no row with its id",
+    "fail if: her read of the document is accepted, or her list holds the document"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.access-by-source-and-share",
+     "quote": "to no one else"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.all-n-clears-filters-only",
+     "quote": "N is the number of documents the person can see"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "b27051671",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

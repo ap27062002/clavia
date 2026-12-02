@@ -1,0 +1,11 @@
+{
+  "tool": "create_comments",
+  "args": {
+    "comments": [
+      {
+        "issue": "LB-1104",
+        "body": "Answer: A, decided by Vinay Khatri on 29 Nov 2026. The conversation's chat share is the one list. A template with no conversation gets one at its first share, and the template row keeps nothing. Why: with one copy, who has access can never disagree, and no sync is needed."
+      }
+    ]
+  }
+}

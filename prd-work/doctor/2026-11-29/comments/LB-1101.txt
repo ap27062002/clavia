@@ -1,0 +1,1 @@
+Thanks Pranshu, this matches answer B. The book sent it back for one reason: it waits on LB-1440, Hitansh's question on keeping a Word file when no SharePoint is connected. Two marks also need a home: the text changed since this was suggested, and the suggestion no longer fits. Once LB-1440 is answered, the answer is recorded in the book.

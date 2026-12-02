@@ -1,5 +1,6 @@
-import { AlertCircle, AlertTriangle, Info, Loader2, RefreshCw, Undo2 } from 'lucide-react'
+import { AlertCircle, AlertTriangle, Info, RefreshCw, Undo2 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import Ring from '@/clavia/shared/Ring'
 
 import { ACTIONS_CLASS, CARD_CLASS, FOOT_CLASS, MESSAGE_CLASS, STATUS_CLASS } from './styles'
 import type { ApplyCardState } from './unapplied'
@@ -55,7 +56,7 @@ export function UnappliedCard({
   const status = STATUS[state]
   const retry = mayHaveChanged || onRerun ? undefined : onRetry
   const undo = mayHaveChanged ? onUndo : undefined
-  const busyIcon = <Loader2 aria-hidden className="animate-spin" />
+  const busyIcon = <Ring className="size-3!" />
 
   return (
     <div className={CARD_CLASS} data-state={state} role="status">

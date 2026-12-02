@@ -11,3 +11,4 @@ slice: feat.intake-work
 | write-proofs | Step 4 agree, round 3 hand-off | todo.227615 |
 | write-proofs | step 3 rounds | todo.662124 |
 | write-proofs | P27 / card step 18 | todo.771441 |
+| write-proofs | proof-writer | todo.640243 |

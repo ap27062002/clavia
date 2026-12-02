@@ -1,6 +1,6 @@
 {
  "stack": "unifyapps",
- "made_at": "2026-11-23T19:00:22Z",
+ "made_at": "2026-11-29T12:55:23Z",
  "sources": [
   {
    "root": "../backend",
@@ -24,13 +24,13 @@
    "id": "ai-agent-deployment",
    "table": "ai_agent_deployment",
    "defined": false,
-   "source": "be:entities/WORKFLOW_DEFINITION/6aff2881265d1d43be5f8aa9_17.json \"ai_agent_deployment\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_128.json \"ai_agent_deployment\""
   },
   {
    "id": "ai-agent-user-setting",
    "table": "ai_agent_user_setting",
    "defined": false,
-   "source": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json \"ai_agent_user_setting\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json \"ai_agent_user_setting\""
   },
   {
    "id": "application-details",
@@ -52,13 +52,13 @@
    "id": "customer-profile",
    "table": "customer_profile",
    "defined": false,
-   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_53.json \"customer_profile\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_128.json \"customer_profile\""
   },
   {
    "id": "e-ai-agent-conversation-state",
    "table": "e_ai_agent_conversation_state",
    "defined": false,
-   "source": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_22.json \"e_ai_agent_conversation_state\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_27.json \"e_ai_agent_conversation_state\""
   },
   {
    "id": "e-artifact-detail",
@@ -82,7 +82,7 @@
    "id": "e-skill-ai-agent",
    "table": "e_skill_ai_agent",
    "defined": false,
-   "source": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json \"e_skill_ai_agent\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json \"e_skill_ai_agent\""
   },
   {
    "id": "legal-activity",
@@ -112,22 +112,27 @@
   {
    "id": "legal-intake-settings",
    "table": "legal_intake_settings",
-   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"legal_intake_settings\""
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"legal_intake_settings\""
+  },
+  {
+   "id": "legal-notification-state",
+   "table": "legal_notification_state",
+   "source": "be:entities/ENTITY_TYPE/legal_notification_state_2.json \"legal_notification_state\""
   },
   {
    "id": "legal-repository-document",
    "table": "legal_repository_document",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"legal_repository_document\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"legal_repository_document\""
   },
   {
    "id": "legal-repository-import",
    "table": "legal_repository_import",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"legal_repository_import\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"legal_repository_import\""
   },
   {
    "id": "legal-request",
    "table": "legal_request",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"legal_request\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"legal_request\""
   },
   {
    "id": "legal-template",
@@ -223,19 +228,19 @@
    "id": "service-hub-attachment",
    "table": "service_hub_attachment",
    "defined": false,
-   "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json \"service_hub_attachment\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json \"service_hub_attachment\""
   },
   {
    "id": "service-hub-case",
    "table": "service_hub_case",
    "defined": false,
-   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_53.json \"service_hub_case\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_128.json \"service_hub_case\""
   },
   {
    "id": "service-hub-message",
    "table": "service_hub_message",
    "defined": false,
-   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_53.json \"service_hub_message\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_128.json \"service_hub_message\""
   }
  ],
  "actions": [
@@ -245,7 +250,7 @@
    "verb": "update",
    "automation": "6ab30df1cb580b45d17b3a54",
    "automation_name": "Legal Playbook | Knowledge Base",
-   "version": 19,
+   "version": 28,
    "job": null,
    "job_input": null,
    "writes": [
@@ -256,10 +261,10 @@
     {
      "kind": "timer",
      "ref": "6ab30df1cb580b45d17b3a54",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ab30df1cb580b45d17b3a54_19.json \"schedule_default\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ab30df1cb580b45d17b3a54_28.json \"schedule_default\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ab30df1cb580b45d17b3a54_19.json \"Legal Playbook | Knowledge Base\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ab30df1cb580b45d17b3a54_28.json \"Legal Playbook | Knowledge Base\""
   },
   {
    "id": "e-artifact-detail.legal-intake-show-request",
@@ -267,7 +272,7 @@
    "verb": "update",
    "automation": "6ae4fdc7b8d22b2196987ba9",
    "automation_name": "Legal Intake | Show Request",
-   "version": 19,
+   "version": 29,
    "job": null,
    "job_input": null,
    "writes": [
@@ -280,18 +285,18 @@
      "kind": "automation",
      "ref": "6adca356a9322f77ca4a336b",
      "name": "Legal Intake | Create Request",
-     "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json \"6ae4fdc7b8d22b2196987ba9\"",
+     "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json \"6ae4fdc7b8d22b2196987ba9\"",
      "how": "from a list of automation ids"
     },
     {
      "kind": "automation",
      "ref": "6adcfd7f230de622dde3affc",
      "name": "Legal Intake | Update Draft",
-     "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json \"6ae4fdc7b8d22b2196987ba9\"",
+     "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json \"6ae4fdc7b8d22b2196987ba9\"",
      "how": "from a list of automation ids"
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_19.json \"Legal Intake | Show Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json \"Legal Intake | Show Request\""
   },
   {
    "id": "e-skill-ai-agent.legal-intake-skills-create",
@@ -299,7 +304,7 @@
    "verb": "create",
    "automation": "6afb046bd2aaf318a5db7891",
    "automation_name": "Legal Intake | Skills",
-   "version": 5,
+   "version": 6,
    "job": "create",
    "job_input": "op",
    "writes": [
@@ -318,7 +323,7 @@
      "source": "fe:clavia/settings/SkillsTab.tsx \"onChange={(e) => {\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json \"create\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json \"create\""
   },
   {
    "id": "e-skill-ai-agent.legal-intake-skills-delete",
@@ -326,7 +331,7 @@
    "verb": "delete",
    "automation": "6afb046bd2aaf318a5db7891",
    "automation_name": "Legal Intake | Skills",
-   "version": 5,
+   "version": 6,
    "job": "delete",
    "job_input": "op",
    "writes": [
@@ -340,7 +345,7 @@
      "source": "fe:clavia/settings/SkillsTab.tsx \"disabled={busy} onClick={() => void remove(close)}>\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json \"delete\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json \"delete\""
   },
   {
    "id": "e-skill-ai-agent.legal-intake-skills-update",
@@ -348,7 +353,7 @@
    "verb": "update",
    "automation": "6afb046bd2aaf318a5db7891",
    "automation_name": "Legal Intake | Skills",
-   "version": 5,
+   "version": 6,
    "job": "update",
    "job_input": "op",
    "writes": [
@@ -362,7 +367,7 @@
      "source": "fe:clavia/settings/SkillsTab.tsx \"disabled={!changed || busy} onClick={() => void save(close)}>\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json \"update\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json \"update\""
   },
   {
    "id": "legal-activity.legal-document-propose-edits",
@@ -386,7 +391,7 @@
    "verb": "create",
    "automation": "6add009a4c0e205463f23018",
    "automation_name": "Legal Intake | Add Note",
-   "version": 30,
+   "version": 50,
    "job": null,
    "job_input": null,
    "writes": [
@@ -442,7 +447,7 @@
     },
     {
      "kind": "screen",
-     "ref": "screen.upload-version-dialog.try-again",
+     "ref": "screen.upload-version-dialog.go",
      "source": "fe:clavia/intake/UploadVersionDialog.tsx \"onRetry={() => void go(run)}\""
     },
     {
@@ -451,7 +456,7 @@
      "source": "fe:clavia/intake/UploadVersionDialog.tsx \"onClick={() => void go()}>\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json \"Legal Intake | Add Note\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json \"Legal Intake | Add Note\""
   },
   {
    "id": "legal-activity.legal-intake-change-deal-team",
@@ -459,7 +464,7 @@
    "verb": "create",
    "automation": "6add009bf14ba609d4f885d9",
    "automation_name": "Legal Intake | Change Deal Team",
-   "version": 27,
+   "version": 43,
    "job": null,
    "job_input": null,
    "writes": [
@@ -489,7 +494,7 @@
      "source": "fe:clavia/intake/wordTagPrompt.tsx \"disabled={adding} onClick={() => void add()}>\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json \"Legal Intake | Change Deal Team\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_43.json \"Legal Intake | Change Deal Team\""
   },
   {
    "id": "legal-activity.legal-intake-change-deal-team-lb-612-qa-test-copy-delete-me",
@@ -762,7 +767,8 @@
     "legal_document",
     "legal_intake_settings",
     "legal_repository_document",
-    "legal_repository_import"
+    "legal_repository_import",
+    "service_hub_case"
    ],
    "started_from": [],
    "source": "be:entities/WORKFLOW_DEFINITION/6b0177b24116f0432c094bd6_2.json \"Legal Intake | Lift Out Joined Ask\""
@@ -862,7 +868,7 @@
    "verb": "send",
    "automation": "6b0173984116f0432c0945c3",
    "automation_name": "Legal Intake | Send Reply To Channel",
-   "version": 2,
+   "version": 18,
    "job": null,
    "job_input": null,
    "writes": [
@@ -874,32 +880,10 @@
      "kind": "automation",
      "ref": "6add009a4c0e205463f23018",
      "name": "Legal Intake | Add Note",
-     "source": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json \"Case management\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json \"Case management\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6b0173984116f0432c0945c3_2.json \"Legal Intake | Send Reply To Channel\""
-  },
-  {
-   "id": "legal-activity.legal-intake-slack-form-submit",
-   "thing": "legal-activity",
-   "verb": "create",
-   "automation": "6b041a7c9d836a3dd1c9253e",
-   "automation_name": "Legal Intake | Slack Form Submit",
-   "version": 6,
-   "job": null,
-   "job_input": null,
-   "writes": [
-    "legal_activity",
-    "legal_request"
-   ],
-   "writes_through_calls": [
-    "legal_document",
-    "legal_intake_settings",
-    "legal_repository_document",
-    "legal_repository_import"
-   ],
-   "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_6.json \"Legal Intake | Slack Form Submit\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0173984116f0432c0945c3_18.json \"Legal Intake | Send Reply To Channel\""
   },
   {
    "id": "legal-activity.legal-intake-update-field",
@@ -907,7 +891,7 @@
    "verb": "create",
    "automation": "6adca4097922217b4163b717",
    "automation_name": "Legal Intake | Update Field",
-   "version": 34,
+   "version": 51,
    "job": null,
    "job_input": null,
    "writes": [
@@ -1033,7 +1017,7 @@
      "source": "fe:clavia/intake/common.tsx \"onPick={(k) => pick(k as RequestStatus)}\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json \"Legal Intake | Update Field\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_51.json \"Legal Intake | Update Field\""
   },
   {
    "id": "legal-comment.legal-document-word-comments-banner-fix-qa-test-copy-delete-me-sweep",
@@ -1170,7 +1154,7 @@
      "kind": "automation",
      "ref": "6add049cf14ba609d4f92000",
      "name": "Legal Document | Add",
-     "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json \"6ae5dd923687116aedc93336\"",
+     "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json \"6ae5dd923687116aedc93336\"",
      "how": "from a list of automation ids"
     },
     {
@@ -1306,7 +1290,7 @@
    "verb": "delete",
    "automation": "6ae43df83687116aedfd403d",
    "automation_name": "Legal Intake | Delete Request",
-   "version": 23,
+   "version": 32,
    "job": null,
    "job_input": null,
    "writes": [
@@ -1328,7 +1312,7 @@
      "source": "fe:clavia/intake/RequestPage.tsx \"onConfirm={() => void runDelete({ id: r.id, key: r.request_k\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json \"Legal Intake | Delete Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_32.json \"Legal Intake | Delete Request\""
   },
   {
    "id": "legal-comment.legal-intake-delete-request-lb-561-test",
@@ -1525,7 +1509,7 @@
    "verb": "create",
    "automation": "6add049cf14ba609d4f92000",
    "automation_name": "Legal Document | Add",
-   "version": 42,
+   "version": 49,
    "job": null,
    "job_input": null,
    "writes": [
@@ -1539,14 +1523,14 @@
      "kind": "automation",
      "ref": "6adca356a9322f77ca4a336b",
      "name": "Legal Intake | Create Request",
-     "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json \"6add049cf14ba609d4f92000\"",
+     "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json \"6add049cf14ba609d4f92000\"",
      "how": "from a list of automation ids"
     },
     {
      "kind": "automation",
      "ref": "6ae307518ca2527ac1dab5bb",
      "name": "Legal Intake | Create Request (gated)",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_46.json \"Add each paper through Legal Document | Add, this run being its caller\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_72.json \"Add each paper through Legal Document | Add, this run being its caller\""
     },
     {
      "kind": "automation",
@@ -1597,13 +1581,13 @@
      "kind": "automation",
      "ref": "6b016e524116f0432c093de3",
      "name": "Legal Intake | Take Channel Reply",
-     "source": "be:entities/WORKFLOW_DEFINITION/6b016e524116f0432c093de3_4.json \"Add each paper through Legal Document | Add, this run being its caller\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6b016e524116f0432c093de3_62.json \"Add each paper through Legal Document | Add, this run being its caller\""
     },
     {
      "kind": "automation",
      "ref": "6b01764e4116f0432c0948c6",
      "name": "Legal Intake | Join Channel Ask",
-     "source": "be:entities/WORKFLOW_DEFINITION/6b01764e4116f0432c0948c6_2.json \"Add each paper through Legal Document | Add, this run being its caller\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6b01764e4116f0432c0948c6_13.json \"Add each paper through Legal Document | Add, this run being its caller\""
     },
     {
      "kind": "screen",
@@ -1637,7 +1621,7 @@
     },
     {
      "kind": "screen",
-     "ref": "screen.upload-version-dialog.try-again",
+     "ref": "screen.upload-version-dialog.go",
      "source": "fe:clavia/intake/UploadVersionDialog.tsx \"onRetry={() => void go(run)}\""
     },
     {
@@ -1646,7 +1630,7 @@
      "source": "fe:clavia/intake/UploadVersionDialog.tsx \"onClick={() => void go()}>\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json \"Legal Document | Add\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json \"Legal Document | Add\""
   },
   {
    "id": "legal-document.add-lb-561-test",
@@ -1707,7 +1691,7 @@
      "kind": "automation",
      "ref": "6add049cf14ba609d4f92000",
      "name": "Legal Document | Add",
-     "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json \"6addd575fabd1f57db8843f2\"",
+     "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json \"6addd575fabd1f57db8843f2\"",
      "how": "from a list of automation ids"
     },
     {
@@ -1835,11 +1819,6 @@
    "started_from": [
     {
      "kind": "screen",
-     "ref": "screen.compare-dialog.compare",
-     "source": "fe:clavia/intake/CompareDialog.tsx \"onClick={() => {\""
-    },
-    {
-     "kind": "screen",
      "ref": "screen.request-page.set-compare-from",
      "source": "fe:clavia/intake/RequestPage.tsx \"onRun={(a, b, asVersion, name) => {\""
     }
@@ -1879,7 +1858,7 @@
      "kind": "automation",
      "ref": "6add049cf14ba609d4f92000",
      "name": "Legal Document | Add",
-     "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json \"6adf4d01dc9159704c386e3d\"",
+     "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json \"6adf4d01dc9159704c386e3d\"",
      "how": "from a list of automation ids"
     },
     {
@@ -1907,7 +1886,7 @@
      "kind": "automation",
      "ref": "6adf4d0a923f9d23880fb640",
      "name": "Legal Document | Save Version",
-     "source": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_22.json \"6adf4d01dc9159704c386e3d\"",
+     "source": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_27.json \"6adf4d01dc9159704c386e3d\"",
      "how": "from a list of automation ids"
     },
     {
@@ -1928,7 +1907,7 @@
      "kind": "automation",
      "ref": "6ae7293d2d67f044dba6168a",
      "name": "Legal Intake | List Documents (gated)",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae7293d2d67f044dba6168a_24.json \"Read the doc at this version\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae7293d2d67f044dba6168a_34.json \"Read the doc at this version\""
     },
     {
      "kind": "automation",
@@ -1941,7 +1920,7 @@
      "kind": "automation",
      "ref": "6ae729e1659a54485df3983a",
      "name": "Legal Email | What Changed",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_28.json \"6adf4d01dc9159704c386e3d\"",
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_33.json \"6adf4d01dc9159704c386e3d\"",
      "how": "from a list of automation ids"
     },
     {
@@ -1954,7 +1933,7 @@
      "kind": "automation",
      "ref": "6aed5648ad938653b0173d49",
      "name": "Legal Document | Propose Edit",
-     "source": "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_23.json \"Callable\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_28.json \"Callable\""
     },
     {
      "kind": "automation",
@@ -2099,7 +2078,7 @@
      "kind": "automation",
      "ref": "6add049cf14ba609d4f92000",
      "name": "Legal Document | Add",
-     "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json \"Trigger Preview Interface (Canvas)\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json \"Trigger Preview Interface (Canvas)\""
     },
     {
      "kind": "automation",
@@ -2111,7 +2090,7 @@
      "kind": "automation",
      "ref": "6aed5648ad938653b0173d49",
      "name": "Legal Document | Propose Edit",
-     "source": "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_23.json \"Trigger Preview Interface (Canvas)\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_28.json \"Trigger Preview Interface (Canvas)\""
     },
     {
      "kind": "automation",
@@ -2275,7 +2254,7 @@
    "verb": "update",
    "automation": "6ae729e1659a54485df3983a",
    "automation_name": "Legal Email | What Changed",
-   "version": 28,
+   "version": 33,
    "job": null,
    "job_input": null,
    "writes": [
@@ -2283,7 +2262,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_28.json \"Legal Email | What Changed\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_33.json \"Legal Email | What Changed\""
   },
   {
    "id": "legal-document.legal-intake-after-turn",
@@ -2325,7 +2304,7 @@
      "kind": "automation",
      "ref": "6adca4097922217b4163b717",
      "name": "Legal Intake | Update Field",
-     "source": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json \"6addd56ffabd1f57db884308\"",
+     "source": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_51.json \"6addd56ffabd1f57db884308\"",
      "how": "from a list of automation ids"
     },
     {
@@ -2555,7 +2534,7 @@
    "verb": "update",
    "automation": "6adf4d0a923f9d23880fb640",
    "automation_name": "Legal Document | Save Version",
-   "version": 22,
+   "version": 27,
    "job": null,
    "job_input": null,
    "writes": [
@@ -2564,7 +2543,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_22.json \"Legal Document | Save Version\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_27.json \"Legal Document | Save Version\""
   },
   {
    "id": "legal-document.sharepoint-lb-561-test-open",
@@ -2795,7 +2774,7 @@
      "kind": "automation",
      "ref": "6ae43df83687116aedfd403d",
      "name": "Legal Intake | Delete Request",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json \"Each version's Word file out of the request's folder (SharePoint's normal delete, even while open in Word); a failure does not stop the delete\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_32.json \"Each version's Word file out of the request's folder (SharePoint's normal delete, even while open in Word); a failure does not stop the delete\""
     },
     {
      "kind": "automation",
@@ -3096,7 +3075,7 @@
    "verb": "create",
    "automation": "6adca356a9322f77ca4a336b",
    "automation_name": "Legal Intake | Create Request",
-   "version": 49,
+   "version": 64,
    "job": null,
    "job_input": null,
    "writes": [
@@ -3114,14 +3093,14 @@
      "kind": "automation",
      "ref": "6add049cf14ba609d4f92000",
      "name": "Legal Document | Add",
-     "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json \"6adca356a9322f77ca4a336b\"",
+     "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json \"6adca356a9322f77ca4a336b\"",
      "how": "from a list of automation ids"
     },
     {
      "kind": "automation",
      "ref": "6ae307518ca2527ac1dab5bb",
      "name": "Legal Intake | Create Request (gated)",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_46.json \"Create the request through Legal Intake | Create Request; routing is left to Route Request\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_72.json \"Create the request through Legal Intake | Create Request; routing is left to Route Request\""
     },
     {
      "kind": "automation",
@@ -3154,7 +3133,7 @@
      "source": "be:entities/WORKFLOW_DEFINITION/6afc40367be01c18daea091a_0.json \"Create the request through Legal Intake | Create Request; routing is left to Route Request\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json \"Legal Intake | Create Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json \"Legal Intake | Create Request\""
   },
   {
    "id": "legal-intake-settings.legal-intake-save-settings",
@@ -3162,7 +3141,7 @@
    "verb": "update",
    "automation": "6afa18a6e8190f4d6232ac95",
    "automation_name": "Legal Intake | Save Settings",
-   "version": 3,
+   "version": 6,
    "job": null,
    "job_input": null,
    "writes": [
@@ -3177,7 +3156,7 @@
      "source": "fe:clavia/settings/SettingsTabs.tsx \"onChange={(e) => notes.onChange(e.target.value)}\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json \"Legal Intake | Save Settings\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json \"Legal Intake | Save Settings\""
   },
   {
    "id": "legal-intake-settings.update",
@@ -3194,6 +3173,132 @@
    "writes_through_calls": [],
    "started_from": [],
    "source": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_14.json \"Legal Intake | Settings\""
+  },
+  {
+   "id": "legal-notification-state.legal-intake-clavia-slack-connection",
+   "thing": "legal-notification-state",
+   "verb": "update",
+   "automation": "6b0a7dd86a216065b648b7ab",
+   "automation_name": "Legal Intake | Clavia Slack Connection",
+   "version": 4,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "legal_notification_state"
+   ],
+   "writes_through_calls": [],
+   "started_from": [
+    {
+     "kind": "automation",
+     "ref": "6b0a536f49a6b26c0a2fbf61",
+     "name": "Legal Intake | Tell The Assignee",
+     "source": "be:entities/WORKFLOW_DEFINITION/6b0a536f49a6b26c0a2fbf61_5.json \"Case management\""
+    },
+    {
+     "kind": "automation",
+     "ref": "6b0a5370e196b549ae885421",
+     "name": "Legal Intake | Send Daily Digest",
+     "source": "be:entities/WORKFLOW_DEFINITION/6b0a5370e196b549ae885421_7.json \"Case management\""
+    }
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0a7dd86a216065b648b7ab_4.json \"Legal Intake | Clavia Slack Connection\""
+  },
+  {
+   "id": "legal-notification-state.legal-intake-notification-people",
+   "thing": "legal-notification-state",
+   "verb": "update",
+   "automation": "6b0a537049a6b26c0a2fbf6c",
+   "automation_name": "Legal Intake | Notification People",
+   "version": 4,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "legal_notification_state"
+   ],
+   "writes_through_calls": [],
+   "started_from": [
+    {
+     "kind": "automation",
+     "ref": "6b0a53bf49a6b26c0a2fca55",
+     "name": "Legal Intake | Notifications Timer",
+     "source": "be:entities/WORKFLOW_DEFINITION/6b0a53bf49a6b26c0a2fca55_6.json \"Case management\""
+    }
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0a537049a6b26c0a2fbf6c_4.json \"Legal Intake | Notification People\""
+  },
+  {
+   "id": "legal-notification-state.legal-intake-notifications-timer",
+   "thing": "legal-notification-state",
+   "verb": "update",
+   "automation": "6b0a53bf49a6b26c0a2fca55",
+   "automation_name": "Legal Intake | Notifications Timer",
+   "version": 6,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "legal_notification_state"
+   ],
+   "writes_through_calls": [],
+   "started_from": [
+    {
+     "kind": "timer",
+     "ref": "6b0a53bf49a6b26c0a2fca55",
+     "source": "be:entities/WORKFLOW_DEFINITION/6b0a53bf49a6b26c0a2fca55_6.json \"schedule_default\""
+    }
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0a53bf49a6b26c0a2fca55_6.json \"Legal Intake | Notifications Timer\""
+  },
+  {
+   "id": "legal-notification-state.legal-intake-send-daily-digest",
+   "thing": "legal-notification-state",
+   "verb": "send",
+   "automation": "6b0a5370e196b549ae885421",
+   "automation_name": "Legal Intake | Send Daily Digest",
+   "version": 7,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "legal_notification_state"
+   ],
+   "writes_through_calls": [],
+   "started_from": [
+    {
+     "kind": "automation",
+     "ref": "6b0a53bf49a6b26c0a2fca55",
+     "name": "Legal Intake | Notifications Timer",
+     "source": "be:entities/WORKFLOW_DEFINITION/6b0a53bf49a6b26c0a2fca55_6.json \"Case management\""
+    }
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0a5370e196b549ae885421_7.json \"Legal Intake | Send Daily Digest\""
+  },
+  {
+   "id": "legal-notification-state.legal-intake-tell-the-assignee",
+   "thing": "legal-notification-state",
+   "verb": "update",
+   "automation": "6b0a536f49a6b26c0a2fbf61",
+   "automation_name": "Legal Intake | Tell The Assignee",
+   "version": 5,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "legal_notification_state"
+   ],
+   "writes_through_calls": [],
+   "started_from": [
+    {
+     "kind": "automation",
+     "ref": "6b0a536f49a6b26c0a2fbf61",
+     "name": "Legal Intake | Tell The Assignee",
+     "source": "be:entities/WORKFLOW_DEFINITION/6b0a536f49a6b26c0a2fbf61_5.json \"Case management\""
+    },
+    {
+     "kind": "automation",
+     "ref": "6b0a53bf49a6b26c0a2fca55",
+     "name": "Legal Intake | Notifications Timer",
+     "source": "be:entities/WORKFLOW_DEFINITION/6b0a53bf49a6b26c0a2fca55_6.json \"Case management\""
+    }
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0a536f49a6b26c0a2fbf61_5.json \"Legal Intake | Tell The Assignee\""
   },
   {
    "id": "legal-repository-document.legal-repository-delete",
@@ -3357,7 +3462,7 @@
    "verb": "create",
    "automation": "6af6f0e9f3a78544d06d173a",
    "automation_name": "Legal Repository | Import",
-   "version": 58,
+   "version": 79,
    "job": "add-clavia",
    "job_input": "op",
    "writes": [
@@ -3389,7 +3494,7 @@
      "source": "be:entities/WORKFLOW_DEFINITION/6afc1d88eae5b311f2f5d334_5.json \"Callable\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json \"add-clavia\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_79.json \"add-clavia\""
   },
   {
    "id": "legal-repository-import.add-files",
@@ -3397,7 +3502,7 @@
    "verb": "create",
    "automation": "6af6f0e9f3a78544d06d173a",
    "automation_name": "Legal Repository | Import",
-   "version": 58,
+   "version": 79,
    "job": "add-files",
    "job_input": "op",
    "writes": [
@@ -3410,7 +3515,7 @@
     "legal_request"
    ],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json \"add-files\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_79.json \"add-files\""
   },
   {
    "id": "legal-repository-import.add-names",
@@ -3418,7 +3523,7 @@
    "verb": "create",
    "automation": "6af6f0e9f3a78544d06d173a",
    "automation_name": "Legal Repository | Import",
-   "version": 58,
+   "version": 79,
    "job": "add-names",
    "job_input": "op",
    "writes": [
@@ -3435,16 +3540,16 @@
      "kind": "automation",
      "ref": "6adca356a9322f77ca4a336b",
      "name": "Legal Intake | Create Request",
-     "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json \"Callable\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json \"Callable\""
     },
     {
      "kind": "automation",
      "ref": "6adca4097922217b4163b717",
      "name": "Legal Intake | Update Field",
-     "source": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json \"Callable\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_51.json \"Callable\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json \"add-names\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_79.json \"add-names\""
   },
   {
    "id": "legal-repository-import.cancel",
@@ -3452,7 +3557,7 @@
    "verb": "update",
    "automation": "6af6f0e9f3a78544d06d173a",
    "automation_name": "Legal Repository | Import",
-   "version": 58,
+   "version": 79,
    "job": "cancel",
    "job_input": "op",
    "writes": [
@@ -3465,7 +3570,7 @@
     "legal_request"
    ],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json \"cancel\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_79.json \"cancel\""
   },
   {
    "id": "legal-repository-import.legal-repository-check",
@@ -3473,7 +3578,7 @@
    "verb": "update",
    "automation": "6af6f0ea2b51f02afcc91098",
    "automation_name": "Legal Repository | Check",
-   "version": 72,
+   "version": 89,
    "job": null,
    "job_input": null,
    "writes": [
@@ -3486,16 +3591,16 @@
      "kind": "automation",
      "ref": "6af6f0e9f3a78544d06d173a",
      "name": "Legal Repository | Import",
-     "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json \"Callable\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_79.json \"Callable\""
     },
     {
      "kind": "automation",
      "ref": "6af6f0ea2b51f02afcc91098",
      "name": "Legal Repository | Check",
-     "source": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_72.json \"Callable\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_89.json \"Callable\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_72.json \"Legal Repository | Check\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_89.json \"Legal Repository | Check\""
   },
   {
    "id": "legal-repository-import.legal-repository-timer",
@@ -3557,7 +3662,7 @@
    "verb": "update",
    "automation": "6af6f0e9f3a78544d06d173a",
    "automation_name": "Legal Repository | Import",
-   "version": 58,
+   "version": 79,
    "job": "retry",
    "job_input": "op",
    "writes": [
@@ -3570,7 +3675,7 @@
     "legal_request"
    ],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json \"retry\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_79.json \"retry\""
   },
   {
    "id": "legal-repository-import.run-batch",
@@ -3578,7 +3683,7 @@
    "verb": "update",
    "automation": "6af6f0e9f3a78544d06d173a",
    "automation_name": "Legal Repository | Import",
-   "version": 58,
+   "version": 79,
    "job": "run-batch",
    "job_input": "op",
    "writes": [
@@ -3595,10 +3700,10 @@
      "kind": "automation",
      "ref": "6af6f0e9f3a78544d06d173a",
      "name": "Legal Repository | Import",
-     "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json \"Callable\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_79.json \"Callable\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json \"run-batch\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_79.json \"run-batch\""
   },
   {
    "id": "legal-repository-import.stall",
@@ -3606,7 +3711,7 @@
    "verb": "update",
    "automation": "6af6f0e9f3a78544d06d173a",
    "automation_name": "Legal Repository | Import",
-   "version": 58,
+   "version": 79,
    "job": "stall",
    "job_input": "op",
    "writes": [
@@ -3619,7 +3724,7 @@
     "legal_request"
    ],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json \"stall\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_79.json \"stall\""
   },
   {
    "id": "legal-request.claude-delete-me-restore-867-copy",
@@ -3665,14 +3770,15 @@
    "verb": "create",
    "automation": "6ae307518ca2527ac1dab5bb",
    "automation_name": "Legal Intake | Create Request (gated)",
-   "version": 46,
+   "version": 72,
    "job": null,
    "job_input": null,
    "writes": [
     "legal_activity",
     "legal_document",
     "legal_intake_settings",
-    "legal_request"
+    "legal_request",
+    "service_hub_case"
    ],
    "writes_through_calls": [
     "legal_repository_document",
@@ -3683,14 +3789,14 @@
      "kind": "automation",
      "ref": "6adca356a9322f77ca4a336b",
      "name": "Legal Intake | Create Request",
-     "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json \"6ae307518ca2527ac1dab5bb\"",
+     "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json \"6ae307518ca2527ac1dab5bb\"",
      "how": "from a list of automation ids"
     },
     {
      "kind": "automation",
      "ref": "6add049cf14ba609d4f92000",
      "name": "Legal Document | Add",
-     "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json \"6ae307518ca2527ac1dab5bb\"",
+     "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json \"6ae307518ca2527ac1dab5bb\"",
      "how": "from a list of automation ids"
     },
     {
@@ -3703,7 +3809,7 @@
      "kind": "automation",
      "ref": "6b041a7c9d836a3dd1c9253e",
      "name": "Legal Intake | Slack Form Submit",
-     "source": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_6.json \"Create the request through Legal Intake | Create Request; routing is left to Route Request\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_36.json \"Create the request through Legal Intake | Create Request; routing is left to Route Request\""
     },
     {
      "kind": "screen",
@@ -3712,7 +3818,7 @@
     },
     {
      "kind": "screen",
-     "ref": "screen.chat-request-artifact.try-again",
+     "ref": "screen.chat-request-artifact.submit-2",
      "source": "fe:clavia/artifact/viewers/ChatRequestArtifact.tsx \"onRetry={() => void submit(submitting)}\""
     },
     {
@@ -3726,7 +3832,7 @@
      "source": "fe:clavia/artifact/viewers/ChatRequestArtifact.tsx \"onClick={() => (open ? navigate(`/intake/${open}`) : onSubmit())\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_46.json \"Legal Intake | Create Request (gated)\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_72.json \"Legal Intake | Create Request (gated)\""
   },
   {
    "id": "legal-request.legal-intake-create-request-gated-lb-561-test",
@@ -3850,7 +3956,7 @@
    "verb": "update",
    "automation": "6b01764e4116f0432c0948c6",
    "automation_name": "Legal Intake | Join Channel Ask",
-   "version": 2,
+   "version": 13,
    "job": null,
    "job_input": null,
    "writes": [
@@ -3865,10 +3971,10 @@
      "kind": "automation",
      "ref": "6ae307518ca2527ac1dab5bb",
      "name": "Legal Intake | Create Request (gated)",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_46.json \"Case management\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_72.json \"Case management\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6b01764e4116f0432c0948c6_2.json \"Legal Intake | Join Channel Ask\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6b01764e4116f0432c0948c6_13.json \"Legal Intake | Join Channel Ask\""
   },
   {
    "id": "legal-request.legal-intake-refresh-summary",
@@ -3876,7 +3982,7 @@
    "verb": "update",
    "automation": "6ae500e33687116aedcd57db",
    "automation_name": "Legal Intake | Refresh Summary",
-   "version": 35,
+   "version": 42,
    "job": null,
    "job_input": null,
    "writes": [
@@ -3896,7 +4002,7 @@
      "source": "fe:clavia/intake/RequestPage.tsx \"useEffect(() => {\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_35.json \"Legal Intake | Refresh Summary\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_42.json \"Legal Intake | Refresh Summary\""
   },
   {
    "id": "legal-request.legal-intake-route-request",
@@ -3917,7 +4023,7 @@
      "kind": "automation",
      "ref": "6ae307518ca2527ac1dab5bb",
      "name": "Legal Intake | Create Request (gated)",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_46.json \"Route the request on the server with Legal Intake | Route Request\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_72.json \"Route the request on the server with Legal Intake | Route Request\""
     },
     {
      "kind": "automation",
@@ -3953,12 +4059,35 @@
    "source": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_23.json \"Legal Intake | Route Request\""
   },
   {
+   "id": "legal-request.legal-intake-slack-form-submit",
+   "thing": "legal-request",
+   "verb": "update",
+   "automation": "6b041a7c9d836a3dd1c9253e",
+   "automation_name": "Legal Intake | Slack Form Submit",
+   "version": 36,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "legal_activity",
+    "legal_request"
+   ],
+   "writes_through_calls": [
+    "legal_document",
+    "legal_intake_settings",
+    "legal_repository_document",
+    "legal_repository_import",
+    "service_hub_case"
+   ],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_36.json \"Legal Intake | Slack Form Submit\""
+  },
+  {
    "id": "legal-request.legal-intake-take-channel-reply",
    "thing": "legal-request",
    "verb": "update",
    "automation": "6b016e524116f0432c093de3",
    "automation_name": "Legal Intake | Take Channel Reply",
-   "version": 4,
+   "version": 62,
    "job": null,
    "job_input": null,
    "writes": [
@@ -3968,8 +4097,15 @@
    "writes_through_calls": [
     "legal_document"
    ],
-   "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6b016e524116f0432c093de3_4.json \"Legal Intake | Take Channel Reply\""
+   "started_from": [
+    {
+     "kind": "automation",
+     "ref": "6b011e0f9c6ddc2267b73934",
+     "name": "AI Agent(Slack Deployment)",
+     "source": "be:entities/WORKFLOW_DEFINITION/6b011e0f9c6ddc2267b73934_17.json \"Case management\""
+    }
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b016e524116f0432c093de3_62.json \"Legal Intake | Take Channel Reply\""
   },
   {
    "id": "legal-request.legal-intake-update-draft",
@@ -3977,7 +4113,7 @@
    "verb": "update",
    "automation": "6adcfd7f230de622dde3affc",
    "automation_name": "Legal Intake | Update Draft",
-   "version": 41,
+   "version": 60,
    "job": null,
    "job_input": null,
    "writes": [
@@ -4002,7 +4138,7 @@
      "source": "fe:clavia/artifact/viewers/ChatRequestArtifact.tsx \"onSave={(v) => {\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json \"Legal Intake | Update Draft\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json \"Legal Intake | Update Draft\""
   },
   {
    "id": "ms-addin-contract-review.playbook-analyse-document",
@@ -4026,7 +4162,7 @@
    "verb": "update",
    "automation": "6ae6c2536c50a7193c1c20dc",
    "automation_name": "LB | review.analyse_document",
-   "version": 45,
+   "version": 52,
    "job": null,
    "job_input": null,
    "writes": [
@@ -4037,7 +4173,7 @@
     "legal_activity"
    ],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_45.json \"LB | review.analyse_document\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_52.json \"LB | review.analyse_document\""
   },
   {
    "id": "obj-lb-contract-review-clause.lb-review-analyse-document-sonnet-5-5-test-not-in-playbook",
@@ -4279,7 +4415,7 @@
      "kind": "automation",
      "ref": "6ae6c2536c50a7193c1c20dc",
      "name": "LB | review.analyse_document",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_45.json \"Write the first-pass summary and flags with LB | review.complete\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_52.json \"Write the first-pass summary and flags with LB | review.complete\""
     },
     {
      "kind": "automation",
@@ -4738,6 +4874,82 @@
    "source": "be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_17.json \"LB | playbook.save_chat_id\""
   },
   {
+   "id": "obj-lb-request-activity.lb-intake-post-activity",
+   "thing": "obj-lb-request-activity",
+   "verb": "create",
+   "automation": "6ae1a2d3ee6a624e0e15fa3d",
+   "automation_name": "LB | intake.post_activity",
+   "version": 4,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_4.json \"LB | intake.post_activity\""
+  },
+  {
+   "id": "obj-lb-request.lb-intake-change-status",
+   "thing": "obj-lb-request",
+   "verb": "update",
+   "automation": "6ae1a2dedd4a2e2af4580aec",
+   "automation_name": "LB | intake.change_status",
+   "version": 4,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_4.json \"LB | intake.change_status\""
+  },
+  {
+   "id": "obj-lb-request.lb-intake-check-details",
+   "thing": "obj-lb-request",
+   "verb": "update",
+   "automation": "6ae1a3c8e88be842a131fa90",
+   "automation_name": "LB | intake.check_details",
+   "version": 4,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_request"
+   ],
+   "writes_through_calls": [],
+   "started_from": [
+    {
+     "kind": "automation",
+     "ref": "6ae1a4eee88be842a1321ac6",
+     "name": "LB | intake.create_request",
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_6.json \"Check the details\""
+    }
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_4.json \"LB | intake.check_details\""
+  },
+  {
+   "id": "obj-lb-request.lb-intake-create-request",
+   "thing": "obj-lb-request",
+   "verb": "create",
+   "automation": "6ae1a4eee88be842a1321ac6",
+   "automation_name": "LB | intake.create_request",
+   "version": 6,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_document_version",
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity",
+    "OBJ_lb_request_document"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_6.json \"LB | intake.create_request\""
+  },
+  {
    "id": "obj-lb-request.lb-intake-route-request",
    "thing": "obj-lb-request",
    "verb": "update",
@@ -4751,7 +4963,14 @@
     "OBJ_lb_request_activity"
    ],
    "writes_through_calls": [],
-   "started_from": [],
+   "started_from": [
+    {
+     "kind": "automation",
+     "ref": "6ae1a4eee88be842a1321ac6",
+     "name": "LB | intake.create_request",
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_6.json \"Route the request\""
+    }
+   ],
    "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_6.json \"LB | intake.route_request\""
   },
   {
@@ -4848,6 +5067,26 @@
    "record_write_in": "useUpdateWorkspace",
    "started_from": [],
    "source": "fe:data/intakeRecords.ts \"return useUpdateRecord<WorkspaceRow>(ENTITY.workspace)\""
+  },
+  {
+   "id": "service-hub-case.ai-agent-slack-deployment",
+   "thing": "service-hub-case",
+   "verb": "update",
+   "automation": "6b011e0f9c6ddc2267b73934",
+   "automation_name": "AI Agent(Slack Deployment)",
+   "version": 17,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "service_hub_case"
+   ],
+   "writes_through_calls": [
+    "legal_activity",
+    "legal_document",
+    "legal_request"
+   ],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b011e0f9c6ddc2267b73934_17.json \"AI Agent(Slack Deployment)\""
   }
  ],
  "screen_controls": [
@@ -5039,8 +5278,8 @@
    "source": "fe:clavia/artifact/viewers/ChatRequestArtifact.tsx \"<SubmitButton view={view} busy={!!submitting} onSubmit={() =\""
   },
   {
-   "id": "screen.chat-request-artifact.try-again",
-   "label": "Try again",
+   "id": "screen.chat-request-artifact.submit-2",
+   "label": "Submit",
    "screen": "chat-request-artifact",
    "event": "onRetry",
    "calls": "6ae307518ca2527ac1dab5bb",
@@ -5053,7 +5292,7 @@
     "legal-request.legal-intake-create-request-gated"
    ],
    "source": "fe:clavia/artifact/viewers/ChatRequestArtifact.tsx \"onRetry={() => void submit(submitting)}\"",
-   "drawn_in": "fe:clavia/shared/WorkingCard.tsx \"onClick={onRetry}>\""
+   "drawn_in": "fe:clavia/shared/WorkingCard.tsx \"iled={run.failed} onRetry={onRetry} onClose={onClose} actionsEnd={acti\""
   },
   {
    "id": "screen.comments-pane.comment",
@@ -5215,14 +5454,48 @@
    "label": "Compare",
    "screen": "compare-dialog",
    "event": "onClick",
-   "calls": "6add049d4c0e205463f2d4de",
-   "calls_name": "Legal Document | Compare",
+   "calls": "6ae7293d2d67f044dba6168a",
+   "calls_name": "Legal Intake | List Documents (gated)",
    "job": null,
    "also_calls": [],
-   "actions": [
-    "legal-document.compare"
-   ],
+   "actions": [],
    "source": "fe:clavia/intake/CompareDialog.tsx \"onClick={() => {\""
+  },
+  {
+   "id": "screen.compare-dialog.run",
+   "label": "Run",
+   "screen": "compare-dialog",
+   "event": "action",
+   "calls": "6ae7293d2d67f044dba6168a",
+   "calls_name": "Legal Intake | List Documents (gated)",
+   "job": null,
+   "also_calls": [],
+   "actions": [],
+   "source": "fe:clavia/intake/CompareDialog.tsx \"run: () => set({ id: d.id, k }),\""
+  },
+  {
+   "id": "screen.compare-dialog.toggle",
+   "label": "Toggle",
+   "screen": "compare-dialog",
+   "event": "onClick",
+   "calls": "6ae7293d2d67f044dba6168a",
+   "calls_name": "Legal Intake | List Documents (gated)",
+   "job": null,
+   "also_calls": [],
+   "actions": [],
+   "source": "fe:clavia/intake/CompareDialog.tsx \"onClick={(e) => {\""
+  },
+  {
+   "id": "screen.compare-dialog.v",
+   "label": "v",
+   "screen": "compare-dialog",
+   "event": "onClick",
+   "calls": "6ae7293d2d67f044dba6168a",
+   "calls_name": "Legal Intake | List Documents (gated)",
+   "job": null,
+   "also_calls": [],
+   "actions": [],
+   "source": "fe:clavia/intake/CompareDialog.tsx \"onClick={(e) =>\""
   },
   {
    "id": "screen.contract-page.send",
@@ -5305,6 +5578,62 @@
     "e-skill-ai-agent.legal-intake-skills-delete"
    ],
    "source": "fe:clavia/settings/SkillsTab.tsx \"disabled={busy} onClick={() => void remove(close)}>\""
+  },
+  {
+   "id": "screen.deployments-modal.save-slack-tokens",
+   "label": "Save slack tokens",
+   "screen": "deployments-modal",
+   "event": "onSaveTokens",
+   "calls": "67e52f48fabd27453c6c3451",
+   "calls_name": "(no saved automation)",
+   "job": null,
+   "also_calls": [
+    "68077571d61fec2d352637ec"
+   ],
+   "actions": [],
+   "source": "fe:clavia/settings/DeploymentsModal.tsx \"onSaveTokens={saveSlackTokens}\"",
+   "drawn_in": "fe:clavia/settings/DeploymentsModal.tsx \"<TokenForm held={held} onSave={onSaveTokens} />\""
+  },
+  {
+   "id": "screen.deployments-modal.switch",
+   "label": "Switch",
+   "screen": "deployments-modal",
+   "event": "onClick",
+   "calls": "67e52f48fabd27453c6c3451",
+   "calls_name": "(no saved automation)",
+   "job": null,
+   "also_calls": [
+    "68077571d61fec2d352637ec"
+   ],
+   "actions": [],
+   "source": "fe:clavia/settings/DeploymentsModal.tsx \"ck') headControl = <Switch on={switchOn} label={DEPLOY_TEXT.switchLabe\"",
+   "drawn_in": "fe:clavia/settings/DeploymentsModal.tsx \"onClick={onClick}\""
+  },
+  {
+   "id": "screen.deployments-modal.turn-off",
+   "label": "Turn off",
+   "screen": "deployments-modal",
+   "event": "onConfirm",
+   "calls": "67e52f48fabd27453c6c3451",
+   "calls_name": "(no saved automation)",
+   "job": null,
+   "also_calls": [
+    "68077571d61fec2d352637ec"
+   ],
+   "actions": [],
+   "source": "fe:clavia/settings/DeploymentsModal.tsx \"onConfirm={() => void turnOff(asking)}\""
+  },
+  {
+   "id": "screen.deployments-modal.turn-on",
+   "label": "Turn on",
+   "screen": "deployments-modal",
+   "event": "onClick",
+   "calls": "67e52f48fabd27453c6c3451",
+   "calls_name": "(no saved automation)",
+   "job": null,
+   "also_calls": [],
+   "actions": [],
+   "source": "fe:clavia/settings/DeploymentsModal.tsx \"onClick={() => (turnedOff ? void turnOn(turnedOff) : connectIn\""
   },
   {
    "id": "screen.doc-toolbar.accept-all-clavia-changes-keep-every-edit-clavia-made-parag",
@@ -5407,7 +5736,7 @@
    "also_calls": [],
    "actions": [],
    "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"={d.hasCertificate} onDownload={(what) => void downloadDoc(what)} />\"",
-   "drawn_in": "fe:clavia/repository/RepositoryDocumentPage.tsx \"={DOWNLOAD_CHOICES} onPick={(k) => onDownload(k as DownloadWhat)} />}\""
+   "drawn_in": "fe:clavia/repository/RepositoryDocumentPage.tsx \"={DOWNLOAD_CHOICES} onPick={(k) => onDownload(k as DownloadWhat)} alig\""
   },
   {
    "id": "screen.document-page.remove-counterparty",
@@ -6474,6 +6803,18 @@
    "source": "fe:clavia/intake/RequestPage.tsx \"onSave={(name) => doRenameVersion(renameVer.d, renameVer.n,\""
   },
   {
+   "id": "screen.request-page.doc-count",
+   "label": "Doc count",
+   "screen": "request-page",
+   "event": "action",
+   "calls": "6ae7293d2d67f044dba6168a",
+   "calls_name": "Legal Intake | List Documents (gated)",
+   "job": null,
+   "also_calls": [],
+   "actions": [],
+   "source": "fe:clavia/intake/RequestPage.tsx \"docCount: docs.length,\""
+  },
+  {
    "id": "screen.request-page.download-signed-pdf-download",
    "label": "Download signed PDF / Download",
    "screen": "request-page",
@@ -6733,11 +7074,26 @@
    "calls": "6add049d4c0e205463f2d4de",
    "calls_name": "Legal Document | Compare",
    "job": null,
-   "also_calls": [],
+   "also_calls": [
+    "6ae7293d2d67f044dba6168a"
+   ],
    "actions": [
     "legal-document.compare"
    ],
    "source": "fe:clavia/intake/RequestPage.tsx \"onRun={(a, b, asVersion, name) => {\""
+  },
+  {
+   "id": "screen.request-page.set-decisions",
+   "label": "Set decisions",
+   "screen": "request-page",
+   "event": "onDecide",
+   "calls": "6ae7293d2d67f044dba6168a",
+   "calls_name": "Legal Intake | List Documents (gated)",
+   "job": null,
+   "also_calls": [],
+   "actions": [],
+   "source": "fe:clavia/intake/RequestPage.tsx \"onDecide={(row, d) =>\"",
+   "drawn_in": "fe:clavia/intake/RoundReview.tsx \"onClick={() => onDecide(p.row, d === k ? null : k)\""
   },
   {
    "id": "screen.request-page.set-field",
@@ -6961,6 +7317,20 @@
    ]
   },
   {
+   "id": "screen.request-url.copy",
+   "label": "Copy",
+   "screen": "request-url",
+   "event": "onClick",
+   "calls": "67e52f48fabd27453c6c3451",
+   "calls_name": "(no saved automation)",
+   "job": null,
+   "also_calls": [
+    "68077571d61fec2d352637ec"
+   ],
+   "actions": [],
+   "source": "fe:clavia/settings/DeploymentsModal.tsx \"LOY_TEXT.copyLabel} onClick={() => void copy(webhook.data)}>\""
+  },
+  {
    "id": "screen.requester-portal.reply",
    "label": "Reply",
    "screen": "requester-portal",
@@ -7173,7 +7543,9 @@
    "calls": "6ae5ad4f6db84f2d75f8c4c9",
    "calls_name": "Legal Intake | DocuSign",
    "job": null,
-   "also_calls": [],
+   "also_calls": [
+    "6ae7293d2d67f044dba6168a"
+   ],
    "actions": [],
    "source": "fe:clavia/intake/SendForSignatureDialog.tsx \"onClick={() => void send(close)}\""
   },
@@ -7185,10 +7557,12 @@
    "calls": "6ae5ad4f6db84f2d75f8c4c9",
    "calls_name": "Legal Intake | DocuSign",
    "job": null,
-   "also_calls": [],
+   "also_calls": [
+    "6ae7293d2d67f044dba6168a"
+   ],
    "actions": [],
    "source": "fe:clavia/intake/SendForSignatureDialog.tsx \"onRetry={alreadyOut ? undefined : () => tryAgain(close\"",
-   "drawn_in": "fe:clavia/shared/WorkingCard.tsx \"onClick={onRetry}>\""
+   "drawn_in": "fe:clavia/shared/WorkingCard.tsx \"iled={run.failed} onRetry={onRetry} onClose={onClose} actionsEnd={acti\""
   },
   {
    "id": "screen.sent-files.more",
@@ -7413,8 +7787,8 @@
    "source": "fe:clavia/templates/TemplatePage.tsx \"onClick={toWord}>\""
   },
   {
-   "id": "screen.upload-version-dialog.try-again",
-   "label": "Try again",
+   "id": "screen.upload-version-dialog.go",
+   "label": "Go",
    "screen": "upload-version-dialog",
    "event": "onRetry",
    "calls": "6add009a4c0e205463f23018",
@@ -7428,7 +7802,7 @@
     "legal-document.add"
    ],
    "source": "fe:clavia/intake/UploadVersionDialog.tsx \"onRetry={() => void go(run)}\"",
-   "drawn_in": "fe:clavia/shared/WorkingCard.tsx \"onClick={onRetry}>\""
+   "drawn_in": "fe:clavia/shared/WorkingCard.tsx \"iled={run.failed} onRetry={onRetry} onClose={onClose} actionsEnd={acti\""
   },
   {
    "id": "screen.upload-version-dialog.upload",
@@ -7544,7 +7918,9 @@
    "calls": "6ae5fdc8bd879d1920878b09",
    "calls_name": "Legal Document | SharePoint",
    "job": null,
-   "also_calls": [],
+   "also_calls": [
+    "6ae7293d2d67f044dba6168a"
+   ],
    "actions": [
     "legal-document.sharepoint-reconnect"
    ],
@@ -7772,6 +8148,13 @@
    "source": "fe:clavia/shared/ClaviaDialog.tsx \"Close\""
   },
   {
+   "screen": "combobox",
+   "kind": "tooltip",
+   "text": "Search",
+   "built_from": [],
+   "source": "fe:components/ui/combobox.tsx \"Search\""
+  },
+  {
    "screen": "comment-card",
    "kind": "tooltip",
    "text": "Change assignee",
@@ -7893,6 +8276,15 @@
   },
   {
    "screen": "composer",
+   "kind": "tooltip",
+   "text": "Remove <label>",
+   "built_from": [
+    "label"
+   ],
+   "source": "fe:clavia/chat/Composer.tsx \"title={`Remove ${p.label}`}\""
+  },
+  {
+   "screen": "composer",
    "kind": "toast",
    "text": "File upload comes with the Vault, in a later phase.",
    "built_from": [],
@@ -7949,6 +8341,15 @@
   },
   {
    "screen": "connected-list",
+   "kind": "toast",
+   "text": "Downloading <g>.zip",
+   "built_from": [
+    "g"
+   ],
+   "source": "fe:clavia/repository/RepositoryListScreen.tsx \"const said = toast(`Downloading ${groupName(group, g)}.zip`)\""
+  },
+  {
+   "screen": "connected-list",
    "kind": "tooltip",
    "text": "Delete “<document>”?",
    "built_from": [
@@ -7964,15 +8365,6 @@
     "trim"
    ],
    "source": "fe:clavia/repository/RepositoryListScreen.tsx \"title={`Nothing matches “${query.trim()}”`}\""
-  },
-  {
-   "screen": "connected-list",
-   "kind": "toast",
-   "text": "Downloading <g>.zip",
-   "built_from": [
-    "g"
-   ],
-   "source": "fe:clavia/repository/RepositoryListScreen.tsx \"toast(`Downloading ${groupName(group, g)}.zip`)\""
   },
   {
    "screen": "connectors-tab",
@@ -8170,6 +8562,13 @@
    "text": "Open on the right",
    "built_from": [],
    "source": "fe:clavia/intake/RequestPage.tsx \"Open on the right\""
+  },
+  {
+   "screen": "fake-doc-view",
+   "kind": "tooltip",
+   "text": "Click to select this paragraph in the fake document",
+   "built_from": [],
+   "source": "fe:gdocs/dev/GoogleDocsDevPage.tsx \"Click to select this paragraph in the fake document\""
   },
   {
    "screen": "forgot-password",
@@ -8477,6 +8876,13 @@
    "source": "fe:clavia/assistant/AssistantScreen.tsx \"if (!ok) toast('Clavia is still starting. Try again in a moment.')\""
   },
   {
+   "screen": "opening-close",
+   "kind": "tooltip",
+   "text": "Close",
+   "built_from": [],
+   "source": "fe:clavia/playbooks/PlaybookOpening.tsx \"Close\""
+  },
+  {
    "screen": "otp-view",
    "kind": "tooltip",
    "text": "Enter your username",
@@ -8535,6 +8941,13 @@
    "text": "Couldn't save your last changes, so the version was not restored. Try again.",
    "built_from": [],
    "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"Couldn't save your last changes, so the version was not restored. Try\""
+  },
+  {
+   "screen": "playbook-artifact",
+   "kind": "tooltip",
+   "text": "Open the conversation and change this",
+   "built_from": [],
+   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"Open the conversation and change this\""
   },
   {
    "screen": "playbook-artifact",
@@ -8607,6 +9020,20 @@
    "text": "Couldn't download this playbook. Try again.",
    "built_from": [],
    "source": "fe:clavia/playbooks/downloadPlaybook.tsx \"Couldn't download this playbook. Try again.\""
+  },
+  {
+   "screen": "playbook-download",
+   "kind": "toast",
+   "text": "Preparing the download…",
+   "built_from": [],
+   "source": "fe:clavia/playbooks/downloadPlaybook.tsx \"const id = toast('Preparing the download…', { duration: Infinity })\""
+  },
+  {
+   "screen": "playbook-gone",
+   "kind": "tooltip",
+   "text": "Close",
+   "built_from": [],
+   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"Close\""
   },
   {
    "screen": "playbook-incoming-artifact",
@@ -9044,6 +9471,15 @@
    "source": "fe:clavia/intake/RequestForm.tsx \"toast.success(`${number} is submitted`, {\""
   },
   {
+   "screen": "request-link",
+   "kind": "error",
+   "text": "You don't have access to <number>.",
+   "built_from": [
+    "number"
+   ],
+   "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"{() => toast.error(`You don't have access to ${number}.`)}>\""
+  },
+  {
    "screen": "request-page",
    "kind": "toast",
    "text": "Link copied",
@@ -9276,6 +9712,15 @@
     "request_key"
    ],
    "source": "fe:clavia/intake/RequestPage.tsx \"placeholder={`Ask about ${r.request_key}`}\""
+  },
+  {
+   "screen": "request-page",
+   "kind": "toast",
+   "text": "Reading <name>…",
+   "built_from": [
+    "name"
+   ],
+   "source": "fe:clavia/intake/RequestPage.tsx \"rEach((f) => toast(`Reading ${f.name}…`))\""
   },
   {
    "screen": "request-page",
@@ -9551,6 +9996,15 @@
    "source": "fe:review/parts/ReviewHead.tsx \"<SearchBox grow label=\""
   },
   {
+   "screen": "ring",
+   "kind": "built",
+   "text": "cv-ring cv-ring--<size>${className ?",
+   "built_from": [
+    "size"
+   ],
+   "source": "fe:clavia/shared/Ring.tsx \"const cls = `cv-ring cv-ring--${size}${className ? ` ${className}` :\""
+  },
+  {
    "screen": "screen-error-boundary",
    "kind": "tooltip",
    "text": "The pane stopped working",
@@ -9626,15 +10080,6 @@
    "text": "Untitled playbook",
    "built_from": [],
    "source": "fe:clavia/playbooks/PlaybookView.tsx \"Untitled playbook\""
-  },
-  {
-   "screen": "signed-document-panel",
-   "kind": "tooltip",
-   "text": "Filing the signed <title>",
-   "built_from": [
-    "title"
-   ],
-   "source": "fe:clavia/intake/SignedDocumentCard.tsx \"title={`Filing the signed ${title}`}\""
   },
   {
    "screen": "signing-dialogs",
@@ -9942,6 +10387,28 @@
    "source": "be:entities/WORKFLOW_DEFINITION/6afc40367be01c18daea091a_0.json \"(Claude, delete me) restore-867 copy\""
   },
   {
+   "id": "6b011e0f9c6ddc2267b73934",
+   "name": "AI Agent(Slack Deployment)",
+   "version": 17,
+   "trigger": [
+    "slack_on_new_message"
+   ],
+   "writes": [
+    "service_hub_case"
+   ],
+   "reads": [
+    "legal_intake_settings",
+    "service_hub_message"
+   ],
+   "calls": [
+    "66acfe1b663a6211bbc40233",
+    "6732f70850384a29acf312fd",
+    "674afe5adefb851816d61959",
+    "6b016e524116f0432c093de3"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b011e0f9c6ddc2267b73934_17.json \"AI Agent(Slack Deployment)\""
+  },
+  {
    "id": "6ae661adbd879d1920bebfd9",
    "name": "Ask Clavia | Get playbook by name",
    "version": 8,
@@ -9956,6 +10423,18 @@
    ],
    "calls": [],
    "source": "be:entities/WORKFLOW_DEFINITION/6ae661adbd879d1920bebfd9_8.json \"Ask Clavia | Get playbook by name\""
+  },
+  {
+   "id": "6a745f4479431b5568425bcd",
+   "name": "Chargepoint | Legal Use Case | Ad Hoc analysis panel",
+   "version": 32,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [],
+   "reads": [],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6a745f4479431b5568425bcd_32.json \"Chargepoint | Legal Use Case | Ad Hoc analysis panel\""
   },
   {
    "id": "6a6748003e134e549715ae8c",
@@ -9978,7 +10457,7 @@
   {
    "id": "6ae6803e662b51356ccece5e",
    "name": "Clavia | Playbooks note",
-   "version": 17,
+   "version": 26,
    "trigger": [
     "callables_from_automation"
    ],
@@ -9992,7 +10471,7 @@
     "67a31b86addac8605df79166",
     "6ab251e5b3c7c06edc0519c4"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae6803e662b51356ccece5e_17.json \"Clavia | Playbooks note\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae6803e662b51356ccece5e_26.json \"Clavia | Playbooks note\""
   },
   {
    "id": "6ae66c7b659a54485dfe7843",
@@ -10009,6 +10488,35 @@
    ],
    "calls": [],
    "source": "be:entities/WORKFLOW_DEFINITION/6ae66c7b659a54485dfe7843_29.json \"Clavia | Read playbooks\""
+  },
+  {
+   "id": "6b07e50b7ed5f37af2a640db",
+   "name": "Clavia | Read signed contracts",
+   "version": 3,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [],
+   "reads": [
+    "legal_intake_settings",
+    "legal_repository_document"
+   ],
+   "calls": [
+    "6aff2881265d1d43be5f8aa9"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b07e50b7ed5f37af2a640db_3.json \"Clavia | Read signed contracts\""
+  },
+  {
+   "id": "6b09726f59ee9c10e30f6903",
+   "name": "Email | Styled HTML",
+   "version": 3,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [],
+   "reads": [],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b09726f59ee9c10e30f6903_3.json \"Email | Styled HTML\""
   },
   {
    "id": "6afb01241a8e6965e9e8573d",
@@ -10095,6 +10603,88 @@
     "6ae1a13d557e6b6abcc046bf"
    ],
    "source": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_17.json \"LB | contract.open_from_request\""
+  },
+  {
+   "id": "6ae1a2dedd4a2e2af4580aec",
+   "name": "LB | intake.change_status",
+   "version": 4,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "reads": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "calls": [
+    "6ae1ad46c683b83e43c3378f"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_4.json \"LB | intake.change_status\""
+  },
+  {
+   "id": "6ae1a3c8e88be842a131fa90",
+   "name": "LB | intake.check_details",
+   "version": 4,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_request"
+   ],
+   "reads": [
+    "OBJ_lb_deal",
+    "OBJ_lb_request",
+    "OBJ_lb_request_document",
+    "OBJ_lb_workspace"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_4.json \"LB | intake.check_details\""
+  },
+  {
+   "id": "6ae1a4eee88be842a1321ac6",
+   "name": "LB | intake.create_request",
+   "version": 6,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_document_version",
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity",
+    "OBJ_lb_request_document"
+   ],
+   "reads": [
+    "OBJ_lb_request"
+   ],
+   "calls": [
+    "6ae1a3c8e88be842a131fa90",
+    "6ae1a3f1dd4a2e2af4583dcf",
+    "6ae1ad46c683b83e43c3378f"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_6.json \"LB | intake.create_request\""
+  },
+  {
+   "id": "6ae1a2d3ee6a624e0e15fa3d",
+   "name": "LB | intake.post_activity",
+   "version": 4,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "reads": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "calls": [
+    "6ae1ad46c683b83e43c3378f"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_4.json \"LB | intake.post_activity\""
   },
   {
    "id": "6ae1ad46c683b83e43c3378f",
@@ -10422,7 +11012,7 @@
   {
    "id": "6ae6c2536c50a7193c1c20dc",
    "name": "LB | review.analyse_document",
-   "version": 45,
+   "version": 52,
    "trigger": [
     "callables_from_automation"
    ],
@@ -10442,7 +11032,7 @@
     "66ac70650f725f5b425d12d8",
     "6ae1a2b0ee6a624e0e15f782"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_45.json \"LB | review.analyse_document\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_52.json \"LB | review.analyse_document\""
   },
   {
    "id": "6afdb5d1fd1dfc0c94cba663",
@@ -10726,7 +11316,7 @@
   {
    "id": "6add049cf14ba609d4f92000",
    "name": "Legal Document | Add",
-   "version": 42,
+   "version": 49,
    "trigger": [
     "callables_from_automation"
    ],
@@ -10750,7 +11340,7 @@
     "6ae5dd923687116aedc93336",
     "6aedb32703a4380110785a44"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json \"Legal Document | Add\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json \"Legal Document | Add\""
   },
   {
    "id": "6af4cc5ab9a14c13dd505758",
@@ -11026,7 +11616,7 @@
   {
    "id": "6aed86143cbd706b6910fa8f",
    "name": "Legal Document | Presence",
-   "version": 16,
+   "version": 21,
    "trigger": [
     "callables_from_automation"
    ],
@@ -11036,12 +11626,12 @@
     "legal_intake_settings"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_16.json \"Legal Document | Presence\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_21.json \"Legal Document | Presence\""
   },
   {
    "id": "6aed5648ad938653b0173d49",
    "name": "Legal Document | Propose Edit",
-   "version": 23,
+   "version": 28,
    "trigger": [
     "callables_from_automation"
    ],
@@ -11055,7 +11645,7 @@
     "6adf4d01dc9159704c386e3d",
     "6aedb32703a4380110785a44"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_23.json \"Legal Document | Propose Edit\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_28.json \"Legal Document | Propose Edit\""
   },
   {
    "id": "6aeb715fa3092015b2aa493a",
@@ -11121,7 +11711,7 @@
   {
    "id": "6adf4d0a923f9d23880fb640",
    "name": "Legal Document | Save Version",
-   "version": 22,
+   "version": 27,
    "trigger": [
     "callables_from_automation"
    ],
@@ -11138,7 +11728,7 @@
     "689aed17aebbc06353598193",
     "6adf4d01dc9159704c386e3d"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_22.json \"Legal Document | Save Version\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_27.json \"Legal Document | Save Version\""
   },
   {
    "id": "6ae5fdc8bd879d1920878b09",
@@ -11631,7 +12221,7 @@
   {
    "id": "6ae729e1659a54485df3983a",
    "name": "Legal Email | What Changed",
-   "version": 28,
+   "version": 33,
    "trigger": [
     "callables_from_automation"
    ],
@@ -11642,19 +12232,18 @@
     "ai_agent",
     "legal_document",
     "legal_email",
-    "legal_intake_settings",
-    "legal_request"
+    "legal_intake_settings"
    ],
    "calls": [
     "66ac70650f725f5b425d12d8",
     "6adf4d01dc9159704c386e3d"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_28.json \"Legal Email | What Changed\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_33.json \"Legal Email | What Changed\""
   },
   {
    "id": "6add009a4c0e205463f23018",
    "name": "Legal Intake | Add Note",
-   "version": 30,
+   "version": 50,
    "trigger": [
     "callables_from_automation"
    ],
@@ -11664,12 +12253,13 @@
    ],
    "reads": [
     "legal_activity",
+    "legal_intake_settings",
     "legal_request"
    ],
    "calls": [
     "6b0173984116f0432c0945c3"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json \"Legal Intake | Add Note\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json \"Legal Intake | Add Note\""
   },
   {
    "id": "6adf523fdc9159704c39f9f3",
@@ -11694,12 +12284,13 @@
   {
    "id": "6adcef0b3eb44e40e00be9a4",
    "name": "Legal Intake | Before Turn",
-   "version": 53,
+   "version": 128,
    "trigger": [
     "callables_from_automation"
    ],
    "writes": [],
    "reads": [
+    "ai_agent_deployment",
     "customer_profile",
     "legal_activity",
     "legal_comment",
@@ -11714,7 +12305,7 @@
     "67a48d37f8f1744841dabb63",
     "6aff2881265d1d43be5f8aa9"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_53.json \"Legal Intake | Before Turn\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_128.json \"Legal Intake | Before Turn\""
   },
   {
    "id": "6add009cf14ba609d4f88640",
@@ -11740,7 +12331,7 @@
   {
    "id": "6add009bf14ba609d4f885d9",
    "name": "Legal Intake | Change Deal Team",
-   "version": 27,
+   "version": 43,
    "trigger": [
     "callables_from_automation"
    ],
@@ -11753,7 +12344,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json \"Legal Intake | Change Deal Team\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_43.json \"Legal Intake | Change Deal Team\""
   },
   {
    "id": "6af8805cf26c5b449bb23f13",
@@ -11792,7 +12383,7 @@
   {
    "id": "6aff2881265d1d43be5f8aa9",
    "name": "Legal Intake | Channel Sender",
-   "version": 17,
+   "version": 39,
    "trigger": [
     "callables_from_automation"
    ],
@@ -11803,8 +12394,11 @@
     "legal_intake_settings",
     "service_hub_case"
    ],
-   "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6aff2881265d1d43be5f8aa9_17.json \"Legal Intake | Channel Sender\""
+   "calls": [
+    "66acfe1b663a6211bbc40233",
+    "6b05da4ae470c31b901aaef0"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6aff2881265d1d43be5f8aa9_39.json \"Legal Intake | Channel Sender\""
   },
   {
    "id": "6ae30f909f98372f255c3544",
@@ -11825,9 +12419,29 @@
    "source": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_17.json \"Legal Intake | Check Details\""
   },
   {
+   "id": "6b0a7dd86a216065b648b7ab",
+   "name": "Legal Intake | Clavia Slack Connection",
+   "version": 4,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "legal_notification_state"
+   ],
+   "reads": [
+    "ai_agent_deployment",
+    "legal_intake_settings",
+    "legal_notification_state"
+   ],
+   "calls": [
+    "6b0a536fe196b549ae8853ec"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0a7dd86a216065b648b7ab_4.json \"Legal Intake | Clavia Slack Connection\""
+  },
+  {
    "id": "6adca356a9322f77ca4a336b",
    "name": "Legal Intake | Create Request",
-   "version": 49,
+   "version": 64,
    "trigger": [
     "callables_from_automation"
    ],
@@ -11847,12 +12461,12 @@
     "6ae4fdc7b8d22b2196987ba9",
     "6af6f0e9f3a78544d06d173a"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json \"Legal Intake | Create Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json \"Legal Intake | Create Request\""
   },
   {
    "id": "6ae307518ca2527ac1dab5bb",
    "name": "Legal Intake | Create Request (gated)",
-   "version": 46,
+   "version": 72,
    "trigger": [
     "callables_from_automation"
    ],
@@ -11860,9 +12474,11 @@
     "legal_activity",
     "legal_document",
     "legal_intake_settings",
-    "legal_request"
+    "legal_request",
+    "service_hub_case"
    ],
    "reads": [
+    "customer_profile",
     "legal_activity",
     "legal_document",
     "legal_intake_settings",
@@ -11876,7 +12492,7 @@
     "6aff2881265d1d43be5f8aa9",
     "6b01764e4116f0432c0948c6"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_46.json \"Legal Intake | Create Request (gated)\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_72.json \"Legal Intake | Create Request (gated)\""
   },
   {
    "id": "6af4cb85b9a14c13dd4ff411",
@@ -11984,7 +12600,7 @@
   {
    "id": "6ae43df83687116aedfd403d",
    "name": "Legal Intake | Delete Request",
-   "version": 23,
+   "version": 32,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12005,7 +12621,7 @@
    "calls": [
     "6ae5fdc8bd879d1920878b09"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json \"Legal Intake | Delete Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_32.json \"Legal Intake | Delete Request\""
   },
   {
    "id": "6af4cb80b9a14c13dd4ff2f8",
@@ -12242,7 +12858,7 @@
   {
    "id": "6adca357a9322f77ca4a339d",
    "name": "Legal Intake | Get Request",
-   "version": 24,
+   "version": 40,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12255,9 +12871,10 @@
     "legal_request"
    ],
    "calls": [
-    "6ae868b4fbdd550a9a51b0ff"
+    "6ae868b4fbdd550a9a51b0ff",
+    "6aff2881265d1d43be5f8aa9"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_24.json \"Legal Intake | Get Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_40.json \"Legal Intake | Get Request\""
   },
   {
    "id": "6af86e8c7740815173e5e6da",
@@ -12282,7 +12899,7 @@
   {
    "id": "6ae72c41bd879d1920d323be",
    "name": "Legal Intake | Get Request (gated)",
-   "version": 23,
+   "version": 32,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12292,12 +12909,12 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae72c41bd879d1920d323be_23.json \"Legal Intake | Get Request (gated)\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae72c41bd879d1920d323be_32.json \"Legal Intake | Get Request (gated)\""
   },
   {
    "id": "6b01764e4116f0432c0948c6",
    "name": "Legal Intake | Join Channel Ask",
-   "version": 2,
+   "version": 13,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12307,13 +12924,14 @@
    ],
    "reads": [
     "legal_document",
-    "legal_request"
+    "legal_request",
+    "service_hub_message"
    ],
    "calls": [
     "6add049cf14ba609d4f92000",
     "6aff2881265d1d43be5f8aa9"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6b01764e4116f0432c0948c6_2.json \"Legal Intake | Join Channel Ask\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6b01764e4116f0432c0948c6_13.json \"Legal Intake | Join Channel Ask\""
   },
   {
    "id": "6b0177b24116f0432c094bd6",
@@ -12340,7 +12958,7 @@
   {
    "id": "6ae7293a2d67f044dba61625",
    "name": "Legal Intake | List Activity (gated)",
-   "version": 22,
+   "version": 31,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12351,12 +12969,12 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_22.json \"Legal Intake | List Activity (gated)\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_31.json \"Legal Intake | List Activity (gated)\""
   },
   {
    "id": "6ae7293f2d67f044dba616d4",
    "name": "Legal Intake | List Comments (gated)",
-   "version": 22,
+   "version": 32,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12368,7 +12986,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_22.json \"Legal Intake | List Comments (gated)\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_32.json \"Legal Intake | List Comments (gated)\""
   },
   {
    "id": "6af86e7c7740815173e5e2c7",
@@ -12390,7 +13008,7 @@
   {
    "id": "6ae7293d2d67f044dba6168a",
    "name": "Legal Intake | List Documents (gated)",
-   "version": 24,
+   "version": 34,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12403,24 +13021,12 @@
    "calls": [
     "6adf4d01dc9159704c386e3d"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae7293d2d67f044dba6168a_24.json \"Legal Intake | List Documents (gated)\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae7293d2d67f044dba6168a_34.json \"Legal Intake | List Documents (gated)\""
   },
   {
    "id": "6adca4087922217b4163b707",
    "name": "Legal Intake | List Requests",
-   "version": 21,
-   "trigger": [
-    "callables_from_automation"
-   ],
-   "writes": [],
-   "reads": [],
-   "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adca4087922217b4163b707_21.json \"Legal Intake | List Requests\""
-  },
-  {
-   "id": "6ae72a5f6c50a7193ca4b114",
-   "name": "Legal Intake | List Requests (gated)",
-   "version": 21,
+   "version": 26,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12430,7 +13036,22 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json \"Legal Intake | List Requests (gated)\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adca4087922217b4163b707_26.json \"Legal Intake | List Requests\""
+  },
+  {
+   "id": "6ae72a5f6c50a7193ca4b114",
+   "name": "Legal Intake | List Requests (gated)",
+   "version": 30,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [],
+   "reads": [
+    "legal_intake_settings",
+    "legal_request"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_30.json \"Legal Intake | List Requests (gated)\""
   },
   {
    "id": "6add09274c0e205463f33859",
@@ -12465,9 +13086,50 @@
    "source": "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_2.json \"Legal Intake | Mask at completion\""
   },
   {
+   "id": "6b0a537049a6b26c0a2fbf6c",
+   "name": "Legal Intake | Notification People",
+   "version": 4,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "legal_notification_state"
+   ],
+   "reads": [
+    "ai_agent_user_setting",
+    "legal_intake_settings",
+    "legal_notification_state"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0a537049a6b26c0a2fbf6c_4.json \"Legal Intake | Notification People\""
+  },
+  {
+   "id": "6b0a53bf49a6b26c0a2fca55",
+   "name": "Legal Intake | Notifications Timer",
+   "version": 6,
+   "trigger": [
+    "schedule_default"
+   ],
+   "writes": [
+    "legal_notification_state"
+   ],
+   "reads": [
+    "legal_activity",
+    "legal_intake_settings",
+    "legal_notification_state",
+    "legal_request"
+   ],
+   "calls": [
+    "6b0a536f49a6b26c0a2fbf61",
+    "6b0a537049a6b26c0a2fbf6c",
+    "6b0a5370e196b549ae885421"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0a53bf49a6b26c0a2fca55_6.json \"Legal Intake | Notifications Timer\""
+  },
+  {
    "id": "6b016d7a4116f0432c093cc5",
    "name": "Legal Intake | Post To Channel",
-   "version": 3,
+   "version": 14,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12478,21 +13140,40 @@
    ],
    "calls": [
     "6b016d7a4116f0432c093cc1",
-    "6b01fc674116f0432c0983f3"
+    "6b01fc674116f0432c0983f3",
+    "6b0975ceecd2845cbc2e8597"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6b016d7a4116f0432c093cc5_3.json \"Legal Intake | Post To Channel\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6b016d7a4116f0432c093cc5_14.json \"Legal Intake | Post To Channel\""
   },
   {
    "id": "6b01fc674116f0432c0983f3",
    "name": "Legal Intake | Post To Gmail",
-   "version": 2,
+   "version": 16,
    "trigger": [
     "callables_from_automation"
    ],
    "writes": [],
-   "reads": [],
+   "reads": [
+    "service_hub_case"
+   ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6b01fc674116f0432c0983f3_2.json \"Legal Intake | Post To Gmail\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6b01fc674116f0432c0983f3_16.json \"Legal Intake | Post To Gmail\""
+  },
+  {
+   "id": "6b0975ceecd2845cbc2e8597",
+   "name": "Legal Intake | Post To Outlook",
+   "version": 4,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [],
+   "reads": [
+    "ai_agent_deployment"
+   ],
+   "calls": [
+    "6b09726f59ee9c10e30f6903"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0975ceecd2845cbc2e8597_4.json \"Legal Intake | Post To Outlook\""
   },
   {
    "id": "6b016d7a4116f0432c093cc1",
@@ -12505,6 +13186,22 @@
    "reads": [],
    "calls": [],
    "source": "be:entities/WORKFLOW_DEFINITION/6b016d7a4116f0432c093cc1_2.json \"Legal Intake | Post To Slack\""
+  },
+  {
+   "id": "6b05b915d79b1164b4aa5b3d",
+   "name": "Legal Intake | Post Update To Channel",
+   "version": 21,
+   "trigger": [
+    "storage_by_unifyapps_on_create_record"
+   ],
+   "writes": [],
+   "reads": [
+    "legal_request"
+   ],
+   "calls": [
+    "6b016d7a4116f0432c093cc5"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b05b915d79b1164b4aa5b3d_21.json \"Legal Intake | Post Update To Channel\""
   },
   {
    "id": "6ae34f098ca2527ac107ac01",
@@ -12529,7 +13226,7 @@
   {
    "id": "6ae500e33687116aedcd57db",
    "name": "Legal Intake | Refresh Summary",
-   "version": 35,
+   "version": 42,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12547,12 +13244,12 @@
    "calls": [
     "66ac70650f725f5b425d12d8"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_35.json \"Legal Intake | Refresh Summary\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_42.json \"Legal Intake | Refresh Summary\""
   },
   {
    "id": "6ae868b4fbdd550a9a51b0ff",
    "name": "Legal Intake | Request Summary",
-   "version": 16,
+   "version": 24,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12564,7 +13261,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_16.json \"Legal Intake | Request Summary\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_24.json \"Legal Intake | Request Summary\""
   },
   {
    "id": "6ae3110f56c6807dc1e6dbdf",
@@ -12588,7 +13285,7 @@
   {
    "id": "6afa18a6e8190f4d6232ac95",
    "name": "Legal Intake | Save Settings",
-   "version": 3,
+   "version": 6,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12600,12 +13297,34 @@
     "legal_intake_settings"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json \"Legal Intake | Save Settings\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json \"Legal Intake | Save Settings\""
+  },
+  {
+   "id": "6b0a5370e196b549ae885421",
+   "name": "Legal Intake | Send Daily Digest",
+   "version": 7,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "legal_notification_state"
+   ],
+   "reads": [
+    "ai_agent_user_setting",
+    "legal_intake_settings",
+    "legal_notification_state",
+    "legal_request"
+   ],
+   "calls": [
+    "6b0a536fe196b549ae8853ec",
+    "6b0a7dd86a216065b648b7ab"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0a5370e196b549ae885421_7.json \"Legal Intake | Send Daily Digest\""
   },
   {
    "id": "6b0173984116f0432c0945c3",
    "name": "Legal Intake | Send Reply To Channel",
-   "version": 2,
+   "version": 18,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12618,9 +13337,11 @@
     "legal_request"
    ],
    "calls": [
-    "6b016d7a4116f0432c093cc5"
+    "6b016d7a4116f0432c093cc5",
+    "6b018d594116f0432c096093",
+    "6b06c2c8aac52f126b22f736"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6b0173984116f0432c0945c3_2.json \"Legal Intake | Send Reply To Channel\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0173984116f0432c0945c3_18.json \"Legal Intake | Send Reply To Channel\""
   },
   {
    "id": "6adde3a9fabd1f57db8a6177",
@@ -12641,7 +13362,7 @@
   {
    "id": "6ae4fdc7b8d22b2196987ba9",
    "name": "Legal Intake | Show Request",
-   "version": 19,
+   "version": 29,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12659,7 +13380,7 @@
    "calls": [
     "689aed17aebbc06353598193"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_19.json \"Legal Intake | Show Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json \"Legal Intake | Show Request\""
   },
   {
    "id": "6addd56ffabd1f57db884308",
@@ -12714,7 +13435,7 @@
   {
    "id": "6afb046bd2aaf318a5db7891",
    "name": "Legal Intake | Skills",
-   "version": 5,
+   "version": 6,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12725,7 +13446,31 @@
     "e_skill_ai_agent"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json \"Legal Intake | Skills\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json \"Legal Intake | Skills\""
+  },
+  {
+   "id": "6b05da4ae470c31b901aaef0",
+   "name": "Legal Intake | Slack Channel Name",
+   "version": 4,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [],
+   "reads": [],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b05da4ae470c31b901aaef0_4.json \"Legal Intake | Slack Channel Name\""
+  },
+  {
+   "id": "6b0a536fe196b549ae8853ec",
+   "name": "Legal Intake | Slack Direct Message",
+   "version": 5,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [],
+   "reads": [],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0a536fe196b549ae8853ec_5.json \"Legal Intake | Slack Direct Message\""
   },
   {
    "id": "6b041a7b9d836a3dd1c9252b",
@@ -12744,21 +13489,36 @@
   {
    "id": "6b0422599d836a3dd1cd137d",
    "name": "Legal Intake | Slack Form Open",
-   "version": 0,
+   "version": 1,
    "trigger": [
     "slack_on_button_click"
    ],
    "writes": [],
    "reads": [],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6b0422599d836a3dd1cd137d_0.json \"Legal Intake | Slack Form Open\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0422599d836a3dd1cd137d_1.json \"Legal Intake | Slack Form Open\""
+  },
+  {
+   "id": "6b04817441f6a14c91d040e4",
+   "name": "Legal Intake | Slack Form Step",
+   "version": 0,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [],
+   "reads": [
+    "legal_intake_settings",
+    "legal_template"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b04817441f6a14c91d040e4_0.json \"Legal Intake | Slack Form Step\""
   },
   {
    "id": "6b041a7c9d836a3dd1c9253e",
    "name": "Legal Intake | Slack Form Submit",
-   "version": 6,
+   "version": 36,
    "trigger": [
-    "slack_on_button_click"
+    "callables_from_automation"
    ],
    "writes": [
     "legal_activity",
@@ -12773,19 +13533,79 @@
     "66acfe1b663a6211bbc40233",
     "6ae307518ca2527ac1dab5bb"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_6.json \"Legal Intake | Slack Form Submit\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_36.json \"Legal Intake | Slack Form Submit\""
+  },
+  {
+   "id": "6b05641b3765934f18495f5c",
+   "name": "Legal Intake | Slack Form Views",
+   "version": 23,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [],
+   "reads": [
+    "legal_intake_settings",
+    "legal_request",
+    "legal_template"
+   ],
+   "calls": [
+    "6b0700f057a853453f4fa700"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b05641b3765934f18495f5c_23.json \"Legal Intake | Slack Form Views\""
+  },
+  {
+   "id": "6b0700f057a853453f4fa700",
+   "name": "Legal Intake | Slack Press",
+   "version": 9,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [],
+   "reads": [
+    "service_hub_message"
+   ],
+   "calls": [
+    "66acfe1b663a6211bbc40233",
+    "6732f70850384a29acf312fd",
+    "674afe5adefb851816d61959"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0700f057a853453f4fa700_9.json \"Legal Intake | Slack Press\""
   },
   {
    "id": "6b018d584116f0432c09607c",
    "name": "Legal Intake | Slack Room Members",
-   "version": 4,
+   "version": 7,
    "trigger": [
     "callables_from_automation"
    ],
    "writes": [],
    "reads": [],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6b018d584116f0432c09607c_4.json \"Legal Intake | Slack Room Members\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6b018d584116f0432c09607c_7.json \"Legal Intake | Slack Room Members\""
+  },
+  {
+   "id": "6b049207f745a73a0ca60522",
+   "name": "Legal Intake | Slack Send To Legal",
+   "version": 0,
+   "trigger": [
+    "slack_on_button_click"
+   ],
+   "writes": [],
+   "reads": [],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b049207f745a73a0ca60522_0.json \"Legal Intake | Slack Send To Legal\""
+  },
+  {
+   "id": "6b06c2c8aac52f126b22f736",
+   "name": "Legal Intake | Slack Tags",
+   "version": 8,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [],
+   "reads": [],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b06c2c8aac52f126b22f736_8.json \"Legal Intake | Slack Tags\""
   },
   {
    "id": "6afe128573a5015a610ed65c",
@@ -12807,7 +13627,7 @@
   {
    "id": "6b016e524116f0432c093de3",
    "name": "Legal Intake | Take Channel Reply",
-   "version": 4,
+   "version": 62,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12816,21 +13636,49 @@
     "legal_request"
    ],
    "reads": [
+    "ai_agent",
     "e_ai_agent_conversation_state",
     "legal_activity",
     "legal_document",
+    "legal_intake_settings",
+    "legal_request",
+    "service_hub_message"
+   ],
+   "calls": [
+    "66ac70650f725f5b425d12d8",
+    "66acfe1b663a6211bbc40233",
+    "6add049cf14ba609d4f92000",
+    "6b016d7a4116f0432c093cc5",
+    "6b018d584116f0432c09607c"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6b016e524116f0432c093de3_62.json \"Legal Intake | Take Channel Reply\""
+  },
+  {
+   "id": "6b0a536f49a6b26c0a2fbf61",
+   "name": "Legal Intake | Tell The Assignee",
+   "version": 5,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "legal_notification_state"
+   ],
+   "reads": [
+    "ai_agent_user_setting",
+    "legal_intake_settings",
     "legal_request"
    ],
    "calls": [
-    "6add049cf14ba609d4f92000",
-    "6b016d7a4116f0432c093cc5"
+    "6b0a536f49a6b26c0a2fbf61",
+    "6b0a536fe196b549ae8853ec",
+    "6b0a7dd86a216065b648b7ab"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6b016e524116f0432c093de3_4.json \"Legal Intake | Take Channel Reply\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6b0a536f49a6b26c0a2fbf61_5.json \"Legal Intake | Tell The Assignee\""
   },
   {
    "id": "6adcfd7f230de622dde3affc",
    "name": "Legal Intake | Update Draft",
-   "version": 41,
+   "version": 60,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12849,12 +13697,12 @@
     "6ae4fdc7b8d22b2196987ba9",
     "6aff2881265d1d43be5f8aa9"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json \"Legal Intake | Update Draft\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json \"Legal Intake | Update Draft\""
   },
   {
    "id": "6adca4097922217b4163b717",
    "name": "Legal Intake | Update Field",
-   "version": 34,
+   "version": 51,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12869,9 +13717,10 @@
    "calls": [
     "6addd56ffabd1f57db884308",
     "6ae5ad4f6db84f2d75f8c4c9",
-    "6af6f0e9f3a78544d06d173a"
+    "6af6f0e9f3a78544d06d173a",
+    "6aff2881265d1d43be5f8aa9"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json \"Legal Intake | Update Field\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_51.json \"Legal Intake | Update Field\""
   },
   {
    "id": "6ae85901f6f76639f80ab5ec",
@@ -12908,7 +13757,7 @@
   {
    "id": "6ab30df1cb580b45d17b3a54",
    "name": "Legal Playbook | Knowledge Base",
-   "version": 19,
+   "version": 28,
    "trigger": [
     "schedule_default"
    ],
@@ -12920,7 +13769,7 @@
     "e_playbook"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ab30df1cb580b45d17b3a54_19.json \"Legal Playbook | Knowledge Base\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ab30df1cb580b45d17b3a54_28.json \"Legal Playbook | Knowledge Base\""
   },
   {
    "id": "6ab4da6257877b064e8fe265",
@@ -12944,7 +13793,7 @@
   {
    "id": "6af6f0ea2b51f02afcc91098",
    "name": "Legal Repository | Check",
-   "version": 72,
+   "version": 89,
    "trigger": [
     "callables_from_automation"
    ],
@@ -12963,7 +13812,7 @@
     "66ac70650f725f5b425d12d8",
     "6af6f0ea2b51f02afcc91098"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_72.json \"Legal Repository | Check\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_89.json \"Legal Repository | Check\""
   },
   {
    "id": "6af6f0ddf3a78544d06d13b3",
@@ -13058,7 +13907,7 @@
   {
    "id": "6af6f0d72b51f02afcc908f1",
    "name": "Legal Repository | Get",
-   "version": 43,
+   "version": 62,
    "trigger": [
     "callables_from_automation"
    ],
@@ -13069,7 +13918,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0d72b51f02afcc908f1_43.json \"Legal Repository | Get\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0d72b51f02afcc908f1_62.json \"Legal Repository | Get\""
   },
   {
    "id": "6afbed43b9be8c4f63c68b2a",
@@ -13089,7 +13938,7 @@
   {
    "id": "6af6f0e9f3a78544d06d173a",
    "name": "Legal Repository | Import",
-   "version": 58,
+   "version": 79,
    "trigger": [
     "callables_from_automation"
    ],
@@ -13109,7 +13958,7 @@
     "6af6f0e9f3a78544d06d173a",
     "6af6f0ea2b51f02afcc91098"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json \"Legal Repository | Import\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_79.json \"Legal Repository | Import\""
   },
   {
    "id": "6afb32195d7fcf7766854d96",
@@ -13303,6 +14152,18 @@
    "reads": [],
    "calls": [],
    "source": "be:entities/WORKFLOW_DEFINITION/6aec2caacdb10a12527c9d68_1.json \"QA LB-493 file editor - delete me\""
+  },
+  {
+   "id": "67f3c63b2342a84cf40b8437",
+   "name": "[Outlook] Trigger Data processing",
+   "version": 373,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [],
+   "reads": [],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/67f3c63b2342a84cf40b8437_373.json \"[Outlook] Trigger Data processing\""
   },
   {
    "id": "6afc1ea0eae5b311f2f624c2",
@@ -14525,609 +15386,595 @@
    "value": "mutual_nda",
    "id": "kind.legal-repository-document-document-type.mutual-nda",
    "from": "pick list legal_repository_document.documentType",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"mutual_nda\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"mutual_nda\""
   },
   {
    "list": "legal-repository-document-document-type",
    "value": "one_way_nda",
    "id": "kind.legal-repository-document-document-type.one-way-nda",
    "from": "pick list legal_repository_document.documentType",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"one_way_nda\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"one_way_nda\""
   },
   {
    "list": "legal-repository-document-document-type",
    "value": "msa",
    "id": "kind.legal-repository-document-document-type.msa",
    "from": "pick list legal_repository_document.documentType",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"msa\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"msa\""
   },
   {
    "list": "legal-repository-document-document-type",
    "value": "dpa",
    "id": "kind.legal-repository-document-document-type.dpa",
    "from": "pick list legal_repository_document.documentType",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"dpa\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"dpa\""
   },
   {
    "list": "legal-repository-document-document-type",
    "value": "sow",
    "id": "kind.legal-repository-document-document-type.sow",
    "from": "pick list legal_repository_document.documentType",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"sow\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"sow\""
   },
   {
    "list": "legal-repository-document-document-type",
    "value": "order_form",
    "id": "kind.legal-repository-document-document-type.order-form",
    "from": "pick list legal_repository_document.documentType",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"order_form\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"order_form\""
   },
   {
    "list": "legal-repository-document-document-type",
    "value": "notice_of_non_renewal",
    "id": "kind.legal-repository-document-document-type.notice-of-non-renewal",
    "from": "pick list legal_repository_document.documentType",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"notice_of_non_renewal\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"notice_of_non_renewal\""
   },
   {
    "list": "legal-repository-document-document-type",
    "value": "other",
    "id": "kind.legal-repository-document-document-type.other",
    "from": "pick list legal_repository_document.documentType",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"other\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"other\""
   },
   {
    "list": "legal-repository-document-file-format",
    "value": "pdf",
    "id": "kind.legal-repository-document-file-format.pdf",
    "from": "pick list legal_repository_document.fileFormat",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"pdf\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"pdf\""
   },
   {
    "list": "legal-repository-document-file-format",
    "value": "doc",
    "id": "kind.legal-repository-document-file-format.doc",
    "from": "pick list legal_repository_document.fileFormat",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"doc\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"doc\""
   },
   {
    "list": "legal-repository-document-file-format",
    "value": "docx",
    "id": "kind.legal-repository-document-file-format.docx",
    "from": "pick list legal_repository_document.fileFormat",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"docx\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"docx\""
   },
   {
    "list": "legal-repository-document-general-access",
    "value": "restricted",
    "id": "kind.legal-repository-document-general-access.restricted",
    "from": "pick list legal_repository_document.generalAccess",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"restricted\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"restricted\""
   },
   {
    "list": "legal-repository-document-general-access",
    "value": "everyone",
    "id": "kind.legal-repository-document-general-access.everyone",
    "from": "pick list legal_repository_document.generalAccess",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"everyone\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"everyone\""
   },
   {
    "list": "legal-repository-document-renewal",
    "value": "auto",
    "id": "kind.legal-repository-document-renewal.auto",
    "from": "pick list legal_repository_document.renewal",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"auto\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"auto\""
   },
   {
    "list": "legal-repository-document-renewal",
    "value": "manual",
    "id": "kind.legal-repository-document-renewal.manual",
    "from": "pick list legal_repository_document.renewal",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"manual\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"manual\""
   },
   {
    "list": "legal-repository-document-renewal",
    "value": "none",
    "id": "kind.legal-repository-document-renewal.none",
    "from": "pick list legal_repository_document.renewal",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"none\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"none\""
   },
   {
    "list": "legal-repository-document-source",
    "value": "device-upload",
    "id": "kind.legal-repository-document-source.device-upload",
    "from": "pick list legal_repository_document.source",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"device-upload\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"device-upload\""
   },
   {
    "list": "legal-repository-document-source",
    "value": "sharepoint",
    "id": "kind.legal-repository-document-source.sharepoint",
    "from": "pick list legal_repository_document.source",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"sharepoint\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"sharepoint\""
   },
   {
    "list": "legal-repository-document-source",
    "value": "google-drive",
    "id": "kind.legal-repository-document-source.google-drive",
    "from": "pick list legal_repository_document.source",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"google-drive\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"google-drive\""
   },
   {
    "list": "legal-repository-document-source",
    "value": "clavia",
    "id": "kind.legal-repository-document-source.clavia",
    "from": "pick list legal_repository_document.source",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"clavia\""
-  },
-  {
-   "list": "legal-repository-document-status-set",
-   "value": "active",
-   "id": "kind.legal-repository-document-status-set.active",
-   "from": "pick list legal_repository_document.statusSet",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"active\""
-  },
-  {
-   "list": "legal-repository-document-status-set",
-   "value": "expired",
-   "id": "kind.legal-repository-document-status-set.expired",
-   "from": "pick list legal_repository_document.statusSet",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_document_18.json \"expired\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_document_26.json \"clavia\""
   },
   {
    "list": "legal-repository-import-first-reason",
    "value": "not-signed",
    "id": "kind.legal-repository-import-first-reason.not-signed",
    "from": "pick list legal_repository_import.firstReason",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"not-signed\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"not-signed\""
   },
   {
    "list": "legal-repository-import-first-reason",
    "value": "unreadable",
    "id": "kind.legal-repository-import-first-reason.unreadable",
    "from": "pick list legal_repository_import.firstReason",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"unreadable\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"unreadable\""
   },
   {
    "list": "legal-repository-import-reason",
    "value": "not-signed",
    "id": "kind.legal-repository-import-reason.not-signed",
    "from": "pick list legal_repository_import.reason",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"not-signed\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"not-signed\""
   },
   {
    "list": "legal-repository-import-reason",
    "value": "unreadable",
    "id": "kind.legal-repository-import-reason.unreadable",
    "from": "pick list legal_repository_import.reason",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"unreadable\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"unreadable\""
   },
   {
    "list": "legal-repository-import-source",
    "value": "device-upload",
    "id": "kind.legal-repository-import-source.device-upload",
    "from": "pick list legal_repository_import.source",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"device-upload\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"device-upload\""
   },
   {
    "list": "legal-repository-import-source",
    "value": "sharepoint",
    "id": "kind.legal-repository-import-source.sharepoint",
    "from": "pick list legal_repository_import.source",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"sharepoint\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"sharepoint\""
   },
   {
    "list": "legal-repository-import-source",
    "value": "google-drive",
    "id": "kind.legal-repository-import-source.google-drive",
    "from": "pick list legal_repository_import.source",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"google-drive\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"google-drive\""
   },
   {
    "list": "legal-repository-import-source",
    "value": "clavia",
    "id": "kind.legal-repository-import-source.clavia",
    "from": "pick list legal_repository_import.source",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"clavia\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"clavia\""
   },
   {
    "list": "legal-repository-import-state",
    "value": "in-process",
    "id": "kind.legal-repository-import-state.in-process",
    "from": "pick list legal_repository_import.state",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"in-process\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"in-process\""
   },
   {
    "list": "legal-repository-import-state",
    "value": "added",
    "id": "kind.legal-repository-import-state.added",
    "from": "pick list legal_repository_import.state",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"added\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"added\""
   },
   {
    "list": "legal-repository-import-state",
    "value": "not-added",
    "id": "kind.legal-repository-import-state.not-added",
    "from": "pick list legal_repository_import.state",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"not-added\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"not-added\""
   },
   {
    "list": "legal-repository-import-state",
    "value": "gone",
    "id": "kind.legal-repository-import-state.gone",
    "from": "pick list legal_repository_import.state",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"gone\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"gone\""
   },
   {
    "list": "legal-repository-import-step",
    "value": "reading",
    "id": "kind.legal-repository-import-step.reading",
    "from": "pick list legal_repository_import.step",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"reading\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"reading\""
   },
   {
    "list": "legal-repository-import-step",
    "value": "recognising-text",
    "id": "kind.legal-repository-import-step.recognising-text",
    "from": "pick list legal_repository_import.step",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"recognising-text\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"recognising-text\""
   },
   {
    "list": "legal-repository-import-step",
    "value": "checking-signatures",
    "id": "kind.legal-repository-import-step.checking-signatures",
    "from": "pick list legal_repository_import.step",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"checking-signatures\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"checking-signatures\""
   },
   {
    "list": "legal-repository-import-step",
    "value": "checking-duplicates",
    "id": "kind.legal-repository-import-step.checking-duplicates",
    "from": "pick list legal_repository_import.step",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"checking-duplicates\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"checking-duplicates\""
   },
   {
    "list": "legal-repository-import-step",
    "value": "matching",
    "id": "kind.legal-repository-import-step.matching",
    "from": "pick list legal_repository_import.step",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"matching\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"matching\""
   },
   {
    "list": "legal-repository-import-step",
    "value": "extracting",
    "id": "kind.legal-repository-import-step.extracting",
    "from": "pick list legal_repository_import.step",
-   "source": "be:entities/ENTITY_TYPE/legal_repository_import_14.json \"extracting\""
+   "source": "be:entities/ENTITY_TYPE/legal_repository_import_22.json \"extracting\""
   },
   {
    "list": "legal-request-delegated-to",
    "value": "clavia",
    "id": "kind.legal-request-delegated-to.clavia",
    "from": "pick list legal_request.delegatedTo",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"clavia\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"clavia\""
   },
   {
    "list": "legal-request-delegated-to",
    "value": "clavia_first_pass",
    "id": "kind.legal-request-delegated-to.clavia-first-pass",
    "from": "pick list legal_request.delegatedTo",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"clavia_first_pass\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"clavia_first_pass\""
   },
   {
    "list": "legal-request-handling",
    "value": "ai",
    "id": "kind.legal-request-handling.ai",
    "from": "pick list legal_request.handling",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"ai\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"ai\""
   },
   {
    "list": "legal-request-handling",
    "value": "ai_then_lawyer",
    "id": "kind.legal-request-handling.ai-then-lawyer",
    "from": "pick list legal_request.handling",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"ai_then_lawyer\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"ai_then_lawyer\""
   },
   {
    "list": "legal-request-handling",
    "value": "lawyer",
    "id": "kind.legal-request-handling.lawyer",
    "from": "pick list legal_request.handling",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"lawyer\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"lawyer\""
   },
   {
    "list": "legal-request-nda-kind",
    "value": "mutual",
    "id": "kind.legal-request-nda-kind.mutual",
    "from": "pick list legal_request.ndaKind",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"mutual\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"mutual\""
   },
   {
    "list": "legal-request-nda-kind",
    "value": "one_way_ours",
    "id": "kind.legal-request-nda-kind.one-way-ours",
    "from": "pick list legal_request.ndaKind",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"one_way_ours\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"one_way_ours\""
   },
   {
    "list": "legal-request-nda-kind",
    "value": "one_way_theirs",
    "id": "kind.legal-request-nda-kind.one-way-theirs",
    "from": "pick list legal_request.ndaKind",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"one_way_theirs\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"one_way_theirs\""
   },
   {
    "list": "legal-request-paper",
    "value": "ours",
    "id": "kind.legal-request-paper.ours",
    "from": "pick list legal_request.paper",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"ours\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"ours\""
   },
   {
    "list": "legal-request-paper",
    "value": "theirs",
    "id": "kind.legal-request-paper.theirs",
    "from": "pick list legal_request.paper",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"theirs\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"theirs\""
   },
   {
    "list": "legal-request-pipe",
    "value": "draft",
    "id": "kind.legal-request-pipe.draft",
    "from": "pick list legal_request.pipe",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"draft\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"draft\""
   },
   {
    "list": "legal-request-pipe",
    "value": "review",
    "id": "kind.legal-request-pipe.review",
    "from": "pick list legal_request.pipe",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"review\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"review\""
   },
   {
    "list": "legal-request-pipe",
    "value": "advice",
    "id": "kind.legal-request-pipe.advice",
    "from": "pick list legal_request.pipe",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"advice\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"advice\""
   },
   {
    "list": "legal-request-pipe",
    "value": "notice",
    "id": "kind.legal-request-pipe.notice",
    "from": "pick list legal_request.pipe",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"notice\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"notice\""
   },
   {
    "list": "legal-request-pipe",
    "value": "sign",
    "id": "kind.legal-request-pipe.sign",
    "from": "pick list legal_request.pipe",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"sign\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"sign\""
   },
   {
    "list": "legal-request-proposed-in",
    "value": "our_template",
    "id": "kind.legal-request-proposed-in.our-template",
    "from": "pick list legal_request.proposedIn",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"our_template\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"our_template\""
   },
   {
    "list": "legal-request-proposed-in",
    "value": "our_draft",
    "id": "kind.legal-request-proposed-in.our-draft",
    "from": "pick list legal_request.proposedIn",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"our_draft\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"our_draft\""
   },
   {
    "list": "legal-request-proposed-in",
    "value": "their_paper",
    "id": "kind.legal-request-proposed-in.their-paper",
    "from": "pick list legal_request.proposedIn",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"their_paper\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"their_paper\""
   },
   {
    "list": "legal-request-proposed-in",
    "value": "their_redline",
    "id": "kind.legal-request-proposed-in.their-redline",
    "from": "pick list legal_request.proposedIn",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"their_redline\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"their_redline\""
   },
   {
    "list": "legal-request-source",
    "value": "slack",
    "id": "kind.legal-request-source.slack",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"slack\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"slack\""
   },
   {
    "list": "legal-request-source",
    "value": "teams",
    "id": "kind.legal-request-source.teams",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"teams\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"teams\""
   },
   {
    "list": "legal-request-source",
    "value": "outlook",
    "id": "kind.legal-request-source.outlook",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"outlook\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"outlook\""
   },
   {
    "list": "legal-request-source",
    "value": "gmail",
    "id": "kind.legal-request-source.gmail",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"gmail\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"gmail\""
   },
   {
    "list": "legal-request-source",
    "value": "jira",
    "id": "kind.legal-request-source.jira",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"jira\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"jira\""
   },
   {
    "list": "legal-request-source",
    "value": "servicenow",
    "id": "kind.legal-request-source.servicenow",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"servicenow\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"servicenow\""
   },
   {
    "list": "legal-request-source",
    "value": "salesforce",
    "id": "kind.legal-request-source.salesforce",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"salesforce\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"salesforce\""
   },
   {
    "list": "legal-request-source",
    "value": "form",
    "id": "kind.legal-request-source.form",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"form\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"form\""
   },
   {
    "list": "legal-request-source",
    "value": "manual",
    "id": "kind.legal-request-source.manual",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"manual\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"manual\""
   },
   {
    "list": "legal-request-source",
    "value": "chat",
    "id": "kind.legal-request-source.chat",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"chat\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"chat\""
   },
   {
    "list": "legal-request-status",
    "value": "draft",
    "id": "kind.legal-request-status.draft",
    "from": "pick list legal_request.status",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"draft\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"draft\""
   },
   {
    "list": "legal-request-status",
    "value": "new",
    "id": "kind.legal-request-status.new",
    "from": "pick list legal_request.status",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"new\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"new\""
   },
   {
    "list": "legal-request-status",
    "value": "drafting",
    "id": "kind.legal-request-status.drafting",
    "from": "pick list legal_request.status",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"drafting\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"drafting\""
   },
   {
    "list": "legal-request-status",
    "value": "negotiation",
    "id": "kind.legal-request-status.negotiation",
    "from": "pick list legal_request.status",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"negotiation\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"negotiation\""
   },
   {
    "list": "legal-request-status",
    "value": "waiting",
    "id": "kind.legal-request-status.waiting",
    "from": "pick list legal_request.status",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"waiting\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"waiting\""
   },
   {
    "list": "legal-request-status",
    "value": "signature",
    "id": "kind.legal-request-status.signature",
    "from": "pick list legal_request.status",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"signature\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"signature\""
   },
   {
    "list": "legal-request-status",
    "value": "done",
    "id": "kind.legal-request-status.done",
    "from": "pick list legal_request.status",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"done\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"done\""
   },
   {
    "list": "legal-request-status",
    "value": "cancelled",
    "id": "kind.legal-request-status.cancelled",
    "from": "pick list legal_request.status",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"cancelled\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"cancelled\""
   },
   {
    "list": "legal-request-type",
    "value": "NDA",
    "id": "kind.legal-request-type.nda",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"NDA\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"NDA\""
   },
   {
    "list": "legal-request-type",
    "value": "Contract review",
    "id": "kind.legal-request-type.contract-review",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"Contract review\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"Contract review\""
   },
   {
    "list": "legal-request-type",
    "value": "Drafting",
    "id": "kind.legal-request-type.drafting",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"Drafting\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"Drafting\""
   },
   {
    "list": "legal-request-type",
    "value": "Advice",
    "id": "kind.legal-request-type.advice",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"Advice\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"Advice\""
   },
   {
    "list": "legal-request-type",
    "value": "Termination",
    "id": "kind.legal-request-type.termination",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"Termination\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"Termination\""
   },
   {
    "list": "legal-request-type",
    "value": "Privacy",
    "id": "kind.legal-request-type.privacy",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"Privacy\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"Privacy\""
   },
   {
    "list": "legal-request-type",
    "value": "Signature",
    "id": "kind.legal-request-type.signature",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"Signature\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"Signature\""
   },
   {
    "list": "legal-request-waiting-on",
    "value": "requester",
    "id": "kind.legal-request-waiting-on.requester",
    "from": "pick list legal_request.waitingOn",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"requester\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"requester\""
   },
   {
    "list": "legal-request-waiting-on",
    "value": "counterparty",
    "id": "kind.legal-request-waiting-on.counterparty",
    "from": "pick list legal_request.waitingOn",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"counterparty\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"counterparty\""
   },
   {
    "list": "legal-request-waiting-on",
    "value": "legal",
    "id": "kind.legal-request-waiting-on.legal",
    "from": "pick list legal_request.waitingOn",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"legal\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"legal\""
   },
   {
    "list": "legal-template-kind",
@@ -15353,140 +16200,147 @@
    "field": "channels",
    "path": "channels.slack.legalChannelId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"legalChannelId\""
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"legalChannelId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "field": "channels",
+   "path": "channels.slack.appId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"appId\""
   },
   {
    "holder": "legal-intake-settings",
    "field": "legalAccess",
    "path": "legalAccess.adminRoleIds[]",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"adminRoleIds\""
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"adminRoleIds\""
   },
   {
    "holder": "legal-intake-settings",
    "field": "legalAccess",
    "path": "legalAccess.applicationId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"applicationId\""
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"applicationId\""
   },
   {
    "holder": "legal-intake-settings",
    "field": "legalAccess",
    "path": "legalAccess.legalRoleIds[]",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"legalRoleIds\""
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"legalRoleIds\""
   },
   {
    "holder": "legal-intake-settings",
    "field": "legalAccess",
    "path": "legalAccess.legalTeamId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"legalTeamId\""
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"legalTeamId\""
   },
   {
    "holder": "legal-intake-settings",
    "field": "legalAccess",
    "path": "legalAccess.teamAdminRoleId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"teamAdminRoleId\""
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"teamAdminRoleId\""
   },
   {
    "holder": "legal-intake-settings",
    "field": "outlook",
    "path": "outlook.connectionId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"connectionId\""
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"connectionId\""
   },
   {
    "holder": "legal-intake-settings",
    "field": "playbookSharing",
    "path": "playbookSharing.workspaceUserGroupId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"workspaceUserGroupId\""
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"workspaceUserGroupId\""
   },
   {
    "holder": "legal-intake-settings",
    "field": "sharepoint",
    "path": "sharepoint.connectionId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"connectionId\""
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"connectionId\""
   },
   {
    "holder": "legal-intake-settings",
    "field": "signing",
    "path": "signing.docusign.connectionId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"connectionId\""
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"connectionId\""
   },
   {
    "holder": "legal-request",
    "field": "contact",
    "path": "contact.crmId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"crmId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"crmId\""
   },
   {
    "holder": "legal-request",
    "field": "deal",
    "path": "deal.crmId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"crmId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"crmId\""
   },
   {
    "holder": "legal-request",
    "field": "deal",
    "path": "deal.ownerUserId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"ownerUserId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"ownerUserId\""
   },
   {
    "holder": "legal-request",
    "field": "dealTeam",
    "path": "dealTeam[].userId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"userId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"userId\""
   },
   {
    "holder": "legal-request",
    "field": "submitter",
    "path": "submitter.userId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"userId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"userId\""
   },
   {
    "holder": "legal-request",
    "field": "templateIds",
    "path": "templateIds[]",
    "points_to": "legal-template",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"templateIds\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"templateIds\""
   },
   {
    "holder": "legal-request",
    "field": "thread",
    "path": "thread.threadId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"threadId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"threadId\""
   },
   {
    "holder": "legal-request",
    "field": "thread",
    "path": "thread.conversationId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"conversationId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"conversationId\""
   },
   {
    "holder": "legal-request",
    "field": "thread",
    "path": "thread.deploymentId",
    "points_to": "ai-agent-deployment",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"deploymentId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"deploymentId\""
   },
   {
    "holder": "legal-request",
    "field": "thread",
    "path": "thread.connectionId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_21.json \"connectionId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_29.json \"connectionId\""
   }
  ],
  "gaps": {
@@ -15499,7 +16353,6 @@
    "legal-activity.legal-intake-qa-test-records-test-only-cleanup",
    "legal-activity.legal-intake-qa-test-records-test-only-draft",
    "legal-activity.legal-intake-qa-test-records-test-only-dropeditorfile",
-   "legal-activity.legal-intake-slack-form-submit",
    "legal-comment.legal-document-word-comments-banner-fix-qa-test-copy-delete-me-sweep",
    "legal-comment.legal-document-word-comments-lb-506-qa-test-copy-delete-me-sweep",
    "legal-comment.legal-document-word-comments-lb-612-list-legal-qa-test-copy-delete-me-sweep",
@@ -15542,7 +16395,7 @@
    "legal-request.legal-intake-create-request-gated-lb-867-fail-write-copy-delete-me",
    "legal-request.legal-intake-create-request-gated-lb-867-non-legal-copy-delete-me",
    "legal-request.legal-intake-create-request-gated-lb-867-test-copy-delete-me",
-   "legal-request.legal-intake-take-channel-reply",
+   "legal-request.legal-intake-slack-form-submit",
    "ms-addin-contract-review.playbook-analyse-document",
    "obj-lb-contract-review-clause.lb-review-analyse-document",
    "obj-lb-contract-review-clause.lb-review-analyse-document-sonnet-5-5-test-not-in-playbook",
@@ -15567,13 +16420,39 @@
    "obj-lb-playbook.lb-playbook-fallback-move-2",
    "obj-lb-playbook.lb-playbook-import-from-eb",
    "obj-lb-playbook.lb-playbook-on-clause-change",
-   "obj-lb-request.lb-intake-route-request",
+   "obj-lb-request-activity.lb-intake-post-activity",
+   "obj-lb-request.lb-intake-change-status",
+   "obj-lb-request.lb-intake-create-request",
    "obj-lb-review-batch-answer.lb-review-analyse-document-sonnet-5-5-test-batch-scorer",
    "obj-lb-routing-rule.create",
    "obj-lb-routing-rule.update",
-   "obj-lb-workspace.update"
+   "obj-lb-workspace.update",
+   "service-hub-case.ai-agent-slack-deployment"
   ],
   "frontend_ids_with_no_automation": [
+   {
+    "automation_id": "67e52f48fabd27453c6c3451",
+    "binding": "CHANNELS.templateId",
+    "source": "fe:data/channelDeploy.ts \"templateId: '67e52f48fabd27453c6c3451',\"",
+    "controls": [
+     "screen.deployments-modal.save-slack-tokens",
+     "screen.deployments-modal.switch",
+     "screen.deployments-modal.turn-off",
+     "screen.deployments-modal.turn-on",
+     "screen.request-url.copy"
+    ]
+   },
+   {
+    "automation_id": "68077571d61fec2d352637ec",
+    "binding": "CHANNELS.templateId",
+    "source": "fe:data/channelDeploy.ts \"templateId: '68077571d61fec2d352637ec',\"",
+    "controls": [
+     "screen.deployments-modal.save-slack-tokens",
+     "screen.deployments-modal.switch",
+     "screen.deployments-modal.turn-off",
+     "screen.request-url.copy"
+    ]
+   },
    {
     "automation_id": "689c68c6d37586cda44bb394",
     "binding": "GET_CONNECTION_TOKEN.automationId",
@@ -15643,6 +16522,10 @@
   "control_ids_kept_apart": [],
   "called_reads_with_no_thing": [
    {
+    "automation": "6b09726f59ee9c10e30f6903",
+    "name": "Email | Styled HTML"
+   },
+   {
     "automation": "6ae5f8112d67f044db3938c9",
     "name": "LB | chat.comments"
    },
@@ -15657,6 +16540,10 @@
    {
     "automation": "6ae729e0bd879d1920d2a88d",
     "name": "Legal Email | Outlook"
+   },
+   {
+    "automation": "6b018d594116f0432c096093",
+    "name": "Legal Intake | Channel Room (gated)"
    },
    {
     "automation": "6aff2881265d1d43be5f8aa9",
@@ -15683,6 +16570,10 @@
     "name": "Legal Intake | Post To Gmail"
    },
    {
+    "automation": "6b0975ceecd2845cbc2e8597",
+    "name": "Legal Intake | Post To Outlook"
+   },
+   {
     "automation": "6b016d7a4116f0432c093cc1",
     "name": "Legal Intake | Post To Slack"
    },
@@ -15691,8 +16582,24 @@
     "name": "Legal Intake | Request Summary"
    },
    {
+    "automation": "6b05da4ae470c31b901aaef0",
+    "name": "Legal Intake | Slack Channel Name"
+   },
+   {
+    "automation": "6b0a536fe196b549ae8853ec",
+    "name": "Legal Intake | Slack Direct Message"
+   },
+   {
+    "automation": "6b0700f057a853453f4fa700",
+    "name": "Legal Intake | Slack Press"
+   },
+   {
     "automation": "6b018d584116f0432c09607c",
     "name": "Legal Intake | Slack Room Members"
+   },
+   {
+    "automation": "6b06c2c8aac52f126b22f736",
+    "name": "Legal Intake | Slack Tags"
    },
    {
     "automation": "6af6f0d72b51f02afcc908f1",

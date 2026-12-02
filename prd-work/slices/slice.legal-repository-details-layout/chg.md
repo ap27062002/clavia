@@ -32,6 +32,27 @@ changed: [legal-repository-document.r.nine-document-fields-in-order]
 removed: []
 ```
 
+## Addendum: LB-1432, the list's scroll place on the way back (2026-11-29)
+
+```change
+id: chg.2026-11-29.legal-repository-details-layout-lb-1432
+why: LB-1432 (Atlas LB-1432, engineering decided 2026-11-29, no PM needed): going back from a document brings the Repository list back where it was scrolled, with the same row on screen, so the details page's way back is "as it was" in the place too
+decisions: [dec.2026-11-29.opening-a-document-keeps-the-lists-place]
+added: [dec.2026-11-29.opening-a-document-keeps-the-lists-place]
+changed: [legal-repository-document.r.the-details-page-opens-in-place, screen.repository-details.back, screen.repository-details.close, screen.repository-details.escape]
+removed: []
+```
+
+`legal-repository-document.r.the-details-page-opens-in-place` now reads "... bring the list back
+with its filters, search, grouping and sort as they were, and scrolled to the place it was left in,
+with the rows it had already read drawn again", the sentence the decision's `rule_text` carries. The
+change is in `app/src/clavia/repository/RepositoryListScreen.tsx`: the batches the list had read and
+its `.view` scroll offset are kept when a row opens a document, and put back on return; leaving the
+list any other way drops the place, so a later visit opens at its top. Engineering's call is
+recorded on `dec.2026-11-29.opening-a-document-keeps-the-lists-place`; the rule's `decision:` key
+still names the floor (`dec.2026-10-27.pm-is-the-reference`) because its behaviour was confirmed
+there, the way other amended rules keep their own decision key.
+
 `legal-repository-document.r.nine-document-fields-in-order` still reads, in `prd/part-6-vault/
 legal-repository-document/00-about.md`, "always these nine ... Counterparty, Type, Status, End
 date, Renewal, Signed date, Last renewal, Last updated, Source" — the order the book had before

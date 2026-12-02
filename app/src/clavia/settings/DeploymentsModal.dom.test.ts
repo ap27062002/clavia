@@ -92,6 +92,8 @@ const stepTitles = () => [...document.body.querySelectorAll('.dp-step')].map((li
 const live: ChannelView = { deployment: slackRecord, state: 'live', status: 'DEPLOYED', loading: false, error: false }
 
 const switchFor = (label: string) => document.body.querySelector<HTMLButtonElement>(`[role="switch"][aria-label="Enable ${label}"]`)!
+/** the channel list's entry for a channel: its tile, its name and its state mark */
+const slackTab = () => [...document.body.querySelectorAll('.dp-tab')].find((t) => t.textContent === 'Slack')!
 const connectGmail = () => buttonNamed('Connect Gmail')!
 const gmailLive: ChannelView = { ...live, deployment: { ...slackRecord, channel: 'gmail' } }
 const offGmail: ChannelView = { off: { ...slackRecord, channel: 'gmail', isDeployed: false }, state: 'off', status: undefined, loading: false, error: false }
@@ -115,16 +117,19 @@ const offSlack: ChannelView = { off: { ...slackRecord, isDeployed: false }, stat
 describe('Deployments (screen.deployments)', () => {
   beforeEach(() => window.localStorage.clear())
 
-  it('Slack with nothing set up: the switch is off, and turning it on shows the four steps', () => {
+  it('Slack with nothing set up: the entry and panel read Not connected, and the four steps show without the switch', () => {
     views.mockReturnValue({ slack: off, gmail: off })
     useDeploymentsModal.getState().open('slack')
     render(createElement(DeploymentsModal))
     const sw = switchFor('Slack')
+    // the switch is off, and it is not what shows the steps (dec.2026-11-29.slack-not-connected-shows-its-steps, LB-1227)
     expect(sw.getAttribute('aria-checked')).toBe('false')
-    nothingBelowHead()
-
-    act(() => sw.click())
-    expect(switchFor('Slack').getAttribute('aria-checked')).toBe('true')
+    expect(slackTab().querySelector('.dp-dot')!.getAttribute('aria-label')).toBe('Not connected')
+    expect(document.body.querySelector('.dp-not-connected')!.textContent).toBe('Not connected')
+    // no Connected word and no web address while Slack has no connection
+    expect(document.body.querySelector('.dp-connected')).toBeNull()
+    expect(document.body.querySelector('.dp-live')).toBeNull()
+    expect(document.body.querySelector('#dp-webhook-url')).toBeNull()
     expect(document.body.textContent).toContain('0 of 4 done')
     expect(stepTitles()).toEqual([
       ['Download the Clavia app', 'dp-step is-current'],
@@ -132,8 +137,8 @@ describe('Deployments (screen.deployments)', () => {
       ['Add your tokens', 'dp-step is-todo'],
       ['Add the webhook URL under Events', 'dp-step is-todo'],
     ])
-    // the current step's first button has the focus
-    expect(document.activeElement?.textContent).toBe('Open Get App & Extension')
+    // no switch press moved the focus: the steps are shown by the state, not by the switch
+    expect(document.activeElement?.textContent).toBe('Slack')
     expect(document.body.textContent).toContain('Install it from Settings › Get App & Extension.')
 
     click('I’ve installed it')
@@ -149,11 +154,12 @@ describe('Deployments (screen.deployments)', () => {
 
     click('I’ve created the app')
     expect(document.body.textContent).toContain('2 of 4 done')
-    // the switch hides the steps again, and shows them once more
+    // the switch no longer decides: Slack with no connection keeps its steps either way (LB-1227)
     act(() => switchFor('Slack').click())
     expect(switchFor('Slack').getAttribute('aria-checked')).toBe('false')
-    nothingBelowHead()
+    expect(stepTitles()[2]).toEqual(['Add your tokens', 'dp-step is-current'])
     act(() => switchFor('Slack').click())
+    expect(switchFor('Slack').getAttribute('aria-checked')).toBe('true')
     expect(stepTitles()[2]).toEqual(['Add your tokens', 'dp-step is-current'])
     expect(buttonNamed('Edit: Download the Clavia app')).toBeTruthy()
     expect(buttonNamed('Edit: Create an app in your Slack workspace')).toBeTruthy()
@@ -199,10 +205,20 @@ describe('Deployments (screen.deployments)', () => {
     type(user, 'xoxa-2')
     expect(buttonNamed('Save tokens')!.disabled).toBe(false)
     click('Save tokens')
-    expect(document.body.querySelector('[role="alert"]')!.textContent).toBe('The user token should start with xoxp-')
+    const alerts = () => [...document.body.querySelectorAll('[role="alert"]')].map((a) => a.textContent)
+    expect(alerts()).toEqual(['The user token should start with xoxp-'])
+    expect(user.closest('.dp-field')!.textContent).toContain('The user token should start with xoxp-')
+    expect(user.getAttribute('aria-invalid')).toBe('true')
+    expect(bot.getAttribute('aria-invalid')).toBeNull()
     type(bot, 'nope')
     click('Save tokens')
-    expect(document.body.querySelector('[role="alert"]')!.textContent).toBe('The bot token should start with xoxb-')
+    // both wrong: each box shows its own message under itself
+    expect(alerts()).toEqual(['The bot token should start with xoxb-', 'The user token should start with xoxp-'])
+    expect(bot.closest('.dp-field')!.textContent).toContain('The bot token should start with xoxb-')
+    expect(bot.closest('.dp-field')!.textContent).not.toContain('xoxp-')
+    expect(user.closest('.dp-field')!.textContent).toContain('The user token should start with xoxp-')
+    expect(bot.getAttribute('aria-invalid')).toBe('true')
+    expect(user.getAttribute('aria-invalid')).toBe('true')
     expect(connect).not.toHaveBeenCalled()
   })
 
@@ -397,7 +413,7 @@ describe('Deployments (screen.deployments)', () => {
     // the waiting line is announced, its spinner is not
     const line = document.body.querySelector('.dp-busy')!
     expect(line.getAttribute('role')).toBe('status')
-    expect(line.querySelector('.dp-spin')!.getAttribute('aria-hidden')).toBe('true')
+    expect(line.querySelector('.cv-ring')!.getAttribute('aria-hidden')).toBe('true')
     return popup
   }
 
@@ -440,6 +456,64 @@ describe('Deployments (screen.deployments)', () => {
     expect(document.body.querySelector('[role="switch"]')).toBeNull()
     expect(buttonNamed('Connect Gmail')).toBeUndefined()
     expect(document.body.textContent).toContain('Couldn’t read the deployments')
+  })
+
+  // LB-1227 verify (dec.2026-11-29.slack-not-connected-shows-its-steps)
+  describe('Slack with no connection at all', () => {
+    beforeEach(() => window.localStorage.clear())
+
+    it('the entry and the panel read Not connected, and the set-up shows without the switch', () => {
+      views.mockReturnValue({ slack: off, gmail: off })
+      useDeploymentsModal.getState().open('slack')
+      render(createElement(DeploymentsModal))
+      // the switch was never pressed, and it is not what shows the steps
+      expect(switchFor('Slack').getAttribute('aria-checked')).toBe('false')
+      expect(slackTab().querySelector('.dp-dot')!.getAttribute('aria-label')).toBe('Not connected')
+      expect(document.body.querySelector('.dp-not-connected')!.textContent).toBe('Not connected')
+      expect(document.body.textContent).toContain('Set up Slack')
+      expect(document.body.textContent).toContain('0 of 4 done')
+      expect(stepTitles()).toEqual([
+        ['Download the Clavia app', 'dp-step is-current'],
+        ['Create an app in your Slack workspace', 'dp-step is-todo'],
+        ['Add your tokens', 'dp-step is-todo'],
+        ['Add the webhook URL under Events', 'dp-step is-todo'],
+      ])
+    })
+
+    it('no Connected word and no web address show while Slack has no connection', () => {
+      views.mockReturnValue({ slack: off, gmail: off })
+      useDeploymentsModal.getState().open('slack')
+      render(createElement(DeploymentsModal))
+      expect(document.body.querySelector('.dp-connected')).toBeNull()
+      expect(document.body.querySelector('.dp-live')).toBeNull()
+      expect(document.body.querySelector('#dp-webhook-url')).toBeNull()
+      expect(document.body.textContent).not.toContain('Connected')
+      expect(document.body.textContent).not.toContain('Clavia is live in Slack')
+    })
+
+    it('the steps stay shown whatever the switch is set to', () => {
+      window.localStorage.setItem('clavia.deployments.slack-progress:7', JSON.stringify({ installed: true, created: true, addedFor: null }))
+      views.mockReturnValue({ slack: off, gmail: off })
+      useDeploymentsModal.getState().open('slack')
+      render(createElement(DeploymentsModal))
+      expect(stepTitles()[2]).toEqual(['Add your tokens', 'dp-step is-current'])
+      act(() => switchFor('Slack').click())
+      expect(switchFor('Slack').getAttribute('aria-checked')).toBe('false')
+      expect(stepTitles()[2]).toEqual(['Add your tokens', 'dp-step is-current'])
+      act(() => switchFor('Slack').click())
+      expect(switchFor('Slack').getAttribute('aria-checked')).toBe('true')
+      expect(stepTitles()[2]).toEqual(['Add your tokens', 'dp-step is-current'])
+    })
+
+    it('a record turned off is unchanged: nothing below the head until it is turned back on', () => {
+      views.mockReturnValue({ slack: offSlack, gmail: off })
+      useDeploymentsModal.getState().open('slack')
+      render(createElement(DeploymentsModal))
+      expect(switchFor('Slack').getAttribute('aria-checked')).toBe('false')
+      expect(document.body.querySelector('.dp-not-connected')).toBeNull()
+      expect(document.body.querySelector('.dp-step')).toBeNull()
+      nothingBelowHead()
+    })
   })
 })
 

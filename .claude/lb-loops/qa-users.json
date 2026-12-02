@@ -1,0 +1,13 @@
+{
+  "about": "QA test users the AI Factory loops sign in as. Names only: each password lives in an AI Factory Agent Secret (Sign in to a website, host qa.unifyapps.com) of the loop's owner. Never put a password in this file.",
+  "host": "qa.unifyapps.com",
+  "pick": "Read who_may of the action the work touches (prd/). Sign in as the first user whose bookActors holds an actor in who_may (legal-admin first when actor.legal-admin is there, then lawyer, then requester). For a who-may ticket also sign in as a user whose bookActors holds NO actor in who_may (requester-2 for legal-only actions, lawyer-junior for admin-only actions) and check it is blocked. Two people at once: lawyer and lawyer-2. actor.channel, actor.clavia, connectors and timers are not people: never sign in for them. With no who_may, use legal-admin.",
+  "users": [
+    {"role": "legal-admin", "user": "qa-legal-admin", "secret": "lb-qa-legal-admin", "team": "Legal Admins", "use": "default user; admin-only actions", "bookActors": ["actor.legal-admin"]},
+    {"role": "lawyer", "user": "hk", "secret": "lb-qa-lawyer", "team": "Legal", "use": "a lawyer working requests", "bookActors": ["actor.lawyer"]},
+    {"role": "lawyer-2", "user": "qa-lawyer-2", "secret": "lb-qa-lawyer-2", "team": "Legal Seniors", "use": "a second lawyer, not admin; two people at once", "bookActors": ["actor.lawyer"]},
+    {"role": "lawyer-junior", "user": "qa-lawyer-junior", "secret": "lb-qa-lawyer-junior", "team": "Legal Juniors", "use": "a legal user with less access", "bookActors": ["actor.lawyer"]},
+    {"role": "requester", "user": "qa-requester", "secret": "lb-qa-requester", "team": "Non-Legal Seniors", "use": "a business requester; also the stakeholder", "bookActors": ["actor.requester", "actor.stakeholder"]},
+    {"role": "requester-2", "user": "qa-requester-2", "secret": "lb-qa-requester-2", "team": "Non-Legal Juniors", "use": "a requester with no access to others' work; the 'may not' check", "bookActors": ["actor.requester"]}
+  ]
+}

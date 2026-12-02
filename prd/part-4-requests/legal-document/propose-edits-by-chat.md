@@ -86,8 +86,8 @@ proofs: []
 sources:
   - pm:answers.md "Clavia may propose edits to a request's document from the request page's Ask chat and from the main New Chat"
   - pm:answers.md "they arrive as tracked changes for legal to accept or reject"
-  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_23.json "a tracked change in Clavia's name"
-  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_23.json "Out for signature or signed, so it is read only."
+  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_28.json "a tracked change in Clavia's name"
+  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_28.json "Out for signature or signed, so it is read only."
 ```
 
 #### legal-document.propose-edits-by-chat.r.who-may-ask · Who may ask Clavia to propose an edit
@@ -107,7 +107,7 @@ proofs: []
 sources:
   - pm:request-2026-11-04-doc-toolbar-track-changes.md "these are needed when we edit docuemnt by chat"
   - pm:answers.md "1> Recommended: legal only."
-  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_23.json "Only the legal team edits this document."
+  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_28.json "Only the legal team edits this document."
 ```
 
 #### legal-document.propose-edits-by-chat.r.words-inside-a-pending-change · Words inside a change nobody has accepted or rejected yet
@@ -126,8 +126,8 @@ questions: []
 examples: [legal-document.propose-edits-by-chat.x.ana-changes-the-date-again, legal-document.propose-edits-by-chat.x.inside-rogers-tracked-edit]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_23.json "reword Clavia's own pending insertion in place"
-  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_23.json "legal settles tracked edits from the More menu"
+  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_28.json "reword Clavia's own pending insertion in place"
+  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_28.json "legal settles tracked edits from the More menu"
   - pm:answers.md "inside anyone else change, write nothing and say whose change it is and where legal settles it"
 ```
 
@@ -170,7 +170,7 @@ examples: [legal-document.propose-edits-by-chat.x.a-comparison-opens-beside-the-
 proofs: []
 sources:
   - pm:answers.md "the agent should open the document editing engine in the right as artifact"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "The document card in the chat (Legal Document | Document Card)"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json "The document card in the chat (Legal Document | Document Card)"
   - fe:data/proposeEdit.ts "export const ADDED = 'added'"
   - fe:clavia/chat/ProposedEditPanel.tsx "void refresh(ENTITY.legalDocument, ENTITY.legalActivity)"
 ```

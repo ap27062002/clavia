@@ -34,7 +34,7 @@ When legal keeps many playbooks, some mine and some shared with me, I want to fi
 | feat.playbooks-list.step.sort | sort by a column | screen.playbooks-list-screen.sort | n/a: it orders the rows already read and writes nothing |
 | feat.playbooks-list.step.open | open the playbook you want | screen.playbooks-list-screen.row | canvas.open-playbook |
 | feat.playbooks-list.step.copy-link | copy its link to send to someone | screen.playbooks-list-screen.copy-link | n/a: it puts the link on the clipboard and writes nothing |
-| feat.playbooks-list.step.download | download it as a Word file | screen.playbooks-list-screen.download | n/a: the browser builds the file and writes nothing |
+| feat.playbooks-list.step.download | download it as a Word `.docx` file | screen.playbooks-list-screen.download | n/a: the browser builds the file and writes nothing |
 
 ## 4. Work with no screen
 | id | what | actor | action |

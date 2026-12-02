@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-intake-settings.legal-intake-create-request.r.writes-two-lines.lb-1158",
+  "kind": "rule-differs",
+  "book_id": "legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+  "part": "part-9-settings",
+  "target_says": "Every new request opens its thread with two lines, one from the submitter and one from Clavia: When a request is stored, the system shall write two lines on its activity thread: a submitted line recorded as the submitter, naming the files that came with it, and, a second later, a line recorded as Clavia carrying the routing sentence and saying who the request went to or that it went to nobody.",
+  "code_does": "A new request's Clavia line was missing from its thread: the gated submit deleted it after Create Request wrote it (Atlas LB-1158)",
+  "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json \"LB-1157: keep Clavia's opening line and give it the routing outcome\"",
+  "severity": "normal",
+  "slice": "slice.lb-1157-gated-submit-and-route-fixes",
+  "feature": "feat.intake-submit.scope.key-and-draft",
+  "level": "",
+  "status": "dropped",
+  "reason": "fixed: LB-1158 built and deployed on QA on 2026-11-30 by engineering (Harshal Kotti): Legal Intake | Create Request (gated) v74 and Legal Intake | Route Request v31, exported in slice.lb-1157-gated-submit-and-route-fixes (2026-11-30)",
+  "found_by": "build-loop LB-1158",
+  "hint": "",
+  "keep_near": ""
+ }
+]

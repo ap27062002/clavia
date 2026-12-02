@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook.rename.r.a-failed-rename-says-so.lb-1373",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.rename.r.a-failed-rename-says-so",
+  "part": "part-2-playbooks",
+  "target_says": "A rename that fails keeps the old name and says so: If the rename write fails, then the system shall keep the stored name and say \"Couldn't rename this playbook. Try again.\" in the dialog, or \"Couldn't rename this artifact. Try again.\" with Retry in the header.",
+  "code_does": "The header's Retry calls saveRename again, but usePlaybookEditor's flush returns at the dirty check because nothing changed since the failed save, so no rename op is sent and the new name is never stored (Atlas LB-1373)",
+  "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"toast(RENAME_FAILED, { action:\"",
+  "severity": "normal",
+  "slice": "slice.lb-1373-retry-saves-the-renamed-header",
+  "feature": "feat.playbooks-build.scope.rename",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1373: read on origin/main 010d8f8d2; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1373",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:obj-lb-playbook.rename.t.failed-header.lb-1373",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.rename.t.failed-header",
+  "part": "part-2-playbooks",
+  "target_says": "the book row obj-lb-playbook.rename.t.failed-header",
+  "code_does": "The header's Retry calls saveRename again, but usePlaybookEditor's flush returns at the dirty check because nothing changed since the failed save, so no rename op is sent and the new name is never stored (Atlas LB-1373)",
+  "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"toast(RENAME_FAILED, { action:\"",
+  "severity": "normal",
+  "slice": "slice.lb-1373-retry-saves-the-renamed-header",
+  "feature": "feat.playbooks-build.scope.rename",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1373: read on origin/main 010d8f8d2; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1373",
+  "hint": "",
+  "keep_near": ""
+ }
+]

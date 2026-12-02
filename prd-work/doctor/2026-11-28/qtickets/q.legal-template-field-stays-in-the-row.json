@@ -1,0 +1,30 @@
+{
+ "kind": "question",
+ "title": "Are a template's fields kept inside it or on their own",
+ "why": "Engineering answers this. Fields, placeholders and versions all depend on where a field is saved. It is hard to change once templates exist.",
+ "question": "Do a template's fields stay a list inside the template's row, as today, or become rows of their own?",
+ "options": [
+  "They stay in the row: each item a name, an example and a key, and each version keeps its own copy.",
+  "Rows of their own, each naming its template, and a version names the field rows it used."
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: they stay in the row, each item a name, an example and a key. Each version keeps its own copy.",
+ "details": [
+  "Book question q.legal-template-field-stays-in-the-row, a one-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-field-stays-in-the-row"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-field-stays-in-the-row",
+ "feature": "feat.template-page",
+ "key": "question:q.legal-template-field-stays-in-the-row",
+ "priority": "high"
+}

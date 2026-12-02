@@ -1,0 +1,34 @@
+---
+slice: slice.legal-activity-send-reply-to-channel
+round: 1
+status: done
+checked: [legal-activity.legal-intake-add-note~legal-activity.history.thread, legal-activity.legal-intake-add-note~legal-request.history.activity, legal-activity.send-reply-to-channel.k.a-caller-who-is-not-legal, legal-activity.send-reply-to-channel.k.room-reader-and-send-admit-different-people, legal-activity.send-reply-to-channel.k.sent-with-no-composer, legal-activity.legal-intake-add-note.k.room-changes-before-the-post, legal-activity.legal-intake-add-note.k.a-room-that-could-not-be-read, legal-activity.send-reply-to-channel.k.two-runs-on-one-line, legal-activity.send-reply-to-channel.k.no-answer-then-try-again, legal-activity.send-reply-to-channel.k.a-mass-mention-in-the-words, legal-activity.send-reply-to-channel.k.a-note-naming-the-asker-leaves-the-app, legal-activity.send-reply-to-channel.k.which-lines-go-out, legal-activity.send-reply-to-channel.k.mail-subject-in-a-running-thread, legal-activity.send-reply-to-channel.k.a-request-joined-to-two-threads, legal-activity.send-reply-to-channel.k.try-again-after-the-request-is-gone, legal-activity.send-reply-to-channel.k.lines-written-before-the-send, legal-activity.legal-intake-add-note.k.screen-words-after-the-send]
+---
+
+# Case review: slice.legal-activity-send-reply-to-channel, round 1
+
+Rows checked: 17 (16 one-way, all of them; 1 sample). Section 1 has no `no one is part way through` line.
+Sample: the 5 rows that are not one-way, in file order from section 3 to 7, are 1 `~legal-activity.l.request`,
+2 `~legal-activity.l.who`, 3 `~legal-activity.l.document`, 4 `k.a-room-past-the-first-50`, 5 `k.screen-words-after-the-send`;
+number 5 is checked. Row 4 was read too, as the room reader is the source of finding r1.01; its findings are marked outside sample.
+Brothers of the blocking r1.01 (case who-may / server-check, link to who may send): `k.a-caller-who-is-not-legal` was
+re-read and holds (the send's front matter `who_may: [actor.lawyer, actor.legal-admin]`, and today's bypass
+`be:entities/WORKFLOW_DEFINITION/6b0173984116f0432c0945c3_2.json "boolean fromNote = parent =="` is as the reason says).
+
+Checked and holding, with no finding: both history rows (the failure note's `what` and `mentions` are as quoted;
+q.legal-activity-send-reply-room-confirm-kept is a real gap), k.sent-with-no-composer (Add Note v30 calls the send
+`synchronous: true` with only requestId and lineId), k.room-changes-before-the-post, k.a-room-that-could-not-be-read,
+k.two-runs-on-one-line (`claimedUntil: 0` on the mark, the sent check is an earlier read), k.no-answer-then-try-again,
+k.a-note-naming-the-asker-leaves-the-app (Add Note's gate is `activity.to EXISTS` and the send skips `internal`),
+k.which-lines-go-out (legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked does say every
+posted reply is delivered, so the disagreement the reason names is real), k.mail-subject-in-a-running-thread,
+k.a-request-joined-to-two-threads, k.try-again-after-the-request-is-gone (legal-activity.keep.with-request takes the
+line with the request), k.lines-written-before-the-send.
+
+| id | row id | kind | evidence | blocking | status |
+|---|---|---|---|---|---|
+| r1.01 | legal-activity.send-reply-to-channel.k.room-reader-and-send-admit-different-people | wrong-fact | be:entities/WORKFLOW_DEFINITION/6b018d594116f0432c096093_4.json "if (str(pr.assignee) != caller && !legal) return out(ok: false, error:" — the room reader does not admit people "from one legal test": it also lets in the request's assignee whoever they are, legal or not. So "the send admits only the people the room reader also admits" would let a non-legal assignee send, against the send's `who_may: [actor.lawyer, actor.legal-admin]` and the answer of k.a-caller-who-is-not-legal. Fix: the reason (and q.legal-activity-send-reply-who-may-on-the-server's first option) must name the assignee branch: either the one shared test drops it (the reader and the send admit legal only), or the question asks whether an assignee who is not legal may see the room and send. | yes | open |
+| r1.02 | legal-activity.send-reply-to-channel.k.a-mass-mention-in-the-words | unclear | book:part-4-requests/legal-activity/send-reply-to-channel.md "send its words as legal wrote them, after the room is shown" (r.a-tagged-message-and-what-clavia-shares, decided) and "tagged in the message in the request's Slack thread" (r.others-tagged-are-in-the-one-message). The answer's escaping is narrower than either, but the reason and q.legal-activity-send-reply-mass-mention do not say that the decided "as written" rule meets it, nor that the escape must leave the send's own tags of the other people (`<@U...>`) working when link_names goes off. Fix: name both rules in the reason and the question's ask. | no | open |
+| r1.03 | legal-activity.legal-intake-add-note.k.a-room-past-the-first-50 | unclear | outside sample. be:entities/WORKFLOW_DEFINITION/6b018d594116f0432c096093_4.json "return [users: us.take(50)]" — the room reader keeps only 50 platform users as well as Slack Room Members' `ids.take(50)`, so "the reader reads every page of members" alone does not sort a member past the 50th; the reason should name both limits (and the Slack page `"limit": 200` with no cursor) so the task lifts all three. | no | open |
+| r1.04 | legal-activity.legal-intake-add-note.k.a-room-past-the-first-50 | unclear | outside sample; a missed row on the same link. be:entities/WORKFLOW_DEFINITION/6b018d594116f0432c096093_4.json "us.any { str(it.legal) == 'true' } ? 'legal'" — the reader sorts any legal person in the channel as inside, while the decided rule asks for the confirm book:part-4-requests/legal-activity/legal-intake-add-note.md "when anybody in the room is outside the request's deal team". A lawyer who is not on the deal team gets no confirm. No row in cases.md decides whether legal counts as inside; the decider should add one (it changes who may read legal's words before they go out, so likely one-way with a question). | no | open |
+| r1.05 | legal-activity.legal-intake-add-note.k.screen-words-after-the-send | unclear | slice:cases.md "the screen reads the send's answer so a sent reply and a not-sent one read differently" — what a not-sent reply reads on screen is legal-activity.send-reply-to-channel.r.a-reply-that-did-not-go-out-says-so, which is `status: unknown` (book:part-4-requests/legal-activity/send-reply-to-channel.md "questions: [q.legal-request-channel-a-reply-from-legal-that-did-not-go-out]"), but the row names no question. Also t.send-answer ("nothing is sent to legal, to the channel the ask came in on") stays true for the asker's own Send Answer under k.which-lines-go-out; only its pointer to nothing-leaves-the-app needs the S1 correction. Fix: name the o.01 question for the not-sent words, and say t.send-answer keeps its words. | no | open |

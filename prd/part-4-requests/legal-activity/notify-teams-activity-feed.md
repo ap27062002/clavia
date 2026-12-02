@@ -7,7 +7,7 @@ title: Show what Clavia sends a person directly, and an @-mention of them, in th
 feature: feat.intake-channels.scope.teams-activity-feed
 who_may: [actor.channel]
 started_from: [actor.channel]
-started_by: [legal-request.post-request-created-message, legal-activity.post-update-to-channel, legal-activity.send-reply-to-channel, legal-request.answer-an-edited-post]
+started_by: [legal-request.post-request-created-message, legal-activity.post-update-to-channel, legal-activity.send-reply-to-channel, legal-request.answer-an-edited-post, legal-activity.tell-the-assignee, legal-request.send-daily-digest]
 touches: []
 writes_fields: []
 writes_history: []
@@ -27,7 +27,9 @@ old_ids: []
 ## 1. What it does
 Not built yet (`ours: no-code-yet`). In Teams, anything Clavia sends a person directly also appears
 in that person's Activity feed, with a badge: the request-created card in their 1:1 chat, an update
-or legal's message in that chat, and the private note about an edited post. A person Clavia
+or legal's message in that chat, the private note about an edited post, and since 2026-11-27 a
+New assignment card (legal-activity.tell-the-assignee) and the daily digest
+(legal-request.send-daily-digest). A person Clavia
 @-mentions in a conversation, the requester or anybody tagged with them, also gets it in their
 Activity feed. Nothing is written on the request.
 

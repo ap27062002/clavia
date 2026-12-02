@@ -22,7 +22,7 @@
 // they are looked up here and not read off that config.
 import { useCallback, useMemo } from 'react'
 import { keepPreviousData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
-import { getFindEntitiesByIdsQueryKey, useFindEntitiesByIds } from '@unifyapps/app-builder-sdk/hooks/object'
+import { getFindEntitiesByIdsQueryKey } from '@unifyapps/app-builder-sdk/hooks/object'
 import {
   executeWorkflowNode,
   getExecuteWorkflowNodeQueryKey,
@@ -31,7 +31,8 @@ import {
   useExecuteWorkflowNodeMutation,
 } from '@unifyapps/app-builder-sdk/hooks/workflow'
 import { CLAVIA_AGENT_ID, NEW_CHAT_SOURCE } from '@/clavia/assistant/agent'
-import { CALLABLES_CONTEXT } from '@/data/copilotCase'
+import { callAutomation, usePlatformAutomations } from '@/data/platformAutomation'
+import { forgetChatEverywhere } from '@/clavia/playbooks/playbookCaseMemory'
 
 /** The platform automations a conversation's menu calls, by their `platform_automation` id. */
 export const CASE_AUTOMATION = {
@@ -48,10 +49,7 @@ type CaseAutomation = (typeof CASE_AUTOMATION)[keyof typeof CASE_AUTOMATION]
 
 const CASE_OBJECT = 'service_hub_case'
 
-/** One call to a platform automation, as the callables app takes it. */
-export function callAutomation(automationId: string, parameters: Record<string, unknown>) {
-  return { context: CALLABLES_CONTEXT, inputs: { automationId, synchronous: true, parameters } }
-}
+export { callAutomation }
 
 /** Pin and unpin take the same two fields; the person is the caller. */
 export const pinParameters = (caseId: string, aiAgentId = CLAVIA_AGENT_ID) => ({ aiAgentId, caseId })
@@ -198,8 +196,29 @@ export function historyListParameters(input: { pinned: boolean; sort: HistorySor
  *  A chat started with files alone is named after its invisible stand-in text: none of it shows. */
 export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '').replace(/\u200B/g, '') : s)
 
-/** When a conversation last moved: its last message when the list says, else its last change. */
+/**
+ * A chat's name as the list and the header show it. The platform names a chat after its first
+ * message, where a tagged item is `@<label>`, so the name shows each label without its `@`
+ * (chat-thread.tag-in-an-ask.r.a-sent-tag-stays-one-pill): an `@` that starts a word goes, and an
+ * `@` right after a word (a pill put just after it) becomes a space, unless what follows reads as an
+ * email's domain (`ann@acme.com` stays). A lone `@` with a space after it stays.
+ */
+export const caseTitle = (s: string | undefined): string | undefined =>
+  unmark(s)
+    ?.replace(/(^|\s)@(?=[^\s@])/g, '$1')
+    .replace(/(\S)@(?![\w-]+\.[\w-])(?=[^\s@])/g, '$1 ')
+    .trim()
+
+/** When a conversation last moved, for the list's order: its last message when the list says, else its last change. */
 export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime
+
+/**
+ * How old a conversation is, for the History page's TIME & DATE cell: the later of its last message
+ * and a change to the case itself, so a chat renamed this minute reads Just now while the list still
+ * puts it where its last message was (chat-thread.r.a-chats-age-is-said-short). The order keeps
+ * `caseAt` (chat-thread.r.newest-first).
+ */
+export const caseMovedAt = (c: ChatCase) => Math.max(c.lastFanMessageTime ?? 0, c.modifiedTime ?? 0) || c.createdTime
 
 /** One row of the case list. */
 export interface ChatCase {
@@ -210,7 +229,7 @@ export interface ChatCase {
   cost?: number
   createdTime?: number
   modifiedTime?: number
-  /** the last message's time, when the list carries it (it does not today) */
+  /** the last message's time, which the list carries and the order sorts on */
   lastFanMessageTime?: number
   isBookMarked?: boolean
   /** what the reader may do to this case, when the list says (the enterprise chat's `Case.userPermissions`) */
@@ -229,16 +248,7 @@ export const hasMoreOf = (envelope: unknown) => (envelope as { response?: { hasM
 
 /** The ids of every platform automation above, read once for the session. */
 export function useCaseAutomations() {
-  const ids = useMemo(() => Object.values(CASE_AUTOMATION), [])
-  const { data, isLoading } = useFindEntitiesByIds('platform_automation', { ids }, { query: { staleTime: Infinity } })
-  const byType = useMemo(() => {
-    const out: Partial<Record<CaseAutomation, string>> = {}
-    for (const o of (data as { objects?: { id?: string; properties?: { automationId?: unknown } }[] } | undefined)?.objects ?? []) {
-      const id = o.properties?.automationId
-      if (o.id && typeof id === 'string') out[o.id as CaseAutomation] = id
-    }
-    return out
-  }, [data])
+  const { byType, isLoading } = usePlatformAutomations<CaseAutomation>(Object.values(CASE_AUTOMATION))
   return { byType, isLoading }
 }
 
@@ -280,10 +290,46 @@ export function useChatCase(caseId: string | undefined) {
   const { byType } = useCaseAutomations()
   const automationId = byType[CASE_AUTOMATION.lookup] ?? ''
   const request = useMemo(() => callAutomation(automationId, caseLookupParameters(caseId ?? '')), [automationId, caseId])
-  const { data, isSuccess, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!caseId && !!automationId, retry: false } })
+  const { data, isSuccess, isError, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!caseId && !!automationId, retry: false } })
   const record = useMemo(() => caseRecordOf(data), [data])
-  // read, and the platform has no such case the person may see
-  return { record, missing: isSuccess && !record, refetch }
+  // read, and the platform has no such case the person may see; `reading` until that is known
+  return { record, missing: isSuccess && !record, reading: !!caseId && !isSuccess && !isError, refetch }
+}
+
+/**
+ * The words a failed delete says when the chat it was aimed at is already gone, instead of the
+ * platform's raw failure sentence. Said by the row menus (the rail and the History page) and by the
+ * chat header's own Delete (chat-thread.r.deleting-a-listed-chat-is-for-ever, LB-1189).
+ */
+export const CHAT_ALREADY_GONE = 'This chat is already gone.'
+
+/** A lookup's answer read as "there is no such chat any more". */
+export function caseIsGone(answer: unknown): boolean {
+  return !caseRecordOf(answer)
+}
+
+/**
+ * Is this chat already gone? Read the case again by the id it is given — a call of its own, not the
+ * state-driven `useChatCase`, whose record the Delete question's own close leaves empty — and answer
+ * true only when the read lands and finds no case. A read that fails, or one that answers a case,
+ * says false, so a real refusal keeps the platform's own sentence.
+ */
+export function useChatCaseGone() {
+  const { byType } = useCaseAutomations()
+  const { mutateAsync } = useExecuteWorkflowNodeMutation()
+  return useCallback(
+    async (caseId: string): Promise<boolean> => {
+      const automationId = byType[CASE_AUTOMATION.lookup]
+      if (!automationId) return false
+      try {
+        const answer = await mutateAsync({ data: callAutomation(automationId, caseLookupParameters(caseId)) })
+        return caseIsGone(answer)
+      } catch {
+        return false
+      }
+    },
+    [byType, mutateAsync],
+  )
 }
 
 /** One read of a rail list, for one tag. Left disabled, it reads nothing and is not loading. */
@@ -388,10 +434,12 @@ export function useChatCaseActions() {
   const queryClient = useQueryClient()
 
   const run = useCallback(
-    async (type: CaseAutomation, parameters: Record<string, unknown>) => {
+    async (type: CaseAutomation, parameters: Record<string, unknown>, done?: () => void) => {
       const automationId = byType[type]
       if (!automationId) throw new Error('This workspace does not offer that for conversations yet.')
       throwIfAutomationFailed(await mutateAsync({ data: callAutomation(automationId, parameters) }))
+      // what follows a write that went through, at once: the list reads below can take seconds
+      done?.()
       // read the case lists again, and only those, so the sidebar and the menu's Pin / Unpin
       // agree with what was just written
       const list = byType[CASE_AUTOMATION.list]
@@ -410,7 +458,9 @@ export function useChatCaseActions() {
       unpin: (caseId: string) => run(CASE_AUTOMATION.unpin, pinParameters(caseId)),
       rename: (caseId: string, name: string) => run(CASE_AUTOMATION.update, renameParameters(caseId, name)),
       archive: (caseId: string) => run(CASE_AUTOMATION.update, archiveParameters(caseId)),
-      remove: (caseId: string) => run(CASE_AUTOMATION.remove, deleteParameters(caseId)),
+      // a deleted chat is no playbook's remembered chat any more: Edit with chat starts a new one
+      // (obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id, LB-1171)
+      remove: (caseId: string) => run(CASE_AUTOMATION.remove, deleteParameters(caseId), () => forgetChatEverywhere(caseId)),
     }),
     [byType, run],
   )
@@ -468,24 +518,49 @@ export function requestIdsOf(found: unknown): Record<string, string> {
   return out
 }
 
+/** The template flows a chat's runtime context names (`templateChat`). */
+const TEMPLATE_FLOWS = new Set(['upload', 'extract', 'describe'])
+
+/**
+ * Which template chat each case is, as the template chat screen's thread id (LB-1679): a template chat's runtime
+ * context names the template it edits (`templateKey` → `tpl-ses-edit-<key>`) or the flow that makes one
+ * (`templateChat: upload | extract | describe` → `tpl-ses-<flow>`) (clavia/templates/chat/CONTRACT.md, serverChat.ts
+ * runtimeContextOf). Any other case is not in it. The thread ids are serverChat.ts's `editServerChatId` and
+ * `serverChatId`, spelt here so this data file does not reach into the Templates screens.
+ */
+export function templateThreadsOf(found: unknown): Record<string, string> {
+  const out: Record<string, string> = {}
+  type Found = { id?: string; properties?: { additional?: { runtimeContext?: { templateKey?: unknown; templateChat?: unknown } } } }
+  const f = found as { objects?: Found[]; response?: { object?: Record<string, Found> } } | undefined
+  for (const o of f?.objects ?? Object.values(f?.response?.object ?? {})) {
+    const context = o.properties?.additional?.runtimeContext
+    if (!o.id || !context) continue
+    if (typeof context.templateKey === 'string' && context.templateKey) out[o.id] = `tpl-ses-edit-${context.templateKey}`
+    else if (typeof context.templateChat === 'string' && TEMPLATE_FLOWS.has(context.templateChat)) out[o.id] = `tpl-ses-${context.templateChat}`
+  }
+  return out
+}
+
 /** The home chat's address for one conversation. */
 export const caseChatPath = (caseId: string) => `/chat/c/${caseId}`
 
 /**
- * Where a conversation opens: a playbook's beside its playbook, on that conversation
- * (`/chat/pb-ses-<key>?case=…`), any other in the home chat (`/chat/c/<caseId>`).
+ * Where a conversation opens (chat-thread.r.a-history-row-opens-where-its-conversation-lives): a playbook's beside its
+ * playbook, on that conversation (`/chat/pb-ses-<key>?case=…`); a template's on the template chat screen, on that
+ * conversation, with its template beside it (`/chat/tpl-ses-…?case=…`, LB-1679); any other in the home chat
+ * (`/chat/c/<caseId>`).
  */
-export const caseRoute = (caseId: string, playbookKey: string | undefined) =>
-  playbookKey ? `/chat/pb-ses-${playbookKey}?case=${caseId}` : caseChatPath(caseId)
+export const caseRoute = (caseId: string, playbookKey: string | undefined, templateThread?: string) =>
+  playbookKey ? `/chat/pb-ses-${playbookKey}?case=${caseId}` : templateThread ? `/chat/${templateThread}?case=${caseId}` : caseChatPath(caseId)
 
 /** One list's rows, in the order the list came: title, when, and where each opens. */
-export function railRowsOf(cases: ChatCase[], keys: Record<string, string>, pinned: boolean): RailConversation[] {
+export function railRowsOf(cases: ChatCase[], keys: Record<string, string>, pinned: boolean, templates: Record<string, string> = {}): RailConversation[] {
   return cases.map((c) => ({
     caseId: c.caseId,
-    title: unmark(c.summary)?.trim() || 'Untitled',
-    to: caseRoute(c.caseId, keys[c.caseId]),
+    title: caseTitle(c.summary) || 'Untitled',
+    to: caseRoute(c.caseId, keys[c.caseId], templates[c.caseId]),
     pinned,
-    at: caseAt(c),
+    at: caseMovedAt(c),
     ...(Array.isArray(c.userPermissions) ? { permissions: c.userPermissions } : {}),
   }))
 }
@@ -503,7 +578,8 @@ export function usePlaybookKeys(caseIds: string[], ready = true) {
   })
   const keys = useMemo(() => playbookKeysOf(data), [data])
   const requests = useMemo(() => requestIdsOf(data), [data])
-  return { keys, requests, isLoading: ids.length > 0 && !!automationId && isLoading }
+  const templates = useMemo(() => templateThreadsOf(data), [data])
+  return { keys, requests, templates, isLoading: ids.length > 0 && !!automationId && isLoading }
 }
 
 /** The request one conversation is about (its ROW id), from the same lookup; none for any other. */
@@ -525,17 +601,17 @@ export function useAgentConversations() {
   // read lands.
   const settled = !pinned.isLoading && !recent.isLoading
   const ids = useMemo(() => [...pinned.cases, ...recent.cases].map((c) => c.caseId), [pinned.cases, recent.cases])
-  const { keys, isLoading: keysLoading } = usePlaybookKeys(ids, settled)
+  const { keys, templates, isLoading: keysLoading } = usePlaybookKeys(ids, settled)
   return useMemo(
     () => ({
-      pinned: railRowsOf(pinned.cases, keys, true),
-      recent: railRowsOf(recent.cases, keys, false),
+      pinned: railRowsOf(pinned.cases, keys, true, templates),
+      recent: railRowsOf(recent.cases, keys, false, templates),
       hasMore: recent.hasMore,
       // nothing to show yet: not "no chats"
       loading: !settled || keysLoading,
       failed: recent.isError,
     }),
-    [keys, pinned.cases, recent.cases, recent.hasMore, settled, keysLoading, recent.isError],
+    [keys, templates, pinned.cases, recent.cases, recent.hasMore, settled, keysLoading, recent.isError],
   )
 }
 

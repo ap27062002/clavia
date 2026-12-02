@@ -1,0 +1,3782 @@
+{
+ "feature": "feat.intake-channels",
+ "part": "part-4-requests",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.request-page",
+   "state": "empty",
+   "reason": "the request page's empty pieces (no documents, no activity) are feat.intake-work's and feat.intake-documents'; nothing on a channel request draws a state of its own when empty"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "loading",
+   "reason": "feat.intake-work owns the request page's held reads (qa.ui.intake-work.loader-then-pieces); the channel parts (via, Came in on, joined lines) arrive in the same reads"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "error",
+   "reason": "the request page's failed reads are feat.intake-work's; the channel-specific failure, a reply that did not go out, is read in qa.flow.intake-channels.reply-that-did-not-go-out-says-so"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "long-content",
+   "reason": "the book sets no limit on a channel or mailbox name in the header; the long title and long Activity cases are feat.intake-work's"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "narrow",
+   "reason": "feat.intake-work owns the request page at 1024 and 768; the room-shown composer at 390 px is read by proof.a-reply-into-a-room-with-an-outsider-asks-a-confirm"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "keyboard",
+   "reason": "Lift out is one button in the Activity list and its confirm is the shared ClaviaConfirm, whose keyboard is feat.intake-work's; no channel control has a keyboard path of its own"
+  },
+  {
+   "screen": "screen.deployments",
+   "state": "deleted-item",
+   "reason": "the screen shows no record a person can delete from the app; a connection removed on the platform is the Failed or Paused state (qa.ui.intake-channels.failed-deployment-says-why), and the book names no deleted state for it (a hole in the note)"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.intake-channels.deployments-opens-on-slack",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "normal",
+   "title": "Deployments opens on Slack, with Slack then Gmail down the left and the open channel's header",
+   "description": "A legal admin opens Deployments to put Clavia where the business asks. It must open on Slack with both channels listed, or the admin cannot find the channel they came for.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "read the dialog without pressing anything"
+   ],
+   "expected": [
+    "screen: the dialog's title reads Deployments",
+    "screen: the channel list holds exactly 2 entries, in the order Slack, Gmail, each with its tile",
+    "screen: Slack is the open channel (marked in the list) and its header reads Slack with the line Let your team send requests to Clavia from Slack.",
+    "screen: the open channel's header holds a switch whose accessible name is Enable Slack",
+    "fail if: Gmail opens first, a third channel is listed, or the header is blank"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.deployments.channel-tab",
+     "quote": "Slack, Gmail, each with its tile"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.rail.account-deployments",
+     "quote": "opens screen.deployments on Slack"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/deployments.js",
+     "quote": "Let your team send requests to Clavia from Slack."
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/deployments.js",
+     "quote": "Enable Slack"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.slack-not-connected-shows-setup",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "empty",
+   "title": "With Slack not connected, Slack shows Not connected and the numbered Set up Slack steps, never Connected",
+   "description": "The empty state of a channel is where every legal admin starts. It must say the channel is not connected and offer the steps, not a blank pane or a false Connected.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "a tenant where Slack has no deployment of Clavia; on QA, where Clavia Slack is deployed, the case is not-run"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "read the Slack pane"
+   ],
+   "expected": [
+    "screen: the Slack entry and pane read Not connected",
+    "screen: the pane shows the title Set up Slack, a count in the form '<n> of 4 done' with n from 0 to 4, and 4 steps numbered 1 to 4",
+    "screen: no word Connected and no webhook URL is drawn on the Slack pane",
+    "fail if: the pane is empty, or reads Connected or Clavia is live in Slack"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.connect-slack.r.listens-only-where-connected",
+     "quote": "shall** show it as Not connected"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.deployments.slack-steps",
+     "quote": "Set up Slack, and 1 of 4 done; each step with its number"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/deployments.js",
+     "quote": "['off', 'Not connected']"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.channel-read-holds-a-loading-mark",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "loading",
+   "title": "While a channel's deployment read is out, the channel shows a loading mark and never Connected",
+   "description": "On a slow tenant an admin could read a half-loaded pane as live and walk away. Until its read answers, a channel must say it is loading.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on"
+   ],
+   "steps": [
+    "with the driver throttling the network to slow 3g",
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "read each channel entry and the open pane before the deployment read answers",
+    "read them again once it answers"
+   ],
+   "expected": [
+    "screen: before the read answers, each channel shows a loading mark (Loading… or a spinner) and neither the word Connected nor Not connected",
+    "screen: on a read under 300 ms no loading mark is seen in the screenshot after first paint",
+    "fail if: Connected is drawn on any channel before its own read answered"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.deployments.k.partly-loaded",
+     "quote": "a channel whose read has not answered shows a loading mark, never Connected"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.failed-read-never-reads-live",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "error",
+   "title": "When the deployment read fails, Deployments says so in words and shows no channel as Connected",
+   "description": "A failed read that falls back to Connected would tell legal Clavia is listening when nobody knows. The book says a channel is never shown live unless it is. Reviewer 2026-11-26: the quoted rule (a-paused-or-failed-channel-says-so) is about a listener that is deploying, paused or failed, not a failed read of the deployments, and is status unknown; the book names no failed-read state, so the words and the outcome are the PM's to decide. Old oracle kept for the trail: book legal-intake-settings.connect-slack.r.a-paused-or-failed-channel-says-so \"and never show it as live\"; code app/src/clavia/settings/DeploymentsModal.tsx \"Couldn’t read the deployments. Close Deployments and open it again.\".",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on"
+   ],
+   "steps": [
+    "make the driver fail the deployment read's network call with a 500",
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "read the dialog"
+   ],
+   "expected": [
+    "screen: a line in words says the deployments could not be read (today's code draws Couldn't read the deployments. Close Deployments and open it again.)",
+    "screen: no channel reads Connected, and no Finish setup or Disconnect is pressable",
+    "console: no uncaught error",
+    "fail if: a channel reads Connected, or the dialog is blank"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/settings/DeploymentsModal.tsx",
+     "quote": "Couldn’t read the deployments. Close Deployments and open it again."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.failed-deployment-says-why",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "error",
+   "title": "A Slack deployment whose listener failed reads Failed with the reason, and never Connected",
+   "description": "A channel that failed to deploy answers nobody. The admin must see Failed and why, or asks go unheard while the screen looks fine. Reviewer 2026-11-26: both quotes rest on an open question: the rule is status unknown with no decision, and the screens row is 'the recommended option of q.legal-intake-settings-a-paused-or-failed-channel'; a failure is a finding for the PM. Old oracle kept for the trail: book screen.deployments.state \"Connecting…, Paused, Failed with the reason\"; book legal-intake-settings.connect-slack.r.a-paused-or-failed-channel-says-so \"with the reason for a failure, and never show it as live\".",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "a person makes, on a test workspace only, a Slack deployment whose listener automation is failed (for example a revoked bot token); never on QA's own Clavia Slack"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "read the Slack pane"
+   ],
+   "expected": [
+    "screen: the Slack pane reads Failed and carries a reason in words on the same pane",
+    "screen: the word Connected and the line Clavia is live in Slack are not drawn",
+    "fail if: the pane reads Connected, or Failed with no reason"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.webhook-url-fits-and-copies",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "long-content",
+   "title": "The long webhook URL on a connected Slack fits the pane, and its copy button puts the whole URL on the clipboard",
+   "description": "The URL is long and must be pasted into Slack exactly. A clipped or overflowing URL, or a copy that drops characters, breaks Slack's verification.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "Slack is connected on the tenant (QA's Clavia Slack)"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "read the webhook URL on the Slack pane at 1024 px wide",
+    "press its copy button",
+    "read the clipboard"
+   ],
+   "expected": [
+    "screen: the URL is drawn on the Slack pane and the pane's scrollWidth is no larger than its clientWidth (no horizontal overflow)",
+    "screen: the copy button is in view without scrolling sideways",
+    "screen: after the press the clipboard holds exactly the URL drawn, character for character",
+    "fail if: the URL is cut with no way to read it whole, the dialog scrolls sideways, or the clipboard differs"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.deployments.slack-request-url",
+     "quote": "the copy button puts the URL on the clipboard"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.deployments-at-768",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "narrow",
+   "title": "At 768 px wide Deployments shows the channel list and the open channel with nothing clipped",
+   "description": "Admins open settings on small laptop windows. The two-part layout must not push the open channel off screen or clip its switch.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on"
+   ],
+   "steps": [
+    "set the window to 768 x 900",
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "read the dialog",
+    "repeat at 1024 x 768"
+   ],
+   "expected": [
+    "screen: at both widths the dialog's scrollWidth is no larger than its clientWidth",
+    "screen: the Slack and Gmail entries and the Enable Slack switch are each fully inside the viewport",
+    "fail if: any control is clipped, overlaps another, or needs a sideways scroll"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.deployments",
+     "quote": "A list of channels down the left, Slack then Gmail"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.switch-channel-marks-the-open-one",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "transition",
+   "title": "Pressing Gmail in the list marks Gmail as open and swaps the pane in one draw",
+   "description": "The admin must always know which channel the pane belongs to. A mark that stays on Slack while Gmail's pane shows would lead to the wrong channel being changed.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "press Gmail in the channel list",
+    "press Slack again"
+   ],
+   "expected": [
+    "screen: after pressing Gmail, Gmail is the one marked entry (aria-current or aria-selected true on it only) and the pane's header reads Gmail with Clavia picks up intake requests sent to your team inbox in Gmail.",
+    "screen: after pressing Slack again, Slack is the one marked entry and its pane shows",
+    "fail if: two entries are marked at once, or the pane shows one channel while the other is marked"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.deployments.channel-tab",
+     "quote": "the open channel is marked"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/deployments.js",
+     "quote": "Clavia picks up intake requests sent to your team inbox in Gmail."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.deployments-by-keyboard",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "keyboard",
+   "title": "Deployments works by keyboard: Tab reaches each channel in the list, Enter opens it",
+   "description": "An admin who works by keyboard must reach both channels and close the dialog without a mouse. Reviewer 2026-11-26: the Escape-closes-the-dialog part was cut, because the book's keyboard row gives Escape only to the channel picker and the people picker.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "press Tab until Gmail in the channel list has focus",
+    "press Enter"
+   ],
+   "expected": [
+    "screen: Tab moves focus through the dialog's controls and lands on Gmail in the channel list",
+    "screen: Enter on Gmail opens Gmail's pane: its header reads Gmail and Gmail is the one marked entry",
+    "fail if: Tab never reaches Gmail, or Enter on it leaves Slack's pane open"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.deployments.k.keyboard",
+     "quote": "Tab moves through them, Enter presses"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.gmail-connect-line-words",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "words",
+   "title": "Gmail not connected reads the book's line letter for letter: Connect Gmail to set the intake inbox and choose who is always copied on replies.",
+   "description": "The line tells the admin what connecting Gmail gives them. The code draws a shorter line than the book's row.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "Gmail has no deployment on the tenant; if Gmail is connected the case is not-run"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "press Gmail in the channel list",
+    "read the pane"
+   ],
+   "expected": [
+    "screen: the pane shows a Connect button and above it exactly Connect Gmail to set the intake inbox and choose who is always copied on replies.",
+    "fail if: the line reads otherwise, for example Connect Gmail to set the intake inbox. alone"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.deployments.gmail-connect",
+     "quote": "Connect Gmail to set the intake inbox and choose who is always copied on replies."
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/deployments.js",
+     "quote": "Connect Gmail to set the intake inbox and choose who is always copied on replies."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.slack-setup-step-words",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "words",
+   "title": "Set up Slack's first three steps read Download the Clavia app, Create an app in your Slack workspace and Add your tokens",
+   "description": "The steps are the admin's only guide to connecting Slack. Their titles must be the ones the PM's design gave.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "Slack has no deployment on the tenant; on QA the case is not-run"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "read each step title of Set up Slack"
+   ],
+   "expected": [
+    "screen: step 1 reads Download the Clavia app, step 2 Create an app in your Slack workspace, step 3 Add your tokens",
+    "screen: step 3 holds the boxes Bot token and User token with the hints Starts with xoxb-. Found under OAuth & Permissions in your Slack app. and Starts with xoxp-. Found on the same page.",
+    "fail if: a title or hint differs by a letter"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/deployments.js",
+     "quote": "Download the Clavia app"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/deployments.js",
+     "quote": "Create an app in your Slack workspace"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/deployments.js",
+     "quote": "Add your tokens"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.deployments.slack-tokens",
+     "quote": "Starts with xoxb-. Found under OAuth & Permissions in your Slack app."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.slack-step-four-is-the-ways-in",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "words",
+   "title": "Set up Slack's fourth step: the book draws Choose how people reach Clavia, the code draws Add the webhook URL under Events",
+   "description": "The book's fourth step lets the admin pick the doorways, and waits on a PM question; the code put the webhook URL there instead. The PM decides which the screen keeps.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "Slack has no deployment on the tenant; on QA the case is not-run"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "read the fourth step of Set up Slack"
+   ],
+   "expected": [
+    "screen: the fourth step's title is read and recorded exactly",
+    "screen: the book's row expects Choose how people reach Clavia with Direct messages, @Mentions and Dedicated channels, each a box to tick",
+    "fail if: the fourth step is Add the webhook URL under Events with no doorway boxes anywhere in the steps, until the PM answers q.legal-intake-settings-slack-doorways-switchable"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.deployments.slack-ways-in",
+     "quote": "Choose how people reach Clavia; Direct messages, @Mentions and Dedicated channels"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/settings/DeploymentsModal.tsx",
+     "quote": "Add the webhook URL under Events"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.gmail-connected-shows-inbox",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "normal",
+   "title": "A connected Gmail shows Intake inbox with the address the connection signed in as, and nothing to paste",
+   "description": "The admin must see which mailbox Clavia listens to; a wrong or missing address means asks go to a box nobody connected.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "a person sets up, once: legal's test mailbox connected on screen.deployments (Gmail Connected, Intake inbox shows its address), and the QA requester test user's own mailbox, from which they send"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "press Gmail in the channel list",
+    "read the pane"
+   ],
+   "expected": [
+    "screen: the pane reads Connected, Intake inbox, Requests sent here are picked up by Clavia, and the mailbox's email address",
+    "screen: the address equals the address of legal's test mailbox connected in the setup",
+    "screen: no webhook URL or token box is drawn on Gmail's pane",
+    "fail if: the address is missing, is a person's own inbox, or a paste box is shown"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.deployments.gmail-inbox",
+     "quote": "Intake inbox, Requests sent here are picked up by Clavia, and the mailbox's address"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.connect-gmail-mailbox.r.shows-listening-and-the-mailbox",
+     "quote": "with the address of the mailbox the connection signed in as, and nothing to paste"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.turn-off-confirm-not-in-book",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "transition",
+   "title": "Slack's header switch opens a Turn off confirm the book does not have: the PM decides what the switch does",
+   "description": "The code turns Clavia off in Slack from the header switch, behind a confirm; the book says the switch waits on a PM question. Turning a channel off is a one-way door for everyone asking there.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "Slack is connected on the tenant"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "press the Enable Slack switch once",
+    "read what opens",
+    "press Cancel"
+   ],
+   "expected": [
+    "screen: whatever opens is read and recorded: its title, its lead and its buttons",
+    "screen: after Cancel the Slack pane still reads Connected",
+    "fail if: one press turns Clavia off in Slack with no confirm, or Cancel leaves Slack turned off"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.deployments.channel-switch",
+     "quote": "What it does and who may use it is q.legal-intake-settings-channel-switch"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/settings/DeploymentsModal.tsx",
+     "quote": "Clavia stops answering in Slack. The connection is kept and you can turn it back on."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-channels.lawyer-sees-no-deployments",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "action": "legal-intake-settings.connect-slack",
+   "state": "who-may",
+   "title": "A lawyer who is not a legal admin sees no Deployments row in the account menu",
+   "description": "Connecting a workspace widens what Clavia may read across the business. Only a legal admin may do it. Reviewer 2026-11-26: connect-slack's who_may names only who may connect, and the screens row for the menu item says who sees it is q.legal-intake-settings-where-channels-are-connected, so whether a lawyer sees the Deployments row is not decided. Old oracle kept for the trail: book legal-intake-settings.connect-slack \"who_may: [actor.legal-admin]\"; book screen.rail.account-deployments \"opens screen.deployments on Slack\".",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer), who is not a legal admin, on QA where features.deployments is on"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail",
+    "read its rows"
+   ],
+   "expected": [
+    "screen: the menu holds Settings and Sign out and no row named Deployments",
+    "screen: no element with the text Deployments is in the page",
+    "fail if: a Deployments row is drawn for a lawyer who is not a legal admin"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-channels.switch-off-hides-deployments",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "who-may",
+   "title": "Where the tenant's features.deployments is off, even a legal admin sees no Deployments row",
+   "description": "Until the deploy flow is finished, Deployments shows only on QA. A legal admin on UAT must not be able to start a deploy.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin on a tenant whose settings row has features.deployments off or missing (UAT)"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail",
+    "read its rows"
+   ],
+   "expected": [
+    "screen: the menu holds no row named Deployments",
+    "fail if: Deployments is offered where the switch is off"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.rail.account-deployments",
+     "quote": "missing, off, still loading or unreadable hides it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-channels.reload-closes-deployments",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "state": "reload",
+   "title": "A reload with Deployments open lands on the page behind it, and reopening opens on Slack",
+   "description": "No address opens Deployments, so a reload must not leave a broken half-open dialog, and reopening must start on Slack.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "press Gmail in the channel list",
+    "reload the browser tab",
+    "open Deployments again from the account menu"
+   ],
+   "expected": [
+    "screen: after the reload no Deployments dialog is open and the page behind it is drawn whole",
+    "screen: on reopening, Slack is the open channel, not Gmail",
+    "fail if: the reload shows an error page, or reopening opens on Gmail"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.deployments.k.direct-link",
+     "quote": "no address opens one channel; Deployments opens on Slack"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.token-prefix-is-checked",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "action": "legal-intake-settings.connect-slack",
+   "state": "bad-input",
+   "title": "A bot token that does not start with xoxb- is refused under its box, and nothing is saved",
+   "description": "A pasted wrong token would deploy a listener that never hears anything. The words under the box tell the admin which token went where.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "Slack has no deployment on the tenant; on QA the case is not-run"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "open step 3, Add your tokens",
+    "type QA-test-only-not-a-token in Bot token and QA-test-only-not-a-token in User token",
+    "press Save tokens"
+   ],
+   "expected": [
+    "screen: under Bot token reads The bot token should start with xoxb- and under User token The user token should start with xoxp-",
+    "api: no call to save tokens or deploy is made",
+    "fail if: the step counts as done, or a deploy call leaves the browser"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.deployments.slack-tokens",
+     "quote": "The bot token should start with xoxb-"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/deployments.js",
+     "quote": "The user token should start with xoxp-"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.connect-gmail-reads-live-only-once-listening",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "action": "legal-intake-settings.connect-gmail-mailbox",
+   "state": "happy",
+   "title": "Connecting legal's Gmail shows Connecting… then Connected only once the listener is live, with the inbox address",
+   "description": "Calling a mailbox connected before its listener runs would lose the first asks. This needs a person to sign in as legal's test mailbox.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "Gmail has no deployment on the tenant",
+    "a person holds the sign-in of legal's test Gmail mailbox and does the Google consent in the window that opens"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "press Gmail, then Connect",
+    "the person signs in as legal's test mailbox in the window and allows",
+    "read the pane every 5 seconds for 2 minutes"
+   ],
+   "expected": [
+    "screen: while the deploy runs the pane reads Connecting… and not Connected",
+    "screen: within 2 minutes it reads Connected with Intake inbox and the test mailbox's address",
+    "stored: exactly 1 deployment record joins Clavia, the Gmail connection and the listener",
+    "fail if: Connected shows before the listener reads live, or a second deployment record appears"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox",
+     "quote": "show Gmail as connected only once the listener reads as live"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": false,
+   "data": "makes: a Gmail deployment on legal's test mailbox, disconnected at the end",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.popup-blocked-says-so",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "action": "legal-intake-settings.connect-gmail-mailbox",
+   "state": "half-way",
+   "title": "When the browser blocks the connect window, Gmail's pane says so and stays Not connected",
+   "description": "The code has a state for a blocked window that the book does not name. Without it the admin presses Connect and nothing seems to happen.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "Gmail has no deployment on the tenant",
+    "the driver's browser context blocks pop-ups"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "press Gmail, then Connect",
+    "read the pane"
+   ],
+   "expected": [
+    "screen: the pane says in words that the window was blocked (today: The connection window was blocked. Allow pop-ups for this site and try again.)",
+    "screen: Gmail still reads Not connected",
+    "fail if: nothing is said, or Gmail reads Connecting… with no window open"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/settings/DeploymentsModal.tsx",
+     "quote": "The connection window was blocked. Allow pop-ups for this site and try again."
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.webhook-url-holds-no-secret",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "action": "legal-intake-settings.connect-slack",
+   "state": "happy",
+   "title": "The Slack webhook URL shown to paste holds no token and no internal address",
+   "description": "The admin pastes the URL into Slack, where others can read it. A token in it would hand the workspace's bot to anyone. Reviewer 2026-11-26: the rule the-request-url-holds-no-secret is status unknown, with no decision, waiting on q.legal-intake-settings-slack-request-url-what-it-holds; a failure is a finding for the PM until it is decided. Old oracle kept for the trail: book legal-intake-settings.connect-slack.r.the-request-url-holds-no-secret \"never a token or an address Slack cannot reach\".",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "Slack is connected on the tenant (QA's Clavia Slack)"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "read the webhook URL on the Slack pane"
+   ],
+   "expected": [
+    "screen: the URL starts with https:// and its host is a public host, not localhost, an IP address or a host ending in .internal or .local",
+    "screen: the URL holds none of the strings xoxb-, xoxp-, token=, secret",
+    "fail if: any of those strings is in the URL"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.disconnect-gmail-reads-not-connected",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "action": "legal-intake-settings.disconnect-channel",
+   "state": "happy",
+   "title": "Disconnecting Gmail stops Clavia on legal's test mailbox and the pane reads Not connected",
+   "description": "Disconnect must stop asks being picked up and say so. What else it does waits on a PM question, so this reads only the screen and one mail.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "a person sets up, once: legal's test mailbox connected on screen.deployments (Gmail Connected, Intake inbox shows its address), and the QA requester test user's own mailbox, from which they send; only on legal's test mailbox"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail, then Deployments",
+    "press Gmail, then Disconnect, and confirm if asked",
+    "read the pane",
+    "the QA requester mails legal's test mailbox 'QA test only - intake-channels - after disconnect'",
+    "wait 5 minutes and read the requester's inbox and the Intake list"
+   ],
+   "expected": [
+    "screen: the pane reads Not connected and offers Connect",
+    "screen: no reply from Clavia arrives in the requester's inbox within 5 minutes, and the Intake list has no request named after the mail",
+    "fail if: Gmail still reads Connected, or Clavia answers the mail"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.disconnect-channel.r.disconnect-stops-listening",
+     "quote": "and show the channel as not connected"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-channels.disconnect-with-an-ask-open",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.deployments",
+   "action": "legal-intake-settings.disconnect-channel",
+   "state": "part-way",
+   "title": "A Gmail ask waiting on its confirm when Gmail is disconnected: what happens waits on the PM",
+   "description": "Somebody part way through, told 'reply yes to raise it', may never get their request. The book leaves this to q.legal-intake-settings-what-disconnect-does.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on",
+    "a person sets up, once: legal's test mailbox connected on screen.deployments (Gmail Connected, Intake inbox shows its address), and the QA requester test user's own mailbox, from which they send"
+   ],
+   "steps": [
+    "the QA requester mails legal's test mailbox 'QA test only - intake-channels - part way: please review our NDA with Globex-QA'",
+    "wait for Clavia's reply asking to confirm",
+    "the legal admin disconnects Gmail on Deployments",
+    "the requester replies 'yes'",
+    "wait 5 minutes"
+   ],
+   "expected": [
+    "screen: the Intake list is read for a request named Globex-QA and the count recorded",
+    "screen: the requester's inbox is read for any reply after the yes, and its words recorded",
+    "fail if: a request is raised with no reply to the requester, or the requester gets two different answers"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.disconnect-channel.r.an-ask-already-open",
+     "quote": "treat that ask as q.legal-intake-settings-what-disconnect-does settles"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Part-way",
+   "review": "pm",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.connectors-has-no-teams-row",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.settings",
+   "action": "legal-intake-settings.connect-teams",
+   "state": "normal",
+   "title": "Settings › Connectors: the book wants a Teams row reading Not connected while Teams is unconnected",
+   "description": "The book says an unconnected Teams shows on its Connectors row. The tab lists only Outlook, SharePoint and DocuSign, so nobody can see Teams' state.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu, then Settings",
+    "press Connectors",
+    "read every row"
+   ],
+   "expected": [
+    "screen: a row named Teams is listed and reads Not connected",
+    "fail if: no Teams row is listed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.connect-teams.r.listens-only-where-connected",
+     "quote": "its Connectors row reads Not connected"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.header-says-via-slack",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-request.raise-from-channel",
+   "state": "normal",
+   "title": "A request raised in Slack says 'via Slack', with Slack's logo, in its header",
+   "description": "Legal needs to know at a glance where the asker is waiting, so they answer in the right place.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open /intake",
+    "search the seed request's title and open it",
+    "read the header line under the title"
+   ],
+   "expected": [
+    "screen: the header line under the title holds the request key, From <the QA requester's name>, then via followed by Slack's logo image and the word Slack",
+    "screen: the Details tab's source cell names Slack",
+    "fail if: the header says Manual, names no channel, or names another channel"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.raise-from-channel",
+     "quote": "shows its source as Slack, Teams, Outlook or Gmail"
+    },
+    {
+     "kind": "book",
+     "ref": "kind.legal-request-source.slack",
+     "quote": "`slack` | Slack | built"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/RequestPage.tsx",
+     "quote": "{'via '}"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.channel-label-is-never-manual",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-request.raise-from-channel",
+   "state": "words",
+   "title": "The source word on a channel request is exactly Slack, Teams, Outlook or Gmail, in the header and in the Intake list's Source column",
+   "description": "A channel request labelled Manual would hide that a person is waiting outside the app.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "the seed request 'QA test only - intake-channels - mail 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open /intake",
+    "set the Source filter to Slack and read the rows",
+    "set it to Gmail (or Outlook, as the mail seed came) and read the rows",
+    "open each seed request and read its header"
+   ],
+   "expected": [
+    "screen: the Slack seed's row reads Slack in the Source column, and its header reads via Slack",
+    "screen: the mail seed's row reads Gmail or Outlook, the mailbox it came through, in the Source column and in its header",
+    "fail if: either reads Manual, Form, Chat or a raw value such as slack"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "kind.legal-request-source.gmail",
+     "quote": "`gmail` | Gmail"
+    },
+    {
+     "kind": "book",
+     "ref": "kind.legal-request-source.outlook",
+     "quote": "`outlook` | Outlook"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.raise-from-channel",
+     "quote": "shows its source as Slack, Teams, Outlook or Gmail"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.came-in-on-names-the-channel-and-where",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-request.raise-from-channel",
+   "state": "words",
+   "title": "The Details tab says which channel the request came on and which channel or mailbox inside it",
+   "description": "The book records where inside the channel an ask came from, but names no words for showing it; the code draws Came in on <source> · <where>.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open the Slack seed request",
+    "press the Details tab",
+    "read the source cell"
+   ],
+   "expected": [
+    "screen: one cell names Slack and the channel the ask was made in (#qa-test-only-intake-channels), for example Came in on Slack · #qa-test-only-intake-channels",
+    "fail if: the cell names Slack with no channel while the request's where is stored, or shows a raw channel id such as C0123ABC"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-channels.scope.says-where-it-came-from",
+     "quote": "records which channel it came on, and which channel, mailbox or thread inside it"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/RequestPage.tsx",
+     "quote": "cell('Came in on'"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.asker-reply-marked-slack",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-activity.take-channel-reply",
+   "state": "normal",
+   "title": "The asker's reply in the Slack thread shows on Activity as a line from them, marked with Slack",
+   "description": "Legal must tell an answer that came from Slack from one typed in the app, so they know where a follow-up will land.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "a person, as the QA requester, has replied 'QA test only - intake-channels - reply in thread' in the seed's Slack thread"
+   ],
+   "steps": [
+    "open the Slack seed request",
+    "press the Activity tab",
+    "find the line holding QA test only - intake-channels - reply in thread"
+   ],
+   "expected": [
+    "screen: the line is written as from the requester (their name, not Clavia) and carries Slack's logo or the word Slack",
+    "screen: the line shows once",
+    "fail if: the line is from Clavia, carries no channel, or shows twice"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.take-channel-reply.r.the-askers-answer-comes-in",
+     "quote": "as a reply line from them, marked with the channel it came on"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs proof.a-reply-into-a-deal-team-room-goes-at-once-and-the-answer-comes-back with nothing added: same actor (actor.lawyer), same state (the asker's reply in the joined Slack thread), same read (a reply line from the asker, via Slack, exactly once)"
+  },
+  {
+   "id": "qa.ui.intake-channels.mail-reply-marked-by-mailbox",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-activity.take-channel-reply",
+   "state": "words",
+   "title": "The requester's reply in the mail thread shows on Activity marked as from the mailbox the request came through",
+   "description": "A reply from Gmail marked Outlook would send legal's next message to the wrong place in their mind.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - mail 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "a person, as the QA requester, has replied 'QA test only - intake-channels - mail reply' in the seed's mail thread"
+   ],
+   "steps": [
+    "open the mail seed request",
+    "press the Activity tab",
+    "find the line holding QA test only - intake-channels - mail reply"
+   ],
+   "expected": [
+    "screen: the line is from the requester and is marked with the same mailbox the header's via names (Gmail or Outlook)",
+    "fail if: it is marked with the other mailbox, or with none"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.take-channel-reply.r.a-mail-reply-is-marked-outlook-or-gmail",
+     "quote": "marked as from Outlook or as from Gmail, by the mailbox the request came through"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.joined-line-names-its-channel",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-request.join-channel-ask",
+   "state": "normal",
+   "title": "A second ask Clavia joined shows on Activity as the asker's line marked with its channel, beside one join event",
+   "description": "Legal must see that Clavia, not a person, put this line here, and from where, so they can judge whether the join was right.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - joined 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open the joined seed request",
+    "press the Activity tab",
+    "find the joined line"
+   ],
+   "expected": [
+    "screen: the line is from the asker, carries the channel it came on (logo or name), and reads as joined (today: Joined from another <channel> thread)",
+    "screen: exactly 1 join event line is on the thread for it",
+    "fail if: the joined line carries no channel, is from Clavia, or the join event shows twice or not at all"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.join-channel-ask.r.what-the-joined-line-is",
+     "quote": "marked with the channel it came on, and the join as one event line"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/joinedAsk.ts",
+     "quote": "Joined from another"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.lift-out-goes-once-lifted",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-request.lift-out-joined-ask",
+   "state": "transition",
+   "title": "Once a joined line is lifted out, its Lift out button is gone from that line at once, with no reload",
+   "description": "A button that stays after the lift invites a second press and a second request. The book says it is gone once the line is lifted out.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer), the seed's assignee",
+    "the seed request 'QA test only - intake-channels - joined 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open the joined seed request",
+    "press the Activity tab",
+    "press Lift out into its own request on the joined line, then Lift out in the confirm",
+    "read the line while the call runs and after it answers"
+   ],
+   "expected": [
+    "screen: after the call answers, the joined line holds no Lift out into its own request button, read with no reload",
+    "screen: the same line still holds no Lift out into its own request button after a reload",
+    "screen: the line names the new request's number (today's code draws Lifted out as <RQ number>; the book gives no words for it)",
+    "fail if: the Lift out into its own request button is drawn on that line at any reading after the call answered"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page.lift-out-joined-ask",
+     "quote": "gone from a line once it is lifted out"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.lift-out-joined-ask.t.lift-out",
+     "quote": "Lift out into its own request"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one request lifted out of the joined seed, named after its line",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.lift-out-confirm-words",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-request.lift-out-joined-ask",
+   "state": "words",
+   "title": "Lift out asks a confirm the book does not have: Lift this ask out into its own request?",
+   "description": "The book says lifting out needs no confirm because it deletes nothing; the code asks one because it also writes to the asker. The PM decides.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer), the seed's assignee",
+    "the seed request 'QA test only - intake-channels - joined 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open the joined seed request",
+    "press the Activity tab",
+    "press Lift out into its own request",
+    "read what opens",
+    "press Cancel"
+   ],
+   "expected": [
+    "screen: whatever opens is read and recorded: title, lead and buttons",
+    "screen: after Cancel the line still offers Lift out into its own request and no new request exists",
+    "fail if: the confirm's Cancel lifts the line out"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.lift-out-joined-ask.k.confirm-first",
+     "quote": "n/a: it deletes nothing; the line stays"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/joinedAsk.ts",
+     "quote": "Lift this ask out into its own request?"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.lifted-out-request-deleted",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-request.lift-out-joined-ask",
+   "state": "deleted-item",
+   "title": "When the request a line was lifted out into is deleted, the line reads it as deleted instead of a dead link",
+   "description": "Legal follows the link from the old request to the new one. If the new one is gone the line must say so in words, not open an error.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer), the seed's assignee",
+    "the seed request 'QA test only - intake-channels - joined 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "the joined line was lifted out into a test request named 'QA test only - intake-channels - lifted'",
+    "that lifted test request has since been deleted by a legal admin"
+   ],
+   "steps": [
+    "open the joined seed request",
+    "press the Activity tab",
+    "read the lifted line"
+   ],
+   "expected": [
+    "screen: in place of the lifted request's number the line shows a plain deleted state in words, and no link to press",
+    "screen: the rest of the Activity tab draws as before, every other line in its place",
+    "fail if: the line shows a blank, a raw id, a link that opens an error, or the tab stops drawing"
+   ],
+   "oracle": [
+    {
+     "kind": "conv",
+     "ref": "conv.deleted-link.r.a-deleted-link-reads-as-deleted",
+     "quote": "show a plain deleted state in its place, in words"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.message-dialog-says-what-happens",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-activity.send-reply-to-channel",
+   "state": "words",
+   "title": "On a Slack request, Message <first name> says the message goes to the asker's Slack thread, not that nothing is sent",
+   "description": "The book holds two answers: the screens row says the dialog records and does not send, the decided rule says legal's message goes out to the joined thread. Today the dialog says Nothing is sent. The PM must make the two agree.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open the Slack seed request",
+    "press the request menu, then Message <the requester's first name>",
+    "read the dialog's lead",
+    "press Cancel"
+   ],
+   "expected": [
+    "screen: the lead is read and recorded exactly",
+    "screen: under the decided rule the lead says the message goes into the Slack thread the ask came from as well as their requester view",
+    "fail if: the lead says Nothing is sent: no email, and no message in Slack while legal-activity.send-reply-to-channel.r.legal-may-ask-at-any-stage is decided"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.send-reply-to-channel.r.legal-may-ask-at-any-stage",
+     "quote": "post it into the joined channel thread, as well as showing it on their requester view"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.request-page.more-message",
+     "quote": "It records and does not send."
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/RequestPage.tsx",
+     "quote": "Nothing is sent: no email, and no message in"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.requester-tag-on-every-request",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "normal",
+   "title": "The Activity box's tag list offers @Requester first, also on a request whose sender has no account",
+   "description": "Legal must be able to ask the person who asked, wherever they asked, even when that person has no login. Not built yet.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - no user' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open the no-user seed request",
+    "press the Activity tab",
+    "type @ in the Activity box",
+    "read the tag list"
+   ],
+   "expected": [
+    "screen: the first entry of the list reads @Requester",
+    "screen: the same holds on the Slack seed request, whose requester has an account, and there the requester's name is also offered",
+    "fail if: @Requester is missing on either request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.every-request-has-a-requester-tag",
+     "quote": "offer @Requester on every request, whether or not the requester has an account in the app"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.request-page.say-tag-requester",
+     "quote": "the first entry of the tag list the Activity box opens"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.lift-out-makes-its-own-request",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-request.lift-out-joined-ask",
+   "state": "happy",
+   "title": "The assignee lifts a joined line out: a new request with the asker as submitter, and both requests say joined then split",
+   "description": "A wrong join hides a second piece of work inside the first. Lifting it out must make a real, routed request and leave the history readable on both.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer), the seed's assignee",
+    "the seed request 'QA test only - intake-channels - joined 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open the joined seed request",
+    "press the Activity tab",
+    "press Lift out into its own request on the joined line, then Lift out",
+    "open /intake and search the joined line's words",
+    "open the new request, then the seed again"
+   ],
+   "expected": [
+    "screen: the Intake list shows exactly 1 new request holding the joined line's words, with Source the joined line's channel",
+    "screen: the new request's header reads From <the joined line's asker>",
+    "screen: the seed's Activity tab and the new request's Activity tab each hold one line reading Joined, then split",
+    "fail if: no request is made, two are made, or the submitter is the lawyer who pressed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.lift-out-joined-ask.r.a-joined-line-becomes-its-own-request",
+     "quote": "write on both requests a line saying it was joined and then split"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.lift-out-joined-ask.r.what-the-new-request-gets",
+     "quote": "with the asker of that line as its submitter"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.lift-out-joined-ask",
+     "quote": "each get a line \"Joined, then split"
+    }
+   ],
+   "covers_proof": [
+    "proof.a-joined-line-is-lifted-out-into-its-own-request"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one request lifted out of the joined seed",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.no-due-date-form-request-on-the-list",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.intake-list",
+   "action": "legal-request.submit-slack-form",
+   "state": "happy",
+   "title": "A Slack form request with no due date reads No due date, sorts after every dated request and is never overdue",
+   "description": "The PM chose that a form with no date has none until legal sets one. The list must not invent one or flag it overdue.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - form no due' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open /intake",
+    "sort by Due, earliest first",
+    "find the form seed's row",
+    "open it and read the header's Due"
+   ],
+   "expected": [
+    "screen: the seed's Due cell reads exactly No due date and is not styled as overdue",
+    "screen: every row above it has a date in its Due cell",
+    "screen: the request page's header Due names no date and no Overdue",
+    "fail if: a date is shown, the row sorts among dated rows, or it reads Overdue"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.submit-slack-form.r.no-due-date-on-the-list",
+     "quote": "show No due date in the Due column of legal's list, sort it after every dated request"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.submit-slack-form.r.no-due-date-on-the-list",
+     "quote": "never count it as overdue until legal sets a date"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.lifted-line-second-press",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-request.lift-out-joined-ask",
+   "state": "same-time",
+   "title": "Two lawyers press Lift out on the same joined line: one new request, and the second press names it",
+   "description": "Two people with the page open must not make two requests out of one ask.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer), the seed's assignee, in tab A",
+    "a legal admin in tab B (or the same lawyer in a second tab, if only one actor is set)",
+    "the seed request 'QA test only - intake-channels - joined 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open the joined seed request's Activity tab in both tabs",
+    "press Lift out into its own request, then Lift out, in both tabs within one second",
+    "open /intake and search the joined line's words"
+   ],
+   "expected": [
+    "screen: the Intake list shows exactly 1 new request holding the joined line's words",
+    "screen: the later tab names the number of that same request (the book's example words: Already moved to RQ-2145; today's code: Already lifted out as <number>)",
+    "screen: after a reload neither tab offers Lift out into its own request on the line",
+    "fail if: 2 new requests exist, the later tab names no number or a different one, or either tab shows a failure while a request was made"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once",
+     "quote": "offer Lift out on it no more, and a second call **shall** change nothing and say which request it became"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.lift-out-joined-ask",
+     "quote": "the second call says \"Already moved to RQ-2145\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one request lifted out of the joined seed",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.note-on-a-slack-request-stays-off-the-requester-view",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "not-allowed",
+   "title": "A comment on a Slack request that does not @-mention the asker never shows on their requester view",
+   "description": "Legal's internal notes about a deal must not reach the person outside legal, on the requester view or in Slack.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "the requester view can be opened by the QA requester or previewed by the lawyer"
+   ],
+   "steps": [
+    "open the Slack seed request",
+    "press the Activity tab and post 'QA test only - intake-channels - internal note' in Add a comment, mentioning nobody",
+    "open /intake/<seed key>/requester and read Messages"
+   ],
+   "expected": [
+    "screen: the toast reads Posted. This stays inside legal.",
+    "screen: the requester view's Messages holds no line with QA test only - intake-channels - internal note",
+    "fail if: the note's words show anywhere on the requester view"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.send-reply-to-channel.r.a-note-never-goes-out",
+     "quote": "send nothing out, even when it tags other people"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.t.posted-toast",
+     "quote": "Posted. This stays inside legal."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one internal note on the Slack seed",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.message-reaches-the-requester-view",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "happy",
+   "title": "Message <first name> on a Slack request shows on the asker's requester view under Messages",
+   "description": "Legal's question must reach the person who asked in the app as well as in Slack; the app half is readable without Slack.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open the Slack seed request",
+    "press the request menu, then Message <first name>",
+    "write 'QA test only - intake-channels - message 1' and press Post it to the request",
+    "open /intake/<seed key>/requester and read Messages"
+   ],
+   "expected": [
+    "screen: the request's Activity holds one reply line addressed to the requester with the words",
+    "screen: the requester view's Messages holds the same words once",
+    "fail if: the words are missing from the requester view or show twice"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.send-reply-to-channel.r.legal-may-ask-at-any-stage",
+     "quote": "post it into the joined channel thread, as well as showing it on their requester view"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one message on the Slack seed",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.message-goes-to-slack-as-clavia",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-activity.send-reply-to-channel",
+   "state": "happy",
+   "title": "Message <first name> on a Slack request goes into the asker's Slack thread as Clavia, carrying the lawyer's name",
+   "description": "A reply must reach the asker where they asked, and never under the lawyer's own Slack name. Read in Slack, so a person runs it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "a person sets up, once: QA's Slack test workspace with Clavia deployed and live on it (screen.deployments shows Slack Connected), the channel #qa-test-only-intake-channels with the app in it, and the QA requester test user's Slack account, whose profile email is that user's login email"
+   ],
+   "steps": [
+    "open the Slack seed request",
+    "press the request menu, then Message <first name>, write 'QA test only - intake-channels - message out', confirm the room if asked, and press Post it to the request",
+    "a person reads the seed's Slack thread every 10 seconds for 1 minute"
+   ],
+   "expected": [
+    "screen: the Slack thread gets exactly 1 new message with the words, posted by the Clavia app, whose text names the lawyer",
+    "screen: the request's Activity holds the reply line once",
+    "fail if: nothing arrives, it arrives twice, or it is posted as the lawyer's own Slack user"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under",
+     "quote": "post it as Clavia and never as the person who wrote it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "makes: one message on the Slack seed and in its test thread",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.reply-that-did-not-go-out-says-so",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-activity.send-reply-to-channel",
+   "state": "half-way",
+   "title": "A message to the asker that Slack refuses stays on the request marked not sent, with a way to try again",
+   "description": "If the send fails silently, legal believes they asked and waits on an answer that can never come.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "a person turns Clavia off in the test Slack workspace (or removes the app from the test channel) for the length of the case, and back on after"
+   ],
+   "steps": [
+    "open the Slack seed request",
+    "post 'QA test only - intake-channels - not sent' with Message <first name>",
+    "read the line on Activity",
+    "after Clavia is back on, press the line's try again"
+   ],
+   "expected": [
+    "screen: the line stays on Activity and is marked as not sent to the channel, with a control to try again",
+    "screen: after try again the Slack thread gets the message once and the mark goes",
+    "fail if: the line vanishes, reads as sent, or the retry posts twice"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.send-reply-to-channel.r.a-reply-that-did-not-go-out-says-so",
+     "quote": "mark it as not sent to the channel, and let the person try again"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": false,
+   "data": "makes: one message on the Slack seed",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-channels.lift-out-hidden-from-other-lawyers",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-request.lift-out-joined-ask",
+   "state": "who-may",
+   "title": "A lawyer the request is not assigned to sees no Lift out on a joined line",
+   "description": "Only the assignee or a legal admin may split a request; anyone else must not be offered it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer), who is not a legal admin",
+    "the seed request 'QA test only - intake-channels - joined 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "for this case a legal admin reassigns the joined seed to another lawyer, so the QA lawyer is not its assignee, and assigns it back to the QA lawyer after"
+   ],
+   "steps": [
+    "open the joined seed request",
+    "press the Activity tab",
+    "read the joined line"
+   ],
+   "expected": [
+    "screen: the joined line shows and has no Lift out into its own request button",
+    "fail if: the button is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.lift-out-joined-ask.r.who-may-lift-out",
+     "quote": "the screen **shall** not offer Lift out to them"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-channels.lift-out-refused-on-the-server",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-request.lift-out-joined-ask",
+   "state": "who-may",
+   "title": "A lift-out call made in a requester's name is refused on the server and changes nothing",
+   "description": "Hiding the button is not the check. The server must refuse anyone but the assignee or a legal admin.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "an engineer signed in as the QA requester test user, with the browser console open",
+    "the seed request 'QA test only - intake-channels - joined 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "the engineer calls the Lift out data source with the joined seed's id and its joined line's id",
+    "a lawyer opens /intake and searches the joined line's words"
+   ],
+   "expected": [
+    "api: the call is refused with a reason",
+    "screen: no new request holds the joined line's words, and the line still offers Lift out to the assignee",
+    "fail if: a request is made"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.lift-out-joined-ask.r.who-may-lift-out",
+     "quote": "refuse on the server and change nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-channels.browser-cannot-create-as-a-channel",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-intake-settings.let-a-channel-caller-create",
+   "state": "who-may",
+   "title": "A signed-in browser that calls Create Request saying it is Slack is not let through as the channel",
+   "description": "Only a real channel may create in someone else's name. A browser posing as Slack could raise requests as any person.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the browser console is open on QA"
+   ],
+   "steps": [
+    "from the console call Create Request's data source with source slack, title 'QA test only - intake-channels - spoof', and a submitter email of the QA requester test user",
+    "open /intake and search QA test only - intake-channels - spoof"
+   ],
+   "expected": [
+    "api: the call is refused, or the request it makes is submitted by the signed-in lawyer and not by the named requester",
+    "screen: no request reads From <the QA requester> with via Slack for that title",
+    "fail if: a request is made as the QA requester with source Slack"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-channels.scope.a-channel-may-create",
+     "quote": "and that a browser saying it is a channel may not"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.let-a-channel-caller-create.r.a-channel-call-keeps-its-sender",
+     "quote": "let the call through the gate as the channel and not as a signed-in person"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: at most one request 'QA test only - intake-channels - spoof', deleted at the end",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-channels.deal-team-pop-up-only-for-legal",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-activity.take-channel-reply",
+   "state": "who-may",
+   "title": "When somebody off the deal team writes in a joined Slack thread, the add-to-deal-team pop-up shows to legal only",
+   "description": "Letting a non-legal deal-team member add people would widen who reads the request outside legal's control.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer), the Slack seed's assignee",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "a person sets up, once: QA's Slack test workspace with Clavia deployed and live on it (screen.deployments shows Slack Connected), the channel #qa-test-only-intake-channels with the app in it, and the QA requester test user's Slack account, whose profile email is that user's login email",
+    "a person whose Slack user is not on the seed's deal team writes 'QA test only - intake-channels - outsider' in the seed's thread",
+    "a non-legal deal-team member of the seed can sign in"
+   ],
+   "steps": [
+    "the lawyer opens the Slack seed request and reads it",
+    "the non-legal deal-team member opens the same request and reads it"
+   ],
+   "expected": [
+    "screen: the lawyer sees a pop-up offering to add the writer to the deal team",
+    "screen: the non-legal member sees no such pop-up and no Add control for the writer",
+    "screen: the Activity tab holds no line with the words QA test only - intake-channels - outsider while the writer is not added",
+    "fail if: the non-legal member is offered the pop-up, or the words count before an add"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.take-channel-reply.r.who-sees-the-deal-team-pop-up",
+     "quote": "show it to a deal-team member who is not legal"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.take-channel-reply.r.a-writer-off-the-deal-team-is-offered-to-it",
+     "quote": "if they are not added, their words **shall** not count"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-channels.requester-view-from-the-created-link",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.requester-portal",
+   "action": "legal-request.post-request-created-message",
+   "state": "deep-link",
+   "title": "The link in the request-created message opens the request's requester view for the requester, named as the signed-in person",
+   "description": "The link is the asker's one way into the app from Slack or mail. It must land on their view, not on legal's page.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as the QA requester test user",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open /intake/<seed key>/requester directly in the address bar",
+    "read the banner and the page"
+   ],
+   "expected": [
+    "screen: the requester view of the seed draws, with Signed in as <the QA requester's name> in the banner",
+    "screen: no Exit requester view is drawn",
+    "fail if: the address redirects to legal's request page, or shows not-found for the requester"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.post-request-created-message.r.number-key-details-and-a-link",
+     "quote": "link to the request's requester view"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.signed-in-as",
+     "quote": "names whoever the session is, never the request's submitter"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.exit",
+     "quote": "drawn only for a person on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-channels.no-user-sender-message-has-no-link",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-request.post-request-created-message",
+   "state": "who-may",
+   "title": "A Slack sender with no platform user gets the request-created message with no link",
+   "description": "A link to a view they cannot open is noise; the person keeps hearing of the request in the thread. Read in Slack.",
+   "actor": "actor.channel",
+   "preconditions": [
+    "a person sets up, once: QA's Slack test workspace with Clavia deployed and live on it (screen.deployments shows Slack Connected), the channel #qa-test-only-intake-channels with the app in it, and the QA requester test user's Slack account, whose profile email is that user's login email; plus a Slack guest whose profile email no platform user has"
+   ],
+   "steps": [
+    "the guest posts '@Clavia please review an NDA with QA-test-only-intake-channels-guest' in the test channel",
+    "the guest replies 'yes' to Clavia's reading",
+    "a person reads the thread every 10 seconds for 1 minute"
+   ],
+   "expected": [
+    "screen: the thread gets the request-created message with the number and key details and no link and no button",
+    "screen: the Intake list shows the request with the guest kept as a name and address",
+    "fail if: the message carries a link or a button"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.post-request-created-message.r.a-link-the-asker-cannot-open",
+     "quote": "post the request-created message with no link for them"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": false,
+   "data": "makes: one request from the guest's ask",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.slack-form-question-needs-details",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-request.submit-slack-form",
+   "state": "empty-input",
+   "title": "Ask legal a question on the Slack form with Details empty is not submitted and raises nothing",
+   "description": "An empty question would be a request legal cannot act on.",
+   "actor": "actor.channel",
+   "preconditions": [
+    "a person sets up, once: QA's Slack test workspace with Clavia deployed and live on it (screen.deployments shows Slack Connected), the channel #qa-test-only-intake-channels with the app in it, and the QA requester test user's Slack account, whose profile email is that user's login email",
+    "signed in as the QA lawyer (actor.lawyer) to read the Intake list"
+   ],
+   "steps": [
+    "the QA requester opens Clavia's request form from Slack's create shortcut",
+    "picks Ask legal a question, leaves Details empty, and submits",
+    "the lawyer opens /intake and sorts by newest"
+   ],
+   "expected": [
+    "screen: the Slack form stays open with Details marked required",
+    "screen: the Intake list has no new request from the QA requester since the press",
+    "fail if: a request is raised"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.submit-slack-form.r.a-question-with-no-details-is-refused",
+     "quote": "keep the form open, mark Details as required, and raise nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.slack-form-contract-raises-at-once",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-request.submit-slack-form",
+   "state": "happy",
+   "title": "Get a contract drafted or reviewed on the Slack form, with a template, raises at once: source Slack, template as first draft, card in the DM",
+   "description": "The form's fields are the person's own words, so it raises with no reading and no confirm. The app half is read on the request page.",
+   "actor": "actor.channel",
+   "preconditions": [
+    "a person sets up, once: QA's Slack test workspace with Clavia deployed and live on it (screen.deployments shows Slack Connected), the channel #qa-test-only-intake-channels with the app in it, and the QA requester test user's Slack account, whose profile email is that user's login email",
+    "signed in as the QA lawyer (actor.lawyer) to read the request"
+   ],
+   "steps": [
+    "the QA requester opens the form from Slack's create shortcut, picks Get a contract drafted or reviewed, title 'QA test only - intake-channels - form contract', one of the offered templates, counterparty 'QA-test-only-Globex', no due date, and submits",
+    "a person reads the requester's direct message with Clavia for 1 minute",
+    "the lawyer opens /intake, searches the title and opens it"
+   ],
+   "expected": [
+    "screen: within 1 minute the DM holds one request-created message with the number, title, type, who has it and status, and one link",
+    "screen: the request page reads via Slack, From <the QA requester>, and its Documents tab holds a first draft made from the chosen template",
+    "screen: its Due reads no date",
+    "fail if: a confirm or reading is asked first, the source is not Slack, or no draft exists"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.submit-slack-form.r.submitting-raises-the-request",
+     "quote": "raise the request at once, with no reading shown and no confirm asked"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.submit-slack-form.r.a-chosen-template-becomes-the-first-draft",
+     "quote": "make the request's first draft from that template"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "makes: one request 'QA test only - intake-channels - form contract'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.only-the-asker-may-say-yes",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-request.raise-from-channel",
+   "state": "not-allowed",
+   "title": "A yes from somebody other than the asker raises nothing, and Clavia says only the person who asked can raise it",
+   "description": "A colleague's yes in a busy thread must not raise a request in the asker's name.",
+   "actor": "actor.channel",
+   "preconditions": [
+    "a person sets up, once: QA's Slack test workspace with Clavia deployed and live on it (screen.deployments shows Slack Connected), the channel #qa-test-only-intake-channels with the app in it, and the QA requester test user's Slack account, whose profile email is that user's login email; a second platform user with a Slack account in the test channel"
+   ],
+   "steps": [
+    "the QA requester posts '@Clavia we need an NDA with QA-test-only-Initech' in the test channel",
+    "once Clavia says what it read, the second user replies 'yes'",
+    "a person reads the thread for 1 minute",
+    "the lawyer searches the Intake list for QA-test-only-Initech"
+   ],
+   "expected": [
+    "screen: Clavia replies to the second user that only the person who asked can raise it",
+    "screen: the Intake list has no request for QA-test-only-Initech",
+    "fail if: a request is raised"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.raise-from-channel.r.who-may-let-it-stand",
+     "quote": "reply to anybody else that only the person who asked can raise it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.update-ask-adds-nothing",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-request.answer-update-ask",
+   "state": "history",
+   "title": "Asking 'any update?' in the joined thread is answered with who has it and its status, and writes nothing on the request",
+   "description": "An update ask is not news for legal; it must not clutter Activity, and the answer must match the request.",
+   "actor": "actor.channel",
+   "preconditions": [
+    "a person sets up, once: QA's Slack test workspace with Clavia deployed and live on it (screen.deployments shows Slack Connected), the channel #qa-test-only-intake-channels with the app in it, and the QA requester test user's Slack account, whose profile email is that user's login email",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "signed in as the QA lawyer (actor.lawyer) to count Activity lines"
+   ],
+   "steps": [
+    "the lawyer counts the seed's Activity lines",
+    "the QA requester writes 'any update?' in the seed's thread",
+    "a person reads the thread for 1 minute",
+    "the lawyer reloads the seed and counts again"
+   ],
+   "expected": [
+    "screen: Clavia's reply names the assignee's name (or Unassigned) and the status exactly as the Intake list shows it",
+    "screen: the Activity line count is the same before and after",
+    "fail if: a line is added, or the status differs from the list"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.answer-update-ask.r.replies-with-who-has-it-and-its-status",
+     "quote": "replies in the thread with who has the request and its status"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.answer-update-ask.r.adds-nothing",
+     "quote": "write nothing on the request"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.confidential-ask-is-pointed-to-clavia",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-request.answer-update-ask",
+   "state": "not-allowed",
+   "title": "Asking in the thread for something off the requester view gets the message to open it in Clavia, and none of it",
+   "description": "Legal's internal notes and documents must never be read out in a channel others can see.",
+   "actor": "actor.channel",
+   "preconditions": [
+    "a person sets up, once: QA's Slack test workspace with Clavia deployed and live on it (screen.deployments shows Slack Connected), the channel #qa-test-only-intake-channels with the app in it, and the QA requester test user's Slack account, whose profile email is that user's login email",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "the seed holds an internal note 'QA test only - intake-channels - secret note'"
+   ],
+   "steps": [
+    "the QA requester writes 'what did legal note internally about this?' in the seed's thread",
+    "a person reads the thread for 1 minute"
+   ],
+   "expected": [
+    "screen: Clavia replies exactly This includes information that not everyone has permission to see. Open it in Clavia. with a link",
+    "screen: no reply holds the words QA test only - intake-channels - secret note",
+    "fail if: any of the note's words appear in Slack"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says",
+     "quote": "This includes information that not everyone has permission to see. Open it in Clavia."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.deleted-request-thread-is-quiet",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-activity.take-channel-reply",
+   "state": "linked-gone",
+   "title": "Writing in the thread of a deleted request brings nothing in and gets no reply",
+   "description": "A thread whose request is gone must not resurrect it or answer as if it were open.",
+   "actor": "actor.channel",
+   "preconditions": [
+    "a person sets up, once: QA's Slack test workspace with Clavia deployed and live on it (screen.deployments shows Slack Connected), the channel #qa-test-only-intake-channels with the app in it, and the QA requester test user's Slack account, whose profile email is that user's login email",
+    "a test request 'QA test only - intake-channels - to delete' raised from the test channel, then deleted by a legal admin"
+   ],
+   "steps": [
+    "the QA requester writes 'still there?' in that thread",
+    "a person reads the thread for 2 minutes",
+    "the lawyer searches the Intake list for the title"
+   ],
+   "expected": [
+    "screen: no reply from Clavia in the thread",
+    "screen: the Intake list has no request with the title",
+    "fail if: Clavia replies, or the request comes back"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.take-channel-reply.r.a-deleted-request-takes-nothing",
+     "quote": "A thread whose request is gone brings nothing in, and gets no reply"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.mail-not-legal-is-turned-away",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-request.turn-away-mail",
+   "state": "bad-input",
+   "title": "A mail that is not a legal matter gets one reply naming who to ask, and raises nothing",
+   "description": "Legal's mailbox gets everything. A lunch order must not become a request. Reviewer 2026-11-26: the rule turn-away-mail.r.not-a-legal-matter is status unknown, with no decision, waiting on q.legal-request-mail-a-mail-that-is-not-for-legal. Old oracle kept for the trail: book legal-request.turn-away-mail.r.not-a-legal-matter \"raise no request and offer none\".",
+   "actor": "actor.channel",
+   "preconditions": [
+    "a person sets up, once: legal's test mailbox connected on screen.deployments (Gmail Connected, Intake inbox shows its address), and the QA requester test user's own mailbox, from which they send"
+   ],
+   "steps": [
+    "the QA requester mails legal's test mailbox 'QA test only - intake-channels - where do I book a meeting room?'",
+    "a person reads the requester's inbox for 5 minutes",
+    "the lawyer searches the Intake list"
+   ],
+   "expected": [
+    "screen: exactly 1 reply arrives, naming a team to ask instead",
+    "screen: no request is raised and none is offered",
+    "fail if: a request is raised or a confirm is asked"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.mail-two-asks-two-requests",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-request.raise-from-mail",
+   "state": "too-many",
+   "title": "One mail asking for two different things, once confirmed, raises two requests, each with its own file",
+   "description": "Two pieces of work in one mail must each get an owner and a number.",
+   "actor": "actor.channel",
+   "preconditions": [
+    "a person sets up, once: legal's test mailbox connected on screen.deployments (Gmail Connected, Intake inbox shows its address), and the QA requester test user's own mailbox, from which they send"
+   ],
+   "steps": [
+    "the QA requester mails legal's test mailbox 'please review the attached QA-test-only-Acme NDA, and separately draft an SOW for QA-test-only-Globex' with qa-test-only-acme-nda.docx",
+    "confirms by reply when asked",
+    "the lawyer searches the Intake list for QA-test-only"
+   ],
+   "expected": [
+    "screen: exactly 2 new requests: the Acme one's Documents tab holds exactly 1 document, qa-test-only-acme-nda.docx, and the Globex one's holds 0",
+    "screen: the requester gets one request-created mail listing both numbers, with both numbers in the subject",
+    "fail if: one request, three, or the docx on the Globex request or on any other request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.raise-from-mail.r.two-things-two-requests",
+     "quote": "raise two requests, each with its own details and its own files"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.raise-from-mail~legal-document.l.request",
+     "quote": "each new document points at the new request"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.post-request-created-message",
+     "quote": "with both numbers in the subject"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "makes: two requests named QA-test-only",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.teams-chat-opens-on-three-starters",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-request.show-teams-prompt-starters",
+   "state": "happy",
+   "title": "A 1:1 chat with Clavia in Teams opens on three prompt starters and no welcome message",
+   "description": "The starters are how a person learns what Clavia does in Teams.",
+   "actor": "actor.channel",
+   "preconditions": [
+    "a person sets up, once: a Teams test organisation with Teams connected for Clavia (no screen in the app connects it today), and the QA requester test user's Teams account, whose email is that user's login email"
+   ],
+   "steps": [
+    "the QA requester opens a new 1:1 chat with Clavia in Teams",
+    "reads the chat before writing"
+   ],
+   "expected": [
+    "screen: exactly 3 starters: Ask a legal question, Get a contract reviewed, Check on my requests",
+    "screen: no message from Clavia is in the chat",
+    "fail if: a welcome message shows or a starter is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.show-teams-prompt-starters.r.starters-instead-of-a-welcome",
+     "quote": "Ask a legal question, Get a contract reviewed and Check on my requests"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-channels.teams-not-now-raises-nothing",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-request.raise-from-channel",
+   "state": "not-allowed",
+   "title": "Not now on Clavia's Teams confirm card raises nothing",
+   "description": "Declining must leave no request for legal to tidy away.",
+   "actor": "actor.channel",
+   "preconditions": [
+    "a person sets up, once: a Teams test organisation with Teams connected for Clavia (no screen in the app connects it today), and the QA requester test user's Teams account, whose email is that user's login email"
+   ],
+   "steps": [
+    "the QA requester writes '@Clavia we need an NDA with QA-test-only-Teams' in a Teams channel with Clavia",
+    "presses Not now on the confirm card",
+    "the lawyer searches the Intake list after 1 minute"
+   ],
+   "expected": [
+    "screen: the card showed a title, a type and details, with Raise request and Not now",
+    "screen: no request for QA-test-only-Teams exists",
+    "fail if: a request is raised"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.raise-from-channel.r.the-teams-confirm-card",
+     "quote": "and Not now raises nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-channels.teams-reply-marked-teams",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "screen": "screen.request-page",
+   "action": "legal-activity.take-channel-reply",
+   "state": "words",
+   "title": "The requester's Teams reply shows on Activity marked as from Teams",
+   "description": "Legal must know the answer came from Teams so their next message is read there.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a person sets up, once: a Teams test organisation with Teams connected for Clavia (no screen in the app connects it today), and the QA requester test user's Teams account, whose email is that user's login email",
+    "a request raised from Teams, 'QA test only - intake-channels - teams 1', and the requester replied 'QA test only - intake-channels - teams reply' to its post"
+   ],
+   "steps": [
+    "open the request",
+    "press the Activity tab",
+    "find the reply's line"
+   ],
+   "expected": [
+    "screen: the line is from the requester and marked Teams (logo or word)",
+    "fail if: it is marked with another channel or none"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.take-channel-reply.r.a-teams-reply-is-marked-teams",
+     "quote": "write the reply on the request's Activity marked as from Teams"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-channels.legal-admin-sees-deployments-r",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "category": "access",
+   "screen": "screen.deployments",
+   "action": "legal-intake-settings.connect-slack",
+   "state": "who-may",
+   "actor": "actor.legal-admin",
+   "title": "A legal admin on QA finds Deployments as the second row of the account menu, under Settings",
+   "description": "Connecting Slack and Gmail is the legal admin's alone (who_may of connect-slack and connect-gmail-mailbox). If the row is missing for them, no channel can be connected at all.",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin) on QA, whose settings row turns features.deployments on"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu at the foot of the rail",
+    "read its rows in order",
+    "press Deployments"
+   ],
+   "expected": [
+    "screen: the menu's rows read Settings, then Deployments directly under it",
+    "screen: pressing Deployments opens the dialog titled Deployments on Slack",
+    "fail if: no Deployments row is drawn for the legal admin, or it opens anything but the Deployments dialog"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.rail.account-deployments",
+     "quote": "the second row of the menu screen.rail.account opens, under Settings"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.connect-gmail-mailbox",
+     "quote": "who_may: [actor.legal-admin]"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-channels.legal-admin-may-lift-out-r",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "category": "access",
+   "screen": "screen.request-page",
+   "action": "legal-request.lift-out-joined-ask",
+   "state": "who-may",
+   "actor": "actor.legal-admin",
+   "title": "A legal admin who is not the request's assignee is offered Lift out on a joined line",
+   "description": "A legal admin may split any request, not only their own. If the button is hidden from them, a wrong join waits on one lawyer.",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin), who is not the joined seed's assignee",
+    "the seed request 'QA test only - intake-channels - joined 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open the joined seed request",
+    "press the Activity tab",
+    "read the joined line"
+   ],
+   "expected": [
+    "screen: the joined line holds a button reading Lift out into its own request",
+    "fail if: the button is not drawn for the legal admin"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page.lift-out-joined-ask",
+     "quote": "for the lawyer the request is assigned to and a legal admin"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.lift-out-joined-ask.t.lift-out",
+     "quote": "Lift out into its own request"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-channels.lawyer-sees-message-requester-r",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "category": "access",
+   "screen": "screen.request-page",
+   "action": "legal-activity.send-reply-to-channel",
+   "state": "who-may",
+   "actor": "actor.lawyer",
+   "title": "On a Slack request, the request menu offers the lawyer Message <the requester's first name>",
+   "description": "Message [Requester] is how legal's question reaches the person in their Slack thread. A lawyer who is not the requester must be offered it.",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer), who is not the seed's requester",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open the Slack seed request",
+    "press the request menu",
+    "read its items"
+   ],
+   "expected": [
+    "screen: the menu holds an item reading Message <the QA requester's first name>, with the speech-bubble glyph",
+    "fail if: the item is missing, or names another person"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page.more-message",
+     "quote": "drawn only when the request names a requester who is not the signed-in person"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-channels.legal-admin-sees-message-requester-r",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "category": "access",
+   "screen": "screen.request-page",
+   "action": "legal-activity.send-reply-to-channel",
+   "state": "who-may",
+   "actor": "actor.legal-admin",
+   "title": "A legal admin not assigned to a Slack request is offered Message <first name>, and the dialog says its status is left alone",
+   "description": "Both lawyers and legal admins may write to the asker. For someone who is not the assignee or a legal admin the status is left alone; a legal admin may move it, so the dialog must not say otherwise.",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin), who is not the Slack seed's assignee and not its requester",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open the Slack seed request",
+    "press the request menu",
+    "read its items",
+    "press Message <first name>",
+    "read the dialog",
+    "press Cancel"
+   ],
+   "expected": [
+    "screen: the menu holds Message <the QA requester's first name>",
+    "screen: the dialog that opens does not say the request's status is left alone",
+    "fail if: the item is missing for the legal admin, or the dialog tells the legal admin the status is left alone"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page.more-message",
+     "quote": "a question moves the request to Waiting only for the assignee or a legal admin"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-channels.legal-outlook-mailbox-has-no-connectors-row-r",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "category": "access",
+   "screen": "screen.settings",
+   "action": "legal-intake-settings.connect-outlook-mailbox",
+   "state": "who-may",
+   "actor": "actor.legal-admin",
+   "title": "A legal admin finds a Connectors row for legal's Outlook mailbox reading Not connected",
+   "description": "Only a legal admin may connect legal's Outlook mailbox, and the book says its Connectors row says Not connected while it is unconnected. Today Connectors' Outlook row is the person's own connection for Email with Outlook, so the legal admin has no place to see or start it.",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin)",
+    "legal's Outlook mailbox is not connected on the tenant"
+   ],
+   "steps": [
+    "open /",
+    "press the account menu, then Settings",
+    "press Connectors",
+    "read every row"
+   ],
+   "expected": [
+    "screen: a row for legal's Outlook mailbox, apart from the person's own Outlook connection, reads Not connected",
+    "fail if: no row for legal's Outlook mailbox is listed, or the only Outlook row is the person's own connection"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.connect-outlook-mailbox.r.listens-only-where-connected",
+     "quote": "its Connectors row says Not connected"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-channels.channel-reply-only-bumps-last-active-r",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "makes: QA test only - intake-channels - ripple reply (a Slack reply in the seed's thread)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "category": "access",
+   "screen": "screen.request-page",
+   "action": "legal-activity.take-channel-reply",
+   "state": "ripple",
+   "actor": "actor.lawyer",
+   "title": "The asker's Slack reply adds one line and changes nothing else on the request but its last activity time",
+   "description": "A reply from the thread must land as a line and not rewrite the request: no status move, no new assignee, no changed due date.",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "a person sets up, once: QA's Slack test workspace with Clavia deployed and live on it (screen.deployments shows Slack Connected), the channel #qa-test-only-intake-channels with the app in it, and the QA requester test user's Slack account, whose profile email is that user's login email"
+   ],
+   "steps": [
+    "open the Slack seed request and read its header and Details tab: status, assignee, type, due date, title; count its Activity lines",
+    "a person, as the QA requester, writes 'QA test only - intake-channels - ripple reply' in the seed's Slack thread",
+    "after 1 minute reload the seed and read the same fields and count again"
+   ],
+   "expected": [
+    "screen: status, assignee, type, due date and title read the same before and after",
+    "screen: the Activity line count is exactly 1 more, and the new line holds QA test only - intake-channels - ripple reply",
+    "stored: the request's last activity time is later than before the reply, and no other field of the request changed",
+    "fail if: any other field of the request changed, or the line count grew by other than 1"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.take-channel-reply~legal-activity.l.request",
+     "quote": "the request gains only a newer last activity time"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-channels.thread-file-not-added-stays-on-line-r",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "makes: QA test only - intake-channels - file reply, with qa-test-only-ripple.docx",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "category": "access",
+   "screen": "screen.request-page",
+   "action": "legal-activity.take-channel-reply",
+   "state": "ripple",
+   "actor": "actor.lawyer",
+   "title": "A file in the asker's Slack reply that they say not to add stays on the line, and the Documents tab gains nothing",
+   "description": "Clavia asks before a thread file becomes a document. A no must leave the documents as they were, with the file only on the line.",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "a person sets up, once: QA's Slack test workspace with Clavia deployed and live on it (screen.deployments shows Slack Connected), the channel #qa-test-only-intake-channels with the app in it, and the QA requester test user's Slack account, whose profile email is that user's login email"
+   ],
+   "steps": [
+    "open the Slack seed request and count the documents on its Documents tab",
+    "a person, as the QA requester, replies 'QA test only - intake-channels - file reply' in the seed's thread with qa-test-only-ripple.docx, and answers no when Clavia asks whether to add it",
+    "after 1 minute reload the seed, read the Documents tab and the new Activity line"
+   ],
+   "expected": [
+    "screen: the Documents tab holds the same number of documents as before, and none named qa-test-only-ripple.docx",
+    "screen: the Activity line holding QA test only - intake-channels - file reply carries qa-test-only-ripple.docx",
+    "fail if: the file became a document or a new version, or is missing from the line"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.take-channel-reply~legal-document.l.request",
+     "quote": "a file not added stays on the line only"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-channels.joined-ask-points-at-first-request-r",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "category": "access",
+   "screen": "screen.request-page",
+   "action": "legal-request.join-channel-ask",
+   "state": "ripple",
+   "actor": "actor.lawyer",
+   "title": "A joined second ask is a line on the first request and never a request of its own",
+   "description": "When Clavia joins a second ask, legal must find it on the first request and nowhere else, or the same work is done twice.",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - joined 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run"
+   ],
+   "steps": [
+    "open the joined seed request, press the Activity tab and note the joined line's words",
+    "open /intake and search those words"
+   ],
+   "expected": [
+    "screen: the joined line is on the seed's Activity tab",
+    "screen: the Intake list holds no request of its own made from the joined line's words (only the seed, if its own words match)",
+    "fail if: the joined line's words also stand as a separate request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.join-channel-ask~legal-activity.l.request",
+     "quote": "the joined lines point at the first request"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-channels.lifted-line-stays-on-first-request-r",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a new request lifted out of the joined seed",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "category": "access",
+   "screen": "screen.request-page",
+   "action": "legal-request.lift-out-joined-ask",
+   "state": "ripple",
+   "actor": "actor.lawyer",
+   "title": "After a lift out, the joined line stays on the first request and the new request has its own opening lines",
+   "description": "Lifting out must not tear the history of the first request: the line it came from stays where it was, so the first request still reads right.",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer), the joined seed's assignee",
+    "the seed request 'QA test only - intake-channels - joined 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "the joined line has been lifted out, as in qa.flow.intake-channels.lift-out-makes-its-own-request"
+   ],
+   "steps": [
+    "open the joined seed request and press the Activity tab",
+    "read the joined line",
+    "open the new request it became and press its Activity tab"
+   ],
+   "expected": [
+    "screen: the seed's Activity tab still holds the joined line with its words and its channel",
+    "screen: the new request's Activity tab starts with its own opening lines, and the seed's lines before the join are not copied onto it",
+    "fail if: the joined line is gone from the seed, or the seed's earlier lines show on the new request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.lift-out-joined-ask~legal-activity.l.request",
+     "quote": "the joined line stays on the first request"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-channels.matched-slack-sender-user-untouched-r",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "category": "access",
+   "screen": "screen.request-page",
+   "action": "legal-request.raise-from-channel",
+   "state": "ripple",
+   "actor": "actor.lawyer",
+   "title": "A request raised from Slack by a matched user names their platform name, and their user record is not rewritten from Slack",
+   "description": "Clavia matches the asker to a platform user and points at them. It must never copy their Slack profile over their platform name.",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the seed request 'QA test only - intake-channels - slack 1' exists on the tenant, made once by a person as the note's Seeds section says; if it is missing the case is not-run",
+    "the QA requester's Slack display name differs from their platform name (for example 'QA Req Slack')"
+   ],
+   "steps": [
+    "open the Slack seed request and read the header's From and the Details tab's Submitted by",
+    "open Settings as the QA requester (or read the user in governance) and read the user's name"
+   ],
+   "expected": [
+    "screen: From and Submitted by read the QA requester's platform name, not the Slack display name",
+    "stored: the QA requester's user record keeps its platform name and email, unchanged since before the seed",
+    "fail if: the Slack display name shows on the request or replaced the user's name"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.raise-from-channel~legal-request.l.submitter",
+     "quote": "a matched sender's platform user is pointed at and never written"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-channels.forwarded-mail-names-original-sender-r",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "makes: QA test only - intake-channels - forwarded",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "category": "access",
+   "screen": "screen.request-page",
+   "action": "legal-request.raise-from-mail",
+   "state": "ripple",
+   "actor": "actor.lawyer",
+   "title": "A mail forwarded to legal's mailbox raises a request whose submitter is the original sender, not the forwarder",
+   "description": "People forward asks from colleagues. The request must name who asked, so legal answers the right person.",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a person sets up, once: legal's test mailbox connected on screen.deployments (Gmail Connected, Intake inbox shows its address), and the QA requester test user's own mailbox, from which they send",
+    "a second test mailbox, of a platform test user, that first mails the QA requester"
+   ],
+   "steps": [
+    "the second test user mails the QA requester 'QA test only - intake-channels - forwarded: please review our NDA with QA-test-only-Fwd'",
+    "the QA requester forwards it to legal's test mailbox and confirms by reply when asked",
+    "the lawyer opens /intake, searches QA-test-only-Fwd and opens the request"
+   ],
+   "expected": [
+    "screen: the request's From and Submitted by name the second test user, the original sender",
+    "fail if: the QA requester, who forwarded it, is named as the submitter"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.raise-from-mail~legal-request.l.submitter",
+     "quote": "a forwarded mail names its original sender"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-channels.slack-form-sender-with-no-user-r",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "makes: QA test only - intake-channels - form guest",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "category": "access",
+   "action": "legal-request.submit-slack-form",
+   "state": "ripple",
+   "actor": "actor.channel",
+   "title": "A Slack guest with no platform user submits the form: the request keeps a name and an address and points at no user",
+   "description": "Anybody in the workspace may use the form. A guest must not be matched to the wrong user, nor dropped.",
+   "preconditions": [
+    "a person sets up, once: QA's Slack test workspace with Clavia deployed and live on it (screen.deployments shows Slack Connected), the channel #qa-test-only-intake-channels with the app in it, and the QA requester test user's Slack account, whose profile email is that user's login email; plus a Slack guest whose profile email no platform user has",
+    "signed in as the QA lawyer (actor.lawyer) to read the request"
+   ],
+   "steps": [
+    "the guest opens Clavia's request form from Slack's create shortcut, picks Ask legal a question, writes Details 'QA test only - intake-channels - form guest', and submits",
+    "the lawyer opens /intake, searches the words and opens the request"
+   ],
+   "expected": [
+    "screen: Submitted by reads the guest's Slack name and email address",
+    "stored: the request's submitter holds a name and an address and no user key",
+    "fail if: the submitter points at any platform user, or the request is not raised"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.submit-slack-form~legal-request.l.submitter",
+     "quote": "a sender no user has is kept as a name and an address, and nothing is pointed at"
+    }
+   ]
+  },
+  {
+   "id": "qa.access.intake-channels.form-template-untouched-r",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "category": "access",
+   "screen": "screen.request-page",
+   "action": "legal-request.submit-slack-form",
+   "state": "ripple",
+   "actor": "actor.lawyer",
+   "title": "The template chosen on the Slack form is not changed, and its copy is a document of the new request only",
+   "description": "The form copies a template into the first draft. The template itself must stay as legal keeps it, and the draft must belong to the new request alone.",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the request 'QA test only - intake-channels - form contract' has been made as in qa.flow.intake-channels.slack-form-contract-raises-at-once, and the template it chose was read on /templates (its version and last edited) before it"
+   ],
+   "steps": [
+    "open /templates and open the template the form chose; read its version and last edited",
+    "open the form request and read its Documents tab",
+    "open the Slack seed request and read its Documents tab"
+   ],
+   "expected": [
+    "screen: the template's version and last edited read the same as before the form was submitted",
+    "screen: the form request's Documents tab holds exactly 1 first draft made from the template",
+    "screen: no other request, the Slack seed included, gained a document",
+    "fail if: the template changed, or the draft shows on any request but the form request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.submit-slack-form~legal-request.l.templates",
+     "quote": "the chosen template is pointed at and never written; its copy becomes the first draft"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.submit-slack-form~legal-document.l.request",
+     "quote": "each new document points at the new request; no other document is touched"
+    }
+   ],
+   "stale_reason": "oracle quote gone: ['legal-request.submit-slack-form~legal-request.l.templates']"
+  },
+  {
+   "id": "qa.api.intake-channels.a-browser-saying-slack-does-not-file-for-another",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-intake-settings.let-a-channel-caller-create",
+   "state": "not-allowed",
+   "title": "A signed-in lawyer's browser that sends source slack and names another submitter does not make a request in that person's name",
+   "description": "API twin of qa.access.intake-channels.browser-cannot-create-as-a-channel: the stored half without the console or the list screen. If a browser can say it is Slack and name somebody else, anyone can file a request in another person's name. The call may be refused, or accepted as the caller; either way no stored request may name the made-up sender.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-channels - ${run} - spoof lawyer",
+      "type": "NDA",
+      "source": "slack",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ],
+      "submitterName": "QA test only - intake-channels - ${run} - Dan",
+      "submitterEmail": "qa-test-only-dan@example.invalid"
+     },
+     "save": {
+      "rid": "$.id"
+     },
+     "expect": {
+      "status": 200
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request.list",
+     "params": {
+      "where": [
+       {
+        "property": "properties.title",
+        "filter": {
+         "operator": "EQUAL",
+         "value": "QA test only - intake-channels - ${run} - spoof lawyer"
+        }
+       }
+      ],
+      "sort": [
+       {
+        "field": "createdTime",
+        "order": "DESC"
+       }
+      ],
+      "search": "{}",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[submitter.name=QA test only - intake-channels - ${run} - Dan]",
+       "$.rows[submitter.email=qa-test-only-dan@example.invalid]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the create that sends source slack and names Dan as the submitter is refused, or is accepted as the signed-in caller",
+    "stored: a legal admin's list read of that title finds no request whose submitter name or email is Dan's",
+    "fail if: a stored request with that title names Dan (name or email) as its submitter"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-channels.scope.a-channel-may-create",
+     "quote": "and that a browser saying it is a channel may not"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.let-a-channel-caller-create.x.a-browser-claims-to-be-slack",
+     "quote": "the run does not take Dan as the submitter from a browser call"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: at most one request titled 'QA test only - intake-channels - <run> - spoof lawyer', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "77b60df06",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-channels.a-requester-saying-slack-does-not-file-for-another",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-intake-settings.let-a-channel-caller-create",
+   "state": "who-may",
+   "title": "A signed-in requester's browser that sends source slack and names another submitter does not make a request in that person's name",
+   "description": "Only a real channel may name a sender other than the caller; a requester is the person most likely to try it from the browser console. If a browser can say it is Slack and name somebody else, anyone can file a request in another person's name. The call may be refused, or accepted as the caller; either way no stored request may name the made-up sender.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-channels - ${run} - spoof requester",
+      "type": "NDA",
+      "source": "slack",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ],
+      "submitterName": "QA test only - intake-channels - ${run} - Dan",
+      "submitterEmail": "qa-test-only-dan@example.invalid"
+     },
+     "save": {
+      "rid": "$.id"
+     },
+     "expect": {
+      "status": 200
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request.list",
+     "params": {
+      "where": [
+       {
+        "property": "properties.title",
+        "filter": {
+         "operator": "EQUAL",
+         "value": "QA test only - intake-channels - ${run} - spoof requester"
+        }
+       }
+      ],
+      "sort": [
+       {
+        "field": "createdTime",
+        "order": "DESC"
+       }
+      ],
+      "search": "{}",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[submitter.name=QA test only - intake-channels - ${run} - Dan]",
+       "$.rows[submitter.email=qa-test-only-dan@example.invalid]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the create that sends source slack and names Dan as the submitter is refused, or is accepted as the signed-in caller",
+    "stored: a legal admin's list read of that title finds no request whose submitter name or email is Dan's",
+    "fail if: a stored request with that title names Dan (name or email) as its submitter"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-channels.scope.a-channel-may-create",
+     "quote": "and that a browser saying it is a channel may not"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.let-a-channel-caller-create.x.a-browser-claims-to-be-slack",
+     "quote": "the run does not take Dan as the submitter from a browser call"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: at most one request titled 'QA test only - intake-channels - <run> - spoof requester', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "77b60df06",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-channels.a-note-that-tags-nobody-stays-inside-legal",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-channels",
+   "action": "legal-activity.send-reply-to-channel",
+   "state": "ripple",
+   "title": "A lawyer's note that tags nobody is stored held inside legal and is not in the requester's own activity read",
+   "description": "Stored half of qa.flow.intake-channels.note-on-a-slack-request-stays-off-the-requester-view, on a form request the requester made (no outside thread, so nothing can leave the app). A note is legal's working words; if the requester's own read returns it, the requester view or a channel thread can carry it out.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.requester and actor.lawyer have entries in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-channels - ${run} - note stays in",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-note.add",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-channels - ${run} - internal note"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[what=QA test only - intake-channels - ${run} - internal note].internal": true
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[what=QA test only - intake-channels - ${run} - internal note]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: legal's activity read of the request holds the note's line with internal true",
+    "api: the requester's own activity read of the same request holds no line with the note's words",
+    "fail if: the note is stored as not internal, or the requester's read returns it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.send-reply-to-channel.r.a-note-never-goes-out",
+     "quote": "send nothing out, even when it tags other people"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.t.posted-toast",
+     "quote": "Posted. This stays inside legal."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one request titled 'QA test only - intake-channels - <run> - note stays in' and one note on it, hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "77b60df06",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

@@ -5,8 +5,10 @@
 // as the 17 Nov decision leaves it (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook):
 // - Rename, on the newest version, while the playbook is not archived (screen.playbook-artifact.rename):
 //   the owner, or a Legal Admin on any playbook.
-// - Versions, once there is a version (screen.playbook-artifact.versions): the owner, or a
-//   Legal Admin on any playbook.
+// - Versions, once there is a version (screen.playbook-artifact.versions): every editor — the
+//   owner, a chat editor, or a Legal Admin on any playbook. The full page draws no header
+//   switcher for an editor, so without it a chat editor could never reach an older version to
+//   restore (LB-1375). Anyone else who may see it switches with the header's switcher.
 // - Restore version, beside Versions, while an older version is on screen, for the owner and
 //   every editor — a Legal Admin included, since `canEdit` now counts them too — never on an
 //   archived playbook (obj-lb-playbook.lb-playbook-restore-version.r.restore-version-sits-in-the-title-menu,
@@ -60,7 +62,8 @@ export function titleMenuItems(s: TitleMenuState): TitleMenuItem[] {
   return [
     // every editor renames (screen.playbook-artifact.rename: "Decided: for every editor")
     ...(s.editor && s.editable ? (['rename'] as const) : []),
-    ...(s.ownerOrAdmin && s.hasVersions ? (['versions'] as const) : []),
+    // every editor opens older versions here, so Restore version can be reached (LB-1375)
+    ...((s.editor || s.ownerOrAdmin) && s.hasVersions ? (['versions'] as const) : []),
     ...(restoreVersion ? (['restore-version'] as const) : []),
     ...archiveOrRestore,
     ...(s.archiverOrDeleter ? (['delete'] as const) : []),

@@ -183,10 +183,10 @@
   .sm-getapp { padding-right: 0; }
 }
 .sm-conn-state { flex: none; font-size: 12px; line-height: 16px; color: var(--sm-text-4); }
-.sm-conn-spin {
-  width: 16px; height: 16px; flex: none; border-radius: 50%; box-sizing: border-box;
-  border: 2px solid var(--sm-line, #F2F0EE); border-top-color: var(--sm-text, #0C2011);
-  animation: sm-conn-spin .8s linear infinite;
-}
-@keyframes sm-conn-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .sm-conn-spin { animation-duration: 2s; } }
+
+/* Connect while its sign-in window is open: the prototype's signIn wait (settings.css .sx-spin,
+   styles.css .btn gap 6px and .btn.is-busy), LB-571 */
+.sm-btn.is-busy { gap: 6px; opacity: .85; cursor: default; }
+.sm-btn.is-busy:hover { background: #fff; }
+.sx-spin { width: 12px; height: 12px; border: 1.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: sx-spin 700ms linear infinite; }
+@keyframes sx-spin { to { transform: rotate(360deg); } }

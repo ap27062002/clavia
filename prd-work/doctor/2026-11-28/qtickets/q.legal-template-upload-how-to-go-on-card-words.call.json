@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What Upload asks after Clavia checks a file",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe PM answers this. After Clavia researches an uploaded file, it asks the person how to go on. Its four choices: keep the file and list the suggestions, apply them, make the changes yourself, or only replace the placeholders.\n\n**Question for the PM**\nWhen an Upload note needs research, Clavia researches it and then asks how to go on. What does that card say?\nA. The card asks \"I checked <what was asked> and found N changes to suggest. How should I go on?\" Apply my suggestions is Recommended.\nB. The same card and four choices, with Keep the file as it is Recommended.\nC. The same question with the four choices and no Recommended.\n\n**Done when**\n- The PM picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: the card asks \"I checked <what was asked> and found N changes to suggest. How should I go on?\" Apply my suggestions is Recommended.\n\n**For the developer**\n- Book question q.legal-template-upload-how-to-go-on-card-words, a two-way door\n- Answered by product\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-upload-how-to-go-on-card-words`\n\nBook text version: d2bc43850c98\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "medium",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-upload-how-to-go-on-card-words"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-upload-how-to-go-on-card-words"
+      }
+    ]
+  }
+}

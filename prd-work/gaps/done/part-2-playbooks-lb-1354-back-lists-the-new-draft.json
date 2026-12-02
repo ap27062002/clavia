@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook.create.r.build-manually-makes-a-blank-draft.list-not-read-again",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.create.r.build-manually-makes-a-blank-draft",
+  "part": "part-2-playbooks",
+  "target_says": "after Build manually, the Playbooks list, read again, shows \"Untitled playbook\" under Yours as a Draft with 1 clause",
+  "code_does": "Build manually creates the draft and opens it but never refreshes the cached playbook and clause reads, so going back shows the old list until a reload (Atlas LB-1354, QA run 2026-11-28)",
+  "source": "fe:clavia/playbooks/NewPlaybookDialog.tsx \"const created = await create({ playbookKey: newPlaybookKey() })\"",
+  "severity": "normal",
+  "slice": "slice.lb-1354-back-lists-the-new-draft",
+  "feature": "feat.playbooks-build.scope.create",
+  "level": "",
+  "status": "confirmed",
+  "reason": "reproduced on the local dev server against QA, 2026-11-28: Yours 124, Build manually, back, still Yours 124; a reload showed 125",
+  "found_by": "lb-qa-run 2026-11-28 (qa.access.playbooks-build.back-after-build)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

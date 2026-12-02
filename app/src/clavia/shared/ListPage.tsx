@@ -1,8 +1,8 @@
 // The list page every Clavia module shares (playbooks.js pbList, modules.js
-// mxList): a sticky title with its New button, status tabs with counts and a
-// sliding underline, a search box, and a sortable table whose columns are spaced
-// evenly to fit (pbFit). The DOM and class names follow the reference one for
-// one so clavia.css lays it out identically.
+// mxList): a sticky title with its New button, status tabs with counts, a search
+// box, and a sortable table whose columns are spaced evenly to fit (pbFit). The
+// DOM and class names follow the reference one for one so clavia.css lays it out
+// identically.
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PopMenu, { type GlyphKey } from '@/clavia/chat/PopMenu'
@@ -11,6 +11,7 @@ import EmptyState, { type EmptyAction, type EmptyGlyph } from '@/clavia/shared/E
 import { fitColumns, tracksWidth } from '@/clavia/shared/fitColumns'
 import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
+import Ring, { RingWords } from '@/clavia/shared/Ring'
 
 export interface ListColumn<T> {
   key: string
@@ -147,6 +148,9 @@ export interface ListTableProps<T> {
    * cannot count the others from `items`, so it counts them from its own read.
    */
   tabCount?: (tab: ListTab<T>) => number
+  /** The rows behind the tab counts are still being read: each tab shows the ring, not a 0
+   *  (LB-571). Defaults to `loading`. */
+  counting?: boolean
   /**
    * Shown instead of the table and the empty line: a list that is loading, or
    * whose read failed, has no rows to draw and must not read as "none yet".
@@ -160,6 +164,11 @@ interface ListPageProps<T> extends Omit<ListTableProps<T>, 'label'> {
   onNew?: (e: React.MouseEvent<HTMLButtonElement>) => void
   /** Adds the reference's `mx` class: the module pages (everything but Playbooks). */
   module?: boolean
+  /**
+   * The page's own root, for a page that needs to reach the scroller around it: a switch of
+   * tab starts the list again at its first row (LB-1283), through `closest('.view')`.
+   */
+  rootRef?: React.Ref<HTMLDivElement>
   children?: ReactNode
 }
 
@@ -244,9 +253,9 @@ export function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, 
   }, deps)
 }
 
-export default function ListPage<T>({ title, newLabel, onNew, module = false, children, ...table }: ListPageProps<T>) {
+export default function ListPage<T>({ title, newLabel, onNew, module = false, rootRef, children, ...table }: ListPageProps<T>) {
   return (
-    <div className={`pb${module ? ' mx' : ''} is-list`}>
+    <div className={`pb${module ? ' mx' : ''} is-list`} ref={rootRef}>
       <header className="lib-head pb-head">
         <h1 className="view-title">{title}</h1>
         {/* no onNew, no New button: a page may offer it only to some people (Playbooks' New Playbook) */}
@@ -303,12 +312,13 @@ export function ListTable<T>({
   tab: tabProp,
   onTabChange,
   tabCount,
+  counting = loading,
   status,
 }: ListTableProps<T>) {
   const navigate = useNavigate()
   const allTabs = useMemo<ListTab<T>[]>(() => [{ key: 'all', label: allLabel, match: () => true }, ...tabs], [tabs, allLabel])
   const [ownTab, setOwnTab] = useState('all')
-  // controlled when the page passes a tab, so its read and the underline agree
+  // controlled when the page passes a tab, so its read and the chosen tab agree
   // with the tabs hidden, every row is shown: no tab the person cannot see narrows them
   const tab = hideTabs ? 'all' : (tabProp ?? ownTab)
   const setTab = (key: string) => (onTabChange ? onTabChange(key) : setOwnTab(key))
@@ -354,7 +364,7 @@ export function ListTable<T>({
   // a search that found nothing, said as one line under the table's head
   const lineOnly = !!noMatchLine && rows.length === 0 && query.trim() !== '' && !loading && !errorLabel
 
-  // the underline slides under the selected tab
+  // the bar that would slide under the selected tab (the CSS draws a filled pill instead)
   const tabsRef = useRef<HTMLDivElement>(null)
   const [bar, setBar] = useState<{ w: number; x: number; placed: boolean }>({ w: 0, x: 0, placed: false })
   useLayoutEffect(() => {
@@ -381,7 +391,7 @@ export function ListTable<T>({
                 onClick={() => setTab(t.key)}
               >
                 {t.label}
-                <span className="pb-tab-n">{tabCount ? tabCount(t) : items.filter(t.match).length}</span>
+                <span className="pb-tab-n">{counting ? <Ring label={`Counting ${t.label}…`} /> : tabCount ? tabCount(t) : items.filter(t.match).length}</span>
               </button>
             ))}
             {bodyTabs.map((b) => (
@@ -494,9 +504,9 @@ export function ListTable<T>({
         ) : errorLabel ? (
           <EmptyState size="page" tone="error" title="This list could not be loaded" line={errorLabel} className="mx-alt" />
         ) : loading && rows.length === 0 ? (
-          // a spinner in the exact centre of the room under the bar, not a line of text
-          <div className="pb-loading" role="status" aria-label="Loading">
-            <span className="pb-loading-spin" />
+          // the ring and its words in the exact centre of the room under the bar (LB-571)
+          <div className="pb-loading">
+            <RingWords size="md" label="Loading the list…" />
           </div>
         ) : (
           rows.length === 0 &&
@@ -528,7 +538,10 @@ export function ListTable<T>({
           ))
         )}
         {revealBy !== undefined && !status && !bodyTab && !errorLabel && rows.length > 0 && (
+          // the reveal is local (no read to wait for), so the next 25 are drawn only when the
+          // end of the list shows, not 800px ahead (obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time)
           <ScrollMore
+            reach="0px"
             hasMore={shown.length < rows.length}
             loadingMore={false}
             failed={false}

@@ -25,7 +25,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Not built yet (`ours: no-code-yet`). Slack's listener, set up when Slack is connected (legal-intake-settings.connect-slack). It takes every message event the workspace sends and passes it to the doorway test, legal-request.notice-channel-ask.
+Not built yet (`ours: no-code-yet`). Slack's listener, set up when Slack is connected (legal-intake-settings.connect-slack). It takes every message event the workspace sends and passes it to the doorway test, legal-request.notice-channel-ask. Since 2026-11-27 it also hands an edit of a message that raised a request to legal-request.answer-an-edited-post (legal-request.listen-to-slack.r.hands-on-an-edit).
 
 ## 2. Rules
 
@@ -67,6 +67,46 @@ sources:
   - pm:answers.md "Clavia says what it read and waits, everywhere, before anything is made"
 ```
 
+#### legal-request.listen-to-slack.r.hands-on-an-edit · An edit of a message that raised a request goes to the edit note, not to the doorway test
+**When** Slack says a message was edited, and that message raised a request, **the system shall** hand the edit to legal-request.answer-an-edited-post, and not to the doorway test, so no second request is made from the edited words.
+
+```rule
+id: legal-request.listen-to-slack.r.hands-on-an-edit
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.slack-no-editing-after-submission
+examples: [legal-request.listen-to-slack.x.an-edit-is-heard]
+proofs: []
+sources:
+  - pm:request-2026-11-27-slack-edited-message.md "Same as Teams (Recommended)"
+  - pm:request-2026-11-27-slack-edited-message.md "The request doesn't change"
+```
+
+#### legal-request.listen-to-slack.r.what-counts-as-an-edit · Which changes Slack sends count as the person's edit
+**When** Slack sends a change to a message, **the system shall** count it as the person's edit only as the open question decides; Slack also sends a change when it adds a link preview or a reply count, which nobody typed.
+
+```rule
+id: legal-request.listen-to-slack.r.what-counts-as-an-edit
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-slack-what-counts-as-an-edit]
+level: edge
+feature: feat.intake-channels.scope.slack-no-editing-after-submission
+examples: [legal-request.listen-to-slack.x.a-link-preview-is-no-edit]
+proofs: []
+sources:
+  - pm:request-2026-11-27-slack-edited-message.md "editing this message doesn't change it"
+```
+
 ## 3. Examples
 
 ```example
@@ -97,6 +137,34 @@ then:
 proof: none
 ```
 
+```example
+id: legal-request.listen-to-slack.x.an-edit-is-heard
+rules: [legal-request.listen-to-slack.r.hands-on-an-edit]
+case: outside
+states: []
+given:
+  - RQ-2310 was raised from Dev's message in #sales-deals
+when: Dev edits that message
+then:
+  - the edit is handed to legal-request.answer-an-edited-post, not to the doorway test
+  - read back: RQ-2310 is unchanged, and no second request is made from the edited words
+proof: none
+```
+
+```example
+id: legal-request.listen-to-slack.x.a-link-preview-is-no-edit
+rules: [legal-request.listen-to-slack.r.what-counts-as-an-edit]
+case: outside
+states: []
+given:
+  - RQ-2311 was raised from Dev's message, which holds a link
+when: Slack adds the link's preview to the message, and Dev types nothing
+then:
+  - no edit note is sent (q.legal-request-slack-what-counts-as-an-edit, recommended - only a change of the words by the author counts)
+  - read back: Dev's thread holds no note from Clavia, and RQ-2311 is unchanged
+proof: none
+```
+
 ## 4. Ripple
 None: this action changes no link.
 
@@ -124,3 +192,16 @@ None: this run draws nothing in the app.
 
 ## 8. Open questions
 
+```question
+id: q.legal-request-slack-what-counts-as-an-edit
+blocks: [legal-request.listen-to-slack.r.what-counts-as-an-edit]
+ask: Slack sends a changed-message event when a person edits a message, and also when Slack itself changes it (a link preview, a reply count, a file shared). Which of these counts as the person's edit and gets the note?
+options: [only a change of the message's words by its author; any changed-message event on a message that raised a request]
+recommended: only a change of the message's words by its author
+default_if_no_answer: only a change of the message's words by its author
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```

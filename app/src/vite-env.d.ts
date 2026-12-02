@@ -23,6 +23,9 @@ interface ImportMetaEnv {
   // "1" brings back writing on its comments (src/clavia/intake/commentWriting.ts); unset, both are off
   readonly VITE_SIDE_PANE?: string
   readonly VITE_COMMENT_WRITING?: string
+  // the Google Docs sidebar's exact origins, comma separated (src/gdocs/config.ts); unset, none is
+  // allowed and the sidebar pane shows "not connected"
+  readonly VITE_GDOCS_SIDEBAR_ORIGINS?: string
 }
 
 interface ImportMeta {

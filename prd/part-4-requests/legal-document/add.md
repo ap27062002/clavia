@@ -48,9 +48,9 @@ sources:
   - pm:answers.md "a request accepts only Word .docx documents, and .doc, .pdf, .rtf, .txt and .odt are refused"
   - pm:answers.md "a new version of an existing document must be a .docx too"
   - pm:answers.md "it is enforced on the screen and on the server, so the chat agent or a crafted call cannot get round it"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "LB-192: a request takes only Word .docx files, as a new document and as a new version"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "boolean badName = !name.toLowerCase().endsWith('.docx')"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "Only Word .docx files can be added."
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json "LB-192: a request takes only Word .docx files, as a new document and as a new version"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json "boolean badName = !name.toLowerCase().endsWith('.docx')"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json "Only Word .docx files can be added."
   - fe:data/docxOnly.ts "export const DOCX_ACCEPT = `.docx,${DOCX_MIME}`"
   - fe:data/docxOnly.ts "export function splitDocx<T extends { name: string }>(picked: T[])"
   - fe:clavia/intake/RequestPage.tsx "accept={DOCX_ACCEPT}"
@@ -79,8 +79,8 @@ questions: []
 examples: [legal-document.add.x.a-docx-is-the-next-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "title = doc.title ? str(doc.title) : fname.replaceAll"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "Our revision"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json "title = doc.title ? str(doc.title) : fname.replaceAll"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json "Our revision"
   - fe:clavia/intake/RequestPage.tsx "await addDocument({ documentId: d.id, file: toLegalFile(f), whose, name: v.name || undefined })"
 ```
 
@@ -115,7 +115,7 @@ automation wrote, under legal-document.r.a-version-line-keeps-the-name-it-quotes
 "<document name> v1" in the first place is the developers' gap f.2026-11-05-first-version-stored-with-a-shared-name.
 
 #### legal-document.add.r.refuses-a-deleted-document · No version goes on a deleted document
-**If** the document a new version is put on has been deleted, **then the system shall** refuse and write nothing; **if** neither a request nor a document is named, **or** neither a template nor a file is given, **then it shall** refuse too.
+**If** the document a new version is put on has been deleted, its row gone or marked removed, **then the system shall** refuse with the reason "that document was deleted" and the code `document_deleted`, before any refusal that asks which request, and write nothing; **if** neither a request nor a document is named, **or** neither a template nor a file is given, **then it shall** refuse too.
 
 ```rule
 id: legal-document.add.r.refuses-a-deleted-document
@@ -123,16 +123,26 @@ ears: unwanted
 uses: [legal-document.f.removed, legal-document.f.request-id]
 cases: [outside]
 states: [legal-document.s.removed]
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-30.a-version-on-a-deleted-document-is-refused
 questions: []
-examples: [legal-document.add.x.a-docx-is-the-next-version]
-proofs: []
+examples: [legal-document.add.x.a-docx-is-the-next-version, legal-document.add.x.a-version-on-a-document-deleted-in-another-tab]
+proofs: [proof.add-a-version-on-a-document-deleted-in-another-tab-is-refused]
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "that document was deleted"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "which request? give requestId (or the documentId of one of its documents)"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "nothing to add: give templateKey or file"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json "if (askedDoc && (!doc.id || doc.removed == true)) { out.error = 'that document was deleted'; out.code = 'document_deleted'; return out }"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json "which request? give requestId (or the documentId of one of its documents)"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json "nothing to add: give templateKey or file"
 ```
+
+**Built 2026-12-01 (Atlas LB-1204), Legal Document | Add v55 on QA**, decided by engineering
+(dec.2026-11-30.a-version-on-a-deleted-document-is-refused). A delete takes the document's row away, so
+until then Add read no row, skipped the refusal (it fired only for a row still there and marked removed)
+and answered "which request? give requestId (or the documentId of one of its documents)". Now a
+`documentId` that reads no row, or a row marked removed, is refused with those words and `document_deleted`
+before that fall-through; a .docx check and the who-may check still come first. The Upload v<n> dialog
+shows the reason in its red step with Try again and Close, as legal-document.add.r.an-upload-shows-the-working-card
+says. Removing the file the upload already stored is not part of this: it waits on a proven remove call
+(dec.2026-11-11.a-failed-add-removes-what-it-made).
 
 Until 2026-11-04 this rule also refused a comparison. That half was the code's own behaviour with no
 PM decision behind it, and the PM ruled the other way: see the next rule.
@@ -188,7 +198,7 @@ sources:
   - pm:answers.md "4> yes"
   - proto:src/modules-work.js "['Finding the parties, dates and governing law', law || r.counterparty || '']];"
   - proto:src/modules-work.js "['Checking approval rules', (typeof mxApprovalRules"
-  - fe:clavia/shared/waitCards.ts "{ label: 'Finding the parties, dates and governing law', meta: counterparty || undefined },"
+  - fe:clavia/shared/waitCards.ts "{ label: 'Finding the parties, dates and governing law', meta: law || counterparty || undefined },"
   - fe:clavia/shared/waitCards.ts "{ label: 'Checking approval rules', meta: 'none' },"
   - fe:clavia/intake/RequestPage.tsx "const addingHere = adding && adding.requestId === r.id && doc && !docHidden && !workHere ? adding : null"
   - fe:clavia/intake/UploadVersionDialog.tsx "onRetry={() => void go(run)}"
@@ -438,6 +448,21 @@ then:
   - today the deployed automation refuses the comparison and writes nothing, which is the gap and not the rule
   - read back: the NDA's version badge on the Documents tab, opened next, reads v3
 proof: none
+```
+
+```example
+id: legal-document.add.x.a-version-on-a-document-deleted-in-another-tab
+rules: [legal-document.add.r.refuses-a-deleted-document]
+case: deleted-link
+states: [legal-document.s.removed]
+given:
+  - RQ-1052's MSA is at v2, and Grace has RQ-1052's Documents tab open in two tabs
+when: Grace deletes the MSA in the second tab, then in the first tab, with no reload, picks Upload a New Version on it with Acme Markup.docx and presses Upload
+then:
+  - the Upload v3 dialog's running step turns red with "that document was deleted"
+  - no version and no new document is written, and no Version line goes on the thread
+  - read back: after a reload the Documents tab no longer lists the MSA, and the Activity tab's last line is the delete
+proof: proof.add-a-version-on-a-document-deleted-in-another-tab-is-refused
 ```
 
 ```example

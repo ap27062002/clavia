@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "title": "What Versions says for a version Clavia saved",
+ "why": "The PM answers this. Clavia saves a new version each time it changes a template. People must tell those apart from versions a person published.",
+ "question": "Versions ▸ lists a version saved by Clavia, marked as made by Clavia. What do Versions ▸ and the band over a version on show say for one?",
+ "options": [
+  "\"v6 · 27 Nov 2026 · by Clavia\"; \"in use\" marks the one in use. Band until published: \"Viewing v6 · 27 Nov 2026 · saved by Clavia, not published\".",
+  "A small Clavia mark before \"v6 · 27 Nov 2026\". The band is as for a published version, naming Clavia.",
+  "\"v6 · draft by Clavia\" with no date, and the band \"Viewing v6, saved by Clavia\"."
+ ],
+ "done_when": [
+  "The PM picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: \"v6 · 27 Nov 2026 · by Clavia\" in the list. The band says \"saved by Clavia, not published\" until a Publish puts it in use.",
+ "details": [
+  "Book question q.legal-template-version-words-for-a-clavia-version, a two-way door",
+  "Answered by product",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-version-words-for-a-clavia-version"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-version-words-for-a-clavia-version",
+ "feature": "feat.template-page",
+ "key": "question:q.legal-template-version-words-for-a-clavia-version",
+ "priority": "medium"
+}

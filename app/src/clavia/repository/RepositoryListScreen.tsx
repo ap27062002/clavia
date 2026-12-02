@@ -101,6 +101,7 @@ import {
 import './repository.css'
 import sharepointLogo from '@/clavia/icons/brand/sharepoint.svg'
 import driveLogo from '@/clavia/icons/brand/drive.svg'
+import Ring, { RingNote, RingWords } from '@/clavia/shared/Ring'
 
 /** How long the search box waits after the last keystroke before it reads, as Intake's does. */
 const SEARCH_PAUSE_MS = 300
@@ -159,11 +160,31 @@ type HeldGroupsView = { group: RepositoryGroupBy; groups: RepositoryGroup[]; byK
 type Batches = { asked: string; at: number; batches: Record<number, ListBatchRead> }
 
 /**
- * Batches read as you scroll, kept against what was asked: a new filter, search or sort starts
- * again at the first batch in the same render (IntakeListScreen's own pattern).
+ * The list's scroll place and the batches it had read, kept while a document's details page is
+ * open and brought back on return, so the same row is on screen
+ * (legal-repository-document.r.the-details-page-opens-in-place, LB-1432). Grouped, the groups and
+ * their rows are kept too: grouped the rows come from the groups alone, never from `useBatches`'
+ * batches, so without them the grouped list would draw nothing until its own read answers and the
+ * browser would clamp the scroll place to the one viewport it then holds.
  */
-function useBatches(asked: string) {
-  const [store, setStore] = useState<Batches>({ asked, at: 0, batches: {} })
+type ListPlace = {
+  asked: string
+  scrollTop: number
+  store: Batches
+  /** grouped: the groups last drawn and their rows, so the grouped list draws them again from its
+   * first paint and the scroller is already as tall as the place needs (LB-1432) */
+  groups?: HeldGroupsView
+}
+let lastPlace: ListPlace | null = null
+
+/**
+ * Batches read as you scroll, kept against what was asked: a new filter, search or sort starts
+ * again at the first batch in the same render (IntakeListScreen's own pattern). `seed` is the
+ * store the list had when it was last here, drawn at once while its batches are read again
+ * (LB-1432).
+ */
+function useBatches(asked: string, seed?: Batches | null) {
+  const [store, setStore] = useState<Batches>(() => (seed && seed.asked === asked ? seed : { asked, at: 0, batches: {} }))
   const now = store.asked === asked ? store : { asked, at: 0, batches: {} }
   const fresh = useCallback((s: Batches): Batches => (s.asked === asked ? s : { asked, at: 0, batches: {} }), [asked])
   const loadMore = useCallback(() => setStore((s) => ({ ...fresh(s), at: fresh(s).at + 1 })), [fresh])
@@ -175,7 +196,7 @@ function useBatches(asked: string) {
     () => mergeBatches(Array.from({ length: now.at + 1 }, (_, i) => now.batches[i]), (r) => r.id),
     [now.batches, now.at],
   )
-  return { at: now.at, first: now.batches[0], list, loadMore, onBatch }
+  return { at: now.at, first: now.batches[0], list, loadMore, onBatch, store }
 }
 
 /** One batch of the list, read and handed up; it draws nothing. */
@@ -431,7 +452,48 @@ function ConnectedList() {
 
   // ── the reads ──
   const asked = JSON.stringify([state, today])
-  const { at, first, list, loadMore, onBatch } = useBatches(asked)
+  // The place the list was left in: what it had read and how far it was scrolled when a row
+  // opened a document, brought back on return (LB-1432). Read once, at mount, so a filter,
+  // search, grouping or sort changed while away is never given the old place.
+  // It is given back ONLY to a return FROM a document: the details page's three ways back —
+  // ← Repository, ×, Escape — carry the marker (`KEEP_PLACE`, RepositoryDocumentPage). The
+  // browser's own Back pops the document entry and lands on the list's own entry, which carries no
+  // marker, so that is an arrival here any other way too, and so is the rail, a link or a typed
+  // address: the place is dropped there
+  // and then, so a later visit opens at its top and reads its first batch again
+  // (prd-work/slices/slice.legal-repository-details-layout/chg.md "leaving the list any other way
+  // drops the place", LB-1432). Read once, at mount: the place is decided then.
+  const returning = useRef((location.state as { keepPlace?: boolean } | null)?.keepPlace === true)
+  const place = useRef<ListPlace | null>(returning.current && lastPlace && lastPlace.asked === asked ? lastPlace : null)
+  // an arrival that is not a return drops whatever was parked, so nothing survives that leave
+  useEffect(() => {
+    if (!returning.current) lastPlace = null
+  }, [])
+  const { at, first, list, loadMore, onBatch, store } = useBatches(asked, place.current?.store)
+  // The scroller is `.view`, the same scroll container ScrollMore watches (ScrollMore.tsx's
+  // `scrollerOf`), never the window. The place is put back ONCE the list has drawn rows again:
+  // grouped, that is a commit (or more) after mount, because the grouped rows come from the
+  // groups' own first batches, so a restore at mount would land on a one-viewport scroller and the
+  // browser would clamp the offset (LB-1432). It is then dropped, so a later render never pulls
+  // the person back.
+  const rootRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const sc = rootRef.current?.closest('.view') as HTMLElement | null
+    const p = place.current
+    if (!sc || !p) return
+    const table = sc.querySelector('.pb-table:not([hidden])')
+    if (!table || !table.querySelector('.pb-row')) return
+    sc.scrollTop = p.scrollTop
+    place.current = null
+    lastPlace = null
+  })
+  // what the list is left in, written as a row opens its document (LB-1432); the scroller is
+  // still mounted inside the click handler, so its own offset is read live, and the place is
+  // dropped again the moment the list takes it back
+  const leavePlace = () => {
+    const sc = rootRef.current?.closest('.view') as HTMLElement | null
+    lastPlace = { asked, scrollTop: sc ? sc.scrollTop : 0, store, groups: heldGroups.current ?? undefined }
+  }
   // A new sort, filter or search keeps what is on screen until its first batch answers, drawn
   // faded and taking no clicks (as Intake's does): the table blanking on every click read as lost.
   const held = useRef<{ rows: RepositoryRow[]; answer?: RepositoryList }>({ rows: [] })
@@ -512,7 +574,10 @@ function ConnectedList() {
     groupRows.current.byKey[key] = got
   }, [])
   const waiting = groupsLoading(group, !!first?.answer, list.loading, firstScreenReady(firstKeys, firstBatch))
-  const heldGroups = useRef<HeldGroupsView | null>(null)
+  // The groups last shown: seeded from the place when a document is opened from a grouped list, so
+  // the grouped list draws them (and their rows) from its first paint instead of a one-viewport
+  // spinner — which is what clamped the scroll offset the place holds (LB-1432).
+  const heldGroups = useRef<HeldGroupsView | null>(place.current?.groups ?? null)
   if (group && !waiting && !list.failed && !first?.forbidden) {
     // an empty answer is not held: its "nothing matches" would stand in for the next read's
     heldGroups.current = groups.length ? { group, groups, byKey: groupRows.current.byKey } : null
@@ -562,13 +627,22 @@ function ConnectedList() {
   const cols = columnsFor(group)
 
   const from = location.search
-  const openRow = (r: RepositoryRow) => navigate(`/repository/${encodeURIComponent(r.id)}`, { state: { from } })
+  const openRow = (r: RepositoryRow) => {
+    // what the list is left in: the batches it read and how far it was scrolled, brought back on a
+    // return here (legal-repository-document.r.the-details-page-opens-in-place, LB-1432). Only the
+    // details page's three ways back (← Repository, ×, Escape) carry the marker (`KEEP_PLACE`);
+    // the browser's own Back, the rail, a link and a typed address all drop the place.
+    leavePlace()
+    navigate(`/repository/${encodeURIComponent(r.id)}`, { state: { from } })
+  }
 
   // ── Download and Delete (feat.repository-download-and-delete) ──
   const { run: runDownload } = useRepositoryDownload()
   const { run: runDelete } = useRepositoryDelete()
   // (the hold/undo window is the server's own: legal-repository-document.delete.r.when-the-delete-is-made)
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
+  // the group values whose .zip is being built right now
+  const zipsInFlight = useRef<Set<string>>(new Set())
 
   const downloadOne = async (r: RepositoryRow) => {
     const res = await runDownload({ op: 'one', documentId: r.id, today })
@@ -582,16 +656,30 @@ function ConnectedList() {
   }
 
   const downloadGroup = async (g: RepositoryGroup) => {
-    // A group's .zip is built on the server and can take real time; say so at once, the same
-    // way a single document's download does, instead of showing nothing until it is ready
-    // (legal-repository-document.download-group, LB-883).
-    toast(`Downloading ${groupName(group, g)}.zip`)
-    const res = await runDownload({ op: 'group', groupBy: group, group: g.value, filters, search: query, today })
-    if (!res.ok) {
-      toast.error(res.error)
-      return
+    // While this group's .zip is in flight, a second Download ZIP on the same group starts nothing;
+    // other groups and the list stay usable (legal-repository-document.download-group.r.the-zip-reads-the-whole-group).
+    if (zipsInFlight.current.has(g.value)) return
+    zipsInFlight.current.add(g.value)
+    try {
+      // A group's .zip is built on the server and can take real time; say so at once, the same
+      // way a single document's download does, instead of showing nothing until it is ready
+      // (legal-repository-document.download-group, LB-883).
+      const said = toast(`Downloading ${groupName(group, g)}.zip`)
+      const res = await runDownload({ op: 'group', groupBy: group, group: g.value, filters, search: query, today })
+      if (!res.ok) {
+        toast.dismiss(said)
+        toast.error(res.error)
+        return
+      }
+      // the same message, now with how many documents the .zip holds: "Downloading N documents from
+      // <group> as one .zip file" (legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered, LB-1398)
+      toast(res.message || `Downloading ${res.count} ${res.count === 1 ? 'document' : 'documents'} from ${groupName(group, g)} as one .zip file`, {
+        id: said,
+      })
+      await saveFromUrl(res.url, res.fileName)
+    } finally {
+      zipsInFlight.current.delete(g.value)
     }
-    await saveFromUrl(res.url, res.fileName)
   }
 
   // Delete asks first (legal-repository-document.delete.r.asks-first); the dialog itself runs it
@@ -650,7 +738,8 @@ function ConnectedList() {
               hold yet, so no number shows at all — "0" would read as a real, counted answer
               (LB-880). */}
           <span className={`mx-dd-n${allN !== undefined && first?.answer ? '' : ' is-reading'}`} aria-busy={!first?.answer}>
-            {displayAllN}
+            {/* before the first answer, the ring in the number's place (LB-571) */}
+            {displayAllN === undefined ? <Ring label="Counting…" /> : displayAllN}
           </span>
         </button>
         <span className="mx-drops-sep" />
@@ -808,7 +897,8 @@ function ConnectedList() {
         anchor={pop.anchor}
         onClose={closePop}
         label={chip.label}
-        note={!answer ? 'Loading…' : offered.length ? undefined : 'No values yet'}
+        loading={!answer ? 'Loading…' : undefined}
+        note={offered.length ? undefined : 'No values yet'}
         options={offered.map((f) => ({
           key: f.value,
           label: f.label || nameOf(key, f.value),
@@ -867,8 +957,8 @@ function ConnectedList() {
         )
       case 'loading':
         return (
-          <div className="pb-loading" role="status" aria-label="Loading">
-            <span className="pb-loading-spin" />
+          <div className="pb-loading">
+            <RingWords size="md" label="Loading documents…" />
           </div>
         )
       case 'none-yet':
@@ -927,7 +1017,7 @@ function ConnectedList() {
   }, [keepGroups, heldFits])
 
   return (
-    <div className="pb mx is-list rp">
+    <div ref={rootRef} className="pb mx is-list rp">
       <Head uploads={uploads} uploadRef={uploadRef} headingRef={headingRef} onChosen={() => setList({ sort: DEFAULT_SORT })} />
       {/* the upload, floating in the bottom-right corner, moving nothing on the list; its × sends
           focus to the page heading, since Upload is off while the batch runs */}
@@ -1211,7 +1301,9 @@ function GroupSection({
           <span className="rp-grp-n" aria-hidden="true">
             {g.count}
           </span>
-          <span className="rp-grp-act" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+          {/* keys are not stopped here: the header's own Enter and Space skip a key from inside it, and the ⋯ menu
+              hears ↓ and ↑ on the page (legal-repository-document.r.the-keys-the-request-does-not-give, LB-1403) */}
+          <span className="rp-grp-act" onClick={(e) => e.stopPropagation()}>
             <RowMore
               label={`Actions for ${name}`}
               // legal-repository-document.download-group, screen.repository-list.group-download-zip
@@ -1299,8 +1391,8 @@ function GroupRows({
           <RowLine key={r.id} r={r} cols={cols} inGroup onOpen={onOpen} onDownload={onDownload} onDeleteRequest={onDeleteRequest} />
         ))}
       {list.loading && (
-        <div className="rp-grp-wait" role="status">
-          Loading…
+        <div className="rp-grp-wait">
+          <RingWords label="Loading…" />
         </div>
       )}
       {list.failed && (
@@ -1432,6 +1524,14 @@ function EndDateMenu({
   onChange: (v: RepositoryFilters['endDate']) => void
 }) {
   const [view, setView] = useState<'list' | 'calendar'>('list')
+  // Back from the days puts the focus on Custom range… again, not on the page body (the row it was
+  // on is drawn again; legal-repository-document.r.the-keys-the-request-does-not-give, LB-1404)
+  const wasCalendar = useRef(false)
+  const listRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (view === 'calendar') wasCalendar.current = true
+    else if (wasCalendar.current) listRef.current?.querySelector<HTMLButtonElement>('.rp-cal-go')?.focus()
+  }, [view])
   const hasRange = !!value.from && !!value.to
   const countOf = (w: EndWindow) => facets.find((f) => f.value === w)?.count ?? 0
   const toggle = (w: EndWindow) =>
@@ -1442,11 +1542,11 @@ function EndDateMenu({
         loading ? (
           <div className="mx-fpop-secs">
             <div className="mx-fpop-sec">
-              <div className="mx-ap-none">Loading…</div>
+              <RingNote label="Loading…" />
             </div>
           </div>
         ) : (
-          <div className="mx-fpop-secs">
+          <div className="mx-fpop-secs" ref={listRef}>
             <div className="mx-fpop-sec">
               {END_WINDOWS.map((w) => {
                 const on = value.windows.includes(w)
@@ -1463,7 +1563,10 @@ function EndDateMenu({
               <div className="rp-gopt">
                 <button className={`mx-fpop-opt rp-cal-go${hasRange ? ' is-on' : ''}`} type="button" aria-haspopup="dialog" onClick={() => setView('calendar')}>
                   <span className="rp-cal-ic">{CALENDAR}</span>
-                  <span className="mx-fpop-t">{hasRange ? rangeLabel(value.from, value.to) : 'Custom range…'}</span>
+                  {/* a long range is cut with …; the whole range shows on pointing at it */}
+                  <span className="mx-fpop-t" title={hasRange ? rangeLabel(value.from, value.to) : undefined}>
+                    {hasRange ? rangeLabel(value.from, value.to) : 'Custom range…'}
+                  </span>
                   <span className="mx-fpop-n rp-cal-chev">{CHEVRON_RIGHT}</span>
                 </button>
                 {hasRange && (
@@ -1525,6 +1628,15 @@ function RangeCalendar({
     e.preventDefault()
     days[Math.max(0, Math.min(days.length - 1, i + by))]?.focus()
   }
+  // opened from Custom range… by keys, the focus goes onto a day, not the page body: the first day
+  // picked, else today, else the 1st of the month shown (LB-1404)
+  useEffect(() => {
+    const days = [...(gridRef.current?.querySelectorAll<HTMLButtonElement>('[data-calendar-day]') ?? [])]
+    const at = (d: string) => (d ? days.find((b) => b.getAttribute('aria-label') === formatDay(d)) : undefined)
+    ;(at(start.start) ?? at(today) ?? days.find((b) => !b.hasAttribute('data-outside')))?.focus()
+    // once, as the days are first drawn
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   return (
     <div className="rp-cal">
       <CalendarHead nav={nav} />

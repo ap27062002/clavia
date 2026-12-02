@@ -1,0 +1,48 @@
+{
+ "slice": "slice.lb-1278-sort-by-the-shown-name",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-28T14:07:10Z",
+ "seeds": [
+  "screen.playbooks-list-screen.sort",
+  "feat.playbooks-list.scope.search-and-sort",
+  "obj-lb-playbook.f.name",
+  "screen.playbooks-list-screen.sort"
+ ],
+ "rows": [
+  {
+   "id": "feat.playbooks-list.scope.search-and-sort",
+   "kind": "feature-row",
+   "page": "part-2-playbooks/feature-playbooks-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook.f.name"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.f.name",
+   "kind": "field",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.playbooks-list-screen.sort",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

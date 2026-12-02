@@ -155,12 +155,12 @@ sources:
 Each file is its own call, as legal-intake-settings.legal-intake-create-request.r.each-document-is-its-own-call says.
 
 #### legal-request.submit-slack-form.r.a-chosen-template-becomes-the-first-draft · A chosen template becomes the request's first draft
-**When** the form is submitted with one of our templates chosen, **the system shall** make the request's first draft from that template.
+**When** the form is submitted with one of our templates chosen, **the system shall** make the request's first draft from that template's last published version (legal-template.r.drafts-come-from-the-published-version).
 
 ```rule
 id: legal-request.submit-slack-form.r.a-chosen-template-becomes-the-first-draft
 ears: event
-uses: [legal-request.f.template-ids]
+uses: [legal-request.f.template-ids, legal-template-version.c.is-the-last-published]
 cases: []
 states: []
 status: decided
@@ -170,6 +170,7 @@ examples: [legal-request.submit-slack-form.x.priya-asks-for-an-nda]
 proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "A chosen template becomes the request's first draft."
+  - pm:request-2026-11-26-templates.md "Intake always uses the published version."
 ```
 
 #### legal-request.submit-slack-form.r.no-due-date-means-none · A form with no due date makes a request with no due date
@@ -291,8 +292,8 @@ sources:
   - pm:answers.md "the request is raised without it, and the request-created message names the file that did not come in"
 ```
 
-#### legal-request.submit-slack-form.r.a-template-gone-by-submit · A template deleted while the form was open is named back to the person
-**If** the template the person chose is gone by the time the form is submitted, **then the system shall** keep the form open, say the template is no longer there, and raise nothing.
+#### legal-request.submit-slack-form.r.a-template-gone-by-submit · A template archived or deleted while the form was open is named back to the person
+**If** the template the person chose is Archived or deleted by the time the form is submitted, **then the system shall** keep the form open, say the template is no longer available, and raise nothing. The New Request form in the app does the same (legal-request.r.a-picked-template-that-is-gone).
 
 ```rule
 id: legal-request.submit-slack-form.r.a-template-gone-by-submit
@@ -304,11 +305,13 @@ status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-channel-a-form-template-that-is-gone]
 level: edge
-examples: [legal-request.submit-slack-form.x.the-template-is-gone, legal-request.submit-slack-form.x.priya-asks-for-an-nda]
+examples: [legal-request.submit-slack-form.x.the-template-is-gone, legal-request.submit-slack-form.x.the-template-is-archived, legal-request.submit-slack-form.x.priya-asks-for-an-nda]
 proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "A chosen template becomes the request's first draft."
   - pm:answers.md "the form stays open, says the template is no longer there, and raises nothing"
+  - pm:request-2026-11-26-templates.md "Archived and deleted templates are no longer offered; a form where one was picked says it is no longer available (Intake's rule)."
+  - pm:request-2026-11-26-templates.md "changed to the Templates request's"
 ```
 
 #### legal-request.submit-slack-form.r.one-submission-makes-one-request · One submission makes one request, however often it is pressed or delivered
@@ -470,8 +473,22 @@ given:
   - Priya chose MSA on the open form, and Sam then deleted the MSA template
 when: Priya submits
 then:
-  - the form stays open and says MSA is no longer there
+  - the form stays open and says MSA is no longer available
   - read back: the Intake list shows no new request
+proof: none
+```
+
+```example
+id: legal-request.submit-slack-form.x.the-template-is-archived
+rules: [legal-request.submit-slack-form.r.a-template-gone-by-submit]
+case: deleted-link
+states: [legal-template.s.archived]
+given:
+  - Priya chose Mutual NDA on the open Teams form, and Roger then archived Mutual NDA
+when: Priya submits
+then:
+  - the form stays open and says Mutual NDA is no longer available
+  - read back: the Intake list shows no new request, and Mutual NDA is no longer in the form's template list when Priya opens it again
 proof: none
 ```
 
@@ -521,7 +538,7 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-request.submit-slack-form~legal-request.l.submitter | legal-request.l.submitter | keep | a matched sender's platform user is pointed at and never written; a sender no user has is kept as a name and an address, and nothing is pointed at (dec.2026-11-21.anybody-in-the-workspace-may-use-the-form) | legal-request.open-slack-form.r.who-may-use-the-form | decided | see legal-request.open-slack-form.r.who-may-use-the-form |
-| legal-request.submit-slack-form~legal-request.l.templates | legal-request.l.templates | keep | the chosen template is pointed at and never written; its copy becomes the first draft | legal-request.submit-slack-form.r.a-chosen-template-becomes-the-first-draft | decided | see legal-request.submit-slack-form.r.a-chosen-template-becomes-the-first-draft |
+| legal-request.submit-slack-form~legal-request.l.templates | legal-request.l.templates | keep | the chosen template is pointed at and never written; its last published version becomes the first draft | legal-request.submit-slack-form.r.a-chosen-template-becomes-the-first-draft | decided | see legal-request.submit-slack-form.r.a-chosen-template-becomes-the-first-draft |
 | legal-request.submit-slack-form~legal-document.l.request | legal-document.l.request | keep | each new document points at the new request; no other document is touched | legal-request.submit-slack-form.r.uploaded-files-become-documents | decided | see legal-request.submit-slack-form.r.uploaded-files-become-documents |
 
 ## 5. People part way through
@@ -640,8 +657,8 @@ blocks: [legal-request.submit-slack-form.r.one-submission-makes-one-request]
 ask: Slack can deliver one form submission twice, and a person can press twice. How is the second known?
 options: [by Slack's own id for the form view, kept with the request's thread map and checked before the create run is called; by the words, the sender and the minute; it is not known, and a second request may be made]
 recommended: by Slack's own id for the form view, kept with the request's thread map and checked before the create run is called
-default_if_no_answer: by Slack's own id for the form view, kept with the request's thread map and checked before the create run is called
-door: two-way
+default_if_no_answer: wait
+door: one-way
 level: edge
 who: engineering
 status: open

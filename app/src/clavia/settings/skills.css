@@ -30,13 +30,6 @@
 .sk-badge svg { width: 12px; height: 12px; }
 .sk-badge--you { background: #FEF0E7; color: #B54708; }
 
-.sk-spin {
-  display: inline-block; width: 20px; height: 20px; box-sizing: border-box;
-  border: 2px solid var(--sm-line-2); border-top-color: var(--sm-brand); border-radius: 50%;
-  animation: sk-spin .8s linear infinite;
-}
-@keyframes sk-spin { to { transform: rotate(360deg); } }
-
 .sk-menu {
   position: absolute; z-index: 5; top: calc(100% + 4px); right: 0; min-width: 160px; padding: 4px;
   display: flex; flex-direction: column; border: 1px solid var(--sm-line-2); border-radius: 10px; background: var(--cv-surface);
@@ -79,6 +72,7 @@
   font: inherit; font-weight: 400; font-size: 13px; line-height: 20px; color: var(--sm-text); resize: vertical;
 }
 .sk-req { margin-left: 2px; color: var(--destructive); }
+.sk-count { align-self: flex-end; font-size: 12px; font-weight: 400; line-height: 16px; color: var(--sm-text-3); }
 .sk-field input:focus, .sk-field textarea:focus { border-color: var(--sm-text-5); }
 .sk-field input::placeholder, .sk-field textarea::placeholder { color: var(--sm-text-4); }
 
@@ -129,6 +123,8 @@
 .sk-confirm-b { display: flex; flex-direction: column; gap: 6px; padding: 20px 20px 4px; }
 .sk-confirm-b h2 { font-size: 15px; font-weight: 600; line-height: 24px; }
 .sk-confirm-b p { color: var(--sm-text-3); }
+/* a failure line in the question is red, as everywhere in Settings (LB-1241) */
+.sk-confirm-b .sm-error { color: #B42318; }
 .sk-danger {
   display: inline-flex; align-items: center; height: 28px; padding: 6px 10px; box-sizing: border-box;
   border: 0; border-radius: 6px; background: #D92D20; cursor: pointer; font: inherit; font-size: 12px; font-weight: 500; color: #fff;

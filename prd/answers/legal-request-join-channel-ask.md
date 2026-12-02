@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** the action Raise a request from a channel ask, and reply in the thread with its number and link.
-- **Its own rules:** 6 (5 decided, 1 unknown).
+- **Its own rules:** 6 (6 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-activity.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -57,10 +57,10 @@ This is the one place where Clavia judges something nobody confirms, so a wrong 
 - Status: decided; answered: q.legal-request-channel-is-the-asker-told-of-a-join.
 - Example legal-request.join-channel-ask.x.slack-then-mail: Given at 10:00 Priya's Slack ask "NDA with Acme" became RQ-2140, which is open. When at 11:00 Priya mails legal@acme.example "Acme NDA, their draft attached" and confirms it. Then no second request is made; RQ-2140's thread gets Priya's mail words as her line, via Outlook, and a line "Joined from a mail"; Priya gets a mail reply "Added to RQ-2140" with its link; read back: the Intake list shows one request for Acme, and RQ-2140's Activity shows both asks.
 
-#### legal-request.join-channel-ask.r.two-asks-at-once-make-one-request · Two asks from one person at the same moment make one request
-**When** two asks from the same person are raised at the same moment, **the system shall** raise them one after the other, so the second finds the first and joins it.
-- Status: unknown; open: q.legal-request-channel-two-asks-at-once.
-- Example legal-request.join-channel-ask.x.two-at-once: Given Priya says yes in Slack and confirms her mail about the same Acme NDA in the same second. When both raisings run. Then one request is made, and the other ask joins it; read back: the Intake list shows one Acme request.
+#### legal-request.join-channel-ask.r.two-asks-at-once-make-one-request · Two asks from one person at the same moment may make two requests, and legal cancels the extra one
+**When** two asks from the same person about the same thing are raised at the same moment, and neither finds the other to join, **the system shall** let both become requests, with nothing stopping the second, and legal cancels the extra one by hand.
+- Status: decided; answered: q.legal-request-channel-two-asks-at-once.
+- Example legal-request.join-channel-ask.x.two-at-once: Given Priya says yes in Slack and confirms her mail about the same Acme NDA in the same second. When both raisings run. Then each raising may find nothing to join, so two Acme requests may be made; nothing stops the second; read back: the Intake list may show two Acme requests, and legal cancels the extra one by hand.
 
 ## 3. What happens to linked things
 
@@ -97,7 +97,7 @@ History types it writes, and the triggers that listen to them:
 - **outside-value**: n/a, the reply holds the request's own number and link, read from the request.
 - **part-done**: [legal-request.join-channel-ask.r.what-the-joined-line-is](../part-4-requests/legal-request/join-channel-ask.md) · The second ask is written as the asker's line, and the join as one event line (decided; answered: q.legal-request-channel-what-kind-a-joined-line-is).
 - **read-cap**: n/a, it reads only the open requests of one sender inside the window, which are few.
-- **same-time**: [legal-request.join-channel-ask.r.two-asks-at-once-make-one-request](../part-4-requests/legal-request/join-channel-ask.md) · Two asks from one person at the same moment make one request (unknown; open: q.legal-request-channel-two-asks-at-once).
+- **same-time**: [legal-request.join-channel-ask.r.two-asks-at-once-make-one-request](../part-4-requests/legal-request/join-channel-ask.md) · Two asks from one person at the same moment may make two requests, and legal cancels the extra one (decided; answered: q.legal-request-channel-two-asks-at-once).
 - **time**: [legal-request.join-channel-ask.r.how-short-the-window-is](../part-4-requests/legal-request/join-channel-ask.md) · The window is for as long as the first request is open (decided; answered: q.legal-request-channel-how-short-the-window-is).
 - **who-may**: n/a, started only by the raising, never by a person.
 
@@ -111,12 +111,12 @@ None: no row on its page says the screen and the system disagree.
 
 ## 10. Open questions on the way
 
+- [q.legal-request-channel-a-reply-that-did-not-go-out](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, open): Clavia's reply into a channel or a mail fails or times out. What happens? If no answer: wait.
 - [q.legal-request-channel-is-the-asker-told-of-a-join](../part-4-requests/legal-request/join-channel-ask.md) (one-way door, answered): When a second ask is joined, is the asker told in the second thread, and does that thread stay joined too? Telling them sends a message to a real person. If no answer: wait.
 - [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, answered): Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold? If no answer: wait.
 - [q.legal-request-channel-what-kind-a-joined-line-is](../part-4-requests/legal-request/join-channel-ask.md) (one-way door, answered): Which kind of thread line holds a joined ask, and the join itself? A new kind would change the stored list. If no answer: wait.
-- [q.legal-request-channel-a-reply-that-did-not-go-out](../part-4-requests/legal-request/read-channel-ask.md) (two-way door, open): Clavia's reply into a channel or a mail fails or times out. What happens? If no answer: it tries again up to 3 times over a few minutes, then gives up and keeps nothing.
 - [q.legal-request-channel-how-short-the-window-is](../part-4-requests/legal-request/join-channel-ask.md) (two-way door, answered): A second ask joins the first only within a short window. How short, and does a closed request still take a join? If no answer: 48 hours from the first ask, and only while the first request is open.
-- [q.legal-request-channel-two-asks-at-once](../part-4-requests/legal-request/join-channel-ask.md) (two-way door, open): Two asks from the same person are raised at the same moment, and each finds no request to join. How is a second request stopped? If no answer: the raising runs one at a time per sender address, so the second sees the first.
+- [q.legal-request-channel-two-asks-at-once](../part-4-requests/legal-request/join-channel-ask.md) (two-way door, answered): Two asks from the same person are raised at the same moment, and each finds no request to join. How is a second request stopped? If no answer: the raising runs one at a time per sender address, so the second sees the first.
 - [q.legal-request-channel-what-is-the-same-thing](../part-4-requests/legal-request/join-channel-ask.md) (two-way door, answered): How does Clavia know two asks are the same person and the same thing? One may come from Slack and one by mail, and the sender may have no user. And what if the first request was deleted? If no answer: same person is the same sender address; same thing is Clavia's reading naming the same counterparty and the same kind of work; a deleted request takes no join.
 
 See also: [the legal-request page](../part-4-requests/legal-request/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

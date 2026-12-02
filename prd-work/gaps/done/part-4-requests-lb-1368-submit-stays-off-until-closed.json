@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.request-form.submit.turns-back-on-before-close",
+  "kind": "rule-differs",
+  "book_id": "screen.request-form.submit",
+  "part": "part-4-requests",
+  "target_says": "Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs",
+  "code_does": "the one-at-a-time gate opened again as the run ended, so for a moment before the dialog closed the button read Submit Request and could be pressed again (Atlas LB-1368, QA run 2026-11-28)",
+  "source": "fe:clavia/intake/RequestForm.tsx \"{isPending ? 'Submitting…' : upload.isUploading ? 'Uploading…' : 'Submit Request'}\"",
+  "severity": "normal",
+  "slice": "slice.lb-1368-submit-stays-off-until-closed",
+  "feature": "feat.intake-submit.scope.form-fields",
+  "level": "",
+  "status": "confirmed",
+  "reason": "found by the QA run's frame poll, 2026-11-28; the code path is read in RequestForm.tsx",
+  "found_by": "lb-qa-run 2026-11-28 (submit button state while the form closes)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

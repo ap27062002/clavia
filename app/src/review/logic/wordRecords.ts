@@ -23,6 +23,19 @@ export function appliedWithoutTracking(records: ClauseRecords, clauseId: string)
   return records[clauseId]?.tracked === false
 }
 
+/**
+ * Whether someone accepted the apply's suggestion in the document (Google Docs,
+ * gdocs/googleDocsHost.ts asWordUndo): the record's own flag, never read from `tracked`.
+ */
+export function acceptedInDocument(records: ClauseRecords, clauseId: string): boolean {
+  return records[clauseId]?.acceptedInDocument === true
+}
+
+/** Whether a card offers Undo: not after an apply without tracking (LB-636), nor once it was accepted. */
+export function offersUndo(records: ClauseRecords, clauseId: string): boolean {
+  return !appliedWithoutTracking(records, clauseId) && !acceptedInDocument(records, clauseId)
+}
+
 /** Whether the clause offers "Accept changes", its undo, or nothing. */
 export function acceptStateOf(clause: ReviewClause, records: ClauseRecords): AcceptButtonState | undefined {
   // a clause that already matches the playbook has nothing to accept
@@ -63,6 +76,8 @@ export function keepApplyTrace(
         commentText: written.commentText ?? earlier.commentText,
         // every comment this card wrote, so Undo takes them all away, not only the latest (QA, 16 Nov)
         commentTexts: [...commentTextsOf(earlier), ...commentTextsOf(written)].filter((text, at, all) => all.indexOf(text) === at),
+        // the Google Docs host deletes its comments by id (LB-1077): the late comment's id joins the apply's
+        ...(Array.isArray(written.commentIds) ? { commentIds: [...new Set([...(Array.isArray(earlier.commentIds) ? earlier.commentIds : []), ...written.commentIds])] } : {}),
       },
     },
   }

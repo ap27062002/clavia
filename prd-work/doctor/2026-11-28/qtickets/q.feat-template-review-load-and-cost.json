@@ -1,0 +1,30 @@
+{
+ "kind": "question",
+ "title": "How busy and how costly may Share, comment and suggest be",
+ "why": "Engineering answers this. The build needs a number for how much Share, comment and suggest is used at once and each day. It also needs what one call may cost, to set limits.",
+ "question": "How many people share, comment on and suggest changes to templates at once? How many such calls a day, and what may one cost?",
+ "options": [
+  "20 people at once, 500 calls a day, a plain call under 0.1 cent and one through Clavia under 5 cents",
+  "100 people at once, 5000 calls a day, a plain call under 0.5 cent and one through Clavia under 20 cents"
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: 20 people at once, 500 calls a day, a plain call under 0.1 cent and one through Clavia under 5 cents.",
+ "details": [
+  "Book question q.feat-template-review-load-and-cost, a two-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.feat-template-review-load-and-cost"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.feat-template-review-load-and-cost",
+ "feature": "feat.template-review",
+ "key": "question:q.feat-template-review-load-and-cost",
+ "priority": "medium"
+}

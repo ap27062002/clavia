@@ -24,6 +24,7 @@ date: 2026-11-21
 answers: [q.legal-request-channel-where-a-second-thread-is-kept]
 changes: [legal-request.save-channel-thread.r.a-joined-second-thread-is-kept-too]
 may_change_if: a request should keep one thread only
+row_answer: keep
 ```
 
 ## 3. Why

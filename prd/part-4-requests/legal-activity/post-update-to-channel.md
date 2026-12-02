@@ -27,7 +27,8 @@ old_ids: []
 ## 1. What it does
 Not built yet (`ours: no-code-yet`). As section 5 of the 2026-11-21 request puts it, every update
 that appears on a request's requester view is posted in the request's joined Slack thread, and
-nothing else is. Each update is one line saying what happened, plus at most one plain sentence. A
+nothing else is. Each update is one plain line, with no bold, since 2026-11-28 (item 6 of Nishtha
+Sharma's list); before, it was one line plus at most one plain sentence. A
 document or a new version legal shares posts no update at all, since 2026-11-23
 (dec.2026-11-23.a-shared-document-posts-no-update).
 
@@ -44,8 +45,8 @@ file went into a direct message and a line and a link into a channel).
 
 Since 2026-11-24 the same updates are emailed for a request raised from a mail to legal's Outlook
 or Gmail mailbox (pm:request-2026-11-24-intake-by-email.md, section 4, asked by Aashima Chopra as
-PM). Each email is a reply in the request's mail thread, to everyone on the mail, made from the
-update template (kind.intake-mail-template.update). Her words also email a shared document with its
+PM). Each email is a reply in the request's mail thread, to everyone on the mail, a plain email
+Clavia writes since 2026-12-01 (dec.2026-12-01.emails-are-plain-and-written-freely). Her words also email a shared document with its
 file, to everyone on the mail. That changes Nishtha Sharma's 2026-11-23 ruling, so that one rule
 waits on a one-way question, and until it is answered no update and no file goes for a shared
 document; Slack and Teams keep that ruling either way
@@ -98,36 +99,70 @@ sources:
   - pm:answers.md "a note stays inside the request and never leaves it"
 ```
 
-#### legal-activity.post-update-to-channel.r.one-line-and-one-sentence · Each update is one line, plus at most one plain sentence
-**When** an update is posted in the thread, **the system shall** write it as one line saying what happened, plus at most one plain sentence.
+#### legal-activity.post-update-to-channel.r.one-line-and-one-sentence · Each update is one plain line, with no bold
+**When** a step of the request is to reach the requester's Slack thread or Teams conversation, **the system shall** post one plain line for it, bold-free, one sentence long and naming no request number in that thread, whose words Clavia picks: a lawyer taking it on reads as that lawyer, by first name, having picked it up; any working stage as them working on it; Signed, Answered, Sent or Notice Sent as the request being done; and a cancel as it being cancelled. For example: Grace has picked this up.; Grace is working on it now.; Good news, this is done.; This has been cancelled.
 
 ```rule
 id: legal-activity.post-update-to-channel.r.one-line-and-one-sentence
 ears: event
-uses: [legal-activity.f.what]
+uses: [legal-activity.f.what, legal-request.f.status, legal-request.f.assignee-name]
 cases: [outside-value]
 states: []
 status: decided
-decision: dec.2026-11-21.every-requester-view-update-goes-to-the-thread
+decision: dec.2026-11-28.plain-chat-messages-read-like-a-person
 questions: [q.legal-activity-channel-every-requester-view-update-goes-out]
 examples: [legal-activity.post-update-to-channel.x.sam-picks-up-rq-2140]
-proofs: []
+proofs: [proof.a-slack-update-is-one-plain-line]
 sources:
-  - pm:request-2026-11-21-slack-form-and-updates.md "Each update is one line saying what happened, plus at most one plain sentence."
+  - pm:request-2026-11-28-slack-message-formats.md "6. Status updates are one plain line with no bold (LB-1096, reported live):"
+  - pm:request-2026-11-28-slack-message-formats.md "Signed, Answered, Sent or Notice Sent:"
+  - pm:request-2026-11-28-slack-message-formats.md "Grace has picked this up."
+  - pm:request-2026-11-28-slack-message-formats.md "Grace is working on it now."
+  - pm:request-2026-11-28-slack-message-formats.md "Good news, this is done."
+  - pm:request-2026-11-28-slack-message-formats.md "This has been cancelled."
+  - pm:answers.md "All 13, in a natural, human tone, and the request number is dropped inside the request's own thread"
   - pm:answers.md "every update the requester view shows is posted in the thread, as one line and at most one sentence, with no confirm"
-  - proto:slack-v2/slack.html "has picked this up*"
-  - proto:slack-v2/slack.html "*In progress*"
-  - proto:slack-v2/slack.html "is working on it."
-  - proto:slack-v2/slack.html "*Completed*"
-  - proto:slack-v2/slack.html "has closed this in Clavia."
-  - proto:slack-v2/slack.html "*Cancelled*"
-  - proto:slack-v2/slack.html "This request was cancelled in Clavia."
+  - proto:slack-v3/message-formats.md "Status changes are one plain line, with no bold."
+  - pm:request-2026-11-28-slack-message-formats.md "also the messages I am saying are just exmaples not to be taken ltierally."
+  - pm:request-2026-11-30-teams-message-boxes.md "also any thing that was changed in slack should be applied to teams too"
 ```
 
-How it looks: the line is bold and says what happened, and the sentence under it is plain, with no
-button: Sam has picked this up; In progress, then Sam is working on it.; Completed, then Sam has
-closed this in Clavia.; Cancelled, then This request was cancelled in Clavia. Any other step the
-requester view shows takes the same shape.
+How it looks in Slack and Teams: a plain message, with no box and no button. Her list and her rewrite of
+2026-11-28 (dec.2026-11-28.plain-chat-messages-read-like-a-person) replace, in turn, the bold line
+and sentence of her 2026-11-21 words and then lines naming the request number, such as RQ-2140 is now
+with Sam. A move back to New or Intake is
+legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason. Teams follows it since
+2026-11-30 (dec.2026-11-30.teams-follows-every-slack-change), sent where
+legal-activity.post-update-to-channel.r.every-requester-view-update-goes-to-teams says; mail keeps
+its own (legal-activity.post-update-to-channel.r.an-update-email-is-one-line-and-one-sentence).
+
+#### legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason · A move back to New or Intake posts its line, and a reason given with any move goes on the same line
+**When** a request joined to a Slack thread, a Teams conversation or a mail thread is moved back to New or Intake, **the system shall** post one short line in the thread, or by mail a short plain email, saying it has gone back to the legal queue, with the reason on the same line when one is given; and **when** a reason is given with any other move, **shall** put the reason on the same line, in an email too. For example: This has gone back to the legal queue, as it needs a senior lawyer.
+
+```rule
+id: legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason
+ears: event
+uses: [legal-request.f.status, legal-request.f.thread]
+cases: [outside-value]
+states: []
+status: decided
+decision: dec.2026-11-28.a-move-back-to-the-queue-is-posted-with-its-reason
+questions: []
+feature: feat.intake-channels.scope.every-requester-view-update-goes-to-the-thread
+examples: [legal-activity.post-update-to-channel.x.rq-2140-goes-back-to-the-queue, legal-activity.post-update-to-channel.x.kims-request-goes-back-to-the-queue]
+proofs: [proof.a-move-back-to-the-queue-is-posted-with-its-reason, proof.a-move-back-to-the-queue-is-emailed-with-its-reason]
+sources:
+  - pm:request-2026-11-28-slack-message-formats.md "RQ-123 is back in the queue."
+  - pm:request-2026-11-28-slack-message-formats.md "This has gone back to the legal queue, as <reason>."
+  - pm:request-2026-11-28-slack-message-formats.md "A reason given with the move goes on the same line. This is new."
+  - pm:request-2026-11-28-slack-message-formats.md "also the messages I am saying are just exmaples not to be taken ltierally."
+  - pm:request-2026-11-30-teams-message-boxes.md "also any thing that was changed in slack should be applied to teams too"
+  - pm:request-2026-12-01-plain-email-format.md "Anyone gets status, Move-back with reason, Unclear yes asked again"
+```
+
+Both are new on 2026-11-28 (dec.2026-11-28.a-move-back-to-the-queue-is-posted-with-its-reason). The
+book does not say the requester view shows a move back to New or Intake; this line is posted by her
+item 6 either way.
 
 #### legal-activity.post-update-to-channel.r.a-shared-document-goes-with-its-file · Removed: a document or version legal shared was posted with its file in a direct message, and as a line and a link in a channel
 **When** legal shares a document or a new version on a request joined to a Slack thread, **the system shall** post the update with the file attached only when the thread is the asker's direct message with Clavia, and **shall** post a line and a link to the requester view, with no file, when the thread is in a channel.
@@ -230,7 +265,7 @@ Her one line that changes an earlier ruling, a shared document emailed with its 
 and waits on a one-way question.
 
 #### legal-activity.post-update-to-channel.r.every-requester-view-update-is-emailed · Every update the requester view shows is emailed in the request's mail thread
-**When** a line is written on a request raised from a mail to legal's Outlook or Gmail mailbox, and the requester view shows that line to the person who asked, **the system shall** email it as a reply in that request's mail thread, made from the update template (kind.intake-mail-template.update), with no confirm: the request being picked up, moving forward, being completed or cancelled, and anything else the requester view shows now or later; a message from legal goes by legal-activity.send-reply-to-channel, and a shared document by legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file.
+**When** a line is written on a request raised from a mail to legal's Outlook or Gmail mailbox, and the requester view shows that line to the person who asked, **the system shall** email it as a reply in that request's mail thread, a plain email Clavia writes for it (legal-request.post-request-created-message.r.every-mail-is-made-from-a-template), with no confirm: the request being picked up, moving forward, being completed or cancelled, and anything else the requester view shows now or later; a message from legal goes by legal-activity.send-reply-to-channel, and a shared document by legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file.
 
 ```rule
 id: legal-activity.post-update-to-channel.r.every-requester-view-update-is-emailed
@@ -247,7 +282,7 @@ proofs: []
 sources:
   - pm:request-2026-11-24-intake-by-email.md "Every update that appears on the request's requester view in Intake is emailed in the thread."
   - pm:request-2026-11-24-intake-by-email.md "anything else that appears on the requester view, now or later, is emailed here as well."
-  - pm:request-2026-11-24-intake-by-email.md "Every email Clavia sends is made from a template."
+  - pm:request-2026-12-01-plain-email-format.md "Clavia should **write freely**."
 ```
 
 This adds the mail thread to dec.2026-11-21.every-requester-view-update-goes-to-the-thread, which
@@ -274,8 +309,8 @@ sources:
   - pm:request-2026-11-24-intake-by-email.md "Internal notes and internal steps stay in the app."
 ```
 
-#### legal-activity.post-update-to-channel.r.an-update-email-is-one-line-and-one-sentence · An update email is one line saying what happened, plus at most one plain sentence, with no link to the requester view
-**When** an update is emailed in a request's mail thread, **the system shall** fill the update template with one line saying what happened, plus at most one plain sentence, keep the request number in the subject, and put no link to the requester view in it, since the request-created email is the only email in the thread with that link.
+#### legal-activity.post-update-to-channel.r.an-update-email-is-one-line-and-one-sentence · An update email says briefly what happened, keeps the subject as sent, and ends with View Request ↗
+**When** an update is emailed in a request's mail thread, **the system shall** write a short plain email saying what happened, naming the request's number in its body, showing a change as before → after where something changed, keeping the subject as the requester sent it, and ending with View Request ↗ and the sign-off.
 
 ```rule
 id: legal-activity.post-update-to-channel.r.an-update-email-is-one-line-and-one-sentence
@@ -284,20 +319,24 @@ uses: [legal-activity.f.what, legal-request.f.thread]
 cases: [outside-value, outside-must-not-hold]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.every-email-about-a-request-links-to-it
 questions: []
 feature: feat.intake-channels.scope.mail-updates-to-the-requester
 examples: [legal-activity.post-update-to-channel.x.sam-picks-up-kims-request]
 proofs: []
 sources:
   - pm:request-2026-11-24-intake-by-email.md "Each update is one line saying what happened, plus at most one plain sentence."
-  - pm:request-2026-11-24-intake-by-email.md "It's the only email in the thread with a link like this."
-  - pm:request-2026-11-24-intake-by-email.md "The subject line has the request number once a request exists."
+  - pm:request-2026-12-01-plain-email-format.md "**A change to a request:** show it as before → after"
+  - pm:request-2026-12-01-plain-email-format.md "If a request exists, **View Request ↗** on its own line."
+  - pm:request-2026-12-01-plain-email-format.md "Never add the request number or anything else, because changing the subject can split the conversation in Gmail and Outlook."
+  - pm:request-2026-12-01-plain-email-format.md "Yes, my doc wins (Recommended)"
 ```
 
-How it looks: the template's fixed words and layout, with bold text, and spaces Clavia fills in: the
-requester's name, the request number, the lawyer's name and the status. The look and wording of the
-template come later (pm:request-2026-11-24-intake-by-email.md "will be added later").
+How it looks since 2026-12-01: a plain email in Clavia's words, in the format of
+legal-request.post-request-created-message.r.how-an-email-is-formatted. Until then it was a fixed
+template, one line with no link and the number in the subject (Aashima Chopra's request of
+2026-11-24); her doc wins over that (dec.2026-12-01.emails-are-plain-and-written-freely, dec.2026-12-01.every-email-about-a-request-links-to-it, dec.2026-12-01.the-email-subject-is-left-as-sent).
+The id keeps its old words.
 
 #### legal-activity.post-update-to-channel.r.an-update-email-goes-to-everyone-on-the-mail · An update email goes to everyone on the mail, as reply-all
 **When** an update is emailed in a request's mail thread, **the system shall** send it reply-all, to everyone on the mail the request came from, as Clavia's other replies on a mail are.
@@ -351,7 +390,7 @@ Her words settle that it is sent once. How the run knows it was sent is still
 q.legal-activity-channel-an-update-posted-once, which engineering answers for Slack and mail alike.
 
 #### legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file · A document or version legal shares is emailed with its file attached
-**When** legal shares a document or a new version on a request raised from a mail to legal's Outlook or Gmail mailbox, **the system shall** email the update in the request's mail thread, made from the update template, with the file attached, reply-all, so everyone on the mail gets the file, people outside the company included; this rule is for mail only, and Slack and Teams keep dec.2026-11-23.a-shared-document-posts-no-update.
+**When** legal shares a document or a new version on a request raised from a mail to legal's Outlook or Gmail mailbox, **the system shall** email the update in the request's mail thread, a plain email naming the file, with the file attached, reply-all, so everyone on the mail gets the file, people outside the company included; this rule is for mail only, and Slack and Teams keep dec.2026-11-23.a-shared-document-posts-no-update.
 
 ```rule
 id: legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file
@@ -379,7 +418,7 @@ mail, and then said she will confirm it later, so the question stays open.
 ### Added on 2026-11-25: updates in Teams
 
 #### legal-activity.post-update-to-channel.r.every-requester-view-update-goes-to-teams · In Teams, every requester-view update is sent as a reply to the request's post, or in the 1:1 chat naming the request
-**When** an update appears on the requester view of a request raised from Teams, **the system shall** send it to the requester in Teams, as a reply to the request's post in a channel, or in the 1:1 chat itself, naming the request; as one line saying what happened plus at most one plain sentence; with nothing that is not on the requester view; and, as in Slack, with no update and no file for a document legal shares (legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either).
+**When** an update appears on the requester view of a request raised from Teams, **the system shall** send it to the requester in Teams, as a reply to the request's post in a channel, or in the 1:1 chat itself, naming the request; as one plain line with no bold, as legal-activity.post-update-to-channel.r.one-line-and-one-sentence says since 2026-11-30, with a move back to the queue and its reason as legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason says; with nothing that is not on the requester view; and, as in Slack, with no update and no file for a document legal shares (legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either).
 
 ```rule
 id: legal-activity.post-update-to-channel.r.every-requester-view-update-goes-to-teams
@@ -388,7 +427,7 @@ uses: [legal-request.f.thread, legal-request.f.source]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-30.teams-follows-every-slack-change
 questions: []
 feature: feat.intake-channels.scope.teams-updates-to-the-requester
 examples: [legal-activity.post-update-to-channel.x.sam-picks-up-two-teams-requests]
@@ -400,19 +439,33 @@ sources:
   - pm:request-2026-11-25-teams-intake.md "Nothing that isn't on the requester view is sent."
   - pm:request-2026-11-25-teams-intake.md "Each update is one line saying what happened, plus at most one plain sentence."
   - proto:teams-v1/teams.html "is working on it."
+  - pm:request-2026-11-30-teams-message-boxes.md "also any thing that was changed in slack should be applied to teams too"
 ```
 
-How it looks: a short message from Clavia whose first words are in bold: "Sam has picked this up";
-"In progress" with "Sam is working on it."; "Completed" with "Sam has closed this in Clavia."; and
-"Cancelled" with "This request was cancelled in Clavia."
-(proto:teams-v1/teams.html "has picked this up*"; proto:teams-v1/teams.html "has closed this in Clavia.";
-proto:teams-v1/teams.html "This request was cancelled in Clavia."). In a 1:1 chat the line also names
-the request's number. Her Teams request also listed documents and new versions legal shares, with
+Since 2026-11-28 Teams posts the Slack lines, in a person's words
+(dec.2026-11-28.plain-chat-messages-read-like-a-person, legal-activity.post-update-to-channel.r.one-line-and-one-sentence).
+In a 1:1 chat the line also names the request's number, such as RQ-2302: Sam is working on it now.
+Until then it was a short message whose first words were in bold, from the Teams prototype
+(proto:teams-v1/teams.html "has picked this up*"; proto:teams-v1/teams.html "has closed this in Clavia."). Her Teams request also listed documents and new versions legal shares, with
 the file attached; that line is not taken, as she ruled on 2026-11-25, and a shared document posts no
 update and no file (dec.2026-11-23.a-shared-document-posts-no-update). An update sent in a 1:1 chat
 also shows in the requester's Activity feed (legal-activity.notify-teams-activity-feed).
 
 ## 3. Examples
+
+```example
+id: legal-activity.post-update-to-channel.x.rq-2140-goes-back-to-the-queue
+rules: [legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason]
+case: outside-value
+states: []
+given:
+  - RQ-2140 came from Priya's thread in #deal-acme and is In progress with Sam
+when: Sam moves RQ-2140 back to New, giving the reason "needs a senior lawyer"
+then:
+  - Priya's thread gets one plain line saying the request has gone back to the legal queue, with the reason, needs a senior lawyer, on the same line; for example: This has gone back to the legal queue, as it needs a senior lawyer.
+  - read back: the thread holds that line once, with no bold
+proof: proof.a-move-back-to-the-queue-is-posted-with-its-reason
+```
 
 ```example
 id: legal-activity.post-update-to-channel.x.sam-picks-up-rq-2140
@@ -423,7 +476,7 @@ given:
   - RQ-2140 came from Priya's thread in #deal-acme
 when: Sam assigns RQ-2140 to himself and moves it to Drafting
 then:
-  - Priya's thread shows "Sam has picked this up" and then "Drafting", with one plain sentence under it
+  - Priya's thread shows one plain line saying Sam has picked it up, then one saying Sam is working on it, each with no bold and no request number; for example: Sam has picked this up., then Sam is working on it now.
   - read back: Priya's requester view shows the same two steps
 proof: none
 ```
@@ -480,7 +533,7 @@ given:
 when: Sam marks RQ-2140 completed
 then:
   - the status line stays on RQ-2140, and the update is posted once Slack takes posts again
-  - read back: Priya's thread shows "RQ-2140 is completed." once
+  - read back: Priya's thread shows one short line saying the request is done, once
 proof: none
 ```
 
@@ -507,8 +560,8 @@ given:
   - RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with her colleague Joe on Cc
 when: Sam assigns RQ-2190 to himself
 then:
-  - one email goes as a reply-all in Kim's mail thread, to Kim and Joe, with the subject "Re: NDA for Kestrel [RQ-2190]"
-  - the email says in bold "Sam has picked this up", with one plain sentence under it and no link to the requester view
+  - one plain email goes as a reply-all in Kim's mail thread, to Kim and Joe, with the subject as Kim sent it, Re: NDA for Kestrel
+  - the email says briefly, in Clavia's words, that Sam has picked up RQ-2190, with **Assigned to:** not assigned yet → Sam, View Request ↗ and the sign-off
   - read back: the mail thread holds that one email, and Kim's requester view shows the same step
 proof: none
 ```
@@ -565,11 +618,25 @@ given:
   - RQ-2302 came from Priya's post in the Teams channel Sales deals; RQ-2301 came from her Teams form
 when: Sam assigns both to himself, writes an internal note on RQ-2302, and shares a draft on RQ-2301
 then:
-  - a reply to Priya's post in Sales deals says "Sam has picked this up"
-  - Priya's 1:1 chat with Clavia gets "Sam has picked up RQ-2301", naming the request
+  - a reply to Priya's post in Sales deals says, in one plain line, that Sam has picked it up
+  - Priya's 1:1 chat with Clavia gets one plain line naming RQ-2301 and saying Sam has picked it up
   - neither Sam's note nor the draft is sent, and no file leaves the app
   - read back: RQ-2301's requester view lists the draft; Priya's chat holds no file
 proof: none
+```
+
+```example
+id: legal-activity.post-update-to-channel.x.kims-request-goes-back-to-the-queue
+rules: [legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason]
+case: outside-value
+states: []
+given:
+  - RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with Joe on Cc, and is In progress with Sam
+when: Sam moves RQ-2190 back to New, giving the reason "needs a senior lawyer"
+then:
+  - one plain email goes reply-all to Kim and Joe, with the subject as Kim sent it, saying RQ-2190 has gone back to the legal queue, with the reason on the same line, and View Request ↗
+  - read back: the thread holds that one email
+proof: proof.a-move-back-to-the-queue-is-emailed-with-its-reason
 ```
 
 ## 4. Ripple
@@ -630,11 +697,11 @@ answer: the third option, not the recommendation, Nishtha Sharma on 2026-11-21 -
 ```question
 id: q.legal-activity-channel-an-update-posted-once
 blocks: [legal-activity.post-update-to-channel.r.legals-own-message-goes-once, legal-activity.post-update-to-channel.r.an-update-that-cannot-be-posted]
-ask: An update must reach the thread once - not twice for a message legal-activity.send-reply-to-channel already sent, and not lost when Slack is down. How?
-options: [a sent mark on the line, set by whichever run posts it first, and a retry until the post lands; no mark, and a lost post is lost; a queue of its own per request]
-recommended: a sent mark on the line, set by whichever run posts it first, and a retry until the post lands
-default_if_no_answer: a sent mark on the line, set by whichever run posts it first, and a retry until the post lands
-door: two-way
+ask: An update must reach the thread once: not twice for a message the reply send already posted, not with no room shown, and not lost when Slack is down. How?
+options: [one sent mark on the line, shared by the reply send and the update run and set under the run's claim; the update run never posts a line that holds the mark or is marked not sent; a failed update is marked not sent with Try again and the assignee is told | a sent mark on the line, set by whichever run posts it first, and a retry until the post lands | no mark, and a lost post is lost | a queue of its own per request]
+recommended: one sent mark on the line, shared by the reply send and the update run and set under the run's claim; the update run never posts a line that holds the mark or is marked not sent; a failed update is marked not sent with Try again and the assignee is told
+default_if_no_answer: wait
+door: one-way
 level: edge
 who: engineering
 status: open
@@ -684,3 +751,4 @@ seen: chat 2026-11-24, Aashima Chopra "In email if there is update it would be s
 seen: chat 2026-11-24, Aashima Chopra "ask me later again"
 answer: none
 ```
+

@@ -3,7 +3,7 @@ id: ai-agent-user-setting
 kind: thing
 title: A person's profile (the enterprise chat app's user setting)
 part: part-9-settings
-features: [feat.settings-app]
+features: [feat.settings-app, feat.intake-channels]
 stored_as: ai_agent_user_setting
 parent: none
 held_by: []
@@ -26,6 +26,14 @@ that store on 2026-11-16 (dec.2026-11-16.the-profile-is-kept-on-the-enterprise-c
 page lists only the four fields Legal Brain reads and writes; whatever else that app keeps on the
 row is that app's and is not read here.
 
+**A digest time may join it (not built).** Nishtha Sharma asked on 2026-11-27 that each person pick
+when their daily digest arrives, any time of the day, on Clavia's Settings (ai-agent-user-setting.set-digest-time). Its row below,
+ai-agent-user-setting.f.digest-time, is where the book recommends keeping it; whether it is kept on
+this row at all is the one-way q.ai-agent-user-setting-where-the-digest-time-is-kept. Since
+2026-12-01 four switches join it, one for Slack and Teams and one for email for each of the digest
+and the assignment message (dec.2026-12-01.digest-and-assignment-by-email-person-picks); they are
+kept wherever the digest time is.
+
 **Nothing in Legal Brain's chat reads the name or the instructions yet.** They are stored so the chat
 agent can read them later. Whether and how it does is open with the PM
 (ai-agent-user-setting.r.the-chat-reads-the-profile, q.ai-agent-user-setting-the-chat-reads-the-profile).
@@ -33,11 +41,16 @@ agent can read them later. Whether and how it does is open with the PM
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| ai-agent-user-setting.f.id | row id | `id` | text | yes | no | n/a: it is the person's platform user id, and people are platform users, not a thing of this book (dec.2026-10-31.intake-people-are-platform-users) | the row's own id, which is the person's platform user id. The save sets it on the server from the signed-in caller, so one person has one row and no caller can name another person's row | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Make or update the person's own profile row" · fe:data/userProfile.ts "/** The person's own row: its id is their platform user id. */" |
-| ai-agent-user-setting.f.full-name | full name | `fullName` | text | no | yes | n/a: words, not an id | the person's full name as they set it on Settings › General, spaces at the ends taken off, at most 120 characters. Blank or missing means the screens show the person's platform username instead. The rail's name shows it | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "String v = field == 'instructions' ? raw : raw.trim()" · fe:data/userProfile.ts "fullName: text(row?.fullName).trim()" |
+| ai-agent-user-setting.f.id | row id | `id` | text | yes | no | n/a: it is the person's platform user id, and people are platform users, not a thing of this book (dec.2026-10-31.intake-people-are-platform-users) | the row's own id, which is the person's platform user id. The save sets it on the server from the signed-in caller, so one person has one row and no caller can name another person's row | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "Make or update the person's own profile row" · fe:data/userProfile.ts "/** The person's own row: its id is their platform user id. */" |
+| ai-agent-user-setting.f.full-name | full name | `fullName` | text | no | yes | n/a: words, not an id | the person's full name as they set it on Settings › General, spaces at the ends taken off, at most 120 characters. Blank or missing means the screens show the person's platform username instead. The rail's name shows it | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "String v = field == 'instructions' ? raw : raw.trim()" · fe:data/userProfile.ts "fullName: text(row?.fullName).trim()" |
 | ai-agent-user-setting.f.alias | what Clavia calls them | `alias` | text | no | yes | n/a: words, not an id | the name the person wants Clavia to call them, as set on Settings › General, spaces at the ends taken off, at most 120 characters. Blank or missing means the screen shows the platform username. Nothing in Legal Brain's chat reads it yet (ai-agent-user-setting.r.the-chat-reads-the-profile) | fe:data/userProfile.ts "what Clavia calls the person — the enterprise chat's" · fe:data/userProfile.ts "alias: text(row?.alias).trim()" |
-| ai-agent-user-setting.f.instructions | instructions for Clavia | `instructions` | text | no | yes | n/a: words, not an id | standing instructions the person wants Clavia to keep in mind in every chat, kept exactly as typed, at most 8000 characters. Marked personal on the cautious side: a person may write anything about themselves here. Nothing in Legal Brain's chat reads it yet (ai-agent-user-setting.r.the-chat-reads-the-profile) | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "int limit = field == 'instructions' ? 8000 : 120" · fe:data/userProfile.ts "instructions: text(row?.instructions)," |
-| ai-agent-user-setting.f.user-id | user id | `userId` | text | yes | no | n/a: it is the person's platform user id, not a thing of this book (dec.2026-10-31.intake-people-are-platform-users) | the person's platform user id again, written with every save beside the field saved, the same value as the row id | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "properties.userId" |
+| ai-agent-user-setting.f.instructions | instructions for Clavia | `instructions` | text | no | yes | n/a: words, not an id | standing instructions the person wants Clavia to keep in mind in every chat, kept exactly as typed, at most 8000 characters. Marked personal on the cautious side: a person may write anything about themselves here. Nothing in Legal Brain's chat reads it yet (ai-agent-user-setting.r.the-chat-reads-the-profile) | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "int limit = field == 'instructions' ? 8000 : 120" · fe:data/userProfile.ts "instructions: text(row?.instructions)," |
+| ai-agent-user-setting.f.user-id | user id | `userId` | text | yes | no | n/a: it is the person's platform user id, not a thing of this book (dec.2026-10-31.intake-people-are-platform-users) | the person's platform user id again, written with every save beside the field saved, the same value as the row id | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "properties.userId" |
+| ai-agent-user-setting.f.digest-time | daily digest time | `digestTime` | text | no | no | n/a: words, not an id | not built yet (`ours: no-code-yet`). The time of day the person's daily digest arrives, any time of the day, to the minute, as the person picks it on Clavia's Settings, read in the person's own time zone; empty means the default time (ai-agent-user-setting.set-digest-time.r.the-time-before-they-pick). Set only by ai-agent-user-setting.set-digest-time. Whether it is kept on this row at all is q.ai-agent-user-setting-where-the-digest-time-is-kept | pm:request-2026-11-27-assignment-and-daily-digest.md "Person picks the time" · pm:answers.md "lets keep it any time they can pick throughout the day" |
+| ai-agent-user-setting.f.digest-in-slack-and-teams | daily digest in Slack and Teams | `digestInSlackAndTeams` | bool | no | no | n/a: a yes or no, not an id | not built yet (`ours: no-code-yet`). Whether the person's daily digest comes in Slack and Teams, as the person sets it in their notification settings on Clavia's Settings; empty means on (ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message). Set only by ai-agent-user-setting.set-digest-time. Whether it is kept on this row at all goes with q.ai-agent-user-setting-where-the-digest-time-is-kept | pm:request-2026-12-01-digest-and-assignment-by-email.md "Person picks per channel (Recommended)" · pm:request-2026-12-01-digest-and-assignment-by-email.md "email is on by default only for people Clavia can't find in Slack or Teams" |
+| ai-agent-user-setting.f.digest-by-email | daily digest by email | `digestByEmail` | bool | no | no | n/a: a yes or no, not an id | not built yet (`ours: no-code-yet`). Whether the person's daily digest also comes by email, from legal's connected mailbox to their login email, as the person sets it in their notification settings on Clavia's Settings; empty means on only while Clavia cannot find the person in a connected Slack or Teams by their login email, worked out each time the digest goes (ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message). Set only by ai-agent-user-setting.set-digest-time. Whether it is kept on this row at all goes with q.ai-agent-user-setting-where-the-digest-time-is-kept | pm:request-2026-12-01-digest-and-assignment-by-email.md "Person picks per channel (Recommended)" · pm:request-2026-12-01-digest-and-assignment-by-email.md "email is on by default only for people Clavia can't find in Slack or Teams" |
+| ai-agent-user-setting.f.assignment-in-slack-and-teams | assignment message in Slack and Teams | `assignmentInSlackAndTeams` | bool | no | no | n/a: a yes or no, not an id | not built yet (`ours: no-code-yet`). Whether the person's assignment message (legal-activity.tell-the-assignee) comes in Slack and Teams, as the person sets it in their notification settings on Clavia's Settings; empty means on (ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message). Set only by ai-agent-user-setting.set-digest-time. Whether it is kept on this row at all goes with q.ai-agent-user-setting-where-the-digest-time-is-kept | pm:request-2026-12-01-digest-and-assignment-by-email.md "Person picks per channel (Recommended)" · pm:request-2026-12-01-digest-and-assignment-by-email.md "email is on by default only for people Clavia can't find in Slack or Teams" |
+| ai-agent-user-setting.f.assignment-by-email | assignment message by email | `assignmentByEmail` | bool | no | no | n/a: a yes or no, not an id | not built yet (`ours: no-code-yet`). Whether the person's assignment message also comes by email, from legal's connected mailbox to their login email, as the person sets it in their notification settings on Clavia's Settings; empty means on only while Clavia cannot find the person in a connected Slack or Teams by their login email, worked out each time the message goes (ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message). Set only by ai-agent-user-setting.set-digest-time. Whether it is kept on this row at all goes with q.ai-agent-user-setting-where-the-digest-time-is-kept | pm:request-2026-12-01-digest-and-assignment-by-email.md "Person picks per channel (Recommended)" · pm:request-2026-12-01-digest-and-assignment-by-email.md "email is on by default only for people Clavia can't find in Slack or Teams" |
 
 ## 3. States
 None: a profile row has no status. It exists from the person's first save.
@@ -56,11 +69,17 @@ thing of this book (dec.2026-10-31.intake-people-are-platform-users).
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Save my full name, what Clavia calls me, or my instructions](../../answers/ai-agent-user-setting-save-profile-field.md).
+**What happens when someone acts on it:** [Save my full name, what Clavia calls me, or my instructions](../../answers/ai-agent-user-setting-save-profile-field.md), [Set my daily digest on Clavia's Settings, whether it comes and the time of day it arrives](../../answers/ai-agent-user-setting-set-digest-time.md).
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
 Nothing on another thing reaches it.
+
+**Its own actions that other things start:**
+
+| started by | runs | full answer |
+|---|---|---|
+| Channel (outside) (`actor.channel`) | ai-agent-user-setting.set-digest-time | [open](../../answers/ai-agent-user-setting-set-digest-time.md) |
 
 <!-- made by build.py: end -->
 
@@ -86,7 +105,7 @@ examples: [ai-agent-user-setting.x.ana-has-one-row]
 proofs: []
 sources:
   - pm:answers.md "the enterprise chat app's own record ai_agent_user_setting, one row per person"
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "the signed-in person's own ai_agent_user_setting row"
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "the signed-in person's own ai_agent_user_setting row"
   - fe:data/userProfile.ts "/** The person's own row: its id is their platform user id. */"
 ```
 
@@ -186,8 +205,9 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | n/a: the row is made by the person's first save, which is ai-agent-user-setting.save-profile-field, an update | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Make or update the person's own profile row" |
-| update | ai-agent-user-setting.save-profile-field | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Make or update the person's own profile row" |
+| create | n/a: the row is made by the person's first save, which is ai-agent-user-setting.save-profile-field, an update | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "Make or update the person's own profile row" |
+| update | ai-agent-user-setting.save-profile-field | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "Make or update the person's own profile row" |
+| update | ai-agent-user-setting.set-digest-time | pm:request-2026-11-27-assignment-and-daily-digest.md "Person picks the time" |
 | delete | n/a: nothing in Legal Brain deletes a profile row; what happens to it when a person leaves is q.ai-agent-user-setting-keep-and-erase | fe:data/userProfile.ts "export function useSaveProfileField() {" |
 | archive | n/a: a profile row has no archived state | fe:data/userProfile.ts "export function useSaveProfileField() {" |
 | restore | n/a: nothing takes a row away, so nothing puts it back | fe:data/userProfile.ts "export function useSaveProfileField() {" |
@@ -198,12 +218,13 @@ proof: none
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| ai-agent-user-setting.history.none | ai-agent-user-setting.save-profile-field | none: the save writes the profile row and nothing beside it, no activity, audit or log row of Legal Brain's own | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Make or update the person's own profile row" |
+| ai-agent-user-setting.history.none | ai-agent-user-setting.save-profile-field | none: the save writes the profile row and nothing beside it, no activity, audit or log row of Legal Brain's own | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "Make or update the person's own profile row" |
+| ai-agent-user-setting.history.digest-time | ai-agent-user-setting.set-digest-time | none: picking a digest time writes no activity, audit or log row | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | pm:request-2026-11-27-assignment-and-daily-digest.md "Person picks the time" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| ai-agent-user-setting.keep.until-the-pm-says | A profile row is kept for as long as the enterprise chat app keeps it. Legal Brain never deletes one, and a blank save leaves the row with a blank value rather than taking it away. What happens to a person's full name, the name Clavia calls them and their instructions when they leave the company, or ask for them to be erased, is not decided: q.ai-agent-user-setting-keep-and-erase, for the PM. | n/a: no duty in goals-duties-cost.md names a person's profile | fe:data/userProfile.ts "export function useSaveProfileField() {" · be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "skipIfBlank" |
+| ai-agent-user-setting.keep.until-the-pm-says | A profile row is kept for as long as the enterprise chat app keeps it. Legal Brain never deletes one, and a blank save leaves the row with a blank value rather than taking it away. What happens to a person's full name, the name Clavia calls them and their instructions when they leave the company, or ask for them to be erased, is not decided: q.ai-agent-user-setting-keep-and-erase, for the PM. | n/a: no duty in goals-duties-cost.md names a person's profile | fe:data/userProfile.ts "export function useSaveProfileField() {" · be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "skipIfBlank" |
 
 ## 13. Conflicts
 None: the code, the PM request and Harshal Kotti's words agree on where the profile is kept and

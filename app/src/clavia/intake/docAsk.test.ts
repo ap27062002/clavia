@@ -18,6 +18,10 @@ describe('Ask Clavia on a request document', () => {
     expect(askPlaceFor({ ...doc, id: 'e_doc2' }).chatSource).not.toBe(place.chatSource)
   })
 
+  it('hints the box as the book has it: Ask, or type / for skills (screen.request-doc-ask.send, LB-1285)', () => {
+    expect(askPlaceFor(doc).placeholder).toBe('Ask, or type / for skills')
+  })
+
   it('starts a chat naming the request, the document and its version, and the web’s tools', () => {
     const context = requestDocContext(doc)
     expect(context).toContain('Request: RQ-2027')

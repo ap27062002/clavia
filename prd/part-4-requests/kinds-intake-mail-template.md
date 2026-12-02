@@ -1,23 +1,23 @@
 ---
 id: kind.intake-mail-template
 kind: kinds
-title: The mail templates Clavia sends from legal's shared address
-of: the template each mail Clavia sends is made from; where the templates are kept is q.legal-request-mail-where-templates-live
+title: The situations Clavia writes an email for from legal's shared address
+of: the situation an email Clavia sends answers; since 2026-12-01 none is a template (dec.2026-12-01.emails-are-plain-and-written-freely)
 closed: no
 status: draft
 ---
 
-# The mail templates Clavia sends from legal's shared address
+# The situations Clavia writes an email for from legal's shared address
 
 ## 1. What the list is
-Every mail Clavia sends from legal's shared address, in Outlook or in Gmail, is made from a
-template, one template for each kind of mail (legal-request.post-request-created-message.r.every-mail-is-made-from-a-template).
-Each has fixed wording and layout, with spaces Clavia fills with the request's own details when it
-sends. The same template serves Outlook and Gmail. Aashima Chopra named the list on 2026-11-24 by
-example, so it is not closed: a new kind of mail gets a new row. On 2026-11-24 the file-ask template
-was added and the outside-sender template was taken out of use. The look and wording of each
-template will come later from the prototype; no prototype page holds them yet, so this page quotes
-none. Nothing is built.
+The situations Clavia sends an email for, from legal's shared address, in Outlook or in Gmail. Since
+2026-12-01 none of them is a template: Clavia writes every email freely, to fit what was asked and
+what happened, in one plain format (legal-request.post-request-created-message.r.every-mail-is-made-from-a-template,
+dec.2026-12-01.emails-are-plain-and-written-freely; pm:request-2026-12-01-plain-email-format.md "It is not a list of fixed email types or templates to pick from."). The rows stay only to
+name each situation and the action that sends it, and their ids keep the old word template. Until
+then each was a template with fixed wording and layout, named by Aashima Chopra on 2026-11-24 by
+example; the list is not closed. On 2026-11-24 the file-ask situation was added and the
+outside-sender one taken out of use. Nothing is built.
 
 ## 2. Kinds
 | id | value stored | label | status | calls actions | stores links | outside effect | listens to | source |
@@ -33,5 +33,5 @@ none. Nothing is built.
 | kind.intake-mail-template.file-ask | `file-ask` | Add this file? | planned | legal-activity.take-channel-reply | n/a: it names the request it was sent for, by number, in its spaces; Clavia asks whether to add a file from a reply, and whether it is a new version (dec.2026-11-24.clavia-asks-before-adding-a-mail-file) | yes | n/a: a template is not a trigger | pm:answers.md "Ask first, like Slack" |
 
 ## 3. Open questions
-Where the templates are kept, fixed in the app or stored so an admin can edit them, is
-q.legal-request-mail-where-templates-live, on legal-request.post-request-created-message.
+None. Where the templates were to be kept (q.legal-request-mail-where-templates-live) is overtaken:
+there are no templates since 2026-12-01.

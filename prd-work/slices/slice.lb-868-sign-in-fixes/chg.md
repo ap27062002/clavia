@@ -16,7 +16,7 @@ LB-868. The rows are in the book (chg.2026-11-16.lb-868-sign-in-fixes); the code
 | id | added, changed or removed | page | what |
 |---|---|---|---|
 | screen.login.error | changed | screens/part-1-chat.md | target text kept; the code must follow it; why: rule-differs:screen.login.error.wrapped-message, t.01, t.02, t.03, t.11 |
-| screen.login.continue | changed | screens/part-1-chat.md | target text kept; the code must follow it; why: Atlas LB-868, asked in the build session on 2026-11-16 |
+| screen.login.continue | changed | screens/part-1-chat.md | target text kept; the code must follow it; why: the request of Atlas LB-868, "Login Page \| UI Issues", asked by Harshal Baban Kotti on 2026-11-16 |
 | screen.forgot-password.send | changed | screens/part-1-chat.md | target text kept; the code must follow it; why: rule-differs:screen.login.error.wrapped-message, t.04 |
 | screen.update-password.new-password | changed | screens/part-1-chat.md | target text kept; the code must follow it; why: rule-differs:screen.update-password.new-password.rule-list, t.06 |
 | screen.update-password.confirm-password | changed | screens/part-1-chat.md | target text kept; the code must follow it; why: rule-differs:screen.update-password.new-password.rule-list, t.06 |

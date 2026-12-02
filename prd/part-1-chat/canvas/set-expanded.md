@@ -85,7 +85,7 @@ branches, and only the first and the last of those are this action; the middle o
 next rule.
 
 #### canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen · A playbook opened from a list has no way back to sitting beside anything
-**While** a playbook was opened full screen from a list or from its link, **the system shall** show no full-screen control on it at all, offering Edit with Chat instead to its owner, so such a canvas can never be put beside the conversation; and the branch of the playbook's own toggle that would take Edit with Chat from the full-screen control cannot be reached, because nothing anywhere puts a canvas opened from a list out of full screen.
+**While** a playbook was opened full screen from a list, **the system shall** show no full-screen control on it at all, offering Edit with Chat instead to its owner, so such a canvas can never be put beside the conversation; and the branch of the playbook's own toggle that would take Edit with Chat from the full-screen control cannot be reached, because nothing anywhere puts a canvas opened from a list out of full screen.
 
 ```rule
 id: canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen
@@ -94,7 +94,7 @@ uses: [canvas.f.expanded, canvas.f.from-list]
 cases: []
 states: [canvas.s.full-screen]
 status: today
-decision: none
+decision: dec.2026-11-29.b-the-playbook-link-page-is-its-own-page
 questions: [q.canvas-a-list-canvas-can-never-leave-full-screen]
 examples: [canvas.set-expanded.x.a-playbook-opened-from-a-list-can-never-leave-full-screen]
 proofs: []
@@ -106,7 +106,7 @@ sources:
 ```
 
 **Why the branch cannot be reached, traced rather than asserted.** Every way of opening from a list
-— the Playbooks address, the link page and a project page's item — sets full screen on at the same moment as they set the from-a-list mark, so such a canvas starts full
+— the Playbooks address and a project page's item — sets full screen on at the same moment as they set the from-a-list mark, so such a canvas starts full
 screen. Three calls in the app can put full screen off: the playbook toggle's last branch, which is
 reached only when the canvas is **not** from a list; the Escape handler, which leaves full screen
 only when the canvas is **not** from a list and otherwise closes it; and any other open, which sets full screen

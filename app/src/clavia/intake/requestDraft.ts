@@ -5,7 +5,7 @@
 // short question at a time for what is still missing; Submit sends it. A
 // standard mutual NDA on our template needs no lawyer, and goes straight out.
 import { COUNTERPARTIES, CONTACTS, DEALS, type Counterparty, type DocBlock, type IntakeRequest } from '@/clavia/data/intake'
-import type { Template } from '@/clavia/data/templates'
+import { wordingInUse, type Template } from '@/clavia/data/templates'
 import type { TraceStep } from '@/clavia/chat/types'
 import { signedInName } from '@/data/signedInName'
 
@@ -280,9 +280,11 @@ export const selfSay = (d: RequestDraft) =>
 /* a template filled in, as a document's blocks; a blank still to fill is marked */
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 export function draftBlocks(t: Template, vals: Record<string, string>): DocBlock[] {
-  const label = (k: string) => t.fields.find((f) => f.key === k)?.label ?? k
+  // documents are drafted from the last published version (legal-template.r.drafts-come-from-the-published-version)
+  const w = wordingInUse(t) ?? { blocks: t.blocks, fields: t.fields }
+  const label = (k: string) => w.fields.find((f) => f.key === k)?.name ?? k
   const txt = (s: string) => esc(s).replace(/\{\{([a-z0-9_]+)\}\}/gi, (_, k: string) => (vals[k] ? esc(vals[k]) : `<mark>[${esc(label(k))}]</mark>`))
-  return [{ t: 'h1', v: esc(t.name) }, ...t.body.filter((b) => ('h' in b ? b.h : b.p).trim()).map((b): DocBlock => ('h' in b ? { t: 'h2', v: txt(b.h) } : { t: 'p', v: txt(b.p) }))]
+  return [{ t: 'h1', v: esc(t.name) }, ...w.blocks.filter((b) => ('h' in b ? b.h : b.p).trim()).map((b): DocBlock => ('h' in b ? { t: 'h2', v: txt(b.h) } : { t: 'p', v: txt(b.p) }))]
 }
 
 const PIPE: Record<string, string[]> = {

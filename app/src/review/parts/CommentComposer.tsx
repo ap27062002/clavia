@@ -1,5 +1,5 @@
-import { Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import Ring from '@/clavia/shared/Ring'
 
 /**
  * A Word comment drafted on the card, as www's SuggestionComposer draws it: a bordered box with a
@@ -61,7 +61,7 @@ export default function CommentComposer({
           Cancel
         </button>
         <button className="word-cp-solid-button" disabled={isSending || !draft.trim()} onClick={() => void send()} type="button">
-          {isSending ? <Loader2 aria-hidden className="animate-spin" /> : null}
+          {isSending ? <Ring /> : null}
           {submitLabel}
         </button>
       </div>

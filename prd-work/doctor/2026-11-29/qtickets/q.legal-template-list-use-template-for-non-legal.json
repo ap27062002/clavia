@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-3-templates",
+ "feature": "feat.templates-list",
+ "priority": "high",
+ "done_when": [
+  "The PM picks one option",
+  "The answer is saved in the book"
+ ],
+ "title": "Does the Templates list offer Use Template, and to whom",
+ "why": "The PM answers this. The request gave Use Template to everyone who sees a published template. Since 27 Nov the book offers it in the Templates row menu to no one.",
+ "question": "Should the Templates list's row menu offer Use Template, and to whom?",
+ "options": [
+  "No one. A document is drafted from a template only through Intake, as the book says since 27 Nov.",
+  "Everyone who may see a Published template, people outside Legal included, as the request's role table says.",
+  "Legal roles only. Someone outside Legal drafts from a template only through a request."
+ ],
+ "now": "Open in the slice. The slice recommends option A.",
+ "book": [
+  "feat.templates-list.scope.row-menu"
+ ],
+ "book_id": "feat.templates-list.scope.row-menu",
+ "key": "question:q.legal-template-list-use-template-for-non-legal",
+ "details": [
+  "Slice question q.legal-template-list-use-template-for-non-legal, a one-way door",
+  "Answered by product",
+  "The exact words and options are in the slice's questions file"
+ ]
+}

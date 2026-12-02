@@ -16,6 +16,8 @@
 // The agent needs no DEPLOYMENT for this route: the callables route reaches it from `agentId`
 // alone. It learns what to do from its intake-drafting skill, and builds the draft with its
 // update_draft tool (`Legal Intake | Update Draft`), which stamps the draft with this chat's id.
+import Ring from '@/clavia/shared/Ring'
+import PageLoader from '@/clavia/shared/PageLoader'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -82,7 +84,12 @@ function Opening({ onStart }: { onStart: () => void }) {
   const start = (text: string, extra?: ComposerExtra): Promise<boolean> | false => {
     if (taken.current) return false
     const files = extra?.attachments
-    sendMessage({ message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text), ...(files?.length ? { attachments: files } : {}) })
+    sendMessage({
+      message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text),
+      ...(files?.length ? { attachments: files } : {}),
+      // the tagged resources by type and id, sent as the message's `mentions` (chat-thread.tag-in-an-ask)
+      ...(extra?.mentions?.length ? { referenceMentions: extra.mentions } : {}),
+    } as Parameters<typeof sendMessage>[0])
     setPending(true)
     return new Promise<boolean>((resolve) => {
       const t = setTimeout(() => done(false), 8000)
@@ -122,6 +129,7 @@ function Opening({ onStart }: { onStart: () => void }) {
           ariaLabel="Write a message"
           placeholder="Write a message…"
           copilot={{ agentId: CLAVIA_AGENT_ID }}
+          surface="new_chat"
           onSend={(text, extra) => start(text, extra)}
         />
       </div>
@@ -161,7 +169,13 @@ function Head({ onHide }: { onHide: (hidden: boolean) => void }) {
   const [commenting, setCommenting] = useState(false)
   const filesView = draft?.view
   const title = chatCase?.title ?? draft?.view?.title ?? draft?.title ?? 'New request'
+  // a saved chat still being read: the ring, not "New request" and $0.00 (LB-571)
+  const reading = !!chatCase?.loading && !chatCase.title
   const open = (anchor: HTMLElement, items: MenuEntry[]) => setMenu({ anchor, items })
+  // the name's own press closes the menu it opened, while the More menu still opens unconditionally
+  // (chat-thread.r.the-name-menu-closes-on-a-second-press)
+  const toggle = (anchor: HTMLElement, items: MenuEntry[]) =>
+    setMenu((m) => (m?.anchor === anchor ? null : { anchor, items }))
 
   const titleItems: MenuEntry[] = [
     chatCase
@@ -227,15 +241,17 @@ function Head({ onHide }: { onHide: (hidden: boolean) => void }) {
           aria-haspopup="menu"
           onClick={(e) => {
             e.stopPropagation()
-            open(e.currentTarget, titleItems)
+            // the press that opened the name menu is the press that closes it
+            // (chat-thread.r.the-name-menu-closes-on-a-second-press)
+            toggle(e.currentTarget, titleItems)
           }}
         >
-          <span className="thread-title-text">{title}</span>
+          <span className="thread-title-text">{reading ? <Ring label="Opening this chat…" /> : title}</span>
           <span className="caret" aria-hidden="true" />
         </button>
         <div className="presence" />
         <div className="thread-cost">
-          <CostButton total={chatCase?.cost ?? 0} />
+          {reading ? <Ring /> : <CostButton total={chatCase?.cost ?? 0} />}
         </div>
         <div className="thread-share">
           {chatCase ? (
@@ -346,6 +362,8 @@ export default function AssistantScreen({ chatId }: {
         <CaseSendWatch onCanSend={setCanSend} />
         {!started && <Opening onStart={begin} />}
         {/* mounted from the start so sendMessage works; shown once the first message is sent */}
+        {/* the chat stays hidden while its access is checked: the ring and words in its place (LB-571) */}
+        {started && hiding && <PageLoader label="Opening this chat…" />}
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-own-composer="true" hidden={!started || hiding}>
           <ClaviaAvatars root={chatBox} />
           <SkippedAnswers root={chatBox} />

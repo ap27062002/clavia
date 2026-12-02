@@ -40,8 +40,8 @@ that confirmation, so what LB-642 built is half right: the guard is gone for goo
 has to be refused rather than let in.
 
 The PM kept the Undo on 2026-11-02; on 2026-11-14 (Atlas LB-599) Harshal Kotti took it out: the
-dialog is the one check, and a confirmed delete goes out at once. The PM asked for one history row of ids. The history row is
-the gap: today none is written (f.playbook-delete-writes-no-history). Delete left the list's row
+dialog is the one check, and a confirmed delete goes out at once. The PM asked for one history row of ids. Since 2026-11-30 a
+real delete writes it to OBJ_lb_playbook_history (obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-writes-one-history-row). Delete left the list's row
 menu in LB-309; LB-212 put it back. Today the row shows it to the owner only, while the decided
 rule adds a Legal Admin (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The
 list's Delete and the title menu's Delete open the same dialog
@@ -49,9 +49,9 @@ list's Delete and the title menu's Delete open the same dialog
 
 Two facts about the code, which are not rules. Since version 4 of the automation (LB-301), and still in version 5 (LB-642), the clause
 delete and the version delete each take 500 rows a page and go round until none is left
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "While clause rows are left"). If rows are still left when the rounds run out, the playbook row
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "While clause rows are left"). If rows are still left when the rounds run out, the playbook row
 is not removed and the answer says to delete again
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "some of its clause or version rows are still left. Delete again to finish."). And the steps
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "some of its clause or version rows are still left. Delete again to finish."). And the steps
 are not one transaction, so a failure part way leaves some rows gone (obj-lb-playbook.lb-playbook-archive-delete.r.a-failed-step-stops-the-run).
 
 (from [part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md))
@@ -199,7 +199,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 6. History rows it writes
 
-- [obj-lb-playbook.history.playbook-events](../part-2-playbooks/obj-lb-playbook/00-about.md): one playbook history row each (decided), of a kind from kinds-playbook-history.md: kind.playbook-history.deleted, kind.playbook-history.restored, kind.playbook-history.owner-changed. Each carries who acted, as a platform user id, and when. Where the row is stored is the developers' call. **Today none is written**. Copies: obj-lb-playbook.f.playbook-key · obj-lb-playbook.f.owner-user-id · obj-lb-playbook-version.f.number. Name readable after the target is deleted: no: the row keeps ids only, never a name or an email, so after a delete the screen shows the plain deleted state (conv.deleted-link.r.a-deleted-link-reads-as-deleted). Kept for: for ever, ids only; a person who is erased keeps their id and the screen shows Deleted user (q.obj-lb-playbook-history-kept-for).
+- [obj-lb-playbook.history.playbook-events](../part-2-playbooks/obj-lb-playbook/00-about.md): one playbook history row each (decided), of a kind from kinds-playbook-history.md: kind.playbook-history.deleted, kind.playbook-history.restored, kind.playbook-history.owner-changed. Each carries who acted, as a platform user id, and when. They are kept in OBJ_lb_playbook_history (dec.2026-11-30.playbook-history-rows-live-in-their-own-object): a real delete and a restore write theirs; a change of owner is not built, so none of that kind is written yet. Copies: obj-lb-playbook.f.playbook-key · obj-lb-playbook.f.owner-user-id · obj-lb-playbook-version.f.number. Name readable after the target is deleted: no: the row keeps ids only, never a name or an email, so after a delete the screen shows the plain deleted state (conv.deleted-link.r.a-deleted-link-reads-as-deleted). Kept for: for ever, ids only; a person who is erased keeps their id and the screen shows Deleted user (q.obj-lb-playbook-history-kept-for).
 - A person's history row of type Deleted (kind.playbook-history.deleted); see [kind.playbook-history.deleted](../part-2-playbooks/kinds-playbook-history.md).
 
 ## 7. Other cases

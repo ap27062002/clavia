@@ -8,7 +8,7 @@ feature: feat.chat-threads.scope.delete
 who_may: [actor.lawyer, actor.requester]
 started_from: [screen.title.delete]
 started_by: []
-touches: [chat-turn.l.artifact-thread, obj-lb-playbook.l.chat]
+touches: [chat-turn.l.artifact-thread, obj-lb-playbook.l.chat, legal-template.l.conversation, legal-review-chat.l.chat-thread]
 writes_fields: []
 writes_history: []
 edits_kinds: []
@@ -201,6 +201,8 @@ proof: none
 |---|---|---|---|---|---|---|
 | chat-thread.remove~chat-turn.l.artifact-thread | chat-turn.l.artifact-thread | cascade | a turn whose card points back at this conversation is inside this conversation, so it goes with it: the card and the turn are deleted together and no card is left pointing at a conversation that has gone. The only card of this shape is the one the intake flow puts on its own replies, whose address is its own conversation | chat-thread.remove.r.takes-its-turns | today | see chat-thread.remove.r.takes-its-turns |
 | chat-thread.remove~obj-lb-playbook.l.chat | obj-lb-playbook.l.chat | clear | when the deleted chat is the one a playbook keeps the id of, the playbook's chat id is cleared, so the next Edit with chat on it starts a new chat. This holds for every Delete of that chat: the one in its title menu and the one in a History row's menu (chat-thread.r.a-row-menu-pins-renames-and-deletes). Not built yet: the playbook keeps no chat id today (obj-lb-playbook.f.chat-id) | obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id | decided | pm:answers.md "when the chat is deleted the id is cleared and the next Edit with chat starts a new one" |
+| chat-thread.remove~legal-template.l.conversation | legal-template.l.conversation | clear | when the deleted chat is a template's conversation (or the conversation of several templates made in it), each template's link clears, the next Edit with Chat on it starts a new conversation as for a template with none (chat-thread.template-thread.r.a-template-with-no-conversation-gets-one), and its share list is kept on that new conversation. The chat's Delete in its title menu and in a History row's menu are the same delete | legal-template.r.a-deleted-conversation-clears-the-link | decided | pm:answers.md "the link clears; Edit with Chat starts a new conversation, as for a template with none, and the share list is kept on it" |
+| chat-thread.remove~legal-review-chat.l.chat-thread | legal-review-chat.l.chat-thread | clear | when the deleted chat holds review tables, each table keeps working, and its next Edit with Chat starts a new chat that becomes its chat | legal-review-table.r.a-deleted-chat-leaves-the-table-working | decided | see legal-review-table.r.a-deleted-chat-leaves-the-table-working |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |

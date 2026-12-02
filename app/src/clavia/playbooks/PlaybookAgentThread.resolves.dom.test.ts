@@ -48,7 +48,15 @@ vi.mock('@/data/chatCase', () => ({
 vi.mock('@/clavia/assistant/agent', () => ({ CLAVIA_AGENT_ID: 'agent-1', CLAVIA_COPILOT: {} }))
 vi.mock('@/clavia/chat/CopilotDock', () => ({ default: () => null }))
 vi.mock('@/clavia/chat/chatStart', () => ({ CONVERSATION_PLACEHOLDER: 'Write a message…' }))
-vi.mock('@/clavia/chat/CaseChatHeader', () => ({ default: () => null }))
+// the header's access check answers "allowed" at once, as the real one does for the chat's owner
+vi.mock('@/clavia/chat/CaseChatHeader', async () => {
+  const { useEffect } = await import('react')
+  function CaseChatHeader({ onHide }: { onHide?: (hide: boolean) => void }) {
+    useEffect(() => onHide?.(false), [onHide])
+    return null
+  }
+  return { default: CaseChatHeader }
+})
 vi.mock('@/clavia/chat/ClaviaAvatars', () => ({ default: () => null }))
 vi.mock('@/clavia/chat/SkippedAnswers', () => ({ default: () => null }))
 vi.mock('@/clavia/chat/PlaybookCards', () => ({ default: () => null }))
@@ -94,7 +102,7 @@ describe('PlaybookAgentThread: the guard resolves even when the lookup never set
   it('a non-owner opening the playbook bare (no ?case=) is held on "Opening this chat…" at first, then moves on to the stored chat once the lookup gives up', async () => {
     await renderAt(`/chat/pb-ses-${PLAYBOOK_KEY}`)
     // PageLoader's `label` is its `aria-label` (a screen reader's words, no visible text)
-    expect(host.querySelector('[role="status"][aria-label="Opening this chat…"]')).not.toBeNull()
+    expect(host.querySelector('[role="status"]')?.textContent).toBe('Opening this chat…')
     expect(host.querySelector('[data-testid="copilot-provider"]')).toBeNull()
 
     // LOOKUP_TIMEOUT_MS (5000ms): useLatestCase gives up on the stuck lookup and trusts the
@@ -103,7 +111,7 @@ describe('PlaybookAgentThread: the guard resolves even when the lookup never set
       await vi.advanceTimersByTimeAsync(5000)
     })
 
-    expect(host.querySelector('[role="status"][aria-label="Opening this chat…"]')).toBeNull()
+    expect([...host.querySelectorAll('[role="status"]')].some((e) => e.textContent === 'Opening this chat…')).toBe(false)
     const provider = host.querySelector('[data-testid="copilot-provider"]')
     expect(provider).not.toBeNull()
     expect(provider?.getAttribute('data-chat-id')).toBe(STORED_CHAT)

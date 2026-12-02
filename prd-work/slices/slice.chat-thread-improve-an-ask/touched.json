@@ -1,0 +1,441 @@
+{
+ "slice": "slice.chat-thread-improve-an-ask",
+ "book": "prd",
+ "inventory": "/private/tmp/claude-501/-Users-harshalkotti-Desktop-Legal-brain-legal-brain/1090c2cf-87f1-49f3-b381-215873af0e8c/scratchpad/lb1434/inventory.json",
+ "made_at": "2026-11-29T10:35:03Z",
+ "seeds": [
+  "chat-thread.improve-an-ask",
+  "chat-thread.improve-an-ask"
+ ],
+ "rows": [
+  {
+   "id": "chat-thread",
+   "kind": "thing",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "chat-thread.c.runs-a-flow",
+   "kind": "condition",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "row of chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.c.there-is-something-to-send",
+   "kind": "condition",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "row of chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.history.none",
+   "kind": "history",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "history rule of chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.improve-an-ask",
+   "kind": "action",
+   "page": "part-1-chat/chat-thread/improve-an-ask.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "chat-thread.improve-an-ask.k.call-fails",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/improve-an-ask.md",
+   "why": [
+    "row of chat-thread.improve-an-ask"
+   ]
+  },
+  {
+   "id": "chat-thread.improve-an-ask.k.copy",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/improve-an-ask.md",
+   "why": [
+    "row of chat-thread.improve-an-ask"
+   ]
+  },
+  {
+   "id": "chat-thread.improve-an-ask.k.deleted-link",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/improve-an-ask.md",
+   "why": [
+    "row of chat-thread.improve-an-ask"
+   ]
+  },
+  {
+   "id": "chat-thread.improve-an-ask.k.empty-input",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/improve-an-ask.md",
+   "why": [
+    "row of chat-thread.improve-an-ask"
+   ]
+  },
+  {
+   "id": "chat-thread.improve-an-ask.k.input-while-busy",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/improve-an-ask.md",
+   "why": [
+    "row of chat-thread.improve-an-ask"
+   ]
+  },
+  {
+   "id": "chat-thread.improve-an-ask.k.outside",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/improve-an-ask.md",
+   "why": [
+    "row of chat-thread.improve-an-ask"
+   ]
+  },
+  {
+   "id": "chat-thread.improve-an-ask.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/improve-an-ask.md",
+   "why": [
+    "row of chat-thread.improve-an-ask"
+   ]
+  },
+  {
+   "id": "chat-thread.improve-an-ask.k.time",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/improve-an-ask.md",
+   "why": [
+    "row of chat-thread.improve-an-ask"
+   ]
+  },
+  {
+   "id": "chat-thread.improve-an-ask.k.who-may",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/improve-an-ask.md",
+   "why": [
+    "row of chat-thread.improve-an-ask"
+   ]
+  },
+  {
+   "id": "chat-thread.improve-an-ask.r.a-rewrite-is-five-parts-as-prose",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/improve-an-ask.md",
+   "why": [
+    "row of chat-thread.improve-an-ask"
+   ]
+  },
+  {
+   "id": "chat-thread.improve-an-ask.r.improve-prompt-is-never-dead-and-says-why",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/improve-an-ask.md",
+   "why": [
+    "row of chat-thread.improve-an-ask"
+   ]
+  },
+  {
+   "id": "chat-thread.improve-an-ask~chat-turn.s.running",
+   "kind": "partway",
+   "page": "part-1-chat/chat-thread/improve-an-ask.md",
+   "why": [
+    "row of chat-thread.improve-an-ask"
+   ]
+  },
+  {
+   "id": "chat-thread.keep.until-the-page-reloads",
+   "kind": "keep",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "keep rule of chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.l.draft",
+   "kind": "link",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "row of chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.l.playbook",
+   "kind": "link",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "row of chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.reach.running-turn",
+   "kind": "reach",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "row of chat-thread",
+    "people part way through reach chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.remove",
+   "kind": "action",
+   "page": "part-1-chat/chat-thread/remove.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.remove~chat-turn.l.artifact-thread",
+   "kind": "ripple",
+   "page": "part-1-chat/chat-thread/remove.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.remove~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-1-chat/chat-thread/remove.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.template-thread",
+   "kind": "action",
+   "page": "part-1-chat/chat-thread/template-thread.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.template-thread~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-1-chat/chat-thread/template-thread.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "chat-turn.l.artifact-thread",
+   "kind": "link",
+   "page": "part-1-chat/chat-turn/00-about.md",
+   "why": [
+    "points at chat-thread"
+   ]
+  },
+  {
+   "id": "chat-turn.s.running",
+   "kind": "state",
+   "page": "part-1-chat/chat-turn/00-about.md",
+   "why": [
+    "part-way state that reaches chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.clone",
+   "kind": "action",
+   "page": "part-3-templates/legal-template/clone.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.clone~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-3-templates/legal-template/clone.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.delete",
+   "kind": "action",
+   "page": "part-3-templates/legal-template/delete.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.delete~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-3-templates/legal-template/delete.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.describe",
+   "kind": "action",
+   "page": "part-3-templates/legal-template/describe.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.describe~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-3-templates/legal-template/describe.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.extract",
+   "kind": "action",
+   "page": "part-3-templates/legal-template/extract.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.extract~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-3-templates/legal-template/extract.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.l.conversation",
+   "kind": "link",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "points at chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.upload",
+   "kind": "action",
+   "page": "part-3-templates/legal-template/upload.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.upload~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-3-templates/legal-template/upload.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "screen.composer.improve",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "control calls chat-thread.improve-an-ask"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_template_12.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 64,
+   "highest": 64
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 60,
+   "highest": 60
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 49,
+   "highest": 49
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cc5ab9a14c13dd505758_3.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_36.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 36,
+   "highest": 36
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b04817441f6a14c91d040e4_0.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b05641b3765934f18495f5c_23.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "fe:data/automationTypes.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeActions.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

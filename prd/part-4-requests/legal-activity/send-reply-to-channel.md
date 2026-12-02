@@ -33,15 +33,23 @@ Any other note never goes out, even one that tags other people. Since 2026-11-23
 requester, with @Requester or by name, sends one message through the request's source with the other
 people tagged in it (section 2, from legal-activity.send-reply-to-channel.r.a-tag-of-the-requester-goes-out-through-the-source).
 Only legal sends one: a deal-team member who is not legal writes no comment in the app, so nothing of theirs goes out (dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment),
-and a message carries words only (dec.2026-11-23.a-comment-carries-no-document).
+and since 2026-11-28 a file legal attaches goes with the message, on every source
+(dec.2026-11-28.legals-message-carries-its-file, dec.2026-11-28.legals-file-goes-on-every-source).
 The warning about who is in the room comes first, on the composer
 (legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room).
 
 Since 2026-11-24 a request raised from a mail works the same way: legal's question goes to the
-requester's mail thread as one email made from a template, and to the requester view
+requester's mail thread as one email, a plain email since 2026-12-01 (dec.2026-12-01.emails-are-plain-and-written-freely), and to the requester view
 (pm:request-2026-11-24-intake-by-email.md, section 5). Her words also sent a comment's attachments
-with it. On 2026-11-24 she chose to keep the 2026-11-23 ruling instead: a comment carries no document,
-in mail too (dec.2026-11-24.a-comment-carries-no-document-in-mail-too). The email carries words only.
+with it. On 2026-11-24 she kept the email at words only; on 2026-11-28 Nishtha Sharma chose that the
+file goes with legal's message on every source, so the email carries it attached
+(dec.2026-11-28.legals-file-goes-on-every-source).
+
+**Since 2026-11-28 the Slack and Teams message reads like a person passing it on**: one plain
+message that says who in legal it is from and then gives legal's words, with any file legal attached under it
+(dec.2026-11-28.plain-chat-messages-read-like-a-person legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under,
+legal-activity.send-reply-to-channel.r.its-files-go-with-it). The email is a plain email that signs
+off with the lawyer's name and title (legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template).
 
 legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked already says a
 reply is delivered and a note that does not @-mention the person who asked never is. This page is
@@ -99,19 +107,27 @@ uses: [legal-activity.f.who]
 cases: [outside-value]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-28.plain-chat-messages-read-like-a-person
 questions: [q.legal-request-channel-whose-name-a-reply-goes-out-under]
 examples: [legal-activity.send-reply-to-channel.x.sam-asks-for-the-draft]
 proofs: []
 sources:
   - pm:answers.md "a reply into the channel goes out as Clavia and never as the person who wrote it, with the sender's name carried in the text"
   - pm:answers.md "as the app, starting with the lawyer's name, such as"
+  - pm:request-2026-11-28-slack-message-formats.md "<first name> from legal says: <text>"
+  - pm:answers.md "Teams too, not email"
 ```
 
-How it looks: one message, sent as Clavia, its text starting with the lawyer's name, such as Sam
-(legal):, then legal's words, with no file (dec.2026-11-23.a-comment-carries-no-document). The Slack prototype
-(prototype/slack-v2/slack.html) is the reference for that layout only; its bold title line naming
-the lawyer above the words is not taken, since her answer puts the name at the start of the text.
+How it looks in Slack and Teams, since 2026-11-28: one plain message, sent as Clavia, with no box and
+no button, that starts by saying who in legal it is from, by first name, and then gives legal's
+words as written; for example: Sam from legal says: which entity signs for Acme?. Clavia chooses the
+lead-in words (dec.2026-11-28.plain-chat-messages-read-like-a-person); a file legal attached shows under it
+(pm:request-2026-11-28-slack-message-formats.md "<first name> from legal says: <text>",
+dec.2026-11-28.plain-chat-messages-read-like-a-person). The name still starts the message, as her
+answer asks. Before, Slack had a heading, Message from and the lawyer's name (her card answer of
+2026-11-28, pm:request-2026-11-28-slack-message-formats.md "it is posted under"), and Teams started
+with Sam (legal):. The email, since 2026-12-01, signs off with the lawyer's name and title instead
+(legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template).
 
 This is feat.intake-channels.scope.a-channel-reply-comes-from-clavia, Apoorva Ankit's answer on LB-953.
 
@@ -206,8 +222,8 @@ sources:
 
 The room is shown first, as legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room says.
 
-#### legal-activity.send-reply-to-channel.r.its-files-go-with-it · Removed: a line that goes out to the thread took its attachments with it
-**When** a line goes out to the joined thread, **the system shall** post the files attached to it with it.
+#### legal-activity.send-reply-to-channel.r.its-files-go-with-it · A file legal attaches to its message goes with it to the thread or conversation
+**When** legal's comment that tags the requester, or a Message [Requester], goes out to the request's joined Slack thread or Teams conversation with files attached to it, **the system shall** post the files with the message, under it, as files of that app.
 
 ```rule
 id: legal-activity.send-reply-to-channel.r.its-files-go-with-it
@@ -215,20 +231,54 @@ ears: event
 uses: [legal-activity.f.attachments]
 cases: [outside]
 states: []
-status: removed
-decision: dec.2026-11-23.a-comment-carries-no-document
-questions: [q.legal-activity-channel-a-comment-carries-no-document]
-feature: feat.intake-channels.scope.legal-asks-the-requester-in-the-thread
-examples: []
-proofs: []
+status: decided
+decision: dec.2026-11-28.legals-message-carries-its-file
+questions: [q.legal-activity-channel-legals-message-carries-a-file, q.legal-activity-channel-legals-file-on-every-source]
+feature: feat.intake-channels.scope.tagging-the-requester-goes-out-through-the-source
+examples: [legal-activity.send-reply-to-channel.x.sam-sends-priya-the-schedule, legal-activity.send-reply-to-channel.x.sams-comment-with-no-file]
+proofs: [proof.legals-file-goes-with-the-message-to-the-slack-thread]
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "Attachments on the comment go with it."
-  - pm:request-2026-11-21-slack-form-and-updates.md "There are two ways, and they work the same:"
+  - pm:answers.md "legal can attach a file to a comment that tags the requester, and it is posted with the message"
+  - pm:answers.md "the file goes with the tagged message in Slack, in Teams and in the Outlook or Gmail reply"
+  - proto:slack-v3/message-formats.md "any file legal attached shows under it as a Slack file"
 ```
 
-Removed on 2026-11-23: Nishtha Sharma took her 2026-11-21 words back, and a comment carries no
-document (dec.2026-11-23.a-comment-carries-no-document). What holds now is
-legal-activity.send-reply-to-channel.r.a-comment-carries-no-document.
+Removed on 2026-11-23 and live again since 2026-11-28: Nishtha Sharma took her 2026-11-21 words back
+on 2026-11-23, and on 2026-11-28 chose the Slack doc's way, that the file goes with it
+(dec.2026-11-28.legals-message-carries-its-file), on every source
+(dec.2026-11-28.legals-file-goes-on-every-source). The comment box and the Message [Requester]
+composer have an Attach button again (screen.request-page.say-box, screen.request-page.more-message).
+A comment with no file goes as words only, as before. What the email does is
+legal-activity.send-reply-to-channel.r.a-comment-s-attachments-are-emailed-with-it. Where the file is
+kept is legal-activity.send-reply-to-channel.r.what-happens-to-legals-file.
+
+#### legal-activity.send-reply-to-channel.r.what-happens-to-legals-file · Where a file legal attaches to its message is kept, and whether the requester view shows it
+**When** legal attaches a file to a comment that tags the requester, or to a Message [Requester], **the system shall** keep it on that Activity line only, as the line's attachments, and show it with the message on the requester view, and **shall not** add it to the request's documents.
+
+```rule
+id: legal-activity.send-reply-to-channel.r.what-happens-to-legals-file
+ears: event
+uses: [legal-activity.f.attachments]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-28.legals-file-stays-on-its-activity-line
+questions: [q.legal-activity-channel-where-legals-file-is-kept]
+feature: feat.intake-channels.scope.tagging-the-requester-goes-out-through-the-source
+examples: [legal-activity.send-reply-to-channel.x.sam-sends-priya-the-schedule]
+proofs: [proof.legals-file-stays-on-its-activity-line]
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "The message also appears on the requester view."
+  - pm:answers.md "legal can attach a file to a comment that tags the requester, and it is posted with the message"
+  - pm:answers.md "on that Activity line only, as its attachments, shown with the message on the requester view, and not added to the request's documents"
+```
+
+Nishtha Sharma settled where it is kept on 2026-11-28 (dec.2026-11-28.legals-file-stays-on-its-activity-line). Until then a
+document reached the requester only as one of the request's own documents
+(legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either), and a line's
+attachments are stored by the add-note run but reached by no screen
+(legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen).
 
 ### Added on 2026-11-23: tagging the requester, and other people, in the one message
 
@@ -237,7 +287,8 @@ On 2026-11-23 the PM Nishtha Sharma said how a tag reaches the request's source
 no earlier ruling, is below as `decided`. Where they meet an earlier ruling, or leave something
 open, the rule was `unknown`, each with its question; she answered each on a card the same day, and
 each rule below names its decision. Later the same day she added that a comment
-carries no document (legal-activity.send-reply-to-channel.r.a-comment-carries-no-document). The room is still shown before the
+carries no document (legal-activity.send-reply-to-channel.r.a-comment-carries-no-document), which she
+took back on 2026-11-28 (legal-activity.send-reply-to-channel.r.its-files-go-with-it). The room is still shown before the
 message goes, as legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room
 says: her words do not touch it.
 
@@ -495,7 +546,7 @@ A tagged person's login email is sent to the source to look them up, and their S
 id is personal data. The line stores `mentions` as an id and a name only
 (dec.2026-10-31.a-mention-is-an-id-and-a-name); nothing on this page keeps more until this is answered.
 
-#### legal-activity.send-reply-to-channel.r.a-comment-carries-no-document · A comment is words only, so nothing is attached when it goes out
+#### legal-activity.send-reply-to-channel.r.a-comment-carries-no-document · Removed: a comment was words only, so nothing was attached when it went out
 **When** a comment that tags the requester, or a Message [Requester], goes out through the request's source, **the system shall** send its words only, with nothing attached, because no document can be added to a comment or to a Message [Requester].
 
 ```rule
@@ -504,26 +555,23 @@ ears: event
 uses: [legal-activity.f.attachments, legal-activity.f.what]
 cases: [outside-must-not-hold, empty-input]
 states: []
-status: decided
-decision: dec.2026-11-23.a-comment-carries-no-document
-questions: [q.legal-activity-channel-a-comment-carries-no-document]
+status: removed
+decision: dec.2026-11-28.legals-message-carries-its-file
+questions: [q.legal-activity-channel-a-comment-carries-no-document, q.legal-activity-channel-legals-message-carries-a-file]
 feature: feat.intake-channels.scope.tagging-the-requester-goes-out-through-the-source
-examples: [legal-activity.send-reply-to-channel.x.sams-comment-has-no-attach, legal-activity.send-reply-to-channel.x.sam-attaches-the-schedule-for-kim]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-23-tag-requester-across-sources.md "no one can add document in the comment so there will never be the case where legal sends documents in the comment."
   - pm:answers.md "a comment carries no document; nothing is attached when it goes out, the Attach button goes from the comment box and from Message [Requester]"
 ```
 
-Her words take back her own "Attachments on the comment go with it.", which the 2026-11-21 request
-gave and legal-activity.send-reply-to-channel.r.its-files-go-with-it carried, now removed. The app's Activity box
-has no attach control: the file input of the automation reaches no screen
-(legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen). The
-prototype's comment box has an Attach button beside Mention someone; it is not taken, and neither
-the comment box nor the Message [Requester] composer has one (screen.request-page.say-box,
-screen.request-page.more-message). Documents reach the requester only as the request's own
-documents, listed on the requester view, which posts no update for them
-(legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either).
+Removed on 2026-11-28: Nishtha Sharma chose the Slack doc's way, that a file legal attaches goes
+with its message (dec.2026-11-28.legals-message-carries-its-file), on every source
+(dec.2026-11-28.legals-file-goes-on-every-source). What holds now is
+legal-activity.send-reply-to-channel.r.its-files-go-with-it, and the comment box and the Message
+[Requester] composer have an Attach button again (screen.request-page.say-box,
+screen.request-page.more-message).
 
 #### legal-activity.send-reply-to-channel.r.a-tagged-message-and-what-clavia-shares · Is legal's tagged message held to what Clavia may share in Slack
 **When** legal's tagged message goes out through the source, **the system shall** send its words as legal wrote them, after the room is shown, as legal's own deliberate send, and **shall not** hold them to what Clavia says about a request (legal-request.answer-update-ask.r.only-the-requester-view-is-said-about-a-request).
@@ -555,10 +603,10 @@ and shows on the requester view
 (legal-activity.send-reply-to-channel.r.a-tag-of-the-requester-goes-out-through-the-source), and a
 comment that does not tag the requester stays in the app
 (legal-activity.send-reply-to-channel.r.a-note-never-goes-out). Both now also quote her words. What
-is new is the template the email is made from. The email carries no files (dec.2026-11-24.a-comment-carries-no-document-in-mail-too).
+was new then is the template the email was made from, gone since 2026-12-01. Since 2026-11-28 the email carries the files legal attached (dec.2026-11-28.legals-file-goes-on-every-source).
 
-#### legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template · Legal's message to the requester is one email made from the message-from-legal template
-**When** legal's message to the requester, a comment that tags them or a Message [Requester], goes out on a request raised from a mail, **the system shall** send it as one email in the request's mail thread, made from the message-from-legal template (kind.intake-mail-template.message-from-legal), with the lawyer's name and legal's words filled in and the request number kept in the subject, and **shall** not email it again as an update.
+#### legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template · Legal's message to the requester is one plain email, in legal's words, signed with the lawyer's name and title
+**When** legal's message to the requester, a comment that tags them or a Message [Requester], goes out on a request raised from a mail, **the system shall** send it as one plain email in the request's mail thread, with the subject as the requester sent it, legal's words as written, View Request ↗ and the sign-off Kind regards, then the lawyer's name and title, in place of the team name, and **shall** not email it again as an update.
 
 ```rule
 id: legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template
@@ -567,27 +615,29 @@ uses: [legal-activity.f.what, legal-activity.f.who, legal-request.f.thread]
 cases: [outside, outside-value]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+decision: dec.2026-12-01.emails-are-plain-and-written-freely
+questions: [q.legal-activity-mail-where-a-lawyers-title-comes-from]
 feature: feat.intake-channels.scope.mail-legal-asks-the-requester
 examples: [legal-activity.send-reply-to-channel.x.sam-messages-kim-by-mail]
-proofs: []
+proofs: [proof.message-kim-is-one-email-from-the-message-from-legal-template]
 sources:
-  - pm:request-2026-11-24-intake-by-email.md "There is one template for each kind of email"
-  - pm:request-2026-11-24-intake-by-email.md "the requester's name, the request number, the lawyer's name and the status."
   - pm:request-2026-11-24-intake-by-email.md "The same update is never emailed twice."
+  - pm:request-2026-12-01-plain-email-format.md "If a lawyer is writing, use their name and title instead."
+  - pm:request-2026-12-01-plain-email-format.md "Yes, my doc wins (Recommended)"
 ```
 
 It goes reply-all, with any others tagged in CC
-(legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to), as Clavia, with the
-lawyer's name carried in the text (legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under).
+(legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to), from legal's mailbox, with
+the lawyer named in the sign-off, which replaces Sam (legal): in email since 2026-12-01
+(legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under holds for Slack and Teams). Where
+the lawyer's title comes from is q.legal-activity-mail-where-a-lawyers-title-comes-from.
 For a forwarded mail it goes to the original sender, who is the requester, with the forwarder in CC,
 as updates do (legal-activity.post-update-to-channel.r.an-update-email-goes-to-everyone-on-the-mail).
 Unlike an update, legal's words go as written, not cut to one line
 (legal-activity.send-reply-to-channel.r.a-tagged-message-and-what-clavia-shares).
 
-#### legal-activity.send-reply-to-channel.r.a-comment-s-attachments-are-emailed-with-it · Removed: the files attached to legal's comment or message went with the email
-**When** legal's comment that tags the requester, or a Message [Requester], goes out on a request raised from a mail with files attached to it, **the system shall** attach those files to the email in the request's mail thread, and **shall** show them with the message on the requester view.
+#### legal-activity.send-reply-to-channel.r.a-comment-s-attachments-are-emailed-with-it · The files attached to legal's comment or message go with the email
+**When** legal's comment that tags the requester, or a Message [Requester], goes out on a request raised from a mail with files attached to it, **the system shall** attach those files to the email in the request's mail thread.
 
 ```rule
 id: legal-activity.send-reply-to-channel.r.a-comment-s-attachments-are-emailed-with-it
@@ -595,21 +645,21 @@ ears: event
 uses: [legal-activity.f.attachments]
 cases: [outside, outside-must-not-hold]
 states: []
-status: removed
-decision: dec.2026-11-24.a-comment-carries-no-document-in-mail-too
-questions: [q.legal-activity-mail-a-comment-carries-its-attachments]
+status: decided
+decision: dec.2026-11-28.legals-file-goes-on-every-source
+questions: [q.legal-activity-mail-a-comment-carries-its-attachments, q.legal-activity-channel-legals-file-on-every-source]
 feature: feat.intake-channels.scope.mail-legal-asks-the-requester
-examples: []
-proofs: []
+examples: [legal-activity.send-reply-to-channel.x.sam-attaches-the-schedule-for-kim]
+proofs: [proof.legals-file-goes-with-the-email-to-kim]
 sources:
   - pm:request-2026-11-24-intake-by-email.md "Attachments on the comment go with it."
+  - pm:answers.md "the file goes with the tagged message in Slack, in Teams and in the Outlook or Gmail reply"
 ```
 
-Removed on 2026-11-24: Aashima Chopra answered pm:answers.md "keep as it as in current PRD, dont change anything"
-(dec.2026-11-24.a-comment-carries-no-document-in-mail-too). Nishtha Sharma's 2026-11-23 ruling holds for mail
-too (dec.2026-11-23.a-comment-carries-no-document): what holds is
-legal-activity.send-reply-to-channel.r.a-comment-carries-no-document, and neither box has an Attach
-button.
+Removed on 2026-11-24, when Aashima Chopra kept mail at words only, and live again since
+2026-11-28: Nishtha Sharma chose that the file goes with legal's message on every source
+(dec.2026-11-28.legals-file-goes-on-every-source). Whether the requester view shows it is
+legal-activity.send-reply-to-channel.r.what-happens-to-legals-file.
 
 ### Added on 2026-11-25: where a tag of the requester goes in Teams
 
@@ -636,13 +686,13 @@ sources:
   - pm:request-2026-11-25-form-from-a-channel.md "Channel thread too"
 ```
 
-How it looks: one message, sent as Clavia, its text starting with the lawyer's name, such as Sam
-(legal):, then legal's words, as legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under
-says for every channel. The Teams prototype's bold title line naming the lawyer above the words is not
+How it looks: one message, sent as Clavia, saying it is from Sam of legal and then giving legal's words, as
+legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under says for Slack and Teams since
+2026-11-28. The Teams prototype's bold title line naming the lawyer above the words is not
 taken: it contradicts that earlier decision, and by her ruling of 2026-11-25 the earlier decision
-wins. The prototype also attaches the comment's files; a
-comment carries no document (legal-activity.send-reply-to-channel.r.a-comment-carries-no-document),
-and her line that attachments go with it is not taken, as she ruled on 2026-11-25. Only legal writes
+wins. The prototype also attaches the comment's files; since
+2026-11-28 a file legal attaches goes with the message in Teams too, as a Teams file
+(dec.2026-11-28.legals-file-goes-on-every-source, legal-activity.send-reply-to-channel.r.its-files-go-with-it). Only legal writes
 it (dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment), where her Teams request
 said anyone on the legal or deal team; that line is not taken either. Each person tagged gets it in
 their Activity feed (legal-activity.notify-teams-activity-feed.r.an-at-mention-shows-in-the-feed).
@@ -658,7 +708,7 @@ given:
   - RQ-2140 came from Priya's thread in #deal-acme
 when: Sam posts an Activity comment "@Priya Shah which entity signs for Acme?" on RQ-2140
 then:
-  - Clavia posts in Priya's thread "Sam (legal): which entity signs for Acme?"
+  - Clavia posts in Priya's thread one plain message, "Sam from legal says: which entity signs for Acme?"
   - read back: Priya's requester view shows the comment under Messages, and her thread shows the same words
 proof: none
 ```
@@ -686,7 +736,7 @@ given:
   - RQ-2140 came from Priya's thread in #deal-acme and is assigned to Sam
 when: Sam posts "Message Priya: can you send Acme's draft?" on RQ-2140
 then:
-  - the line is written on RQ-2140, and Clavia posts in Priya's thread, as Clavia, "Sam (legal): can you send Acme's draft?"
+  - the line is written on RQ-2140, and Clavia posts in Priya's thread, as Clavia, "Sam from legal says: can you send Acme's draft?"
   - read back: Priya's thread in #deal-acme shows Sam's words
 proof: none
 ```
@@ -729,7 +779,7 @@ given:
   - RQ-2171, in Drafting, came from Omar's message in the Teams channel Partnerships; Omar has no account in the app
 when: Sam posts an Activity comment "@Requester is the start date still 1 March?" on RQ-2171
 then:
-  - Clavia posts in the request's Teams conversation "Sam (legal): is the start date still 1 March?"
+  - Clavia posts in the request's Teams conversation "Sam from legal says: is the start date still 1 March?"
   - read back: RQ-2171's requester view shows the comment under Messages, and the Teams conversation shows the same words once
 proof: none
 ```
@@ -758,7 +808,7 @@ given:
 when: Sam posts "@Priya Shah @Lee Wong @Jo Diaz please check clause 7" on RQ-2140
 then:
   - one message goes into Priya's thread, tagging Priya and Lee, with Jo written as plain text
-  - read back: the thread holds one message "Sam (legal): @Priya Shah @Lee Wong Jo Diaz please check clause 7", where only the first two are tags
+  - read back: the thread holds one message, from Sam of legal, with "@Priya Shah @Lee Wong Jo Diaz please check clause 7" as written, where only the first two are tags
 proof: none
 ```
 
@@ -833,17 +883,31 @@ proof: none
 ```
 
 ```example
-id: legal-activity.send-reply-to-channel.x.sams-comment-has-no-attach
-rules: [legal-activity.send-reply-to-channel.r.a-comment-carries-no-document]
-case: outside-must-not-hold
+id: legal-activity.send-reply-to-channel.x.sams-comment-with-no-file
+rules: [legal-activity.send-reply-to-channel.r.its-files-go-with-it]
+case: outside
 states: []
 given:
   - RQ-2140 came from Priya's thread in #deal-acme; version 2 of the Acme NDA is on the request's Documents tab
-when: Sam posts "@Requester version 2 is ready for you" on RQ-2140
+when: Sam posts "@Requester version 2 is ready for you" on RQ-2140 and attaches nothing
 then:
-  - Priya's thread gets Sam's words with no file; version 2 reaches her only as a document listed on her requester view, and no update is posted for it
+  - Priya's thread gets Sam from legal says: and his words, with no file; version 2 reaches her as a document listed on her requester view, and no update is posted for it
   - read back: the thread holds no file from Sam's comment
 proof: none
+```
+
+```example
+id: legal-activity.send-reply-to-channel.x.sam-sends-priya-the-schedule
+rules: [legal-activity.send-reply-to-channel.r.its-files-go-with-it, legal-activity.send-reply-to-channel.r.what-happens-to-legals-file]
+case: outside
+states: []
+given:
+  - RQ-2140 came from Priya's thread in #deal-acme and is assigned to Sam
+when: Sam writes "@Requester please check the price schedule" in the comment box on RQ-2140, presses Attach, picks Price-schedule.pdf and posts it
+then:
+  - Priya's thread gets one plain message from Clavia, "Sam from legal says: please check the price schedule", with Price-schedule.pdf under it as a Slack file
+  - read back: the thread holds Price-schedule.pdf once, under Sam's words
+proof: proof.legals-file-goes-with-the-message-to-the-slack-thread
 ```
 
 ```example
@@ -855,7 +919,7 @@ given:
   - RQ-2190, in Drafting, was raised from Kim's mail "NDA for Kestrel" to legal's Gmail mailbox, with Joe on Cc
 when: Sam uses Message Kim to send "Which Kestrel company signs?"
 then:
-  - one email goes as a reply-all to Kim and Joe in the thread, subject "Re: NDA for Kestrel [RQ-2190]", made from the message-from-legal template, reading "Sam (legal): Which Kestrel company signs?"
+  - one plain email goes as a reply-all to Kim and Joe in the thread, with the subject as Kim sent it, Re: NDA for Kestrel, holding Sam's words "Which Kestrel company signs?" as written, View Request ↗, and Kind regards, Sam Lee and his title
   - no update email is sent for the same message
   - read back: the mail thread holds the one email, and Kim's requester view shows Sam's message under Messages
 proof: none
@@ -863,16 +927,16 @@ proof: none
 
 ```example
 id: legal-activity.send-reply-to-channel.x.sam-attaches-the-schedule-for-kim
-rules: [legal-activity.send-reply-to-channel.r.a-comment-carries-no-document]
-case: outside-must-not-hold
+rules: [legal-activity.send-reply-to-channel.r.a-comment-s-attachments-are-emailed-with-it]
+case: outside
 states: []
 given:
-  - RQ-2190 was raised from Kim's mail to legal's Outlook mailbox; the price schedule is on its Documents tab
-when: Sam posts "@Requester please check the price schedule"
+  - RQ-2190 was raised from Kim's mail to legal's Outlook mailbox
+when: Sam posts "@Requester please check the price schedule" with Price-schedule.pdf attached
 then:
-  - the comment box offers no Attach, and the email to Kim carries Sam's words only, with no file (dec.2026-11-23.a-comment-carries-no-document, in mail too)
-  - read back: the mail thread holds Sam's email with no file
-proof: none
+  - the email to Kim carries Sam's words with Price-schedule.pdf attached (dec.2026-11-28.legals-file-goes-on-every-source)
+  - read back: the mail thread holds Sam's email with Price-schedule.pdf attached, once
+proof: proof.legals-file-goes-with-the-email-to-kim
 ```
 
 ```example
@@ -884,7 +948,7 @@ given:
   - RQ-2301 came from Priya's Teams form; Lee Wong is in Teams with lee@ourco.com
 when: Sam posts an Activity comment on RQ-2301, "@Requester @Lee Wong can we use the 2024 template?"
 then:
-  - Priya's 1:1 chat with Clavia gets one message from Clavia, "Sam (legal): @Priya Shah @Lee Wong can we use the 2024 template?", with Priya and Lee tagged in it
+  - Priya's 1:1 chat with Clavia gets one message from Clavia, "Sam from legal says: @Priya Shah @Lee Wong can we use the 2024 template?", with Priya and Lee tagged in it
   - read back: Priya's requester view shows the message under Messages, and no channel holds it
 proof: none
 ```
@@ -938,13 +1002,13 @@ answer: the first option - pm:answers.md "a reply into the channel goes out as C
 ```question
 id: q.legal-request-channel-a-reply-from-legal-that-did-not-go-out
 blocks: [legal-activity.send-reply-to-channel.r.a-reply-that-did-not-go-out-says-so, legal-activity.send-reply-to-channel.r.a-reply-is-sent-once]
-ask: Legal's reply is written on the request, and the channel refuses it or does not answer. What happens? A sent mark is a new value on the line.
-options: [the line stays, marked Not sent with Try again, and a sent mark on the line stops it going twice; the line is taken back and the person is told to post again; the run tries again by itself for an hour, and says nothing]
-recommended: the line stays, marked Not sent with Try again, and a sent mark on the line stops it going twice
+ask: Legal's reply is written on the request, and the channel refuses it, does not answer, answers late, or throws. What does the line show, who is told (also when the request has no assignee), and how does a sent mark on the line stop a second post, including when a post takes longer than the 60 s claim? The sent mark is a new stored value on the line, and a Clavia note that names the asker and the person told is a new history line. Answered in part on Atlas LB-953 on 2026-11-21 by Apoorva Ankit, "2> A": a failed post shows "Not sent to Slack" with Try again, and the assignee is told. That answer must be saved with pm-loop's save_answer.py before it counts. It does not say who is told when nobody is assigned, nor the no-answer state; engineering still settles the sent mark's stored shape and the claim length. What happens to a message already posted outside when the request is deleted is a question of its own, not this one.
+options: [the line stays, marked Not sent with Try again, and a sent mark on the line stops it going twice; the assignee is told, or the lawyer who sent it when nobody is assigned | the line stays, marked Not sent with Try again when the channel refused or threw, and Not known if sent when it did not answer; every post carries the line's own id as a hidden marker (Slack message metadata, a Teams message property, a mail Message-ID header), because a sent id comes back only when the post answers; Try again first reads the thread for that marker and posts only when it is not there; when the thread cannot be read, Try again posts nothing, leaves the line Not known if sent and says why; the claim lasts longer than the slowest post, so a second run cannot claim a line still posting; the assignee is told, or the lawyer who sent it when nobody is assigned | as the first option, but when nobody is assigned the Legal Admins are told | as the first option, but when nobody is assigned nobody is told beyond the Not sent mark | the line is taken back and the person is told to post again | the run tries again by itself for an hour, and says nothing]
+recommended: the line stays, marked Not sent with Try again when the channel refused or threw, and Not known if sent when it did not answer; every post carries the line's own id as a hidden marker (Slack message metadata, a Teams message property, a mail Message-ID header), because a sent id comes back only when the post answers; Try again first reads the thread for that marker and posts only when it is not there; when the thread cannot be read, Try again posts nothing, leaves the line Not known if sent and says why; the claim lasts longer than the slowest post, so a second run cannot claim a line still posting; the assignee is told, or the lawyer who sent it when nobody is assigned
 default_if_no_answer: wait
 door: one-way
 level: edge
-who: engineering
+who: the PM, Apoorva Ankit (what the line shows and who is told, answered in part on Atlas LB-953 on 2026-11-21, to be saved), and engineering (the sent mark's stored shape and the claim length)
 status: open
 answer: none
 ```
@@ -1058,7 +1122,7 @@ door: one-way
 level: main
 who: the PM, Nishtha Sharma
 status: answered
-answer: the first option, Nishtha Sharma on 2026-11-23 - pm:answers.md "a comment carries no document; nothing is attached when it goes out, the Attach button goes from the comment box and from Message [Requester], and documents reach the requester only as the request's shared documents". Carried by dec.2026-11-23.a-comment-carries-no-document
+answer: the first option, Nishtha Sharma on 2026-11-23 - pm:answers.md "a comment carries no document; nothing is attached when it goes out, the Attach button goes from the comment box and from Message [Requester], and documents reach the requester only as the request's shared documents". Taken back by her on 2026-11-28 (q.legal-activity-channel-legals-message-carries-a-file), carried by dec.2026-11-28.legals-message-carries-its-file
 ```
 
 ```question
@@ -1078,7 +1142,7 @@ answer: none of the three, Nishtha Sharma in her own words on 2026-11-23 - pm:an
 ```question
 id: q.legal-activity-mail-a-comment-carries-its-attachments
 blocks: [legal-activity.send-reply-to-channel.r.a-comment-s-attachments-are-emailed-with-it]
-ask: Aashima Chopra's 2026-11-24 request says attachments on legal's comment, or on a Message [Requester], go with it to the requester's mail thread. Nishtha Sharma ruled on 2026-11-23 that a comment carries no document, and the Attach button goes from the comment box and from Message [Requester] (dec.2026-11-23.a-comment-carries-no-document). Which holds, and does the Attach button come back?
+ask: Aashima Chopra's 2026-11-24 request says attachments on legal's comment, or on a Message [Requester], go with it to the requester's mail thread. Nishtha Sharma ruled on 2026-11-23 that a comment carries no document, and the Attach button goes from the comment box and from Message [Requester]. Which holds, and does the Attach button come back?
 options: [the attachments go with it: the Attach button comes back on the comment box and on Message [Requester], and the files are attached to the email and shown on the requester view (Aashima Chopra's words of 2026-11-24) | a comment carries no document, for mail too (Nishtha Sharma's ruling of 2026-11-23) | only Message [Requester] carries files; a comment stays words only]
 recommended: the attachments go with it: the Attach button comes back on the comment box and on Message [Requester], and the files are attached to the email and shown on the requester view (Aashima Chopra's words of 2026-11-24)
 default_if_no_answer: wait
@@ -1086,5 +1150,61 @@ door: one-way
 level: main
 who: the PM, Aashima Chopra
 status: answered
-answer: the second option, not the recommendation, Aashima Chopra on 2026-11-24 - pm:answers.md "keep as it as in current PRD, dont change anything": a comment carries no document, for mail too. Carried by dec.2026-11-24.a-comment-carries-no-document-in-mail-too
+answer: the second option, not the recommendation, Aashima Chopra on 2026-11-24 - pm:answers.md "keep as it as in current PRD, dont change anything": a comment carries no document, for mail too. Taken back by Nishtha Sharma on 2026-11-28 (q.legal-activity-channel-legals-file-on-every-source), carried by dec.2026-11-28.legals-file-goes-on-every-source
+```
+
+```question
+id: q.legal-activity-channel-legals-message-carries-a-file
+blocks: [legal-activity.send-reply-to-channel.r.its-files-go-with-it, legal-activity.send-reply-to-channel.r.a-comment-carries-no-document]
+ask: The Slack doc you named on 2026-11-28 shows legal's message to the requester as "Message from Grace Coleman" and the text, with any file legal attached under it as a Slack file. On 2026-11-23 you ruled that a comment carries no document and the Attach button goes. Which holds?
+options: [File goes with it, as the doc shows: legal can attach a file to a comment that tags the requester, and it is posted with the message, under "Message from <name>", in the thread | A comment carries no document, as you ruled on 2026-11-23]
+recommended: File goes with it, as the doc shows: legal can attach a file to a comment that tags the requester, and it is posted with the message, under "Message from <name>", in the thread
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-28 - pm:answers.md "legal can attach a file to a comment that tags the requester, and it is posted with the message". Carried by dec.2026-11-28.legals-message-carries-its-file
+```
+
+```question
+id: q.legal-activity-channel-legals-file-on-every-source
+blocks: [legal-activity.send-reply-to-channel.r.a-comment-s-attachments-are-emailed-with-it]
+ask: Once legal's message to the requester carries a file in Slack, does the file go with it on the other sources too: the Teams conversation, and the reply on the Outlook or Gmail thread? On 2026-11-24 Aashima Chopra kept mail at words only.
+options: [Every source: the file goes with the tagged message in Slack, in Teams and in the Outlook or Gmail reply | Slack only: Teams and mail stay words only]
+recommended: Every source: the file goes with the tagged message in Slack, in Teams and in the Outlook or Gmail reply
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-28 - pm:answers.md "the file goes with the tagged message in Slack, in Teams and in the Outlook or Gmail reply". Carried by dec.2026-11-28.legals-file-goes-on-every-source
+```
+
+```question
+id: q.legal-activity-channel-where-legals-file-is-kept
+blocks: [legal-activity.send-reply-to-channel.r.what-happens-to-legals-file]
+ask: Since 2026-11-28 legal can attach a file to a comment that tags the requester, or to a Message [Requester], and it goes out with the message. Where does the app keep that file, and does the requester view show it? Today a document reaches the requester only as one of the request's own documents.
+options: [on that Activity line only, as its attachments, shown with the message on the requester view, and not added to the request's documents | on the line, and also added to the request's documents as a document of its own | on the line only, and the requester view shows the message without the file]
+recommended: on that Activity line only, as its attachments, shown with the message on the requester view, and not added to the request's documents
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, the recommended one, Nishtha Sharma on 2026-11-28 - pm:answers.md "on that Activity line only, as its attachments, shown with the message on the requester view, and not added to the request's documents". Carried by dec.2026-11-28.legals-file-stays-on-its-activity-line
+```
+
+```question
+id: q.legal-activity-mail-where-a-lawyers-title-comes-from
+blocks: [legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template]
+ask: Since 2026-12-01 an email a lawyer writes signs off with their name and title. The book stores no job title for a person. Where does the title come from?
+options: [the job title on the person's platform user, left out when it has none | a title field a legal admin keeps per lawyer in Settings | no title: the name alone]
+recommended: the job title on the person's platform user, left out when it has none
+default_if_no_answer: the job title on the person's platform user, left out when it has none
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
 ```

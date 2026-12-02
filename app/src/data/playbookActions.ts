@@ -79,9 +79,9 @@ export type RestoreResult = AutomationOutcome & {
 /**
  * Publish a playbook: snapshot its clauses as the next version and set it live.
  *
- * Only the playbook's owner may publish: the automation compares the playbook's
- * ownerUserId with the run's user and refuses anyone else, writing nothing; the thrown
- * message says so. Clause wording is not checked and a playbook with no clauses
+ * The owner or a Legal Admin may publish (obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes);
+ * the automation refuses anyone else, writing nothing; the thrown message says so. Only the
+ * owner's first publish carries a link name (LB-1299), refused whole when it is taken. Clause wording is not checked and a playbook with no clauses
  * publishes too, so `problems` is always empty. It also rejects an unknown key or a
  * playbook with more than 500 clauses.
  */
@@ -94,10 +94,13 @@ export function usePublishPlaybook() {
   const publish = useCallback(
     // no member key is sent: the run is the signed-in user's, and the version row it
     // writes carries that user as its ownerUserId
-    (input: { playbookKey: string; changeNote?: string }) =>
+    // `linkName` only on the owner's first publish (linkNameWrites): the automation claims it
+    // before it writes a version, and refuses the whole publish when the name is taken
+    (input: { playbookKey: string; changeNote?: string; linkName?: string }) =>
       call({
         playbook_key: input.playbookKey,
         change_note: input.changeNote,
+        ...(input.linkName ? { link_name: input.linkName } : {}),
       }),
     [call],
   )

@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`).
-- **Started from:** "Upload a document, with Uploading… while the file goes up and Adding… while it is put on the request" on Request page (the bottom of the Documents tab); "Upload v<n>: the file, its size and v<n> of <document>; Version name, filled with Our revision or <counterparty's first name>’s markup; Comment, optional; Cancel and Upload" on Request page (a dialog over the page, opened by screen.request-page.version-upload-new or screen.request-page.doc-menu-upload-new. Whose version it is is guessed from the file name and not asked: the counterparty's first name, markup, comments or redline in it reads as theirs, and the guess only fills the name, which can be changed).
+- **Started from:** "Upload a document, with Uploading… while the file goes up and Adding… while it is put on the request" on Request page (the bottom of the Documents tab); "Upload v<n>: the file, its size and v<n> of <document>; Version name, filled with Our revision or <counterparty's first name>’s markup; Comment, optional; Cancel and Upload" on Request page (a dialog over the page, opened by screen.request-page.version-upload-new or screen.request-page.doc-menu-upload-new. Whose version it is is guessed from the file name and not asked: the counterparty's first name, markup, comments or redline in it reads as theirs, and the guess only fills the name, which can be changed); the made a draft for <counterparty> (removed on 2026-11-28, dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out) kind on Template activity events.
 - **Where the code starts it:** `screen.request-page.upload-document`, `screen.request-page.version-upload-dialog`, `screen.request-form.submit`.
-- **Its own rules:** 13 (10 decided, 2 today, 1 unknown).
+- **Its own rules:** 13 (11 decided, 1 today, 1 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-activity.l.request → keep; legal-document.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -46,9 +46,10 @@ Since 2026-10-30 the only file it takes is a Word .docx ([dec.2026-10-30.documen
 - Example legal-document.add.x.each-first-version-is-named-for-its-document: Given RQ-1001 has Mutual NDA, drafted from the template, and acme-schedule, uploaded; each has one version, stored as "First draft" and "Uploaded". When Ana opens the version list of each, then uploads v2 of Mutual NDA as Our revision and renames acme-schedule's v1 to "Kim's schedule". Then Mutual NDA's list reads v1 Mutual NDA v1, and acme-schedule's reads v1 acme-schedule v1 · Latest; no two documents share a v1 name; with v2 on, Mutual NDA's list reads v2 Our revision · Latest and v1 Mutual NDA v1, and picking v1 says "You are looking at Mutual NDA v1."; acme-schedule's v1 then reads Kim's schedule; read back: after a reload of RQ-1001, the Compare and Send for signature pickers name the same versions Mutual NDA v1 and Kim's schedule.
 
 #### legal-document.add.r.refuses-a-deleted-document · No version goes on a deleted document
-**If** the document a new version is put on has been deleted, **then the system shall** refuse and write nothing; **if** neither a request nor a document is named, **or** neither a template nor a file is given, **then it shall** refuse too.
-- Status: today.
+**If** the document a new version is put on has been deleted, its row gone or marked removed, **then the system shall** refuse with the reason "that document was deleted" and the code `document_deleted`, before any refusal that asks which request, and write nothing; **if** neither a request nor a document is named, **or** neither a template nor a file is given, **then it shall** refuse too.
+- Status: decided.
 - Example legal-document.add.x.a-docx-is-the-next-version: Given the Northwind NDA on RQ-1052 has two versions, and a comparison of them sits beside it. When Ana picks Upload a New Version on the NDA with Northwind-NDA-v3.docx and uploads it as Northwind's markup, then does the same on the comparison with Northwind-NDA-marked.docx. Then the NDA gets version 3, named as Northwind's markup, and one Version line goes on the thread; the comparison gets its next version the same way, with its own Version line; today the deployed automation refuses the comparison and writes nothing, which is the gap and not the rule; read back: the NDA's version badge on the Documents tab, opened next, reads v3.
+- Example legal-document.add.x.a-version-on-a-document-deleted-in-another-tab: Given RQ-1052's MSA is at v2, and Grace has RQ-1052's Documents tab open in two tabs. When Grace deletes the MSA in the second tab, then in the first tab, with no reload, picks Upload a New Version on it with Acme Markup.docx and presses Upload. Then the Upload v3 dialog's running step turns red with "that document was deleted"; no version and no new document is written, and no Version line goes on the thread; read back: after a reload the Documents tab no longer lists the MSA, and the Activity tab's last line is the delete.
 
 #### legal-document.add.r.a-comparison-takes-new-versions · A comparison takes new versions like any document
 **The system shall** take a new version on a comparison document exactly as on any other document — the same upload, the same naming, the same Version line — and **shall not** refuse one for its kind.
@@ -113,6 +114,10 @@ None: no part-way state reaches this action.
 
 ## 5. Step kinds and triggers it reaches
 
+Kinds that run this action:
+
+- made a draft for <counterparty> (removed on 2026-11-28, dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out) (kind.legal-template-activity.draft-made): the made a draft for <counterparty> (removed on 2026-11-28, dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out) kind on Template activity events. Home: [kind.legal-template-activity.draft-made](../part-3-templates/kinds-legal-template-activity.md).
+
 History types it writes, and the triggers that listen to them:
 
 - Version (kind.legal-activity-ev.version). Triggers that listen: none.
@@ -126,7 +131,7 @@ History types it writes, and the triggers that listen to them:
 - **call-fails**: [legal-document.add.r.a-versions-editable-doc-cannot-be-made](../part-4-requests/legal-document/add.md) · The new version's editable doc cannot be made (decided; answered: q.legal-document-add-a-versions-editable-doc-cannot-be-made).
 - **changed-while-open**: n/a, settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open.
 - **copy**: n/a, a document is never copied; a second draft is a second version on the same row.
-- **deleted-link**: [legal-document.add.r.refuses-a-deleted-document](../part-4-requests/legal-document/add.md) · No version goes on a deleted document (today).
+- **deleted-link**: [legal-document.add.r.refuses-a-deleted-document](../part-4-requests/legal-document/add.md) · No version goes on a deleted document (decided).
 - **empty-input**: [legal-document.add.r.a-versions-editable-doc-cannot-be-made](../part-4-requests/legal-document/add.md) · The new version's editable doc cannot be made (decided; answered: q.legal-document-add-a-versions-editable-doc-cannot-be-made).
 - **input-while-busy**: n/a, settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs; Upload a document is disabled while a file goes up and while it is added.
 - **outside**: [legal-document.add.x.a-pdf-is-refused](../part-4-requests/legal-document/add.md). Given RQ-1052 has one document, the Northwind NDA. When Ana picks Northwind-MSA.pdf under Upload a document, and later Clavia, asked in the chat, calls the same automation with Northwind-SOW.rtf. Then the screen says "Only Word .docx files can be added. Northwind-MSA.pdf was not added." and uploads nothing; the automation answers Clavia with "Only Word .docx files can be added. Northwind-SOW.rtf was not added." and writes nothing; RQ-1052 still has one document and no new thread line.

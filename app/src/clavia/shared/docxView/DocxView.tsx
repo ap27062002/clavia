@@ -10,6 +10,7 @@ import { frameShown, revealLater, reportedState, revealStyle } from './frameReve
 import { DocxLoadError, loadDocx } from './load'
 import type { DocxRender } from './render'
 import { useFitToWidth } from './useFitToWidth'
+import OpeningNote from '@/clavia/shared/OpeningNote'
 
 export type DocxViewState =
   | { k: 'loading' }
@@ -126,9 +127,10 @@ export function DocxView({
 
   if (state.k !== 'drawn') {
     const failed = canRetry(state) || state.k === 'not-docx'
+    // a wait is the one ring, its words only for a screen reader (LB-571); the ring is the status
     return (
-      <div className="docx-view docx-view--note" data-state={state.k} data-from={from} role={failed ? 'alert' : state.k === 'loading' ? 'status' : undefined} aria-busy={state.k === 'loading' ? true : undefined}>
-        <p className="docx-preview-note">{stateLine(state)}</p>
+      <div className="docx-view docx-view--note" data-state={state.k} data-from={from} role={failed ? 'alert' : undefined} aria-busy={state.k === 'loading' ? true : undefined}>
+        {state.k === 'loading' ? <OpeningNote text={stateLine(state)} /> : <p className="docx-preview-note">{stateLine(state)}</p>}
         {canRetry(state) && (
           <button className="mx-link" type="button" onClick={() => setRetry((n) => n + 1)}>
             Try again
@@ -157,9 +159,9 @@ export function DocxView({
         />
       </div>
       {!shown && (
-        // the page is drawn but not yet shown: the same words as while it loads, in the same place
-        <div className="docx-view docx-view--note docx-view-opening" data-state="loading" role="status">
-          <p className="docx-preview-note">{stateLine({ k: 'loading' })}</p>
+        // the page is drawn but not yet shown: the same ring as while it loads, in the same place
+        <div className="docx-view docx-view--note docx-view-opening" data-state="loading">
+          <OpeningNote text={stateLine({ k: 'loading' })} />
         </div>
       )}
     </div>

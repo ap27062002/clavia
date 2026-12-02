@@ -41,6 +41,7 @@ import {
 import PlaybookReadingPane, { type ApplyMode } from '@/clavia/review/PlaybookReadingPane'
 import AskTab from '@/clavia/review/AskTab'
 import { Button } from '@/components/ui/button'
+import { RingWords } from '@/clavia/shared/Ring'
 
 const COUNT_ORDER: (keyof ReviewCounts)[] = ['walkaway', 'fallback', 'preferred', 'missing', 'not_in_playbook']
 
@@ -48,6 +49,15 @@ function Note({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-full items-center justify-center p-10 text-center">
       <p className="text-sm text-[var(--cv-text-soft)]">{children}</p>
+    </div>
+  )
+}
+
+/** A wait in the room a Note would fill: the ring with its words beside it (LB-571). */
+function Wait({ label }: { label: string }) {
+  return (
+    <div className="flex h-full items-center justify-center p-10">
+      <RingWords size="md" label={label} />
     </div>
   )
 }
@@ -61,7 +71,7 @@ export default function ReviewScreen() {
     return <Note>No contract is open for review. Open “Review with Clavia” from a contract.</Note>
   }
   if (error) return <Note>This contract could not be loaded. Check your connection and try again.</Note>
-  if (loading && !contract) return <Note>Loading the review…</Note>
+  if (loading && !contract) return <Wait label="Loading the review…" />
   if (!contract) {
     return (
       <Note>
@@ -80,7 +90,7 @@ function Review({ contract }: { contract: ContractRow }) {
   const { clauses, loading: clausesLoading, error: clausesError } = useContractReviewClauses(key)
   const text = useContractText(key)
   const playbookKey = contract.review_playbook_key || playbookOf(contract)
-  const { playbook } = usePlaybook(playbookKey)
+  const { playbook, loading: playbookLoading } = usePlaybook(playbookKey)
   const signedIn = useSignedInUser()
   /** the signed-in person's platform user id — what `decided_by` and `by_member_key` now hold */
   const me = followerId(signedIn)
@@ -258,7 +268,8 @@ function Review({ contract }: { contract: ContractRow }) {
         .join(' · ')
     : ''
   const against = [
-    playbook?.name || playbookKey,
+    // its name, never its raw key while the playbook is still being read (LB-571)
+    playbook?.name || (playbookLoading ? null : playbookKey),
     contract.review_playbook_version ? `v${contract.review_playbook_version}` : null,
   ]
     .filter(Boolean)
@@ -293,7 +304,7 @@ function Review({ contract }: { contract: ContractRow }) {
       <div className="flex min-h-0 flex-1">
         <div className="min-w-0 flex-1 overflow-y-auto border-r border-[var(--cv-line)] bg-white">
           {text.loading && !text.version && clausesLoading ? (
-            <Note>Loading the contract…</Note>
+            <Wait label="Loading the contract…" />
           ) : (
             <ContractPane title={title} version={text.version} clauses={clauses} board={board} />
           )}
@@ -316,7 +327,7 @@ function Review({ contract }: { contract: ContractRow }) {
           {clausesError ? (
             <Note>The review clauses could not be loaded. Check your connection and try again.</Note>
           ) : clausesLoading && clauses.length === 0 ? (
-            <Note>Loading the review…</Note>
+            <Wait label="Loading the review…" />
           ) : clauses.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
               <p className="text-sm text-[var(--cv-text-soft)]">

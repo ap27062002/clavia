@@ -53,7 +53,7 @@ describe('Settings › Connectors (dec.2026-11-16.connector-levels)', () => {
     own.mockReturnValue({ own: 'none', connect })
     render()
 
-    for (const name of ['SharePoint', 'DocuSign']) {
+    for (const name of ['SharePoint', 'Google Drive', 'OneDrive', 'Dropbox', 'DocuSign']) {
       const row = rowOf(name)
       expect(row.textContent).toContain('Not connected')
       expect(row.textContent).toContain('Ask your admin to set this up.')
@@ -68,11 +68,15 @@ describe('Settings › Connectors (dec.2026-11-16.connector-levels)', () => {
     expect(connect).toHaveBeenCalledTimes(1)
   })
 
-  it('all connected: three ticks and no button', () => {
-    org.mockReturnValue({ loading: false, failed: false, answer: { success: true, sharepoint: true, docusign: true } })
+  it('all connected: six ticks and no button', () => {
+    org.mockReturnValue({
+      loading: false,
+      failed: false,
+      answer: { success: true, sharepoint: true, googleDrive: true, oneDrive: true, dropbox: true, docusign: true },
+    })
     own.mockReturnValue({ own: 'found', connect: vi.fn() })
     render()
-    for (const name of ['Outlook', 'SharePoint', 'DocuSign']) {
+    for (const name of ['Outlook', 'SharePoint', 'Google Drive', 'OneDrive', 'Dropbox', 'DocuSign']) {
       expect(rowOf(name).querySelector('[aria-label="Connected"]')).toBeTruthy()
       expect(rowOf(name).querySelector('button')).toBeNull()
     }
@@ -101,5 +105,16 @@ describe('Settings › Connectors (dec.2026-11-16.connector-levels)', () => {
     render()
     expect(rowOf('SharePoint').getAttribute('aria-current')).toBe('true')
     expect(rowOf('Outlook').getAttribute('aria-current')).toBeNull()
+  })
+
+  it('opened from Connect Dropbox in the + menu: Dropbox’s row is pointed at and asks for the admin', () => {
+    org.mockReturnValue({ loading: false, failed: false, answer: { success: true, sharepoint: true, docusign: true } })
+    own.mockReturnValue({ own: 'found', connect: vi.fn() })
+    act(() => useSettingsModal.getState().open('connectors', 'dropbox'))
+    render()
+    const row = rowOf('Dropbox')
+    expect(row.getAttribute('aria-current')).toBe('true')
+    expect(row.textContent).toContain('Ask your admin to set this up.')
+    expect(row.querySelector('button')).toBeNull()
   })
 })

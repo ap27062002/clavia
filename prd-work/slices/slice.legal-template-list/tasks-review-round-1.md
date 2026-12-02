@@ -1,0 +1,64 @@
+---
+id: tasks-review.legal-template-list
+kind: tasks-review
+slice: slice.legal-template-list
+reviewed_by: size-checker-tpl-list-a3
+verdict: send-back
+goes_to: make-decisions
+cost: 1 reader run (no tenant sync, repo backend copy only), about 32 tool calls, about 170k tokens, about 25 minutes
+task_count: 139
+range: 123 to 397
+judged: 7ae0acf77e246d933f4f6e4b866bc56b461881f3999f2453c224771a302d0dad
+---
+
+# Size check: slice.legal-template-list
+
+## 1. Count against size
+| id | measure | planner says | I found | ok |
+|---|---|---|---|---|
+| c.depth | depth | full | full, chosen (size-first.json "depth how": chosen; features.md row feat.templates-list) | yes |
+| c.rows | rows to cover | 175 | cases.md sections 3 to 7 hold 118 rows (74 ripple, 1 part-way, 1 step kind, 25 history, 17 other); chg.md section 2 holds 76 rows, of which 15 are feature scope rows, 1 is the thing itself, 1 is a conflict row, and 2 repeat cases.md rows (legal-template.share~legal-template.l.shared-with, legal-template-version.publish~legal-template-version.l.template): 118 + 57 = 175 | yes |
+| c.nobuild | rows that need no build | 107 | 107 rows in section 4, every one sourced `see <book id>` | yes |
+| c.build | rows to build | 68 | 175 - 107 = 68 | yes |
+| c.items | build items | 8 + 1 data move | section 2: 3 objects, 4 automations, 1 code app, 1 record data move | yes |
+| c.layers | layers | 3 | object, automation, page | yes |
+| c.proofs | proofs | 99 | 99 proof ids in the start.py list; 99 test tasks, one per proof | yes |
+| c.range | range | 123 to 397 | low: max(8, ceil(68/3)=23) + 1 + 99 = 123. High: max(8, 68 x 3 = 204) + 1 + 99 + 93 two-agent proofs = 397. test_agents gives both agents for 93 of the 99 proofs | yes |
+| c.count | tasks | 139 | 9 object + 13 automation + 17 page + 1 data move + 99 test = 139, inside 123 to 397 | yes |
+| c.per-row | tasks per row to build | 68 rows on 40 build and move tasks | no build task names more than 3 rows (cap 3) | yes |
+| c.agents | test agents | 1 task per proof | 93 proofs need both agents by the rule; the plan gives each one automation-agent task and no test-author task, with no note saying the screen part only reads a value the API returns | no |
+
+## 2. Rows I opened
+| id | row | task | does the task really build or re-check it | evidence |
+|---|---|---|---|---|
+| s.1 | legal-template.f.status, legal-template.f.owner | task:object-template-status-and-owner | yes; its `writers:` claim holds: no automation in the repo copy writes legal_template | prd-work/inventory.json: the 9 automations that touch legal_template (Legal Document \| Add, its LB-561 copy, Create Request, List Templates, Show Request, Slack Form Step, Slack Form Submit, Slack Form Views, Update Draft) list it in `reads` only |
+| s.2 | legal-template-version.f.made-by, f.made-on | task:object-version-made-by-and-on | yes: a new object, first written by the move | backend/entities/ENTITY_TYPE has no legal_template_version file |
+| s.3 | legal-template-version.publish.k.offered-readers-follow-status, legal-template.f.live | task:move-the-six-stored-rows | yes: the move keeps live on exactly when Published; waits on q.legal-template-list-owner-of-old-rows | be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json "properties_live" |
+| s.4 | legal-template-version.publish.k.first-draft-reads-the-published-version | task:first-draft-from-the-published-version | no: the cases.md row says "Legal Document Add follows it in slice.legal-document-add-reads-the-published-version"; the plan builds it here instead, and no such slice folder exists | cases.md row legal-template-version.publish.k.first-draft-reads-the-published-version; tasks.md 6 "it changes what live requests draft from Draft or Archived keys" |
+| s.5 | legal-template.make-a-draft.k.request-form-hands-on-the-key, legal-template.r.every-published-template-is-offered-in-intake | task:ui-picker-reads-stored-templates | not as cut: the task names no read; the picker today reads the browser store (fe:clavia/intake/RequestForm.tsx "useTemplateStore((s) => s.templates)"); nothing in app/src calls List Templates; the only read of live rows is Legal Intake \| List Templates, whose page limit 50 section 5 leaves out as out of slice | be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json line 148 `"limit": 50` |
+| s.6 | legal-template.r.the-list-loads-as-the-intake-list-does | task:ui-list-reads-the-gated-read | yes: new reader, callers searched, ListPage left unchanged | fe:clavia/templates/list/TemplatesListScreen.tsx "useFitColumns" |
+| s.7 | legal-template.r.a-draft-you-may-not-see-says-ask-the-owner | task:page-read-by-key | built on an open point: tasks.md 6.1 F row 15 says the open-view decision and this rule "say different things for the page read"; waits on none | tasks.md 6.1 F.15 |
+| s.8 | legal-template.c.may-see, legal-template.r.a-non-legal-person-sees-published-and-shared-drafts | task:list-read-gate-and-may-see | built on two open privacy points (F.2a failed roles read, F.2b failed chat-share read) on the planner's recommended way; waits on none | tasks.md 6.1 F.2a, F.2b |
+| s.9 | legal-template.r.the-custom-range-calendar | task:test-list-the-range-calendar-stays-inside-at-two-widths | no: its proof measures the calendar in the browser at 1280 px and 390 px (oracle `screen` only); the task goes to ua:automation-agent alone, which cannot measure a browser layout | prd/proofs.md proof.list-the-range-calendar-stays-inside-at-two-widths, action "at each width the test measures in the browser" |
+| s.10 | legal-template.set-detail.k.json-legal-request-templateids (section 4) | task:test-list-the-range-calendar-stays-inside-at-two-widths | no: the calendar proof never runs set-detail, so the re-check reads nothing of the row | section 4 "the records proof.list-the-range-calendar-stays-inside-at-two-widths makes" |
+| s.11 | legal-template-field.delete-placeholder~legal-template.history.field-deleted (section 4) | task:test-list-the-range-calendar-stays-inside-at-two-widths | no: no placeholder is deleted in that proof | same |
+| s.12 | legal-template.describe~legal-template.history.created (section 4) | task:test-list-a-filter-offers-only-values-in-use-in-order | no: a filter proof does not describe a template; proof.describe-a-mutual-nda-from-the-create-page does | prd/proofs.md proves cells |
+| s.13 | legal-template.restore-a-version~legal-template-version.l.template (section 4) | task:test-list-empty-states-for-filters-search-and-a-status | no: an empty-state proof restores no version | same |
+| s.14 | legal-template.update~legal-template-comment.l.template (section 4) | task:test-list-the-gated-read-shows-only-what-the-person-may-see-and-old-readers-stay-as-they-were | no: the gated-read proof makes no update | same |
+| s.15 | legal-template.make-a-draft~legal-template.history.draft-made (section 4) | task:test-list-counts-cover-every-template-the-person-may-see-past-the-first-piece | no: a counts proof makes no draft | same |
+| s.16 | all 107 section 4 rows | the test task each names | for each row I compared the row's action with the `proves` ids of the proof its test task runs. 70 hold (the proof proves a rule of that action, for example legal-template.delete~legal-template-field.l.template on proof.delete-for-good-takes-everything-keeps-the-chat-and-ends-word). At least 37 do not: the proof names no rule of the row's action, so "the input that makes it run" is not true | reading in the scratchpad, s4-match.txt (not written to the slice's evidence/: this run may write only tasks-review.md) |
+| s.17 | legal-template.r.long-text-is-cut-and-shown-on-hover | task:test-library-long-names-stay-inside-at-two-widths | yes: a screen-only proof whose setup is made on the screen (Upload templates), so ua:test-author-agent is right | prd/proofs.md proof.library-long-names-stay-inside-at-two-widths setup |
+| s.18 | read limit 50, be:...6adca356a9322f77ca4a336b_64.json:938 | none (left out: out of slice) | holds: Create Request's offered read moves in slice.intake-template-readers-read-status, and no task here changes Create Request | limits.md row; tasks.md section 5 |
+| s.19 | waits on q. ids (R03): task:list-read-published-only-cells, task:page-read-published-only-copy, task:ui-page-published-only-copy, task:ui-list-row-use-template, task:move-the-six-stored-rows | the same | yes: each names an open question that exists in questions.md, and the data move waits on a one-way question | check.py R03 |
+
+## 3. Send back
+- **task:first-draft-from-the-published-version**: it builds legal-template-version.publish.k.first-draft-reads-the-published-version in this slice, but the cases.md row says that work belongs to slice.legal-document-add-reads-the-published-version, and that slice folder does not exist. The task also changes what live Intake requests draft from a Draft or Archived key, which is a change for people part way through, with no question. Either move the row to the no-build section with that slice named, or send the row back so decide-cases and make-decisions settle where it is built and who decides the live change.
+- **Open points built on a guess (the read-contract notes in tasks.md, part F)**: task:list-read-gate-and-may-see (F.2a failed roles read, F.2b failed chat-share read), task:page-read-by-key (F.15, the open-view decision against legal-template.r.a-draft-you-may-not-see-says-ask-the-owner), task:list-read-search-sort-last-updated (F.3, F.4, F.5), task:list-read-counts (F.10), task:ui-list-empty-states (F.13), task:ui-page-reads-the-stored-row (F.17b, F.17c), task:object-list-settings and task:settings-read-write-reset (F.18) all wait on `none`. The book does not say these things, and F.2a, F.2b and F.15 decide who may see a draft (privacy). The planner cannot add questions, so these go to make-decisions (goes_to), and each task then names the q. id in `waits on`.
+- **No-build re-checks that check nothing (P13)**: many no-build rows ride on a test whose proof never runs the row's action (rows s.10 to s.15 of the table above, and the full list behind row s.16). Examples: legal-template.set-detail.k.json-legal-request-templateids and legal-template-field.delete-placeholder~legal-template.history.field-deleted on the range-calendar test; legal-template.describe~legal-template.history.created on the filter-values test. Move each row to the test task of a proof that runs its action, for example the describe, extract, upload, restore and field proofs already in the plan. If no proof runs the action on the store, say that in the "input" cell, not a proof that does not touch it.
+- **Test agents for the two-agent proofs (P04, the "Both" rule)**: each gets one ua:automation-agent task, and none says its screen part only reads a value the API also returns. That does not hold for screen-layout and screen-behaviour proofs. Examples: task:test-list-the-range-calendar-stays-inside-at-two-widths (it measures in the browser at two widths), task:test-list-filters-tick-at-once-and-read-their-ticks, task:test-list-empty-states-for-filters-search-and-a-status. Each of these needs a second test task for ua:test-author-agent. For the rest, the task cell must say why the screen part only reads an API value. The count stays inside the range: its high end already counts a second task for every two-agent proof.
+- **task:ui-picker-reads-stored-templates names no read (P11)**: it builds legal-template.r.every-published-template-is-offered-in-intake. Today the picker reads the browser store, and no app code calls a stored-template read. The only read of live rows, Legal Intake | List Templates, stops at one page (the page limit in Legal Intake | List Templates, quoted in row s.5). The read-limits section leaves that limit out as out of slice, but a limit the slice's rows depend on can never be left out. Name the read the picker calls (a build item, if it is new or changed) and its scale, or move the row out of this slice.
+
+## 4. Skill problems
+- size-checker card, step 4a: it says to write each reading into `<slice>/evidence/`, but this run's caller allowed writes only to tasks-review.md, so the s.16 reading lives in the scratchpad. Smallest fix: let the card say where a reading goes when the slice folder is read-only for the checker, or let check.py P15 accept a reading quoted inline in tasks-review.md.
+- check.py P13: it accepts a section 4 "input" cell that names any proof's records, without checking that the proof proves a rule of the row's action. Smallest fix: P13 reports a section 4 row whose test task's proof names no id that starts with the row's action id.
+- check.py P04: it passes a one-task automation-agent test for a proof that test_agents says needs both agents, with no written reason. Smallest fix: require the task cell to say "screen reads the API value: <field>" when only one agent is used for a two-agent proof.

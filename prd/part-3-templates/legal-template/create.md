@@ -13,7 +13,7 @@ writes_fields: [legal-template.f.key, legal-template.f.title, legal-template.f.k
 writes_history: []
 edits_kinds: [kind.legal-template-kind]
 reads: []
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -24,6 +24,16 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Removed on 2026-11-26.** A template is no longer made with a New Template dialog that names a title,
+a kind and a request type. New Template opens a menu of three ways, each with Clavia:
+legal-template.start-describing, legal-template.start-uploading and legal-template.start-extracting, and any Legal role may use
+them (legal-template.c.may-create). The four kinds are replaced by the contract types
+(dec.2026-11-26.templates-use-the-contract-types), the live switch by the statuses
+(dec.2026-11-26.owner-or-legal-admin-publishes), and a key is still made once for each new template
+(legal-template.f.key). The page and its rules are kept for the record.
+
+What follows is the page as it stood before.
+
 Not built yet (`ours: no-code-yet`). A legal admin presses New Template and names a title, a kind
 and the request type it is for. The row is written not live: it is a draft until
 [update](update.md)'s approve verb says otherwise, the same two-step shape `legal-document`'s
@@ -41,7 +51,7 @@ ears: event
 uses: [legal-template.f.live, legal-template.f.key]
 cases: [outside]
 states: [legal-template.s.not-live]
-status: decided
+status: removed
 decision: dec.2026-10-31.legal-template-is-the-library
 questions: []
 examples: [legal-template.create.x.a-new-template-starts-as-a-draft]
@@ -59,7 +69,7 @@ ears: unwanted
 uses: [legal-template.f.key]
 cases: [outside]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-31.legal-template-is-the-library
 questions: []
 examples: [legal-template.create.x.a-duplicate-title-is-refused]
@@ -77,7 +87,7 @@ ears: ubiquitous
 uses: []
 cases: [who-may]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-31.legal-template-is-the-library
 questions: [q.legal-template-create-who-else-may]
 examples: [legal-template.create.x.a-lawyer-does-not-see-the-control]
@@ -163,6 +173,5 @@ default_if_no_answer: legal admin only, for both authoring and approval, read li
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: deferred — pm:answers.md "that we will take up later". The recommended option stands in the meantime, since it was already the default and this is a two-way door: legal admin only, for both authoring and approval, read literally. Not reopened as part of this pass
-answer: none
+answer: deferred — pm:answers.md "that we will take up later". The recommended option stood in the meantime, since it was already the default and this is a two-way door: legal admin only, for both authoring and approval, read literally. Taken up on 2026-11-26 by Hitansh Chandra: any Legal role creates a template, in any of the three ways, and the owner or a Legal Admin publishes it — pm:request-2026-11-26-templates.md "3.2 Roles: Create (New Template, any way) · Any Legal role (Legal Admin, Senior, Junior). Non-legal people are not offered New Template". This page is removed; legal-template.c.may-create holds the answer
 ```

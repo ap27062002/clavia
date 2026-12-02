@@ -6,7 +6,7 @@ verb: domain
 title: Close the canvas
 feature: feat.chat-canvas.scope.the-frame
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.canvas.close, screen.canvas.back, screen.canvas.route-change, screen.canvas.escape]
+started_from: [screen.canvas.close, screen.canvas.back, screen.canvas.route-change, screen.canvas.escape, screen.playbook-chat-gate.close-canvas]
 started_by: []
 touches: [canvas.l.playbook, canvas.l.request-draft]
 writes_fields: [canvas.f.kind, canvas.f.id, canvas.f.vi, canvas.f.route, canvas.f.from-list, canvas.f.expanded]
@@ -25,8 +25,11 @@ old_ids: []
 ## 1. What it does
 Takes whatever is in the canvas out of it and puts full screen back off, so the conversation has the
 whole of the main area again. It is done by the Close control on either kind, by the back arrow on a
-playbook that was opened from a list, by Escape while a playbook is open, and — with nobody clicking
-anything at all — by a move to any other page.
+playbook that was opened from a list, by Escape while a playbook is open, by the Close a playbook's
+chat gate carries while a playbook is docked beside it (screen.playbook-chat-gate.close-canvas, on a
+window 1000 pixels wide or less, where the gate keeps the main area and the side view steps aside —
+canvas.r.on-a-narrow-window-it-covers-the-conversation), and — with nobody clicking anything at all —
+by a move to any other page.
 
 Nothing is asked and nothing is recorded. The one thing closing does **not** lose is a clause edit
 that had not yet been saved: the live playbook editor flushes what is pending when it comes off the
@@ -57,12 +60,14 @@ sources:
 ```
 
 **This is the rule the canvas's one contradiction with the PM runs through.** The target is that the
-canvas follows the flow (canvas.r.the-canvas-follows-the-flow). A card for a template or a contract
-calls the router, the router changes the page, and this rule then closes the canvas — so for three
-of the five kinds a turn can card, following the card costs the canvas and the conversation
-together. Nothing on screen says it will. See
-canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card and
-q.chat-three-card-kinds-leave-the-chat.
+canvas follows the flow (canvas.r.the-canvas-follows-the-flow). A card for a contract or a document
+calls the router, the router changes the page, and this rule then closes the canvas — so for two of
+the five kinds a turn can card, following the card costs the canvas and the conversation together
+(chat-turn.r.two-card-kinds-leave-the-chat). Nothing on screen says it will. A template card no
+longer does so under the Templates request of 2026-11-26: it opens beside the conversation
+(canvas.open-template), though today's code still sends it to the template's page and so through this
+rule. See canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card and
+q.canvas-which-card-kinds-open-beside-the-conversation.
 
 The test is a comparison of two strings and nothing else, so two conversations about the same
 playbook are two different pages and the canvas does not carry from one to the other. The one move
@@ -71,7 +76,7 @@ address — the comment above the test says in its own words that opening for an
 has not reached yet does not count as a move.
 
 #### canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list · Closing a playbook opened from a list goes back to the Playbooks list
-**When** a playbook that was opened full screen from a list or from its link is closed, by the Close control or by the back arrow, **the system shall** close the canvas and then navigate to the Playbooks list, so the way out of a canvas that took the window over is back to where it was opened from rather than to whatever is behind it.
+**When** a playbook that was opened full screen from a list is closed, by the Close control or by the back arrow, **the system shall** close the canvas and then navigate to the Playbooks list, so the way out of a canvas that took the window over is back to where it was opened from rather than to whatever is behind it.
 
 ```rule
 id: canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list
@@ -79,14 +84,14 @@ ears: event
 uses: [canvas.f.from-list]
 cases: []
 states: [canvas.s.full-screen, canvas.s.closed]
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-29.b-the-playbook-link-page-is-its-own-page
 questions: []
 examples: [canvas.close.x.a-canvas-opened-from-a-list-closes-back-to-the-list]
 proofs: []
 sources:
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const doClose = () => {"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (open.fromList) navigate('/playbooks')"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (open.page || open.fromList) navigate('/playbooks')"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={doClose}>"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={doClose}>"
 ```
@@ -186,12 +191,12 @@ case: outside
 states: [canvas.s.closed]
 given:
   - Priya is in conversation C1 with playbook PB-1 in the canvas beside it, opened from a card in C1
-  - a later bot turn in C1 cards a template
-when: Priya clicks the template card
+  - a later bot turn in C1 cards a contract
+when: Priya clicks the contract card
 then:
-  - the app goes to the template's own page
+  - the app goes to the address on the card
   - the canvas closes, because the page is no longer the one it was opened for
-  - C1 is off the screen too, so Priya has lost the conversation and the playbook beside it to read one template
+  - C1 is off the screen too, so Priya has lost the conversation and the playbook beside it to read one contract
   - read back: pressing Back shows C1 again with no canvas beside it, until Priya presses PB-1's card again
 proof: none
 ```
@@ -285,7 +290,7 @@ canvas closed, which is said in the ripple row above and not repeated as a rule.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| canvas.close.t.close | screen.canvas.close | Close | on a playbook opened from a list or from its link it closes the canvas **and** goes to the Playbooks list, which the label does not say; on every other canvas it closes and goes nowhere. One label, two outcomes | canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list | no |
+| canvas.close.t.close | screen.canvas.close | Close | on a playbook opened from a list it closes the canvas **and** goes to the Playbooks list, which the label does not say; on every other canvas it closes and goes nowhere. One label, two outcomes | canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list | no |
 | canvas.close.t.back | screen.canvas.back | Back to Playbooks | true, and it does exactly what the Close control beside it does on the same canvas | canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list | yes |
 | canvas.close.t.route-change | screen.canvas.route-change | nothing: no label, no message and no warning — the canvas is simply not there any more | the canvas closes on every move to another page, including the one a card in the conversation starts. Nothing says it is about to happen and nothing says it has | canvas.close.r.any-route-change-closes-it | no |
 | canvas.close.t.escape | screen.canvas.escape | nothing: the key has no label anywhere on screen | Escape leaves full screen and then closes, on a playbook canvas only. A request canvas does not answer the key, and nothing says which of the two the person has. Under canvas.r.escape-answers-nothing the key is to do nothing on either, so there will be nothing to say and this row's mismatch goes by the behaviour going rather than by any words changing | canvas.r.escape-answers-nothing | no |

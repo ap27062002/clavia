@@ -15,7 +15,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
-import { failureMessage, failureResult, newPlaybookKey, useCreatePlaybookDraft, type CreatePlaybookResult } from '@/data'
+import { ENTITY, failureMessage, failureResult, newPlaybookKey, useCreatePlaybookDraft, useRefresh, type CreatePlaybookResult } from '@/data'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { WaysMenu } from '@/clavia/shared/Menus'
 
@@ -41,6 +41,7 @@ function focusTitle() {
 export default function NewPlaybookMenu({ anchor, onClose }: { anchor: HTMLElement | null; onClose: () => void }) {
   const navigate = useNavigate()
   const { create } = useCreatePlaybookDraft()
+  const refresh = useRefresh()
   const [busy, setBusy] = useState(false)
 
   const makeBlank = async () => {
@@ -51,6 +52,9 @@ export default function NewPlaybookMenu({ anchor, onClose }: { anchor: HTMLEleme
       // title is its placeholder and the cursor waits in it, and one empty clause under
       // General to write into — both made by the automation.
       const created = await create({ playbookKey: newPlaybookKey() })
+      // the Playbooks list and its clause counts are read again, so going back lists the new
+      // draft (obj-lb-playbook.create.x.ana-builds-by-hand: "the Playbooks list, read again"; LB-1354)
+      void refresh(ENTITY.playbook, ENTITY.playbookClause)
       // the route is keyed by playbook_key, not by the record id the create
       // handed back — see the note at the top of @/data/playbooks. Only the key the server
       // says it made: an unconfirmed create has thrown above (LB-763)
@@ -62,7 +66,11 @@ export default function NewPlaybookMenu({ anchor, onClose }: { anchor: HTMLEleme
       // stopped after the playbook row: the draft is there with no clause, and its sheet
       // offers Add Clause (obj-lb-playbook.create.r.a-create-that-stops-half-way)
       const half = failureResult<CreatePlaybookResult>(failure)?.playbook_key
-      if (half) navigate(`/playbooks/${half}`)
+      if (half) {
+        // the row was made, so the list must show it too
+        void refresh(ENTITY.playbook, ENTITY.playbookClause)
+        navigate(`/playbooks/${half}`)
+      }
     } finally {
       setBusy(false)
     }

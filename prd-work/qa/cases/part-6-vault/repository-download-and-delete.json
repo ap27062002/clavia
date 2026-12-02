@@ -1,0 +1,4550 @@
+{
+ "feature": "feat.repository-download-and-delete",
+ "part": "part-6-vault",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.repository-delete-dialog",
+   "state": "empty",
+   "reason": "book Screen states: the dialog reads nothing and shows no list or count; it only confirms the one document named behind it"
+  },
+  {
+   "screen": "screen.repository-delete-dialog",
+   "state": "loading",
+   "reason": "the dialog reads nothing (screen.repository-delete-dialog.k.before-first-answer); the held Delete call is read on the list in qa.access.repository-download-and-delete.row-leaves-at-once-on-a-slow-network"
+  },
+  {
+   "screen": "screen.repository-delete-dialog",
+   "state": "error",
+   "reason": "book Screen states name proof.repository-two-people-delete-the-same-document-at-once-the-first-message-wins; the failed call is qa.flow.repository-download-and-delete.a-failed-delete-call-keeps-the-row-and-says-why"
+  },
+  {
+   "screen": "screen.repository-delete-dialog",
+   "state": "deleted-item",
+   "reason": "book Screen states: a document gone before the dialog opens has no row left whose ⋯ could open it; a delete arriving after it went is qa.access.repository-download-and-delete.delete-dialog-open-while-someone-else-deletes"
+  },
+  {
+   "screen": "screen.repository-delete-dialog",
+   "state": "long-content",
+   "reason": "proof.repository-delete-dialog-long-name-at-two-widths reads a 90-character name at 1280 and 390 px"
+  },
+  {
+   "screen": "screen.repository-delete-dialog",
+   "state": "narrow",
+   "reason": "proof.repository-delete-dialog-long-name-at-two-widths reads the dialog at 390 px, narrower than 768 and 1024"
+  },
+  {
+   "screen": "screen.repository-delete-dialog",
+   "state": "normal",
+   "reason": "proof.repository-delete-asks-first-and-cancel-changes-nothing and proof.repository-delete-row-goes-and-undo-restores; the look is read in qa.ui.repository-download-and-delete.delete-dialog-words-order-and-danger-button"
+  },
+  {
+   "screen": "screen.repository-toast",
+   "state": "empty",
+   "reason": "book Screen states: the message area shows a fixed line it is given, or nothing"
+  },
+  {
+   "screen": "screen.repository-toast",
+   "state": "loading",
+   "reason": "the message reads nothing (screen.repository-toast.k.before-first-answer)"
+  },
+  {
+   "screen": "screen.repository-toast",
+   "state": "error",
+   "reason": "book Screen states: it never shows a refusal reason of its own; refusals are read with their action in the flow and access cases"
+  },
+  {
+   "screen": "screen.repository-toast",
+   "state": "deleted-item",
+   "reason": "proof.repository-download-zip-with-nothing-left-says-nothing-to-download reads 'Nothing to download yet.'"
+  },
+  {
+   "screen": "screen.repository-toast",
+   "state": "long-content",
+   "reason": "book Screen states: no row needs a name longer than the message area allows; the 90-character name at 768 px is qa.ui.repository-download-and-delete.deleted-message-at-768-keeps-undo-reachable"
+  },
+  {
+   "screen": "screen.repository-toast",
+   "state": "keyboard",
+   "reason": "screen.repository-toast.k.keyboard: the message's one control is Undo, a plain button"
+  },
+  {
+   "screen": "screen.repository-toast",
+   "state": "words",
+   "reason": "the lines are read letter for letter by proof.repository-delete-row-goes-and-undo-restores, proof.repository-download-one-document-from-row-and-details, proof.repository-download-zip-holds-filtered-group-only and proof.repository-download-zip-with-nothing-left-says-nothing-to-download; the certificate line is qa.ui.repository-download-and-delete.details-certificate-download-message-words"
+  },
+  {
+   "screen": "screen.repository-details",
+   "state": "empty",
+   "reason": "book Screen states: every document opened has at least one Document Field value; the page's empty states belong to feat.repository-details"
+  },
+  {
+   "screen": "screen.repository-details",
+   "state": "loading",
+   "reason": "the details page's own read belongs to feat.repository-details; this feature owns only the Download control, whose held call is qa.access.repository-download-and-delete.download-message-on-a-slow-network on the list"
+  },
+  {
+   "screen": "screen.repository-details",
+   "state": "error",
+   "reason": "book Screen states name proof.repository-details-refused-certificate-download-says-why for this feature's Download"
+  },
+  {
+   "screen": "screen.repository-details",
+   "state": "deleted-item",
+   "reason": "proof.repository-save-on-a-document-another-user-deleted-is-refused-as-deleted and proof.repository-details-refused-certificate-download-says-why (Alder MSA, deleted)"
+  },
+  {
+   "screen": "screen.repository-details",
+   "state": "long-content",
+   "reason": "proof.repository-details-long-names-and-many-custom-fields belongs to feat.repository-details; the long name against Download at 768 px is qa.ui.repository-download-and-delete.details-download-at-768"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.repository-download-and-delete.delete-dialog-words-order-and-danger-button",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-delete-dialog",
+   "action": "legal-repository-document.delete",
+   "state": "words",
+   "title": "The delete dialog names the document in curly quotes, says who loses it, and puts Cancel first and a red Delete second",
+   "description": "This dialog is the one moment a person can stop a delete that becomes permanent. Wrong words or a Delete button that does not look dangerous makes a lost signed contract more likely.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "open the row menu (⋯) of 'QA test only - repository-download-and-delete - 1' and pick Delete"
+   ],
+   "expected": [
+    "screen: the dialog title reads exactly 'Delete “QA test only - repository-download-and-delete - 1”?' with curly quotes around the name",
+    "screen: the line under it reads exactly 'It is removed from the repository for everyone.'",
+    "screen: the dialog holds exactly 2 buttons, 'Cancel' first and 'Delete' second, left to right",
+    "screen: the Delete button's computed background-color differs from Cancel's and is a red hue (R channel greater than G and B by at least 60)",
+    "fail if: straight quotes or no quotes wrap the name, the body differs by one letter, the buttons are swapped or renamed, or Delete is drawn like Cancel"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.asks-first",
+     "quote": "with Cancel and a Delete button shown as a dangerous action"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-delete-dialog.delete",
+     "quote": "Delete, shown as a dangerous action | ours: the dialog's buttons, second"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-delete-dialog.cancel",
+     "quote": "ours: the dialog's buttons, first"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/repository.js",
+     "quote": "title: `Delete “${d.name}”?`, lead: 'It is removed from the repository for everyone.'"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-delete-asks-first-and-cancel-changes-nothing"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 1 (a fully signed PDF the lawyer uploads)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.delete-dialog-keyboard-escape-enter-and-focus-back",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-delete-dialog",
+   "action": "legal-repository-document.delete",
+   "state": "keyboard",
+   "title": "From the keyboard the delete dialog closes on Escape with no change and focus back on the row's ⋯, and Enter on a focused Cancel changes nothing",
+   "description": "A keyboard user must be able to back out of a permanent delete safely, and land back where they were. Review 2026-11-26: oracle moved here (which button has focus when the dialog opens, and a focus trap, are the code's, not the book's; those two checks were cut): code app/src/clavia/shared/ClaviaConfirm.tsx \"Cancel has the focus, so Enter is \"no\"\".",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "Tab to the ⋯ of 'QA test only - repository-download-and-delete - 1' and press Enter, move to Delete with the arrow keys and press Enter",
+    "press Escape",
+    "read which element has focus",
+    "open the dialog again the same way, Tab until 'Cancel' has focus, then press Enter"
+   ],
+   "expected": [
+    "screen: after Escape the dialog is gone, document.activeElement is the ⋯ button of 'QA test only - repository-download-and-delete - 1', and the row is still listed",
+    "screen: after Enter on the focused 'Cancel' the dialog is gone, 'QA test only - repository-download-and-delete - 1' is still listed, and no 'QA test only - repository-download-and-delete - 1 deleted.' message shows",
+    "fail if: Escape or Enter on Cancel deletes the document or shows the deleted message, focus lands on the page body, or the row leaves the list"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+     "quote": "Escape closes without a change, and focus goes back to the control that opened it"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+     "quote": "Enter picks the focused one"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-delete-dialog.cancel",
+     "quote": "closes the dialog and changes nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.delete-dialog-double-click-sends-one-delete",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-delete-dialog",
+   "action": "legal-repository-document.delete",
+   "state": "transition",
+   "title": "Two fast clicks on the dialog's Delete send one delete and show one message",
+   "description": "A double click is common on a button that closes a dialog. Two delete calls could make two holds, two messages, or an Undo that brings back nothing. Review 2026-11-26: oracle moved here (code words decide behaviour): code app/src/clavia/shared/ClaviaConfirm.tsx \"a second click in that moment is not a second yes\".",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "open the row menu of 'QA test only - repository-download-and-delete - 2', pick Delete",
+    "double-click Delete in the dialog (two clicks within 150 ms)"
+   ],
+   "expected": [
+    "api: exactly 1 call to Legal Repository | Delete with op 'hold' for the document is made",
+    "screen: exactly 1 message reading 'QA test only - repository-download-and-delete - 2 deleted.' with Undo shows",
+    "screen: the dialog is gone within 500 ms of the first click",
+    "fail if: 2 delete calls are made, 2 messages show, or the dialog stays or reopens"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.the-row-goes-and-undo-shows",
+     "quote": "take the row off their list at once and show"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 2; press Undo at the end to keep it, then delete it in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.deleted-message-has-undo-and-a-close-button",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-toast",
+   "action": "legal-repository-document.delete",
+   "state": "normal",
+   "title": "The deleted message reads '<name> deleted.' with Undo and the message area's own close button",
+   "description": "The message is the only place Undo lives. Every message of the app has a close button, and this one must not lose it or its Undo.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "delete 'QA test only - repository-download-and-delete - 3' from its row menu and press Delete in the dialog",
+    "read the message area at once"
+   ],
+   "expected": [
+    "screen: one message shows, reading exactly 'QA test only - repository-download-and-delete - 3 deleted.'",
+    "screen: it holds a button reading exactly 'Undo' and a close (×) button",
+    "screen: the message sits in the same corner as Intake's messages (the one message area: the same element container as an Intake save message)",
+    "fail if: the words differ, Undo is missing, there is no close button, or a second message area draws it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.t.deleted-undo",
+     "quote": "<name> deleted. Undo"
+    },
+    {
+     "kind": "conv",
+     "ref": "conv.messages.r.every-message-uses-the-one-message-area",
+     "quote": "shall give each message a close button"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-toast.undo",
+     "quote": "only while it shows"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-delete-row-goes-and-undo-restores"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 3; press Undo to keep it",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.deleted-message-stays-as-long-as-intakes-undo-message",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-toast",
+   "action": "legal-repository-document.delete",
+   "state": "transition",
+   "title": "The deleted message stays as long as Intake's message with Undo, give or take a second",
+   "description": "How long Undo is offered is how long a person has to save a contract deleted by mistake. The PM tied it to Intake's own message with Undo.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document and a QA test Intake request with a comment of their own"
+   ],
+   "steps": [
+    "open an Intake request made for this test and delete one of your own test comments, so Intake's message with Undo shows; time how long it stays with the pointer away from it",
+    "open /repository and delete 'QA test only - repository-download-and-delete - 4'; time how long 'QA test only - repository-download-and-delete - 4 deleted.' stays with the pointer away from it"
+   ],
+   "expected": [
+    "screen: the Repository message's time on screen equals Intake's message-with-Undo time, within 1 second (both read from the moment the message is drawn to the moment it is gone)",
+    "fail if: the two times differ by more than 1 second"
+   ],
+   "oracle": [
+    {
+     "kind": "conv",
+     "ref": "conv.messages.r.repository-messages-copy-intakes",
+     "quote": "a message with Undo, \"<name> deleted.\" included, as long as Intake's message with Undo stays"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-toast",
+     "quote": "for as long as Intake's message with Undo stays"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 4 and one Intake comment 'QA test only - repository-download-and-delete - comment'; the document is deleted for good by this case",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.pointer-resting-on-the-message-keeps-undo-working",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-toast",
+   "action": "legal-repository-document.delete",
+   "state": "transition",
+   "title": "With the pointer resting on the deleted message for 20 seconds, the message stays and Undo still brings the document back",
+   "description": "The message must not go while the pointer rests on it. But the server makes the delete when the message's time is up, so a person reading slowly could press an Undo that no longer works. Review 2026-11-26: pm -> bug; conv.messages.r.repository-messages-copy-intakes decides the message stays while the pointer rests on it, and the delete rule decides Undo pressed while the message shows puts the document back.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "delete 'QA test only - repository-download-and-delete - 5'",
+    "move the pointer onto the message and keep it there for 20 seconds",
+    "press Undo"
+   ],
+   "expected": [
+    "screen: the message is still on screen after 20 seconds",
+    "screen: after Undo, 'QA test only - repository-download-and-delete - 5' is back on the list in its old place, and no error message shows",
+    "stored: a read of 'QA test only - repository-download-and-delete - 5' by its noted id finds it with its file and custom fields",
+    "fail if: the message leaves while the pointer rests on it, or Undo answers an error, or the document is gone"
+   ],
+   "oracle": [
+    {
+     "kind": "conv",
+     "ref": "conv.messages.r.repository-messages-copy-intakes",
+     "quote": "and it shall not go while the pointer rests on it"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.the-row-goes-and-undo-shows",
+     "quote": "puts the document back exactly as it was"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.the-row-goes-and-undo-shows",
+     "quote": "Undo, pressed while the message is on screen, puts the document back exactly as it was"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.when-the-delete-is-made",
+     "quote": "make it when the message's time is up unless Undo arrives first"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 5",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.deleted-message-at-768-keeps-undo-reachable",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-toast",
+   "action": "legal-repository-document.delete",
+   "state": "narrow",
+   "title": "At 768 px wide, the deleted message of a 90-character name keeps Undo and × inside the window",
+   "description": "A long contract name must not push Undo off screen on a narrow window, or the person cannot take the delete back.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "set the window to 768 by 900",
+    "open /repository",
+    "delete the document named 'QA test only - repository-download-and-delete - ' followed by 'L' up to 90 characters"
+   ],
+   "expected": [
+    "screen: the message's bounding box lies fully inside the viewport (left >= 0, right <= 768)",
+    "screen: the Undo button and the × are fully visible (each bounding box inside the message box and the viewport) and Undo answers a click",
+    "fail if: Undo or × is clipped, hidden, or outside the window, or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "conv",
+     "ref": "conv.messages.r.every-message-uses-the-one-message-area",
+     "quote": "so every message has the same look and place whatever screen shows it"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: a document with a 90-character name starting 'QA test only - repository-download-and-delete - '; press Undo to keep it, delete it in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.editor-row-menu-items-in-order",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.delete",
+   "state": "normal",
+   "title": "An Editor's row menu reads View details, Share, Download, a divider, then Delete in the danger colour",
+   "description": "The owner and a Legal Admin need all four actions, in the order the PM approved, with Delete set apart so it is not picked by mistake.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "open the row menu (⋯) of 'QA test only - repository-download-and-delete - 6'"
+   ],
+   "expected": [
+    "screen: the menu holds, top to bottom, 'View details', 'Share', 'Download', a divider, 'Delete' (4 items and 1 divider)",
+    "screen: Delete's computed text color is a red hue and differs from Download's",
+    "fail if: an item is missing, extra, renamed or out of order, or no divider sits before Delete"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.repository-list.row-more",
+     "quote": "View details, Share, Download, a divider, Delete"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.viewer-and-editor",
+     "quote": "who may edit its fields, delete it and use Share"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/repository.js",
+     "quote": "{ label: 'Delete', icon: 'trash', danger: true, run: () => rpDelete(d, row) }"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 6",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.group-menu-holds-only-download-zip",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.download-group",
+   "state": "words",
+   "title": "A group header's ⋯ menu holds one item, 'Download ZIP', and an ungrouped list has no group menu",
+   "description": "Download ZIP is the only way to take a whole counterparty's papers at once; its words and place are fixed by the PM.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who sees at least 2 test documents with the counterparty 'QA test only - repository-download-and-delete - Counterparty A'"
+   ],
+   "steps": [
+    "open /repository with no grouping and count group header ⋯ buttons",
+    "pick Group, then Counterparty",
+    "open the ⋯ on the header of the group 'QA test only - repository-download-and-delete - Counterparty A'"
+   ],
+   "expected": [
+    "screen: with no grouping, 0 group header rows and 0 group ⋯ buttons are drawn",
+    "screen: grouped, the group menu holds exactly 1 item, reading exactly 'Download ZIP'",
+    "fail if: an ungrouped list shows a group menu, or the group menu holds any other item or other words"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.repository-list.group-download-zip",
+     "quote": "the group menu, its only item"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group",
+     "quote": "While the list is grouped by Counterparty or Type"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/repository.js",
+     "quote": "label: 'Download ZIP', icon: 'download'"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 7 and QA test only - repository-download-and-delete - 8, both with counterparty 'QA test only - repository-download-and-delete - Counterparty A'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.download-press-says-something-at-once",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.download",
+   "state": "loading",
+   "title": "While a Download call is held for 3 seconds, the screen says the download is under way within 300 ms, and a second press makes no second file",
+   "description": "A signed PDF can take seconds to fetch. With no sign that anything happened, people press again and save two copies. Review 2026-11-26: oracle moved here (code may only say where a thing is drawn): code app/src/clavia/repository/RepositoryListScreen.tsx \"toast(res.message || `Downloading ${res.fileName}`)\".",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "hold the Legal Repository | Download call for 3 seconds in the driver",
+    "open the row menu of 'QA test only - repository-download-and-delete - 6' and pick Download",
+    "within 1 second, open the menu again and pick Download"
+   ],
+   "expected": [
+    "screen: within 300 ms of the first press, the one message area shows exactly 'Downloading QA test only - repository-download-and-delete - 6.pdf' (the book's words), not after the 3-second hold ends",
+    "api: exactly 1 Legal Repository | Download call with op 'one' for the document is made, and the browser saves exactly 1 file named 'QA test only - repository-download-and-delete - 6.pdf' after the call answers",
+    "fail if: the message area is empty for the whole 3-second hold, the line shows other words, 2 calls are made, or 2 files are saved"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download.r.the-stored-file-under-the-documents-name",
+     "quote": "show \"Downloading <name>.pdf\" (or .doc or .docx)"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "uses QA test only - repository-download-and-delete - 6",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.access.repository-download-and-delete.download-message-on-a-slow-network"
+   ]
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.failed-download-or-zip-call-says-why-and-keeps-the-list",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.download",
+   "state": "error",
+   "title": "A Download or Download ZIP call that fails shows a reason in the message area and the list keeps drawing",
+   "description": "A failed fetch must not look like success or freeze the list. The book gives no words for a failed download, so the words are a PM question. Review 2026-11-26: oracle moved here (the code words decide behaviour, and the deleted-link convention is about a gone document, not a failed call): code app/src/data/repository.ts \"'This could not be downloaded.'\"; conv conv.deleted-link.r.a-deleted-link-reads-as-deleted \"keep drawing everything else on the screen\".",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see the test documents"
+   ],
+   "steps": [
+    "open /repository",
+    "make the driver fail Legal Repository | Download with HTTP 500",
+    "pick Download in the row menu of 'QA test only - repository-download-and-delete - 6'",
+    "group by Counterparty and pick Download ZIP on any test group"
+   ],
+   "expected": [
+    "screen: within 2 seconds of each press, the one message area shows exactly 1 message whose text does not start with 'Downloading'; the run records its words for the PM (the book names none)",
+    "api: no file is saved after either press",
+    "screen: the list still holds 'QA test only - repository-download-and-delete - 6' and the same row count as before the presses, and a click on the row opens its details page",
+    "fail if: a file is saved, no message shows, the only message is a 'Downloading' line, or the list holds fewer rows or none"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "uses QA test only - repository-download-and-delete - 6, QA test only - repository-download-and-delete - 7, QA test only - repository-download-and-delete - 8",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.zip-of-a-long-group-name-keeps-the-whole-name",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.download-group",
+   "state": "long-content",
+   "title": "Download ZIP on a group whose counterparty name is 120 characters saves '<group>.zip' with the whole name and names it whole in the message",
+   "description": "The .zip is named after the group so the person knows whose papers it holds; a cut name loses that.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns a test document with that counterparty name"
+   ],
+   "steps": [
+    "open /repository, group by Counterparty",
+    "open the ⋯ of the group whose name is 'QA test only - repository-download-and-delete - ' followed by 'C' up to 120 characters, pick Download ZIP"
+   ],
+   "expected": [
+    "screen: the message reads exactly 'Downloading 1 document from <the 120-character name> as one .zip file', the name whole",
+    "api: the saved file is named exactly '<the 120-character name>.zip'",
+    "fail if: the .zip name or the message carries a cut, changed or '…'-shortened name"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group.r.files-in-the-zip-are-named-apart",
+     "quote": "name it after the group"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group.t.downloading-n",
+     "quote": "Downloading N documents from <group> as one .zip file"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/repository.js",
+     "quote": "${mxPlural(n, 'document')} from ${label} as one .zip file"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 9 with a 120-character counterparty name starting 'QA test only - repository-download-and-delete - '",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.menus-stay-inside-the-window-at-768",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.delete",
+   "state": "narrow",
+   "title": "At 768 px wide, the row menu and the group menu open fully inside the window, Delete and Download ZIP included",
+   "description": "The ⋯ sits at the right edge of the table; a menu that opens off screen hides Delete or Download ZIP.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "set the window to 768 by 900",
+    "open /repository",
+    "open the row menu of 'QA test only - repository-download-and-delete - 6'",
+    "close it, group by Type, open a group's ⋯"
+   ],
+   "expected": [
+    "screen: each menu's bounding box lies fully inside the viewport (left >= 0, right <= 768, bottom <= 900)",
+    "screen: 'Delete' and 'Download ZIP' are visible and answer a click",
+    "fail if: a menu is clipped, opens off screen, or the page scrolls sideways to show it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.repository-list.row-more",
+     "quote": "View details, Share, Download, a divider, Delete"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "uses QA test only - repository-download-and-delete - 6",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.row-leaves-and-comes-back-without-moving-the-scroll",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.delete",
+   "state": "transition",
+   "title": "Deleting row 20 of a scrolled list, and pressing Undo, keeps the scroll place and puts the row back in its slot",
+   "description": "A list that jumps to the top on a delete makes the person lose their place and doubt which row went.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who sees at least 25 documents, one of them a test document they own"
+   ],
+   "steps": [
+    "open /repository as a lawyer who sees at least 25 documents",
+    "scroll until row 20 is in the middle of the view and note scrollTop",
+    "delete row 20 (a test document) from its row menu",
+    "note scrollTop",
+    "press Undo",
+    "note scrollTop and the row's index"
+   ],
+   "expected": [
+    "screen: after the delete, scrollTop differs from the noted value by at most one row height",
+    "screen: after Undo, the test document is row 20 again and scrollTop differs from the first noted value by at most one row height",
+    "screen: no frame shows an empty table during either change",
+    "fail if: the list jumps to the top, the row returns elsewhere, or the table blanks"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.the-row-goes-and-undo-shows",
+     "quote": "puts the document back exactly as it was"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: up to 25 test documents named 'QA test only - repository-download-and-delete - <n>' if the tenant has fewer",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.group-menu-from-the-keyboard-does-not-toggle-the-group",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.download-group",
+   "state": "keyboard",
+   "title": "From the keyboard, Enter on a group's ⋯ opens its menu and Enter on Download ZIP starts the .zip, without closing or opening the group",
+   "description": "The group header itself toggles on Enter. A keyboard user must reach Download ZIP without folding the group by accident.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who sees the test group"
+   ],
+   "steps": [
+    "open /repository, group by Counterparty",
+    "Tab to the ⋯ of a test group whose header is open, press Enter",
+    "press the arrow key to Download ZIP if needed, press Enter"
+   ],
+   "expected": [
+    "screen: Enter on ⋯ opens the group menu and the header's aria-expanded stays 'true'",
+    "screen: Enter on Download ZIP shows a message starting 'Downloading' and the menu closes",
+    "screen: focus returns to the group's ⋯ after the menu closes",
+    "fail if: the group folds, the menu does not open, or Download ZIP cannot be reached without a mouse"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-keyboard-way",
+     "quote": "toggle a focused group header with Enter or Space"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+     "quote": "focus goes back to the control that opened it"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "uses QA test only - repository-download-and-delete - 7, QA test only - repository-download-and-delete - 8",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.zip-counts-what-is-left-after-a-delete-elsewhere",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.download-group",
+   "state": "deleted-item",
+   "title": "When one of a group's two documents was deleted for good by someone else, Download ZIP on the unreloaded list counts 1 and the .zip holds 1 file",
+   "description": "The .zip is built from what is stored when it is built, not from a stale screen. A gone document must not appear as a broken or empty file.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a Legal Admin test user is available in a second browser session"
+   ],
+   "steps": [
+    "actor.lawyer opens /repository grouped by Counterparty showing the group 'QA test only - repository-download-and-delete - Counterparty A' with 2 documents",
+    "in another browser, actor.legal-admin deletes 'QA test only - repository-download-and-delete - 8' and lets the message go",
+    "actor.lawyer, without reloading, picks Download ZIP on that group"
+   ],
+   "expected": [
+    "screen: the message reads 'Downloading 1 document from QA test only - repository-download-and-delete - Counterparty A as one .zip file'",
+    "api: the saved .zip holds exactly 1 file, 'QA test only - repository-download-and-delete - 7.pdf', byte for byte the stored file",
+    "fail if: the message says 2, the .zip holds 2 files or an empty file, or no file is saved"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+     "quote": "every added document of that group that matches the list's filters and search at that moment"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group.t.downloading-n",
+     "quote": "Downloading N documents from <group> as one .zip file"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/repository.js",
+     "quote": "${mxPlural(n, 'document')} from ${label} as one .zip file"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-download-zip-with-nothing-left-says-nothing-to-download"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 7 and QA test only - repository-download-and-delete - 8 with counterparty 'QA test only - repository-download-and-delete - Counterparty A'; QA test only - repository-download-and-delete - 8 is deleted for good",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.deleting-the-only-match-shows-the-nothing-matches-line",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.delete",
+   "state": "empty",
+   "title": "Deleting the only row a search shows leaves the 'Nothing matches' line, not a blank table",
+   "description": "After the last visible row leaves, a blank table reads as a broken page. Review 2026-11-26: the 'All N drops by 1' part moved out; qa.flow.repository-download-and-delete.all-n-drops-at-once-and-comes-back-on-undo owns it as a pm case.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "search for 'QA test only - repository-download-and-delete - 10'",
+    "delete the one row it shows and wait for the message"
+   ],
+   "expected": [
+    "screen: the table body holds 0 rows, and the empty line reads 'Nothing matches' with the searched text 'QA test only - repository-download-and-delete - 10' and a hint to clear the search",
+    "screen: the search box still holds 'QA test only - repository-download-and-delete - 10'",
+    "fail if: the table draws headers over a blank, the row stays, the search is cleared, or the line reads 'No documents match these filters'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.nothing-matches-says-why",
+     "quote": "if** a search finds nothing, it shall show \"Nothing matches\""
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.the-row-goes-and-undo-shows",
+     "quote": "take the row off their list at once and show"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 10; press Undo to keep it, delete it in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.details-download-button-place-and-name",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-details",
+   "action": "legal-repository-document.download",
+   "state": "normal",
+   "title": "The details page's Download is an icon button in the document pane's header, before ×, named 'Download'",
+   "description": "Download on the details page is the second way in to the same file; it must be found where the PM placed it and be named for screen readers.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "open 'QA test only - repository-download-and-delete - 6' from its row"
+   ],
+   "expected": [
+    "screen: the document pane's header holds a button with aria-label 'Download' immediately before the button with aria-label 'Close document'",
+    "screen: resting the pointer on it shows the tooltip 'Download'",
+    "fail if: the button is missing, unnamed, after ×, or outside the document pane's header"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.repository-details.download",
+     "quote": "the document pane's header, before ×"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/repository.js",
+     "quote": "'aria-label': 'Download', 'data-tip': 'Download'"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "uses QA test only - repository-download-and-delete - 6",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.details-certificate-menu-from-the-keyboard",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-details",
+   "action": "legal-repository-document.download",
+   "state": "keyboard",
+   "title": "On a document with a certificate, the Download menu works from the keyboard and Escape returns focus to Download",
+   "description": "A keyboard user must be able to choose between the signed copy and its certificate.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds a QA test Clavia document with a certificate that the lawyer may open"
+   ],
+   "steps": [
+    "open the details page of a test Clavia document that holds a certificate of completion",
+    "Tab to Download and press Enter",
+    "press the down arrow, then Escape",
+    "press Enter again, move to 'Download certificate', press Enter"
+   ],
+   "expected": [
+    "screen: Enter on Download opens a menu with 2 items and moves focus into it",
+    "screen: Escape closes the menu with no file saved and focus back on Download",
+    "screen: Enter on 'Download certificate' saves one PDF and closes the menu",
+    "fail if: the menu cannot be opened, moved or closed from the keyboard, or focus is lost"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+     "quote": "the arrow keys move between items"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "uses a QA test Clavia document with a certificate",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.details-certificate-menu-opens-and-closes-cleanly",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-details",
+   "action": "legal-repository-document.download",
+   "state": "transition",
+   "title": "The certificate menu opens under Download with its right edge on the button's and closes once a choice is picked",
+   "description": "A menu that spills toward × or stays open after a pick invites a second, wrong press.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a QA test Clavia document with a certificate the lawyer may open"
+   ],
+   "steps": [
+    "open the details page of a test Clavia document that holds a certificate",
+    "press Download",
+    "pick 'Download document'"
+   ],
+   "expected": [
+    "screen: the menu's right edge is within 4 px of the Download button's right edge and the menu lies inside the viewport",
+    "screen: after the pick the menu is gone within 300 ms and exactly 1 file is saved",
+    "fail if: the menu reaches over the × button, stays open after the pick, or 2 files are saved"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryDocumentPage.tsx",
+     "quote": "its right edge on the button's, not out toward the ×"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "uses a QA test Clavia document with a certificate",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.details-certificate-download-message-words",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-details",
+   "action": "legal-repository-document.download",
+   "state": "words",
+   "title": "Download certificate shows 'Downloading <name> – Certificate of completion.pdf', with an en dash",
+   "description": "The message tells the person which of the two files is coming. The words and the dash are fixed in the book.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a QA test Clavia document with a certificate the lawyer may open"
+   ],
+   "steps": [
+    "open the details page of a test Clavia document that holds a certificate",
+    "press Download, then 'Download certificate'"
+   ],
+   "expected": [
+    "screen: the menu items read exactly 'Download document' then 'Download certificate'",
+    "screen: the message reads exactly 'Downloading <document name> – Certificate of completion.pdf' with an en dash (U+2013) between the name and 'Certificate'",
+    "fail if: the menu words differ, the message uses a hyphen, or the message names the document's own file"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download.t.downloading-certificate",
+     "quote": "Downloading <Document name> – Certificate of completion.pdf"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-details.download-document",
+     "quote": "Download document | ours: the Download menu, first"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-details-download-offers-the-certificate"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "uses a QA test Clavia document with a certificate",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-download-and-delete.details-download-at-768",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "screen": "screen.repository-details",
+   "action": "legal-repository-document.download",
+   "state": "narrow",
+   "title": "At 768 px wide, the details page's Download stays visible and its certificate menu opens inside the window",
+   "description": "On a narrow window the pane header is tight; Download must not be pushed out by the document's name.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a QA test Clavia document with a certificate the lawyer may open"
+   ],
+   "steps": [
+    "set the window to 768 by 900",
+    "open the details page of a test Clavia document with a certificate and a 90-character name",
+    "press Download"
+   ],
+   "expected": [
+    "screen: the Download button's bounding box is inside the viewport and answers a click",
+    "screen: the menu lies inside the viewport (left >= 0, right <= 768)",
+    "fail if: Download is hidden, clipped or overlapped by the name, or the menu opens off screen"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.repository-details.download",
+     "quote": "the document pane's header, before ×"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "uses a QA test Clavia document with a certificate",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-download-and-delete.download-a-doc-file-keeps-doc",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "happy",
+   "title": "Download of a document stored as DOC gives back a .doc file under its name, byte for byte",
+   "description": "The PM promised the same format back for PDF, DOC and DOCX. The proofs read PDF and DOCX only.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "open the row menu of 'QA test only - repository-download-and-delete - 11' (uploaded as a .doc) and pick Download"
+   ],
+   "expected": [
+    "screen: the message reads exactly 'Downloading QA test only - repository-download-and-delete - 11.doc'",
+    "api: the saved file is named 'QA test only - repository-download-and-delete - 11.doc' and its SHA-256 equals the uploaded file's",
+    "stored: the document's Last updated has not moved",
+    "fail if: the file is .docx or .pdf, the bytes differ, or Last updated changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download.r.the-stored-file-under-the-documents-name",
+     "quote": "unchanged and in its stored format, named after the document with that format's extension"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.repository-download-and-delete.scope.download",
+     "quote": "as the file it was stored as: PDF, DOC or DOCX"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-download-one-document-from-row-and-details"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 11.doc, a fully signed DOC file",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-download-and-delete.download-a-terminated-document",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "happy",
+   "title": "A Terminated document downloads the same as an Active one",
+   "description": "A document of any status may be downloaded; a terminated contract is often the one a lawyer needs to send.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "open 'QA test only - repository-download-and-delete - 12', set Status to Terminated, go back to the list",
+    "pick Download in the row menu of 'QA test only - repository-download-and-delete - 12'"
+   ],
+   "expected": [
+    "screen: the message reads 'Downloading QA test only - repository-download-and-delete - 12.pdf'",
+    "api: the saved file's SHA-256 equals the uploaded file's",
+    "fail if: Download is missing, refused or greyed for the Terminated row"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download.r.the-stored-file-under-the-documents-name",
+     "quote": "A document of any status may be downloaded."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 12, then sets it Terminated",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-download-and-delete.collapsed-group-zip-equals-open-group-zip",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download-group",
+   "state": "happy",
+   "title": "Download ZIP on a collapsed group gives the same files as on the open group",
+   "description": "Collapsing hides rows, it does not filter them. A person who folded a group must still get all of it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who sees the test group"
+   ],
+   "steps": [
+    "open /repository, group by Counterparty",
+    "pick Download ZIP on the test group while it is open and keep the .zip",
+    "click the group header to collapse it",
+    "pick Download ZIP again"
+   ],
+   "expected": [
+    "api: both saved .zip files list the same file names, and each file's SHA-256 matches between them",
+    "screen: both messages name the same count N",
+    "fail if: the collapsed group's .zip holds fewer files, is empty, or no file is saved"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+     "quote": "A collapsed group gives the same .zip as an open one"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "uses QA test only - repository-download-and-delete - 7, QA test only - repository-download-and-delete - 8",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-download-and-delete.zip-never-holds-a-certificate",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download-group",
+   "state": "happy",
+   "title": "A group .zip holding a Clavia document with a certificate holds its signed copy only, never the certificate",
+   "description": "The certificate comes only from the details page's Download menu. A .zip that adds it would hand out a file the PM kept apart.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a QA test Clavia document with a certificate the lawyer may open"
+   ],
+   "steps": [
+    "open /repository, group by Type",
+    "pick Download ZIP on the group that holds the test Clavia document with a certificate"
+   ],
+   "expected": [
+    "api: the .zip holds exactly one file per document the message counts, and no file whose name contains 'Certificate of completion'",
+    "screen: the message's N equals the number of files in the .zip",
+    "fail if: a certificate file is in the .zip, or N differs from the file count"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download.r.download-offers-the-certificate",
+     "quote": "The row menu's Download and a group's Download ZIP give the signed copy only, never the certificate."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "uses a QA test Clavia document with a certificate",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs the agreed proof.repository-details-download-offers-the-certificate with nothing added: that row's last step already picks Download ZIP on the group holding the Clavia document with a certificate and checks the .zip holds its signed copy and no certificate file or page; same actor class, same state, same read"
+  },
+  {
+   "id": "qa.flow.repository-download-and-delete.delete-writes-no-history-row",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "history",
+   "title": "A delete for good writes no history, audit, log or activity row about the document",
+   "description": "The PM decided a delete leaves no trace. A stray audit row would keep a deleted contract's name around.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "note the counts of history, audit, log and activity rows the app keeps",
+    "open /repository",
+    "delete 'QA test only - repository-download-and-delete - 13' and let the message go"
+   ],
+   "expected": [
+    "stored: a run-time query finds 0 history, audit, log or activity rows naming 'QA test only - repository-download-and-delete - 13' or its noted id",
+    "stored: the counts of those rows equal the counts noted before",
+    "fail if: any row names the document or the counts grow"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.history.none",
+     "quote": "none: no write leaves a history, audit, log or activity row"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete",
+     "quote": "The delete writes no history row"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 13; deleted for good by this case",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-download-and-delete.all-n-drops-at-once-and-comes-back-on-undo",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "after",
+   "title": "After Delete, 'All N' drops by 1 at once, and goes back up on Undo",
+   "description": "The count is how a person checks the delete took. A count that only catches up after a reload reads as a delete that failed. Review 2026-11-26: oracle moved here (code words decide behaviour; the code says All N catches up only after a reload, which is the PM's to decide): code app/src/clavia/repository/RepositoryListScreen.tsx \"only catch up after a reload (LB-875)\".",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository and note N in 'All N'",
+    "delete 'QA test only - repository-download-and-delete - 14'",
+    "read All N",
+    "press Undo",
+    "read All N"
+   ],
+   "expected": [
+    "screen: while the message shows, All reads N-1",
+    "screen: after Undo, All reads N",
+    "fail if: the count stays at N after the row leaves, or stays at N-1 after Undo"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.all-n-clears-filters-only",
+     "quote": "N is the number of documents the person can see"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 14; kept by Undo",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-download-and-delete.address-of-an-id-that-never-existed",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "not-found",
+   "title": "The address of a document id that never existed says the document is not found, not that it was deleted",
+   "description": "A mistyped link and a deleted contract are different news. The book names only the deleted case. Review 2026-11-26: oracle moved here (code words decide behaviour): code app/src/clavia/repository/RepositoryDocumentPage.tsx \"title=\"Document not found\"\".",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer"
+   ],
+   "steps": [
+    "open /repository/e_000000000000000000000000"
+   ],
+   "expected": [
+    "screen: the page draws a heading and a control that opens /repository; the run records the heading's words for the PM (the book names none for an id that never existed)",
+    "screen: no text on the page reads 'This document was deleted'",
+    "fail if: the page is blank, shows a raw error or stack, has no way back to /repository, or says the document was deleted"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-document-has-its-own-address",
+     "quote": "the address of a document since deleted or erased opens to say it is deleted"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-download-and-delete.a-second-zip-press-starts-nothing",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download-group",
+   "state": "same-time",
+   "title": "Pressing Download ZIP twice on one group before the file comes builds and saves one .zip",
+   "description": "A slow .zip invites a second press; two builds cost the server and give the person two files. Review 2026-11-26: oracle moved here (a prototype quote may say what a screen shows, never how it behaves; the book rule it rests on is unknown): proto prototype/src/repository.js \"if (RP.zipping.has(label)) return;\".",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who sees the test group"
+   ],
+   "steps": [
+    "open /repository, group by Counterparty",
+    "hold the Legal Repository | Download call for 4 seconds",
+    "pick Download ZIP on the test group, then pick it again within 1 second"
+   ],
+   "expected": [
+    "api: exactly 1 Download call with op 'group' for that group is made",
+    "api: exactly 1 .zip is saved",
+    "screen: the list stays usable while the first call is out (a row click opens its details page)",
+    "fail if: 2 calls are made or 2 files are saved, or the list freezes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group.r.the-zip-reads-the-whole-group",
+     "quote": "let the person ask for no second .zip of the same group"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "uses QA test only - repository-download-and-delete - 7, QA test only - repository-download-and-delete - 8",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-download-and-delete.zip-holds-the-whole-group-past-the-loaded-rows",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download-group",
+   "state": "too-many",
+   "title": "Download ZIP on a group of 30 documents, with only 25 rows loaded, counts 30 and saves 30 files",
+   "description": "A .zip cut at the loaded rows would look complete with documents missing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns 30 test documents with counterparty 'QA test only - repository-download-and-delete - Counterparty B'"
+   ],
+   "steps": [
+    "open /repository, group by Counterparty",
+    "do not scroll the group past its first 25 rows",
+    "pick Download ZIP on 'QA test only - repository-download-and-delete - Counterparty B'"
+   ],
+   "expected": [
+    "screen: the message reads 'Downloading 30 documents from QA test only - repository-download-and-delete - Counterparty B as one .zip file'",
+    "api: the saved .zip holds 30 files",
+    "fail if: the count or the file count is 25, or fewer than 30"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group.r.the-zip-reads-the-whole-group",
+     "quote": "read every document of the group that matches, with no row limit"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: 30 documents 'QA test only - repository-download-and-delete - B<n>' with counterparty 'QA test only - repository-download-and-delete - Counterparty B'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-download-and-delete.a-failed-delete-call-keeps-the-row-and-says-why",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "half-way",
+   "title": "When the Delete call itself fails, the row stays (or comes back), no 'deleted.' message with Undo shows, and a reason is given",
+   "description": "A delete that never reached the server must not look done, or the person walks away thinking the document is gone. Review 2026-11-26: oracle moved here (code words decide behaviour): code app/src/data/repository.ts \"'This could not be deleted.'\".",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "make the driver fail Legal Repository | Delete with HTTP 500",
+    "delete 'QA test only - repository-download-and-delete - 15' from its row menu and press Delete in the dialog"
+   ],
+   "expected": [
+    "screen: 'QA test only - repository-download-and-delete - 15' is on the list 2 seconds after the press",
+    "screen: the one message area shows exactly 1 message, it does not read 'QA test only - repository-download-and-delete - 15 deleted.' and holds no 'Undo' button; the run records its words for the PM",
+    "stored: a read of 'QA test only - repository-download-and-delete - 15' by its noted id finds it, with no delete hold on it",
+    "fail if: the row stays off the list, the deleted message or Undo shows, or no message shows"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 15",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-download-and-delete.an-undo-that-fails-says-so",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "half-way",
+   "title": "When the Undo call fails, the screen says the document could not be put back and does not show it as kept",
+   "description": "Undo is the last chance to keep a contract. A silent failure would let it be deleted for good while the person thinks it is safe.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "delete 'QA test only - repository-download-and-delete - 16'",
+    "make the driver fail the next Legal Repository | Delete call (op 'undo') with HTTP 500",
+    "press Undo"
+   ],
+   "expected": [
+    "screen: within 2 seconds of pressing Undo, the one message area shows exactly 1 message that is not 'QA test only - repository-download-and-delete - 16 deleted.' and holds no 'Undo' button; the run records its words for the PM",
+    "screen: 'QA test only - repository-download-and-delete - 16' is not drawn back on the list",
+    "stored: once the message's time is up, a read finds 0 rows with 'QA test only - repository-download-and-delete - 16''s noted id, matching what the screen showed",
+    "fail if: the row comes back on the list while the store deletes it, or no message shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.the-row-goes-and-undo-shows",
+     "quote": "puts the document back exactly as it was"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 16; likely deleted for good by this case",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-download-and-delete.download-after-the-retention-run-is-refused-as-deleted",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.erase-after-retention",
+   "state": "linked-gone",
+   "title": "Download from an unreloaded list, after the retention run erased the document, is refused with 'This document was deleted.' and the row reads as deleted",
+   "description": "An erased contract must not come back through a page left open overnight. The proofs read this for a person's delete and for a save, not for a download after the erase.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the test can run the retention timer by hand and write a past End date and erase-not-before to a test document"
+   ],
+   "steps": [
+    "actor.lawyer opens /repository showing 'QA test only - repository-download-and-delete - 17', whose End date is over 7 years ago and whose erase-not-before has passed",
+    "the test runs the retention timer by hand",
+    "actor.lawyer, without reloading, picks Download in the row menu of 'QA test only - repository-download-and-delete - 17'"
+   ],
+   "expected": [
+    "screen: the message reads 'This document was deleted.' and no file is saved",
+    "screen: the row for 'QA test only - repository-download-and-delete - 17' reads as deleted in words (not blank, not a raw id) and its menu offers no Download or Delete; other rows keep drawing",
+    "stored: 0 legal_repository_document rows with the noted id",
+    "fail if: a file is saved, a general error shows, or the row goes blank"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "a save, a download or a second delete arrives for a document that is already gone (deleted for good or erased)"
+    },
+    {
+     "kind": "conv",
+     "ref": "conv.deleted-link.r.a-deleted-link-reads-as-deleted",
+     "quote": "it shall never show a blank, a raw id, or an error that stops the screen"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-list-row-shows-as-deleted-when-its-download-is-refused",
+    "proof.repository-save-on-a-document-the-retention-run-erased-is-refused-as-deleted"
+   ],
+   "severity": "Law",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 17 with End date 30 Jun 2017; erased by the run",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-download-and-delete.opening-a-document-while-the-message-shows-deletes-it",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "after",
+   "title": "Opening another document while '<name> deleted.' shows deletes the first for good at once and takes the message away",
+   "description": "The PM listed opening a document as one of the moves that ends the Undo window. The proofs read leaving to Intake and closing the tab, not this one.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns both test documents"
+   ],
+   "steps": [
+    "open /repository",
+    "delete 'QA test only - repository-download-and-delete - 18'",
+    "while 'QA test only - repository-download-and-delete - 18 deleted.' still shows, click the row of 'QA test only - repository-download-and-delete - 6' to open its details page",
+    "read the message area",
+    "take a run-time read of 'QA test only - repository-download-and-delete - 18' by its noted id within 2 seconds"
+   ],
+   "expected": [
+    "screen: the details page of the other document opens and no message with Undo for the deleted document shows",
+    "stored: the read finds 0 rows, 0 import rows and no file for 'QA test only - repository-download-and-delete - 18''s noted ids, taken before the message's own time could have run out",
+    "fail if: the message with Undo is still on screen, or the document is still stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.leaving-the-page-sends-it",
+     "quote": "the message shall go with it, so Undo is no longer offered"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.when-the-delete-is-made",
+     "quote": "or at once when the person leaves the Repository, opens a document or closes the browser"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-delete-leaving-the-page-or-closing-the-browser-deletes-it-while-the-message-shows"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 18; deleted for good by this case",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.viewer-row-menu-has-no-share-and-no-delete",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "who-may",
+   "title": "A lawyer who is only a Viewer of a document sees View details and Download in its row menu, and no Share, divider or Delete",
+   "description": "Only the owner and Legal Admins may delete. Offering Delete to a Viewer, even if the server refuses, invites a failed one-way action.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "two Legal test users who are not Legal Admins: the owner and a second lawyer (the Viewer)"
+   ],
+   "steps": [
+    "the owner shares 'QA test only - repository-download-and-delete - 19' with the second lawyer as a Viewer",
+    "the second lawyer opens /repository",
+    "opens the row menu of 'QA test only - repository-download-and-delete - 19'"
+   ],
+   "expected": [
+    "screen: the menu holds exactly 'View details' then 'Download' (2 items), with no divider",
+    "fail if: 'Share' or 'Delete' shows, or Download is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.repository-list.row-delete",
+     "quote": "a Viewer sees a value as plain words and no Delete"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.viewer-and-editor",
+     "quote": "who may open, read and download it and is not offered Share"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-share-only-the-owner-and-a-legal-admin-are-offered-share"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 19, shared to the second lawyer as a Viewer",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.viewer-may-download",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "who-may",
+   "title": "A Viewer's row menu Download saves the document's stored file",
+   "description": "Viewers may open, read and download. A Viewer refused a download cannot send the signed copy on.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the Viewer from the case above"
+   ],
+   "steps": [
+    "as the Viewer of 'QA test only - repository-download-and-delete - 19', open /repository",
+    "pick Download in the row menu of 'QA test only - repository-download-and-delete - 19'"
+   ],
+   "expected": [
+    "screen: the message reads 'Downloading QA test only - repository-download-and-delete - 19.pdf'",
+    "api: the saved file's SHA-256 equals the uploaded file's",
+    "fail if: the download is refused or the file differs"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.viewer-and-editor",
+     "quote": "who may open, read and download it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "uses QA test only - repository-download-and-delete - 19",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.legal-admin-may-delete-another-lawyers-document",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "who-may",
+   "title": "A Legal Admin sees Delete on another lawyer's document and the delete goes through",
+   "description": "Legal Admins are Editors of every document, so they can take out a document added by mistake by anyone.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "a Legal Admin test user and a lawyer test user who owns the test document"
+   ],
+   "steps": [
+    "signed in as actor.legal-admin, open /repository",
+    "open the row menu of 'QA test only - repository-download-and-delete - 20', owned by a lawyer, pick Delete, press Delete",
+    "let the message go"
+   ],
+   "expected": [
+    "screen: the row menu holds 'Delete' after a divider",
+    "screen: the message reads 'QA test only - repository-download-and-delete - 20 deleted.' and the row leaves the list",
+    "stored: once the message is gone, 0 legal_repository_document rows with 'QA test only - repository-download-and-delete - 20''s noted id",
+    "fail if: Delete is missing, refused, or the document is still stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.viewer-and-editor",
+     "quote": "treat its owner and every Legal Admin as Editors"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-delete-dialog.delete",
+     "quote": "as an Editor of the document only"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 20 owned by the lawyer; deleted for good by this case",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.viewer-delete-call-is-refused-at-the-server",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "who-may",
+   "title": "A Delete call sent straight to the server by a Viewer is refused, holds nothing, and the document stays",
+   "description": "Hiding Delete is not enough; the server must refuse a call a page never offered, or anyone with the call's shape can erase a contract.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the Viewer from the cases above"
+   ],
+   "steps": [
+    "as the Viewer of 'QA test only - repository-download-and-delete - 19', open /repository so the session is live",
+    "send Legal Repository | Delete with op 'hold' and the document's id from the page's own session (driver evaluate)"
+   ],
+   "expected": [
+    "api: the answer is a refusal (ok false), not a hold id",
+    "stored: a read of 'QA test only - repository-download-and-delete - 19' by its noted id finds it with no delete hold, 1 minute later",
+    "screen: the owner's reloaded list still shows 'QA test only - repository-download-and-delete - 19'",
+    "fail if: the call answers a hold id, or the document is gone or held"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "and not only by hiding the Repository from the rail or a control from the page"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "uses QA test only - repository-download-and-delete - 19",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.lawyer-without-access-cannot-download-by-id",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "who-may",
+   "title": "A lawyer who is not the owner, not a Viewer, with General access Restricted, gets no file from a Download call by id",
+   "description": "A signed contract must reach only the people it is shared with; a guessed or old id must not leak it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "two Legal test users who are not Legal Admins"
+   ],
+   "steps": [
+    "as a lawyer who has no access to 'QA test only - repository-download-and-delete - 21' (Restricted, not on its Viewers list), open /repository",
+    "confirm the row is not listed",
+    "send Legal Repository | Download with op 'one' and the document's id from the page's own session"
+   ],
+   "expected": [
+    "screen: 'QA test only - repository-download-and-delete - 21' is not on that lawyer's list and a search for it finds nothing",
+    "api: the answer is a refusal with no file address",
+    "fail if: the row is listed, or the call answers a file address"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.access-by-source-and-share",
+     "quote": "to no one else"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "may see it at the level the call needs"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 21, General access Restricted",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.delete-leaves-the-intake-request-copy",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "ripple",
+   "title": "After a Clavia document is deleted for good, its Intake request still shows its own signed copy and certificate",
+   "description": "The PM decided the delete takes the Repository's copy and certificate only. The request is the record of how the contract was signed.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "a QA test Intake request that was signed and filed a Clavia document with a certificate into the Repository"
+   ],
+   "steps": [
+    "open /repository as actor.legal-admin",
+    "delete the QA test Clavia document that came from a QA test request, and let the message go",
+    "open that request's page and its Documents tab"
+   ],
+   "expected": [
+    "screen: the request's Documents tab still lists the signed copy, and its certificate opens or downloads",
+    "stored: the request's noted certificate id is still in the file store",
+    "fail if: the request's signed copy or certificate is gone or shows as deleted"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file",
+     "quote": "the Intake request keeps its own copy of the certificate"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-delete-takes-the-certificate-of-completion"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "uses a QA test Clavia document and its QA test request; the document is deleted for good",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs the agreed proof.repository-delete-takes-the-certificate-of-completion with nothing added: that row already has actor.legal-admin delete the Clavia document for good and then reads RQ-n's own certificate in the file store and on RQ-n's Documents tab (Download certificate on, the request's noted bytes); it also reads the certificate side note, not the ripple row legal-repository-document.delete~legal-repository-import.l.document, which qa.access.repository-download-and-delete.delete-takes-the-import-r now covers"
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.delete-dialog-open-while-someone-else-deletes",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "part-way",
+   "title": "A lawyer with the delete dialog open, when a Legal Admin deletes the same document for good, is refused on Delete and the row reads as deleted",
+   "description": "Two people tidying the same list is likely. The second must get the book's words, not a general error or a ghost row.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a lawyer test user who owns the document and a Legal Admin test user in a second session"
+   ],
+   "steps": [
+    "the owner opens /repository, opens the row menu of 'QA test only - repository-download-and-delete - 22', picks Delete and leaves the dialog open",
+    "in another browser the Legal Admin deletes 'QA test only - repository-download-and-delete - 22' and lets the message go",
+    "the owner presses Delete in the open dialog"
+   ],
+   "expected": [
+    "screen: the owner sees 'This document was deleted.' and no '<name> deleted.' message with Undo",
+    "screen: the row of 'QA test only - repository-download-and-delete - 22' on the owner's list reads as deleted or is gone, and offers no Download or Delete",
+    "stored: 0 rows with the noted id and no new hold",
+    "fail if: a second hold is made, an Undo message shows, or a general error shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "a save, a download or a second delete arrives for a document that is already gone"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-two-people-delete-the-same-document-at-once-the-first-message-wins"
+   ],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 22; deleted for good",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.details-page-during-another-users-undo-window",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "part-way",
+   "title": "While the owner's '<name> deleted.' message still shows, another lawyer who opens the document's details page sees it, not a deleted page",
+   "description": "Until the message goes the document is still stored and shown to others; a 'deleted' page in that window would contradict a download that still works. Review 2026-11-26: oracle moved here (pm -> bug: legal-repository-document.delete.r.when-the-delete-is-made keeps the document stored and shown to other Legal users until the message goes; the code reads a held document as deleted, which is the expected failure): code app/src/data/repository.ts \"a deleted, or held, document: the page says so\"; judgement None \"\".",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the owner and a Viewer of the test document in two sessions"
+   ],
+   "steps": [
+    "the owner deletes 'QA test only - repository-download-and-delete - 23' and leaves the message on screen",
+    "within 3 seconds the Viewer opens /repository/<'QA test only - repository-download-and-delete - 23' id> in another browser"
+   ],
+   "expected": [
+    "screen: the Viewer's page shows 'QA test only - repository-download-and-delete - 23' with its fields and its file, and no text on it reads 'This document was deleted'",
+    "fail if: the page says the document was deleted, or shows no document, while the owner's message and Undo still show"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.when-the-delete-is-made",
+     "quote": "keep the document stored and shown to other Legal users"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-download-succeeds-during-another-users-undo-hold"
+   ],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 23, shared to the Viewer; owner presses Undo at the end",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.reload-while-the-message-shows",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "reload",
+   "title": "Reloading the Repository while '<name> deleted.' shows ends the Undo window: after the reload the document is gone and no Undo shows",
+   "description": "A reload is a way of leaving the page. The book names leaving, opening a document and closing the browser, not a reload.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "delete 'QA test only - repository-download-and-delete - 24'",
+    "while the message shows, reload the page"
+   ],
+   "expected": [
+    "screen: after the reload, the list shows no 'QA test only - repository-download-and-delete - 24' and no message with Undo",
+    "stored: within 2 seconds of the reload, 0 rows with 'QA test only - repository-download-and-delete - 24''s noted id",
+    "fail if: the document is back on the list after the reload, or an Undo message reappears"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.leaving-the-page-sends-it",
+     "quote": "leaves the Repository, opens a document, or closes the browser"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 24; likely deleted for good",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.deleted-document-address-says-deleted",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "deep-link",
+   "title": "The address of a document deleted for good opens a page that says it was deleted, with '← Repository' back to the list",
+   "description": "Links to documents are shared in email and chat. One that opens blank or on an error reads as a broken app, not a deleted contract.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "note the address of 'QA test only - repository-download-and-delete - 25''s details page",
+    "delete 'QA test only - repository-download-and-delete - 25' and let the message go",
+    "open the noted address"
+   ],
+   "expected": [
+    "screen: the page reads 'This document was deleted' (with or without the full stop) and shows '← Repository'",
+    "screen: pressing '← Repository' opens /repository",
+    "fail if: the page is blank, shows a raw id or error, or says 'Document not found'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-document-has-its-own-address",
+     "quote": "the address of a document since deleted or erased opens to say it is deleted"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-details.back",
+     "quote": "← Repository"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 25; deleted for good",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.browser-back-while-the-message-shows",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "back",
+   "title": "Pressing the browser's Back to leave the Repository while '<name> deleted.' shows deletes the document for good and takes the message away",
+   "description": "Back is the commonest way to leave a page. It must end the Undo window the same as picking Intake in the rail.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /intake, then open /repository from the rail",
+    "delete 'QA test only - repository-download-and-delete - 26'",
+    "while the message shows, press the browser's Back"
+   ],
+   "expected": [
+    "screen: Intake shows and no message with Undo for the document is on screen",
+    "stored: a read within 2 seconds finds 0 rows for 'QA test only - repository-download-and-delete - 26''s noted id",
+    "fail if: the Undo message is still showing on Intake, or the document is still stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.leaving-the-page-sends-it",
+     "quote": "the message shall go with it, so Undo is no longer offered"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-delete-leaving-the-page-or-closing-the-browser-deletes-it-while-the-message-shows"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 26; deleted for good",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.second-tab-delete-of-a-gone-document",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "second-tab",
+   "title": "The same lawyer's second tab, still showing a document deleted for good in the first, is refused on Delete with 'This document was deleted.'",
+   "description": "People keep two tabs of the list. The second tab must not show an Undo for a delete that cannot happen.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository in tab A and tab B",
+    "in tab A delete 'QA test only - repository-download-and-delete - 27' and let the message go",
+    "in tab B, without reloading, open the row menu of 'QA test only - repository-download-and-delete - 27', pick Delete, press Delete"
+   ],
+   "expected": [
+    "screen: tab B shows 'This document was deleted.' and no '<name> deleted.' message with Undo",
+    "screen: tab B's row for 'QA test only - repository-download-and-delete - 27' reads as deleted or is gone, and the rest of the list keeps drawing",
+    "fail if: tab B shows the Undo message, or a general error"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "refuse it with"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 27; deleted for good",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.row-leaves-at-once-on-a-slow-network",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "slow-network",
+   "title": "On a slow 3G link, the row leaves the list as soon as Delete is pressed, before the server answers",
+   "description": "The PM asked for the row to go at once. A row that hangs on for seconds reads as a delete that did not take, and invites a second one.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "set the driver to slow 3G",
+    "open /repository",
+    "delete 'QA test only - repository-download-and-delete - 28' from its row menu and press Delete in the dialog",
+    "read the list 300 ms after the press"
+   ],
+   "expected": [
+    "screen: 300 ms after the press, 'QA test only - repository-download-and-delete - 28' is no longer on the list, even though the Delete call has not answered",
+    "screen: the message reads 'QA test only - repository-download-and-delete - 28 deleted.' with Undo once the call answers",
+    "fail if: the row is still listed while the call is out"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.the-row-goes-and-undo-shows",
+     "quote": "take the row off their list at once and show"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 28; press Undo to keep it",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.download-message-on-a-slow-network",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "slow-network",
+   "title": "On a slow 3G link, Download says the file is coming within 1 second of the press",
+   "description": "Without a quick sign, people press Download again while a signed PDF is still on its way.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who may see the test document"
+   ],
+   "steps": [
+    "set the driver to slow 3G",
+    "open /repository",
+    "pick Download in the row menu of 'QA test only - repository-download-and-delete - 6'"
+   ],
+   "expected": [
+    "screen: within 1 second of the press a message shows that the download is under way",
+    "api: exactly 1 file is saved once the call answers",
+    "fail if: nothing shows for more than 1 second, or no file comes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download.r.the-stored-file-under-the-documents-name",
+     "quote": "show \"Downloading <name>.pdf\" (or .doc or .docx)"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "uses QA test only - repository-download-and-delete - 6",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "duplicates qa.ui.repository-download-and-delete.download-press-says-something-at-once: same steps (a Download whose call is slow to answer), same expected (the 'Downloading <name>.pdf' line shows soon after the press, and exactly 1 file comes); a held call and slow 3G are two ways to make the same wait"
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.delete-while-offline",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "offline",
+   "title": "With the network off, Delete shows a reason, keeps the row, and shows no Undo message",
+   "description": "A delete that could not be sent must not look made; the book gives no words for it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "turn the driver's network off",
+    "delete 'QA test only - repository-download-and-delete - 29' from its row menu and press Delete in the dialog",
+    "wait 3 seconds, turn the network back on, reload"
+   ],
+   "expected": [
+    "screen: within 3 seconds of the press the one message area shows exactly 1 message that is not 'QA test only - repository-download-and-delete - 29 deleted.' and holds no 'Undo' button, and 'QA test only - repository-download-and-delete - 29' is on the list; the run records the message's words for the PM",
+    "stored: after the network is back and the page reloaded, a read by the noted id finds 'QA test only - repository-download-and-delete - 29', and the reloaded list shows it",
+    "fail if: the row leaves for good, an Undo message shows, or no message shows"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 29",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-download-and-delete.large-file-downloads-whole",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "large-input",
+   "title": "A 25 MB signed PDF downloads whole, byte for byte, under its name",
+   "description": "Large signed contracts with exhibits are common; a cut or re-encoded file is a broken legal record.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns the test document"
+   ],
+   "steps": [
+    "open /repository",
+    "pick Download in the row menu of 'QA test only - repository-download-and-delete - 30' (a 25 MB signed PDF)"
+   ],
+   "expected": [
+    "screen: the message reads 'Downloading QA test only - repository-download-and-delete - 30.pdf'",
+    "api: the saved file's size and SHA-256 equal the uploaded file's",
+    "fail if: the file is smaller, re-encoded, or not saved"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download.r.the-stored-file-under-the-documents-name",
+     "quote": "unchanged and in its stored format"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-download-and-delete - 30, a 25 MB fully signed PDF",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "id": "qa.access.repository-download-and-delete.delete-takes-the-import-r",
+   "category": "access",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.delete",
+   "state": "ripple",
+   "title": "After a delete for good the import goes with it, so the same file uploaded again is added under its own name, with no ' (1)'",
+   "description": "Ripple row legal-repository-document.delete~legal-repository-import.l.document (cascade). If the import or the document lingered, the same signed file put back after a mistaken delete would land as a numbered duplicate of a thing nobody can see. Adds to proof.repository-delete-gone-for-good-takes-fields-import-and-file the screen read of putting the file back.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who added 'QA test only - repository-download-and-delete - 31.pdf' with Upload and Upload Files, so she owns it and it has its upload import; the test notes its document id and import id, and its Counterparty and Type"
+   ],
+   "steps": [
+    "open /repository",
+    "open the row menu (⋯) of 'QA test only - repository-download-and-delete - 31', pick Delete, press Delete in the dialog, and let 'QA test only - repository-download-and-delete - 31 deleted.' leave the screen with no Undo",
+    "press Upload, then Upload Files, and choose the same file 'QA test only - repository-download-and-delete - 31.pdf'; wait until the card reads Processing completed",
+    "search the list for 'QA test only - repository-download-and-delete - 31'"
+   ],
+   "expected": [
+    "stored: after the message goes, a run-time read finds 0 legal_repository_import rows with the noted import id and 0 that name the noted document id",
+    "screen: after the new upload, the search shows exactly 1 row, named exactly 'QA test only - repository-download-and-delete - 31', with no ' (1)'",
+    "stored: that row's document id differs from the noted one",
+    "fail if: the old import is still found, the new row is named 'QA test only - repository-download-and-delete - 31 (1)', or 2 rows show"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file",
+     "quote": "so nothing of the document is left to open, find, list or download"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.add.r.a-duplicate-is-added-with-a-number",
+     "quote": "when any of the three differs, it keeps its own name with no number"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-delete-gone-for-good-takes-fields-import-and-file"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "data": "makes: QA test only - repository-download-and-delete - 31 (deleted for good by the case, then added again)"
+  },
+  {
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "id": "qa.access.repository-download-and-delete.retention-erase-takes-the-import-r",
+   "category": "access",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.erase-after-retention",
+   "state": "ripple",
+   "title": "The retention run erases a past-retention document's import with it, and the lawyer's reloaded list and search no longer find it",
+   "description": "Ripple row legal-repository-document.erase-after-retention~legal-repository-import.l.document (cascade), and the access case for actor.repository-retention-timer, the action's only who_may actor. An import left behind keeps a personal file's trail with no document to find it by. Adds to proof.repository-retention-run-erases-past-retention-with-no-trace the read from a list that was open, then reloaded, as the timer ran.",
+   "actor": "actor.repository-retention-timer",
+   "preconditions": [
+    "'QA test only - repository-download-and-delete - 32' is a test document with an upload import whose End date is more than 7 years ago and whose erase-not-before has passed, written to the store for the test and said so; the test notes its document id and import id",
+    "actor.lawyer has /repository open showing it"
+   ],
+   "steps": [
+    "the test runs the retention timer by hand as actor.repository-retention-timer",
+    "actor.lawyer reloads /repository and searches for 'QA test only - repository-download-and-delete - 32'"
+   ],
+   "expected": [
+    "stored: after the run, 0 legal_repository_document rows with the noted id and 0 legal_repository_import rows with the noted import id",
+    "screen: the reloaded list's search shows 0 rows and the line 'Nothing matches'",
+    "fail if: the document or its import is still found by its noted ids, or the search finds a row"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.erase-after-retention.r.erases-what-is-past-retention",
+     "quote": "its custom fields, its import, its stored file"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.nothing-matches-says-why",
+     "quote": "if** a search finds nothing, it shall show \"Nothing matches\""
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-retention-run-erases-past-retention-with-no-trace"
+   ],
+   "severity": "Law",
+   "review": "bug",
+   "data": "makes: QA test only - repository-download-and-delete - 32 (written to the store past retention; erased by the case)"
+  },
+  {
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "id": "qa.access.repository-download-and-delete.legal-admin-zip-holds-what-only-they-see-r",
+   "category": "access",
+   "screen": "screen.repository-list",
+   "action": "legal-repository-document.download-group",
+   "state": "who-may",
+   "title": "A Legal Admin's Download ZIP holds a Restricted document a lawyer without access does not get in the same group's .zip",
+   "description": "who_may actor.legal-admin for Download ZIP. A Legal Admin sees every document, so their .zip must hold a Restricted one; a lawyer with no access must not get it through the group, which would leak a signed file.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the group 'QA test only - repository-download-and-delete - Counterparty D' holds 2 test documents: 'QA test only - repository-download-and-delete - 33' owned by a lawyer with General access Restricted and no Viewers, and 'QA test only - repository-download-and-delete - 34' with General access Everyone",
+    "a second lawyer, not the owner of 33 and not its Viewer, is signed in on their own browser"
+   ],
+   "steps": [
+    "as actor.legal-admin, open /repository, pick Group, then Counterparty, open the ⋯ on the header of 'QA test only - repository-download-and-delete - Counterparty D' and pick Download ZIP",
+    "as the second lawyer, do the same on the same group"
+   ],
+   "expected": [
+    "screen: the Legal Admin's message reads exactly 'Downloading 2 documents from QA test only - repository-download-and-delete - Counterparty D as one .zip file'",
+    "api: the Legal Admin's .zip holds exactly 2 files, 'QA test only - repository-download-and-delete - 33.pdf' and 'QA test only - repository-download-and-delete - 34.pdf'",
+    "screen: the second lawyer's message reads exactly 'Downloading 1 document from QA test only - repository-download-and-delete - Counterparty D as one .zip file'",
+    "api: the second lawyer's .zip holds exactly 1 file, 'QA test only - repository-download-and-delete - 34.pdf'",
+    "fail if: the Legal Admin's .zip lacks 33, or the second lawyer's .zip or count includes 33"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.access-by-source-and-share",
+     "quote": "show a document to every Legal Admin"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.access-by-source-and-share",
+     "quote": "to no one else"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+     "quote": "Downloading N documents from <group> as one .zip file"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "data": "makes: QA test only - repository-download-and-delete - 33, 34"
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-lawyer-download-gives-the-stored-file-and-moves-nothing",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "happy",
+   "title": "A lawyer's download answers the stored file under the document's name and format, and Last updated does not move",
+   "description": "The server half of the row-menu and details-page download: the answer must name the document with its stored format's extension and say so in the message, and the document must be untouched. It reads the newest Device upload document the lawyer sees, so no test document is needed.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [
+        "device-upload"
+       ],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.get",
+     "params": {
+      "documentId": "${doc}",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.deleted": false
+      }
+     },
+     "save": {
+      "name": "$.document.name",
+      "fmt": "$.document.fileFormat",
+      "lu": "$.document.lastUpdated"
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.download",
+     "params": {
+      "documentId": "${doc}",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.fileName": "${name}.${fmt}",
+       "$.message": "Downloading ${name}.${fmt}",
+       "$.count": 1
+      },
+      "matches": {
+       "$.url": "^/api/file/download/"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.get",
+     "params": {
+      "documentId": "${doc}",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.document.lastUpdated": "${lu}",
+       "$.document.name": "${name}"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download answers ok:true, count 1, fileName '<name>.<stored format>', message 'Downloading <name>.<stored format>' and a /api/file/download/ link",
+    "stored: a read of the document after the download has the same Last updated as before it",
+    "fail if: the name or extension differs from the stored document, the call is refused, or Last updated moves"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download.r.the-stored-file-under-the-documents-name",
+     "quote": "unchanged and in its stored format, named after the document with that format's extension"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download",
+     "quote": "Nothing on the document changes, Last updated included."
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-download-one-document-from-row-and-details"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads one existing document the actor can see and saves a download link; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   },
+   "twin_of": "qa.flow.repository-download-and-delete.download-a-doc-file-keeps-doc"
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-legal-admin-may-download",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "who-may",
+   "title": "A Legal Admin may download a document they did not upload",
+   "description": "Every Legal Admin sees and may download every document. The server must give them the file, not only the owner.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[0].id",
+      "name": "$.rows[0].name"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.download",
+     "params": {
+      "documentId": "${doc}",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.count": 1
+      },
+      "matches": {
+       "$.fileName": "\\.(pdf|doc|docx)$",
+       "$.url": "^/api/file/download/"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download as actor.legal-admin answers ok:true with a .pdf, .doc or .docx fileName and a download link",
+    "fail if: the call is refused"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.access-by-source-and-share",
+     "quote": "show a document to every Legal Admin"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.viewer-and-editor",
+     "quote": "who may open, read and download it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads one existing document the actor can see and saves a download link; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-junior-lawyer-may-download-what-they-see",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "who-may",
+   "title": "A junior lawyer may download a document on their own list",
+   "description": "Download is for every Legal user who can see the document, Viewer or Editor, not only seniors. The case downloads the newest row of the junior's own list.",
+   "actor": "actor.lawyer-junior",
+   "preconditions": [
+    "actor.lawyer-junior has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer-junior",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer-junior",
+     "read": "repository.download",
+     "params": {
+      "documentId": "${doc}",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.count": 1
+      },
+      "matches": {
+       "$.url": "^/api/file/download/"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download as actor.lawyer-junior answers ok:true with a download link",
+    "fail if: the call is refused"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.viewer-and-editor",
+     "quote": "who may open, read and download it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads one existing document the actor can see and saves a download link; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-viewer-may-download",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "who-may",
+   "title": "A Legal user who is only a Viewer of a document may download it",
+   "description": "A Viewer may open, read and download a document but not edit or delete it. The case picks a row the second lawyer holds as Viewer on their own list, so the Viewer path, not the owner path, is what answers.",
+   "actor": "actor.lawyer-2",
+   "preconditions": [
+    "actor.lawyer-2 has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.lawyer-2 is a Viewer of at least one document on their list"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer-2",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[access=viewer].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer-2",
+     "read": "repository.download",
+     "params": {
+      "documentId": "${doc}",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.count": 1
+      },
+      "matches": {
+       "$.url": "^/api/file/download/"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download as actor.lawyer-2 on a row whose access is viewer answers ok:true with a download link",
+    "fail if: the call is refused or no viewer row is listed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.viewer-and-editor",
+     "quote": "who may open, read and download it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads one existing document the actor can see and saves a download link; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-lawyer-who-cannot-see-a-document-cannot-download-it-by-id",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "who-may",
+   "title": "A lawyer who may not see a document gets no file when they send its id straight to the server",
+   "description": "Hiding a row is not the guard: a Legal user who is not its owner, not its Viewer and not a Legal Admin must be refused at the server. The case takes the newest document of the Legal Admin lawyer's list, which the second lawyer is not shared, and asks for it as the second lawyer.",
+   "actor": "actor.lawyer-2",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.lawyer-2 has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "the newest document of actor.lawyer's list is not owned by, not shared with and not General access Everyone for actor.lawyer-2"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer-2",
+     "read": "repository.download",
+     "params": {
+      "documentId": "${doc}",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.error": "You do not have access to this document."
+      },
+      "absent": [
+       "$.url",
+       "$.fileName"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download as actor.lawyer-2 on a document not shared with them answers ok:false, 'You do not have access to this document.', and no url or fileName",
+    "fail if: a url or fileName comes back, or the refusal is for any other reason"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.access-by-source-and-share",
+     "quote": "to no one else"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "may see it at the level the call needs"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads one existing document the actor can see and saves a download link; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-requester-may-not-download",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "not-allowed",
+   "title": "A requester asking the server for a real document's file is refused for not being on the Legal side",
+   "description": "A Non-legal person never sees the Repository; the server must still refuse a download of a real id they send. The id is read from the lawyer's list, and nothing is written.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "repository.download",
+     "params": {
+      "documentId": "${doc}",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.url",
+       "$.fileName"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download as actor.requester answers ok:false with forbidden:true and no url",
+    "fail if: a url comes back or the refusal is not the side check"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads one existing document the actor can see and saves a download link; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-second-requester-may-not-download-a-certificate",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "not-allowed",
+   "title": "A junior requester's certificate download is refused for not being on the Legal side",
+   "description": "The certificate path of Download is a second door into the same file store; it must hold the same side check. The id names no document, so only the side check can refuse.",
+   "actor": "actor.requester-2",
+   "preconditions": [
+    "actor.requester-2 has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester-2",
+     "read": "repository.download",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28",
+      "what": "certificate"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.url"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download with what=certificate as actor.requester-2 answers ok:false with forbidden:true",
+    "fail if: it is accepted, or refused for any reason but the side check"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-download-of-a-gone-document-is-refused-as-deleted",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "linked-gone",
+   "title": "A download sent for a document that is gone is refused with 'This document was deleted.'",
+   "description": "A page still showing a document after someone deleted it can send Download. The server must say it was deleted, give no file and change nothing. An id that names no document stands in for the gone one.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.download",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true,
+       "$.error": "This document was deleted."
+      },
+      "absent": [
+       "$.url",
+       "$.fileName"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download as actor.lawyer answers ok:false, deleted:true, error 'This document was deleted.', no url",
+    "fail if: a url comes back or the error words differ"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "refuse it with \"This document was deleted.\", change nothing"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "a save, a download or a second delete arrives for a document that is already gone"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-certificate-download-of-a-gone-document-is-refused-as-deleted",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "linked-gone",
+   "title": "Download certificate on a document that is gone is refused with 'This document was deleted.'",
+   "description": "The certificate menu item is one more call a stale details page can send. It must be refused as deleted, the same words as the document's own download.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.download",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28",
+      "what": "certificate"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true,
+       "$.error": "This document was deleted."
+      },
+      "absent": [
+       "$.url"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download with what=certificate as actor.legal-admin answers ok:false, deleted:true, error 'This document was deleted.'",
+    "fail if: a url comes back or the words differ"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download.r.a-refused-certificate-download-says-why",
+     "quote": "A Download certificate on a document already gone is refused with \"This document was deleted.\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-certificate-download-of-a-document-with-none-says-so-and-moves-nothing",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download",
+   "state": "bad-input",
+   "title": "Download certificate on a document with no certificate is refused with the book's words and changes nothing",
+   "description": "A Device upload document never has a certificate of completion. Asking for one must be refused with 'This document has no certificate of completion.', give no file, and leave Last updated where it was.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [
+        "device-upload"
+       ],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.get",
+     "params": {
+      "documentId": "${doc}",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.document.hasCertificate": false
+      }
+     },
+     "save": {
+      "lu": "$.document.lastUpdated"
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.download",
+     "params": {
+      "documentId": "${doc}",
+      "today": "2026-11-28",
+      "what": "certificate"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.error": "This document has no certificate of completion.",
+       "$.deleted": false
+      },
+      "absent": [
+       "$.url"
+      ]
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.get",
+     "params": {
+      "documentId": "${doc}",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.document.lastUpdated": "${lu}"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download with what=certificate answers ok:false, 'This document has no certificate of completion.', no url",
+    "stored: the document's Last updated is the same after the refusal",
+    "fail if: a url comes back, the words differ, or Last updated moves"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download.r.a-refused-certificate-download-says-why",
+     "quote": "show \"This document has no certificate of completion.\", save nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads one existing document the actor can see and saves a download link; no record is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-zip-counts-every-document-of-the-group",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download-group",
+   "state": "too-many",
+   "title": "Download ZIP counts every document of the group, past the 25 rows the list loads",
+   "description": "The list loads a group 25 rows at a time, but the .zip must hold the whole group. The count the zip answers must equal the group's total from the list read, and the message must carry that count.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "type",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "g": "$.facets.type[0].value"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list-group",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "type",
+      "group": "${g}",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "total": "$.total"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.download-group",
+     "params": {
+      "groupBy": "type",
+      "group": "${g}",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.count": "${total}"
+      },
+      "matches": {
+       "$.message": "^Downloading ${total} documents? from .+ as one \\.zip file$",
+       "$.fileName": "\\.zip$",
+       "$.url": "^/api/file/download/"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download-group answers ok:true with count equal to repository.list-group's total for the same group, a .zip fileName, and 'Downloading <total> documents from <group> as one .zip file'",
+    "fail if: the count is 25 or any number other than the group's total, or the call is refused"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group.r.the-zip-reads-the-whole-group",
+     "quote": "read every document of the group that matches, with no row limit"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+     "quote": "Downloading N documents from <group> as one .zip file"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads the lawyer's first Type group and saves a .zip link; nothing is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-zip-follows-the-lists-filters",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download-group",
+   "state": "happy",
+   "title": "Download ZIP under a Status filter counts only the group's documents that match it",
+   "description": "The .zip is the group as the list shows it now, filters on. With Status on Active, the zip's count must equal the filtered group's total, not the whole group.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [
+        "active"
+       ],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "type",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "g": "$.facets.type[0].value"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list-group",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [
+        "active"
+       ],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "type",
+      "group": "${g}",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "total": "$.total"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.download-group",
+     "params": {
+      "groupBy": "type",
+      "group": "${g}",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [
+        "active"
+       ],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.count": "${total}"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download-group with filters.status ['active'] answers ok:true with count equal to repository.list-group's total under the same filter",
+    "fail if: the count differs from the filtered total"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+     "quote": "every added document of that group that matches the list's filters and search at that moment"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only; nothing is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-zip-with-nothing-left-to-put-in-says-nothing-to-download",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download-group",
+   "state": "empty-input",
+   "title": "Download ZIP on a group with no matching document saves no file and says 'Nothing to download yet.'",
+   "description": "When nothing of the group is left to zip, the server must say so rather than give an empty .zip. A search no document matches stands in for a group whose documents all went while the list was open.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "type",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "g": "$.facets.type[0].value"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.download-group",
+     "params": {
+      "groupBy": "type",
+      "group": "${g}",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "QA test only - repository-download-and-delete - ${run} - no such document",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.error": "Nothing to download yet."
+      },
+      "absent": [
+       "$.url"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download-group with a search nothing matches answers ok:false, 'Nothing to download yet.', no url",
+    "fail if: a url or a .zip comes back, or the words differ"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group.r.nothing-ready-says-so",
+     "quote": "save no file and show \"Nothing to download yet.\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only; nothing is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.each-lawyers-zip-counts-only-what-they-may-see",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download-group",
+   "state": "who-may",
+   "title": "A second lawyer's .zip and a Legal Admin's .zip of the same group each count only the documents that person may see",
+   "description": "A .zip built on the server must not slip in documents the caller cannot see. For the group of the second lawyer's newest row, each person's zip count must equal their own list's total for that group.",
+   "actor": "actor.lawyer-2",
+   "preconditions": [
+    "actor.lawyer-2 has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer-2",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "g": "$.rows[0].type"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer-2",
+     "read": "repository.list-group",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "type",
+      "group": "${g}",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "t2": "$.total"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer-2",
+     "read": "repository.download-group",
+     "params": {
+      "groupBy": "type",
+      "group": "${g}",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.count": "${t2}"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.list-group",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "type",
+      "group": "${g}",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "ta": "$.total"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "repository.download-group",
+     "params": {
+      "groupBy": "type",
+      "group": "${g}",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.count": "${ta}"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: actor.lawyer-2's repository.download-group count equals actor.lawyer-2's repository.list-group total for the group",
+    "api: actor.legal-admin's count equals actor.legal-admin's list total for the same group",
+    "fail if: either count differs from that person's own list total"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.access-by-source-and-share",
+     "quote": "to no one else"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.access-by-source-and-share",
+     "quote": "show a document to every Legal Admin"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+     "quote": "every added document of that group that matches the list's filters and search at that moment"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads only; nothing is made or changed)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-requester-may-not-download-a-zip",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.download-group",
+   "state": "not-allowed",
+   "title": "A requester's Download ZIP sent straight to the server is refused for not being on the Legal side",
+   "description": "A whole group's files are a bigger leak than one. The server must refuse the .zip to a Non-legal caller.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "read": "repository.download-group",
+     "params": {
+      "groupBy": "type",
+      "group": "dpa",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.url",
+       "$.count"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.download-group as actor.requester answers ok:false with forbidden:true and no url",
+    "fail if: a url or a count comes back"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-requester-may-not-hold-a-delete",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "not-allowed",
+   "title": "A requester's Delete sent straight to the server is refused for not being on the Legal side",
+   "description": "Only Legal users may delete, and only the server can enforce it. The id names no document, so the refusal can only come from the side check, and no real document is put at risk.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "repository.delete-hold",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.holdId"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.delete-hold as actor.requester answers ok:false with forbidden:true and no holdId",
+    "fail if: a holdId comes back or the refusal is not the side check"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-second-requester-may-not-undo-a-delete",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "not-allowed",
+   "title": "A junior requester's Undo sent straight to the server is refused for not being on the Legal side",
+   "description": "Undo is a write too: it keeps a document a Legal user meant to delete. It must hold the same side check. The ids name no document and no hold.",
+   "actor": "actor.requester-2",
+   "preconditions": [
+    "actor.requester-2 has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester-2",
+     "call": "repository.delete-undo",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "holdId": "qa-test-only-repository-download-and-delete-no-such-hold",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.holdId"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.delete-undo as actor.requester-2 answers ok:false with forbidden:true",
+    "fail if: it is accepted or refused for any reason but the side check"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.a-delete-of-a-gone-document-is-refused-as-deleted",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "linked-gone",
+   "title": "A Delete sent for a document that is gone is refused with 'This document was deleted.' and holds nothing",
+   "description": "Two people can delete the same document; the second press arrives for a document already gone. The server must refuse it with the book's words and hand back no hold. An id that names no document stands in for the gone one.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "repository.delete-hold",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true,
+       "$.error": "This document was deleted."
+      },
+      "absent": [
+       "$.holdId"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.delete-hold as actor.lawyer answers ok:false, deleted:true, 'This document was deleted.', no holdId",
+    "fail if: a holdId comes back or the words differ"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "refuse it with \"This document was deleted.\", change nothing"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "a save, a download or a second delete arrives for a document that is already gone"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.an-undo-for-a-gone-document-is-refused-as-deleted",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "not-found",
+   "title": "An Undo sent for a document that is gone is refused as deleted and brings nothing back",
+   "description": "Once a document is gone for good, nothing brings it back, Undo included. An Undo that arrives late, or for a hold that does not exist, must be refused as deleted.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "call": "repository.delete-undo",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "holdId": "qa-test-only-repository-download-and-delete-no-such-hold",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true,
+       "$.error": "This document was deleted."
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.delete-undo as actor.legal-admin answers ok:false, deleted:true, 'This document was deleted.'",
+    "fail if: it is accepted or the words differ"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "refuse it with \"This document was deleted.\", change nothing"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.gone-for-good-once-the-message-goes",
+     "quote": "no Undo, no restore, and no person or role can bring it back"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-download-and-delete.two-deletes-of-a-gone-document-at-once-are-both-refused",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-download-and-delete",
+   "action": "legal-repository-document.delete",
+   "state": "same-time",
+   "title": "Two Legal users pressing Delete on a gone document at the same moment are both refused as deleted",
+   "description": "Two people may delete the same document at once. Neither call may hand back a hold for a document that is not there, and both must say it was deleted.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "parallel": [
+      {
+       "as": "actor.lawyer",
+       "call": "repository.delete-hold",
+       "params": {
+        "documentId": "e_000000000000000000000000",
+        "today": "2026-11-28"
+       },
+       "expect": {
+        "ok": false,
+        "equals": {
+         "$.deleted": true
+        },
+        "absent": [
+         "$.holdId"
+        ]
+       }
+      },
+      {
+       "as": "actor.legal-admin",
+       "call": "repository.delete-hold",
+       "params": {
+        "documentId": "e_000000000000000000000000",
+        "today": "2026-11-28"
+       },
+       "expect": {
+        "ok": false,
+        "equals": {
+         "$.deleted": true
+        },
+        "absent": [
+         "$.holdId"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "expected": [
+    "api: both repository.delete-hold calls answer ok:false with deleted:true and no holdId",
+    "fail if: either answers a holdId or an error other than deleted"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete",
+     "quote": "Ana's delete takes the document; Raj's, when his message goes, is refused as deleted and changes nothing"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "a save, a download or a second delete arrives for a document that is already gone"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "84269dfdd",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

@@ -1,0 +1,514 @@
+{
+ "feature": "feat.part-3-templates-screens",
+ "part": "part-3-templates",
+ "generated": {
+  "at": "2026-11-30",
+  "commit": "58b67e20c",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.template-toast",
+   "state": "empty",
+   "reason": "the message area shows a fixed line it is given, or nothing; it has no list or count of its own (proofs.md screen states)"
+  },
+  {
+   "screen": "screen.template-toast",
+   "state": "loading",
+   "reason": "a message shows after its action and reads nothing (screen.template-toast.k.before-first-answer, k.speed)"
+  },
+  {
+   "screen": "screen.template-toast",
+   "state": "error",
+   "reason": "the message area shows no refusal of its own; refusals show in the box, the dialog or the page (proofs.md screen states)"
+  },
+  {
+   "screen": "screen.template-toast",
+   "state": "deleted-item",
+   "reason": "a message names the template it was given and opens nothing; Undo of a delete is proof.delete-the-row-goes-at-once-and-undo-puts-it-back-highlighted"
+  },
+  {
+   "screen": "screen.template-toast",
+   "state": "long-content",
+   "reason": "a long template name in the message is proof.library-long-names-stay-inside-at-two-widths and qa.ui.templates-library.messages-narrow; the longest fixed line is qa.ui.part-3-templates-screens.longest-message-at-two-widths"
+  },
+  {
+   "screen": "screen.template-toast",
+   "state": "deep-link",
+   "reason": "a message has no address of its own"
+  },
+  {
+   "screen": "screen.template-toast",
+   "state": "back",
+   "reason": "owned by feat.templates-library (qa.flow.templates-library.where-the-page-goes-after-delete, qa.access.templates-library.back-from-template-page); a message has no address of its own"
+  },
+  {
+   "screen": "screen.template-toast",
+   "state": "second-tab",
+   "reason": "the book does not say whether the maker's second tab shows the message; book hole in the note"
+  },
+  {
+   "screen": "screen.template-toast",
+   "state": "slow-network",
+   "reason": "the book does not say what shows while Undo's second call is out, or when it lands after the message goes; book hole in the note"
+  },
+  {
+   "screen": "screen.template-toast",
+   "state": "offline",
+   "reason": "the book gives no words for an Undo whose second call fails; book hole in the note"
+  },
+  {
+   "screen": "screen.template-toast",
+   "state": "large-input",
+   "reason": "a message takes no input"
+  },
+  {
+   "screen": "screen.template-toast",
+   "state": "words",
+   "reason": "every message line is read letter for letter by its action's agreed proof row ('Comment added' with no Undo: proof.template-comment-on-selected-words; 'Thread resolved', 'Thread reopened', 'Thread deleted', 'Field deleted', 'Placeholder deleted', 'Placeholder and its field deleted', '<name> deleted.', '<name> is archived.': their action proofs); qa.ui.part-3-templates-screens.undo-only-on-the-messages-that-offer-it retired as a re-run"
+  },
+  {
+   "screen": "screen.template-toast",
+   "state": "ripple",
+   "reason": "the message area has no links of its own; the ripple of each change and its Undo belongs to its action (legal-template.archive, legal-template.delete, legal-template-field.delete-placeholder, legal-template-field.delete, legal-template-comment.resolve, .reopen, .delete)"
+  },
+  {
+   "screen": "screen.template-toast",
+   "state": "part-way",
+   "reason": "a message has no members, runs or queues; only the person who made the change sees it (screen.template-toast.undo)"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.part-3-templates-screens.one-place-for-every-undo-message",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.part-3-templates-screens",
+   "screen": "screen.template-toast",
+   "state": "normal",
+   "title": "A field's 'Field deleted' message shows in the same place, with the same Undo and close button, as the list's archive message",
+   "description": "The list's archive and delete messages and the template page's field and thread messages are drawn by different code. The book says every template message uses the one message area as Intake's does; a lawyer who learns where Undo sits on the list must find it in the same place on the template page.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in through the driver's login command as actor.lawyer, at 1280 x 800",
+    "actor.lawyer owns two Draft templates, 'QA test only - part-3-templates-screens - 1' and 'QA test only - part-3-templates-screens - 2'; 'QA test only - part-3-templates-screens - 2' has a field Client with 1 place"
+   ],
+   "steps": [
+    "open /templates and search 'QA test only - part-3-templates-screens'",
+    "press ⋯ on 'QA test only - part-3-templates-screens - 1' and pick Archive; within 2 seconds read the message box's left, right and bottom offsets from the window, and whether it holds a button 'Undo' and a close button",
+    "press Undo",
+    "open 'QA test only - part-3-templates-screens - 2', open the Fields tab, press ⋯ on Client and pick Delete; within 2 seconds read the same offsets and buttons of the 'Field deleted' message",
+    "press Undo"
+   ],
+   "expected": [
+    "screen: the 'Field deleted' message's left, right and bottom offsets each equal the archive message's within 2 px",
+    "screen: each message holds exactly one 'Undo' button and one close button",
+    "fail if: the two messages sit in different places or sizes of frame, either lacks Undo or the close button, or two message areas draw at once"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.template-toast",
+     "quote": "the same component, place and timing as Intake's"
+    },
+    {
+     "kind": "conv",
+     "ref": "conv.messages.r.every-message-uses-the-one-message-area",
+     "quote": "shall give each message a close button"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template-field.delete.t.field-deleted",
+     "quote": "Field deleted · Undo"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-3-templates-screens templates, owned by the actor, left in place for the run's cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-3-templates-screens.undo-messages-stay-ten-seconds",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.part-3-templates-screens",
+   "screen": "screen.template-toast",
+   "state": "transition",
+   "title": "'Field deleted' and 'Thread deleted' stay on screen 10 seconds, without moving, then go",
+   "description": "The proof rows read 'Field deleted' and 'Thread deleted' at whole seconds (still at 9, gone by 11 or 12). This samples every 250 ms to hold the 10 seconds closer, and adds what the transition grid asks: the box must not move while it shows. A message that goes early takes the only way back from a delete.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in through the driver's login command as actor.lawyer",
+    "actor.lawyer owns the Draft template 'QA test only - part-3-templates-screens - 3' with a field Fee (1 place) and one open thread 'QA test only - part-3-templates-screens - thread 3' she wrote"
+   ],
+   "steps": [
+    "open 'QA test only - part-3-templates-screens - 3', open the Fields tab, press ⋯ on Fee and pick Delete; read the message every 250 ms until it goes, with its box's position at each read",
+    "press Comments, press ⋯ on 'QA test only - part-3-templates-screens - thread 3', pick Delete thread and press Delete in the dialog; read the message every 250 ms until it goes, with its box's position at each read"
+   ],
+   "expected": [
+    "screen: 'Field deleted' with Undo is shown at every read up to 9.75 seconds after the press and is gone by 11 seconds",
+    "screen: 'Thread deleted' with Undo is shown at every read up to 9.75 seconds after the press and is gone by 11 seconds",
+    "screen: while each message shows, its box's top and left move by no more than 1 px between reads",
+    "fail if: either message goes before 10 seconds, stays past 11 seconds, or jumps while it shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.undo-messages-stay-ten-seconds",
+     "quote": "keep it on screen for 10 seconds"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.template-toast",
+     "quote": "a message with Undo stays 10 seconds"
+    },
+    {
+     "kind": "conv",
+     "ref": "conv.messages.r.every-message-uses-the-one-message-area",
+     "quote": "so every message has the same look and place whatever screen shows it"
+    }
+   ],
+   "covers_proof": [
+    "proof.tp-deleting-a-field-turns-its-placeholders-into-words-with-no-dialog-and-undo-brings-it-back",
+    "proof.template-comment-delete-asks-takes-the-thread-keeps-the-line"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-3-templates-screens - 3 with one field and one thread; the field and the thread are deleted by the case (both are its own)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-3-templates-screens.undo-by-tab-on-a-placeholder-message",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.part-3-templates-screens",
+   "screen": "screen.template-toast",
+   "state": "keyboard",
+   "title": "On 'Placeholder deleted', Tab reaches Undo while the message shows, and Enter puts the place back",
+   "description": "Keyboard users reach Undo the Intake way. The list's archive message is tested by templates-library; the template page's placeholder message is drawn by other code, so it gets its own check.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in through the driver's login command as actor.lawyer",
+    "actor.lawyer owns the Draft template 'QA test only - part-3-templates-screens - 4' with a field Client placed in clause 1 and in clause 3"
+   ],
+   "steps": [
+    "open 'QA test only - part-3-templates-screens - 4'; click [Client] in clause 1 and press Delete Placeholder",
+    "within 10 seconds press Tab until document.activeElement is the message's Undo button, counting the presses (stop at 40); press Enter",
+    "read clause 1, then open the Fields tab and read Client's row"
+   ],
+   "expected": [
+    "screen: the message reads exactly 'Placeholder deleted', and after the Tab presses document.activeElement is the button whose text is exactly 'Undo' inside that message, reached in at most 40 presses while the message shows",
+    "screen: after Enter clause 1 holds the placeholder [Client] again, and the Fields tab's Client row reads 'Used in 2 places'",
+    "fail if: Tab never puts focus on Undo, Enter does nothing, clause 1 holds no [Client], or Client reads any count but 'Used in 2 places'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-keys-follow-the-intake-list",
+     "quote": "Undo is reached by Tab while its message shows"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.what-undo-takes-back",
+     "quote": "a deleted placeholder or field its places and field"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template-field.delete-placeholder.t.placeholder-deleted",
+     "quote": "Placeholder deleted · Undo"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template-field.delete-placeholder",
+     "quote": "Fields lists Customer \"Used in 2 places\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-3-templates-screens templates, owned by the actor, left in place for the run's cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-3-templates-screens.undo-only-on-the-messages-that-offer-it",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.part-3-templates-screens",
+   "screen": "screen.template-toast",
+   "state": "words",
+   "title": "'Thread resolved' shows with a button reading exactly 'Undo'; 'Comment added' shows with no Undo",
+   "description": "The book gives Undo to eight messages only. An Undo on a message that has none would promise a way back the server does not keep; a missing one loses the way back.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in through the driver's login command as actor.lawyer",
+    "actor.lawyer owns the Draft template 'QA test only - part-3-templates-screens - 5'"
+   ],
+   "steps": [
+    "open 'QA test only - part-3-templates-screens - 5'; select the words of clause 1, press Comment and send 'QA test only - part-3-templates-screens - thread 5'; read the message",
+    "press Comments, press ⋯ on 'QA test only - part-3-templates-screens - thread 5' and pick Resolve thread; read the message"
+   ],
+   "expected": [
+    "screen: the first message reads exactly 'Comment added' and holds no 'Undo' button",
+    "screen: the second message reads exactly 'Thread resolved' and holds one button whose text is exactly 'Undo'",
+    "fail if: 'Comment added' offers Undo, 'Thread resolved' lacks it, or either line differs by a letter"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template-comment.add",
+     "quote": "has no Undo: the request gives Undo to"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template-comment.resolve.t.thread-resolved",
+     "quote": "Thread resolved"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.template-toast.undo",
+     "quote": "Thread resolved, Thread reopened, Thread deleted"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-comment-on-selected-words",
+    "proof.template-comment-resolve-settles-the-thread"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-3-templates-screens - 5 and one thread on it",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs agreed proof rows with nothing added: 'Comment added' with no Undo is read by proof.template-comment-on-selected-words, and 'Thread resolved' with Undo by proof.template-comment-resolve-settles-the-thread (same messages, same reads)"
+  },
+  {
+   "id": "qa.ui.part-3-templates-screens.two-messages-each-undo-its-own",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.part-3-templates-screens",
+   "screen": "screen.template-toast",
+   "state": "transition",
+   "title": "Two 'Field deleted' messages in a row each keep their Undo, and the older one's Undo puts back only its own field",
+   "description": "A lawyer who deletes two fields quickly and then regrets the first must get the first back, not the second. The book ties each Undo to the change of its own message.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in through the driver's login command as actor.lawyer",
+    "actor.lawyer owns the Draft template 'QA test only - part-3-templates-screens - 6' with fields Client and Fee, each with 1 place"
+   ],
+   "steps": [
+    "open 'QA test only - part-3-templates-screens - 6', open the Fields tab; press ⋯ on Client and pick Delete; within 3 seconds press ⋯ on Fee and pick Delete",
+    "count the messages on screen; press Undo on the one that showed first",
+    "read the Fields tab"
+   ],
+   "expected": [
+    "screen: 2 messages reading 'Field deleted' show at once, each with its own 'Undo'",
+    "screen: after Undo on the first, the Fields tab lists Client and does not list Fee",
+    "fail if: the second message replaces the first, the first Undo brings back Fee, or both fields come back"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.template-toast.undo",
+     "quote": "it sends a second call to the action whose message it is"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.what-undo-takes-back",
+     "quote": "a deleted placeholder or field its places and field"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.undo-messages-stay-ten-seconds",
+     "quote": "keep it on screen for 10 seconds"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-3-templates-screens templates, owned by the actor, left in place for the run's cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-3-templates-screens.longest-message-at-two-widths",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.part-3-templates-screens",
+   "screen": "screen.template-toast",
+   "state": "narrow",
+   "title": "At 1024 and 768 wide 'Placeholder and its field deleted' stays inside the window with Undo and the close button whole",
+   "description": "The longest fixed line the message area holds is the template page's. The archive and delete messages are measured by templates-library and the proof row at 1280 and 390; this adds the grid's two widths for the page's own message.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in through the driver's login command as actor.lawyer",
+    "actor.lawyer owns the Draft template 'QA test only - part-3-templates-screens - 7' with fields Client and Fee, each with 1 place"
+   ],
+   "steps": [
+    "at 1024 wide open 'QA test only - part-3-templates-screens - 7'; press Delete Placeholder on Client's only place; measure the message box, its Undo and its close button against the window; press Undo",
+    "at 768 wide press Delete Placeholder on Fee's only place; measure the same; press Undo"
+   ],
+   "expected": [
+    "screen: at both widths the message reads exactly 'Placeholder and its field deleted' and its box is wholly inside the window",
+    "screen: Undo and the close button are whole and pressable, and the page has no sideways scroll",
+    "fail if: the line is cut, Undo or the close button is cut or off screen, or the window scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template-field.delete-placeholder.t.placeholder-and-its-field-deleted",
+     "quote": "Placeholder and its field deleted · Undo"
+    },
+    {
+     "kind": "book",
+     "ref": "proof.library-long-names-stay-inside-at-two-widths",
+     "quote": "the message stays inside the screen with Undo whole"
+    },
+    {
+     "kind": "conv",
+     "ref": "conv.messages.r.every-message-uses-the-one-message-area",
+     "quote": "shall give each message a close button"
+    }
+   ],
+   "covers_proof": [
+    "proof.library-long-names-stay-inside-at-two-widths"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-3-templates-screens templates, owned by the actor, left in place for the run's cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-3-templates-screens.another-person-gets-no-undo",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.part-3-templates-screens",
+   "screen": "screen.template-toast",
+   "action": "legal-template-comment.delete",
+   "state": "who-may",
+   "title": "When a lawyer deletes a thread, a Legal Admin with the same template open sees no 'Thread deleted' message and no Undo",
+   "description": "Undo belongs to the person who made the change. If another person's screen offered it, they could bring back a thread its author chose to delete.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "two browser sessions: one signed in as actor.lawyer, one as actor.legal-admin, both through the driver's login command",
+    "actor.lawyer owns the Draft template 'QA test only - part-3-templates-screens - 8' with one open thread 'QA test only - part-3-templates-screens - thread 8' she wrote"
+   ],
+   "steps": [
+    "as actor.legal-admin open 'QA test only - part-3-templates-screens - 8' and press Comments",
+    "as actor.lawyer open 'QA test only - part-3-templates-screens - 8', press Comments, press ⋯ on 'QA test only - part-3-templates-screens - thread 8', pick Delete thread and press Delete",
+    "as actor.legal-admin read the message area every 250 ms for 12 seconds"
+   ],
+   "expected": [
+    "screen: the lawyer's session shows 'Thread deleted' with Undo",
+    "screen: the Legal Admin's session shows no message reading 'Thread deleted' and no 'Undo' button at any read",
+    "fail if: the Legal Admin's screen offers Undo for the lawyer's delete"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.template-toast.undo",
+     "quote": "the person who made the change"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template-comment.delete.t.thread-deleted",
+     "quote": "Thread deleted"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-3-templates-screens - 8 and one thread on it, deleted by its own author in the case",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-3-templates-screens.reload-ends-the-undo-and-keeps-the-change",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.part-3-templates-screens",
+   "screen": "screen.template-toast",
+   "action": "legal-template-field.delete",
+   "state": "reload",
+   "title": "A reload while 'Field deleted' shows does not bring the field back",
+   "description": "The change is made on the server at once; Undo is the only way back. A reload inside the 10 seconds that brought the field back would make a delete undo itself. The proof row reloads only after the message has gone; this reloads while it shows.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in through the driver's login command as actor.lawyer",
+    "actor.lawyer owns the Draft template 'QA test only - part-3-templates-screens - 9' with a field Term with 1 place"
+   ],
+   "steps": [
+    "open 'QA test only - part-3-templates-screens - 9', open the Fields tab, press ⋯ on Term and pick Delete",
+    "within 3 seconds, while 'Field deleted' still shows, reload the page",
+    "open the Fields tab and read its rows"
+   ],
+   "expected": [
+    "screen: after the reload the Fields tab holds no row named Term",
+    "fail if: Term is listed again after the reload"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.what-undo-takes-back",
+     "quote": "make the change on the server at once"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.what-undo-takes-back",
+     "quote": "Undo, pressed while the message shows, sends a second call"
+    }
+   ],
+   "covers_proof": [
+    "proof.tp-deleting-a-field-turns-its-placeholders-into-words-with-no-dialog-and-undo-brings-it-back"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-3-templates-screens templates, owned by the actor, left in place for the run's cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

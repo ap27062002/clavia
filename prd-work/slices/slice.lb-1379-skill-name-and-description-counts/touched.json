@@ -1,0 +1,96 @@
+{
+ "slice": "slice.lb-1379-skill-name-and-description-counts",
+ "book": "prd",
+ "inventory": "prd-work/inventory-2026-11-26/inventory.json",
+ "made_at": "2026-11-29T18:12:14Z",
+ "seeds": [
+  "skill.create-skill.r.length-limits",
+  "screen.settings.skills-create-submit",
+  "screen.settings.skills-create-submit",
+  "skill.create-skill.r.length-limits"
+ ],
+ "rows": [
+  {
+   "id": "q.skill-length-limits",
+   "kind": "question",
+   "page": "part-9-settings/skill/create-skill.md",
+   "why": [
+    "named by skill.create-skill.r.length-limits"
+   ]
+  },
+  {
+   "id": "screen.settings.skills-create-submit",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "skill",
+   "kind": "thing",
+   "page": "part-9-settings/skill/00-about.md",
+   "why": [
+    "thing of skill.create-skill.r.length-limits"
+   ]
+  },
+  {
+   "id": "skill.create-skill",
+   "kind": "action",
+   "page": "part-9-settings/skill/create-skill.md",
+   "why": [
+    "action of skill.create-skill.r.length-limits"
+   ]
+  },
+  {
+   "id": "skill.create-skill.k.too-many",
+   "kind": "case",
+   "page": "part-9-settings/skill/create-skill.md",
+   "why": [
+    "names skill.create-skill.r.length-limits"
+   ]
+  },
+  {
+   "id": "skill.create-skill.r.length-limits",
+   "kind": "rule",
+   "page": "part-9-settings/skill/create-skill.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "skill.create-skill.x.a-long-name",
+   "kind": "example",
+   "page": "part-9-settings/skill/create-skill.md",
+   "why": [
+    "named by skill.create-skill.r.length-limits"
+   ]
+  },
+  {
+   "id": "skill.f.description",
+   "kind": "field",
+   "page": "part-9-settings/skill/00-about.md",
+   "why": [
+    "named by skill.create-skill.r.length-limits"
+   ]
+  },
+  {
+   "id": "skill.f.name",
+   "kind": "field",
+   "page": "part-9-settings/skill/00-about.md",
+   "why": [
+    "named by skill.create-skill.r.length-limits"
+   ]
+  },
+  {
+   "id": "skill.f.skill",
+   "kind": "field",
+   "page": "part-9-settings/skill/00-about.md",
+   "why": [
+    "named by skill.create-skill.r.length-limits"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

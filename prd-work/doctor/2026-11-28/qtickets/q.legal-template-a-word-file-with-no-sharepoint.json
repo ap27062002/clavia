@@ -1,0 +1,30 @@
+{
+ "kind": "question",
+ "title": "May a template keep a Word file when no SharePoint is connected",
+ "why": "The PM answers this. Clavia gets its own Word editor, so a template can keep its Word file in the app. Your rules today say no Word file without SharePoint. The template page's wording waits on this.",
+ "question": "Is a template's Word file always kept in the app, even with no SharePoint? And if SharePoint drops in Word mode, may editing move to Clavia's own Word editor?",
+ "options": [
+  "Yes. The Word file is always kept in the app and edited in Clavia's Word editor. Open in Word makes no library folder. If SharePoint drops, editing moves there.",
+  "No. With no SharePoint the wording is only its paragraphs, and Open in Word downloads. If SharePoint drops in Word mode, the wording is read only until it is back."
+ ],
+ "done_when": [
+  "The PM picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. Engineering answered on 29 Nov that the Word file is the draft wording. The book recommends option A.",
+ "details": [
+  "Book question q.legal-template-a-word-file-with-no-sharepoint, a one-way door",
+  "Answered by product",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-a-word-file-with-no-sharepoint"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-a-word-file-with-no-sharepoint",
+ "feature": "feat.template-page",
+ "key": "question:q.legal-template-a-word-file-with-no-sharepoint",
+ "priority": "high"
+}

@@ -9,6 +9,7 @@
 // Book: chat-thread.r.only-the-starter-may-read-it and
 // prd/decisions/dec.2026-10-31.chat-sharing-follows-the-enterprise-chat.md.
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import Ring, { RingNote } from '@/clavia/shared/Ring'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { usePeoplePicker, useUserNames, type PickerPerson } from '@/data/users'
@@ -212,7 +213,7 @@ export const personOfUser = (u: PickerPerson): Person => ({
 })
 
 /** What was typed, once typing has paused — the enterprise chat's picker waits 400ms too. */
-function useSettled(value: string, ms = 400) {
+export function useSettled(value: string, ms = 400) {
   const [settled, setSettled] = useState(value)
   useEffect(() => {
     const t = setTimeout(() => setSettled(value), ms)
@@ -291,7 +292,7 @@ export function PeopleList({
   const settled = useSettled(query)
   const { people, loading, error, fetchNextPage } = usePeoplePicker(settled, selfId ? [selfId] : [], true)
   let inner: ReactNode
-  if (loading) inner = <div className="sh-pick-state" role="status">Loading people…</div>
+  if (loading) inner = <RingNote label="Loading people…" />
   else if (error) inner = <div className="sh-pick-state">Couldn’t load people</div>
   else if (!people.length)
     inner = (
@@ -553,9 +554,7 @@ function ShareDialog({ caseId, ownerId, onClose }: { caseId: string; ownerId: st
     body = error ? (
       <p className="sh-pick-state">Couldn’t load who has access</p>
     ) : loading ? (
-      <p className="sh-pick-state" role="status">
-        Loading…
-      </p>
+      <RingNote label="Loading…" />
     ) : (
       <>
         <div className="sh-add" ref={addRef}>
@@ -667,9 +666,11 @@ const FACE_TITLE = { me: 'Restricted · only the people with access can open thi
 export function ShareButton({ caseId }: { caseId: string }) {
   const [open, setOpen] = useState(false)
   const { canShare, ownerId } = useCaseAccess(caseId)
-  const { mappings } = useChatRoleMappings(canShare ? caseId : '')
+  const { mappings, loading } = useChatRoleMappings(canShare ? caseId : '')
   if (!canShare) return null
   const face = shareFaceOf(mappings)
+  // who can see it is still being read: the ring on the lock's place, not Restricted (LB-571)
+  const reading = loading && mappings.length === 0
   return (
     <>
       <button
@@ -677,14 +678,14 @@ export function ShareButton({ caseId }: { caseId: string }) {
         type="button"
         data-scope={face}
         data-state={face === 'me' ? 'off' : 'live'}
-        title={FACE_TITLE[face]}
+        title={reading ? undefined : FACE_TITLE[face]}
         onClick={(e) => {
           e.stopPropagation()
           setOpen(true)
         }}
       >
         <span className="xp-lock" aria-hidden="true">
-          <Ic k={face} />
+          {reading ? <Ring /> : <Ic k={face} />}
         </span>
         Share
       </button>

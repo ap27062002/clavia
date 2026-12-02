@@ -1,0 +1,30 @@
+{
+ "kind": "question",
+ "title": "How a template's comment threads are stored",
+ "why": "Engineering answers this. Comments on templates cannot be built until we know where a thread and its replies are saved.",
+ "question": "How are a template's comment threads stored: as Intake's legal comment rows with a template id, or as a table of their own?",
+ "options": [
+  "Legal comment rows with a template id, as playbook comments are. One row is one thread, with its replies inside.",
+  "A table of their own, one row per thread, with the same shape."
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: legal comment rows with a template id, as playbook comments are. One row is one thread, with its replies inside.",
+ "details": [
+  "Book question q.legal-template-comment-store, a one-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-comment-store"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-comment-store",
+ "feature": "feat.template-review",
+ "key": "question:q.legal-template-comment-store",
+ "priority": "high"
+}

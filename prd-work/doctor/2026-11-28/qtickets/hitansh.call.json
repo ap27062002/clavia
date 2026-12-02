@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "May a template keep a Word file when no SharePoint is connected",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe PM answers this. Clavia gets its own Word editor, so a template can keep its Word file in the app. Your rules today say no Word file without SharePoint. The template page's wording waits on this.\n\n**Question for the PM**\nIs a template's Word file always kept in the app, even with no SharePoint? And if SharePoint drops in Word mode, may editing move to Clavia's own Word editor?\nA. Yes. The Word file is always kept in the app and edited in Clavia's Word editor. Open in Word makes no library folder. If SharePoint drops, editing moves there.\nB. No. With no SharePoint the wording is only its paragraphs, and Open in Word downloads. If SharePoint drops in Word mode, the wording is read only until it is back.\n\n**Done when**\n- The PM picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. Engineering answered on 29 Nov that the Word file is the draft wording. The book recommends option A.\n\n**For the developer**\n- Book question q.legal-template-a-word-file-with-no-sharepoint, a one-way door\n- Answered by product\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-a-word-file-with-no-sharepoint`\n\nBook text version: 0186e0ac5590\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "high",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-a-word-file-with-no-sharepoint"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-a-word-file-with-no-sharepoint"
+      }
+    ]
+  }
+}

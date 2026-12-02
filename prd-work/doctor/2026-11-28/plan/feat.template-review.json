@@ -1,0 +1,553 @@
+[
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Template review",
+          "description": "**16 tickets, 31 gaps.** 16 ready to build, 0 wait for a PM answer first.\n\n**Ready to build**\n- People can comment on a template's words or on the whole template\n- Comments made in Word come back as threads; empty ones are not sent\n- A thread's author, the owner or a Legal Admin can delete a thread\n- Delete thread asks first, then offers Undo for 10 seconds\n- A resolved comment thread on a template can be reopened, with Undo\n- People can reply in a template's comment thread\n- A resolved thread takes no reply until it is reopened\n- A template's comment thread can be resolved, with Undo\n- Only the owner, a Legal Admin or the thread's author can resolve it\n- A template can be shared with anyone in the company to edit or comment\n- An Editor taken off a template can change nothing more from Word\n- The owner or a Legal Admin can accept a suggested change into a draft\n- A suggestion is accepted whole or not at all, and only once\n- A tracked change to a template is kept as a suggested change\n- Only someone who may change a template can suggest a change to it\n- The owner or a Legal Admin can reject a suggested change\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 6e6ad41ef5af\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "feat.template-review"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            }
+          ],
+          "priority": "low",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:feat.template-review"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Template review | Accept and reject | One template's page \u203a Accept | The owner or a Legal Admin can accept a suggested change into a draft",
+          "description": "**What is wrong today**\n- nothing keeps a suggestion on a template: the Template shape has no suggestions, the page has no Track changes, no suggestion marks and no Accept or Reject, and no saved automation writes one. There is no Accept. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Accept a suggested change into the template's draft. The template's owner or a Legal Admin accepts a suggestion: a change someone made with Track changes on, kept apart from the draft until now (legal-template-suggestion.create). Its words go into the template's draft as if they had typed them, with the field of a tracked placeholder added or taken away with them. The suggestion is Accepted, its mark goes, and the template's Activity says who accepted whose change, which is how its author learns of it. Nothing is published: the change waits in the draft for the next Publish (legal-template-version.publish). Started from: screen.template-page.suggestion-accept.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-suggestion-accept` \u00b7 `part-3-templates/legal-template-suggestion/accept.md`\nRules: `legal-template-suggestion.accept`\n\nBook text version: 365988aaf968\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-suggestion-accept"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-suggestion-accept",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Accept and reject | One template's page \u203a Accept | A suggestion is accepted whole or not at all, and only once",
+          "description": "**What is wrong today**\n- nothing keeps a suggestion on a template: the Template shape has no suggestions, the page has no Track changes, no suggestion marks and no Accept or Reject, and no saved automation writes one. There is no Accept or Reject call to arrive late. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing keeps a suggestion on a template: the Template shape has no suggestions, the page has no Track changes, no suggestion marks and no Accept or Reject, and no saved automation writes one. There is no accept whose writes could part-fail. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing keeps a suggestion on a template: the Template shape has no suggestions, the page has no Track changes, no suggestion marks and no Accept or Reject, and no saved automation writes one. There is no Archived state and no Accept to hide. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing keeps a suggestion on a template: the Template shape has no suggestions, the page has no Track changes, no suggestion marks and no Accept or Reject, and no saved automation writes one. There is no second waiting suggestion to mark. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing keeps a suggestion on a template: the Template shape has no suggestions, the page has no Track changes, no suggestion marks and no Accept or Reject, and no saved automation writes one. No accepted or added a field Activity line is written. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- A suggestion already settled is not settled again: If an Accept or a Reject arrives for a suggestion that is no longer waiting, because another owner or Legal Admin settled it a moment before, then the system shall change nothing, keep the first answer, and take the mark off the screen of the person who pressed.\n- An accept lands whole, or not at all: If any write of an accept fails (the draft, the suggestion's state or the Activity line), then the system shall leave the draft, the suggestion and Activity as they were before, keep the suggestion waiting with its mark, and say the accept did not go through.\n- Nothing is accepted or rejected while the template is read only: If the template is Archived, or an older version is on show, then the system shall offer no Accept and no Reject, refuse either call on the server, and leave every suggestion waiting until the template is a Draft or Published again.\n- Two suggestions on the same words: When a suggestion is accepted and another waiting suggestion is on the same words, the system shall keep the other waiting, mark it \"The text changed since this was suggested\", and still apply it if it is accepted later.\n- An accept that adds a field also writes the field's line: When an accepted suggestion adds a new field, through a placeholder among its words, the system shall write the accepted line and also the field's own line, \"added a field\".\n\n**How to check it**\n1. Given Roger Bennett owns \"Mutual NDA (UK)\", Published as v1; Matt Rivera, its Editor, suggested \"30 days\" for \"60 days\" in clause 4, headed Liability. When Roger accepts Matt's suggestion on the template page:\n   - clause 4 reads \"30 days\" with no mark; the suggestion is Accepted\n   - Details reads \"v2 \u00b7 v1 published\"; Last updated reads today\n   - Activity reads \"Roger Bennett accepted Matt Rivera's change to Liability\"\n   - Matt gets no email and no tag in the list\n   - read back: Matt reopens the template and reads that line in Activity, and clause 4 reads \"30 days\"; Use Template from the list still reads \"60 days\" until the next Publish\n2. Given Roger and Asha both have \"DPA (EU)\" open, with Matt's suggestion on clause 2 waiting. When Asha rejects it, and a moment later Roger presses Accept on the same mark:\n   - the suggestion stays Rejected and clause 2 is unchanged\n   - Roger's mark goes from his screen\n   - read back: Activity holds one line, Asha's reject, and no accept\n3. Given Matt's suggestion waits on clause 4; the server will fail the write of the draft. When Roger accepts it:\n   - the suggestion still waits with its mark, clause 4 is unchanged, and Activity has no new line\n   - read back: Roger reloads the page and the mark is still there\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-suggestion-accept-edge` \u00b7 `part-3-templates/legal-template-suggestion/accept.md`\nRules: `legal-template-suggestion.accept.r.a-suggestion-already-settled`, `legal-template-suggestion.accept.r.an-accept-lands-whole-or-not-at-all`, `legal-template-suggestion.accept.r.nothing-is-settled-while-read-only`, `legal-template-suggestion.accept.r.two-suggestions-on-the-same-words`, `legal-template-suggestion.accept.r.which-activity-lines-an-accept-writes`\n\nBook text version: 62190b93ec11\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-suggestion-accept-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-suggestion-accept-edge",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Accept and reject | One template's page \u203a Reject | The owner or a Legal Admin can reject a suggested change",
+          "description": "**What is wrong today**\n- nothing keeps a suggestion on a template: the Template shape has no suggestions, the page has no Track changes, no suggestion marks and no Accept or Reject, and no saved automation writes one. There is no Reject. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Reject a suggested change. Turning down a suggestion, a change Word tracked in the template's file, is for the owner or a Legal Admin in Clavia, or for whoever Word lets in Word. The draft stays as it was, the suggestion is Rejected, its mark goes, and the template's Activity says who rejected whose change, which is how its author learns of it. A rejected suggestion is never reopened. Started from: screen.template-page.suggestion-reject.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-suggestion-reject` \u00b7 `part-3-templates/legal-template-suggestion/reject.md`\nRules: `legal-template-suggestion.reject`\n\nBook text version: 75d00d705734\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-suggestion-reject"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-suggestion-reject",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Comments | Comments pane \u203a Send | People can comment on a template's words or on the whole template",
+          "description": "**What is wrong today**\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Start a comment thread on a template, on selected words or on the whole template. On the template page, a person who may comment starts a thread in one of two ways: they select words in the wording and press the **Comment** button that shows (screen.template-page.comment-on-selection), or they press **+ Comment** in the Comments pane (screen.template-comments.add-comment) to comment on the template as a whole. They write the comment and send it (screen.template-comments.comment-send). The thread is Open, listed in the Comments pane for everyone who can see the template, and the template's Activity gains a \"commented\" line. Started from: screen.template-comments.comment-send.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-comment-add` \u00b7 `part-3-templates/legal-template-comment/add.md`\nRules: `legal-template-comment.add`\n\nBook text version: b34c545ea67b\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-comment-add"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-comment-add",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Comments | Comments pane \u203a Send | Comments made in Word come back as threads; empty ones are not sent",
+          "description": "**What is wrong today**\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). A comment made in Word on a template is never brought back as a thread. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). There is no send, so no look-again after a lost answer. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). There is no comment box or send to keep off. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). The page shows no older version and offers no comment on any version. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). No template Activity line is written for any comment action. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). There is no thread list to order. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- A comment made in Word comes back as a thread, and threads show in Word: When the owner, a Legal Admin or an Editor adds a comment in Word while the template is open there, the system shall bring it back as a thread tied to its words, with them as its author, when the Word session's changes come back, and show the template's threads in the Word file, both ways as Intake carries comments between Word and the app; a Commenter cannot open the template in Word, so comments only in Clavia.\n- A comment whose answer is lost is looked for once before it is called not sent: If the answer to a comment or a reply is lost (a timeout, a 502 or 504), then the system shall look for the thread again once after a few seconds, show it if it was saved, and otherwise keep the words in the box and say the comment was not sent, so a second press makes no copy.\n- An empty comment or reply is not sent: If a comment or a reply is empty or only spaces, then the system shall keep its send off and make nothing; spaces at either end of a comment are dropped when it is sent, its line breaks kept, and it has no length limit beyond what Intake's comments take.\n- No comment on an older version's words: While an older version is on show, the system shall offer no Comment on its selected words, and keep + Comment, replies and the thread \u22ef as on the latest.\n- A new thread, a reply, a resolve, a reopen and a delete each write their own Activity line: When a person starts a thread, replies to one, resolves, reopens or deletes it, the system shall write one Activity line for that action, who and when and the thread's id, never the comment's words: \"commented\", \"replied to a comment\", \"resolved a comment\", \"reopened a comment\" or \"deleted a comment\".\n- Where a thread on the whole template sits in the pane: While a thread is on the template as a whole, the system shall list it at the top of its group, open or resolved, before the threads tied to words, newest first among such threads.\n\n**How to check it**\n1. Given Roger opens \"Mutual NDA (UK)\" in Word, in Editing mode. When he adds a Word comment on \"governing law\" in clause 15 and closes Word:\n   - an open thread by Roger, tied to \"governing law\", is in the Comments pane\n   - read back: Roger reopens the template page and the pane lists that thread\n2. Given Matt sends a comment on clause 7; the server saves it, but its answer never reaches his browser. When the call times out:\n   - the pane looks again once, finds the thread and shows it; no second thread is made\n   - read back: Roger opens the pane and sees one thread from Matt on clause 7\n3. Given Matt Rivera is an Editor of \"Mutual NDA (UK)\", which has no comments. When Matt selects \"fourteen days\" in clause 7, presses Comment, types \"Market standard is 30 days\" and sends it:\n   - \"Comment added\" shows, with no Undo\n   - the pane lists one open thread by Matt on \"fourteen days\"; the tabs read All 1, Open 1, Resolved 0, and the Comments button shows 1\n   - Activity has a new line: Matt Rivera commented; it holds none of his words\n   - no one is emailed or notified\n   - read back: Lena, a Commenter, opens the template's Comments pane and reads Matt's thread; clicking it lights \"fourteen days\"\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-comment-add-edge` \u00b7 `part-3-templates/legal-template-comment/add.md`\nRules: `legal-template-comment.add.r.a-comment-made-in-word`, `legal-template-comment.add.r.a-lost-answer`, `legal-template-comment.add.r.an-empty-comment-is-not-sent`, `legal-template-comment.add.r.comments-on-an-older-version`, `legal-template-comment.add.r.each-comment-action-writes-its-own-line`, `legal-template-comment.add.r.where-a-whole-template-thread-sits`\n\nBook text version: 1805f7d81288\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-comment-add-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-comment-add-edge",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Comments | Delete thread dialog \u203a Delete | A thread's author, the owner or a Legal Admin can delete a thread",
+          "description": "**What is wrong today**\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). There is no Delete thread. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Delete a comment thread on a template. From a thread's \u22ef in the Comments pane, its author, the template's owner or a Legal Admin picks **Delete thread**, and a small dialog asks \"Delete this thread?\"; on Delete the thread goes, with its first comment and every reply, for everyone who can see the template; its words are no longer lit, and the counts and the Comments button drop if it was open. \"Thread deleted\" shows with Undo for 10 seconds. A single reply cannot be deleted on its own. Started from: screen.template-thread-delete-dialog.delete.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-comment-delete` \u00b7 `part-3-templates/legal-template-comment/delete.md`\nRules: `legal-template-comment.delete`\n\nBook text version: e67bd6a64f45\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-comment-delete"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-comment-delete",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Comments | Delete thread dialog \u203a Delete | Delete thread asks first, then offers Undo for 10 seconds",
+          "description": "**What is wrong today**\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). There is no Delete thread and no Delete this thread? dialog. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Delete thread asks first, then offers Undo: When a person who may delete a thread picks Delete thread, the system shall first open a small dialog, \"Delete this thread?\" with Cancel and Delete; Cancel closes it and changes nothing, and Delete deletes the thread and shows \"Thread deleted\" with Undo for 10 seconds.\n\n**How to check it**\n1. Given Matt Rivera started an open thread on \"fourteen days\" in clause 7 of \"Mutual NDA (UK)\", and Roger replied in it; it is the only thread. When Matt picks Delete thread in its \u22ef and lets the message go:\n   - a small dialog asks \"Delete this thread?\"; Matt presses Delete, and \"Thread deleted\" shows with Undo for 10 seconds\n   - the pane reads \"No comments yet\"; \"fourteen days\" is no longer lit; the Comments button shows no count\n   - once the Undo is gone, Activity still reads Matt Rivera commented, now with a deleted mark, and a newer line says Matt Rivera deleted a comment\n   - read back: Roger reopens the template's Comments pane and it reads \"No comments yet\"\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-comment-delete-edge` \u00b7 `part-3-templates/legal-template-comment/delete.md`\nRules: `legal-template-comment.delete.r.delete-thread-asks-first`\n\nBook text version: f48c5844e115\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-comment-delete-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-comment-delete-edge",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Comments | Comments pane \u203a Reopen thread | A resolved comment thread on a template can be reopened, with Undo",
+          "description": "**What is wrong today**\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). There is no Reopen thread. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Reopen a resolved comment thread on a template. From a resolved thread's \u22ef in the Comments pane, a person picks **Reopen thread**. The thread is Open again: it moves back among the open threads, in the order of its words, and the Comments button counts it again. \"Thread reopened\" shows with Undo for 10 seconds. Started from: screen.template-comments.thread-reopen.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-comment-reopen` \u00b7 `part-3-templates/legal-template-comment/reopen.md`\nRules: `legal-template-comment.reopen`\n\nBook text version: 1ba7fd85a037\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-comment-reopen"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-comment-reopen",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Comments | Comments pane \u203a Enter in the Reply box | People can reply in a template's comment thread",
+          "description": "**What is wrong today**\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). There is no Reply box. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Reply in a template's comment thread. In the Comments pane, a thread shows its replies and a Reply box. A person who may comment types a reply and presses Enter; Shift+Enter starts a new line instead. The reply is added at the end of the thread with their name and when, for everyone who can see the template. Nothing else about the thread changes: its author, its words and its state stay as they were, and no message shows. Started from: screen.template-comments.reply-send.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-comment-reply` \u00b7 `part-3-templates/legal-template-comment/reply.md`\nRules: `legal-template-comment.reply`\n\nBook text version: 76dbc590e794\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-comment-reply"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-comment-reply",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Comments | Comments pane \u203a Enter in the Reply box | A resolved thread takes no reply until it is reopened",
+          "description": "**What is wrong today**\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). There is no Resolved state and no Reply box. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). There is no thread call for two people to send at once. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). There is no Comments pane to refresh. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- A resolved thread takes no reply until it is reopened: While a thread is Resolved, the system shall show its replies with no Reply box, so a reply needs Reopen thread first.\n- Two people act on one thread at once: If a reply, a resolve, a reopen or a delete arrives for a thread that another person changed a moment before, then the system shall act on the thread as it stands when the call arrives: a reply is added, a resolve or reopen sets the state it names, and a call on a thread already deleted changes nothing; in each case the person is told the thread changed, and their pane shows it as it now stands.\n- What an open Comments pane shows of other people's changes: While the Comments pane is open, the system shall show other people's new threads, replies and state changes when the pane is next opened or the page reloaded, and never drop a reply being typed.\n\n**How to check it**\n1. Given Matt's thread on clause 7 is Resolved; Lena is a Commenter. When Lena opens it under Resolved:\n   - she reads its replies and sees no Reply box; Reopen thread is in its \u22ef\n   - read back: after she reopens the thread and reloads the pane, the thread is under Open with a Reply box\n2. Given Roger and Matt both have the Comments pane open on Matt's thread on clause 7. When Roger deletes the thread, and a moment later Matt sends a reply to it:\n   - Matt's reply is not saved, he is told the thread changed, and the thread leaves his pane\n   - read back: Roger reopens the pane and no thread on clause 7 is listed\n3. Given Lena is typing a reply in Matt's thread on clause 7. When Matt sends a reply to the same thread from his own screen:\n   - Lena's words stay in her box; she sees Matt's reply once she reopens the pane or reloads\n   - read back: after Lena sends hers and reloads, the thread lists Matt's reply, then hers\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-comment-reply-edge` \u00b7 `part-3-templates/legal-template-comment/reply.md`\nRules: `legal-template-comment.reply.r.a-resolved-thread-takes-no-reply`, `legal-template-comment.reply.r.two-people-on-one-thread`, `legal-template-comment.reply.r.what-the-open-pane-shows-of-others`\n\nBook text version: cdd829a48b2d\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-comment-reply-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-comment-reply-edge",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Template review | Comments | Comments pane \u203a Resolve thread | A template's comment thread can be resolved, with Undo",
+          "description": "**What is wrong today**\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). There is no Resolve thread. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Resolve a template's comment thread. From an open thread's \u22ef in the Comments pane, a person picks **Resolve thread**. The thread becomes Resolved: it moves out of Open into Resolved, after the open threads under All, and the Comments button counts one open thread fewer. Its comments and replies stay. \"Thread resolved\" shows with Undo for 10 seconds. Reopen thread brings it back (legal-template-comment.reopen). Started from: screen.template-comments.thread-resolve.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-comment-resolve` \u00b7 `part-3-templates/legal-template-comment/resolve.md`\nRules: `legal-template-comment.resolve`\n\nBook text version: 16bf90656607\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-comment-resolve"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-comment-resolve",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Comments | Comments pane \u203a Resolve thread | Only the owner, a Legal Admin or the thread's author can resolve it",
+          "description": "**What is wrong today**\n- nothing in the app or the backend keeps a comment on a template: the Template shape has no comments, threads or anchor fields, the template page draws no Comments pane, no Comment button on selected words and no + Comment, and no saved automation writes one (the only legal_comment object is for request documents). There is no Resolve or Reopen, and no server check of who may. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Who may resolve and reopen a thread: If someone who is not the template's owner, a Legal Admin or the thread's author picks Resolve thread or Reopen thread, then the system shall offer them neither and refuse the call on the server; the owner, Legal Admins and the person who started the thread resolve and reopen it.\n\n**How to check it**\n1. Given \"Mutual NDA (UK)\" has two open threads, Matt's on clause 7 and Lena's on the whole template; the Comments button shows 2. When Roger picks Resolve thread in the \u22ef of Matt's thread:\n   - \"Thread resolved\" shows with Undo for 10 seconds\n   - the tabs read All 2, Open 1, Resolved 1; the Comments button shows 1; Matt's thread is listed after Lena's under All\n   - Matt's comment and Roger's reply are still in the thread\n   - Activity has a new line: Roger Bennett resolved a comment; it holds none of the thread's words\n   - read back: Matt reopens the pane and finds his thread under Resolved\n2. Given Priya, Non-legal and not on the share list, opens the Published \"Mutual NDA (UK)\". When she looks at Matt's open thread, and a resolve call for it is sent to the server in her name:\n   - the thread shows no \u22ef to her, and the call is refused; the thread stays Open\n   - Lena, a Commenter who did not start Matt's thread, finds no Resolve thread in its \u22ef either\n   - read back: Roger reopens the pane and Matt's thread is still under Open\n3. Given on \"Mutual NDA (UK)\", Lena's thread on the whole template is Open and Matt's thread on clause 7 is Resolved; the Comments button shows 1. When Matt, an Editor, picks Reopen thread in the \u22ef of his thread:\n   - \"Thread reopened\" shows with Undo for 10 seconds\n   - the tabs read All 2, Open 2, Resolved 0, and the Comments button shows 2\n   - Activity has a new line: Matt Rivera reopened a comment\n   - read back: Roger reopens the pane and finds Matt's thread under Open\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-comment-resolve-edge` \u00b7 `part-3-templates/legal-template-comment/resolve.md`\nRules: `legal-template-comment.resolve.r.who-may-resolve-and-reopen`\n\nBook text version: addf4739227d\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-comment-resolve-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-comment-resolve-edge",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Share | One conversation \u203a Share | A template can be shared with anyone in the company to edit or comment",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). A template holds only an owner name; there is no share list, no Editor or Commenter, and no Share control.\n\n**What it should do**\n- Share a template as Editor or Commenter. The owner of a template, a Legal Admin or an Editor on it opens **Share** from the row \u22ef or the template page header (dec.2026-11-27.an-editor-shares-from-the-list-too). The Share dialog looks as Playbook's does (screen.share-playbook-dialog), with **Copy link**. People are added by name, anyone in the company, Legal or Non-legal, as **Editor** (edits the draft directly, in Clavia and in Word, and comments, dec.2026-11-27.editors-edit-the-draft-directly) or **Commenter** (sees the template and comments in Clavia only, with no Open in Word, dec.2026-11-27.a-commenter-sees-the-template-in-clavia-only); a role can be changed and a person removed. The owner is listed first and cannot be removed, and a removal takes access away at once. Sharing decides who sees and works on the draft; a Published template is seen by everyone whatever the sharing (legal-template.r.a-published-template-is-seen-by-everyone). Started from: screen.template-share-dialog.add-person, screen.template-share-dialog.role-option, screen.template-share-dialog.remove, screen.thread-screen.share, screen.thread-screen.share-warning-share.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-share` \u00b7 `part-3-templates/legal-template/share.md`\nRules: `legal-template.share`\n\nBook text version: a59e29e275ac\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-share"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-share",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Share | One conversation \u203a Share | An Editor taken off a template can change nothing more from Word",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). A template holds only an owner name; there is no share list, no Editor or Commenter, and no Share control. There are no Editors to remove.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). A template holds only an owner name; there is no share list, no Editor or Commenter, and no Share control. There is no share list to change.\n\n**What it should do**\n- What happens to a removed Editor's open Word file and earlier tracked changes: When an Editor is removed, or moved to Commenter, while they have the template open in Word, the system shall refuse their next change from that Word session, tracked or not, and bring nothing they type after the removal into the draft (legal-template-suggestion.create.r.an-editor-taken-off-the-list-suggests-no-more); what they changed before the removal stays as it came back: their untracked changes are in the draft, and the changes Word tracked keep waiting as suggestions, still named as theirs, for the owner or a Legal Admin to accept or reject (legal-template-suggestion.create.r.a-removed-editors-suggestions-still-wait).\n- Two changes at once, and nobody is told: When two people change the same template's list at the same moment, the system shall keep both changes when they are about different people and the later one when they are about the same person, and a person added, changed or removed is sent no message: they see the template in their list.\n\n**How to check it**\n1. Given Matt Rivera, an Editor of \"SaaS MSA\", has it open in Word; he has reworded clause 3 with Track changes off, and made 2 changes with Track changes on, which wait as suggestions. When Roger removes Matt, and Matt types again in Word:\n   - Matt's next change is refused and does not come back into the draft\n   - his clause 3 wording stays in the draft, and the 2 tracked changes stay waiting for Roger or a Legal Admin to settle, named as Matt's\n   - read back: Roger reopens \"SaaS MSA\"; clause 3 reads as Matt reworded it, Matt's 2 suggestions are marked, and nothing Matt typed after the removal is there\n2. Given Grace owns \"SoW (US)\"; Roger is a Legal Admin. When in the same second Grace adds Matt as Editor and Roger adds Lena as Commenter:\n   - both are on the list, and neither Matt nor Lena gets a message\n   - read back: Grace reopens Share; it lists Grace, Matt (Editor) and Lena (Commenter)\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-share-edge` \u00b7 `part-3-templates/legal-template/share.md`\nRules: `legal-template.share.r.a-removed-editors-work-in-progress`, `legal-template.share.r.two-changes-at-once-and-no-message`\n\nBook text version: 4983595a0e25\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-share-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-share-edge",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Suggested changes | A tracked change to a template is kept as a suggested change",
+          "description": "**What is wrong today**\n- nothing keeps a suggestion on a template: the Template shape has no suggestions, the page has no Track changes, no suggestion marks and no Accept or Reject, and no saved automation writes one. A tracked change is never kept as a waiting suggestion. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Keep a tracked change to a template as a suggested change. No person presses anything to start it. Since 27 Nov a suggested change comes only from tracked changes, when someone turns them on (dec.2026-11-27.editors-edit-the-draft-directly): pm:request-2026-11-26-templates.md \"suggested changes then come only from Word's own tracked changes when someone turns them on\", and, as Clavia's own .docx editor has Track changes too, from that editor in Clavia mode: pm:answers.md \"yes: Track changes is one of the editor's Word features; anyone who may change the draft may turn it on, as in Word, and a change made while it is on waits as a suggestion that the owner or a Legal Admin accepts or rejects in Clavia\". Tracked edits arrive from the Word file in two ways: live, as they sync while it is open (legal-template.open-in-editor), and in bulk, when a closed session is brought back (legal-template.reclaim-into-the-draft). Each one is held apart from the draft as a waiting suggestion, under the author's name that Word records. Whoever made it, the owner, a Legal Admin or an Editor, counts as Word has it (dec.2026-11-27.word-is-trusted-as-it-is). It waits, marked on the wording, until it is accepted or rejected (legal-template-suggestion.accept, legal-template-suggestion.reject). In Clavia mode a change typed in Clavia's own editor with Track changes on is kept the same way, under the typist's name (legal-template.update.r.tracked-changes-in-the-clavia-editor). Started from: nothing named.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-suggestion-create` \u00b7 `part-3-templates/legal-template-suggestion/create.md`\nRules: `legal-template-suggestion.create`\n\nBook text version: cdab5fde5849\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-suggestion-create"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-suggestion-create",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template review | Suggested changes | Only someone who may change a template can suggest a change to it",
+          "description": "**What is wrong today**\n- nothing keeps a suggestion on a template: the Template shape has no suggestions, the page has no Track changes, no suggestion marks and no Accept or Reject, and no saved automation writes one. There is no share list and no waiting suggestion to keep. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing keeps a suggestion on a template: the Template shape has no suggestions, the page has no Track changes, no suggestion marks and no Accept or Reject, and no saved automation writes one. There is no share list and no server refusal of a removed Editor. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing keeps a suggestion on a template: the Template shape has no suggestions, the page has no Track changes, no suggestion marks and no Accept or Reject, and no saved automation writes one. There is no Archived state and no tracked-change refusal. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- nothing keeps a suggestion on a template: the Template shape has no suggestions, the page has no Track changes, no suggestion marks and no Accept or Reject, and no saved automation writes one. There is no server check that refuses a Commenter's tracked change. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- A removed Editor's waiting suggestions still wait: When a person with suggestions waiting is taken off the template's share list, the system shall keep those suggestions waiting, to be accepted or rejected, with that person still named as their author.\n- An Editor taken off the share list changes nothing more: If an Editor is taken off the template's share list, or moved to Commenter, while they still have it open in Word, then the system shall refuse their next change, tracked or not, and keep no suggestion from it.\n- No suggestion on a read-only template: If a tracked change arrives while the template is Archived, or while an older version is on show, then the system shall refuse it, keep no suggestion and leave the template as it was.\n- Only someone who may change the template makes a suggestion; anyone else's is refused: If a tracked change arrives from someone who may not change the template (a Commenter, a person it is not shared with, or anyone else who only reads it), then the system shall refuse it on the server, keep no suggestion and leave the draft as it was.\n\n**How to check it**\n1. Given Matt has one tracked change waiting as a suggestion on \"DPA (EU)\", a Draft, and still has it open in Word. When Roger takes Matt off the share list, then Matt types in clause 5 in Word:\n   - Matt's typing is refused and no new suggestion is kept\n   - his earlier suggestion still waits, and Roger sees it named as Matt's\n   - read back: Roger reopens \"DPA (EU)\" and sees one mark, Matt's earlier one\n2. Given the company edits templates in Word; Roger Bennett owns \"Mutual NDA (UK)\", Published as v1 with no changes since; Matt Rivera is its Editor. When Matt opens it in Word, turns on Track changes, selects \"60 days\" in clause 4 and types \"30 days\":\n   - Roger, watching the page in Clavia, sees \"60\" struck through and \"30\" marked, with Matt's name and the time when he points at it\n   - the draft still reads \"60 days\"; Details still reads \"v1\"; Last updated has not moved\n   - Activity has a new line: Matt Rivera suggested a change\n   - no one gets an email or a notification\n   - read back: Roger reopens \"Mutual NDA (UK)\" and sees Matt's mark on clause 4; Use Template on it still reads \"60 days\"\n3. Given \"Old MSA\" is Archived; Matt is its Editor. When a tracked change of Matt's to clause 2 reaches the server:\n   - the call is refused; no suggestion is kept, and the Archived template offers no Open in Word\n   - read back: once Roger restores \"Old MSA\" to a draft, a tracked change of Matt's in Word becomes his suggestion again\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-suggestion-create-edge` \u00b7 `part-3-templates/legal-template-suggestion/create.md`\nRules: `legal-template-suggestion.create.r.a-removed-editors-suggestions-still-wait`, `legal-template-suggestion.create.r.an-editor-taken-off-the-list-suggests-no-more`, `legal-template-suggestion.create.r.no-suggestion-while-read-only`, `legal-template-suggestion.create.r.only-who-may-change-makes-one`\n\nBook text version: e0cd8a62fb90\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-suggestion-create-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-review:slice.legal-template-suggestion-create-edge",
+          "parent": "{{key:feature:feat.template-review:feat.template-review}}"
+        }
+      ]
+    }
+  }
+]

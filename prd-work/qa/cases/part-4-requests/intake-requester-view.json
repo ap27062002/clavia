@@ -1,0 +1,4383 @@
+{
+ "feature": "feat.intake-requester-view",
+ "part": "part-4-requests",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.requester-portal",
+   "state": "deleted-item",
+   "reason": "no linked record on the page can be deleted under it: the company is a column of the one settings row (the proofs' Screen states n/a), a message line carries its own copy of its writer's name, and deleting a document takes its comment threads with it, so the code's 'A document no longer on the request' branch is not reachable by any action (book hole noted)"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "normal",
+   "reason": "the request page's own states belong to feat.intake-work, which has its cases; this feature only uses the request menu's Open Requester View, read in qa.flow.intake-requester-view.lawyer-previews-and-exits"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "empty",
+   "reason": "the request page's own states belong to feat.intake-work, which has its cases; this feature only uses the request menu's Open Requester View, read in qa.flow.intake-requester-view.lawyer-previews-and-exits"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "loading",
+   "reason": "the request page's own states belong to feat.intake-work, which has its cases; this feature only uses the request menu's Open Requester View, read in qa.flow.intake-requester-view.lawyer-previews-and-exits"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "error",
+   "reason": "the request page's own states belong to feat.intake-work, which has its cases; this feature only uses the request menu's Open Requester View, read in qa.flow.intake-requester-view.lawyer-previews-and-exits"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "deleted-item",
+   "reason": "the request page's own states belong to feat.intake-work, which has its cases; this feature only uses the request menu's Open Requester View, read in qa.flow.intake-requester-view.lawyer-previews-and-exits"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "long-content",
+   "reason": "the request page's own states belong to feat.intake-work, which has its cases; this feature only uses the request menu's Open Requester View, read in qa.flow.intake-requester-view.lawyer-previews-and-exits"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "narrow",
+   "reason": "the request page's own states belong to feat.intake-work, which has its cases; this feature only uses the request menu's Open Requester View, read in qa.flow.intake-requester-view.lawyer-previews-and-exits"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "transition",
+   "reason": "the request page's own states belong to feat.intake-work, which has its cases; this feature only uses the request menu's Open Requester View, read in qa.flow.intake-requester-view.lawyer-previews-and-exits"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "keyboard",
+   "reason": "the request page's own states belong to feat.intake-work, which has its cases; this feature only uses the request menu's Open Requester View, read in qa.flow.intake-requester-view.lawyer-previews-and-exits"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "words",
+   "reason": "the request page's own states belong to feat.intake-work, which has its cases; this feature only uses the request menu's Open Requester View, read in qa.flow.intake-requester-view.lawyer-previews-and-exits"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.intake-requester-view.header-five-facts",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "normal",
+   "title": "The requester view's header shows the number, sent day, due day, who has it, whose move it is, and who is signed in",
+   "description": "These are the five facts a person chasing a request asks for. A lawyer previewing the view must see exactly what the requester sees, with the banner naming the lawyer and not the requester.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 1' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)",
+    "the request is in progress and not waiting on the requester",
+    "signed in as the QA lawyer, window 1280 px wide"
+   ],
+   "steps": [
+    "open /intake",
+    "press the row of 'QA test only - intake-requester-view - 1'",
+    "press the request menu, then Open Requester View",
+    "wait for the page to settle"
+   ],
+   "expected": [
+    "screen: the meta line reads '<request key> · Sent <day month> · Due <day month or —>' with the request's own key",
+    "screen: the title reads 'QA test only - intake-requester-view - 1'",
+    "screen: the line under the title reads '<the QA lawyer's name> has this · With legal'",
+    "screen: the banner reads 'Signed in as <the QA lawyer's name or email>', not the requester's name",
+    "screen: two section headings read 'Documents' and 'Messages'",
+    "fail if: any of the five facts is missing, the banner names the requester, or the address is not /intake/<key>/requester"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.what-it-shows",
+     "quote": "the request number, the day it was sent, the due date, who in legal has it"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.signed-in-as",
+     "quote": "names whoever the session is, never the request's submitter"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/intake-portal.js",
+     "quote": "`${r.attorney} has this`"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 1 (a request through Fill in a form)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-requester-view.documents-listed-no-open",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "normal",
+   "title": "Every document on the request is listed with its newest version and date, and none of them can be opened or downloaded",
+   "description": "The PM made sharing go: the requester sees every document on the request, listed, and cannot open it. A link or download here would hand a draft to someone who may not open it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 2' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)",
+    "the lawyer has added two Word files to it on the request page's Documents tab, one of them uploaded again as a second version"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 2>",
+    "press the request menu, then Open Requester View",
+    "read the Documents section"
+   ],
+   "expected": [
+    "screen: the Documents section holds exactly 2 rows, one per uploaded file, each showing that file's name",
+    "screen: the row of the twice-uploaded file reads 'v2 · <day month>' and the other 'v1 · <day month>'",
+    "screen: no row holds a link (a element with href), a Download or an Open control, and a click on a row changes neither the address nor opens a panel",
+    "fail if: a document is missing, a version number is wrong, or any row opens or downloads the file"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.shared-documents",
+     "quote": "lists every document on the request, with its latest version and date, and offers no download of it"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.r.everyone-on-the-request-sees-every-document",
+     "quote": "show every document on a request to everyone who is on that request"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 2 with two test documents",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-requester-view.tracker-marks-the-step",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "normal",
+   "title": "The progress tracker draws the request's whole path with the current step marked",
+   "description": "The scope row puts the tracker in as a path of steps; the screens index still calls it a target with one step drawn. The case reads what the screen draws so the book or the code can be put right.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 3' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)",
+    "the request has a stage stored (the request page shows it past its first step)"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 3>",
+    "press the request menu, then Open Requester View",
+    "read the list labelled Progress"
+   ],
+   "expected": [
+    "screen: a list with aria-label 'Progress' holds more than 1 step, in the request's path order (for a drafting path: Intake, Drafting, Negotiation, Signing, Signed)",
+    "screen: exactly 1 step carries aria-current='step', and every step before it carries the past style",
+    "screen: no step is a button or a link",
+    "fail if: the tracker draws one step only, marks no step or two, or a step can be pressed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.progress-tracker",
+     "quote": "the progress tracker as a path of steps with the current one marked"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.tracker-step",
+     "quote": "a progress tracker: Intake → Drafting → Negotiation → Signing → Signed"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 3",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-requester-view.empty-messages-and-documents",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "empty",
+   "title": "A new request with nothing on it says No messages yet and No documents yet, not a blank",
+   "description": "The person who asked opens the link straight after submitting. An empty section that draws nothing reads as broken; the empty lines tell them legal has not written yet.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 4' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), with no document and no message to the requester yet",
+    "signed in as the QA requester"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 4>/requester",
+    "wait 5 s for every read to settle"
+   ],
+   "expected": [
+    "screen: the Documents section shows the title 'No documents yet' and the line 'Nothing shared yet. Legal will add documents here as they are ready.'",
+    "screen: the Messages section shows the title 'No messages yet'",
+    "screen: no 'Loading' words remain on the page after 5 s",
+    "fail if: either section is blank, a loader stays, or an error box is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-requester-view-waits-for-who-is-looking",
+     "quote": "showing No messages yet and Nothing shared yet until they do"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/intake-portal.js",
+     "quote": "Nothing shared yet. Legal will add documents here as they are ready."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 4",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-requester-view.loading-waits-for-both-reads",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "loading",
+   "title": "While the request and the session are read, the page says Loading your request… and never flashes a refusal or Request not found",
+   "description": "Refusing before the reads land would show the real requester a stranger's refusal for a moment. The documents section, while its read runs, must say it is loading rather than that nothing was shared.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 5' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), with one document on it",
+    "signed in as the QA requester",
+    "the driver throttles the network to slow 3g"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 5>/requester",
+    "read the page every 50 ms for 10 s"
+   ],
+   "expected": [
+    "screen: every reading before the header is drawn shows only 'Loading your request…'",
+    "screen: no reading shows 'Not yours to view', 'Request not found' or 'This request could not be loaded'",
+    "screen: while the documents read runs, the Documents section reads 'Loading the documents…' and never 'No documents yet'",
+    "fail if: a refusal, a not-found or 'No documents yet' shows at any reading before the document row appears"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-requester-view-waits-for-who-is-looking",
+     "quote": "show Loading your request… on the requester view until both the request and the signed-in session have answered"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.k.piece-fails",
+     "quote": "a documents read still running says Loading the documents, never No documents yet"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 5 with one test document",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-requester-view.a-failed-read-says-so",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "error",
+   "title": "A failed messages read and a failed documents read each say so with Try again, and the rest of the page still shows",
+   "description": "A failed read shown as No messages yet or No documents yet tells the requester legal has said and shared nothing. The page must say the read failed and let them try again.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 6' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), with one document and one reply to the requester on it",
+    "signed in as the QA requester",
+    "the driver answers the activity read and the documents read with HTTP 500"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 6>/requester",
+    "wait 5 s",
+    "lift the blocks, press Try again in Messages, then Try again in Documents"
+   ],
+   "expected": [
+    "screen: the Messages section shows 'The messages could not be loaded' with a Try again button, and never 'No messages yet'",
+    "screen: the Documents section shows 'The documents could not be loaded' with a Try again button, and never 'No documents yet'",
+    "screen: the header (key, title, who has it) still shows",
+    "screen: after the two Try again presses the reply and the document row are drawn",
+    "fail if: either section shows its empty line while its read failed, the page goes blank, or Try again does not read again"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.k.piece-fails",
+     "quote": "a failed thread read says The messages could not be loaded, with Try again"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.k.piece-fails",
+     "quote": "a refused or failed documents read says The documents could not be loaded"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 6",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-requester-view.request-read-fails",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "error",
+   "title": "When the request itself cannot be read, the page says This request could not be loaded, for everybody alike",
+   "description": "The code has a page-level error state the book does not name. A failure must not read as not-found or as a refusal, since either would assert something about the request.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 7' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)",
+    "signed in as the QA requester",
+    "the driver answers the request read with HTTP 500"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 7>/requester",
+    "wait 5 s"
+   ],
+   "expected": [
+    "screen: the page shows the title 'This request could not be loaded' and the line 'Try the link again in a moment.'",
+    "screen: no title, number or name of the request shows",
+    "fail if: the page shows 'Request not found', 'Not yours to view', a blank page or an error trace"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/RequesterPortal.tsx",
+     "quote": "This request could not be loaded"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 7",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-requester-view.more-than-fifty-messages",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "long-content",
+   "title": "A thread with more than 50 lines for the requester shows the newest 50 and offers Show earlier messages; a 200-character title wraps",
+   "description": "The code pages the messages and the book names no words or page size for the requester view (the request page's Activity tab says Show earlier activity). A long title must not push the page sideways.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 8 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' (title of 200 characters) submitted by the QA requester",
+    "the lawyer has written 55 messages to the requester on it with Message <first name>, numbered 1 to 55"
+   ],
+   "steps": [
+    "open /intake/<key of the request>",
+    "press the request menu, then Open Requester View",
+    "count the message lines",
+    "press Show earlier messages"
+   ],
+   "expected": [
+    "screen: the Messages list shows message 55 first and holds 50 message lines before the press",
+    "screen: a button reads 'Show earlier messages' at the foot; after the press messages 1 to 5 are added at the foot and the button goes",
+    "screen: the title wraps inside the page; document.scrollingElement.scrollWidth is no more than window.innerWidth",
+    "fail if: messages are missing with no button, the order is oldest first, or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/RequesterPortal.tsx",
+     "quote": "{activityLoading ? 'Loading earlier messages…' : 'Show earlier messages'}"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 8 with 55 test messages",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-requester-view.narrow-1024-and-768",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "narrow",
+   "title": "At 1024 and 768 px wide, with the answer board shown, nothing is clipped and the page does not scroll sideways",
+   "description": "Requesters open the link on small laptops and tablets. The bar's Exit requester view and the signed-in person must stay whole, and Send Answer must stay in reach.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 9' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester by the lawyer"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 9>",
+    "press the request menu, then Open Requester View",
+    "set the window 1024 px wide and measure",
+    "set the window 768 px wide and measure"
+   ],
+   "expected": [
+    "screen: at both widths, Exit requester view, Signed in as <lawyer> and Send Answer each have a bounding box fully inside the window",
+    "screen: at both widths, document.scrollingElement.scrollWidth is no more than window.innerWidth",
+    "screen: at both widths, the Your answer box is at least 280 px wide",
+    "fail if: any of the three controls is cut or off screen, or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-requester-view-names-the-company",
+     "quote": "Exit requester view stays whole and in view, as does the signed-in person where the bar shows it"
+    }
+   ],
+   "covers_proof": [
+    "proof.requester-view-ends-a-long-company-name-in-an-ellipsis"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 9",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-requester-view.reply-box-opens-and-cancels",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "transition",
+   "title": "Reply under legal's message opens the Your reply box with Cancel and Send Reply, and Cancel closes it with nothing posted",
+   "description": "The requester answers legal's message line by line. The box must open in place under the line, and Cancel must leave the thread as it was.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 10' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)",
+    "the lawyer has written one message to the requester with Message <first name>",
+    "signed in as the QA requester"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 10>/requester",
+    "press Reply under the lawyer's message",
+    "type 'draft words'",
+    "press Cancel"
+   ],
+   "expected": [
+    "screen: after Reply, a box with placeholder 'Your reply' and buttons 'Cancel' and 'Send Reply' sits under the message, and the Reply button is gone",
+    "screen: after Cancel, the box is gone, the Reply button is back, and the message count is unchanged",
+    "stored: the request's activity line count is the same before and after",
+    "fail if: the box opens elsewhere on the page, Cancel posts the words, or Reply does not come back"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.line-reply",
+     "quote": "it opens the Your reply box with Cancel and Send Reply"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 10",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-requester-view.enter-adds-a-line",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "keyboard",
+   "title": "In Your answer, Enter adds a line and sends nothing",
+   "description": "The requester's box behaves unlike legal's composer on purpose. A half-written answer sent by Enter cannot be taken back. (Review: the oracle on the removed page obj-lb-request-activity.lb-intake-post-activity.t.enter-does-not-send was dropped; the screens index row holds the same words.)",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 11' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester by the lawyer",
+    "signed in as the QA requester"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 11>/requester",
+    "press Tab until the Your answer box has focus",
+    "type 'first line', press Enter, type 'second line'",
+    "press Tab"
+   ],
+   "expected": [
+    "screen: after Enter the box holds two lines, 'first line' and 'second line', and no toast shows",
+    "screen: the next Tab moves focus to Send Answer",
+    "stored: no new activity line on the request",
+    "fail if: Enter sends, the box empties, or a toast 'Your answer is saved on the request.' shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.answer-box",
+     "quote": "no action: a text area. Enter does not send"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 11",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-requester-view.words-of-the-page",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "words",
+   "title": "The bar, the ask board and the sections use the prototype's words, and the box no longer promises a channel reply lands here",
+   "description": "The words tell a requester who has the request and what to do. The old line about replying on the channel was taken out because nothing reads the channel.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 12' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester by the lawyer",
+    "the lawyer has written one message to the requester"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 12>",
+    "press the request menu, then Open Requester View",
+    "read every text node"
+   ],
+   "expected": [
+    "screen: the bar holds a button reading exactly 'Exit requester view'",
+    "screen: the line under the title ends 'Waiting on you' in bold",
+    "screen: the board heading reads 'Legal needs something from you', the box placeholder 'Your answer', the button 'Send Answer'",
+    "screen: the page holds no text 'Or reply to the', no 'lands here too' and no 'Lumen Legal'",
+    "fail if: any word differs letter for letter, or the old channel line shows"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/intake-portal.js",
+     "quote": "'Exit requester view'"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/intake-portal.js",
+     "quote": "'Legal needs something from you'"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/intake-portal.js",
+     "quote": "h('b', {}, 'Waiting on you')"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.t.or-reply-to-the-channel",
+     "quote": "the box shows Your answer and Send Answer only"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 12",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-requester-view.requester-sends-an-answer",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "happy",
+   "title": "The requester types an answer and presses Send Answer: one reply line is saved and the toast says so",
+   "description": "This is the feature's main step. The answer must land once, say where it went truthfully, and show in the requester's own messages.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 13' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester by the lawyer, with one message from the lawyer",
+    "signed in as the QA requester"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 13>/requester",
+    "type 'QA test only - intake-requester-view - 13 answer' in Your answer",
+    "press Send Answer once",
+    "wait 5 s"
+   ],
+   "expected": [
+    "screen: a toast reads 'Your answer is saved on the request.'",
+    "screen: the box is empty and the Messages list's newest line reads 'QA test only - intake-requester-view - 13 answer' under 'You'",
+    "stored: exactly 1 new legal-activity row on the request, ev reply, internal false, words 'QA test only - intake-requester-view - 13 answer'",
+    "fail if: no toast, the toast names a person, the line is missing, or 2 rows are written"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.t.sent-to-the-assignee",
+     "quote": "Your answer is saved on the request."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active",
+     "quote": "add exactly one line to that request's story"
+    }
+   ],
+   "covers_proof": [
+    "proof.the-askers-own-answer-stays-on-the-request"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 13",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-requester-view.lawyer-previews-and-exits",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.request-page",
+   "state": "happy",
+   "title": "Legal opens the requester view from the request menu and leaves it with Exit requester view, writing nothing",
+   "description": "Previewing is how legal checks that nothing internal leaked. Opening and leaving must be pure navigation.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 14' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 14>",
+    "press the request menu, then Open Requester View",
+    "press Exit requester view"
+   ],
+   "expected": [
+    "screen: after Open Requester View the address is /intake/<key>/requester",
+    "screen: after Exit requester view the address is /intake/<key> and the legal request page is drawn",
+    "stored: the request's activity line count and its lastActivityAt are the same before and after",
+    "fail if: either press writes a line, or lands on another address"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page.more-requester-view",
+     "quote": "navigates to /intake/:requestKey/requester"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.exit",
+     "quote": "no action: navigates to /intake/:requestKey"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 14",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-requester-view.stakeholder-sees-the-ask-board",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "happy",
+   "title": "A stakeholder opening a request that waits on the requester: is the Legal needs something from you board theirs to answer?",
+   "description": "The book says a stakeholder posts on the requester's side as freely as the person who asked, and also that the board is the requester's own answer and never a tagged person's reply path. The code draws the board for anyone. The PM decides. (Review: the two book refs conflict and neither says what to record: legal-activity.r.a-tagged-reply-moves-nothing \"is never the tagged person's reply path\" vs obj-lb-request.add-stakeholder.r.a-stakeholder-takes-part-and-does-not-own \"read and post on the rows marked for the requester's side as freely as the person who asked\". Oracle set to judgement.)",
+   "actor": "actor.stakeholder",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 15' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester by the lawyer",
+    "the lawyer has added the QA stakeholder to the deal team",
+    "signed in as the QA stakeholder"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 15>/requester",
+    "look for the board",
+    "if it is drawn, type 'QA test only - intake-requester-view - 15 stakeholder' and press Send Answer"
+   ],
+   "expected": [
+    "screen: record whether the board 'Legal needs something from you' is drawn for the stakeholder",
+    "stored: record whether a reply row from the stakeholder was written, and its internal mark",
+    "fail if: the stakeholder's post, if allowed, is marked internal true, or the board is drawn and the press fails with no reason"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": null,
+     "quote": null
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 15",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-requester-view.legal-preview-gets-no-reply",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "not-allowed",
+   "title": "Legal previewing the view gets no Reply under its own message to the requester",
+   "description": "Add Note would refuse legal's reply to that line, so the screen must not offer it. Offering it would invite a press that fails.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 16' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)",
+    "the lawyer has written one message to the requester with Message <first name>"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 16>",
+    "press the request menu, then Open Requester View",
+    "read under the lawyer's message in Messages"
+   ],
+   "expected": [
+    "screen: the lawyer's message is drawn under Messages",
+    "screen: there is 0 Reply button under it, and no Your reply box anywhere",
+    "fail if: a Reply button is drawn for the lawyer"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message",
+     "quote": "A stakeholder, the line's author and legal previewing the view get no Reply"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 16",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-requester-view.number-that-does-not-exist",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "not-found",
+   "title": "A requester view address for a number no request carries says Request not found",
+   "description": "Legal pasting a mistyped link needs a plain answer, and it must read the same as a request the reader may not see. (Review: the code-only line 'There is no request called …' was dropped from expected; the book names only the title.)",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer"
+   ],
+   "steps": [
+    "open /intake/RQ-999999/requester",
+    "wait 5 s"
+   ],
+   "expected": [
+    "screen: the page shows the title 'Request not found'",
+    "screen: no bar, no Exit requester view and no request fields are drawn",
+    "fail if: a loader stays, an error trace shows, or another request is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "proof.each-level-widens-who-reads-a-request",
+     "quote": "says Request not found, the same as for a request that does not exist"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-requester-view.blank-answer-sends-nothing",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "empty-input",
+   "title": "An answer or a reply of only spaces cannot be sent, and nothing is written",
+   "description": "An empty line on the request tells legal the requester answered when they did not.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 17' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester, with one message from the lawyer",
+    "signed in as the QA requester"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 17>/requester",
+    "type five spaces in Your answer, then press Send Answer if it can be pressed",
+    "press Reply under the lawyer's message and type five spaces in Your reply"
+   ],
+   "expected": [
+    "screen: Send Answer is disabled while Your answer holds only spaces, or a press on it shows no toast 'Your answer is saved on the request.'",
+    "screen: Send Reply is disabled while Your reply holds only spaces",
+    "stored: no new activity line on the request",
+    "fail if: Send Reply is enabled with only spaces, a success toast shows, or a line is written"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.line-reply",
+     "quote": "Send Reply stays off while the box is empty"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.refuses-a-post-with-no-words-and-no-file",
+     "quote": "no words and no named file came with the ask"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 17",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-requester-view.double-press-one-line",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "same-time",
+   "title": "Two presses of Send Answer inside one frame write one line, and the button reads Sending… while the call runs",
+   "description": "A double click must not post the same answer twice; legal would read it as two answers.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 18' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester",
+    "signed in as the QA requester"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 18>/requester",
+    "type 'QA test only - intake-requester-view - 18 once'",
+    "dispatch two clicks on Send Answer in the same frame",
+    "wait 5 s"
+   ],
+   "expected": [
+    "screen: while the call runs the button reads 'Sending…' and is disabled",
+    "stored: exactly 1 new activity row with words 'QA test only - intake-requester-view - 18 once'",
+    "fail if: 2 rows are written, or the button is enabled while Sending… shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "dec.2026-10-29.one-call-at-a-time-per-control",
+     "quote": "a second press while it runs is dropped"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.send-answer",
+     "quote": "Send Answer, and Sending… while it runs"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 18",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-requester-view.failed-reply-keeps-words",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "half-way",
+   "title": "A reply whose call fails keeps its words in the box and says why",
+   "description": "A requester who typed a long answer and lost it on a failed call will not type it again. The words stay and the reason shows.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 19' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), with one message from the lawyer",
+    "signed in as the QA requester",
+    "the driver answers the Add Note call with HTTP 500"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 19>/requester",
+    "press Reply under the lawyer's message",
+    "type 'QA test only - intake-requester-view - 19 reply'",
+    "press Send Reply"
+   ],
+   "expected": [
+    "screen: an error toast shows the run's reason, or 'Your reply could not be posted.' when it gives none",
+    "screen: the Your reply box still holds 'QA test only - intake-requester-view - 19 reply' and Send Reply is enabled again",
+    "stored: no new activity line",
+    "fail if: the words are cleared, a success toast shows, or the box closes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.line-reply",
+     "quote": "a refused or failed reply keeps its words and says why"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names",
+     "quote": "a refused or failed reply keeps its words and shows the run's own reason"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 19",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-requester-view.request-deleted-while-open",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "linked-gone",
+   "title": "The request is deleted while the requester has the page open: Send Answer is refused and nothing is stored",
+   "description": "A line written onto a request that no longer exists would be an orphan nobody can read. The run must turn it away.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 20' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester",
+    "the requester has the requester view open in one browser session; the lawyer is signed in in another"
+   ],
+   "steps": [
+    "as the requester, open /intake/<key of QA test only - intake-requester-view - 20>/requester and type 'QA test only - intake-requester-view - 20 late'",
+    "as the lawyer (the request's assignee), open /intake/<key of QA test only - intake-requester-view - 20>, press the request menu, then Delete Request, and confirm with Delete (test data only)",
+    "as the requester, press Send Answer"
+   ],
+   "expected": [
+    "screen: no toast reads 'Your answer is saved on the request.', and an error toast shows",
+    "stored: no legal-activity row holds 'QA test only - intake-requester-view - 20 late'",
+    "fail if: a success toast shows, or a row is stored for the deleted request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked",
+     "quote": "turn the post away and store no line"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 20 (deleted by the case)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-requester-view.the-stored-answer-line",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "history",
+   "title": "The saved answer is one reply line marked for the requester, written as the signed-in requester, at the request's new last-active moment",
+   "description": "The line is the history: who said it, when, and who may read it. The kind and the mark come from one test so they cannot disagree.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 21' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester",
+    "signed in as the QA requester"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 21>/requester",
+    "type 'QA test only - intake-requester-view - 21 history' and press Send Answer",
+    "read the new legal-activity row and the request row from the store"
+   ],
+   "expected": [
+    "stored: the new row's ev is reply and internal is false",
+    "stored: the row's who user id is the QA requester's platform user id",
+    "stored: the row's at equals the request's lastActivityAt",
+    "fail if: the row is a note, is internal, names another user id, or the two moments differ"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active",
+     "quote": "set the request's last-active moment to that same instant"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test",
+     "quote": "is the kind asked for exactly a reply"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 21",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "moved to api: qa.api.intake-requester-view.the-stored-answer-line"
+  },
+  {
+   "id": "qa.flow.intake-requester-view.who-has-it-agrees-with-the-timeline",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "after",
+   "title": "Who has it on the requester view matches the request page: the assignee's name, or Waiting to be picked up by legal with nobody",
+   "description": "The PM's walkthrough found the page saying legal had not picked it up while the timeline said someone had. The two must agree.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 22' submitted by the QA requester (actor.requester) through Fill in a form on /intake, unassigned"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 22>",
+    "press the request menu, then Open Requester View, read the line under the title",
+    "press Exit requester view, press the assignee button and pick your own name",
+    "press the request menu, then Open Requester View again"
+   ],
+   "expected": [
+    "screen: before the assignment the line reads 'Waiting to be picked up by legal'",
+    "screen: after the assignment the line reads '<the QA lawyer's name> has this', the same name the request page shows as assignee",
+    "fail if: the line names nobody after the assignment, names another person, or still says Waiting to be picked up by legal"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.status-words",
+     "quote": "the plain-language status the page shows never disagreeing with the timeline below it"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/intake-portal.js",
+     "quote": "'Waiting to be picked up by legal'"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 22",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-requester-view.signing-chip-and-line",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "after",
+   "title": "A request out for signature shows the requester the Out for signature chip and a line saying who it waits on, and no envelope card",
+   "description": "The requester follows signing without seeing legal's envelope detail. A missing chip leaves them chasing; the full card leaks legal's view.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "an existing test request named 'QA test only - intake-requester-view - 23' already out for signature with dummy test signers (no real person), set up beforehand on QA"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 23>",
+    "press the request menu, then Open Requester View"
+   ],
+   "expected": [
+    "screen: a chip reads exactly 'Out for signature' and beside it a line names who the signing waits on",
+    "screen: no per-signer rows, no envelope card and no Void or Resend control are drawn",
+    "fail if: the chip is missing, reads otherwise, or the envelope card shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-requester-sees-chips-and-a-signing-line",
+     "quote": "chips for Out for signature and Signed, plus a signing line saying who it is waiting on"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-requester-view.requester-gets-no-exit",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "who-may",
+   "title": "The person who asked opens their own request's view and is let in, with no Exit requester view",
+   "description": "Exit leads to the legal page, which sends a Non-Legal person straight back. Offering it to the requester is a dead end.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 24' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)",
+    "signed in as the QA requester (Non-Legal side)"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 24>/requester",
+    "wait 5 s"
+   ],
+   "expected": [
+    "screen: the title 'QA test only - intake-requester-view - 24' and the banner 'Signed in as <requester>' show",
+    "screen: there is 0 button reading 'Exit requester view'",
+    "fail if: the requester is refused, or Exit requester view is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.exit",
+     "quote": "drawn only for a person on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 24",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-requester-view.a-stranger-learns-nothing",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "who-may",
+   "title": "A signed-in Non-Legal person not on the request opens its requester view link and learns nothing, not even that it exists",
+   "description": "Until LB-85 the address was the whole key. A guessed address must read the same as a number that does not exist.",
+   "actor": "actor.link-guesser",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 25' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)",
+    "a second QA user on the Non-Legal side, Junior, not on the request and with no reportee on it, signed in"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 25>/requester",
+    "wait 5 s",
+    "read the page text and the network responses"
+   ],
+   "expected": [
+    "screen: the page shows 'Request not found', exactly as /intake/RQ-999999/requester does, and no title, requester name or field of the request",
+    "api: no response the page received holds the title 'QA test only - intake-requester-view - 25' or any of its activity words",
+    "fail if: any part of the request is drawn or sent, or the page says 'Not yours to view' or anything else that tells this request apart from a missing number"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.who-may-read-a-request",
+     "quote": "tell them nothing, not even whether it exists"
+    },
+    {
+     "kind": "book",
+     "ref": "proof.each-level-widens-who-reads-a-request",
+     "quote": "says Request not found, the same as for a request that does not exist"
+    }
+   ],
+   "covers_proof": [
+    "proof.each-level-widens-who-reads-a-request"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 25",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-requester-view.signed-out-sees-nothing",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "who-may",
+   "title": "A browser with nobody signed in opens a requester view link and sees nothing of the request",
+   "description": "The link travels in email and chat. A session that names nobody is the one case the page refuses today.",
+   "actor": "actor.link-guesser",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 26' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)",
+    "a fresh browser session with no sign-in"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 26>/requester",
+    "wait 5 s",
+    "read the page text and the network responses"
+   ],
+   "expected": [
+    "screen: the page shows the sign-in page or a refusal, and not the title 'QA test only - intake-requester-view - 26'",
+    "api: no response holds the request's title or activity words",
+    "fail if: any field of the request is drawn or sent to the signed-out browser"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.who-may-open",
+     "quote": "today only a session that names nobody is refused"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 26",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-requester-view.no-internal-note-reaches-the-browser",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "who-may",
+   "title": "The requester view's own reads carry no internal note that does not name the reader",
+   "description": "The server, not the browser, decides what the requester may see. An internal note in the network tab is a leak even if it is not drawn. (Review: old oracle obj-lb-request-activity.lb-intake-post-activity.r.the-read-asks-for-marked-rows-only sits on a removed page; replaced by the feature's visibility row.)",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 27' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)",
+    "the lawyer has posted an internal note 'QA test only - intake-requester-view - 27 inside only' from the Activity box naming nobody, and one message to the requester",
+    "signed in as the QA requester"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 27>/requester with the driver recording network responses",
+    "wait 5 s"
+   ],
+   "expected": [
+    "screen: Messages shows the lawyer's message to the requester and not 'QA test only - intake-requester-view - 27 inside only'",
+    "api: no response body the page received holds 'QA test only - intake-requester-view - 27 inside only'",
+    "fail if: the note is drawn, or its words are in any response"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.visibility",
+     "quote": "an unmarked row is no longer fetched and hidden but never sent"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-posts-notes-that-reach-only-the-people-they-name"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 27",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-requester-view.answer-changes-nothing-else",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "ripple",
+   "title": "After the requester's answer the request gains one line and changes nothing else: status, assignee and whose move it is stay",
+   "description": "The ripple row says the request keeps its rows, gains one and moves only its updated moment. The prototype moved the wait back to legal; the book does not, so the case reads it. (Review: old oracle obj-lb-request-activity.lb-intake-post-activity~obj-lb-request-activity.l.request sits on a removed page; replaced by Add Note's own ripple row.)",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 28' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester by the lawyer",
+    "the QA requester sends 'QA test only - intake-requester-view - 28 answer' from the requester view"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 28>",
+    "read the status, the assignee and the Activity tab",
+    "press the request menu, then Open Requester View"
+   ],
+   "expected": [
+    "screen: the Activity tab shows the requester's line 'QA test only - intake-requester-view - 28 answer' once, and every earlier line is still there",
+    "stored: the request's status is still waiting, waitingOn still requester, assignee still the QA lawyer; only lastActivityAt moved",
+    "screen: the requester view still reads 'Waiting on you' and draws the board",
+    "fail if: the status, the side or the assignee changed, or an earlier line is gone"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note~legal-activity.l.request",
+     "quote": "one field of it is written, its last-active moment, and nothing else about it is touched"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 28",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-requester-view.reload-draws-again",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "reload",
+   "title": "Reloading the requester view address draws the same page again after Loading your request…",
+   "description": "Requesters keep the tab open and reload it to check for news. A reload must not refuse them or lose the page.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 29' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), with one message from the lawyer",
+    "signed in as the QA requester"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 29>/requester",
+    "reload the page",
+    "wait 5 s"
+   ],
+   "expected": [
+    "screen: the page shows 'Loading your request…' and then the same title, the same message and the same Documents section",
+    "screen: the address is unchanged",
+    "fail if: the reload shows a refusal, Request not found, or a different request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.x.roger-opens-his-link",
+     "quote": "the page says Loading your request… until RQ-1052 and his session have both answered"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 29",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-request.x.roger-opens-his-link']"
+  },
+  {
+   "id": "qa.access.intake-requester-view.legal-address-sends-requester-here",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "state": "deep-link",
+   "title": "A Non-Legal requester who opens the legal page address /intake/<key> is sent to the requester view, with nothing of the legal page drawn",
+   "description": "The legal page shows internal notes and comments. A requester following a shared legal link must land on their own view. (Review: the Back-button part was dropped; the book says nothing about Back here.)",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 30' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)",
+    "signed in as the QA requester (Non-Legal side)"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 30>",
+    "read the page every 50 ms for 5 s"
+   ],
+   "expected": [
+    "screen: the address becomes /intake/<key>/requester and the requester view draws",
+    "screen: no reading shows the legal page's tabs (Overview, Activity) or its composer",
+    "fail if: any part of the legal page is drawn, or the address stays /intake/<key>"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.exit",
+     "quote": "anyone else opening /intake/:requestKey is sent back to the requester view"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 30",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-requester-view.slow-send-shows-sending",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "slow-network",
+   "title": "On a slow network Send Answer reads Sending… and stays disabled until the answer lands",
+   "description": "On a slow link a requester who sees nothing happen presses again. The busy state tells them it is on its way.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 31' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester",
+    "signed in as the QA requester",
+    "the driver throttles the network to slow 3g"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 31>/requester",
+    "type 'QA test only - intake-requester-view - 31 slow'",
+    "press Send Answer",
+    "read the button every 100 ms until the toast"
+   ],
+   "expected": [
+    "screen: the button reads 'Sending…' and is disabled from the press until the toast",
+    "screen: the toast reads 'Your answer is saved on the request.'",
+    "stored: exactly 1 row with 'QA test only - intake-requester-view - 31 slow'",
+    "fail if: the button is enabled while the call runs, or 2 rows are written"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.send-answer",
+     "quote": "Send Answer, and Sending… while it runs"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 31",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-requester-view.offline-send-keeps-words",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "offline",
+   "title": "Pressing Send Answer while offline keeps the words and says the answer could not be sent",
+   "description": "The code keeps the text and shows 'Your answer could not be sent.' on a failure, but the book names neither the words nor the kept text for the answer box (it does for Reply).",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 32' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester",
+    "signed in as the QA requester"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 32>/requester",
+    "type 'QA test only - intake-requester-view - 32 offline'",
+    "set the driver offline",
+    "press Send Answer",
+    "set the driver online"
+   ],
+   "expected": [
+    "screen: an error toast shows ('Your answer could not be sent.' or a reason)",
+    "screen: the box still holds 'QA test only - intake-requester-view - 32 offline' and Send Answer is enabled again",
+    "stored: no row with 'QA test only - intake-requester-view - 32 offline'",
+    "fail if: the words are cleared, a success toast shows, or the page breaks"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/RequesterPortal.tsx",
+     "quote": "Your answer could not be sent."
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 32",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-requester-view.very-long-answer",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "large-input",
+   "title": "A 10,000-character answer is saved whole or refused with a reason, and the page does not scroll sideways",
+   "description": "The book sets no length limit for an answer. A cut answer, or one that breaks the layout, loses what the requester wrote.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 33' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester",
+    "signed in as the QA requester"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 33>/requester",
+    "paste 'QA test only - intake-requester-view - 33 ' followed by 10,000 characters of a single unbroken word into Your answer",
+    "press Send Answer"
+   ],
+   "expected": [
+    "screen: either the success toast shows and the whole answer is drawn in Messages, wrapped, or an error toast gives a reason and the words stay",
+    "screen: document.scrollingElement.scrollWidth is no more than window.innerWidth",
+    "stored: if saved, the row's words are all 10,000+ characters, unshortened",
+    "fail if: the answer is silently cut, or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-requester-view - 33",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": null,
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "id": "qa.access.intake-requester-view.lawyer-is-let-in-with-exit-r",
+   "category": "access",
+   "state": "who-may",
+   "title": "The assigned lawyer who opens the requester view address directly is let in, with Exit requester view and their own name in the banner",
+   "description": "Legal previews the page from a pasted link as well as from the menu. The page must let a Legal-side person on the request in and give them the way back; the flow case only reaches it through the menu.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 34' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)",
+    "signed in as the QA lawyer (Legal side), window 1280 px wide"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 34>/requester by typing it in the address bar",
+    "wait 5 s"
+   ],
+   "expected": [
+    "screen: the title reads 'QA test only - intake-requester-view - 34'",
+    "screen: exactly 1 button reads 'Exit requester view'",
+    "screen: the banner reads 'Signed in as <the QA lawyer's name or email>', not the requester's name",
+    "fail if: the lawyer is refused or sent to /intake/<key>, Exit requester view is missing, or the banner names the requester"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.exit",
+     "quote": "drawn only for a person on the Legal side"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.who-may-open",
+     "quote": "the page now lets in legal, the person who asked and the request's deal team"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.signed-in-as",
+     "quote": "names whoever the session is, never the request's submitter"
+    }
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "data": "makes: QA test only - intake-requester-view - 34"
+  },
+  {
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "id": "qa.access.intake-requester-view.stakeholder-is-let-in-r",
+   "category": "access",
+   "state": "who-may",
+   "title": "A stakeholder on the deal team is let into the requester view, named in the banner, with no Exit and no Reply under legal's message to the requester",
+   "description": "The deal team reads the requester's side of the conversation. A stakeholder must be let in, but must not get legal's way back nor a Reply on a message meant for the person who asked.",
+   "actor": "actor.stakeholder",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 35' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer)",
+    "the lawyer has added the QA stakeholder (a Non-Legal QA user) to the deal team and written one message to the requester with Message <first name>",
+    "signed in as the QA stakeholder"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 35>/requester",
+    "wait 5 s",
+    "read the banner and under the lawyer's message in Messages"
+   ],
+   "expected": [
+    "screen: the title reads 'QA test only - intake-requester-view - 35' and the banner reads 'Signed in as <the stakeholder's name or email>'",
+    "screen: there is 0 button reading 'Exit requester view'",
+    "screen: the lawyer's message is drawn under Messages with 0 Reply button under it",
+    "fail if: the stakeholder is refused or sees Request not found, the banner names the requester, Exit requester view is drawn, or a Reply shows under legal's message to the requester"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.who-may-open",
+     "quote": "the page now lets in legal, the person who asked and the request's deal team"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.signed-in-as",
+     "quote": "since legal previewing the view and a stakeholder open it too"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.requester-portal.line-reply",
+     "quote": "never for a stakeholder on that message"
+    }
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "data": "makes: QA test only - intake-requester-view - 35"
+  },
+  {
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "screen": "screen.requester-portal",
+   "action": "legal-activity.legal-intake-add-note",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "id": "qa.access.intake-requester-view.answer-copies-the-author-r",
+   "category": "access",
+   "state": "ripple",
+   "title": "The requester's answer stores its own copy of their name and email, and no document key",
+   "description": "The line must keep who wrote it even if the person's record changes later, and an answer from this page names no document. Legal reads the author on its own Activity tab.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "a test request 'QA test only - intake-requester-view - 36' submitted by the QA requester (actor.requester) through Fill in a form on /intake, assigned to the QA lawyer (actor.lawyer), moved to Waiting on the requester",
+    "the QA requester has sent 'QA test only - intake-requester-view - 36 answer' with Send Answer on the requester view",
+    "signed in as the QA lawyer"
+   ],
+   "steps": [
+    "open /intake/<key of QA test only - intake-requester-view - 36>",
+    "press the Activity tab",
+    "read the line 'QA test only - intake-requester-view - 36 answer' and its stored legal-activity row"
+   ],
+   "expected": [
+    "screen: the Activity tab shows the line 'QA test only - intake-requester-view - 36 answer' under the QA requester's name",
+    "stored: the row's who holds the QA requester's user id, their name and their email address as plain text",
+    "stored: the row holds no document key and no version number",
+    "fail if: the line names another person, the row's who lacks the name or the email, or a document key is stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note~legal-activity.l.who",
+     "quote": "takes its own copy of their name and their email address"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note~legal-activity.l.document",
+     "quote": "only when a caller sends them, which no screen does"
+    }
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "data": "makes: QA test only - intake-requester-view - 36"
+  },
+  {
+   "id": "qa.api.intake-requester-view.the-stored-answer-line",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "history",
+   "title": "The saved answer is one reply line marked for the requester, written as the signed-in requester, at the request's new last-active moment",
+   "description": "Moved from qa.flow.intake-requester-view.the-stored-answer-line (no screen part). The line is the history: who said it, when, and who may read it; the kind and the mark come from one test so they cannot disagree.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "read": "user.whoami",
+     "params": {},
+     "save": {
+      "me": "$.user.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - history",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - history"
+     },
+     "save": {
+      "at": "$.activity.at"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.activity.ev": "reply",
+       "$.activity.internal": false
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.lastActivityAt": "${at}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[what=QA test only - intake-requester-view - ${run} - history].ev": "reply",
+       "$.rows[what=QA test only - intake-requester-view - ${run} - history].internal": false,
+       "$.rows[what=QA test only - intake-requester-view - ${run} - history].who.userId": "${me}",
+       "$.rows[what=QA test only - intake-requester-view - ${run} - history].at": "${at}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the new row's ev is reply and internal is false",
+    "stored: the row's who.userId is the QA requester's platform user id",
+    "stored: the row's at equals the request's lastActivityAt",
+    "fail if: the row is a note, is internal, names another user id, or the two moments differ"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active",
+     "quote": "set the request's last-active moment to that same instant"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test",
+     "quote": "is the kind asked for exactly a reply"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.flow.intake-requester-view.the-stored-answer-line"
+   ]
+  },
+  {
+   "id": "qa.api.intake-requester-view.the-requesters-answer-is-stored-and-reaches-their-read",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "happy",
+   "title": "The requester's answer is stored as one reply line marked for them, and their own activity read carries it",
+   "description": "API twin of qa.flow.intake-requester-view.requester-sends-an-answer (stored half). Send Answer calls Add Note with kind reply and the words; the line must land and come back in the requester's own read.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - answer",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - answer"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.activity.ev": "reply",
+       "$.activity.internal": false,
+       "$.activity.what": "QA test only - intake-requester-view - ${run} - answer"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[what=QA test only - intake-requester-view - ${run} - answer].ev": "reply",
+       "$.rows[what=QA test only - intake-requester-view - ${run} - answer].internal": false
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the requester's reply is accepted and answers activity.ev reply, internal false, with the words as sent",
+    "stored: the requester's own activity read holds a reply row with those words, internal false",
+    "fail if: the call is refused, the line is a note or internal, or the requester's read lacks it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active",
+     "quote": "add exactly one line to that request's story"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.t.sent-to-the-assignee",
+     "quote": "Your answer is saved on the request."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.legal-reading-the-requester-view-writes-nothing",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "state": "after",
+   "title": "Legal reading the requester view's three reads writes no line and leaves the request's last-active moment where it was",
+   "description": "API twin of qa.flow.intake-requester-view.lawyer-previews-and-exits (stored half). Opening the requester view runs the request, activity and documents reads; a preview must leave no trace.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - preview",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "save": {
+      "la": "$.row.lastActivityAt"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "save": {
+      "t0": "$.rows.length"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.lastActivityAt": "${la}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows.length": "${t0}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: after the three reads the request's lastActivityAt is the value read before them",
+    "stored: the activity read holds the same number of rows before and after",
+    "fail if: a read writes a line or moves the last-active moment"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.step.preview",
+     "quote": "it navigates to the requester's page and writes nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.a-blank-answer-is-refused",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "empty-input",
+   "title": "An answer with no words is refused, writes no line and leaves the last-active moment where it was",
+   "description": "API twin of qa.flow.intake-requester-view.blank-answer-sends-nothing (stored half). The screen keeps Send Answer dead on an empty box; the server must refuse too, so a direct call cannot write an empty line.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - blank",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "save": {
+      "la": "$.row.lastActivityAt"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": ""
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.lastActivityAt": "${la}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[ev=reply]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the reply with empty words is refused",
+    "stored: the request holds no reply line and its lastActivityAt is unchanged",
+    "fail if: the call is accepted, a reply line is written, or the last-active moment moves"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.refuses-a-post-with-no-words-and-no-file",
+     "quote": "refuse, write no line, and leave the request's last-active moment where it was"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.two-answers-at-once-are-both-kept",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "same-time",
+   "title": "Two answers sent at the same moment are both stored, each once",
+   "description": "API twin of qa.flow.intake-requester-view.double-press-one-line (backend half): the screen's Sending… guard stops a double press; behind it, two calls at once must each keep their own line, ordered by time then row id, and neither may be lost.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - same time",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "parallel": [
+      {
+       "as": "actor.requester",
+       "call": "request-note.reply",
+       "params": {
+        "id": "${rid}",
+        "text": "QA test only - intake-requester-view - ${run} - same time a"
+       },
+       "expect": {
+        "ok": true
+       }
+      },
+      {
+       "as": "actor.requester",
+       "call": "request-note.reply",
+       "params": {
+        "id": "${rid}",
+        "text": "QA test only - intake-requester-view - ${run} - same time b"
+       },
+       "expect": {
+        "ok": true
+       }
+      }
+     ]
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[what=QA test only - intake-requester-view - ${run} - same time a].ev": "reply",
+       "$.rows[what=QA test only - intake-requester-view - ${run} - same time b].ev": "reply"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: both replies are accepted",
+    "stored: the activity read holds a reply row for each of the two words",
+    "fail if: either call is refused or either line is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.r.ordered-by-time-then-row-id",
+     "quote": "the same thread always comes back in the same sequence"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.an-answer-on-a-deleted-request-is-refused",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "linked-gone",
+   "title": "An answer sent to a request that was deleted meanwhile is refused and stores no line",
+   "description": "API twin of qa.flow.intake-requester-view.request-deleted-while-open (stored half). A requester with the page open can still press Send Answer after legal deleted the request; no orphan line may be written.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - late",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - late"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "absent": [
+       "$.rows[what=QA test only - intake-requester-view - ${run} - late]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the reply on the deleted request is refused",
+    "stored: no activity row holds the late words",
+    "fail if: the call is accepted or a row is stored for the deleted request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked",
+     "quote": "turn the post away and store no line"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.an-answer-moves-only-the-last-active-moment",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "ripple",
+   "title": "The requester's answer leaves status, waiting-on and assignee as they were and moves only the last-active moment",
+   "description": "API twin of qa.access.intake-requester-view.answer-changes-nothing-else (stored half; ripple ~legal-activity.l.request). An answer must not quietly take the request off Waiting or away from its lawyer.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "user.whoami",
+     "params": {},
+     "save": {
+      "lid": "$.user.id",
+      "lname": "$.user.name"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - ripple",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "request.update-field.assignee",
+     "params": {
+      "id": "${rid}",
+      "value": "${lid}",
+      "name": "${lname}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "request.update-field.status",
+     "params": {
+      "id": "${rid}",
+      "value": "waiting"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "request.update-field.waiting-on",
+     "params": {
+      "id": "${rid}",
+      "value": "requester"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - ripple"
+     },
+     "save": {
+      "at": "$.activity.at"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.status": "waiting",
+       "$.row.waitingOn": "requester",
+       "$.row.assignee": "${lid}",
+       "$.row.lastActivityAt": "${at}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: after the answer the request's status is still waiting, waitingOn still requester, assignee still the QA lawyer",
+    "stored: the request's lastActivityAt equals the answer line's at",
+    "fail if: the status, the side waited on or the assignee changes, or lastActivityAt does not move to the answer"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note~legal-activity.l.request",
+     "quote": "one field of it is written, its last-active moment, and nothing else about it is touched"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.an-answer-keeps-its-own-copy-of-the-author",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "ripple",
+   "title": "The answer line stores the requester's user id and name as its own copy, and no document key",
+   "description": "API twin of qa.access.intake-requester-view.answer-copies-the-author-r (stored half; ripples ~legal-activity.l.who and ~legal-activity.l.document). Legal reads who wrote it on its own Activity tab. The QA test users carry no email on the platform (user.whoami has no contactDetails), so the email half of the copy is not checked here.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "read": "user.whoami",
+     "params": {},
+     "save": {
+      "me": "$.user.id",
+      "myname": "$.user.name"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - author",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - author"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[what=QA test only - intake-requester-view - ${run} - author].who.userId": "${me}",
+       "$.rows[what=QA test only - intake-requester-view - ${run} - author].who.name": "${myname}"
+      },
+      "absent": [
+       "$.rows[what=QA test only - intake-requester-view - ${run} - author].ref"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the row's who holds the QA requester's user id and name as the platform gives them",
+    "stored: the row holds no ref (no document key, no version)",
+    "fail if: the who names another person or lacks the name, or a ref is stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note~legal-activity.l.who",
+     "quote": "takes its own copy of their name and their email address"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note~legal-activity.l.document",
+     "quote": "only when a caller sends them, which no screen does"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.an-internal-note-naming-nobody-is-never-sent-to-the-requester",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "who-may",
+   "title": "Legal's internal note that names nobody is stored, and the requester's activity read never carries it",
+   "description": "API twin of qa.access.intake-requester-view.no-internal-note-reaches-the-browser. The server, not the browser, decides what the requester may read; an internal note in the answer is a leak even if it is not drawn.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - inside only",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-note.add",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - inside only"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.activity.internal": true
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[what=QA test only - intake-requester-view - ${run} - inside only].internal": true
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[what=QA test only - intake-requester-view - ${run} - inside only]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: legal's read holds the note, internal true",
+    "api: the requester's activity read holds no row with the note's words",
+    "fail if: the note is missing for legal, or any row of the requester's answer carries its words"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.visibility",
+     "quote": "an unmarked row is no longer fetched and hidden but never sent"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.a-stranger-learns-nothing-from-the-reads",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "state": "who-may",
+   "title": "A signed-in person not on the request gets the same not-found as for a number that does not exist, and none of its lines or documents",
+   "description": "API twin of qa.access.intake-requester-view.a-stranger-learns-nothing. Played by actor.requester-2 (Non-Legal, not on the request) rather than the browser case's link-guesser, who is a Legal junior here. The reads must not confirm the request exists.",
+   "actor": "actor.requester-2",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester-2 has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - stranger",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - stranger message"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "read": "request.get",
+     "params": {
+      "request_key": "RQ-999999"
+     },
+     "save": {
+      "nf": "$.message"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.message": "${nf}"
+      },
+      "absent": [
+       "$.row.id",
+       "$.row.title",
+       "$.row.number"
+      ]
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "absent": [
+       "$.rows[what=QA test only - intake-requester-view - ${run} - stranger message]",
+       "$.rows[0]"
+      ]
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "absent": [
+       "$.rows[0]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the stranger's read of the request's number is refused with the same message as RQ-999999, and carries no id, title or number",
+    "api: the stranger's activity and documents reads carry no row",
+    "fail if: any field, line or document of the request comes back, or the refusal differs from the not-found one"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.who-may-open",
+     "quote": "telling anybody else nothing at all about the request"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.a-very-long-answer-is-stored-whole",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "too-many",
+   "title": "An answer of more than 10,000 characters is stored whole, not cut",
+   "description": "API twin of qa.access.intake-requester-view.very-long-answer (stored half). If the server takes the answer it must keep every character the requester typed.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - long",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.activity.what": ">=10000"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[0].ev": "reply"
+      },
+      "length": {
+       "$.rows[0].what": ">=10000"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the long reply is accepted and its answer's words are 10,000+ characters",
+    "stored: the newest activity row is the reply and its words are 10,000+ characters",
+    "fail if: the call is refused with no reason, or the stored words are shorter than sent"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active",
+     "quote": "holding the words as they were typed"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.an-answer-on-a-request-that-does-not-exist-is-refused",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "not-found",
+   "title": "An answer naming a request id that does not exist is refused",
+   "description": "Add Note must refuse when the request it names cannot be read; nothing can be written against a missing request.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request-note.reply",
+     "params": {
+      "id": "e_000000000000000000000000",
+      "text": "QA test only - intake-requester-view - ${run} - missing"
+     },
+     "expect": {
+      "ok": false
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: the reply naming a request id that does not exist is refused",
+    "fail if: the call is accepted"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked",
+     "quote": "turn the post away and store no line"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.a-mistyped-kind-is-kept-as-an-internal-note",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "bad-input",
+   "title": "A post whose kind is not exactly reply is stored as an internal note, not refused",
+   "description": "Bad input on the kind: the safe failure is a note held inside legal, never a line shown to the requester by mistake.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - kind",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - kind",
+      "kind": "answer"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.activity.ev": "note",
+       "$.activity.internal": true
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[what=QA test only - intake-requester-view - ${run} - kind].ev": "note",
+       "$.rows[what=QA test only - intake-requester-view - ${run} - kind].internal": true
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the post with kind 'answer' is accepted and answers ev note, internal true",
+    "stored: the row is a note with internal true",
+    "fail if: the call is refused, or the row is a reply or not internal"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note",
+     "quote": "store the line as a note held inside legal"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.legals-message-reaches-the-requesters-read",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "who-may",
+   "title": "Legal's message to the requester is stored marked for them and comes back in the requester's own read",
+   "description": "who_may: a lawyer may post. Message the requester writes a reply with internal false; the requester view's read must carry it, or the requester never sees the ask.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - message",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - message"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.activity.ev": "reply",
+       "$.activity.internal": false
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[what=QA test only - intake-requester-view - ${run} - message].ev": "reply",
+       "$.rows[what=QA test only - intake-requester-view - ${run} - message].internal": false
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the lawyer's reply is accepted with internal false",
+    "stored: the requester's activity read holds that reply",
+    "fail if: the call is refused, the line is internal, or the requester's read lacks it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.visibility",
+     "quote": "only the activity rows the automation marked for the requester reaching this page at all"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.the-requester-may-answer-legals-message",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "who-may",
+   "title": "The person who asked may answer legal's message line by line; the answer keeps the line's visibility",
+   "description": "who_may: the requester. The Reply under legal's message sends Add Note with replyTo; the run lets the submitter answer a requester-marked line that names nobody.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - line answer",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - line answer message"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "save": {
+      "line": "$.rows[ev=reply].id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request-note.answer-line",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - line answer",
+      "replyTo": "${line}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.activity.internal": false
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[what=QA test only - intake-requester-view - ${run} - line answer].internal": false
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the requester's answer to legal's message is accepted with internal false",
+    "stored: the answer row is stored with internal false",
+    "fail if: the answer is refused, or it is stored internal"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message",
+     "quote": "keeping the line's visibility and moving nothing else on the request"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.a-person-not-on-the-request-may-not-answer-legals-message",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "not-allowed",
+   "title": "Somebody not on the request who tries to answer legal's message to the requester is refused and nothing is stored",
+   "description": "Only the person who asked, or a person the line names, may answer it. A stranger holding the line id must not put words under it.",
+   "actor": "actor.requester-2",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester-2 has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - stranger answer",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - stranger answer message"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "save": {
+      "line": "$.rows[ev=reply].id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "call": "request-note.answer-line",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - stranger answer",
+      "replyTo": "${line}"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[what=QA test only - intake-requester-view - ${run} - stranger answer]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the stranger's answer is refused",
+    "stored: no row holds the stranger's words",
+    "fail if: the answer is accepted or stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message",
+     "quote": "refuse it, unless the line names them"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.the-writer-may-not-answer-their-own-message",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "not-allowed",
+   "title": "The lawyer who wrote the message to the requester may not answer it as a line answer",
+   "description": "The rule names the person who wrote the line among those refused unless the line names them; the run checks the caller did not write it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - own line",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - own line message"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "save": {
+      "line": "$.rows[ev=reply].id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-note.answer-line",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - own line",
+      "replyTo": "${line}"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[what=QA test only - intake-requester-view - ${run} - own line]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the writer's answer to their own message is refused",
+    "stored: no row holds those words",
+    "fail if: the answer is accepted or stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message",
+     "quote": "a stakeholder, or the person who wrote it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.a-stakeholder-on-the-deal-team-reads-and-answers",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "who-may",
+   "title": "A stakeholder on the deal team may read the request and post an answer, stored as a reply marked for the requester side",
+   "description": "API twin of qa.flow.intake-requester-view.stakeholder-sees-the-ask-board (stored half). actor.requester-2 plays the stakeholder, added to the deal team by the legal admin (the stakeholder actor is the same user as the requester, so it cannot stand apart in an api case).",
+   "actor": "actor.requester-2",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester-2 has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester-2",
+     "read": "user.whoami",
+     "params": {},
+     "save": {
+      "sid": "$.user.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - stakeholder",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "deal-team.add",
+     "params": {
+      "id": "${rid}",
+      "userId": "${sid}",
+      "title": "QA test only - intake-requester-view - ${run} - stakeholder stakeholder",
+      "side": "business"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.id": "${rid}"
+      }
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - stakeholder"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.activity.internal": false
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[what=QA test only - intake-requester-view - ${run} - stakeholder].who.userId": "${sid}",
+       "$.rows[what=QA test only - intake-requester-view - ${run} - stakeholder].internal": false
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the stakeholder's read of the request is let in and their reply is accepted",
+    "stored: the reply row names the stakeholder's user id and is internal false",
+    "fail if: the stakeholder is refused, or their post is stored internal or under another name"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.visibility",
+     "quote": "actor.stakeholder may read and post on the requester-visible layer as freely as the person who asked"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.a-stakeholder-may-not-answer-legals-message-to-the-requester",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "not-allowed",
+   "title": "A stakeholder on the deal team may not answer legal's message to the requester line by line",
+   "description": "Legal's message to the person who asked names nobody; only that person may answer it under the line. The screen draws no Reply for the stakeholder because the run refuses them.",
+   "actor": "actor.requester-2",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester-2 has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester-2",
+     "read": "user.whoami",
+     "params": {},
+     "save": {
+      "sid": "$.user.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - stake answer",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "deal-team.add",
+     "params": {
+      "id": "${rid}",
+      "userId": "${sid}",
+      "title": "QA test only - intake-requester-view - ${run} - stake answer stakeholder",
+      "side": "business"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - stake answer message"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "save": {
+      "line": "$.rows[ev=reply].id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "call": "request-note.answer-line",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - stake answer",
+      "replyTo": "${line}"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[what=QA test only - intake-requester-view - ${run} - stake answer]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the stakeholder's line answer is refused",
+    "stored: no row holds the stakeholder's words",
+    "fail if: the answer is accepted or stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message",
+     "quote": "a stakeholder, or the person who wrote it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.a-person-not-on-the-request-may-not-post",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "action": "legal-activity.legal-intake-add-note",
+   "state": "not-allowed",
+   "title": "A signed-in person with no part in the request may not post on it, and nothing is stored",
+   "description": "Decided rule: only the person who asked, the assignee, the deal team and legal may post. A Non-Legal stranger holding the request id must be refused.",
+   "actor": "actor.requester-2",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester-2 has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - outsider",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "call": "request-note.reply",
+     "params": {
+      "id": "${rid}",
+      "text": "QA test only - intake-requester-view - ${run} - outsider"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[what=QA test only - intake-requester-view - ${run} - outsider]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the stranger's post is refused",
+    "stored: no row holds the stranger's words",
+    "fail if: the post is accepted or a row is stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post",
+     "quote": "the system shall** refuse the post and write nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-requester-view.the-requester-reads-their-request-and-its-documents",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-requester-view",
+   "state": "who-may",
+   "title": "The person who asked is let into their request's read and its documents read, which lists the document the submit made",
+   "description": "The requester view draws from these reads; the requester must get their own request and every document on it (listed, not opened).",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-requester-view - ${run} - reads",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.id": "${rid}",
+       "$.row.title": "QA test only - intake-requester-view - ${run} - reads"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the requester's request read returns the row with its title",
+    "api: the requester's documents read returns at least 1 row (the Mutual NDA the submit made)",
+    "fail if: either read is refused or the documents read is empty"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-requester-view.scope.shared-documents",
+     "quote": "everyone on a request sees every document on it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-requester-view - <run> - <slug>', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "00704ef92",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

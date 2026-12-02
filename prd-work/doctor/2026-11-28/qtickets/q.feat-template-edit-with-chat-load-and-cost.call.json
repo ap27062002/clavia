@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How busy and how costly may Edit with Chat be",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEngineering answers this. The build needs a number for how much Edit with Chat is used at once and each day. It also needs what one turn may cost, to set limits.\n\n**Question for the PM**\nHow many Edit with Chat turns run at once, how many a day, and what may one turn cost? The request gives no number.\nA. 10 turns at once, 300 a day, a one-step turn under 10 cents and a change of scope under 1 dollar\nB. 50 turns at once, 3000 a day, a one-step turn under 30 cents and a change of scope under 3 dollars\n\n**Done when**\n- Engineering picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: 10 turns at once, 300 a day, a one-step turn under 10 cents and a change of scope under 1 dollar.\n\n**For the developer**\n- Book question q.feat-template-edit-with-chat-load-and-cost, a two-way door\n- Answered by engineering\n- The exact words and options are on its book page\n\n**Book:** `q.feat-template-edit-with-chat-load-and-cost`\n\nBook text version: b2de7718175b\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "medium",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.feat-template-edit-with-chat-load-and-cost"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.feat-template-edit-with-chat-load-and-cost"
+      }
+    ]
+  }
+}

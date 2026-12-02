@@ -27,6 +27,9 @@
 //   [described]      named only in the contract's human-readable `description`. Weakest
 //                    evidence: enforcement unverified. Two automations are
 //                    `not-round-trippable`, so their bodies cannot be read at all.
+//   [guide]          named only in the backend team's wiring guide (the Legal Template
+//                    automations, LB-1544). Neither the input schema nor the body was read
+//                    back: the set is the guide's word, not checked against the contract.
 //
 // ── WHAT IS DELIBERATELY ABSENT ──
 //
@@ -364,10 +367,34 @@ export type LegalAddNoteInput = {
    *  the caller and is on the same request; the reply keeps that line's visibility (a reply to
    *  an internal note stays internal) and the run changes nothing else on the request. */
   replyTo?: string
+  /** [v34, LB-953] Legal saw who is in the channel and confirmed. Passed to Send Reply To
+   *  Channel, which otherwise holds a message to the asker while anybody in the room is outside
+   *  the request (the asker, the deal team and legal are inside). */
+  roomConfirmed?: boolean
   /** DO NOT SEND from the app. A non-empty `caseId` rewrites the author to
    *  `{name: 'Clavia', agent: true, onBehalfOf: <caller>}`, which would mis-attribute a
    *  person's note to the AI. */
   caseId?: never
+}
+
+/* ─────────────────── Legal Intake | Channel Room (gated) ───────────────────
+ * 6b018d594116f0432c096093 · `requestId` (LB-953) */
+
+/** Legal Intake | Channel Room (gated)'s answer. */
+export interface ChannelRoom {
+  ok?: boolean
+  error?: string
+  /** false: who is there could not be read */
+  known?: boolean
+  /** the thread's app: `slack`, `teams`, `outlook`… — empty when the request has no thread */
+  app?: string
+  /** `#deal-acme`, or `Direct message` */
+  where?: string
+  total?: number
+  inside?: { name?: string; why?: string }[]
+  outside?: { name?: string; email?: string; otherCompany?: boolean }[]
+  /** more than 50 people: the names are not all listed */
+  more?: boolean
 }
 
 /* ────────────────────── Legal Document | Add ──────────────────────
@@ -690,6 +717,9 @@ export type PublishPlaybookInput = {
   playbook_key: string
   change_note?: string
   by_member_key?: string
+  /** the owner's first publish: the link name, claimed before any version is written; a taken
+   *  name refuses the whole publish (LB-1299) */
+  link_name?: string
 }
 
 export type DuplicatePlaybookInput = {
@@ -1017,4 +1047,173 @@ export type SyncDocumentNowResult = {
   /** another sync of this document is running, or one ran under 1.5 s ago: nothing was done */
   busy?: boolean
   comments?: Record<string, unknown>
+}
+
+/* ─────────────────── Legal Template | Read · Change · Manage · Doc · Comments · Word (LB-1544, LB-1552) ───────────────────
+ * Read 6b0c847ea101da58106e0558 · Change 6b0c847ea101da58106e0862 · Manage 6b0c848091f33f70ab72bdf1
+ * Doc 6b0c847da101da58106e01ba · Comments 6b0c848091f33f70ab72c337 · Word 6b0d33549e14ed1e16ff2c32
+ * · data sources LEGAL_TEMPLATE_*
+ *
+ * Every closed set here is [guide]: the backend team's wiring guide names it, and nothing in
+ * this repo read the input schema or the body back. The one exception is Word's `op`, which is
+ * [contract enum]: its data source was made on QA by create_datasource and its input schema read
+ * there (LB-1552). Each one answers `{ok, code, error, data}`
+ * (Doc: `{ok, body, status, error}`) and goes through `./templateCall`, never `useCallable`.
+ * Name a template by `templateId` or `key`; send only what an op takes.
+ */
+
+/** [guide] The Read ops. `shares`: the template's share list and the other templates on its chat (LB-1588). */
+export type LegalTemplateReadOp = 'list' | 'get' | 'versions' | 'version' | 'activity' | 'words' | 'shares'
+
+/** [guide] The list's status view. */
+export type LegalTemplateView = 'all' | 'draft' | 'published' | 'archived'
+
+/** [guide] What Read list sorts by. With no sort, newest updated first. */
+export type LegalTemplateSortField =
+  | 'name'
+  | 'status'
+  | 'type'
+  | 'owner'
+  | 'language'
+  | 'jurisdiction'
+  | 'version'
+  | 'fields'
+  | 'lastUpdated'
+  | 'createdOn'
+
+/** [guide] One level of grouping. */
+export type LegalTemplateGroupBy = 'status' | 'type' | 'owner' | 'language' | 'jurisdiction'
+
+/** [guide] The list's filters. Ticks in one filter are OR; filters AND. Times are epoch ms. */
+export type LegalTemplateListFilters = {
+  type?: string[]
+  /** owner user ids */
+  owner?: string[]
+  language?: string[]
+  jurisdiction?: string[]
+  /** one range, both ends epoch ms */
+  lastUpdated?: { from?: number; to?: number }
+}
+
+export type LegalTemplateReadInput = {
+  op: LegalTemplateReadOp
+  templateId?: string
+  key?: string
+  /** version op: the version's number */
+  n?: number
+  draft?: boolean
+  view?: LegalTemplateView
+  filters?: LegalTemplateListFilters
+  search?: string
+  sort?: { field: LegalTemplateSortField; order: 'asc' | 'desc' }
+  groupBy?: LegalTemplateGroupBy
+  offset?: number
+  /** [guide] at most 500 */
+  limit?: number
+}
+
+/** [guide] The Change ops the guide names (Clavia's tools send more). */
+export type LegalTemplateChangeOp =
+  | 'rename'
+  | 'field-add'
+  | 'field-rename'
+  | 'field-delete'
+  | 'field-delete-undo'
+  | 'placeholder-delete'
+  | 'placeholder-delete-undo'
+  | 'set-style'
+  | 'set-detail'
+  | 'apply-placeholders'
+  | 'save-chat-id'
+  /** a field's example, after the field is made: trimmed, an empty one clears it (guide, 30 Nov; LB-1550) */
+  | 'field-example'
+
+export type LegalTemplateChangeInput = {
+  op: LegalTemplateChangeOp
+  templateId?: string
+  key?: string
+  name?: string
+  detail?: string
+  value?: string
+  style?: string
+  example?: string
+  suggested?: boolean
+  blockId?: string
+  nth?: number
+  /** sent back exactly as an earlier answer gave it */
+  undo?: Record<string, unknown>
+  chatId?: string
+  /** apply-placeholders: the chat the card was posted in, so the file a template keeps is checked against its attachments */
+  caseId?: string
+  artifactId?: string
+  rows?: unknown[]
+  target?: Record<string, unknown>
+  replace?: boolean
+}
+
+/** [guide] The Manage ops. */
+export type LegalTemplateManageOp =
+  | 'clone'
+  | 'archive'
+  | 'archive-undo'
+  | 'restore'
+  | 'delete'
+  | 'delete-undo'
+  | 'publish-box'
+  | 'publish'
+  | 'restore-version'
+  | 'accept'
+  | 'reject'
+  | 'share'
+
+export type LegalTemplateManageInput = {
+  op: LegalTemplateManageOp
+  templateId?: string
+  key?: string
+  n?: number
+  name?: string
+  /** archive-undo: `data.undo` of the archive, sent back unchanged */
+  undo?: Record<string, unknown>
+  /** accept / reject: the suggestion's author (`data-by`) */
+  by?: string
+  at?: string
+  blockId?: string
+  /** share: the person, and their role ('none' takes them off) */
+  userId?: string
+  role?: 'editor' | 'commenter' | 'none'
+}
+
+/** [guide] The same three as LEGAL_DOCUMENT_DOC_API. */
+export type LegalTemplateDocInput = {
+  method: 'GET' | 'POST'
+  path: string
+  body?: Record<string, unknown>
+}
+
+/** [guide] The Comments ops. */
+export type LegalTemplateCommentsOp = 'list' | 'add' | 'reply' | 'resolve' | 'reopen' | 'delete' | 'delete-undo'
+
+export type LegalTemplateCommentsInput = {
+  op: LegalTemplateCommentsOp
+  templateId?: string
+  key?: string
+  commentId?: string
+  text?: string
+  quote?: string
+  blockId?: string
+  undo?: boolean
+  logName?: string
+  /** [guide] add and reply: the screen's own id for this send; the same one sent again answers the saved thread or
+   *  reply (`data.again`), never a copy (guide, 30 Nov) */
+  clientId?: string
+}
+
+/** [contract enum] The Word ops: download only (Open in Word and the rest of Word mode are not built). */
+export type LegalTemplateWordOp = 'download'
+
+/** Legal Template | Word. Answers `{ok, code, error, data}`, data {fileName, file, layout, which, version, why}. */
+export type LegalTemplateWordInput = {
+  op: LegalTemplateWordOp
+  templateId?: string
+  key?: string
 }

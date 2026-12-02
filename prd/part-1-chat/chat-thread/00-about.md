@@ -76,22 +76,41 @@ thing's actions meet it.
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Send a message in a conversation, and get the turn it runs](../../answers/chat-thread-ask.md), [Build a deal review pack from a redline: issues table, deck, memo and email](../../answers/chat-thread-build-a-deal-review-pack.md), [Build a renewal calendar from the term, renewal, notice and option clauses](../../answers/chat-thread-build-a-renewal-calendar.md), [Compare two versions, and show their edits as tracked changes on ours](../../answers/chat-thread-compare-two-versions.md), [Edit a document: open it as uploaded, and turn an instruction into proposals](../../answers/chat-thread-edit-a-document.md), [Gather the asks that mention me, wherever they came from](../../answers/chat-thread-gather-my-actionables.md), [Open the conversation a playbook is changed in](../../answers/chat-thread-playbook-thread.md), [Pull the issues out of a document into a table](../../answers/chat-thread-pull-an-issues-list.md), [Redline a contract against a playbook, and flag what is off-position](../../answers/chat-thread-redline-against-a-playbook.md), [Delete a conversation](../../answers/chat-thread-remove.md), [Rename a conversation](../../answers/chat-thread-rename.md), [Start Submit with AI](../../answers/chat-thread-request-thread.md), [Take in a conversation another screen wrote](../../answers/chat-thread-seed.md), [Start a conversation from a message](../../answers/chat-thread-start.md), [Summarise a contract in a Word document](../../answers/chat-thread-summarise-a-contract.md), [Write a memo on a document, in the house format](../../answers/chat-thread-write-a-memo-on-a-document.md).
+**What happens when someone acts on it:** [Send a message in a conversation, and get the turn it runs](../../answers/chat-thread-ask.md), [Attach files and sources to an ask from the Add menu](../../answers/chat-thread-attach-context.md), [Build a deal review pack from a redline: issues table, deck, memo and email](../../answers/chat-thread-build-a-deal-review-pack.md), [Build a renewal calendar from the term, renewal, notice and option clauses](../../answers/chat-thread-build-a-renewal-calendar.md), [Compare two versions, and show their edits as tracked changes on ours](../../answers/chat-thread-compare-two-versions.md), [Write an ask with its context, improve it, and keep it as a prompt](../../answers/chat-thread-compose-an-ask.md), [Dictate an ask into the box with the mic before Send](../../answers/chat-thread-dictate-an-ask.md), [Edit a document: open it as uploaded, and turn an instruction into proposals](../../answers/chat-thread-edit-a-document.md), [Gather the asks that mention me, wherever they came from](../../answers/chat-thread-gather-my-actionables.md), [Improve a half-written ask into the five-part shape](../../answers/chat-thread-improve-an-ask.md), [Pick the model a message goes with, from the model button under the box](../../answers/chat-thread-pick-a-model.md), [Open the conversation a playbook is changed in](../../answers/chat-thread-playbook-thread.md), [Pull the issues out of a document into a table](../../answers/chat-thread-pull-an-issues-list.md), [Redline a contract against a playbook, and flag what is off-position](../../answers/chat-thread-redline-against-a-playbook.md), [Delete a conversation](../../answers/chat-thread-remove.md), [Rename a conversation](../../answers/chat-thread-rename.md), [Start Submit with AI](../../answers/chat-thread-request-thread.md), [Take in a conversation another screen wrote](../../answers/chat-thread-seed.md), [Start a conversation from a message](../../answers/chat-thread-start.md), [Summarise a contract in a Word document](../../answers/chat-thread-summarise-a-contract.md), [Tag a person or a resource at the cursor in an ask](../../answers/chat-thread-tag-in-an-ask.md), [Open the conversation a template is changed in](../../answers/chat-thread-template-thread.md), [Use, keep, share or delete a prompt in the prompt library](../../answers/chat-thread-use-the-prompt-library.md), [Write a memo on a document, in the house format](../../answers/chat-thread-write-a-memo-on-a-document.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
 | link | held by | depends on | if I am deleted | if I am archived | if I am merged |
 |---|---|---|---|---|---|
 | chat-turn.l.artifact-thread | [chat-turn](../chat-turn/00-about.md) | id only | cascade chat-thread.remove.r.takes-its-turns | n/a: a conversation has no archive and no archived state; Archive on a conversation of the chat store is drawn off with a reason and cannot be picked | n/a: conversations are never merged; no action folds two into one |
+| legal-review-chat.l.chat-thread | [legal-review-chat](../../part-10-review-tables/legal-review-chat/00-about.md) | id only | clear legal-review-table.r.a-deleted-chat-leaves-the-table-working | n/a: conversations have no archive | n/a: conversations are never merged |
+| legal-template.l.conversation | [legal-template](../../part-3-templates/legal-template/00-about.md) | id only | clear legal-template.r.a-deleted-conversation-clears-the-link | n/a: a conversation has no archive and no archived state | n/a: conversations are never merged |
 
-**Everything that reaches me.** Every action on another thing that changes this thing or its members (chat-turn). The answer and its rule live on the page in the last column.
+**Everything that reaches me.** Every action on another thing that changes this thing or its members (chat-turn, legal-template). The answer and its rule live on the page in the last column.
 
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
 | obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | chat-thread.l.playbook | keep | The owner, and an Admin or a Contributor on the playbook's chat, may edit it | obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
 | obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, completely and without condition) | chat-thread.l.playbook | keep | A link to a thing that is gone shows a plain deleted state | conv.deleted-link.r.a-deleted-link-reads-as-deleted | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
+| legal-template.clone (Clone a template into a new draft) | legal-template.l.conversation | clear | the copy has no conversation; the original's chat stays the original's | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing | [open](../../answers/legal-template-clone.md) |
+| legal-template.delete (Delete a template, after a dialog, with Undo) | legal-template.l.conversation | keep | the template's conversation stays in History, and keeps the people who had it at the delete (its owner, the Legal Admins of that moment and its share list) as its readers, who read and send as before; its template card reads as deleted | legal-template.delete.r.what-a-delete-takes | [open](../../answers/legal-template-delete.md) |
+| legal-template.extract-build-and-reply (Build the extracted templates, and reply) | legal-template.l.conversation | keep | the Extract chat is kept in History and is the conversation of every template it built | legal-template.extract-build-and-reply.r.makes-one-draft-per-group | [open](../../answers/legal-template-extract-build-and-reply.md) |
+| legal-template.start-describing (Start describing a template, and get one Draft back) | legal-template.l.conversation | keep | the chat the flow ran in is kept as it is, saved in History and titled after the template, and becomes the template's conversation | legal-template.start-describing.r.makes-one-draft-template | [open](../../answers/legal-template-start-describing.md) |
+| legal-template.upload-build-and-reply (Build the uploaded templates, and reply) | legal-template.l.conversation | keep | the Upload chat is kept in History, titled after the template, and is the conversation of every template it made | legal-template.upload-build-and-reply.r.makes-one-draft-per-template | [open](../../answers/legal-template-upload-build-and-reply.md) |
 | obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | chat-thread.l.playbook | keep | the playbook's chat keeps its address and still opens for an editor | obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
 | obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, completely and without condition) | chat-thread.l.playbook | keep | the playbook's chat keeps its address, `pb-ses-<key>`; it still opens, with no playbook beside it, and brings nothing in for a playbook that is gone | conv.deleted-link.r.a-deleted-link-reads-as-deleted | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
+| legal-intake-settings.set-template-edit-mode (Choose in Settings › Templates whether templates are edited in Word or in Clavia) | legal-template.s.open-in-word | keep | someone in Word when the mode switches to Clavia keeps working until Word closes, and their changes come back into the draft | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [open](../../answers/legal-intake-settings-set-template-edit-mode.md) |
+| legal-template-version.publish (Publish a template, putting its latest version in use) | legal-template.s.open-in-word | block | the person in Word keeps working; the publish is stopped with the warning that Word editing is still going on, until their session closes | legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft | [open](../../answers/legal-template-version-publish.md) |
+| legal-template.archive (Archive a template, with Undo) | legal-template.s.open-in-word | clear | the person's Word changes come into the draft, a change Word tracked as a waiting suggestion, and then the template is read only | legal-template.archive.r.an-open-word-session-goes-into-the-draft-first | [open](../../answers/legal-template-archive.md) |
+| legal-template.delete (Delete a template, after a dialog, with Undo) | legal-template.s.open-in-word | clear | the Word session ends when the delete is final; its changes not yet back go with the template | legal-template.delete.r.what-a-delete-takes | [open](../../answers/legal-template-delete.md) |
+| legal-template.edit-with-chat-land-the-change (Land Clavia's change in the template beside the chat) | legal-template.s.open-in-word | keep | someone has the template open in Word when Clavia changes its draft: the change is made at once and syncs into their open Word file, and a paragraph they are changing at that moment keeps their words | legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word | [open](../../answers/legal-template-edit-with-chat-land-the-change.md) |
+| legal-template.reclaim-into-the-draft (Bring a closed Word session's changes into the draft) | legal-template.s.open-in-word | clear | the person's session ends: their changes are in the draft, whoever they are, and only the changes Word tracked wait as suggestions (legal-template.reclaim-into-the-draft.r.tracked-changes-come-back-as-suggestions); their next Open in Word opens the same file again | legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft | [open](../../answers/legal-template-reclaim-into-the-draft.md) |
+| legal-template.restore-a-version (Restore an older version into the draft) | legal-template.s.open-in-word | keep | the person in Word keeps working; the restored wording syncs into their open file at once, and what they type after lands on it | legal-template.restore-a-version.r.others-at-work-on-the-draft | [open](../../answers/legal-template-restore-a-version.md) |
+| legal-template.set-placeholder-style (Choose how a template's placeholders look) | legal-template.s.open-in-word | keep | the person in Word keeps working; their open file shows the new style, set by Clavia on an ask, at once | legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks | [open](../../answers/legal-template-set-placeholder-style.md) |
+| legal-template.share (Share a template as Editor or Commenter) | legal-template.s.open-in-word | keep | an Editor removed while in Word has their next change refused, and nothing they type after the removal comes back; their earlier untracked changes stay in the draft, and the changes Word tracked keep waiting as suggestions, for the owner or a Legal Admin to settle | legal-template.share.r.a-removed-editors-work-in-progress | [open](../../answers/legal-template-share.md) |
+| legal-template.start-reworking-with-chat (Start a change of scope in a template's conversation) | legal-template.s.open-in-word | keep | someone has the template open in Word when a rework changes its draft: the change is made at once and syncs into their open Word file, a paragraph they are changing at that moment keeps their words, and their own changes come back into the draft when Word closes (a change Word tracked, as a suggestion, whoever made it) | legal-template.start-reworking-with-chat.r.while-someone-has-it-open-in-word | [open](../../answers/legal-template-start-reworking-with-chat.md) |
+| legal-template.take-a-new-version-from-a-file (Take a new version of a kept template, from an uploaded file, signed contracts or a described ask) | legal-template.s.open-in-word | keep | someone has the kept template open in Word when the new version goes into its draft: it goes in at once and syncs into their open Word file, and a paragraph they are changing at that moment keeps their words | legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word | [open](../../answers/legal-template-take-a-new-version-from-a-file.md) |
+| legal-template.update (Type into a template's wording, or rename it) | legal-template.s.open-in-word | keep | no one types in Clavia while the mode is Word, so typing in Clavia meets an open Word session only just after a switch to Clavia; then the person in Word keeps working until their session closes, what they change comes into the draft beside the typing in Clavia, and for one paragraph the last save is kept | legal-template.update.r.two-people-in-one-paragraph | [open](../../answers/legal-template-update.md) |
 
 **Its own actions that other things start:**
 
@@ -99,7 +118,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 |---|---|---|
 | the redline, then build the issues table, the deck, the memo and the email from it — the memo in the document editor, the other three in their own surfaces kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.deal-review-pack`) | chat-thread.build-a-deal-review-pack | [open](../../answers/chat-thread-build-a-deal-review-pack.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.build-a-deal-review-pack | [open](../../answers/chat-thread-build-a-deal-review-pack.md) |
-| the read term, renewal, notice and option clauses and lay the dates out — the calendar kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.renewal-calendar`) | chat-thread.build-a-renewal-calendar | [open](../../answers/chat-thread-build-a-renewal-calendar.md) |
+| the read term, renewal, notice and option clauses and lay the dates out — the calendar; never made into a review table (conv.review-table-chat.r.the-renewal-calendar-and-issues-list-stay-their-own-jobs, dec.2026-11-30.home-adds-the-review-table-paths) kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.renewal-calendar`) | chat-thread.build-a-renewal-calendar | [open](../../answers/chat-thread-build-a-renewal-calendar.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.build-a-renewal-calendar | [open](../../answers/chat-thread-build-a-renewal-calendar.md) |
 | the diff a counterparty's version against ours and show their edits as tracked changes on ours — the document editor kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.compare-two-versions`) | chat-thread.compare-two-versions | [open](../../answers/chat-thread-compare-two-versions.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.compare-two-versions | [open](../../answers/chat-thread-compare-two-versions.md) |
@@ -107,7 +126,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.edit-a-document | [open](../../answers/chat-thread-edit-a-document.md) |
 | the gather the asks that mention the person, wherever they came from — the actionables inbox kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.my-actionables`) | chat-thread.gather-my-actionables | [open](../../answers/chat-thread-gather-my-actionables.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.gather-my-actionables | [open](../../answers/chat-thread-gather-my-actionables.md) |
-| the pull the issues out of a document into a table — the table, with a redline card beside it kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.issues-list`) | chat-thread.pull-an-issues-list | [open](../../answers/chat-thread-pull-an-issues-list.md) |
+| the pull the issues out of a document into a table — the table, with a redline card beside it; for one document, and never made into a review table (conv.review-table-chat.r.the-renewal-calendar-and-issues-list-stay-their-own-jobs, dec.2026-11-30.home-adds-the-review-table-paths) kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.issues-list`) | chat-thread.pull-an-issues-list | [open](../../answers/chat-thread-pull-an-issues-list.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.pull-an-issues-list | [open](../../answers/chat-thread-pull-an-issues-list.md) |
 | the redline a contract against a playbook, and flag what is off-position — the document editor kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.playbook-redline`) | chat-thread.redline-against-a-playbook | [open](../../answers/chat-thread-redline-against-a-playbook.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.redline-against-a-playbook | [open](../../answers/chat-thread-redline-against-a-playbook.md) |
@@ -205,7 +224,6 @@ then:
 proof: none
 ```
 
-
 #### chat-thread.r.nothing-is-stored · Every conversation lives in the browser and nowhere else
 **The system shall** keep the whole list of conversations in one store in the page, with nothing behind it and nothing written down, and **shall** start that list empty every time the app loads — so a conversation started, renamed or deleted in one visit leaves no trace in the next. (This is the superseded behaviour; see below.)
 
@@ -270,8 +288,8 @@ gets an id of its own, which is what Retry, Edit, putting one reply in a project
 price all wait on (chat-turn.r.a-turn-has-no-id); and whether a second person can ever be given
 access, which the ownership rule below now requires a mechanism for.
 
-#### chat-thread.r.only-the-starter-may-read-it · Only the person who started a conversation may read it, and only they can let anybody else in
-**The system shall** let only the person who started a conversation read it, and **shall** give nobody else any route to it — no role, no seat and no membership of the legal team — unless that person has shared it with them.
+#### chat-thread.r.only-the-starter-may-read-it · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation
+**The system shall** let only the person who started a conversation read it, and **shall** give nobody else any route to it — no role, no seat and no membership of the legal team — unless that person has shared it with them; a template's conversation is read as chat-thread.r.a-templates-conversation-is-read-by-its-templates-people says, and a review table's chat as legal-review-chat.r.a-review-tables-chat-is-read-by-its-tables-people says.
 
 ```rule
 id: chat-thread.r.only-the-starter-may-read-it
@@ -280,13 +298,15 @@ uses: [chat-thread.f.id]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.a-templates-people-read-its-conversation
 questions: []
 examples: [chat-thread.x.only-the-starter-may-read-it]
 proofs: []
 sources:
   - pm:answers.md "only the person who started a conversation may read it"
   - pm:answers.md "sharing is a grant the starter makes"
+  - pm:answers.md "on a template's conversation the Templates request holds: the template's owner, Legal Admins and the people on its one share list read it, and the owner, Legal Admins and the Editors send as B1.1 says; every other conversation keeps the starter-only rule"
+  - pm:request-2026-11-30-review-tables.md "A table has **one chat**, shared by the owner, Edit, Legal Admins and Review people on it."
 ```
 
 **The second half is the sharper half.** Sharing is a grant the starter makes, so being in the legal
@@ -304,8 +324,47 @@ DELETE, Share SHARE and the Comments box COMMENT
 (`fe:data/chatShare.ts "return { canSend: may('CREATE'), canComment: may('COMMENT'), canEdit: may('EDIT'), canDelete: may('DELETE'), canShare: may('SHARE') }"`),
 so a Commenter reads and comments and does nothing else. A link to a chat the platform will not show
 the person opens a new chat, with no message
-(`fe:clavia/chat/CaseChatHeader.tsx "if (denied) navigate('/', { replace: true })"`). The header's
+(`fe:clavia/chat/CaseChatHeader.tsx "else if (denied && !waiting) navigate('/', { replace: true })"`). The header's
 presence element is still empty (q.chat-presence-is-empty).
+
+**A template's conversation is read by others the starter never shared it with.** The Templates
+request has a template's conversation read by the template's owner, every Legal Admin and the people
+shared on the template, and shared by the owner, a chat Admin or a Legal Admin. This rule gave no
+role a route in and let only the starter share. Hitansh Chandra settled the two on 2026-11-27
+(dec.2026-11-27.a-templates-people-read-its-conversation): on a template's conversation the Templates
+request holds, and every other conversation keeps this rule.
+
+#### chat-thread.r.a-templates-conversation-is-read-by-its-templates-people · A template's conversation is read by the template's owner, Legal Admins and its share list
+**While** a conversation is a template's conversation (legal-template.f.conversation), or was one when its template was deleted, **the system shall** let the template's owner, every Legal Admin and the people on the template's one share list read it, whether or not they started it, and let the owner, Legal Admins and the Editors send in it, a Commenter reading only; once the template is deleted, those are the people who had it at the delete, who keep it in their History and read and send as before, with no context of the deleted template (dec.2026-11-27.a-deleted-templates-chat-stays-with-its-people); every other conversation keeps chat-thread.r.only-the-starter-may-read-it.
+
+```rule
+id: chat-thread.r.a-templates-conversation-is-read-by-its-templates-people
+ears: state
+uses: [chat-thread.f.id, legal-template.f.conversation, legal-template.f.owner, legal-template.f.shared-with, legal-template.r.list-share-and-chat-share-are-one-list]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-27.a-templates-people-read-its-conversation
+questions: []
+examples: [chat-thread.x.a-legal-admin-reads-a-templates-conversation]
+proofs: []
+remembers: the people who had the conversation when its template was deleted (its owner, the Legal Admins of that moment and its share list, each with the role they had), a list kept on the conversation at the delete, until the conversation is deleted
+sources:
+  - pm:answers.md "it stays in the History of the people who had it when the template was deleted, who read and send as before, with no template context"
+  - pm:answers.md "on a template's conversation the Templates request holds: the template's owner, Legal Admins and the people on its one share list read it, and the owner, Legal Admins and the Editors send as B1.1 says; every other conversation keeps the starter-only rule"
+  - pm:request-2026-11-26-templates.md "The template's owner, Legal Admins, and people shared as Editor (Admin or Contributor in chat share)."
+  - pm:request-2026-11-26-templates.md "The above, plus people shared as Commenter. A Commenter reads the conversation but cannot send messages; the box says"
+```
+
+A Legal Admin reads a template's conversation without being shared on it, as a Legal Admin is let
+into a playbook's chat (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook). After a
+delete the template's share list is erased with it, so the conversation keeps its own list of the
+people who had it at that moment; a Legal Admin made after the delete is not on it and does not read it. Who may
+open it from the template is chat-thread.template-thread.r.who-may.
+
+**A conversation that holds a review table is also a review table chat** (part-10's legal-review-chat):
+who reads and sends in it is legal-review-chat.r.a-review-tables-chat-is-read-by-its-tables-people, and
+what a Non-legal person it is shared with sees is legal-review-chat.r.a-table-in-a-chat-shared-with-non-legal-shows-one-line.
 
 #### chat-thread.r.pin-unread-and-archive-are-real · Pinning, marking unread and archiving all work, and all survive a reload
 **The system shall** let a person pin a conversation, mark one as unread and archive one, and **shall** keep all three on the record so each survives a reload — leaving how each is stored, and how pinning and archiving change the order and the contents of the rail, to whoever builds it.
@@ -445,8 +504,8 @@ questions: []
 examples: [chat-thread.x.a-history-row-opens-where-its-conversation-lives]
 proofs: []
 sources:
-  - fe:data/chatCase.ts "export const caseRoute = (caseId: string, playbookKey: string | undefined) =>"
-  - fe:data/chatCase.ts "playbookKey ? `/chat/pb-ses-${playbookKey}?case=${caseId}` : caseChatPath(caseId)"
+  - fe:data/chatCase.ts "export const caseRoute = (caseId: string, playbookKey: string | undefined"
+  - fe:data/chatCase.ts "playbookKey ? `/chat/pb-ses-${playbookKey}?case=${caseId}` :"
   - fe:App.tsx "/chat/c/:caseId"
   - fe:clavia/home/HomeScreen.tsx "chatId={caseId}"
 ```
@@ -578,7 +637,7 @@ Who may see a chat is its grants (chat-thread.r.only-the-starter-may-read-it), s
 with the reader is listed and nobody else's is (`f.chat-history-reads-all-chats`). The Pinned table is read whole, up to 2000, in one read.
 
 #### chat-thread.r.the-history-page-reads-thirty-at-a-time · Recents comes thirty at a time
-**While** the History page's Recents table is on screen, **the system shall** read it thirty conversations at a time, read the next thirty when its end comes within reach of the screen, say `Loading more…` while it does, and stop when the platform says there are no more; a new sort or a new search **shall** start the list again from its first thirty, leaving the rows it had on screen, faded, until the new ones land.
+**While** the History page's Recents table is on screen, **the system shall** read it thirty conversations at a time, read the next thirty when its end comes within reach of the screen, show the ring with the words `Loading more…` beside it, while it does, and stop when the platform says there are no more; a new sort or a new search **shall** start the list again from its first thirty, leaving the rows it had on screen, faded, until the new ones land.
 
 ```rule
 id: chat-thread.r.the-history-page-reads-thirty-at-a-time
@@ -662,16 +721,15 @@ proofs: []
 sources:
   - fe:clavia/history/chatAge.ts "const UNITS: Record<string, string> = { xSeconds: 's', xMinutes: 'm', xHours: 'h', xDays: 'd', xWeeks: 'w', xMonths: 'mo', xYears: 'y' }"
   - fe:clavia/history/chatAge.ts "return isJustNow(at, now) ? 'Just now' : `${chatAgeDistance(at, now)} ago`"
-  - fe:data/chatCase.ts "export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime"
-  - fe:data/chatCase.ts "the last message's time, when the list carries it (it does not today)"
+  - fe:data/chatCase.ts "export const caseMovedAt = (c: ChatCase) => Math.max(c.lastFanMessageTime ?? 0, c.modifiedTime ?? 0) || c.createdTime"
+  - fe:data/chatCase.ts "the last message's time, which the list carries and the order sorts on"
 ```
 
 **The age and the order are taken from two different times.** The list is sorted by each
-conversation's last message, but the list does not carry that time today, so the age is worked out
-from the case's last change, or its creation. A rename or a pin is a change, so a conversation
-renamed this minute reads `Just now` in a list that still puts it where its last message was
-(`f.chat-age-is-not-the-sort-time`). Until 2026-10-31 the rail printed a time today or a date
-before beside each agent row; it prints nothing now.
+conversation's last message, and a row's age is the later of that time and the case's last change, so
+a conversation renamed this minute reads `Just now` in a list that still puts it where its last
+message was (`f.chat-age-is-not-the-sort-time`). Until 2026-10-31 the rail printed a time today or a
+date before beside each agent row; it prints nothing now.
 
 #### chat-thread.r.the-history-page-says-what-it-is-waiting-for · The History page says why it shows no rows
 **While** the History page has no rows to show, **the system shall** say why, in one line: `Loading your chats…` until both lists, and which playbook each row is about, have been read; `Chat history is not available in this workspace.` when the workspace has no case list to read; `Your chats could not be loaded. Try again in a moment.` when both reads failed; and `Your chats will appear here` when the person has no conversation, or the search line of chat-thread.r.the-history-page-search when a search matched none.
@@ -727,33 +785,47 @@ menu leaves Pin out, to match the enterprise chat's page. A second write refused
 nothing, so a second press looks lost. A rename from a row is the same dialog as the header's, and
 renames the case (chat-thread.rename.r.the-menu-item-only-opens-the-box).
 
-#### chat-thread.r.deleting-a-listed-chat-is-for-ever · Delete chat erases the conversation and its messages for good
-**When** somebody confirms `Delete chat` on a listed conversation — the question reads `This will permanently delete this chat and its messages. This can’t be undone.` — **the system shall** delete the platform case behind it, say `Chat deleted.`, read every list again, and, when it was deleted from the rail while it was the conversation on screen, move to New Chat; Cancel, Escape or a click outside the question **shall** delete nothing.
+#### chat-thread.r.deleting-a-listed-chat-is-for-ever · Delete chat erases the conversation and its messages for good, and an already-gone chat is said to be gone
+**When** somebody confirms `Delete chat` on a listed conversation — the question reads `This will permanently delete this chat and its messages. This can’t be undone.`, and the same question is the open conversation's own title-menu Delete on the playbook, request and home chats — **the system shall** delete the platform case behind it, say `Chat deleted.`, read every list again, and, when it was deleted from the rail while it was the conversation on screen, move to New Chat; when the delete comes back as a failure and a read of that chat finds no case, because another tab deleted it first, **the system shall** say `This chat is already gone.` instead, read every list again and move off the conversation, while a read that finds the chat, or one that fails, **shall** leave the platform's own failure sentence; Cancel, Escape or a click outside the question **shall** delete nothing.
 
 ```rule
 id: chat-thread.r.deleting-a-listed-chat-is-for-ever
 ears: event
 uses: []
-cases: []
+cases: [deleted-link]
 states: []
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-30.a-delete-that-finds-the-chat-gone-says-so
 questions: [q.chat-history-delete-is-permanent]
 examples: [chat-thread.x.deleting-a-listed-chat-is-for-ever]
-proofs: []
+proofs: [proof.chat-delete-a-chat-already-gone-says-so]
 sources:
   - fe:clavia/history/chatRowActions.tsx "export const DELETE_CHAT_TITLE = 'Delete chat'"
   - fe:clavia/history/chatRowActions.tsx "export const DELETE_CHAT_LEAD = 'This will permanently delete this chat and its messages. This can’t be undone.'"
-  - fe:clavia/history/chatRowActions.tsx "await actions.remove(deleting.caseId)"
+  - fe:clavia/history/chatRowActions.tsx "await actions.remove(caseId)"
   - fe:clavia/history/chatRowActions.tsx "'Chat deleted.',"
+  - fe:clavia/history/chatRowActions.tsx "return CHAT_ALREADY_GONE"
+  - fe:clavia/chat/caseControls.tsx "await actions.remove(caseId)"
+  - fe:data/chatCase.ts "export const CHAT_ALREADY_GONE = 'This chat is already gone.'"
   - fe:data/chatCase.ts "export const deleteParameters = (caseId: string) => ({ object_type: CASE_OBJECT, entityId: caseId })"
 ```
 
 The PM did not say a chat's delete is for good; the enterprise chat's is, and the code copies it.
-Deleting data is a one-way door, so it is asked as q.chat-history-delete-is-permanent. The two
-delete decisions in this book, dec.2026-10-28.delete-is-a-hard-delete and
-dec.2026-10-30.delete-is-reversible-for-now, are about a request, not a chat, and neither reaches
-this.
+Deleting data is a one-way door, so it is asked as q.chat-history-delete-is-permanent, and the
+answer she gave on 2026-11-18 settles it. The two delete decisions in this book,
+dec.2026-10-28.delete-is-a-hard-delete and dec.2026-10-30.delete-is-reversible-for-now, are about a
+request, not a chat, and neither reaches this.
+
+**What the screen says when the chat is already gone** is
+dec.2026-11-30.a-delete-that-finds-the-chat-gone-says-so, engineering's call on 2026-11-30: a
+conversation whose row another tab already deleted leaves a stale row behind, and a second delete of
+it comes back as a failure, whose raw platform words name an internal URL and a request id instead of
+what happened. Both delete paths read the chat again by the id they were aimed at and say
+`This chat is already gone.` when that read lands and finds no case, read every list again and leave
+the conversation; a read that finds the chat, or one that fails, keeps the platform's own sentence,
+which is the refusal a person may really have earned.
+conv.deleted-link.r.a-deleted-link-reads-as-deleted is the PM answer behind this, and
+qa.flow.chat-threads.delete-not-found-stale-row is the case that checks it.
 
 #### chat-thread.r.the-lists-are-read-again · The lists are read again when a conversation may have moved
 **When** the browser window comes back into focus, the agent starts or stops answering, a conversation is opened that the rail's lists do not hold yet, or a pin, rename or delete has been written, **the system shall** read the rail's lists and the History page's again, so a conversation just started or just written to takes its place at the top; for a conversation opened and not listed it **shall** do this once, so a read that still lacks it does not repeat.
@@ -796,7 +868,7 @@ sources:
   - fe:clavia/chat/chatStore.ts "meta: 'now'"
   - fe:clavia/chat/chatStore.ts "meta: 'now',"
   - fe:clavia/projects/ProjectPage.tsx "meta: 'now',"
-  - fe:clavia/templates/TemplatePage.tsx "meta: 'now',"
+  - fe:clavia/templates/use/UseTemplatePage.tsx "meta: 'now',"
 ```
 
 Until 2026-10-31 the rail printed it beside each of this store's rows, so the rail could not tell a
@@ -1059,6 +1131,23 @@ proof: none
 ```
 
 ```example
+id: chat-thread.x.a-legal-admin-reads-a-templates-conversation
+rules: [chat-thread.r.a-templates-conversation-is-read-by-its-templates-people]
+case: who-may
+states: []
+given:
+  - Ana started the New Chat in which Clavia described "Mutual NDA (UK)", which Roger Bennett owns; Ana never shared the chat
+  - Asha is a Legal Admin who is on no share list of it; Matt Rivera is on its share list as Commenter
+  - Ana also has a conversation about termination that is no template's
+when: Asha and Matt open the template's conversation, and Asha looks for Ana's termination conversation
+then:
+  - Asha reads the template's conversation and may send in it; Matt reads it and cannot send
+  - Asha has no route to the termination conversation, which only Ana reads until she shares it
+  - read back: Asha reloads History from the template and the template's conversation opens again
+proof: none
+```
+
+```example
 id: chat-thread.x.only-the-starter-may-read-it
 rules: [chat-thread.r.only-the-starter-may-read-it]
 case: who-may
@@ -1217,7 +1306,7 @@ given:
   - Ana has seventy conversations with the agent, none pinned
 when: she opens the History page and scrolls to the foot of Recents, twice
 then:
-  - Recents shows thirty, then sixty, then seventy, with Loading more… under the list while each next part is read
+  - Recents shows thirty, then sixty, then seventy, with the ring with the words Loading more… beside it under the list while each next part is read
   - after the seventieth nothing more is read
 proof: none
 ```
@@ -1366,7 +1455,7 @@ proof: none
 ```
 
 #### chat-thread.r.a-hidden-section-address-opens-new-chat · An address in a section hidden this phase opens New Chat
-**When** the browser opens an address in a section hidden this phase (Templates, Agents, Vault, Contracts or Projects: the section's own page or any page under it), typed, bookmarked or returned to after sign-in, **the system shall** open New Chat at `/` in its place, so nobody lands on a page the menu hides; the sections not hidden (New Chat, a conversation, History, Playbooks, Intake and a request, Review, Settings) **shall** open as addressed, including after sign-in. Sign-in's return to the address someone started from is unchanged. A section that comes back into scope opens as addressed again.
+**When** the browser opens an address in a section hidden this phase (Agents, Vault, Contracts or Projects: the section's own page or any page under it), typed, bookmarked or returned to after sign-in, **the system shall** open New Chat at `/` in its place, so nobody lands on a page the menu hides; the sections not hidden (New Chat, a conversation, History, Playbooks, Templates and a template, Intake and a request, Review, Settings) **shall** open as addressed, including after sign-in. Sign-in's return to the address someone started from is unchanged. A section that comes back into scope opens as addressed again.
 
 ```rule
 id: chat-thread.r.a-hidden-section-address-opens-new-chat
@@ -1375,13 +1464,19 @@ uses: []
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-26.templates-is-in-the-menu-now
 questions: [q.chat-thread-start-hidden-section-address]
 examples: [chat-thread.x.nishtha-signs-in-on-a-contracts-address]
 proofs: []
 sources:
   - pm:answers.md "an address in a section hidden this phase opens New Chat"
+  - pm:request-2026-11-26-templates.md "(The PRD today hides Templates this phase; that rule is lifted.)"
 ```
+
+**Templates left the hidden list on 2026-11-26.** The Templates request makes Templates a menu item
+between Playbooks and Intake, shown to everyone signed in, and lifts the rule that hid it
+(dec.2026-11-26.templates-is-in-the-menu-now, which reverses LB-573 for Templates only). So
+`/templates` and a template's own address open as addressed; the other four sections stay hidden.
 
 Moved here from chat-thread.start on 2026-11-14, when that page was removed with the Vault's Ask Clavia (chg.2026-11-14.vault-ask-goes-with-the-vault): it says what any address opens, so it belongs to the app's frame, beside chat-thread.r.the-screens-follow-the-persons-own-access, and not to one action.
 
@@ -1395,7 +1490,49 @@ given:
 when: she opens the app at that address and signs in
 then:
   - New Chat opens, at `/`, and not the Contracts page
-  - read back: the address bar reads `/`; opening `/intake/RQ-1` or `/playbooks` the same way opens that page as addressed
+  - read back: the address bar reads `/`; opening `/intake/RQ-1`, `/playbooks` or `/templates` the same way opens that page as addressed
+proof: none
+```
+
+#### chat-thread.r.the-name-menu-closes-on-a-second-press · A second press on the conversation's name closes its name menu
+**When** a person presses the conversation's name while its name menu is already open, **the system shall** close that menu, as a press outside it or Escape already does, so the press that opened the menu is the press that closes it.
+
+```rule
+id: chat-thread.r.the-name-menu-closes-on-a-second-press
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-30.the-name-menu-closes-on-a-second-press
+questions: []
+examples: [chat-thread.x.a-second-press-on-the-name-closes-its-menu]
+proofs: [proof.chat-name-menu-closes-on-a-second-press]
+sources:
+  - pm:engineering-2026-11-30-lb-1329.md "A second press on the button that opened a menu closes it."
+```
+
+**It is the key the app already uses elsewhere.** A filter menu closes on "a second click on the
+filter" (legal-template.r.a-filter-menu-closes) and a Repository chip's menu on "a second click on
+its chip" (legal-repository-document.r.chips-or-within-and-across), both from the PM's own answers,
+and engineering settled on 2026-11-30 that the same press closes the name menu
+(dec.2026-11-30.the-name-menu-closes-on-a-second-press). What the name menu holds is unchanged: Pin,
+Mark as unread, Rename and Delete, the second of which is still a stub
+(screen.title.mark-unread), and a press on another control that opens its own menu is that other
+control's own business.
+
+```example
+id: chat-thread.x.a-second-press-on-the-name-closes-its-menu
+rules: [chat-thread.r.the-name-menu-closes-on-a-second-press]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - actor.lawyer Ana is reading one of her own conversations, with no menu open
+when: she presses the conversation's name, then presses the same name again
+then:
+  - the first press opens the name menu under the name
+  - the second press closes it, and no menu is in the page, read at once and again after 800 ms
+  - read back: a third press opens it again, and the name reads the same words throughout
 proof: none
 ```
 
@@ -1403,7 +1540,7 @@ proof: none
 | verb | action | source |
 |---|---|---|
 | create | chat-thread.start | fe:clavia/chat/chatStore.ts "start: (text) => {" |
-| create | chat-thread.seed | fe:clavia/templates/TemplatePage.tsx "const id = seed({" |
+| create | chat-thread.seed | fe:clavia/templates/use/UseTemplatePage.tsx "const id = seed({" |
 | create | chat-thread.playbook-thread | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const id = playbookThread(pb)" |
 | update | chat-thread.rename | fe:clavia/chat/ThreadScreen.tsx "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}" |
 | delete | chat-thread.remove | fe:clavia/chat/ThreadScreen.tsx "label: 'Delete'," |
@@ -1414,6 +1551,13 @@ proof: none
 | merge | n/a: never merged. Nothing anywhere folds two conversations into one; the only write that takes a conversation out of the list is the delete | fe:clavia/chat/chatStore.ts "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) }))," |
 | ask | chat-thread.ask | fe:clavia/chat/chatStore.ts "ask: (threadId, text) => {" |
 | create | chat-thread.request-thread | fe:clavia/chat/chatStore.ts "requestThread: () => {" |
+| compose-an-ask | chat-thread.compose-an-ask | pm:request-2026-11-28-chat-composer-and-prompts.md "The chat composer is the main input surface in Clavia." |
+| attach | chat-thread.attach-context | pm:request-2026-11-28-chat-composer-and-prompts.md "Items: Upload files, Upload folder, Add from Repository, then SharePoint, Google Drive, OneDrive, Dropbox" |
+| tag | chat-thread.tag-in-an-ask | pm:request-2026-11-28-chat-composer-and-prompts.md "Typing @ opens a menu at the cursor, opening downward and kept on screen." |
+| improve | chat-thread.improve-an-ask | pm:request-2026-11-28-chat-composer-and-prompts.md "Shortcuts: Cmd+J runs it. Cmd+Z straight afterwards restores the original text." |
+| prompts | chat-thread.use-the-prompt-library | pm:request-2026-11-28-chat-composer-and-prompts.md "Pinned prompts sit above a divider and the rest below it." |
+| pick | chat-thread.pick-a-model | pm:answers.md "picker under the box like the prototype (Auto + tenant's enabled models)" |
+| dictate | chat-thread.dictate-an-ask | pm:answers.md "Make mic working" |
 | redline | chat-thread.redline-against-a-playbook | pm:request-2026-11-18-chat-prd.md "R-1 Playbook redline (flows 1 to 3)" |
 | pack | chat-thread.build-a-deal-review-pack | pm:request-2026-11-18-chat-prd.md "R-2.1 Build four artifacts from the redline as it stands" |
 | edit | chat-thread.edit-a-document | pm:request-2026-11-18-chat-prd.md "R-4 Edit a document (flow 7)" |
@@ -1423,6 +1567,7 @@ proof: none
 | compare | chat-thread.compare-two-versions | pm:request-2026-11-18-chat-prd.md "R-5 Compare two versions (flow 15)" |
 | calendar | chat-thread.build-a-renewal-calendar | pm:request-2026-11-18-chat-prd.md "R-9 Renewal calendar (flows 9 and 10)" |
 | actionables | chat-thread.gather-my-actionables | pm:request-2026-11-18-chat-prd.md "R-10 My actionables (flow 8)" |
+| template | chat-thread.template-thread | pm:request-2026-11-26-templates.md "Opens the template's conversation with the template beside it. Same as Playbook." |
 
 **The fourth create row is a maker nothing reaches.**
 `requestThread` makes the conversation the intake flow answers — the only handle shape that points at
@@ -1455,14 +1600,29 @@ chat-thread.ask.r.dispatch-is-by-prefix, which now has nothing to dispatch.
 | chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold | the title menu offers Pin and Mark as unread, and the More menu offers Pin chat and Archive, so a reader is told a conversation can be pinned, marked unread and archived — and is told the first of those twice, from two menus, in the same word | `interface Thread` declares a handle, a name, a line of text and the turns, and nothing else, so not one of the three can be recorded on a conversation of the chat store. There, Mark as unread shows a message and changes nothing, and since 2026-10-31 both Pins and Archive are drawn off with a reason and cannot be picked. Only a conversation the agent answers can be pinned and archived, and that writes the platform case behind it, not this record. **The two sources no longer disagree about what should be true**: the PM settled it in favour of the menus, and all three are to be built (chat-thread.r.pin-unread-and-archive-are-real). This row is kept for the record of how they came to agree, and because the second half of it is still exactly what the code does with this record | q.chat-thread-has-no-pin-unread-or-archive | fe:clavia/chat/ThreadScreen.tsx "{ label: 'Pin', icon: 'pin', keyHint: 'P', disabled: true" · fe:clavia/chat/ThreadScreen.tsx "run: () => toast('Marked unread.')" · fe:clavia/chat/ThreadScreen.tsx "{ label: 'Pin chat', icon: 'pin', disabled: true" · fe:clavia/chat/types.ts "id: string" · fe:clavia/chat/types.ts "title: string" · fe:clavia/chat/types.ts "meta: string" · fe:clavia/chat/types.ts "messages: Message[]" |
 | chat-thread.conflict.a-clause-holds-several-of-their-edits | chat-thread.compare-two-versions.x.a-counterpartys-version-is-compared and chat-thread.compare-two-versions.x.a-comparison-reply-lists-the-clauses: one entry in the change list per clause they touched | the shared Chat prototype makes one tracked change per edit, so one clause can hold several, and Context counts them per clause | q.chat-thread-compare-two-versions-one-change-per-clause-or-several | n/a: the book's examples carry no source of their own; the prototype is not in this repo, so it is not quoted |
 | chat-thread.conflict.a-second-message-is-taken-while-a-job-runs | chat-thread.ask.r.one-typed-message-at-a-time: a second typed Send is refused while a reply runs, and keeps the words | the shared Chat prototype's composer never waits: Send and Enter start a second job while the first runs | q.chat-thread-a-second-message-while-a-job-runs | n/a: the book's rule quotes the code on its own page; the prototype is not in this repo, so it is not quoted |
+| chat-thread.conflict.who-reads-a-templates-conversation | chat-thread.r.only-the-starter-may-read-it, with the grant of dec.2026-10-31.chat-sharing-follows-the-enterprise-chat: only the person who started a conversation reads it, no role is a route in, and sharing is a grant the starter makes, of Admin, Contributor or Commenter | a template's conversation is read by the template's owner, Legal Admins and the people shared on it as Editor or Commenter, and it is shared by the owner, a chat Admin or a Legal Admin (the Templates request, B1.1 and §3.2) | q.chat-thread-who-may-read-a-templates-conversation, answered on 2026-11-27: on a template's conversation the Templates request holds, carried by dec.2026-11-27.a-templates-people-read-its-conversation | pm:request-2026-11-26-templates.md "The template's owner, Legal Admins, and people shared as Editor (Admin or Contributor in chat share)." |
 | chat-thread.conflict.a-job-renames-the-conversation | chat-thread.start.r.title-is-cut-at-38: a conversation is named from its first message | the shared Chat prototype renames the conversation after each job's output, and adds a History entry for it | q.chat-thread-a-job-names-the-conversation-after-its-output | n/a: the book's rule quotes the code on its own page; the prototype is not in this repo, so it is not quoted |
 | chat-thread.conflict.a-matching-position-is-called-on-position | chat-turn.show-tracked-changes-on-a-document.r.the-editor-says-what-every-playbook-position-did: the states are Redlined, Matches and Not found | the shared Chat prototype labels the second state On position | q.chat-thread-a-position-that-matches-is-called-matches | pm:request-2026-11-18-chat-prd.md "Context menu lists every playbook position with its status for this document (Redlined, Matches, Not found)." |
 | chat-thread.conflict.the-deck-drops-a-slide | chat-turn.build-a-deck.r.the-packs-deck-is-five-slides-in-a-fixed-order: five slides, in one order | the shared Chat prototype leaves out the medium and low slide when there is no high risk or nothing else, so a deck can have four slides, and its last slide is called Decisions for this meeting | q.chat-thread-build-a-deal-review-pack-always-five-slides | pm:request-2026-11-18-chat-prd.md "R-2.3 Deck slides: title, where we stand" |
-| chat-thread.conflict.which-chat-runs-the-jobs | the live Clavia agent, which New Chat runs (chat-thread.r.how-chat-reaches-the-ai-flows), never judges a document against a playbook, the law or the market outside Word: a document someone sends for legal to look at goes to intake-drafting, not to a review | the PM's Chat PRD makes New Chat the one place for the common legal jobs, and five of them judge a document: redline it against a playbook, edit it, compare two versions, write a memo on it and pull its issues list | n/a: today's code against the target, named and not asked. The PM ruled the Chat PRD is the target and the pages already here stay as today (pm:request-2026-11-18-chat-prd.md "It is the target, and the pages already there stay as they are."), and no PM answer stands behind the agent's line, so the line is changed by the job tickets' agent work. Who may run a job is q.chat-thread-who-may-run-a-job | be:entities/ai_agent/clavia_agent_891.json "judging it against a playbook, the law or the market is legal's, so outside Word you never do that yourself" · be:entities/ai_agent/clavia_agent_891.json "is such a need, not one for you to review" · pm:request-2026-11-18-chat-prd.md "One entry point for the common legal jobs: review, draft, edit, compare, summarise, track dates, triage asks." · pm:request-2026-11-18-chat-prd.md "R-1.1 On Send with a contract and a playbook, show steps: read file, split into clauses, check N playbook positions, draft M tracked changes." · pm:request-2026-11-18-chat-prd.md "R-8 Memo and issues list from a document (flows 13 and 14)" |
-| chat-thread.conflict.a-summary-is-set-against-a-playbook | the live Clavia agent, which New Chat runs (chat-thread.r.how-chat-reaches-the-ai-flows), never judges a document against a playbook outside Word | a contract summary ends with the points where the contract differs from the current playbook (chat-turn.write-a-document.r.a-contract-summary-has-one-shape), so the summary job sets the contract against a playbook in New Chat. chat-thread.conflict.which-chat-runs-the-jobs names the five other jobs that do | n/a: today's code against the target, named and not asked, for the same reason as chat-thread.conflict.which-chat-runs-the-jobs: the PM ruled the Chat PRD is the target (pm:request-2026-11-18-chat-prd.md "It is the target, and the pages already there stay as they are."), so the line is changed by the summary ticket's agent work | be:entities/ai_agent/clavia_agent_891.json "judging it against a playbook, the law or the market is legal's, so outside Word you never do that yourself" · pm:request-2026-11-18-chat-prd.md "R-7.1 Produce a summary document: header block (agreement, parties, status, prepared by), overview, key terms, dates, obligations, points that differ from the current playbook." |
+| chat-thread.conflict.which-chat-runs-the-jobs | the live Clavia agent, which New Chat runs (chat-thread.r.how-chat-reaches-the-ai-flows), never judges a document against a playbook, the law or the market outside Word: a document someone sends for legal to look at goes to intake-drafting, not to a review | the PM's Chat PRD makes New Chat the one place for the common legal jobs, and five of them judge a document: redline it against a playbook, edit it, compare two versions, write a memo on it and pull its issues list | n/a: today's code against the target, named and not asked. The PM ruled the Chat PRD is the target and the pages already here stay as today (pm:request-2026-11-18-chat-prd.md "It is the target, and the pages already there stay as they are."), and no PM answer stands behind the agent's line, so the line is changed by the job tickets' agent work. Who may run a job is q.chat-thread-who-may-run-a-job | be:entities/ai_agent/clavia_agent_2919.json "judging it against a playbook, the law or the market is legal's, so outside Word you never do that yourself" · be:entities/ai_agent/clavia_agent_2919.json "is such a need, not one for you to review" · pm:request-2026-11-18-chat-prd.md "One entry point for the common legal jobs: review, draft, edit, compare, summarise, track dates, triage asks." · pm:request-2026-11-18-chat-prd.md "R-1.1 On Send with a contract and a playbook, show steps: read file, split into clauses, check N playbook positions, draft M tracked changes." · pm:request-2026-11-18-chat-prd.md "R-8 Memo and issues list from a document (flows 13 and 14)" |
+| chat-thread.conflict.a-summary-is-set-against-a-playbook | the live Clavia agent, which New Chat runs (chat-thread.r.how-chat-reaches-the-ai-flows), never judges a document against a playbook outside Word | a contract summary ends with the points where the contract differs from the current playbook (chat-turn.write-a-document.r.a-contract-summary-has-one-shape), so the summary job sets the contract against a playbook in New Chat. chat-thread.conflict.which-chat-runs-the-jobs names the five other jobs that do | n/a: today's code against the target, named and not asked, for the same reason as chat-thread.conflict.which-chat-runs-the-jobs: the PM ruled the Chat PRD is the target (pm:request-2026-11-18-chat-prd.md "It is the target, and the pages already there stay as they are."), so the line is changed by the summary ticket's agent work | be:entities/ai_agent/clavia_agent_2919.json "judging it against a playbook, the law or the market is legal's, so outside Word you never do that yourself" · pm:request-2026-11-18-chat-prd.md "R-7.1 Produce a summary document: header block (agreement, parties, status, prepared by), overview, key terms, dates, obligations, points that differ from the current playbook." |
 | chat-thread.conflict.the-agent-reads-none-of-the-outside-places | chat-thread.gather-my-actionables.r.each-place-is-read-through-a-connection: the actionables job reads the asks that name the person in Slack, Gmail and DocuSign | the Clavia agent as saved in this repo has no tool that reads Slack, Gmail or DocuSign. Its tools are reading playbooks, asking a question, reading a file, making a playbook, searching the web and making a document, and its other capabilities are the code sandbox and skills. This is version 124, saved on 2026-11-06, and `backend/` is behind the live agent | n/a: today's code against the target, named and not asked. The PM ruled the Chat PRD is the target and the pages already here stay as today (pm:request-2026-11-18-chat-prd.md "It is the target, and the pages already there stay as they are."), so the reads are the work of the job's tickets | be:docs/agents/clavia-agent.md "createDocxOrPdf (built-in, editable document)" · be:docs/agents/clavia-agent.md "Other capabilities on: executeCodeInSandbox, loadSkill" · be:docs/agents/clavia-agent.md "Version 124 (draft, 2026-11-06, the LB-499 export" · pm:request-2026-11-18-chat-prd.md "R-10.1 Gather asks that mention the user across Slack, Gmail, DocuSign, Intake and Clavia." |
 
 ## 14. Open questions
+
+```question
+id: q.chat-thread-who-may-read-a-templates-conversation
+blocks: [chat-thread.conflict.who-reads-a-templates-conversation]
+ask: The answer of 2026-10-27 says only the person who started a conversation may read it, and sharing is a grant the starter makes, so no role is a route in. The Templates request says a template's conversation is read by the template's owner, Legal Admins, and the people shared on the template as Editor or Commenter, and that a chat Admin or a Legal Admin may share it. A Legal Admin who never was shared on it, and a template's owner who did not start the chat (a template made in someone else's chat), are the cases where the two give different answers. Which holds on a template's conversation?
+options: [on a template's conversation the Templates request holds: the template's owner, Legal Admins and the people on its one share list read it, and the owner, Legal Admins and the Editors send as B1.1 says; every other conversation keeps the starter-only rule (recommended) | the starter-only rule holds everywhere: a Legal Admin or an owner who did not start the chat reads a template's conversation only once the starter shares it | the Templates request holds everywhere: a Legal Admin may read every conversation]
+recommended: on a template's conversation the Templates request holds: the template's owner, Legal Admins and the people on its one share list read it, and the owner, Legal Admins and the Editors send as B1.1 says; every other conversation keeps the starter-only rule
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "on a template's conversation the Templates request holds: the template's owner, Legal Admins and the people on its one share list read it, and the owner, Legal Admins and the Editors send as B1.1 says; every other conversation keeps the starter-only rule". Carried by dec.2026-11-27.a-templates-people-read-its-conversation and chat-thread.r.a-templates-conversation-is-read-by-its-templates-people
+```
 
 ```question
 id: q.chat-is-not-stored
@@ -1690,9 +1850,9 @@ recommended: the reply says which input is gone or is not theirs to open, and ru
 default_if_no_answer: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another
 door: two-way
 level: edge
-who: the PM, Apoorva Ankit
-status: open
-answer: none
+who: [engineering]
+status: answered
+answer: the recommended option, decided by engineering (Harshal Kotti) on 2026-11-30: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another. Atlas LB-1187, where a redline against a put-away playbook did not say it was gone. Carried by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs
 ```
 
 ```question

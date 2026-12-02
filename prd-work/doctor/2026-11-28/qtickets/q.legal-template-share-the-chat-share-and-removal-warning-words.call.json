@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What the warning says when a shared chat changes access",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe PM answers this. Sharing a chat, or removing someone, also changes who sees the templates made in it. People need plain words telling them so before they press the button.\n\n**Question for the PM**\nThe warning about a shared chat names one template being shared. What does it say when the chat is shared? And when someone is removed or their role changes?\nA. Chat share says \"Sharing this chat also shares <names>, made in it\". Removal or role change says \"This also changes access to <other names>, made in the same chat\".\nB. The same \"Sharing <name> also shares <other names>, made in the same chat.\" in every case, naming the template the person opened from.\nC. Chat share: \"This chat made <names>. Sharing it shares them too.\" Removal or role change: the same words as a share.\n\n**Done when**\n- The PM picks one option\n- The answer is saved in the book\n\n**Where it stands**\nThe book recommends option A. Chat share says \"Sharing this chat also shares <names>, made in it\". Removal or role change says \"This also changes access to <other names>, made in the same chat\".\n\n**For the developer**\n- Book question q.legal-template-share-the-chat-share-and-removal-warning-words, a two-way door\n- Answered by product\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-share-the-chat-share-and-removal-warning-words`\n\nBook text version: 2842a80587a7\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "medium",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-share-the-chat-share-and-removal-warning-words"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-share-the-chat-share-and-removal-warning-words"
+      }
+    ]
+  }
+}

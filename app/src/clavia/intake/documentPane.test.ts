@@ -154,7 +154,9 @@ describe('the version’s stored text, one component for both settings (VersionT
     for (const mode of [true, false]) expect(draw(cmp, mode)).toBe('<div class="doc-page rqp-page"><p class="doc-p rqp-rl">a <ins>b</ins></p></div>')
     const file = { file: 'v1.pdf' } as unknown as LiveVersion
     expect(draw(file, false)).toContain('This version is the file “v1.pdf”. Download it to read it.')
-    expect(draw(file, true, true)).toContain('Reading the words of this version…')
+    // a document still opening says so in words, as the prototype's panel does (LB-571)
+    const waiting = draw(file, true, true)
+    expect(waiting).toContain('<div class="rqp-loading" role="status">Reading the words of this version…</div>')
   })
 })
 

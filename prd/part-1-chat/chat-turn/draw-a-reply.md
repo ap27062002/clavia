@@ -32,7 +32,7 @@ Every reply of the agent is drawn the same way, in five parts. While it runs, it
 ## 2. Rules
 
 #### chat-turn.draw-a-reply.r.every-reply-has-the-same-five-parts · Every reply is built the same way: what it is doing, what it did, the result with citations, a card per output, and what to do next
-**The system shall** build every reply of the assistant from the same five parts, in order: one line saying what Clavia is doing; a collapsible step list, "Worked on...", with each step's status and timing; the result in plain prose, with every claim carrying a small clause chip that jumps to that spot in the panel; one card per artifact the turn produced, with its icon, title, type, formats and an Open toggle; and a Suggestions list of between two and six follow-ups.
+**The system shall** build every reply of the assistant from the same five parts, in order: one line saying what Clavia is doing; a collapsible step list, "Worked on...", with each step's status and timing; the result in plain prose, with every claim carrying a small clause chip that jumps to that spot in the panel; one card per artifact the turn produced, with its icon, title, type, formats and an Open toggle; and a Suggestions list of between two and six follow-ups. A reply in a template flow (Describe, Upload, Extract, Edit with Chat) differs in two parts only, as the Templates request says: its step list is the design's "Reasoned over the results · …" line, which opens to the list (conv.template-drafting.r.working-steps-name-what-and-the-result), not "Worked on..."; and it carries up to three suggestions (conv.template-drafting.r.up-to-three-suggestions), or none rather than filler (conv.template-drafting.r.none-rather-than-filler).
 
 ```rule
 id: chat-turn.draw-a-reply.r.every-reply-has-the-same-five-parts
@@ -48,6 +48,9 @@ proofs: []
 sources:
   - pm:request-2026-11-18-chat-prd.md "**Reply anatomy.** Every AI reply follows the same pattern:"
   - pm:request-2026-11-18-chat-prd.md "list of 2 to 6 follow-ups. Clicking one sends it as a user message."
+  - pm:request-2026-11-26-templates.md "While Clavia works, its reply shows the steps it is taking (the design's "
+  - pm:request-2026-11-26-templates.md "Up to three, under Clavia's reply, after a template is made and after each Edit with Chat change."
+  - pm:request-2026-11-26-templates.md "changed only where this description says"
 ```
 
 **The target, beside what is built.** The steps, the citations and the card are already fields of a

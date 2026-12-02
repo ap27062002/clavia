@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "title": "What the warning says when a shared chat changes access",
+ "why": "The PM answers this. Sharing a chat, or removing someone, also changes who sees the templates made in it. People need plain words telling them so before they press the button.",
+ "question": "The warning about a shared chat names one template being shared. What does it say when the chat is shared? And when someone is removed or their role changes?",
+ "options": [
+  "Chat share says \"Sharing this chat also shares <names>, made in it\". Removal or role change says \"This also changes access to <other names>, made in the same chat\".",
+  "The same \"Sharing <name> also shares <other names>, made in the same chat.\" in every case, naming the template the person opened from.",
+  "Chat share: \"This chat made <names>. Sharing it shares them too.\" Removal or role change: the same words as a share."
+ ],
+ "done_when": [
+  "The PM picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "The book recommends option A. Chat share says \"Sharing this chat also shares <names>, made in it\". Removal or role change says \"This also changes access to <other names>, made in the same chat\".",
+ "details": [
+  "Book question q.legal-template-share-the-chat-share-and-removal-warning-words, a two-way door",
+  "Answered by product",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-share-the-chat-share-and-removal-warning-words"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-share-the-chat-share-and-removal-warning-words",
+ "feature": "feat.template-review",
+ "key": "question:q.legal-template-share-the-chat-share-and-removal-warning-words",
+ "priority": "medium"
+}

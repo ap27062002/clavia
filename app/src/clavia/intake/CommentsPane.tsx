@@ -121,6 +121,7 @@ import {
   personName,
   type People,
 } from '@/data'
+import { RingNote } from '@/clavia/shared/Ring'
 
 /* ── the words a thread is about, marked in the document ───────────────────── */
 
@@ -586,7 +587,8 @@ function useMentionPicker({
           sub: u.email,
           face: <Face name={u.name} className="pb-av mx-ap-av" />,
         }))}
-        empty={people.loading ? 'Loading people…' : people.error ? 'Could not load the people of this app.' : 'Nobody else uses this app yet.'}
+        empty={people.error ? 'Could not load the people of this app.' : 'Nobody else uses this app yet.'}
+        loading={people.loading ? 'Loading people…' : undefined}
         onPick={pick}
         onClose={() => setAt(null)}
       />
@@ -2263,8 +2265,9 @@ export function CommentsPane({
               {visibleElsewhere.map((c) => card(c, true))}
             </>
           )}
-          {loading && !error && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
+          {loading && !error && total === 0 && <RingNote label="Loading the comments…" />}
           {error && total === 0 && <p className="rqp-cp-none">The comments could not be loaded: {error}</p>}
+          {!loading && !error && !rolesKnown && total === 0 && <RingNote label="Loading the comments…" />}
           {!loading && !error && rolesKnown && total === 0 && <CommentsEmpty anchorable={anchorable} canStart={mayStartComment(legal, writing)} writing={writing} />}
           {total > 0 && visibleHere.length === 0 && visibleElsewhere.length === 0 && <p className="rqp-cp-none">{noMatch}</p>}
         </div>
@@ -2336,9 +2339,10 @@ export function CommentsPane({
         )}
         {draft && !draft.quote ? draftCard : null}
 
-        {loading && !error && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
+        {loading && !error && total === 0 && <RingNote label="Loading the comments…" />}
         {/* the empty state steps aside while a first comment is being written */}
         {error && total === 0 && <p className="rqp-cp-none">The comments could not be loaded: {error}</p>}
+        {!loading && !error && !rolesKnown && total === 0 && !draftCard && <RingNote label="Loading the comments…" />}
         {!loading && !error && rolesKnown && total === 0 && !draftCard && <CommentsEmpty anchorable={anchorable} canStart={mayStartComment(legal, writing)} writing={writing} />}
         {total > 0 && visibleHere.length === 0 && visibleElsewhere.length === 0 && <p className="rqp-cp-none">{noMatch}</p>}
       </div>

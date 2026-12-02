@@ -57,13 +57,18 @@ sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "When someone asks Clavia to create a request without saying what it's for, Clavia replies with two options:"
   - pm:request-2026-11-21-slack-form-and-updates.md "type the details in the conversation;"
   - pm:request-2026-11-21-slack-form-and-updates.md "fill in the request form."
+  - pm:request-2026-11-28-slack-message-formats.md "just give the hyperlink in the text for the from."
   - proto:slack-v2/slack.html "What do you need? Tell me about it here, with the counterparty and any document, or fill in the form if that’s easier."
 ```
 
-How it looks: one reply in the thread, one sentence that names both ways (tell it here, with the
-counterparty and any document, or fill in the form), and one button under it. Typing needs no
-button: the person just replies. The button reads Fill in the request form, from her words, where
-the prototype says only Fill in the form.
+Since 2026-11-28, in Slack, the two ways come as one plain reply, with no box, no title and no
+button, in a colleague's words. It names both ways in its sentence, tell it here, with the
+counterparty and any document, or fill in the form, and the words for the form are a link to it
+(dec.2026-11-28.four-slack-messages-are-plain). Typing needs nothing: the person just replies. An
+example only: What do you need? Tell me here, with the counterparty and any document, or fill in
+the request form if that's easier, with only the word "form" as the link. Until then the form
+was a button under the sentence, Fill in the request form. Teams does the same since 2026-11-30
+(legal-request.offer-two-ways-to-ask.r.the-same-two-ways-in-teams).
 
 #### legal-request.offer-two-ways-to-ask.r.typed-details-are-the-ask · Details typed after the options are taken as the ask
 **When** the person answers the two options by typing the details in the thread, **the system shall** take that message as the ask and hand it to legal-request.read-channel-ask.
@@ -104,7 +109,7 @@ sources:
 ```
 
 #### legal-request.offer-two-ways-to-ask.r.the-form-option-opens-the-form · The form option opens the Slack request form
-**When** the person picks the form option, **the system shall** open the Slack request form through legal-request.open-slack-form, carrying the thread the two options were offered in, so the request it makes answers in that thread and stays joined to it.
+**When** the person picks the form option, in Slack by following the form link in Clavia's sentence, **the system shall** open the Slack request form through legal-request.open-slack-form, carrying the thread the two options were offered in, so the request it makes answers in that thread and stays joined to it.
 
 ```rule
 id: legal-request.offer-two-ways-to-ask.r.the-form-option-opens-the-form
@@ -124,7 +129,7 @@ sources:
 ```
 
 #### legal-request.offer-two-ways-to-ask.r.what-counts-as-asking-to-create · What counts as asking to create a request with no subject
-**When** a message tags Clavia, **the system shall** treat it as an ask to create a request with no subject when it asks for a request and names no counterparty, document or question, so "create a request" or "I need legal" gets the two options, and **shall** read anything else as an ask in the usual way; a tag with no other words gets no options and is asked what the person needs (legal-request.offer-two-ways-to-ask.r.a-bare-tag).
+**When** a message tags Clavia, **the system shall** treat it as an ask to create a request with no subject when it asks for a request and names no counterparty, document, kind of agreement or question, so "create a request" or "I need legal" gets the two options, and **shall** read anything else as an ask in the usual way, so "I want to create an NDA", which names a kind of agreement, is read as an agreement and asked for what is missing (legal-request.ask-for-missing-details.r.asks-for-what-is-missing); a tag with no other words gets no options and is asked what the person needs (legal-request.offer-two-ways-to-ask.r.a-bare-tag).
 
 ```rule
 id: legal-request.offer-two-ways-to-ask.r.what-counts-as-asking-to-create
@@ -136,12 +141,20 @@ status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-channel-what-counts-as-asking-to-create]
 level: edge
-examples: [legal-request.offer-two-ways-to-ask.x.priya-asks-for-a-request, legal-request.offer-two-ways-to-ask.x.omar-says-what-he-needs]
+examples: [legal-request.offer-two-ways-to-ask.x.priya-asks-for-a-request, legal-request.offer-two-ways-to-ask.x.omar-says-what-he-needs, legal-request.offer-two-ways-to-ask.x.priya-wants-to-create-an-nda]
 proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "When someone asks Clavia to create a request without saying what it's for, Clavia replies with two options:"
   - pm:answers.md "it asks for a request and names no counterparty, document or question, so "
+  - pm:request-2026-11-25-ask-for-missing-details.md "is therefore read as an agreement ask, not as an ask with no subject:"
+  - pm:request-2026-11-25-ask-for-missing-details.md "the two options stay for asks that name nothing"
+  - pm:request-2026-11-25-ask-for-missing-details.md "What if someone just say that they want to create an NDA? What happens in that case?"
 ```
+
+Her choice of 2026-11-25 narrows "names no ... document" in her answer of 2026-11-21: a kind of
+agreement named on its own, such as an NDA, is a subject, so it is read and not offered the two
+options. She said it in the same thread as her question about "I want to create an NDA", so it is
+carried as decided.
 
 #### legal-request.offer-two-ways-to-ask.r.a-bare-tag · A tag of Clavia with no other words is asked what the person needs
 **When** a bare tag of Clavia arrives with no other words, **the system shall not** offer the two options, and **shall** leave it to the reading's question of what the person needs from legal (legal-request.read-channel-ask.r.an-ask-with-no-words-is-asked-what-it-needs).
@@ -213,7 +226,7 @@ sources:
 ### Added on 2026-11-25: the same two ways in Teams
 
 #### legal-request.offer-two-ways-to-ask.r.the-same-two-ways-in-teams · In Teams, an ask to create a request with no subject gets the same two options
-**When** somebody asks Clavia in Teams, in a channel or a chat, to create a request without saying what it is for, **the system shall** reply with two options, type the details in the conversation or open the request form; **shall** take their next message as the ask when they type; **shall** open the Teams request form (legal-request.open-teams-form) when they pick the form, carrying the post or chat the options were offered in, so the request it makes answers there and stays joined to it; and **shall** go straight to the reading when the first message already says what they need.
+**When** somebody asks Clavia in Teams, in a channel or a chat, to create a request without saying what it is for, **the system shall** reply with one plain message, with no card and no button, offering the two ways, type the details in the conversation or open the request form, with the word form as the link that opens it; **shall** take their next message as the ask when they type; **shall** open the Teams request form (legal-request.open-teams-form) when they pick the form, carrying the post or chat the options were offered in, so the request it makes answers there and stays joined to it; and **shall** go straight to the reading when the first message already says what they need.
 
 ```rule
 id: legal-request.offer-two-ways-to-ask.r.the-same-two-ways-in-teams
@@ -222,11 +235,11 @@ uses: [legal-request.f.where]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread
+decision: dec.2026-11-30.teams-boxes-only-what-slack-boxes
 questions: []
 feature: feat.intake-channels.scope.teams-two-ways
 examples: [legal-request.offer-two-ways-to-ask.x.omar-asks-in-teams]
-proofs: []
+proofs: [proof.the-teams-two-ways-are-plain-with-a-form-link]
 sources:
   - pm:request-2026-11-25-teams-intake.md "type the details in the conversation;"
   - pm:request-2026-11-25-teams-intake.md "open the request form."
@@ -235,12 +248,16 @@ sources:
   - proto:teams-v1/teams.html "Sure. What do you need from legal? Tell me here, or use the request form."
   - pm:request-2026-11-25-form-from-a-channel.md "If a request is started in a channel and the person then fills in the form"
   - pm:request-2026-11-25-form-from-a-channel.md "Channel thread too"
+  - pm:request-2026-11-30-teams-message-boxes.md "apply that box thing to teams too. We only want to the box for the messages like be defined in slack"
 ```
 
-How it looks: one reply, "Sure. What do you need from legal? Tell me here, or use the request
-form.", with one button, Open the request form, her words and the prototype's alike
-(proto:teams-v1/teams.html "Open the request form"). In a channel it is a reply to the post; in a
-1:1 chat it is in the chat. The rules above for who picks, a bare tag and options nobody picks hold
+How it looks since 2026-11-30: one plain reply, with no card and no button, in Clavia's own words,
+naming both ways, with only the word form as the link that opens the Teams form
+(dec.2026-11-30.teams-boxes-only-what-slack-boxes, legal-request.read-channel-ask.r.plain-messages-read-like-a-person); for example:
+What do you need from legal? Tell me here, or use the request form. Until then it had one button,
+Open the request form (proto:teams-v1/teams.html "Open the request form"). In a channel it is a
+reply to the post; in a 1:1 chat it is in the chat. How the link opens the Teams form is
+legal-request.open-teams-form.r.how-a-form-link-opens-the-teams-form. The rules above for who picks, a bare tag and options nobody picks hold
 in Teams as in Slack.
 
 ## 3. Examples
@@ -254,7 +271,7 @@ given:
   - Slack is connected, and the app is in #deal-acme
 when: Priya writes "@Clavia create a request" in #deal-acme
 then:
-  - Clavia replies in the thread with one message naming both ways, telling it here or filling in the form, and one button, Fill in the request form
+  - Clavia replies in the thread with one plain message naming both ways, telling it here or filling in the form, with the form as a link in the sentence and no button
   - nothing is raised
   - read back: the Intake list shows no new request, and the thread holds one reply from Clavia
 proof: none
@@ -284,8 +301,22 @@ given:
   - Slack is connected
 when: Omar writes "@Clavia create a request to review the Globex MSA"
 then:
-  - no options are offered; Clavia replies with what it read
-  - read back: the thread holds the reading and no two options
+  - no options are offered; Clavia replies with what it read, asking first for what a contract request still lacks (legal-request.ask-for-missing-details)
+  - read back: the thread holds Clavia's reply and no two options
+proof: none
+```
+
+```example
+id: legal-request.offer-two-ways-to-ask.x.priya-wants-to-create-an-nda
+rules: [legal-request.offer-two-ways-to-ask.r.what-counts-as-asking-to-create]
+case: empty-input
+states: []
+given:
+  - Slack is connected, and the app is in #deal-acme
+when: Priya writes "@Clavia I want to create an NDA"
+then:
+  - no options are offered; Clavia asks who the NDA is with, whose paper it is on and whether there is a due date
+  - read back: the thread holds that one ask and not the two options, and the Intake list shows no new request
 proof: none
 ```
 
@@ -296,7 +327,7 @@ case: outside
 states: []
 given:
   - Clavia offered Priya the two options in #deal-acme
-when: Priya presses Fill in the request form
+when: Priya follows the form link in Clavia's sentence
 then:
   - the Slack request form opens for Priya, asking what she needs
   - read back: the form shows the two choices, Ask legal a question and Get a contract drafted or reviewed; once she submits it, the request-created message is in the #deal-acme thread, not in her direct message with Clavia
@@ -352,11 +383,11 @@ case: outside
 states: []
 given:
   - Teams is connected, and Omar is in the channel Partnerships
-when: Omar writes "@Clavia can you create a request for me?" in Partnerships, and then replies "Review the Halcyon NDA, it is theirs"
+when: Omar writes "@Clavia can you create a request for me?" in Partnerships, and then replies "Review the Halcyon NDA, it is theirs, no due date"
 then:
-  - Clavia replies to his post with the two options and the Open the request form button
-  - his reply is taken as the ask and goes to the reading, which shows its confirm card
-  - read back: the Intake list shows no new request until Omar presses Raise request
+  - Clavia replies to his post with one plain message naming the two ways, with the word form as the link and no button
+  - his reply is taken as the ask and goes to the reading, which shows its plain confirm
+  - read back: the Intake list shows no new request until Omar replies yes
 proof: none
 ```
 

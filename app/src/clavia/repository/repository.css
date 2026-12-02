@@ -152,6 +152,8 @@
 /* Show progress: 11.5px in the soft text colour #6B6862 (LB-906 design) */
 .rp-up-link { flex: none; padding: 0; border: 0; background: none; font: inherit; font-size: 11.5px; line-height: 16px; color: var(--text-soft); text-decoration: underline; text-decoration-color: #C9C4BB; text-underline-offset: 3px; cursor: pointer; }
 .rp-up-link:hover, .rp-up-link:focus-visible { color: var(--text); text-decoration-color: var(--text); outline: 0; }
+/* by keys it also takes the card's focus ring, as the × and Cancel do (LB-1400) */
+.rp-up-link:focus-visible { outline: 2px solid var(--focus, #3B6FD8); outline-offset: 2px; border-radius: 3px; }
 /* the running card's round ×, half outside its top-right corner (legal-repository-import.r.hiding-the-card),
    and its tooltip on hover or focus */
 .rp-up-xw { position: absolute; top: -11px; right: -11px; z-index: 1; display: inline-flex; }

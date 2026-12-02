@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:chat-thread.r.deleting-a-listed-chat-is-for-ever.lb-1189",
+  "kind": "rule-differs",
+  "book_id": "chat-thread.r.deleting-a-listed-chat-is-for-ever",
+  "part": "part-1-chat",
+  "target_says": "Delete chat erases the conversation and its messages for good, and an already-gone chat is said to be gone: When somebody confirms `Delete chat` on a listed conversation — the question reads `This will permanently delete this chat and its messages. This can’t be undone.`, and the same question is the open conversation's own title-menu Delete on the playbook, request and home chats — the system shall delete the platform case behind it, say `Chat deleted.`, read every list again, and, when it was deleted from the rail while it was the conversation on screen, move to New Chat; when the delete comes back as a failure and a read of that chat finds no case, because another tab deleted it first, the system shall say `This chat is already gone.` instead, read every list again and move off the conversation, while a read that finds the chat, or one that fails, shall leave the platform's own failure sentence; Cancel, Escape or a click outside the question shall delete nothing.",
+  "code_does": "a delete of a chat another tab already deleted shows the platform's raw failure line (an internal URL and a request id), because neither delete path reads the chat again and neither reads the lists again or leaves the conversation (Atlas LB-1189)",
+  "source": "fe:data/chatCase.ts \"export const CHAT_ALREADY_GONE = 'This chat is already gone.'\"",
+  "severity": "normal",
+  "slice": "slice.lb-1189-chat-delete-already-gone",
+  "feature": "feat.chat-threads.scope.delete",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1189: read on origin/main ef1ff3164; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1189",
+  "hint": "",
+  "keep_near": ""
+ }
+]

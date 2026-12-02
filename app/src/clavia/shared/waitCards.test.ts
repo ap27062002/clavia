@@ -1,6 +1,6 @@
 // The working card's words on each wait (LB-559), in the prototype's order.
 import { describe, expect, it } from 'vitest'
-import { WAIT, buildWork, readWork, signWork, submitWork, templateOf, uploadDocWork, uploadVersionWork, samePicks, pickedFor, uploadWhy } from './waitCards'
+import { WAIT, buildWork, readWork, signWork, submitSub, submitWork, templateOf, uploadDocWork, uploadVersionWork, samePicks, pickedFor, namedAsPicked, uploadWhy } from './waitCards'
 
 const labels = (w: { steps: { label: string }[] }) => w.steps.map((s) => s.label)
 
@@ -14,6 +14,10 @@ describe('uploadDocWork', () => {
   })
   it('says no side when there is no counterparty', () => {
     expect(uploadDocWork({ name: 'MSA.docx', size: 1 }, null, null).title).toBe('Reading MSA')
+  })
+  it('ticks the last step with the governing law first, else the counterparty, as the prototype’s law || counterparty', () => {
+    expect(uploadDocWork({ name: 'MSA.docx', size: 1 }, 'Acme', 'Acme Ltd', 'England and Wales').steps[2]!.meta).toBe('England and Wales')
+    expect(uploadDocWork({ name: 'MSA.docx', size: 1 }, 'Acme', 'Acme Ltd', null).steps[2]!.meta).toBe('Acme Ltd')
   })
 })
 
@@ -71,6 +75,8 @@ describe('Submit with AI', () => {
     expect(labels(w)).toEqual(['Reading what you need', 'Working out the request type', 'Checking what legal needs'])
     expect(w.steps[1]!.meta).toBeUndefined()
     expect(buildWork('NDA').steps[1]!.meta).toBe('NDA')
+    expect(buildWork('NDA').steps[2]!.label).toBe('Checking what legal needs for an NDA')
+    expect(buildWork('Something else').steps[2]!.label).toBe('Checking what legal needs')
   })
   it('submits: Creating the request, the template draft when there is one, Telling you where to follow it', () => {
     const w = submitWork({ title: 'Acme — NDA', number: null, from: 'Grace Hall', template: 'Mutual NDA' })
@@ -78,6 +84,11 @@ describe('Submit with AI', () => {
     expect(w.sub).toBe('from Grace Hall')
     expect(labels(w)).toEqual(['Creating the request', 'Drafting from the Mutual NDA template', 'Telling you where to follow it'])
     expect(labels(submitWork({ title: null, number: null, from: null, template: null }))).toEqual(['Creating the request', 'Telling you where to follow it'])
+  })
+  it('leads the line under the title with the number once Create Request gives it, as rqSubmit says it', () => {
+    expect(submitSub('RQ-1042', 'Grace Hall')).toBe('RQ-1042 · from Grace Hall')
+    expect(submitSub(null, 'Grace Hall')).toBe('from Grace Hall')
+    expect(submitSub(null, null)).toBeUndefined()
   })
   it('reads the template off the card’s Starts from row', () => {
     expect(templateOf('Our Mutual NDA template')).toBe('Mutual NDA')
@@ -91,6 +102,8 @@ describe('WAIT', () => {
     expect(WAIT.compare).toEqual({ beatMs: 1100, slow: 'Long contracts can take up to a minute.' })
     expect(WAIT.sign.beatMs).toBe(1000)
     expect(WAIT.read.beatMs).toBe(900)
+    expect(WAIT.upload).toEqual({ beatMs: 950, slow: 'Long contracts can take up to a minute.' })
+    expect(WAIT.build).toEqual({ beatMs: 900, slow: 'This usually takes a few seconds.' })
     expect(WAIT.submit.beatMs).toBe(800)
   })
 })
@@ -115,6 +128,24 @@ describe('an uploaded row and its picked file (LB-559)', () => {
   })
   it('leaves a row with no file of its size unpaired', () => {
     expect(pickedFor([{ size: 10 }], [{ size: 99 }])).toEqual([undefined])
+  })
+})
+
+// LB-1305 (legal-document.add.r.a-file-becomes-a-document-or-the-next-version): the document is
+// titled from the name it is sent, and the uploader's name has "_" for each space
+describe('namedAsPicked', () => {
+  it('names each uploaded row as the person named its picked file, keeping its id and url', () => {
+    const rows = [
+      { id: 'u1', name: 'My_NDA.docx', size: 10, url: '/api/file/My_NDA.docx' },
+      { id: 'u2', name: 'Their_paper.docx', size: 20, url: '/api/file/Their_paper.docx' },
+    ]
+    expect(namedAsPicked(rows, [{ name: 'Their paper.docx', size: 20 }, { name: 'My NDA.docx', size: 10 }])).toEqual([
+      { id: 'u1', name: 'My NDA.docx', size: 10, url: '/api/file/My_NDA.docx' },
+      { id: 'u2', name: 'Their paper.docx', size: 20, url: '/api/file/Their_paper.docx' },
+    ])
+  })
+  it('keeps the uploader name on a row with no picked file of its size', () => {
+    expect(namedAsPicked([{ name: 'A_b.docx', size: 99 }], [{ name: 'A b.docx', size: 10 }])).toEqual([{ name: 'A_b.docx', size: 99 }])
   })
 })
 

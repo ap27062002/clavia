@@ -22,6 +22,7 @@
 // The audience is the app's own rule (see `@/data/playbookAccess`): the platform's role
 // lets every user of the app read every row, so the screens are what hide a playbook.
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import Ring, { RingNote } from '@/clavia/shared/Ring'
 import { toast } from 'sonner'
 
 import {
@@ -29,6 +30,7 @@ import {
   LINK_PATH_BEFORE,
   LINK_STATUS_WORDS,
   linkHost,
+  CLIPBOARD_FAILED,
   audienceChanged,
   copyPlaybookLink,
   defaultAudience,
@@ -37,6 +39,7 @@ import {
   failureResult,
   isOwner,
   linkCandidate,
+  linkNameWrites,
   linkStatusOf,
   normalizeLinkInput,
   publishGate,
@@ -64,7 +67,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Tip } from '@/clavia/shared/Tip'
 import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { Face } from '@/clavia/shared/Face'
-import { hasUnpublishedChanges, refusedClauseNames } from '@/clavia/playbooks/playbookModel'
+import { hasUnpublishedChanges, refusedClauseNames, refusalWords } from '@/clavia/playbooks/playbookModel'
 
 const TITLE = 'Publish Playbook'
 const WHO_CAN_VIEW = 'Who can view this?'
@@ -189,7 +192,9 @@ export default function PublishPlaybookDialog({
   const [publishedLink, setPublishedLink] = useState<string>()
   const link = openedLink ?? publishedLink
   const linkSet = !!link
-  const published = live || !!publishedLink
+  // a publish from this dialog by someone who may not name the link (not the owner) puts it live with none
+  const [publishedNoLink, setPublishedNoLink] = useState(false)
+  const published = live || !!publishedLink || publishedNoLink
   // a publish that landed in THIS dialog: the Published banner and Done, until the audience is edited
   const [justPublished, setJustPublished] = useState(false)
 
@@ -209,6 +214,9 @@ export default function PublishPlaybookDialog({
   const [busy, setBusy] = useState(false)
   // the clauses a refused publish named, which the enterprise chat has no check for
   const [problem, setProblem] = useState<string[] | null>(null)
+  // a refusal that names no clause (no clauses at all, over 500, the playbook gone): its own words,
+  // kept in the dialog (obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes)
+  const [refusal, setRefusal] = useState<string | null>(null)
 
   // the link name, checked once typing stops
   const [settled, setSettled] = useState(name)
@@ -217,11 +225,14 @@ export default function PublishPlaybookDialog({
     return () => clearTimeout(t)
   }, [name])
   const settledName = linkCandidate(settled)
-  const { playbook: holder, loading: lookingUp } = usePlaybookByUniqueName(linkSet ? undefined : settledName || undefined)
+  // the link name is the owner's alone (LB-1356): a viewer who is not the owner never sends one,
+  // so for them the name is neither looked up nor gates Publish
+  const namesLink = viewerIsOwner && !linkSet
+  const { playbook: holder, loading: lookingUp } = usePlaybookByUniqueName(namesLink ? settledName || undefined : undefined)
   // the offered name is still looked up, so Publish can be held back on it, but its answer
-  // is not shown or waited on until the name is edited. `set_link_name` itself refuses a name
-  // another LIVE playbook holds (LB-765), so a race between this check and the write is the
-  // automation's refusal to catch, not a client-side recheck.
+  // is not shown or waited on until the name is edited. The publish itself refuses a name
+  // another playbook holds before it writes a version (LB-1299), so a race between this check
+  // and the write is the automation's refusal to catch, not a client-side recheck.
   const checked = nameEdited && !!settledName
   const status: LinkStatus = linkStatusOf({
     name,
@@ -232,10 +243,10 @@ export default function PublishPlaybookDialog({
 
   const contentChanged = !published || hasUnpublishedChanges(pb)
   const audienceDirty = audienceChanged({ audience, people }, baseline)
-  const gate = publishGate({ linkSet, linkStatus: status, contentChanged, audienceChanged: audienceDirty })
+  const gate = publishGate({ linkSet: !namesLink, linkStatus: status, contentChanged, audienceChanged: audienceDirty })
   const canPublish = gate.canPublish && !busy
   // the URL's status, as the line under the field shows it
-  const lineStatus = !(linkSet || busy) && showStatus ? status : undefined
+  const lineStatus = namesLink && !busy && showStatus ? status : undefined
   // why Publish is held back, in its tooltip — unless the line under the URL already says it
   // ("Checking availability…" twice was redundant, Slack 20 Nov)
   const holdReason = gate.reason && !(lineStatus && gate.reason === LINK_STATUS_WORDS[lineStatus]) ? gate.reason : undefined
@@ -254,25 +265,37 @@ export default function PublishPlaybookDialog({
     if (!canPublish) return
     setBusy(true)
     setProblem(null)
-    const name_ = link ?? commitName(name)
+    setRefusal(null)
+    const name_ = link ?? (viewerIsOwner ? commitName(name) : name)
+    // whether the publish itself went through: until it does nothing was written, so a refusal
+    // reads nothing again — a re-read of a playbook deleted elsewhere unmounts this dialog and
+    // takes its message with it (LB-1279)
+    let landed = false
     try {
       // the automation snapshots the stored clause rows, so the draft is written first
       const unsaved = await saveNow()
       if (unsaved) throw new Error(unsaved)
-      if (contentChanged) await publish({ playbookKey: pb.id })
-      // The link name and the audience are set through `LB | playbook.edit`
-      // (obj-lb-playbook.r.every-write-checks-the-editor, LB-765), each its own op, only
-      // once the publish itself has landed: a playbook that never goes live never claims a
-      // link name, or an audience, nobody asked it to have. `set_link_name` is sent once,
-      // at the first publish; `set_audience` only when it changed.
-      if (!linkSet) await edit(setLinkNameInput(pb.id, name_))
+      // The link name is the owner's alone, Legal Admin included (LB-1356): a viewer who is not
+      // the owner publishes with none. An owner's first publish carries it inside the publish
+      // call, which claims it before any version is written, so a taken name refuses the whole
+      // publish and the playbook stays a draft (LB-1299) — a playbook that never goes live never
+      // claims a link name. Only when nothing is published (a live playbook with no link yet)
+      // does `set_link_name` on `LB | playbook.edit` send it on its own, after.
+      const linkWrites = linkNameWrites({ viewerIsOwner, linkSet, contentChanged, name: name_ })
+      if (contentChanged) await publish({ playbookKey: pb.id, linkName: linkWrites.withPublish })
+      landed = true
+      if (linkWrites.separately) await edit(setLinkNameInput(pb.id, linkWrites.separately))
+      // `set_audience` goes through `LB | playbook.edit` (obj-lb-playbook.r.every-write-checks-the-editor,
+      // LB-765) once the publish has landed, and only when it changed.
       // who can view is the owner's alone (q.obj-lb-playbook-who-sets-the-audience, open): a
       // Legal Admin publishing someone else's playbook never sends it — on a first publish the
       // empty stored audience reads as changed, and the automation refuses the Admin (QA, 18 Nov);
       // left empty, a published row reads as the workspace (obj-lb-playbook.f.audience)
       if (audienceDirty && viewerIsOwner) await edit(setAudienceInput(pb.id, audience, people))
       setBaseline({ audience, people: audience === 'restricted' ? people : [] })
-      if (!linkSet) setPublishedLink(name_)
+      const claimed = linkWrites.withPublish ?? linkWrites.separately
+      if (claimed) setPublishedLink(claimed)
+      else if (!linkSet) setPublishedNoLink(true)
       // success stays on this view: the banner is the feedback
       setJustPublished(true)
       onPublished()
@@ -281,10 +304,12 @@ export default function PublishPlaybookDialog({
       // the dialog kept open on the playbook, and its input (the name typed, the audience
       // picked) untouched, as other `LB | playbook.edit` refusals leave their dialog
       toast.error(failureMessage(failure, 'Something went wrong. Please try again'))
-      // a refusal carries the clauses it refused, not just a sentence: they stay listed here
+      // a refusal carries the clauses it refused, not just a sentence: they stay listed here;
+      // one that names none keeps its own sentence here instead (LB-1297, LB-1298, LB-1279)
       const problems = failureResult<PublishResult>(failure)?.problems ?? []
       setProblem(problems.length > 0 ? refusedClauseNames(problems) : null)
-      onPublished()
+      setRefusal(problems.length > 0 ? null : refusalWords(failureMessage(failure, 'Something went wrong. Please try again')))
+      if (landed) onPublished()
     } finally {
       setBusy(false)
     }
@@ -373,6 +398,11 @@ export default function PublishPlaybookDialog({
                   Finish {problem.length === 1 ? 'this clause' : `these ${problem.length} clauses`}: {problem.join(', ')}.
                 </p>
               )}
+              {refusal && (
+                <p className="pbp-notice" role="alert">
+                  {refusal}
+                </p>
+              )}
               {justPublished && <PublishedBanner words={publishedWords(audience, people.length)} />}
               <section className="pbp-sec">
                 <div className="pbp-label" id="pbp-url-label">
@@ -425,7 +455,7 @@ export default function PublishPlaybookDialog({
                         aria-disabled={!canPublish || undefined}
                         onClick={canPublish ? () => void run() : undefined}
                       >
-                        {busy && <span className="pbp-spin" aria-hidden="true" />}
+                        {busy && <Ring />}
                         {busy ? 'Publishing…' : published ? 'Publish Changes' : 'Publish'}
                       </button>
                     </TooltipTrigger>
@@ -532,9 +562,12 @@ function UrlField({
   }, [copied])
   const copy = async () => {
     if (!copyName) return
-    // the tick is the feedback; a failure says nothing either (the enterprise chat's
-    // useCopyUrl suppresses its snackbar)
-    if (await copyPlaybookLink(copyName, () => {})) setCopied(true)
+    // the tick is the success feedback; a refused write says so in the Share dialog's own
+    // words (dec.2026-11-29.the-url-copy-says-when-it-cannot-reach-the-clipboard)
+    const say = (words: string) => {
+      if (words === CLIPBOARD_FAILED) toast(words)
+    }
+    if (await copyPlaybookLink(copyName, say)) setCopied(true)
   }
   const bad = status === 'empty' || status === 'taken'
   return (
@@ -785,7 +818,7 @@ function RestrictedPanel({
               }}
             >
               {options.length === 0 ? (
-                <p className="pbp-list-empty">{isSearching ? 'Loading options...' : 'No options found'}</p>
+                isSearching ? <RingNote label="Loading options..." /> : <p className="pbp-list-empty">No options found</p>
               ) : (
                 options.map((u) => {
                   const on = picked.includes(u.id)

@@ -29,19 +29,26 @@ the owner may change. Pressing Publish writes it on the playbook, and from then 
 copied link is `/playbooks/<name>/details` (obj-lb-playbook.r.a-link-opens-one-playbook).
 
 The PM decided a link name is unique across every kind of artifact, not only playbooks. Since
-LB-765 it is checked once, server-side, by `set_link_name` on `LB | playbook.edit`
+LB-765 it is checked server-side, by `set_link_name` on `LB | playbook.edit`
 (obj-lb-playbook.r.every-write-checks-the-editor) — still against playbooks only, not every kind
 of artifact, so that part of the gap (q.playbook-link-name-scope's "every kind of artifact" is
-not yet built) stays. Until LB-765 the write itself was a browser write, checked in the browser
+not yet built) stays. Since LB-1177 `set_link_name` holds the name the way the publish does: it
+looks at every other playbook in any status (draft, live or archived), claims the name, reads again,
+and of two playbooks that claimed it at once the earlier claim keeps it while the later one gives
+it back and is refused with "This URL is already taken. Try another slug". Until LB-765 the write itself was a browser write, checked in the browser
 before and again after it (obj-lb-playbook.r.the-browser-writes-the-row-itself, removed); nothing
 on the store keeps two rows from holding one name
 (fe:data/playbooks.ts "Two rows can hold one name: nothing on the store stops it"), so the second,
-server-side check is what actually holds the line now.
+server-side check is what actually holds the line now. Since LB-1299 the owner's first publish
+carries the name inside the publish automation itself, which claims it before any version is
+written, so a taken name refuses the whole publish; `set_link_name` is left for an owner whose press
+publishes nothing, and a viewer who is not the owner sends no name at all
+(dec.2026-11-30.the-link-name-rides-on-the-publish).
 
 ## 2. Rules
 
 #### obj-lb-playbook.set-link-name.r.the-link-name-is-set-once · The link name is set at the first publish and never changed
-**When** a playbook is published for the first time, **the system shall** write its link name, and shall never change it after that: the field is locked in the dialog and a later publish keeps the stored one.
+**When** a playbook is published for the first time, **the system shall** write its link name, and shall never change it after that: the field is locked in the dialog and a later publish keeps the stored one; once a name is stored the server refuses a different one and writes nothing, and answers the same name sent again (in any case) as done (dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name).
 
 ```rule
 id: obj-lb-playbook.set-link-name.r.the-link-name-is-set-once
@@ -50,13 +57,14 @@ uses: [obj-lb-playbook.f.unique-name]
 cases: []
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live]
 status: decided
-decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+decision: dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name
 questions: [q.obj-lb-playbook-server-keeps-todays-details]
 examples: [obj-lb-playbook.set-link-name.x.ana-picks-vendor-msa]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (!linkSet) await edit(setLinkNameInput(pb.id, name_))"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "once stored, a different name is refused;"
+  - fe:data/playbookAccess.ts "if (!args.viewerIsOwner || args.linkSet) return {}"
   - be:entities/ENTITY_TYPE/OBJ_lb_playbook_12.json "Set at the first publish and never changed after"
 ```
 
@@ -64,7 +72,7 @@ A playbook restored to drafts keeps its link name, and the link is broken until 
 again (obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft).
 
 #### obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact · No two artifacts of any kind share a link name
-**If** the link name is already held by any artifact, a playbook or any other kind, **then the system shall** refuse the publish, write no link name, and say "This URL is already taken. Try another slug"; the server enforces it, so of two people who pick one name at once only one gets it.
+**If** the link name is already held by any artifact, a playbook or any other kind, **then the system shall** refuse the publish, write no link name, and say "This URL is already taken. Try another slug"; the server enforces it, so of two people who pick one name at once only one gets it, and the other's playbook stays a draft with no new version: the first publish carries the name and claims it before it writes a version.
 
 ```rule
 id: obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact
@@ -73,17 +81,21 @@ uses: [obj-lb-playbook.f.unique-name]
 cases: [bad-input, same-time]
 states: [obj-lb-playbook.s.draft]
 status: decided
-decision: dec.2026-10-31.playbook-publish-follows-chargepoint
+decision: dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name
 questions: [q.playbook-link-name-scope]
 examples: [obj-lb-playbook.set-link-name.x.a-taken-name, obj-lb-playbook.set-link-name.x.two-pick-one-name]
 proofs: []
 sources:
   - pm:answers.md "a link name the owner picks, unique across every kind of artifact, not only playbooks"
   - fe:data/playbookAccess.ts "This URL is already taken. Try another slug"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_33.json "Refuse: the address is taken; no version, the playbook stays a draft"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "draft, live or archived, already holds this link name"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "the earlier claim keeps it"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "await publish({ playbookKey: pb.id, linkName: linkWrites.withPublish })"
 ```
 
 #### obj-lb-playbook.set-link-name.r.the-link-name-shape · A link name is lower case letters, numbers and single dashes, at most 40
-**When** the owner types a link name, **the system shall** keep it lower case, turn every run of other characters into one dash, drop dashes at the start and, when it is set, at the end, and cut it at 40; an emptied name goes back to the offered one, which is the title cut to fit, a dash and the last six characters of the key.
+**When** the owner types a link name, **the system shall** keep it lower case, turn every run of other characters into one dash, drop dashes at the start and, when it is set, at the end, and cut it at 40; the box may show a dash at the end while the name is being typed, and Publish's own moment of setting it is what drops that dash, so the name that is written carries none, as dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing says; an emptied name goes back to the offered one, which is the title cut to fit, a dash and the last six characters of the key. The server shapes a name it is sent the same way before it stores it, so a direct call with capitals or spaces stores the shaped name (dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name).
 
 ```rule
 id: obj-lb-playbook.set-link-name.r.the-link-name-shape
@@ -92,19 +104,22 @@ uses: [obj-lb-playbook.f.unique-name]
 cases: [bad-input, empty-input]
 states: [obj-lb-playbook.s.draft]
 status: decided
-decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+decision: dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name
 questions: [q.obj-lb-playbook-server-keeps-todays-details]
 examples: [obj-lb-playbook.set-link-name.x.ana-picks-vendor-msa]
-proofs: []
+proofs: [proof.playbook-link-name-keeps-the-dash-at-the-end-while-typing]
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
+  - pm:engineering-2026-11-30-lb-1296.md "box may show trailing - while typing, Publish trims it"
   - fe:data/playbookAccess.ts ".replace(/[^a-z0-9-]+/g, SEP)"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "shaped as the browser does it: lower case,"
   - fe:data/playbookAccess.ts "export const LINK_NAME_MAX = 40"
+  - fe:data/playbookAccess.ts "typing; `linkCandidate` drops it when the name is committed"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "const committed = linkCandidate(raw) || defaultName"
 ```
 
 #### obj-lb-playbook.set-link-name.r.a-failed-publish-keeps-no-link · A publish that does not happen keeps no link name
-**If** the publish fails or is refused, **then the system shall** not write a link name for it: since LB-765 `set_link_name` is sent after the publish has landed, never before, so the field stays open and the name is never held for a playbook that never went out.
+**If** the publish fails or is refused, **then the system shall** not write a link name for it: since LB-1299 the owner's first publish carries the name inside the publish call, which writes the name and the version together or neither, so the field stays open and the name is never held for a playbook that never went out.
 
 ```rule
 id: obj-lb-playbook.set-link-name.r.a-failed-publish-keeps-no-link
@@ -119,11 +134,12 @@ examples: [obj-lb-playbook.set-link-name.x.a-refused-publish-frees-the-name]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "a playbook that never goes live never claims a"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "publish and the playbook stays a draft (LB-1299)"
 ```
 
 Until LB-765 the link name was written before the publish, and a failed publish took it back
-with a second browser write; the order is now reversed, so there is nothing to take back.
+with a second browser write. From LB-765 to LB-1299 it was written after the publish, so a publish
+whose name was taken in the meantime still went live with no link; now the publish call carries it.
 
 ## 3. Examples
 
@@ -208,9 +224,9 @@ None: a playbook has no part-way state (obj-lb-playbook, section 4).
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-playbook.set-link-name.t.available | screen.publish-playbook-dialog.link-name | This URL is available | today only playbooks are checked; a document artifact with the same name is not | obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact | no |
-| obj-lb-playbook.set-link-name.t.taken | screen.publish-playbook-dialog.link-name | This URL is already taken. Try another slug | the name is held by another artifact | obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact | yes |
-| obj-lb-playbook.set-link-name.t.copy-waits | screen.publish-playbook-dialog.link-name | The link will be available once the playbook is published | the link is written with the first publish | obj-lb-playbook.set-link-name.r.the-link-name-is-set-once | yes |
+| obj-lb-playbook.set-link-name.t.available | screen.publish-playbook-dialog.link-name | This URL is available | today only playbooks are checked; a document artifact with the same name is not; the server claims the name before a first publish writes its version (dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name) | obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact | no |
+| obj-lb-playbook.set-link-name.t.taken | screen.publish-playbook-dialog.link-name | This URL is already taken. Try another slug | the name is held by another artifact; a publish refused this way writes no version and stays a draft (dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name) | obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact | yes |
+| obj-lb-playbook.set-link-name.t.copy-waits | screen.publish-playbook-dialog.link-name | The link will be available once the playbook is published | the link is written with the first publish, and the server never replaces it (dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name) | obj-lb-playbook.set-link-name.r.the-link-name-is-set-once | yes |
 
 ## 8. Open questions
 

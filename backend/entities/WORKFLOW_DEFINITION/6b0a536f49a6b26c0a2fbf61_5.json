@@ -1,0 +1,1741 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b0a536f49a6b26c0a2fbf61",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b0a536f49a6b26c0a2fbf61",
+  "version": 5,
+  "cachedAt": "2026-11-29T09:07:24.919Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b0a536f49a6b26c0a2fbf61",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1795838831510,
+    "deleted": false,
+    "deployedVersion": 4,
+    "deploymentState": {
+      "deployedAt": 1795873052195,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b0ad91c89298a61b6008c5a",
+      "deploymentNotes": "Clavia Slack Connection picks the connection by the Slack app; switches on unless set false",
+      "status": "DEPLOYED",
+      "version": 4,
+      "workflowVersion": 4
+    },
+    "description": "legal-activity.tell-the-assignee: the person a request is assigned to gets a Slack direct message from Clavia - New assignment, the request's number and title, who assigned it, its type, From, counterparty and due date, and Open in Clavia. Only while their assignment message is on; a refused message is tried three more times over an hour. The notifications timer calls it for each new assignment, as the system, so it can read the person's own switch.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wait",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_wait",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_req",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_req",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_req",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_set",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_set",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_conn",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_conn",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_usr",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_usr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pref",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pref",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_plan",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_plan",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_goIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dm",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_out",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_out",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_logS",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_logS",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_reIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_again",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopR",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_logN",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopN",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_goIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dm",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_goIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_logN",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_reIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_again",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_reIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopS",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6b0a536f49a6b26c0a2fbf61",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 195542,
+    "lastPlatformUpdateOn": 1795849693801,
+    "lcName": "legal intake | tell the assignee",
+    "modifiedTime": 1795873055096,
+    "name": "Legal Intake | Tell The Assignee",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "sent": {
+                "type": "boolean"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "assignedBy": {
+                "description": "The name of the person who assigned it; empty for a routing rule",
+                "title": "Assigned by",
+                "type": "string"
+              },
+              "assigneeId": {
+                "description": "The platform user id the request was assigned to",
+                "title": "Assignee",
+                "type": "string"
+              },
+              "attempt": {
+                "description": "1 for the first try; a retry calls this again with the next number",
+                "title": "Attempt",
+                "type": "integer"
+              },
+              "byRule": {
+                "description": "The routing rule's name when a rule picked the person",
+                "title": "Routing rule",
+                "type": "string"
+              },
+              "requestId": {
+                "description": "The legal_request record id",
+                "title": "Request",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_wIf",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "GT",
+                "value": "1"
+              },
+              "property": "{{ n_start.outputs.attempt }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "A retry?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "delay",
+          "resourceVersion": 349,
+          "resourceName": "delay_for",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wIf@_rr-1@y",
+        "id": "n_wait",
+        "index": 3,
+        "inputs": {
+          "duration": 20,
+          "unit": "MINUTES"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Delay",
+        "title": "Wait 20 minutes before trying again",
+        "type": "DELAY"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1381,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_req",
+        "index": 4,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.requestId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "The request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_set",
+        "index": 5,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Intake settings",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 89,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_conn",
+        "index": 6,
+        "inputs": {
+          "automationId": "6b0a7dd86a216065b648b7ab",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {}
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Case management",
+        "title": "Clavia's Slack connection",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceVersion": 2,
+          "resourceName": "standard_entities_fetch_users_by_criteria",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_usr",
+        "index": 7,
+        "inputs": {
+          "projections": [
+            "id",
+            "name",
+            "contactDetails"
+          ],
+          "criteria": {
+            "field": "id",
+            "op": "EQUAL",
+            "values": [
+              "{{ n_start.outputs.assigneeId }}"
+            ]
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "The person's login email",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1381,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pref",
+        "index": 8,
+        "inputs": {
+          "object_type": "ai_agent_user_setting",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.assigneeId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Their notification settings (the row's id is their user id)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_plan",
+        "index": 9,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "blocks": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "go": {
+                "type": "boolean"
+              },
+              "overrides": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "text": {
+                "type": "string"
+              },
+              "toldId": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "assignedBy": {
+                "type": "string"
+              },
+              "assigneeId": {
+                "type": "string"
+              },
+              "byRule": {
+                "type": "string"
+              },
+              "pref": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "settings": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "slack": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "users": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nimport java.time.*\nimport java.time.format.DateTimeFormatter\nString toldId = str(g('requestId')) ? 'told_' + str(g('requestId')) : ''\ndef stop = { String why -> [go: false, why: why, toldId: toldId, overrides: [:], email: '', blocks: '', text: ''] }\nMap req = asMap(g('request')), pr = asMap(req.properties)\nString uid = str(g('assigneeId'))\n// legal-activity.tell-the-assignee.r.nobody-or-clavia-is-told-nothing, r.no-slack-or-teams-match: only a person's user is told\nif (!uid) return stop('no assignee user')\n// r.sent-once-and-when-it-cannot-go: nothing for a deleted request or one that is no longer theirs\nif (!str(req.id) || pr.removed == true || str(pr.removed) == 'true') return stop('the request is gone')\nif (str(pr.assignee) != uid) return stop('it is no longer assigned to them')\n// r.only-while-the-message-is-on: on until the person turns it off\nMap pref = asMap(asMap(g('pref')).properties)\nif (pref.assignmentMessageOff == true || str(pref.assignmentMessageOff) == 'true') return stop('they turned the assignment message off')\n// the users step returns User objects, not maps\ndef field = { Object o, String f -> try { o instanceof Map ? ((Map) o).get(f) : o?.\"$f\" } catch (ignored) { null } }\nObject user = asList(g('users')).find { Object o -> str(field(o, 'id')) == uid }\nString email = str(field(field(user, 'contactDetails'), 'email')) ?: str(field(user, 'email'))\nif (!email) return stop('the user has no email')\nMap st = asMap(asMap(g('settings')).properties)\nMap sl = asMap(asMap(st.channels).slack)\n// the workspace switch and its pilot list hold here too, whoever calls this\n// a rollout switch for the whole workspace, on unless Intake settings sets it false; it goes once each person can turn theirs off\nif (sl.assignmentMessage == false || str(sl.assignmentMessage) == 'false') return stop('the assignment message is switched off for this workspace')\nList only = asList(sl.notifyOnly).collect { str(it) }.findAll { it }\nif (only && !only.contains(uid)) return stop('not in the pilot list')\n// legal's Slack: the connection of Clavia's deployed Slack app (Legal Intake | Clavia Slack Connection)\nMap slack = asMap(g('slack'))\nString conn = str(slack.connectionId)\nif (!conn) return stop(str(slack.why) ?: 'Slack is not connected')\ndef esc = { String s -> s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') }\nString number = str(pr.number), title = str(pr.title) ?: 'Untitled request'\nif (title.length() > 200) title = title.substring(0, 199) + '…'\n// r.assigned-by-a-routing-rule: Clavia, under the rule's name; r.assigning-yourself: the person's own name, as anyone's\nString rule = str(g('byRule')), by = str(g('assignedBy'))\nString byLine = rule ? ('Clavia · ' + rule) : (by ?: 'Clavia')\nZoneId zone\ntry { zone = ZoneId.of(str(st.timezone) ?: 'UTC') } catch (Exception ignored) { zone = ZoneId.of('UTC') }\nObject dueV = pr.due\nlong dueMs = dueV instanceof Number ? (dueV as long) : (str(dueV) ==~ /\\d{10,}/ ? (str(dueV) as long) : 0L)\nString due = ''\nif (dueMs > 0) {\n    ZonedDateTime dz = Instant.ofEpochMilli(dueMs).atZone(zone)\n    due = dz.format(DateTimeFormatter.ofPattern(dz.year == ZonedDateTime.now(zone).year ? 'EEE d MMM' : 'EEE d MMM yyyy', Locale.ENGLISH))\n}\n// r.which-key-details: type, who asked (From), counterparty and due date, leaving out a detail the request lacks\nMap sub = asMap(pr.submitter)\nList details = [['Type', str(pr.type)], ['From', str(sub.name) ?: str(sub.email)],\n                ['Counterparty', str(pr.counterpartyName) ?: str(asMap(pr.counterparty).name)], ['Due', due]].findAll { it[1] }\nString portal = str(st.portalBaseUrl).replaceAll('/+$', '')\nString url = portal && number ? portal + '/intake/' + number : ''\n// r.what-the-message-shows: New assignment, number and title, who assigned it, key details, Open in Clavia\nList blocks = [[type: 'header', text: [type: 'plain_text', text: 'New assignment']],\n               [type: 'section', text: [type: 'mrkdwn', text: '*' + esc(number ? number + ' · ' + title : title) + '*\\nAssigned by ' + esc(byLine)]]]\nif (details) blocks << [type: 'section', fields: details.collect { List d -> [type: 'mrkdwn', text: '*' + d[0] + '*\\n' + esc(d[1])] }]\nif (url) blocks << [type: 'actions', elements: [[type: 'button', text: [type: 'plain_text', text: 'Open in Clavia'], url: url, action_id: 'open_request', value: number]]]\nString text = 'New assignment: ' + (number ? number + ' · ' : '') + title + ', assigned by ' + byLine\nreturn [go: true, why: '', toldId: toldId, overrides: [slack: conn], email: email, blocks: groovy.json.JsonOutput.toJson(blocks), text: text]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "assignedBy": "{{ n_start.outputs.assignedBy }}",
+            "assigneeId": "{{ n_start.outputs.assigneeId }}",
+            "byRule": "{{ n_start.outputs.byRule }}",
+            "pref": "{{ n_pref.outputs }}",
+            "request": "{{ n_req.outputs }}",
+            "requestId": "{{ n_start.outputs.requestId }}",
+            "settings": "{{ n_set.outputs.objects[0] }}",
+            "slack": "{{ n_conn.outputs }}",
+            "users": "{{ n_usr.outputs.users }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Whether to tell them, and the message",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_goIf",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_plan.outputs.result.go }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Tell them?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 89,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_goIf@_rr-1@y",
+        "id": "n_dm",
+        "index": 11,
+        "inputs": {
+          "automationId": "6b0a536fe196b549ae8853ec",
+          "runtimeConnections": "{{ n_plan.outputs.result.overrides }}",
+          "synchronous": true,
+          "parameters": {
+            "blocks": "{{ n_plan.outputs.result.blocks }}",
+            "email": "{{ n_plan.outputs.result.email }}",
+            "text": "{{ n_plan.outputs.result.text }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Case management",
+        "title": "Send it in Slack",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_goIf@_rr-1@y",
+        "id": "n_out",
+        "index": 12,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "log": {
+                "type": "string"
+              },
+              "next": {
+                "type": "integer"
+              },
+              "retry": {
+                "type": "boolean"
+              },
+              "sent": {
+                "type": "boolean"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "attempt": {
+                "type": "string"
+              },
+              "dm": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nMap r = asMap(g('dm'))\nint attempt = (str(g('attempt')) ==~ /\\d+/) ? (str(g('attempt')) as int) : 1\nboolean ok = r.ok == true || str(r.ok) == 'true'\nboolean notFound = r.notFound == true || str(r.notFound) == 'true'\n// legal-activity.tell-the-assignee.r.sent-once-and-when-it-cannot-go: a refused message is tried three more times over the next hour\nboolean retry = !ok && !notFound && attempt < 4\nString why = ok ? '' : (notFound ? 'not found in Slack' : (str(r.error) ?: 'not sent'))\nreturn [sent: ok, retry: retry, next: attempt + 1, why: why, log: ok ? 'sent' : (retry ? 'will try again: ' + why : why)]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "attempt": "{{ n_start.outputs.attempt }}",
+            "dm": "{{ n_dm.outputs }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Did it go, or try again?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 12346,
+          "resourceName": "storage_by_unifyapps_upsert_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_goIf@_rr-1@y",
+        "id": "n_logS",
+        "index": 13,
+        "inputs": {
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_notification_state",
+          "skipIfBlank": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.kind",
+              "setValue": "told"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.requestId",
+              "setValue": "{{ n_start.outputs.requestId }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.why",
+              "setValue": "{{ n_out.outputs.result.log }}"
+            }
+          ],
+          "id": "{{ n_plan.outputs.result.toldId }}",
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Note what happened",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_goIf@_rr-1@y",
+        "id": "n_reIf",
+        "index": 14,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_out.outputs.result.retry }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Try again later?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 89,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_reIf@n_goIf@_rr-1@y@y",
+        "id": "n_again",
+        "index": 15,
+        "inputs": {
+          "automationId": "6b0a536f49a6b26c0a2fbf61",
+          "runtimeConnections": {},
+          "synchronous": false,
+          "parameters": {
+            "assignedBy": "{{ n_start.outputs.assignedBy }}",
+            "assigneeId": "{{ n_start.outputs.assigneeId }}",
+            "attempt": "{{ n_out.outputs.result.next }}",
+            "byRule": "{{ n_start.outputs.byRule }}",
+            "requestId": "{{ n_start.outputs.requestId }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Case management",
+        "title": "Try again in 20 minutes",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_reIf@n_goIf@_rr-1@y@y",
+        "id": "n_stopR",
+        "index": 16,
+        "inputs": {
+          "result": {
+            "sent": false,
+            "why": "{{ n_out.outputs.result.why }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_reIf@n_goIf@_rr-1@y@n",
+        "id": "n_stopS",
+        "index": 17,
+        "inputs": {
+          "result": {
+            "sent": "{{ n_out.outputs.result.sent }}",
+            "why": "{{ n_out.outputs.result.why }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 12346,
+          "resourceName": "storage_by_unifyapps_upsert_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_goIf@_rr-1@n",
+        "id": "n_logN",
+        "index": 18,
+        "inputs": {
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_notification_state",
+          "skipIfBlank": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.kind",
+              "setValue": "told"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.requestId",
+              "setValue": "{{ n_start.outputs.requestId }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.why",
+              "setValue": "{{ n_plan.outputs.result.why }}"
+            }
+          ],
+          "id": "{{ n_plan.outputs.result.toldId }}",
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Note why nothing was sent",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_goIf@_rr-1@n",
+        "id": "n_stopN",
+        "index": 19,
+        "inputs": {
+          "result": {
+            "sent": false,
+            "why": "{{ n_plan.outputs.result.why }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 195542,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "version": 5,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

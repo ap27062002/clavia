@@ -152,16 +152,36 @@ export default function PopMenu({
 
   useEffect(() => {
     const close = () => onClose()
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const keys = (e: KeyboardEvent) => {
+      const m = el.current
+      const at = document.activeElement
+      const inMenu = !!m && !!at && m.contains(at)
+      if (e.key === 'Escape') {
+        onClose()
+        // a close from inside the menu gives the focus back to its opener, not the page body
+        if (inMenu) anchor.focus()
+        return
+      }
+      // ↓ and ↑ move from the opener into the menu and between its items, wrapping round
+      // (legal-repository-document.r.the-keys-the-request-does-not-give); Enter then presses the item
+      if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || !m || (!inMenu && at !== anchor)) return
+      const rows = [...m.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([aria-disabled="true"])')]
+      if (!rows.length) return
+      e.preventDefault()
+      const i = rows.indexOf(at as HTMLButtonElement)
+      const down = e.key === 'ArrowDown'
+      const n = i < 0 ? (down ? 0 : rows.length - 1) : (i + (down ? 1 : rows.length - 1)) % rows.length
+      rows[n]!.focus()
+    }
     // the click that opened it is still bubbling; listen from the next tick
     const t = setTimeout(() => document.addEventListener('click', close))
-    document.addEventListener('keydown', esc)
+    document.addEventListener('keydown', keys)
     return () => {
       clearTimeout(t)
       document.removeEventListener('click', close)
-      document.removeEventListener('keydown', esc)
+      document.removeEventListener('keydown', keys)
     }
-  }, [onClose])
+  }, [anchor, onClose])
 
   // The cascade is the menu's sibling, not its child: the menu animates in with a
   // transform, and a fixed box inside a transformed one is placed against it, not the window.
@@ -187,7 +207,12 @@ export default function PopMenu({
             onClick={(e) => {
               if (it.disabled) return
               if (it.sub) return setSub({ label: it.label, row: e.currentTarget.getBoundingClientRect() })
-              if (!it.stay) onClose()
+              if (!it.stay) {
+                // a pick made from the keys gives the focus back to the opener, not the page body
+                // (legal-repository-document.r.the-keys-the-request-does-not-give, LB-1403)
+                if (el.current?.contains(document.activeElement)) anchor.focus()
+                onClose()
+              }
               it.run()
             }}
           >

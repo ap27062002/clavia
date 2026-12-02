@@ -44,6 +44,7 @@ import {
   useArchivePlaybook,
   useDuplicatePlaybook,
   usePlaybookClauseCounts,
+  usePlaybookPublishedVersions,
   useRefresh,
   useSharingConfig,
   useSignedInUser,
@@ -57,7 +58,7 @@ import PopMenu from '@/clavia/chat/PopMenu'
 import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
 import { DocStatus, NameCell, OwnerCell } from '@/clavia/shared/cells'
 import { StatusGlyph, type StatusMark } from '@/clavia/icons'
-import { whenOf } from '@/clavia/playbooks/playbookModel'
+import { listedVersionNumber, whenOf } from '@/clavia/playbooks/playbookModel'
 import NewPlaybookDialog from '@/clavia/playbooks/NewPlaybookDialog'
 import { deletePlaybook, flash, playbookRow, useHiddenPlaybooks } from '@/clavia/playbooks/deletePlaybook'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
@@ -67,6 +68,7 @@ import { RenamePlaybookDialog, SharePlaybookDialog } from '@/clavia/playbooks/pl
 import { archiveWords, NOT_CHANGED, unarchiveWords } from '@/clavia/playbooks/playbookTitleMenu'
 import {
   clauseCell,
+  clauseCountFor,
   copyRowLink,
   downloadsCurrent,
   inStatusView,
@@ -76,10 +78,12 @@ import {
   rowMenuItems,
   rowFailureWords,
   runOnce,
+  shownName,
   DUPLICATING,
 } from '@/clavia/playbooks/playbookListRules'
 import { PlaybookDownload } from '@/clavia/playbooks/downloadPlaybook'
 import { toast } from 'sonner'
+import Ring, { RingWords } from '@/clavia/shared/Ring'
 
 // the playbook chat made ready while the list is on screen (CopilotWarm)
 const CopilotWarm = lazyWithReload(() => import('@/clavia/playbooks/CopilotWarm'))
@@ -109,6 +113,14 @@ const CHEV = (
 export default function PlaybooksListScreen() {
   const navigate = useNavigate()
   const [tab, setTab] = useState('all')
+  // A switch of tab shows other rows, so the list starts again at its first row: the page's
+  // scroller goes back to the top, as the Intake list does when its filters are cleared
+  // (obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time, LB-1283)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const switchTab = (key: string) => {
+    setTab(key)
+    rootRef.current?.closest('.view')?.scrollTo({ top: 0 })
+  }
   const [status, setStatus] = useState<PlaybookStatus | 'any'>('any')
   const [statusAt, setStatusAt] = useState<HTMLElement | null>(null)
   const [newAt, setNewAt] = useState<HTMLElement | null>(null)
@@ -177,15 +189,34 @@ export default function PlaybooksListScreen() {
     () => ({ loading: countsLoading, error: countsError, complete: countsComplete }),
     [countsLoading, countsError, countsComplete],
   )
+  // The version rows of the rows that are not this person's own. Their Clauses figure counts the
+  // clauses of the published version they may open — the version the Version cell names — so that
+  // figure needs those versions' saved text (obj-lb-playbook.r.the-list-figures, LB-1277). Only the
+  // rows that need it are read, so a person looking at their own playbooks makes no version read.
+  const othersKeys = useMemo(() => playbooks.filter((p) => !isOwner(p, me.userId)).map((p) => p.playbook_key), [playbooks, me.userId])
+  const { versions: publishedVersions, loading: versionsLoading, error: versionsError, complete: versionsComplete } = usePlaybookPublishedVersions(othersKeys)
+  // a non-owner's cell is a dash while either read is out, failed or cut: never a number that may
+  // be wrong. The owner's own figure is the clause count alone, as it was.
+  const otherRead = useMemo(
+    () => ({
+      loading: countsLoading || versionsLoading,
+      error: countsError ?? versionsError,
+      complete: countsComplete && versionsComplete,
+    }),
+    [countsLoading, countsError, countsComplete, versionsLoading, versionsError, versionsComplete],
+  )
 
   const rows = useMemo<Row[]>(
     () =>
-      playbooks.map((p) => ({
-        ...p,
-        ownerName: personLabel(lookup, p.ownerUserId),
-        clauseCount: clauseCell(clauseCounts.get(p.playbook_key), countRead),
-      })),
-    [playbooks, lookup, clauseCounts, countRead],
+      playbooks.map((p) => {
+        const mine = isOwner(p, me.userId)
+        return {
+          ...p,
+          ownerName: personLabel(lookup, p.ownerUserId),
+          clauseCount: clauseCell(clauseCountFor({ row: p, owner: mine, counts: clauseCounts, versions: publishedVersions }), mine ? countRead : otherRead),
+        }
+      }),
+    [playbooks, lookup, clauseCounts, countRead, publishedVersions, otherRead, me.userId],
   )
 
   const columns = useMemo<ListColumn<Row>[]>(
@@ -197,11 +228,12 @@ export default function PlaybooksListScreen() {
         // the marker is how Delete finds the row to slide out; ListPage's rows carry no id
         render: (p) => (
           <>
-            <NameCell name={p.name || 'Untitled playbook'} />
+            <NameCell name={shownName(p.name)} />
             <i hidden data-pb-key={p.playbook_key} />
           </>
         ),
-        sortValue: (p) => (p.name || '').toLowerCase(),
+        // by the name on screen: a playbook with none sorts as Untitled playbook, under U (LB-1278)
+        sortValue: (p) => shownName(p.name).toLowerCase(),
       },
       {
         key: 'status',
@@ -215,7 +247,8 @@ export default function PlaybooksListScreen() {
         num: true,
         // a dash while the one clause read is out, when it failed or was cut: never a
         // number that may be wrong
-        render: (p) => p.clauseCount,
+        // still being counted: the ring, not the dash a failed count shows (LB-571)
+        render: (p) => (p.clauseCount === '—' && countsLoading ? <Ring label="Counting…" /> : p.clauseCount),
         sortValue: (p) => (p.clauseCount === '—' ? -1 : p.clauseCount),
       },
       {
@@ -223,15 +256,11 @@ export default function PlaybooksListScreen() {
         label: 'Version',
         num: true,
         // a live playbook is known by the version REVIEWS use, which is the
-        // published one; a draft has nothing published, so it shows its own
-        render: (p) =>
-          p.status === 'live' && p.published_version != null
-            ? `v${p.published_version}`
-            : `v${p.version ?? 1}`,
-        sortValue: (p) =>
-          p.status === 'live' && p.published_version != null
-            ? p.published_version
-            : (p.version ?? 1),
+        // published one; a draft has nothing published, so it shows its own.
+        // The read-only canvas's own version mark reads this same number, through
+        // `listedVersionNumber` (LB-1277)
+        render: (p) => `v${listedVersionNumber(p)}`,
+        sortValue: listedVersionNumber,
       },
       {
         key: 'owner',
@@ -250,7 +279,8 @@ export default function PlaybooksListScreen() {
         sortValue: (p) => p.updated_at ?? 0,
       },
     ],
-    [],
+    // the Clauses cell reads countsLoading, so a finished count redraws the dash or the ring
+    [countsLoading],
   )
 
   const tabs = useMemo<ListTab<Row>[]>(
@@ -336,7 +366,9 @@ export default function PlaybooksListScreen() {
   const statusLine = error ? (
     <p className="pb-empty mx-alt">{listErrorLine(error)}</p>
   ) : loading ? (
-    <p className="pb-empty mx-alt">Loading playbooks…</p>
+    <div className="pb-loading">
+      <RingWords size="md" label="Loading playbooks…" />
+    </div>
   ) : null
   // what the table could not show: a cut read, a failed or cut clause count
   const notes = error || loading
@@ -383,6 +415,7 @@ export default function PlaybooksListScreen() {
 
   return (
     <ListPage
+      rootRef={rootRef}
       title="Playbooks"
       newLabel="New Playbook"
       onNew={
@@ -403,11 +436,12 @@ export default function PlaybooksListScreen() {
       // the owner tabs go while sharing is off (their b_q70cP is hidden then)
       hideTabs={!sharing}
       tab={tab}
-      onTabChange={setTab}
+      onTabChange={switchTab}
       controls={controls}
       where={ofStatus}
       tabCount={(t) => rows.filter((r) => ofStatus(r) && (allTabs.find((x) => x.key === t.key)?.match(r) ?? true)).length}
       status={statusLine}
+      counting={loading}
       // the Playbooks page's own search box says just this ("Search artifacts..." is a hidden one)
       searchPlaceholder="Search"
       searchText={(p) => [p.name, p.ownerName, p.description].filter(Boolean).join(' ')}

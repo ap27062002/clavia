@@ -22,6 +22,7 @@ Thing page: [part-1-chat/canvas/00-about.md](../part-1-chat/canvas/00-about.md)
 - [Press an output card under a reply to open its output beside the chat](canvas-open-an-output-from-its-card.md) (`canvas.open-an-output-from-its-card`)
 - [Open a playbook in the canvas](canvas-open-playbook.md) (`canvas.open-playbook`)
 - [Open a request draft in the canvas](canvas-open-request.md) (`canvas.open-request`)
+- [Open a template beside the conversation](canvas-open-template.md) (`canvas.open-template`)
 - [Press a clause chip, or View playbook clause, to open the clause a claim rests on](canvas-open-the-clause-a-chip-cites.md) (`canvas.open-the-clause-a-chip-cites`)
 - [Put the canvas full screen, or beside the conversation again](canvas-set-expanded.md) (`canvas.set-expanded`)
 - [Read an older version in the canvas](canvas-set-version.md) (`canvas.set-version`)
@@ -36,11 +37,16 @@ Thing page: [part-1-chat/canvas/00-about.md](../part-1-chat/canvas/00-about.md)
 Thing page: [part-1-chat/chat-thread/00-about.md](../part-1-chat/chat-thread/00-about.md)
 
 - [Send a message in a conversation, and get the turn it runs](chat-thread-ask.md) (`chat-thread.ask`)
+- [Attach files and sources to an ask from the Add menu](chat-thread-attach-context.md) (`chat-thread.attach-context`)
 - [Build a deal review pack from a redline: issues table, deck, memo and email](chat-thread-build-a-deal-review-pack.md) (`chat-thread.build-a-deal-review-pack`)
 - [Build a renewal calendar from the term, renewal, notice and option clauses](chat-thread-build-a-renewal-calendar.md) (`chat-thread.build-a-renewal-calendar`)
 - [Compare two versions, and show their edits as tracked changes on ours](chat-thread-compare-two-versions.md) (`chat-thread.compare-two-versions`)
+- [Write an ask with its context, improve it, and keep it as a prompt](chat-thread-compose-an-ask.md) (`chat-thread.compose-an-ask`)
+- [Dictate an ask into the box with the mic before Send](chat-thread-dictate-an-ask.md) (`chat-thread.dictate-an-ask`)
 - [Edit a document: open it as uploaded, and turn an instruction into proposals](chat-thread-edit-a-document.md) (`chat-thread.edit-a-document`)
 - [Gather the asks that mention me, wherever they came from](chat-thread-gather-my-actionables.md) (`chat-thread.gather-my-actionables`)
+- [Improve a half-written ask into the five-part shape](chat-thread-improve-an-ask.md) (`chat-thread.improve-an-ask`)
+- [Pick the model a message goes with, from the model button under the box](chat-thread-pick-a-model.md) (`chat-thread.pick-a-model`)
 - [Open the conversation a playbook is changed in](chat-thread-playbook-thread.md) (`chat-thread.playbook-thread`)
 - [Pull the issues out of a document into a table](chat-thread-pull-an-issues-list.md) (`chat-thread.pull-an-issues-list`)
 - [Redline a contract against a playbook, and flag what is off-position](chat-thread-redline-against-a-playbook.md) (`chat-thread.redline-against-a-playbook`)
@@ -50,6 +56,9 @@ Thing page: [part-1-chat/chat-thread/00-about.md](../part-1-chat/chat-thread/00-
 - [Take in a conversation another screen wrote](chat-thread-seed.md) (`chat-thread.seed`)
 - [Start a conversation from a message](chat-thread-start.md) (`chat-thread.start`)
 - [Summarise a contract in a Word document](chat-thread-summarise-a-contract.md) (`chat-thread.summarise-a-contract`)
+- [Tag a person or a resource at the cursor in an ask](chat-thread-tag-in-an-ask.md) (`chat-thread.tag-in-an-ask`)
+- [Open the conversation a template is changed in](chat-thread-template-thread.md) (`chat-thread.template-thread`)
+- [Use, keep, share or delete a prompt in the prompt library](chat-thread-use-the-prompt-library.md) (`chat-thread.use-the-prompt-library`)
 - [Write a memo on a document, in the house format](chat-thread-write-a-memo-on-a-document.md) (`chat-thread.write-a-memo-on-a-document`)
 
 ## chat-turn
@@ -75,6 +84,167 @@ Thing page: [part-1-chat/chat-turn/00-about.md](../part-1-chat/chat-turn/00-abou
 - [Switch on the agent's table tool, and tell it never to make up a row](chat-turn-switch-on-the-table-tool.md) (`chat-turn.switch-on-the-table-tool`)
 - [Upload the firm's PowerPoint template that every deck is built on](chat-turn-upload-the-deck-template.md) (`chat-turn.upload-the-deck-template`)
 - [Write the memo or document a chat job asks for, as the platform's own document beside the chat](chat-turn-write-a-document.md) (`chat-turn.write-a-document`)
+
+## legal-review-answer
+
+Thing page: [part-10-review-tables/legal-review-answer/00-about.md](../part-10-review-tables/legal-review-answer/00-about.md)
+
+- [Accept a re-run's different answer](legal-review-answer-accept-rerun.md) (`legal-review-answer.accept-rerun`)
+- [Change many answers by chat (bulk edit)](legal-review-answer-change-from-chat.md) (`legal-review-answer.change-from-chat`)
+- [Choose one of two possible answers](legal-review-answer-choose-an-answer.md) (`legal-review-answer.choose-an-answer`)
+- [Edit an answer by hand](legal-review-answer-edit.md) (`legal-review-answer.edit`)
+- [Flag an answer](legal-review-answer-flag.md) (`legal-review-answer.flag`)
+- [Mark an answer Needs review when an answer it mentions changes](legal-review-answer-mark-a-mentioning-answer.md) (`legal-review-answer.mark-a-mentioning-answer`)
+- [Read a document and write its answer](legal-review-answer-read.md) (`legal-review-answer.read`)
+- [Reject a re-run's different answer](legal-review-answer-reject-rerun.md) (`legal-review-answer.reject-rerun`)
+- [Remove the flag from an answer](legal-review-answer-remove-flag.md) (`legal-review-answer.remove-flag`)
+- [Read an answer again in a re-run](legal-review-answer-reread.md) (`legal-review-answer.reread`)
+- [Re-run one answer](legal-review-answer-rerun-one.md) (`legal-review-answer.rerun-one`)
+- [Restore an earlier answer from History](legal-review-answer-restore.md) (`legal-review-answer.restore`)
+- [Take the verification off an answer](legal-review-answer-unverify.md) (`legal-review-answer.unverify`)
+- [Verify an answer](legal-review-answer-verify.md) (`legal-review-answer.verify`)
+- [Verify every answer left in a document](legal-review-answer-verify-all.md) (`legal-review-answer.verify-all`)
+
+## legal-review-chat
+
+Thing page: [part-10-review-tables/legal-review-chat/00-about.md](../part-10-review-tables/legal-review-chat/00-about.md)
+
+- [Answer a Non-legal person's request across documents, in the chat itself](legal-review-chat-answer-a-non-legal-person.md) (`legal-review-chat.answer-a-non-legal-person`)
+- [Answer questions about dates, order and date windows, and sort the table](legal-review-chat-answer-dates-and-order.md) (`legal-review-chat.answer-dates-and-order`)
+- [Answer a question from the table's answers, citing cells](legal-review-chat-answer-from-the-table.md) (`legal-review-chat.answer-from-the-table`)
+- [Answer a one-document question, a summary or a comparison on Home, with no table](legal-review-chat-answer-on-home.md) (`legal-review-chat.answer-on-home`)
+- [Answer about one document from the document, with no column; say who can add one](legal-review-chat-answer-one-document.md) (`legal-review-chat.answer-one-document`)
+- [Answer review questions beside a table (what is verified, flagged, mine, who verified, what changed)](legal-review-chat-answer-review-questions.md) (`legal-review-chat.answer-review-questions`)
+- [Answer a which ones question, and list or filter the documents that match](legal-review-chat-answer-which-ones.md) (`legal-review-chat.answer-which-ones`)
+- [Ask for the documents to review, on Home](legal-review-chat-ask-for-documents.md) (`legal-review-chat.ask-for-documents`)
+- [Draft a notice or an email from a contract's answers, on Home or beside a table](legal-review-chat-draft.md) (`legal-review-chat.draft`)
+- [Reply to a greeting, an open ask, thanks or anything else on Home](legal-review-chat-home-small-talk.md) (`legal-review-chat.home-small-talk`)
+- [List a table's instructions, numbered](legal-review-chat-list-instructions.md) (`legal-review-chat.list-instructions`)
+- [Offer up to three suggestions under Clavia's latest reply](legal-review-chat-offer-suggestions.md) (`legal-review-chat.offer-suggestions`)
+- [Open a review table beside its chat, from the list, a link, History, the card or the switcher](legal-review-chat-open-a-table.md) (`legal-review-chat.open-a-table`)
+- [Say where the control is, for what Clavia does not do (verify, flag, share, export, save, archive, delete)](legal-review-chat-point-to-the-control.md) (`legal-review-chat.point-to-the-control`)
+- [Say a counterparty is not in the table, and offer its Repository documents](legal-review-chat-say-who-is-not-in-the-table.md) (`legal-review-chat.say-who-is-not-in-the-table`)
+- [Send from the Create page, which opens a new chat for the table](legal-review-chat-send-from-the-create-page.md) (`legal-review-chat.send-from-the-create-page`)
+- [Reply to small talk and off-topic messages beside a review table](legal-review-chat-small-talk.md) (`legal-review-chat.small-talk`)
+- [Sum up what stands out after the first columns, or a large reading, are read](legal-review-chat-sum-up-after-reading.md) (`legal-review-chat.sum-up-after-reading`)
+- [Summarise a document or compare documents beside a table](legal-review-chat-summarise-and-compare.md) (`legal-review-chat.summarise-and-compare`)
+
+## legal-review-column
+
+Thing page: [part-10-review-tables/legal-review-column/00-about.md](../part-10-review-tables/legal-review-column/00-about.md)
+
+- [Add one column with + Add column, and read every document for it](legal-review-column-add.md) (`legal-review-column.add`)
+- [Add a new table's first columns, from the request or the question card](legal-review-column-add-first-columns.md) (`legal-review-column.add-first-columns`)
+- [Ask for a new table's first columns with the question card](legal-review-column-add-first-columns-from-the-card.md) (`legal-review-column.add-first-columns-from-the-card`)
+- [Add a new table's first columns when the request says what to find](legal-review-column-add-first-columns-from-the-request.md) (`legal-review-column.add-first-columns-from-the-request`)
+- [Add columns asked for by name in the table's chat](legal-review-column-add-from-chat.md) (`legal-review-column.add-from-chat`)
+- [Add a review-table template's columns to a table](legal-review-column-add-from-templates.md) (`legal-review-column.add-from-templates`)
+- [Add several columns at once from the Add columns dialog](legal-review-column-add-several.md) (`legal-review-column.add-several`)
+- [Rename, move, remove or change a column by asking the chat](legal-review-column-change-from-chat.md) (`legal-review-column.change-from-chat`)
+- [Discard a preview column, or every preview column](legal-review-column-discard-preview.md) (`legal-review-column.discard-preview`)
+- [Edit a column's prompt, type or options, and re-run it](legal-review-column-edit.md) (`legal-review-column.edit`)
+- [Draft columns from a description with Generate with Clavia](legal-review-column-generate-drafts.md) (`legal-review-column.generate-drafts`)
+- [Move a column to another place in the table](legal-review-column-move.md) (`legal-review-column.move`)
+- [Offer a column for a typed question, and add it on Add column](legal-review-column-offer-from-a-question.md) (`legal-review-column.offer-from-a-question`)
+- [Preview a new column on the first 5 documents](legal-review-column-preview.md) (`legal-review-column.preview`)
+- [Change a preview column and read the same 5 documents again](legal-review-column-preview-again.md) (`legal-review-column.preview-again`)
+- [Remove a column and its answers, after asking](legal-review-column-remove.md) (`legal-review-column.remove`)
+- [Rename a column, and every mention of it](legal-review-column-rename.md) (`legal-review-column.rename`)
+- [Run a preview column on the rest of the documents](legal-review-column-run-preview.md) (`legal-review-column.run-preview`)
+
+## legal-review-comment
+
+Thing page: [part-10-review-tables/legal-review-comment/00-about.md](../part-10-review-tables/legal-review-comment/00-about.md)
+
+- [Comment on an answer of a review table, and @mention people](legal-review-comment-add.md) (`legal-review-comment.add`)
+- [Delete a comment on a review-table answer](legal-review-comment-delete.md) (`legal-review-comment.delete`)
+- [Edit your own comment on a review-table answer](legal-review-comment-edit.md) (`legal-review-comment.edit`)
+- [Reopen a resolved comment thread on a review-table answer](legal-review-comment-reopen.md) (`legal-review-comment.reopen`)
+- [Reply to a comment thread on a review-table answer](legal-review-comment-reply.md) (`legal-review-comment.reply`)
+- [Resolve a comment thread on a review-table answer](legal-review-comment-resolve.md) (`legal-review-comment.resolve`)
+- [Tell each person a review-table comment mentions, in the app and by email](legal-review-comment-tell-the-mentioned.md) (`legal-review-comment.tell-the-mentioned`)
+
+## legal-review-instruction
+
+Thing page: [part-10-review-tables/legal-review-instruction/00-about.md](../part-10-review-tables/legal-review-instruction/00-about.md)
+
+- [Change one of a table's instructions, from its chat](legal-review-instruction-change.md) (`legal-review-instruction.change`)
+- [Remove one of a table's instructions, from its chat](legal-review-instruction-remove.md) (`legal-review-instruction.remove`)
+- [Save a standing instruction for a table, from its chat](legal-review-instruction-save.md) (`legal-review-instruction.save`)
+
+## legal-review-reading
+
+Thing page: [part-10-review-tables/legal-review-reading/00-about.md](../part-10-review-tables/legal-review-reading/00-about.md)
+
+- [Read the other N after a reading was stopped](legal-review-reading-read-the-rest.md) (`legal-review-reading.read-the-rest`)
+- [Re-run a column, a row or the ticked rows of a review table](legal-review-reading-rerun.md) (`legal-review-reading.rerun`)
+- [Re-run the columns a new or changed instruction affects](legal-review-reading-rerun-after-an-instruction.md) (`legal-review-reading.rerun-after-an-instruction`)
+- [Ask Clavia in the table's chat to re-run a column, a row or one answer](legal-review-reading-rerun-from-chat.md) (`legal-review-reading.rerun-from-chat`)
+- [A reading of a review table starts, waits its turn, shows its progress and ends](legal-review-reading-start.md) (`legal-review-reading.start`)
+- [Stop a reading of a review table, keeping what was read](legal-review-reading-stop.md) (`legal-review-reading.stop`)
+- [Update a review table with the new versions of changed files in its watched folders](legal-review-reading-update-changed-files.md) (`legal-review-reading.update-changed-files`)
+
+## legal-review-row
+
+Thing page: [part-10-review-tables/legal-review-row/00-about.md](../part-10-review-tables/legal-review-row/00-about.md)
+
+- [Add documents to a review table from the computer or the Repository](legal-review-row-add.md) (`legal-review-row.add`)
+- [Make rows of the documents added to a review table, and read them](legal-review-row-add-as-rows.md) (`legal-review-row.add-as-rows`)
+- [Add files or a folder to a review table from SharePoint or Google Drive](legal-review-row-add-from-a-folder-service.md) (`legal-review-row.add-from-a-folder-service`)
+- [Add documents to a review table by asking Clavia in its chat](legal-review-row-add-from-chat.md) (`legal-review-row.add-from-chat`)
+- [Pick or drop files from the computer to add to a review table](legal-review-row-add-from-the-computer.md) (`legal-review-row.add-from-the-computer`)
+- [Tick signed documents in Add from Repository to add to a review table](legal-review-row-add-from-the-repository.md) (`legal-review-row.add-from-the-repository`)
+- [Add the new files of a table's watched folders, and read them](legal-review-row-add-from-watched-folders.md) (`legal-review-row.add-from-watched-folders`)
+- [Assign review table rows to a person to review](legal-review-row-assign.md) (`legal-review-row.assign`)
+- [Assign or unassign review table rows by asking Clavia in its chat](legal-review-row-assign-from-chat.md) (`legal-review-row.assign-from-chat`)
+- [Remove documents from a review table](legal-review-row-remove.md) (`legal-review-row.remove`)
+- [Remove documents from a review table by asking Clavia in its chat](legal-review-row-remove-from-chat.md) (`legal-review-row.remove-from-chat`)
+- [Tell a person they have been given review table rows](legal-review-row-tell-the-assignee.md) (`legal-review-row.tell-the-assignee`)
+- [Take review table rows back from the person they are assigned to](legal-review-row-unassign.md) (`legal-review-row.unassign`)
+- [Upload a better copy of a review table document Clavia could not read](legal-review-row-upload-a-better-copy.md) (`legal-review-row.upload-a-better-copy`)
+
+## legal-review-table
+
+Thing page: [part-10-review-tables/legal-review-table/00-about.md](../part-10-review-tables/legal-review-table/00-about.md)
+
+- [Archive a review table](legal-review-table-archive.md) (`legal-review-table.archive`)
+- [Delete a review table for good](legal-review-table-delete.md) (`legal-review-table.delete`)
+- [Duplicate a review table](legal-review-table-duplicate.md) (`legal-review-table.duplicate`)
+- [Email a large export when it is ready](legal-review-table-email-export.md) (`legal-review-table.email-export`)
+- [Export a review table to Excel, CSV or a PDF report](legal-review-table-export.md) (`legal-review-table.export`)
+- [Rename a review table](legal-review-table-rename.md) (`legal-review-table.rename`)
+- [Restore an archived review table](legal-review-table-restore.md) (`legal-review-table.restore`)
+- [Read words as a Repository search and say what is found](legal-review-table-search-for-documents.md) (`legal-review-table.search-for-documents`)
+- [Share a review table and set who may do what](legal-review-table-share.md) (`legal-review-table.share`)
+- [Search the Repository and put what is found in a review table](legal-review-table-start-from-a-search.md) (`legal-review-table.start-from-a-search`)
+- [Start a review table from one or more templates](legal-review-table-start-from-a-template.md) (`legal-review-table.start-from-a-template`)
+- [Put the documents a search found in a review table, from the question card](legal-review-table-start-from-found-documents.md) (`legal-review-table.start-from-found-documents`)
+- [Make a review table from documents sent in the chat](legal-review-table-start-from-sent-documents.md) (`legal-review-table.start-from-sent-documents`)
+- [Tell the people newly added to a review table](legal-review-table-tell-new-people.md) (`legal-review-table.tell-new-people`)
+
+## legal-review-template
+
+Thing page: [part-10-review-tables/legal-review-template/00-about.md](../part-10-review-tables/legal-review-template/00-about.md)
+
+- [Save a review table as a template](legal-review-template-create.md) (`legal-review-template.create`)
+
+## legal-review-view
+
+Thing page: [part-10-review-tables/legal-review-view/00-about.md](../part-10-review-tables/legal-review-view/00-about.md)
+
+- [Sort, filter, hide or show a review table's columns by asking Clavia](legal-review-view-change-from-chat.md) (`legal-review-view.change-from-chat`)
+- [Filter a review table's rows, for yourself](legal-review-view-filter.md) (`legal-review-view.filter`)
+- [Hide a column of a review table, for yourself](legal-review-view-hide-column.md) (`legal-review-view.hide-column`)
+- [Resize a column of a review table, for yourself](legal-review-view-resize-column.md) (`legal-review-view.resize-column`)
+- [Turn Wrap text on or off for a review table, for yourself](legal-review-view-set-wrap.md) (`legal-review-view.set-wrap`)
+- [Show a hidden column of a review table again](legal-review-view-show-column.md) (`legal-review-view.show-column`)
+- [Sort a review table by a column, for yourself](legal-review-view-sort.md) (`legal-review-view.sort`)
+
+## legal-review-watched-folder
+
+Thing page: [part-10-review-tables/legal-review-watched-folder/00-about.md](../part-10-review-tables/legal-review-watched-folder/00-about.md)
+
+- [Notice new, changed and removed files in a watched folder](legal-review-watched-folder-notice-changes.md) (`legal-review-watched-folder.notice-changes`)
 
 ## obj-lb-playbook-clause
 
@@ -111,14 +281,89 @@ Thing page: [part-2-playbooks/obj-lb-playbook/00-about.md](../part-2-playbooks/o
 - [Choose who can view a published playbook](obj-lb-playbook-set-audience.md) (`obj-lb-playbook.set-audience`)
 - [Give a playbook its link name at the first publish](obj-lb-playbook-set-link-name.md) (`obj-lb-playbook.set-link-name`)
 
+## legal-template-comment
+
+Thing page: [part-3-templates/legal-template-comment/00-about.md](../part-3-templates/legal-template-comment/00-about.md)
+
+- [Start a comment thread on a template, on selected words or on the whole template](legal-template-comment-add.md) (`legal-template-comment.add`)
+- [Delete a comment thread on a template](legal-template-comment-delete.md) (`legal-template-comment.delete`)
+- [Reopen a resolved comment thread on a template](legal-template-comment-reopen.md) (`legal-template-comment.reopen`)
+- [Reply in a template's comment thread](legal-template-comment-reply.md) (`legal-template-comment.reply`)
+- [Resolve a template's comment thread](legal-template-comment-resolve.md) (`legal-template-comment.resolve`)
+
+## legal-template-field
+
+Thing page: [part-3-templates/legal-template-field/00-about.md](../part-3-templates/legal-template-field/00-about.md)
+
+- [Add a field by typing a placeholder](legal-template-field-add.md) (`legal-template-field.add`)
+- [Delete a field, turning its placeholders back into words](legal-template-field-delete.md) (`legal-template-field.delete`)
+- [Delete one placeholder, and its field when it was the last](legal-template-field-delete-placeholder.md) (`legal-template-field.delete-placeholder`)
+- [Rename a field everywhere it is used](legal-template-field-rename.md) (`legal-template-field.rename`)
+
+## legal-template-suggestion
+
+Thing page: [part-3-templates/legal-template-suggestion/00-about.md](../part-3-templates/legal-template-suggestion/00-about.md)
+
+- [Accept a suggested change into the template's draft](legal-template-suggestion-accept.md) (`legal-template-suggestion.accept`)
+- [Keep a tracked change to a template as a suggested change](legal-template-suggestion-create.md) (`legal-template-suggestion.create`)
+- [Reject a suggested change](legal-template-suggestion-reject.md) (`legal-template-suggestion.reject`)
+
+## legal-template-version
+
+Thing page: [part-3-templates/legal-template-version/00-about.md](../part-3-templates/legal-template-version/00-about.md)
+
+- [Open the Publish box, which says what publishing will do](legal-template-version-open-publish-box.md) (`legal-template-version.open-publish-box`)
+- [Publish a template, putting its latest version in use](legal-template-version-publish.md) (`legal-template-version.publish`)
+
 ## legal-template
 
 Thing page: [part-3-templates/legal-template/00-about.md](../part-3-templates/legal-template/00-about.md)
 
+- [Archive a template, with Undo](legal-template-archive.md) (`legal-template.archive`)
+- [Clone a template into a new draft](legal-template-clone.md) (`legal-template.clone`)
 - [Add a template to the library](legal-template-create.md) (`legal-template.create`)
-- [Open a template in Word or Google Docs](legal-template-open-in-editor.md) (`legal-template.open-in-editor`)
-- [Reclaim an editor session as a new template version](legal-template-reclaim-as-version.md) (`legal-template.reclaim-as-version`)
-- [Edit a template's wording, or approve it](legal-template-update.md) (`legal-template.update`)
+- [Delete a template, after a dialog, with Undo](legal-template-delete.md) (`legal-template.delete`)
+- [Describe a template and let Clavia draft it](legal-template-describe.md) (`legal-template.describe`)
+- [Ask the questions a described template needs](legal-template-describe-ask-the-questions.md) (`legal-template.describe-ask-the-questions`)
+- [Choose what a described template is based on, and draft it](legal-template-describe-base-and-draft.md) (`legal-template.describe-base-and-draft`)
+- [Name a described template, and use the files attached to it](legal-template-describe-name-and-use-files.md) (`legal-template.describe-name-and-use-files`)
+- [Read a Describe ask: its kind, its language and its files](legal-template-describe-read-the-ask.md) (`legal-template.describe-read-the-ask`)
+- [Run Describe's six steps, and work out its case](legal-template-describe-run-the-steps.md) (`legal-template.describe-run-the-steps`)
+- [Use Describe's question sets, and what their answers set](legal-template-describe-use-the-question-sets.md) (`legal-template.describe-use-the-question-sets`)
+- [Download a template as a .docx](legal-template-download.md) (`legal-template.download`)
+- [Download the filled document from Use Template](legal-template-download-filled.md) (`legal-template.download-filled`)
+- [Change a template by asking Clavia in its conversation](legal-template-edit-with-chat.md) (`legal-template.edit-with-chat`)
+- [Answer the other asks in a template's conversation](legal-template-edit-with-chat-answer-other-asks.md) (`legal-template.edit-with-chat-answer-other-asks`)
+- [Change a template's wording, fields or name by asking Clavia](legal-template-edit-with-chat-change-wording-and-fields.md) (`legal-template.edit-with-chat-change-wording-and-fields`)
+- [Land Clavia's change in the template beside the chat](legal-template-edit-with-chat-land-the-change.md) (`legal-template.edit-with-chat-land-the-change`)
+- [Extract a template from signed contracts](legal-template-extract.md) (`legal-template.extract`)
+- [Build the extracted templates, and reply](legal-template-extract-build-and-reply.md) (`legal-template.extract-build-and-reply`)
+- [Check each signed contract before a template is built from it](legal-template-extract-check-the-contracts.md) (`legal-template.extract-check-the-contracts`)
+- [Group the contracts, and ask which wording to keep](legal-template-extract-group-and-ask.md) (`legal-template.extract-group-and-ask`)
+- [Fill a template's fields with Clavia on Use Template](legal-template-fill-with-clavia.md) (`legal-template.fill-with-clavia`)
+- [Create a draft document from a template](legal-template-make-a-draft.md) (`legal-template.make-a-draft`)
+- [Open a template in Word](legal-template-open-in-editor.md) (`legal-template.open-in-editor`)
+- [Bring a closed Word session's changes into the draft](legal-template-reclaim-into-the-draft.md) (`legal-template.reclaim-into-the-draft`)
+- [Restore an archived template as a draft](legal-template-restore.md) (`legal-template.restore`)
+- [Restore an older version into the draft](legal-template-restore-a-version.md) (`legal-template.restore-a-version`)
+- [Rework what a kept template says: its clauses, its law, its side or its form](legal-template-rework-change-what-it-says.md) (`legal-template.rework-change-what-it-says`)
+- [Rework a kept template into variants, a companion, another country or another language](legal-template-rework-make-variants-and-versions.md) (`legal-template.rework-make-variants-and-versions`)
+- [Rework a template in its conversation when the change is one of scope](legal-template-rework-with-chat.md) (`legal-template.rework-with-chat`)
+- [Change a template's type, jurisdiction or language in Details](legal-template-set-detail.md) (`legal-template.set-detail`)
+- [Choose how a template's placeholders look](legal-template-set-placeholder-style.md) (`legal-template.set-placeholder-style`)
+- [Share a template as Editor or Commenter](legal-template-share.md) (`legal-template.share`)
+- [Start describing a template, and get one Draft back](legal-template-start-describing.md) (`legal-template.start-describing`)
+- [Send a change to a template in its conversation](legal-template-start-editing-with-chat.md) (`legal-template.start-editing-with-chat`)
+- [Start extracting a template from signed contracts](legal-template-start-extracting.md) (`legal-template.start-extracting`)
+- [Start a change of scope in a template's conversation](legal-template-start-reworking-with-chat.md) (`legal-template.start-reworking-with-chat`)
+- [Start uploading existing templates, kept as they are](legal-template-start-uploading.md) (`legal-template.start-uploading`)
+- [Take a new version of a kept template, from an uploaded file, signed contracts or a described ask](legal-template-take-a-new-version-from-a-file.md) (`legal-template.take-a-new-version-from-a-file`)
+- [Type into a template's wording, or rename it](legal-template-update.md) (`legal-template.update`)
+- [Upload existing templates and keep them as they are](legal-template-upload.md) (`legal-template.upload`)
+- [Build the uploaded templates, and reply](legal-template-upload-build-and-reply.md) (`legal-template.upload-build-and-reply`)
+- [Group uploaded files, name their templates, and follow the context note](legal-template-upload-group-and-name.md) (`legal-template.upload-group-and-name`)
+- [Read each uploaded template file as the kind of file it is](legal-template-upload-read-template-files.md) (`legal-template.upload-read-template-files`)
+- [Leave out, join or keep apart the uploaded files that are not one plain template](legal-template-upload-sort-out-other-files.md) (`legal-template.upload-sort-out-other-files`)
 
 ## legal-activity
 
@@ -131,6 +376,7 @@ Thing page: [part-4-requests/legal-activity/00-about.md](../part-4-requests/lega
 - [Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread](legal-activity-post-update-to-channel.md) (`legal-activity.post-update-to-channel`)
 - [Send legal's reply to the asker out to the joined channel thread or mail](legal-activity-send-reply-to-channel.md) (`legal-activity.send-reply-to-channel`)
 - [Bring the asker's answer in a joined thread back into the request](legal-activity-take-channel-reply.md) (`legal-activity.take-channel-reply`)
+- [Tell a person in Slack, Teams and by email that a request has been assigned to them](legal-activity-tell-the-assignee.md) (`legal-activity.tell-the-assignee`)
 
 ## legal-comment
 
@@ -172,10 +418,11 @@ Thing page: [part-4-requests/legal-email/00-about.md](../part-4-requests/legal-e
 
 Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal-request/00-about.md)
 
-- [Answer an edit of the Teams post that raised a request with a private note, and change nothing](legal-request-answer-an-edited-post.md) (`legal-request.answer-an-edited-post`)
+- [Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing](legal-request-answer-an-edited-post.md) (`legal-request.answer-an-edited-post`)
 - [Answer a general ask in the thread, and ask whether it did](legal-request-answer-channel-ask.md) (`legal-request.answer-channel-ask`)
 - [Answer an ask for an update in the joined thread with who has the request and its status](legal-request-answer-update-ask.md) (`legal-request.answer-update-ask`)
 - [Ask for the details when a mail to legal does not say what is needed](legal-request-ask-for-mail-details.md) (`legal-request.ask-for-mail-details`)
+- [Ask in the thread for what a contract request is missing, before the confirm](legal-request-ask-for-missing-details.md) (`legal-request.ask-for-missing-details`)
 - [Delete a request for good](legal-request-delete.md) (`legal-request.delete`)
 - [Join a second ask from the same person about the same thing to the first request](legal-request-join-channel-ask.md) (`legal-request.join-channel-ask`)
 - [Make and fill the assistant's draft request in a chat](legal-request-legal-intake-update-draft.md) (`legal-request.legal-intake-update-draft`)
@@ -196,6 +443,7 @@ Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal
 - [Reply to a mail ask first, by its kind, and raise it once the sender confirms](legal-request-reply-to-mail-ask.md) (`legal-request.reply-to-mail-ask`)
 - [Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to](legal-request-route-teams-chat-reply.md) (`legal-request.route-teams-chat-reply`)
 - [Keep the channel thread on the request, so replies reach the asker](legal-request-save-channel-thread.md) (`legal-request.save-channel-thread`)
+- [Send each person a daily digest of the work assigned to them, every working day at their time, in Slack, Teams and by email](legal-request-send-daily-digest.md) (`legal-request.send-daily-digest`)
 - [Show Clavia's three prompt starters when a person opens a 1:1 chat with Clavia in Teams](legal-request-show-teams-prompt-starters.md) (`legal-request.show-teams-prompt-starters`)
 - [Start the channel agent, with its tools and its instructions](legal-request-start-channel-agent.md) (`legal-request.start-channel-agent`)
 - [Submit the Slack or Teams request form and raise the request from it](legal-request-submit-slack-form.md) (`legal-request.submit-slack-form`)
@@ -258,6 +506,19 @@ Thing page: [part-6-vault/legal-repository-import/00-about.md](../part-6-vault/l
 - [Check an incoming file, and add it only if it is signed by all and readable](legal-repository-import-check.md) (`legal-repository-import.check`)
 - [Retry a file that could not be read, in Upload details](legal-repository-import-retry.md) (`legal-repository-import.retry`)
 
+## google-docs-add-on
+
+Thing page: [part-7-contracts/google-docs-add-on/00-about.md](../part-7-contracts/google-docs-add-on/00-about.md)
+
+- [Apply a playbook suggestion to the Google Doc, as a suggestion, with a comment or without tracking](google-docs-add-on-apply-suggestion.md) (`google-docs-add-on.apply-suggestion`)
+- [Ask Clavia about the open Google Doc in the sidebar's Ask Clavia tab](google-docs-add-on-ask-clavia.md) (`google-docs-add-on.ask-clavia`)
+- [Erase a Google Docs run after 90 days with no run, or when its reader's account is removed](google-docs-add-on-erase-a-run.md) (`google-docs-add-on.erase-a-run`)
+- [Ask Clavia for other wording on a card in the Google Docs sidebar (Edit with AI)](google-docs-add-on-refine-suggestion.md) (`google-docs-add-on.refine-suggestion`)
+- [Run a playbook on the open Google Doc from the Clavia sidebar](google-docs-add-on-run-playbook.md) (`google-docs-add-on.run-playbook`)
+- [Accept the other side's suggestions from the Clavia sidebar in Google Docs](google-docs-add-on-settle-their-suggestion.md) (`google-docs-add-on.settle-their-suggestion`)
+- [Sign in to Clavia inside the Google Docs sidebar](google-docs-add-on-sign-in.md) (`google-docs-add-on.sign-in`)
+- [Undo an apply from the Clavia sidebar in Google Docs](google-docs-add-on-undo-suggestion.md) (`google-docs-add-on.undo-suggestion`)
+
 ## obj-lb-contract-review-clause
 
 Thing page: [part-7-contracts/obj-lb-contract-review-clause/00-about.md](../part-7-contracts/obj-lb-contract-review-clause/00-about.md)
@@ -280,6 +541,7 @@ Thing page: [part-7-contracts/obj-lb-document-version/00-about.md](../part-7-con
 Thing page: [part-9-settings/ai-agent-user-setting/00-about.md](../part-9-settings/ai-agent-user-setting/00-about.md)
 
 - [Save my full name, what Clavia calls me, or my instructions](ai-agent-user-setting-save-profile-field.md) (`ai-agent-user-setting.save-profile-field`)
+- [Set my daily digest on Clavia's Settings, whether it comes and the time of day it arrives](ai-agent-user-setting-set-digest-time.md) (`ai-agent-user-setting.set-digest-time`)
 
 ## legal-intake-settings
 
@@ -293,6 +555,7 @@ Thing page: [part-9-settings/legal-intake-settings/00-about.md](../part-9-settin
 - [Submit a request](legal-intake-settings-legal-intake-create-request.md) (`legal-intake-settings.legal-intake-create-request`)
 - [Let a channel make a request though it is not a signed-in person](legal-intake-settings-let-a-channel-caller-create.md) (`legal-intake-settings.let-a-channel-caller-create`)
 - [Change the company name in Settings › General](legal-intake-settings-save-company.md) (`legal-intake-settings.save-company`)
+- [Choose in Settings › Templates whether templates are edited in Word or in Clavia](legal-intake-settings-set-template-edit-mode.md) (`legal-intake-settings.set-template-edit-mode`)
 
 ## office-add-in
 

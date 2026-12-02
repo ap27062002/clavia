@@ -40,7 +40,7 @@ playbook is, and what restoring one does to its clauses, is part-2-playbooks and
 ## 2. Rules
 
 #### canvas.set-version.r.an-older-version-is-read-only · Reading a version that is not the owner's latest makes the canvas read-only, and nothing more
-**When** a person picks a version of the open playbook — from the version switcher in the header, or, for the owner on the full page, from the name menu's Versions — **the system shall** record it as the version being read, except that the owner's pick of the newest records the latest instead; and **while** the canvas reads anything other than the owner's latest, **the system shall** mark what the canvas draws read-only and **shall** show no banner, no way back and no restore beside it.
+**When** a person picks a version of the open playbook — from the version switcher in the header, or, for the owner on the full page, from the name menu's Versions — **the system shall** record it as the version being read, except that the owner's pick of the newest records the latest instead; and **while** the canvas reads anything other than the owner's latest, **the system shall** mark what the canvas draws read-only and **shall** show no banner, no way back and no restore beside it. The one thing that mark puts on the screen is the version being read, as v\<n\> in the header, the number the Playbooks list's Version column shows for that playbook.
 
 ```rule
 id: canvas.set-version.r.an-older-version-is-read-only
@@ -48,8 +48,8 @@ ears: complex
 uses: [canvas.f.vi]
 cases: []
 states: [canvas.s.older-version]
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-29.a-read-only-playbook-shows-its-version
 questions: []
 examples: [canvas.set-version.x.an-older-version-is-read-only]
 proofs: []
@@ -57,7 +57,8 @@ sources:
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "setVersion(owner && i === last ? null : i)"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const latest = owner && current === last"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "data-readonly={String(!latest)}"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const readOnlyVersion = latest ? null : viewedVersionNumber({ index: current, versions, fallback: row ? listedVersionNumber(row) : 1 })"
 ```
 
 **The latest is written as "no version" rather than as the last position, but only for the owner.**
@@ -108,7 +109,7 @@ questions: []
 examples: [canvas.set-version.x.back-to-latest-and-a-restore-both-clear-it]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there"
 ```
 
 **This is not what the canvas does now.** The playbook parity pass of 2026-10-31
@@ -132,7 +133,7 @@ questions: []
 examples: [canvas.set-version.x.a-restore-that-fails-leaves-the-older-version-on-screen]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there"
 ```
 
 **There is no restore on the canvas any more**, so it cannot fail there. The control went on
@@ -352,7 +353,7 @@ nobody's wait.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| canvas.set-version.t.version-row | screen.canvas.version-pick | v\<number\>, the version's own title, and the day and time it was taken, or Latest on the newest | true. The list is newest first and the version on screen is marked. Nothing on an older version says it is read-only; the editor simply takes no typing | canvas.set-version.r.an-older-version-is-read-only | yes |
+| canvas.set-version.t.version-row | screen.canvas.version-pick | v\<number\>, the version's own title, the day and time it was taken or Latest on the newest, and who wrote it | true. The list is newest first and the version on screen is marked. Nothing on an older version says it is read-only; the editor simply takes no typing | canvas.set-version.r.an-older-version-is-read-only | yes |
 | canvas.set-version.t.open-failed | screen.canvas.version-pick | Couldn't open this version | true: the canvas stays on the version it was reading | canvas.set-version.r.an-unreadable-version-is-not-opened | yes |
 | canvas.set-version.t.chat-says-a-new-version | screen.canvas.version-pick | the version tag on the header, which reads v\<number\> of the version being read | after a turn in a playbook's conversation changes a clause, the tag goes back to the latest, and the turn says the change is saved and not yet published rather than naming a new version. The tag and the turn agree, because the turn makes no version | canvas.set-version.r.the-chat-puts-it-back-to-the-latest | yes |
 

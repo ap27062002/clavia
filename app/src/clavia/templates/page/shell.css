@@ -1,0 +1,147 @@
+/* SHELL — the template page as the prototype draws it (prototype/src/template-chat.js tplRender, artifacts.js
+   openArtifact full screen, template-chat.css, modules.css): an inset card over the main area with the Playbooks
+   header (‹, Name ▾, Edit with Chat · Share, Comments, Open in Word, Publish, ×), the side panel with its segmented
+   tabs and Placeholder Style pinned at its foot, a round knob on its edge, and the canvas beside it.
+   The card itself is clavia.css's .deck-view; these lines only fit the template page into it. */
+
+/* ── the frame: the card, 6px in from the main area, as the full-screen playbook and template are ── */
+.tpl-frame { flex: 1; min-height: 0; height: 100%; padding: 6px; display: flex; flex-direction: column; }
+.tpl-frame > .deck-view {
+  flex: 1; min-height: 0;
+  border-color: rgba(20, 20, 19, .09);
+  box-shadow: 0 0 0 .5px rgba(20, 20, 19, .03), 0 0 2px rgba(20, 20, 19, .06), 0 0 8px -2px rgba(20, 20, 19, .08);
+  animation: none;
+}
+.tpl-frame .pb-loading { min-height: 0; height: 100%; }
+.tpl-frame .mx-tpl-gone { align-self: center; }
+
+/* ── the header: clavia.css's .deck-top; the name reads as a playbook's ── */
+.tpl-head.mx-tpl-bar { flex: none; padding: 9px 12px 9px 14px; gap: 10px; }
+.deck-view[data-kind="template"] .deck-title-name { font-family: var(--font); font-size: 14.5px; font-weight: 550; letter-spacing: -0.005em; }
+.tpl-head .deck-title-btn { margin: 0 -8px; }
+/* Edit with Chat (area F's button) sits with the name and reads as a link, as .deck-top-l .xp-edit does */
+.tpl-head .deck-top-l .tc-ewc {
+  flex: none; gap: 8px; margin-left: 6px; padding: 4px 8px; border: 1px solid transparent; border-radius: 8px;
+  background: none; box-shadow: none; font-size: 12.8px; font-weight: 400; color: var(--text-soft);
+}
+.tpl-head .deck-top-l .tc-ewc:hover { background: var(--cv-hover); color: var(--text); }
+.tpl-head .deck-top-l .tc-ewc svg, .tpl-head .deck-top-l .tc-ewc img { width: 14px; height: 14px; }
+/* the actions on the right: every button there wears the header's .xp-btn dress */
+.tpl-head .deck-top-actions .btn {
+  gap: 7px; padding: 5px 11px 5px 9px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); box-shadow: 0 1px 1.5px rgba(26, 26, 24, .035);
+  font-size: 12.8px; font-weight: 400; color: var(--text); white-space: nowrap; flex: none;
+}
+.tpl-head .deck-top-actions .btn:hover { background: var(--cv-hover); border-color: var(--line-strong); box-shadow: 0 1px 2px rgba(26, 26, 24, .06); }
+.tpl-head .deck-top-actions > * + * { margin-left: 4px; }
+.tpl-head .deck-top-actions .tpl-cmt-btn { gap: 5px; padding: 5px 8px; color: var(--text-soft); }
+.tpl-head .deck-top-actions .tpl-cmt-btn .ic { width: 16px; height: 16px; }
+.tpl-head .deck-top-actions .tpl-cmt-btn:hover, .tpl-head .deck-top-actions .tpl-cmt-btn[aria-pressed="true"] { color: var(--text); }
+.tpl-head .deck-top-actions .tpl-cmt-btn[aria-pressed="true"] { background: var(--cv-hover); border-color: var(--line-strong); }
+.tpl-head .deck-top-actions .tpl-cmt-n { font-size: 12px; color: var(--text); }
+.tpl-head .deck-top-actions .mx-word img { width: 15px; height: 15px; }
+.tpl-head .deck-top-actions .tpl-pub-note { max-width: 260px; white-space: normal; line-height: 1.35; }
+.tpl-head .deck-top-actions > .icon-btn-canvas { margin-left: 2px; }
+
+/* beside a chat the panel (area F) is the card: the page is a plain column inside it */
+.tpl-beside-page { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.tpl-beside-page:not(:has(> .tpl-band)) { grid-template-rows: minmax(0, 1fr); }
+.tpl-beside-page > .artifact-shell { min-height: 0; container-type: inline-size; }
+/* the page's controls in the chat panel's header (BesideActions in .tpl-beside-slot): the prototype's v3 ⌄, a plain
+   comments icon, and the header's Publish */
+.tpl-beside-slot { display: contents; }
+.tpl-beside-slot .tpl-cmt-btn {
+  display: inline-flex; align-items: center; gap: 4px; height: 30px; min-width: 30px; padding: 0 7px; margin: 0;
+  border: 0; border-radius: var(--radius); background: none; box-shadow: none; color: var(--text-soft); font-size: 12px; font-weight: 400;
+}
+.tpl-beside-slot .tpl-cmt-btn:hover, .tpl-beside-slot .tpl-cmt-btn[aria-pressed="true"] { background: var(--cv-hover); color: var(--text); }
+.tpl-beside-slot .tpl-cmt-btn .ic { width: 16px; height: 16px; }
+.tpl-beside-slot .xp-publish { margin: 0 4px; }
+.tpl-beside-slot .tpl-pub-note { max-width: 200px; font-size: 11.5px; line-height: 1.3; }
+.tpl-ver-menu { width: 256px; padding: 0; }
+
+/* ── the band over an older version: clavia.css's .ver-banner, under the header ── */
+.deck-view[data-kind="template"][data-banner="true"] { grid-template-rows: auto auto minmax(0, 1fr); }
+
+/* ── the page under the header: side panel · canvas · Comments ── */
+.deck-view[data-kind="template"] > .artifact-shell { min-height: 0; container-type: inline-size; }
+.mx-tpl.tpl-shell { position: relative; height: 100%; min-height: 0; animation: none; grid-template-columns: var(--tpl-side-w, 335px) minmax(0, 1fr); }
+.mx-tpl.tpl-shell:has(> .mx-tpl-comments) { grid-template-columns: var(--tpl-side-w, 335px) minmax(0, 1fr) var(--cp-w, 380px); }
+.mx-tpl.tpl-shell.is-side-hidden { grid-template-columns: 0px minmax(0, 1fr); }
+.mx-tpl.tpl-shell.is-side-hidden:has(> .mx-tpl-comments) { grid-template-columns: 0px minmax(0, 1fr) var(--cp-w, 380px); }
+.mx-tpl.tpl-shell.is-side-hidden > .mx-tpl-side { visibility: hidden; overflow: hidden; padding-left: 0; padding-right: 0; border-right: 0; }
+
+/* the side: the tabs at the top, the tab's body scrolling, Placeholder Style pinned at the foot */
+.mx-tpl.tpl-shell > .mx-tpl-side {
+  --side-l: 18px; --side-r: 24px;
+  display: flex; flex-direction: column; overflow: hidden; min-width: 0;
+  padding: 0 var(--side-r) 0 var(--side-l); background: #FCFCFB; border-right: 1px solid var(--line);
+}
+.tpl-tabs { flex: none; display: flex; align-items: center; padding: 18px 0 8px; margin-right: calc(18px - var(--side-r)); }
+.tpl-seg { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border-radius: 10px; background: #F3F2EE; }
+.tpl-seg:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tpl-tab {
+  appearance: none; border: 0; background: none; cursor: pointer; min-width: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 6px; border-radius: 7px;
+  font: inherit; font-size: 13px; font-weight: 500; color: var(--text-soft); white-space: nowrap;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+.tpl-tab:hover { color: var(--text); }
+.tpl-tab[aria-selected="true"] {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 0 0 .5px rgba(20, 20, 19, .08), 0 1px 2px rgba(20, 20, 19, .09), 0 1px 1px rgba(20, 20, 19, .03);
+}
+.tpl-tab:focus-visible { outline: 0; box-shadow: inset 0 0 0 1px var(--line-strong); }
+/* the Fields tab: the list scrolls, Placeholder Style (area C's) is its footer */
+.mx-tpl.tpl-shell > .mx-tpl-side > .mx-fs {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  margin: 0 calc(-1 * var(--side-r)) 0 -10px; padding: 8px var(--side-r) 16px 10px;
+}
+.mx-tpl.tpl-shell > .mx-tpl-side > .mx-blank-row {
+  flex: none; display: block; margin: 0 calc(-1 * var(--side-r)) 0 calc(-1 * var(--side-l));
+  padding: 12px var(--side-r) 14px var(--side-l); border-top: 1px solid var(--line); background: #FCFCFB;
+}
+/* Details and Activity scroll under the tabs */
+.tpl-side-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 calc(-1 * var(--side-r)) 0 -10px; padding: 10px 14px 40px 10px; }
+
+/* the canvas: the wording sheet fills the height, 18px down, as the tabs start */
+.mx-tpl.tpl-shell > .mx-tpl-main { position: relative; background: #F6F5F2; }
+.mx-tpl.tpl-shell .mx-tpl-doc { padding: 18px 32px 96px; }
+.mx-tpl.tpl-shell.is-side-hidden .mx-tpl-doc { padding-left: 46px; }
+.mx-tpl.tpl-shell .mx-doc-title { font-size: 27px !important; letter-spacing: -0.012em; }
+/* an editable paragraph breaks a long word (the browser's own rule for contenteditable); a read-only one, an older
+   version on show or a template read only for the person, breaks it the same, so a long placeholder never runs off */
+.mx-tpl.tpl-shell .mx-doc { overflow-wrap: break-word; }
+.mx-tpl.tpl-shell .mx-tpl-band { margin: 18px 32px 0; }
+
+/* the side's edge drags wider or narrower (double-click resets) */
+.mx-tpl.tpl-shell > .mx-tpl-resize { left: calc(var(--tpl-side-w, 335px) - 4px); }
+.mx-tpl.tpl-shell.is-side-hidden > .mx-tpl-resize { display: none; }
+.mx-tpl.tpl-shell.is-resizing > .mx-tpl-resize::after { opacity: 1; background: var(--text-faint); }
+.mx-tpl.tpl-shell.is-resizing, .mx-tpl.tpl-shell.is-resizing * { cursor: col-resize !important; user-select: none; transition: none !important; }
+
+/* the round knob on the side's edge: shows while the side or its edge is under the pointer; folded, it waits at
+   the canvas's left edge */
+.tpl-knob {
+  position: absolute; z-index: 6; top: 23px; left: calc(var(--tpl-side-w, 335px) - 12px); width: 24px; height: 24px; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; background: var(--surface); color: var(--text-soft);
+  box-shadow: 0 0 0 1px rgba(20, 20, 19, .09), 0 1px 3px rgba(20, 20, 19, .10);
+  opacity: 0; pointer-events: none;
+  transition: opacity 160ms var(--ease), left 360ms cubic-bezier(.4, 0, .1, 1), color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.tpl-knob svg { width: 13px; height: 13px; display: block; }
+.mx-tpl.tpl-shell:has(> .mx-tpl-side:hover, > .mx-tpl-resize:hover, > .tpl-knob:hover, > .tpl-knob:focus-visible) > .tpl-knob { opacity: 1; pointer-events: auto; }
+.tpl-knob:hover { color: var(--text); background: #FAF9F7; }
+.tpl-knob:focus-visible { outline: 0; box-shadow: 0 0 0 1px var(--line-strong), 0 1px 3px rgba(20, 20, 19, .10); }
+.mx-tpl.tpl-shell.is-side-hidden > .tpl-knob { left: 10px; opacity: 1; pointer-events: auto; }
+.mx-tpl.tpl-shell.is-resizing > .tpl-knob { opacity: 0 !important; }
+
+/* a narrow card: the side goes above the canvas, and its edge no longer drags */
+@container (max-width: 640px) {
+  .mx-tpl.tpl-shell, .mx-tpl.tpl-shell:has(> .mx-tpl-comments) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .mx-tpl.tpl-shell > .mx-tpl-side { border-right: 0; border-bottom: 1px solid var(--line); max-height: 260px; }
+  .mx-tpl.tpl-shell.is-side-hidden { grid-template-rows: minmax(0, 1fr); }
+  .mx-tpl.tpl-shell.is-side-hidden > .mx-tpl-side { display: none; }
+  .mx-tpl.tpl-shell > .mx-tpl-resize, .mx-tpl.tpl-shell > .tpl-knob { display: none; }
+  .mx-tpl.tpl-shell > .mx-tpl-comments { display: none; }
+}

@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Resize artifact panel (the aria-label); it shows no words" on The canvas (the split line between the conversation and the canvas).
-- **Where the code starts it:** `screen.canvas.resize`.
-- **Its own rules:** 6 (1 decided, 1 removed, 4 today).
+- **Started from:** "Resize artifact panel (the aria-label); it shows no words" on The canvas (the split line between the conversation and the canvas); "no words: the divider between the chat and the table" on The review table (ours: between the chat and the table; ← and → move it when it has focus).
+- **Where the code starts it:** `screen.canvas.resize`, `screen.review-table.divider`.
+- **Its own rules:** 7 (2 decided, 1 removed, 4 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -23,6 +23,10 @@ Each line names where its words come from. The action's own page is [part-1-chat
 Drags the line between the conversation and the canvas, so one is read wider and the other
 narrower. The line follows the pointer while the drag lasts; the width is kept once it ends, and
 then applies to every canvas afterwards until it is dragged again or the page is reloaded.
+
+**Beside a review table the line is the table's divider** (screen.review-table.divider, part-10), whose
+width stays with the person
+(canvas.set-width.r.a-review-tables-width-is-kept-for-the-person). Nothing of it is built.
 
 (from [part-1-chat/canvas/set-width.md](../part-1-chat/canvas/set-width.md))
 
@@ -57,6 +61,11 @@ then applies to every canvas afterwards until it is dragged again or the page is
 **When** the line is dragged in one tab of the app, **the system shall** keep the width that drag ends at in that tab only, so a second tab of the app keeps the width it had, and within one tab the last drag to end is the width kept.
 - Status: today.
 - Example canvas.set-width.x.each-tab-keeps-its-own-width: Given Priya has the app open in two tabs, each with a canvas beside a conversation at the layout's own 70%. When Priya drags the line narrower in the first tab and lets go. Then the first tab keeps the narrower width; the second tab is not told and its canvas does not move; read back: switching to the second tab shows its canvas still at 70%.
+
+#### canvas.set-width.r.a-review-tables-width-is-kept-for-the-person · Beside a review table, the width the person leaves is theirs the next time
+**While** a review table is open beside its chat, **when** the person ends a drag of the divider or moves it with ← or →, **the system shall** keep that width as the person's own and open the next review table beside its chat at it, until they move the divider again.
+- Status: decided; open: q.canvas-set-width-where-a-review-tables-width-is-kept.
+- Example canvas.set-width.x.grace-keeps-her-width: Given Grace has NDA review open beside its chat at the layout's own width. When Grace tabs to the divider, presses ← three times, and then reloads the page. Then the table gets wider and the chat narrower with each press; read back: after the reload she opens Supplier renewals from its card, and it opens beside its chat at the width she left.
 
 ## 3. What happens to linked things
 
@@ -97,6 +106,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 ## 10. Open questions on the way
 
 - [q.canvas-playbook-panel-and-the-chat-read-two-stores](../part-1-chat/canvas/00-about.md) (two-way door, answered): On a playbook conversation the canvas is wired to the real records — every clause edit is saved to the stored clause table, and publish, archive and restore call real runs — while the turn in the conversation beside it changes the prototype's seeded playbook store and then puts the canvas back to the latest version. The two halves of one screen read two different databases, and the half that says it made a version is the half that cannot have. This is filed for the developers; what the book needs is which side the product is. Which store is the playbook conversation meant to change? If no answer: the live records: the turn calls the same playbook runs the panel does, so a change asked for in the conversation is a change the panel can show.
+- [q.canvas-set-width-where-a-review-tables-width-is-kept](../part-1-chat/canvas/set-width.md) (two-way door, open): The Review tables request says the divider's width is kept for the person. Today a width lives in the tab and is lost on a reload. Where is a review table's width kept? If no answer: with the person, so it survives a reload and follows them to another computer.
 - [q.canvas-the-resize-line-answers-no-key](../part-1-chat/canvas/set-width.md) (two-way door, answered): The line between the conversation and the canvas is given a focus stop and is announced as a separator for resizing the canvas, and the only handler on it answers a pointer going down. So a person working without a pointer is told the canvas can be resized and has no way to resize it. What should the keyboard do with it? If no answer: the arrow keys move the line by a step and Home and End take it to each limit, which is what the separator role it already claims promises.
 
 See also: [the canvas page](../part-1-chat/canvas/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

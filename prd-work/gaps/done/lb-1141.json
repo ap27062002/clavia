@@ -1,0 +1,20 @@
+[
+ {
+  "id": "access:legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person.lb-1141",
+  "kind": "access",
+  "book_id": "legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person",
+  "part": "part-9-settings",
+  "target_says": "A request made from a browser is filed as the signed-in person, whatever name it sends: If a call that is not a channel call sends a submitter name or email of its own, then the system shall file the request with the signed-in person's own name and contact email and shall keep the caller's words only when the run has resolved the call as a channel call, so no browser can file a request in another person's name.",
+  "code_does": "The gated submit passed the browser's own submitterName and submitterEmail on, so a requester's browser could file a request in another person's name (Atlas LB-1141)",
+  "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json \"fwd_submitter_name: (channelCall ? text(value('submitter_name')) : name).toString(),\"",
+  "severity": "normal",
+  "slice": "slice.lb-1157-gated-submit-and-route-fixes",
+  "feature": "feat.intake-submit.scope.key-and-draft",
+  "level": "",
+  "status": "dropped",
+  "reason": "fixed: LB-1141 built and deployed on QA on 2026-11-30 by engineering (Harshal Kotti): Legal Intake | Create Request (gated) v74 and Legal Intake | Route Request v31, exported in slice.lb-1157-gated-submit-and-route-fixes (2026-11-30)",
+  "found_by": "build-loop LB-1141",
+  "hint": "",
+  "keep_near": ""
+ }
+]

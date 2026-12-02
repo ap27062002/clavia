@@ -1,0 +1,324 @@
+/* New Chat's chat input, drawn as the chat input prototype draws it
+   (prototype/chat-input-v1/chat-input.html, LB-1562, feat.chat-composer): the first-turn box, its
+   bar and tooltips, the Add menu, and the Add context window. Values are the prototype's own,
+   read from the page at 1440x900. The prototype's ink greys are named here once. */
+.lb-copilot-dock, .cpa-menu, .srcp, .tokmenu.atmenu {
+  --ci-ink: #191919;
+  --ci-ink-2: #474747;
+  --ci-ink-3: #676767;
+  --ci-ink-ph: #959595;
+  --ci-hover: #f0f0f0;
+  --ci-press: #e8e8e8;
+  --ci-line: #e9e9e9;
+  --ci-primary: linear-gradient(180deg, #1d3628, #0d1f16);
+  --ci-ease: cubic-bezier(.22, 1, .36, 1);
+  --ci-font: "Instrument Sans", ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+  --ci-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+/* the prototype's type: Instrument Sans at 14/21, inherited by every control inside */
+.lb-copilot-dock .ask.ci, .plusmenu.cpa-menu, .pb-dlg.srcp { font-family: var(--ci-font); font-size: 14px; line-height: 21px; }
+.lb-copilot-dock .ask.ci :is(button, input, textarea), .plusmenu.cpa-menu button, .pb-dlg.srcp :is(button, input) { font-family: var(--ci-font); }
+
+/* ---- the opening: the quill, the heading and the box, from the top, 560px wide, on the
+   prototype's page: a white-to-grey wash under a faint 10px dot grid ---- */
+.cv-copilot .thread-dock.lb-copilot-dock.is-opening {
+  grid-template-rows: auto auto 1fr;
+  padding-top: calc(14vh + 96px);
+  /* the dock is already position: absolute, inset: 0 (clavia.css): it is the containing block the
+     prototype's ::before/::after layers sit in. isolation keeps their z-index inside it */
+  isolation: isolate;
+  background:
+    radial-gradient(circle, rgba(28, 31, 38, .12) .65px, transparent .9px) 0 0 / 10px 10px,
+    linear-gradient(180deg, #fff 0%, #f7f7f8 50%, #eff0f2 100%);
+}
+/* the prototype's ground (chat-input.html:756-791): a second, brighter dot layer glints through
+   three soft radial masks, and soft patches of the ground colour float over the dots, so the dots
+   fade in and out and the box sits on a light field instead of running up to the grey */
+.cv-copilot .thread-dock.lb-copilot-dock.is-opening::before,
+.cv-copilot .thread-dock.lb-copilot-dock.is-opening::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+}
+.cv-copilot .thread-dock.lb-copilot-dock.is-opening::before {
+  background: radial-gradient(circle at center, rgba(28, 31, 38, .42) .75px, transparent 1px) 0 0 / 10px 10px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 100%), radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .4) 50%, transparent 100%), radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .45) 50%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 100%), radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .4) 50%, transparent 100%), radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .45) 50%, transparent 100%);
+  -webkit-mask-size: 34% 46%, 28% 40%, 30% 36%; mask-size: 34% 46%, 28% 40%, 30% 36%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 10% 20%, 88% 70%, 60% 96%; mask-position: 10% 20%, 88% 70%, 60% 96%;
+  opacity: .9;
+}
+.cv-copilot .thread-dock.lb-copilot-dock.is-opening::after {
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 70% 48% at 50% -8%, #fff 0%, rgba(255, 255, 255, .9) 35%, rgba(255, 255, 255, 0) 75%),
+    radial-gradient(ellipse 40% 32% at 50% 47%, #fafafb 0%, rgba(250, 250, 251, .82) 50%, rgba(250, 250, 251, 0) 100%),
+    radial-gradient(closest-side, rgba(249, 249, 250, .95), rgba(249, 249, 250, 0)),
+    radial-gradient(closest-side, rgba(248, 248, 249, .85), rgba(248, 248, 249, 0)),
+    radial-gradient(closest-side, rgba(246, 246, 248, .9), rgba(246, 246, 248, 0)),
+    radial-gradient(closest-side, rgba(247, 247, 248, .7), rgba(247, 247, 248, 0));
+  background-size: 100% 100%, 100% 100%, 44% 52%, 38% 60%, 46% 40%, 34% 46%;
+  background-repeat: no-repeat;
+  background-position: 0 0, 0 0, 4% 12%, 96% 30%, 72% 98%, 16% 84%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cv-copilot .thread-dock.lb-copilot-dock.is-opening::before { animation: lbCiGlint 14s ease-in-out infinite alternate; }
+  .cv-copilot .thread-dock.lb-copilot-dock.is-opening::after { animation: lbCiDrift 18s ease-in-out infinite alternate; }
+}
+@keyframes lbCiDrift {
+  33% { background-position: 0 0, 0 0, 18% 30%, 84% 10%, 58% 84%, 30% 96%; }
+  66% { background-position: 0 0, 0 0, 8% 52%, 100% 52%, 86% 72%, 4% 66%; }
+  100% { background-position: 0 0, 0 0, 26% 8%, 78% 40%, 64% 100%, 22% 74%; }
+}
+@keyframes lbCiGlint {
+  0% { -webkit-mask-position: 10% 20%, 88% 70%, 60% 96%; mask-position: 10% 20%, 88% 70%, 60% 96%; opacity: .9; }
+  35% { -webkit-mask-position: 26% 64%, 72% 18%, 96% 88%; mask-position: 26% 64%, 72% 18%, 96% 88%; opacity: .6; }
+  70% { -webkit-mask-position: 4% 92%, 98% 44%, 34% 4%; mask-position: 4% 92%, 98% 44%, 34% 4%; opacity: 1; }
+  100% { -webkit-mask-position: 18% 8%, 80% 96%, 70% 30%; mask-position: 18% 8%, 80% 96%, 70% 30%; opacity: .75; }
+}
+.lb-copilot-dock.is-opening .home-head,
+.lb-copilot-dock.is-opening > .ask,
+.lb-copilot-dock.is-opening > .ask-under { position: relative; z-index: 2; }
+.lb-copilot-dock.is-opening > .ask { z-index: 3; }
+.lb-copilot-dock.is-opening .home-head { grid-row: 1; align-self: start; padding-bottom: 22px; }
+.lb-copilot-dock.is-opening .home-glyph { width: 60px; height: 60px; margin: 0; }
+.lb-copilot-dock.is-opening .home-head h1 {
+  margin: 14px 0 0;
+  font-size: 34px; line-height: 40px; letter-spacing: -.02em;
+  color: var(--ci-ink); text-wrap: balance;
+}
+.cv-copilot .thread-dock.lb-copilot-dock.is-opening > .ask.ci { grid-row: 2; align-self: start; max-width: 560px; }
+
+/* ---- the box ---- */
+.lb-copilot-dock .ask.ci {
+  padding: 16px 8px 6px;
+  border: .5px solid #fff;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #fff 0%, #fff 70%, #fcfcfc 100%);
+  box-shadow: 0 0 0 .5px rgba(24, 26, 30, .12), 0 1px 2px rgba(24, 26, 30, .03), 0 14px 32px -20px rgba(24, 26, 30, .14);
+  transition: box-shadow .3s var(--ci-ease), border-color .3s var(--ci-ease);
+}
+.lb-copilot-dock .ask.ci:focus-within {
+  border-color: #fff;
+  box-shadow: 0 0 0 .5px rgba(24, 26, 30, .16), 0 1px 2px rgba(24, 26, 30, .03), 0 16px 36px -20px rgba(24, 26, 30, .17);
+}
+.lb-copilot-dock .ask.ci textarea {
+  display: block;
+  min-height: 52px;
+  padding: 0 10px 4px;
+  font-size: 14px; line-height: 22px; color: var(--ci-ink);
+  caret-color: var(--ci-ink);
+}
+.lb-copilot-dock .ask.ci textarea::placeholder { color: var(--ci-ink-ph); opacity: 1; }
+.lb-copilot-dock .ask.ci.hasmode textarea { padding-top: 0; }
+
+/* ---- the bar: 28px round buttons, a 32px mic and Send at the right ---- */
+.lb-copilot-dock .ask.ci .askbar {
+  gap: 0;
+  height: 32px;
+  margin: 6px -4px 0 0;
+  padding: 0 2px;
+}
+.lb-copilot-dock .ask.ci .askbar .iconbtn {
+  width: 28px; height: 28px;
+  border-radius: 999px;
+  color: var(--ci-ink-2);
+  transition: background-color .2s var(--ci-ease), color .2s var(--ci-ease);
+}
+.lb-copilot-dock .ask.ci .askbar .iconbtn:hover,
+.lb-copilot-dock .ask.ci .askbar .iconbtn.on { background: var(--ci-hover); color: var(--ci-ink); }
+.lb-copilot-dock .ask.ci .askbar .iconbtn:active { background: var(--ci-press); }
+.lb-copilot-dock .ask.ci .askbar .iconbtn svg { width: 16px; height: 16px; }
+.lb-copilot-dock .ask.ci .srcchips { margin-right: auto; }
+.lb-copilot-dock .ask.ci .askbar .cpa-mic { width: 32px; height: 32px; margin-left: 4px; }
+.lb-copilot-dock .ask.ci .askbar .cpa-mic svg { width: 17px; height: 17px; }
+.lb-copilot-dock .ask.ci .askbar .send {
+  width: 32px; height: 32px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: var(--ci-primary); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+.lb-copilot-dock .ask.ci .askbar .send:active { transform: scale(.97); }
+.lb-copilot-dock .ask.ci .askbar .send[disabled] { background: #ececea; color: #b4b4b0; box-shadow: none; cursor: default; }
+.lb-copilot-dock .ask.ci .askbar .send.send-stop { background: var(--ci-primary); color: #fff; }
+
+/* ---- New Chat's docked box, once the chat has started (the prototype's .chdock .ask and .cmpu):
+   the opening's box with a one-line floor, the words at the top left and Send at the bottom right,
+   and Add and Improve Prompt on the row under it before Prompts. 680px wide and 87px tall empty
+   in the prototype, its words 14/22 ---- */
+.lb-copilot-dock .ask.ci.ci-dock {
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .14), inset 0 -1px 0 rgba(0, 0, 0, .02), 0 1px 1px rgba(0, 0, 0, .03), 0 14px 30px -18px rgba(0, 0, 0, .16);
+}
+.lb-copilot-dock .ask.ci.ci-dock:focus-within {
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2), inset 0 -1px 0 rgba(0, 0, 0, .02), 0 1px 1px rgba(0, 0, 0, .03), 0 18px 36px -20px rgba(0, 0, 0, .2);
+}
+.lb-copilot-dock .ask.ci.ci-dock .ri-box { line-height: 22px; }
+.lb-copilot-dock .ask-under.is-docked .plus { display: inline-flex; }
+.lb-copilot-dock .ask-under.is-docked .iconbtn {
+  flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 999px; background: none;
+  color: var(--ci-ink-3);
+  transition: background-color .12s var(--ci-ease), color .12s var(--ci-ease);
+}
+.lb-copilot-dock .ask-under.is-docked .iconbtn:hover,
+.lb-copilot-dock .ask-under.is-docked .iconbtn.on { background: var(--ci-hover); color: var(--ci-ink); }
+.lb-copilot-dock .ask-under.is-docked .iconbtn:focus-visible { outline: 2px solid rgba(29, 54, 40, .35); outline-offset: 1px; }
+.lb-copilot-dock .ask-under.is-docked .iconbtn svg { width: 16px; height: 16px; }
+
+/* the bar's tooltips, and the docked row's: dark, above the button, after a short wait */
+:is(.askbar, .ask-under) [data-tip] { position: relative; }
+:is(.askbar, .ask-under) [data-tip]::after {
+  content: attr(data-tip);
+  position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 20;
+  padding: 5px 9px; border-radius: 7px;
+  background: #1c1c1c; color: #fff;
+  font-size: 12px; line-height: 16px; font-weight: 400; white-space: nowrap;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, .3);
+  pointer-events: none; opacity: 0;
+  transform: translate(-50%, 3px);
+  transition: opacity .16s var(--ci-ease), transform .2s var(--ci-ease);
+}
+:is(.askbar, .ask-under) [data-tip]:hover::after { opacity: 1; transform: translate(-50%, 0); transition-delay: .35s; }
+/* the keyboard shows the same tip as the mouse, at once */
+:is(.askbar, .ask-under) [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+:is(.askbar, .ask-under) .on[data-tip]::after { opacity: 0; }
+/* no fade or lift where the person asked for less motion (feat.chat-composer.scope.reduced-motion) */
+@media (prefers-reduced-motion: reduce) {
+  :is(.askbar, .ask-under) [data-tip]::after { transition: none; }
+}
+
+/* ---- the Add menu ---- */
+.plusmenu.cpa-menu {
+  width: 272px; padding: 6px;
+  border: 0; border-radius: 12px;
+  background: #fff; color: var(--ci-ink);
+  box-shadow: 0 0 0 .5px rgba(24, 24, 24, .12), 0 4px 10px rgba(0, 0, 0, .05), 0 16px 36px -10px rgba(0, 0, 0, .16);
+}
+.plusmenu.cpa-menu button {
+  min-height: 34px;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 13.5px; line-height: 18px; color: var(--ci-ink);
+  transition: background-color .14s var(--ci-ease);
+}
+.plusmenu.cpa-menu button:hover:not(:disabled) { background: var(--ci-hover); }
+.plusmenu.cpa-menu button svg.ic { width: 16px; height: 16px; color: var(--ci-ink-2); }
+.plusmenu.cpa-menu .nmm { font-size: 13.5px; line-height: 18px; color: var(--ci-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plusmenu.cpa-menu button.on .nmm { font-weight: 400; }
+.plusmenu.cpa-menu .tick { color: var(--ci-ink); }
+.plusmenu.cpa-menu .sep { height: 0; margin: 5px 4px; background: none; border-top: .5px solid var(--ci-line); }
+/* New Chat's Add menu (LB-1562): the prototype's small-caps heading (.pm-h), a drive row's ›, the
+   Create rows' coloured marks, and a connected drive's submenu (.svcsub), 290px, 4px beside the menu */
+.plusmenu.cpa-menu .cpa-h {
+  padding: 10px 10px 4px;
+  font-size: 10.5px; line-height: 14px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ci-ink-ph);
+}
+.plusmenu.cpa-menu .cpa-cr { flex: none; width: 13px; height: 13px; margin-left: auto; color: var(--ci-ink-ph); }
+.plusmenu.cpa-menu button.is-sub-open:not(:disabled) { background: var(--ci-hover); }
+.plusmenu.cpa-menu .fti { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; margin: 0 -1px; }
+.plusmenu.cpa-menu .fti svg { width: 100%; height: 100%; display: block; }
+.plusmenu.cpa-menu.cpa-sub {
+  width: 290px; bottom: auto; overflow: visible;
+  box-shadow: 0 0 0 .5px rgba(24, 24, 24, .05), 0 2px 6px -2px rgba(24, 24, 24, .06), 0 16px 36px -12px rgba(24, 24, 24, .22);
+}
+.plusmenu.cpa-menu.cpa-sub.opening { animation: cpaBloom .2s var(--ci-ease) both; transform-origin: left top; }
+.plusmenu.cpa-menu.cpa-sub .cpa-h { padding: 6px 10px 4px; }
+/* the hover bridge over the 4px gap, as the prototype's .sub::before */
+.plusmenu.cpa-menu.cpa-sub::before { content: ""; position: absolute; left: -10px; top: 0; bottom: 0; width: 10px; }
+.plusmenu.cpa-menu .cpa-sub-note {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px; font-size: 13px; line-height: 18px; color: var(--ci-ink-3);
+}
+.plusmenu.cpa-menu .cpa-sub-note .sp-row-spin { margin-left: 0; }
+@keyframes cpaBloom { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .plusmenu.cpa-menu.cpa-sub.opening { animation: none; } }
+
+/* ---- the @ menu: 300px wide, a 300px list with sticky mono headings, a person's initials, each
+   source's own mark, and View all in a foot under the list (the prototype's #atmenu) ---- */
+.tokmenu.atmenu {
+  width: 300px; padding: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  border: 0; border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 .5px rgba(24, 24, 24, .12), 0 4px 10px rgba(0, 0, 0, .05), 0 16px 36px -10px rgba(0, 0, 0, .16);
+  font-family: var(--ci-font); font-size: 14px; line-height: 21px;
+}
+/* the words typed after the @, mirrored as the menu's search line (LB-1631) */
+.tokmenu.atmenu .tagq {
+  flex: none; gap: 10px; margin: 0; padding: 10px 16px 9px;
+  border-bottom: .5px solid var(--ci-line);
+  font-size: 13.5px; line-height: 21px; color: var(--ci-ink);
+}
+.tokmenu.atmenu .tagq svg { color: var(--ci-ink-3); }
+.tokmenu.atmenu .tagq .ph { color: var(--ci-ink-ph); }
+/* the list gives way first when the menu is pinned short, so View all in the foot stays wholly in sight */
+.tokmenu.atmenu .toklist { height: 300px; max-height: none; flex: 0 1 auto; min-height: 0; padding: 4px 6px 6px; overscroll-behavior: contain; scrollbar-width: auto; }
+.tokmenu.atmenu .hd {
+  position: sticky; top: -4px; z-index: 1;
+  margin: 0 -6px; padding: 10px 16px 4px;
+  background: #fff;
+  font: 500 10.5px/14px var(--ci-mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ci-ink-ph);
+}
+.tokmenu.atmenu .hd:not(:first-child) { margin-top: 0; }
+.tokmenu.atmenu button {
+  gap: 10px; min-height: 32px; padding: 6px 10px;
+  border-radius: 8px;
+  font-family: var(--ci-font); font-size: 13.5px; color: var(--ci-ink);
+  transition: none;
+}
+.tokmenu.atmenu button.act { background: var(--ci-hover); }
+.tokmenu.atmenu .nmm { font-size: 13.5px; line-height: 21px; color: var(--ci-ink); }
+.tokmenu.atmenu button > svg { flex: none; width: 16px; height: 16px; color: var(--ci-ink-3); }
+.tokmenu.atmenu .av {
+  flex: none; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #ececec; color: var(--ci-ink-2);
+  font-size: 9.5px; font-weight: 500; line-height: 1;
+}
+.tokmenu.atmenu .none { padding: 14px 10px; font-size: 13px; color: var(--ci-ink-3); }
+.tokmenu.atmenu .foot { flex: none; padding: 4px 6px 6px; border-top: .5px solid var(--ci-line); }
+.tokmenu.atmenu .foot .nmm { color: var(--ci-ink-3); }
+
+/* ---- New Chat's Create mode (dec.2026-12-01.create-shows-as-a-mode-in-the-box): the kind's own
+   mark, then "Create document" in the link colour, no border and no background, as the "Create image"
+   mode Harshal Kotti gave as the look. It rides IN the text line at its start, so the words continue
+   after it and wrapped lines run under it (LB-1750): the box's first line is indented past the tag,
+   which is drawn at the point the words begin. Both numbers are measured in Composer (the tag's own
+   width, the box's padding and line) and applied as the three properties here. Pointed at or focused,
+   the mark turns into an x ---- */
+.ci-mode-in {
+  position: absolute; top: var(--ci-mode-t, 0); left: var(--ci-mode-l, 0);
+  z-index: 1; pointer-events: none;
+  display: inline-flex; align-items: center;
+  height: var(--ci-mode-h, 26px);
+  max-width: calc(100% - 24px);
+}
+.lb-copilot-dock .ask.has-create .ri-box,
+.lb-copilot-dock .ask.has-create textarea { text-indent: var(--ci-mode-i, 0); }
+.ci-mode {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 100%; padding: 0;
+  border: 0; border-radius: 8px; background: none;
+  pointer-events: auto;
+  font: 500 14px/1 var(--ci-font); color: var(--cv-link);
+  white-space: nowrap; cursor: pointer;
+}
+.ci-mode:focus-visible { outline: 2px solid rgba(29, 54, 40, .35); outline-offset: 1px; }
+.ci-mode-ic { position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; flex: none; }
+.ci-mode-ic > * { grid-area: 1 / 1; transition: opacity .12s var(--ci-ease); }
+.ci-mode-ic .fti { display: inline-grid; place-items: center; width: 16px; height: 16px; }
+.ci-mode-ic .fti svg { width: 100%; height: 100%; display: block; }
+.ci-mode-x { opacity: 0; }
+.ci-mode:hover .ci-mode-ic .fti,
+.ci-mode:focus-visible .ci-mode-ic .fti { opacity: 0; }
+.ci-mode:hover .ci-mode-x,
+.ci-mode:focus-visible .ci-mode-x { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .ci-mode-ic > * { transition: none; }
+}

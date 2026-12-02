@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-document.ask-in-pane.r.slash-opens-the-skill-library.side-tabs-under-ask-bar-at-768",
+  "kind": "rule-differs",
+  "book_id": "legal-document.ask-in-pane.r.slash-opens-the-skill-library",
+  "part": "part-4-requests",
+  "target_says": "inside the pane and over the menu, never under it",
+  "code_does": "on a request page at 768x900 with a document and its side pane open, the request's Ask about bar floats over the pane's tab strip, so a press on Ask Clavia lands on the bar's text box and the tab cannot be opened (Atlas LB-1420, QA run 2026-11-28)",
+  "source": "fe:clavia/clavia.css \".rqp-dock { z-index: 6; }\"",
+  "severity": "normal",
+  "slice": "slice.request-doc-side-tabs-at-768",
+  "feature": "feat.request-doc-playbook-ask.scope.ask-tab",
+  "level": "",
+  "status": "confirmed",
+  "reason": "read on origin/main 2026-11-28: under the 960px container query the document lies over the request (z-index 5) and the request's dock (z-index 6) floats over its foot; the dock steps aside only for the changes column, not for the side pane whose tabs sit at that foot",
+  "found_by": "lb-qa-run 2026-11-28 (qa.ui.request-doc-playbook-ask.skill-card-inside-pane-at-768)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

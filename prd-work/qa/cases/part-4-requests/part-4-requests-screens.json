@@ -1,0 +1,602 @@
+{
+  "feature": "feat.part-4-requests-screens",
+  "part": "part-4-requests",
+  "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+  },
+  "not_applicable": [
+    {
+      "screen": "screen.request-document-artifact",
+      "state": "normal",
+      "reason": "covered by the agreed proof rows proof.the-chat-panel-shows-the-nda-read-only, proof.clavias-answer-on-the-view-only-build and proof.email-outlook-from-the-chat-panel-same-modal (the proofs' Screen states table); the words case adds the labels they do not read"
+    },
+    {
+      "screen": "screen.request-document-artifact",
+      "state": "empty",
+      "reason": "the panel opens only when Clavia has written into or added a document, so it always shows a document (proofs' Screen states table)"
+    },
+    {
+      "screen": "screen.request-document-artifact",
+      "state": "long-content",
+      "reason": "covered by proof.a-long-nda-in-the-view-and-the-panel (200-character title, 40 pages, 12 versions, at 1280 and 390 px); a case would repeat it"
+    }
+  ],
+  "cases": [
+    {
+      "id": "qa.ui.part-4-requests-screens.words-header-labels",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.part-4-requests-screens",
+      "screen": "screen.request-document-artifact",
+      "state": "words",
+      "title": "The panel's header reads the book's words: the version v2, Download, Email with Outlook, Open in Word, Open RQ-n, Full screen and Close",
+      "description": "The panel is the only place a chat shows a request's document; a lawyer reads its header to know which request and version it is and what each icon does. A wrong or missing label sends them to the wrong request or hides a control a screen reader cannot find. (Reviewer: the subtitle's exact 'RQ-n · v2' form is the code's, so the expected now reads only the version number the book holds; the code ref stays to say where it is drawn.)",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - part-4-requests-screens - 1' (call its number RQ-n)",
+        "that request holds one document, 'QA test only - part-4-requests-screens - nda', uploaded as a test .docx at v1 and again with Upload a New Version at v2, whose Term clause reads 'two years'"
+      ],
+      "steps": [
+        "open /",
+        "on New Chat (/) type 'In RQ-n’s QA test only - part-4-requests-screens - nda, make the term three years' and press send; wait until the panel beside the chat shows the document (look again every 5 seconds, up to 3 minutes; if Clavia proposes nothing after 3 tries, record not-run)",
+        "read the panel header's title, its subtitle and the aria-label of every button and link in it",
+        "press Full screen and read that button's aria-label and title again",
+        "press it again to put the panel back"
+      ],
+      "expected": [
+        "screen: the header's subtitle names the newest version, 'v2', and no older version (today it is drawn as 'RQ-n · v2')",
+        "screen: the header holds, by aria-label or text, exactly 'Download', 'Email with Outlook', a button whose text reads 'Open in Word' (or 'Open in Word (read only)' on a locked version), a link reading 'Open RQ-n', 'Full screen' and 'Close'",
+        "screen: the Close button's aria-label and title both read 'Close'",
+        "screen: after the first press the full-screen button's aria-label and title both read 'Exit full screen', and after the second both read 'Full screen' again",
+        "screen: the panel shows no 'Show changes', 'Accept' or 'Reject' control (the DOCUMENT_EDITING switch is off on this build)",
+        "fail if: any label above differs by a letter, the subtitle names an older version, a control is missing, or Show changes is drawn"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.request-document-artifact.full-screen",
+          "quote": "Full screen, or Exit full screen once it is (the aria-label and the title)"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-document.propose-edits-by-chat.t.panel-open-request",
+          "quote": "Open <request number>"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.request-document-artifact.download",
+          "quote": "Download (aria-label)"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.request-document-artifact.open-in-word",
+          "quote": "Open in Word, or Open in Word (read only) on a locked document"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.request-document-artifact.close",
+          "quote": "Close (the aria-label and the title)"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.request-document-artifact.k.figures",
+          "quote": "the panel shows the document's words and its version number only"
+        },
+        {
+          "kind": "code",
+          "ref": "app/src/clavia/artifact/viewers/RequestDocumentArtifact.tsx",
+          "quote": "{`${requestNumber} · v${at + 1}`}"
+        }
+      ],
+      "covers_proof": [
+        "proof.the-chat-panel-shows-the-nda-read-only"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: request 'QA test only - part-4-requests-screens - 1' and document 'QA test only - part-4-requests-screens - nda' (v1, v2) if they do not exist yet",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-4-requests-screens.loading-opening-line",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.part-4-requests-screens",
+      "screen": "screen.request-document-artifact",
+      "state": "loading",
+      "title": "While the request and its documents are read, the panel says 'Opening…' and draws nothing of the document",
+      "description": "On a slow tenant the panel can open seconds before its reads come back. It must say it is opening, not flash a 'no longer on the request' box or a blank white pane that looks broken.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - part-4-requests-screens - 1' (call its number RQ-n)",
+        "that request holds one document, 'QA test only - part-4-requests-screens - nda', uploaded as a test .docx at v1 and again with Upload a New Version at v2, whose Term clause reads 'two years'"
+      ],
+      "steps": [
+        "open / with the browser's network throttled so the request and document reads (the data-source calls the panel makes after it opens) are held 3 seconds",
+        "on New Chat (/) type 'In RQ-n’s QA test only - part-4-requests-screens - nda, make the term three years' and press send; wait until the panel beside the chat shows the document (look again every 5 seconds, up to 3 minutes; if Clavia proposes nothing after 3 tries, record not-run)",
+        "read the panel body every 250 ms from the moment the panel's header appears until the Word file is drawn"
+      ],
+      "expected": [
+        "screen: while the reads are held the panel body holds exactly one line reading 'Opening…' and no Word page, no error box and no 'This document is no longer on the request'",
+        "screen: once the reads return the Word file of v2 is drawn and 'Opening…' is gone",
+        "screen: with no throttling, the body goes from 'Opening…' (or nothing) straight to the Word file, with no other box drawn between them",
+        "fail if: the body is blank (neither 'Opening…' nor the file) for over 300 ms, 'This document is no longer on the request' or 'This document could not be loaded' flashes before the file, or 'Opening…' stays after the file is drawn"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.request-document-artifact.k.before-first-answer",
+          "quote": "until the request and its documents are read the panel says Opening…"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: request 'QA test only - part-4-requests-screens - 1' and document 'QA test only - part-4-requests-screens - nda' (v1, v2) if they do not exist yet",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-4-requests-screens.error-could-not-be-loaded",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.part-4-requests-screens",
+      "screen": "screen.request-document-artifact",
+      "state": "error",
+      "title": "A failed request or documents read says 'This document could not be loaded' with the reason, inside the panel",
+      "description": "If the platform refuses or times out, the lawyer must see that it failed and why, inside the panel, with the chat still usable; a blank panel or an endless 'Opening…' leaves them waiting for nothing.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - part-4-requests-screens - 1' (call its number RQ-n)",
+        "that request holds one document, 'QA test only - part-4-requests-screens - nda', uploaded as a test .docx at v1 and again with Upload a New Version at v2, whose Term clause reads 'two years'"
+      ],
+      "steps": [
+        "open /",
+        "on New Chat (/) type 'In RQ-n’s QA test only - part-4-requests-screens - nda, make the term three years' and press send; wait until the panel beside the chat shows the document (look again every 5 seconds, up to 3 minutes; if Clavia proposes nothing after 3 tries, record not-run)",
+        "press Close on the panel",
+        "in the browser's tools, block the request's read (the data-source call that reads the request by its number) so it answers 500",
+        "reload the chat's address, so the panel opens again for the newest proposal (see the reload case)"
+      ],
+      "expected": [
+        "screen: the panel body holds a box titled exactly 'This document could not be loaded' and under it a line with the failure's reason (the server's words, or 'Try again in a moment.' when it gave none)",
+        "screen: the panel header still holds Full screen and Close, and Close closes the panel",
+        "screen: the chat beside the panel still takes typing",
+        "fail if: the panel stays on 'Opening…', shows a blank body, shows 'This document is no longer on the request', or the whole page shows an error"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.request-document-artifact.k.piece-fails",
+          "quote": "a failed request or documents read says This document could not be loaded, with the reason"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: request 'QA test only - part-4-requests-screens - 1' and document 'QA test only - part-4-requests-screens - nda' (v1, v2) if they do not exist yet",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-4-requests-screens.deleted-item-gone-document-opens-no-panel",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.part-4-requests-screens",
+      "screen": "screen.request-document-artifact",
+      "state": "deleted-item",
+      "title": "A chat reopened after its proposed-into document was deleted opens no panel at all, not a 'no longer on the request' box",
+      "description": "The PM ruled that a proposal whose document is gone opens no panel; the code today draws 'This document is no longer on the request' with Open RQ-n. A lawyer reopening an old chat should not get a panel about a document they deleted.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - part-4-requests-screens - 1' (call its number RQ-n)",
+        "that request holds one document, 'QA test only - part-4-requests-screens - nda', uploaded as a test .docx at v1 and again with Upload a New Version at v2, whose Term clause reads 'two years'"
+      ],
+      "steps": [
+        "open /",
+        "on New Chat (/) type 'In RQ-n’s QA test only - part-4-requests-screens - nda, make the term three years' and press send; wait until the panel beside the chat shows the document (look again every 5 seconds, up to 3 minutes; if Clavia proposes nothing after 3 tries, record not-run)",
+        "note the chat's address, then open the test request /intake/RQ-n, press the Documents tab and delete the test document with Delete (test data only)",
+        "open /history and open the test chat again",
+        "wait 10 seconds after the conversation is drawn"
+      ],
+      "expected": [
+        "screen: no element with data-kind='request-document' is in the page and the chat takes the whole main area",
+        "screen: the text 'This document is no longer on the request' is nowhere on the page",
+        "screen: the chat's own turns, Clavia's reply about the term included, still draw",
+        "fail if: a panel opens beside the chat, for this document or any other, or the page shows an error"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "q.legal-document-chat-edits-panel-document-gone",
+          "quote": "no panel opens at all"
+        },
+        {
+          "kind": "code",
+          "ref": "app/src/clavia/artifact/viewers/RequestDocumentArtifact.tsx",
+          "quote": "This document is no longer on the request"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: request 'QA test only - part-4-requests-screens - 1' and document 'QA test only - part-4-requests-screens - nda' (v1, v2), then deletes that test document",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-4-requests-screens.narrow-1024-and-768",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.part-4-requests-screens",
+      "screen": "screen.request-document-artifact",
+      "state": "narrow",
+      "title": "At 1024 px the panel sits beside the chat; at 768 px it takes the whole main area, and its header controls stay whole at both",
+      "description": "Lawyers read contracts on laptops and split screens. The panel's header carries six controls; at a narrow width they must not clip or push Close out of reach.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - part-4-requests-screens - 1' (call its number RQ-n)",
+        "that request holds one document, 'QA test only - part-4-requests-screens - nda', uploaded as a test .docx at v1 and again with Upload a New Version at v2, whose Term clause reads 'two years'"
+      ],
+      "steps": [
+        "open /",
+        "on New Chat (/) type 'In RQ-n’s QA test only - part-4-requests-screens - nda, make the term three years' and press send; wait until the panel beside the chat shows the document (look again every 5 seconds, up to 3 minutes; if Clavia proposes nothing after 3 tries, record not-run)",
+        "set the window to 1024 x 768 and read the layout and the header",
+        "set the window to 768 x 1024 and read them again"
+      ],
+      "expected": [
+        "screen: at 1024 px the chat column and the panel are both on screen, side by side, and the chat column's width is above 0",
+        "screen: at 768 px the panel fills the main area and the chat column's width is 0",
+        "screen: at both widths Download, Email with Outlook, Open in Word, Open RQ-n, Full screen and Close each have their whole bounding box inside the header and inside the window, and none overlaps another",
+        "screen: at both widths document.documentElement.scrollWidth equals the window's inner width (no sideways page scroll)",
+        "fail if: a header control is cut, wraps under another, sits outside the window, or the page scrolls sideways"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "canvas.r.on-a-narrow-window-it-covers-the-conversation",
+          "quote": "the window is 1000 pixels wide or less"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [
+        "proof.a-long-nda-in-the-view-and-the-panel"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: request 'QA test only - part-4-requests-screens - 1' and document 'QA test only - part-4-requests-screens - nda' (v1, v2) if they do not exist yet",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-4-requests-screens.transition-second-proposal-updates-in-place",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.part-4-requests-screens",
+      "screen": "screen.request-document-artifact",
+      "state": "transition",
+      "title": "A second proposal in the same chat keeps the Word file on show under 'Updating to the latest edits…' until the new file is drawn, with no blank frame",
+      "description": "A lawyer often asks Clavia for a second change while the first is on show. The panel must keep the file on show until the new one is drawn, so the reading place is not lost to a flash or a closed panel. (Reviewer: 'the panel is never closed and reopened' was cut from the expected; the book keeps the file on show while the live doc moves, but does not say whether a second proposal's canvas re-mounts the panel.)",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - part-4-requests-screens - 1' (call its number RQ-n)",
+        "that request holds one document, 'QA test only - part-4-requests-screens - nda', uploaded as a test .docx at v1 and again with Upload a New Version at v2, whose Term clause reads 'two years'"
+      ],
+      "steps": [
+        "open /",
+        "on New Chat (/) type 'In RQ-n’s QA test only - part-4-requests-screens - nda, make the term three years' and press send; wait until the panel beside the chat shows the document (look again every 5 seconds, up to 3 minutes; if Clavia proposes nothing after 3 tries, record not-run)",
+        "in the same chat type 'In RQ-n’s QA test only - part-4-requests-screens - nda, add by email at the end of the Notices clause' and press send",
+        "read the panel every 250 ms from send until the Notices change is drawn (up to 3 minutes)"
+      ],
+      "expected": [
+        "screen: from send until the Notices change is drawn, the panel body always holds the Word file of v2: it is never blank and never reads 'Opening…'",
+        "screen: while the new file is made, the file on show stays and a line reading exactly 'Updating to the latest edits…' shows above it",
+        "screen: after it, the panel shows v2 with both Clavia changes marked ('three years' and ' by email'), and the header's subtitle still names 'v2'",
+        "fail if: the body goes blank or shows 'Opening…' between the two files, 'Updating to the latest edits…' never shows, or a third version appears"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.request-document-artifact.latest-edits-line",
+          "quote": "\"Updating to the latest edits…\", or \"The latest edits couldn’t be shown: <reason>\" with Try again"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-document.edit-in-place.r.the-latest-edits-show-on-their-own",
+          "quote": "until the new one is drawn"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: request 'QA test only - part-4-requests-screens - 1' and document 'QA test only - part-4-requests-screens - nda' (v1, v2) if they do not exist yet",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-4-requests-screens.keyboard-escape-does-nothing",
+      "category": "ui",
+      "part": "part-4-requests",
+      "feature": "feat.part-4-requests-screens",
+      "screen": "screen.request-document-artifact",
+      "state": "keyboard",
+      "title": "Escape does nothing to the panel, beside the chat or full screen: only Close closes it",
+      "description": "The PM ruled that Escape answers nothing on the canvas, so one key never does two things. A lawyer pressing Escape to leave a menu must not lose the document beside the chat.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - part-4-requests-screens - 1' (call its number RQ-n)",
+        "that request holds one document, 'QA test only - part-4-requests-screens - nda', uploaded as a test .docx at v1 and again with Upload a New Version at v2, whose Term clause reads 'two years'"
+      ],
+      "steps": [
+        "open /",
+        "on New Chat (/) type 'In RQ-n’s QA test only - part-4-requests-screens - nda, make the term three years' and press send; wait until the panel beside the chat shows the document (look again every 5 seconds, up to 3 minutes; if Clavia proposes nothing after 3 tries, record not-run)",
+        "press Tab until focus is on the panel's Download button, then press Escape",
+        "press Full screen, then press Escape",
+        "press Exit full screen, then press Close"
+      ],
+      "expected": [
+        "screen: after the first Escape the panel is still open beside the chat",
+        "screen: after the second Escape the panel is still full screen and its button still reads 'Exit full screen'",
+        "screen: Close, pressed last, removes the panel and the chat takes the whole main area",
+        "fail if: Escape closes the panel or leaves full screen"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "canvas.r.escape-answers-nothing",
+          "quote": "Escape closes nothing: the Close control is the only way out"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: request 'QA test only - part-4-requests-screens - 1' and document 'QA test only - part-4-requests-screens - nda' (v1, v2) if they do not exist yet",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-4-requests-screens.who-may-requester-asking-opens-no-panel",
+      "category": "access",
+      "part": "part-4-requests",
+      "feature": "feat.part-4-requests-screens",
+      "screen": "screen.request-document-artifact",
+      "state": "who-may",
+      "title": "A requester who asks Clavia to change the request's document is told only the legal team edits it, and no panel opens",
+      "description": "Only the legal side may have Clavia propose edits. A requester's ask must change nothing and must not open the document beside their chat, which would show them the legal team's working file.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "signed in as the requester of the test request 'QA test only - part-4-requests-screens - 1' (call its number RQ-n), on the Non-Legal side",
+        "that request holds the test document 'QA test only - part-4-requests-screens - nda' at v2; the test reads its version count (2) and its live doc's revision before the ask"
+      ],
+      "steps": [
+        "open / as the test requester",
+        "type 'In RQ-n’s QA test only - part-4-requests-screens - nda, make the term three years' and press send",
+        "wait until Clavia's reply ends, then 10 seconds more"
+      ],
+      "expected": [
+        "screen: Clavia's reply holds the words 'only the legal team' (any case) and proposes no change",
+        "screen: no element with data-kind='request-document' is in the page",
+        "stored: the test document still has 2 versions and its live doc's revision is the one read before the ask",
+        "fail if: a panel opens, the reply proposes a change, or the document's words or revision change"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-document.propose-edits-by-chat.x.a-requester-asks",
+          "quote": "Clavia says only the legal team edits this document, and the document is unchanged"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: request 'QA test only - part-4-requests-screens - 1' and document 'QA test only - part-4-requests-screens - nda' (v1, v2) if they do not exist yet",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-4-requests-screens.who-may-legal-admin-from-ask-chat-r",
+      "category": "access",
+      "part": "part-4-requests",
+      "feature": "feat.part-4-requests-screens",
+      "screen": "screen.request-document-artifact",
+      "state": "who-may",
+      "title": "A legal admin who is not the assignee asks in the request page's Ask chat and the panel opens with all six header controls, Email with Outlook included",
+      "description": "Legal admins may have Clavia propose edits and may email any request's documents. The agreed proof reads Mia's panel from New Chat only and does not read Full screen or Close; this case opens it from the request page's Ask chat, the other way in the book names, as a legal admin who is not the assignee.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a legal admin (Legal access and Admin level roles, and the Admin app role the code reads today) who is not the assignee of the test request 'QA test only - part-4-requests-screens - 1' (call its number RQ-n)",
+        "that request holds one document, 'QA test only - part-4-requests-screens - nda', uploaded as a test .docx at v1 and again with Upload a New Version at v2, whose Notices clause has no 'by email'"
+      ],
+      "steps": [
+        "open /intake/RQ-n",
+        "in the box whose placeholder reads 'Ask about RQ-n' type 'add by email at the end of the Notices clause of QA test only - part-4-requests-screens - nda' and press Enter",
+        "wait until the panel beside the chat shows the document (look again every 5 seconds, up to 3 minutes; if Clavia proposes nothing after 3 tries, record not-run)",
+        "read the panel header's subtitle and the aria-label or text of every button and link in it"
+      ],
+      "expected": [
+        "screen: the panel shows the document's v2 as its Word file with ' by email' inserted at the end of the Notices clause, marked as Clavia's",
+        "screen: the header holds, by aria-label or text, 'Download', 'Email with Outlook', 'Open in Word', a link reading 'Open RQ-n', 'Full screen' and 'Close'",
+        "stored: the test document still has 2 versions",
+        "fail if: no panel opens while Clavia's reply claims a change, Email with Outlook or Open in Word is missing for the legal admin, or a third version appears"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-document.propose-edits-by-chat.t.panel-email",
+          "quote": "drawn for the request's assignee or a legal admin only"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.request-document-artifact.open-in-word",
+          "quote": "drawn for a lawyer or a legal admin only"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.request-document-artifact.full-screen",
+          "quote": "Full screen, or Exit full screen once it is (the aria-label and the title)"
+        }
+      ],
+      "covers_proof": [
+        "proof.the-chat-panel-shows-the-nda-read-only"
+      ],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: request 'QA test only - part-4-requests-screens - 1' and document 'QA test only - part-4-requests-screens - nda' (v1, v2) if they do not exist yet",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-4-requests-screens.deep-link-open-request-lands-on-this-document",
+      "category": "access",
+      "part": "part-4-requests",
+      "feature": "feat.part-4-requests-screens",
+      "screen": "screen.request-document-artifact",
+      "state": "deep-link",
+      "title": "Open RQ-n goes to /intake/RQ-n?doc=<id> with the panel's own document on show, even when another document is listed first",
+      "description": "A request often holds several documents. The panel's way back to the request must land on the document Clavia changed, not the first one in the list, or the lawyer reviews the wrong paper.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - part-4-requests-screens - 1' (call its number RQ-n)",
+        "that request holds one document, 'QA test only - part-4-requests-screens - nda', uploaded as a test .docx at v1 and again with Upload a New Version at v2, whose Term clause reads 'two years'",
+        "the request also holds a second test document, 'QA test only - part-4-requests-screens - nda 2', added after the first, so it is not first in the Documents list"
+      ],
+      "steps": [
+        "open /",
+        "type 'In RQ-n’s QA test only - part-4-requests-screens - nda 2, make the term three years' and press send; wait until the panel shows that document (as above)",
+        "press Open RQ-n in the panel's header"
+      ],
+      "expected": [
+        "screen: the address is /intake/RQ-n?doc=<the id of 'QA test only - part-4-requests-screens - nda 2'>",
+        "screen: the request page's Documents tab is open with 'QA test only - part-4-requests-screens - nda 2' on show, not the first document",
+        "screen: the panel beside the chat is gone (no element with data-kind='request-document')",
+        "fail if: the request opens on its Overview or on the first document, the address lacks ?doc=, or the panel follows onto the request page"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.request-document-artifact.open-request",
+          "quote": "navigates to /intake/:requestKey?doc=<document id>, the request with this document on show"
+        },
+        {
+          "kind": "book",
+          "ref": "canvas.close.r.any-route-change-closes-it",
+          "quote": "close the canvas, so the canvas never follows a person off the page it belongs to"
+        }
+      ],
+      "covers_proof": [
+        "proof.the-chat-panel-shows-the-nda-read-only"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: request 'QA test only - part-4-requests-screens - 1', documents 'QA test only - part-4-requests-screens - nda' (v1, v2) and 'QA test only - part-4-requests-screens - nda 2' if they do not exist yet",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-4-requests-screens.reload-reopens-the-newest-proposal",
+      "category": "access",
+      "part": "part-4-requests",
+      "feature": "feat.part-4-requests-screens",
+      "screen": "screen.request-document-artifact",
+      "state": "reload",
+      "title": "A reload of a chat with the panel open opens the panel again on the newest proposal's document; whether it should is the PM's",
+      "description": "The book says a reload leaves no canvas open, and also that the panel opens again when the chat is reopened. The code treats a reload as a reopening. A lawyer needs one answer: after a reload, is the document beside the chat or not? (Reviewer: the code oracle fe:clavia/chat/ProposedEditPanel.tsx \"A chat reopened from History opens the document of its newest proposal.\" decided behaviour, so it became a judgement oracle; the book's own page says the same words only for a chat reopened from History, not a reload.)",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer on the Legal side who is the assignee of the test request 'QA test only - part-4-requests-screens - 1' (call its number RQ-n)",
+        "that request holds one document, 'QA test only - part-4-requests-screens - nda', uploaded as a test .docx at v1 and again with Upload a New Version at v2, whose Term clause reads 'two years'"
+      ],
+      "steps": [
+        "open /",
+        "on New Chat (/) type 'In RQ-n’s QA test only - part-4-requests-screens - nda, make the term three years' and press send; wait until the panel beside the chat shows the document (look again every 5 seconds, up to 3 minutes; if Clavia proposes nothing after 3 tries, record not-run)",
+        "note the chat's address (it becomes /chat/c/<id>)",
+        "press Close on the panel",
+        "reload the page and wait 10 seconds after the conversation is drawn"
+      ],
+      "expected": [
+        "screen: after the reload, the panel beside the chat shows the test document's v2 with Clavia's change marked (the code's behaviour, the screens page's 'the chat is reopened')",
+        "screen: the panel's header subtitle names 'v2'",
+        "fail if: the reload shows an error, or opens a panel for a different document; a panel that does not open is a finding against the PM's two rules, not a pass or a bug"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.request-document-artifact.close",
+          "quote": "it opens again only when Clavia proposes or adds again or the chat is reopened"
+        },
+        {
+          "kind": "book",
+          "ref": "canvas.r.nothing-stores-it",
+          "quote": "so a reload, a new tab and a second person each start with nothing open"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: request 'QA test only - part-4-requests-screens - 1' and document 'QA test only - part-4-requests-screens - nda' (v1, v2) if they do not exist yet",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    }
+  ]
+}

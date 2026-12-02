@@ -15,7 +15,7 @@ old_ids: [legal-request.r.names-stay-and-free-text-is-masked]
 # Legal request
 
 ## 1. What it is
-A single piece of work the business has handed to legal, held as one row: what was asked, who holds it, which ladder it walks and how far along it has got, when it is owed, and where it stands. This is the record the Intake screens read and write today: the frontend reads it and calls the `Legal Intake | …` automations against it. The object carries 58 columns, which is what the store itself counts: `be:entities/ENTITY_TYPE/legal_request_21.json "columnCounts"`. Its activity thread, its documents and its comments are separate records that point back at it.
+A single piece of work the business has handed to legal, held as one row: what was asked, who holds it, which ladder it walks and how far along it has got, when it is owed, and where it stands. This is the record the Intake screens read and write today: the frontend reads it and calls the `Legal Intake | …` automations against it. The object carries 58 columns, which is what the store itself counts: `be:entities/ENTITY_TYPE/legal_request_29.json "columnCounts"`. Its activity thread, its documents and its comments are separate records that point back at it.
 
 A request begins life twice over. The assistant makes a **draft** row in the chat before anybody in legal sees it, and submitting that draft is what gives it a number and sends it to legal. Everything else about it — who has it, where it stands, what is still missing — is one field changed at a time by one automation that writes an activity line for each change.
 
@@ -28,93 +28,93 @@ The store declares 65 fields in version 4, every one of them optional (`"require
 
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| legal-request.f.number | request number | `number` | text | no | no | n/a: it is this record's own handle, not a pointer | the handle people say out loud, shaped RQ-nnnn; the create run takes the next one from the settings counter, and a draft has none at all until it is submitted | be:entities/ENTITY_TYPE/legal_request_21.json "number" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "String number = 'RQ-' + next" |
-| legal-request.f.title | title | `title` | text | no | no | n/a: not an id | what the ask is called on the list and in the header; a draft starts as New request, the assistant renames it once it knows the type or the counterparty, and the create run falls back to Untitled request | be:entities/ENTITY_TYPE/legal_request_21.json "title" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "title ?: 'Untitled request'" |
-| legal-request.f.type | type | `type` | choice | no | no | n/a: not an id | which kind of work it is, stored as the label itself and not a code; the closed list is on [kinds-legal-request-type.md](../kinds-legal-request-type.md) | be:entities/ENTITY_TYPE/legal_request_21.json "type" |
-| legal-request.f.pipe | path | `pipe` | choice | no | no | n/a: not an id | which stage ladder the work walks. The create run works it out once, from the type and whose paper it is on, and it is not one of the twenty fields the change-one-field run can set, while the type and the paper both are — so a request whose type is changed afterwards stays on the ladder its first type chose. The closed list is on [kinds-legal-request-pipe.md](../kinds-legal-request-pipe.md) | be:entities/ENTITY_TYPE/legal_request_21.json "pipe" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "String pipe = type == 'Advice' ? 'advice'" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "title \| status \| stage \| assignee \| urgent \| due \| waitingOn \| paper \| proposedIn" |
-| legal-request.f.stage | stage | `stage` | number | no | no | n/a: not an id | how far along its own ladder the work has got, as a position counted from zero and not as a named rung; which names those positions stand for depends on the path | be:entities/ENTITY_TYPE/legal_request_21.json "stage" · fe:data/intakeRecords.ts "an index into the pipe's stages" |
-| legal-request.f.status | status | `status` | choice | no | no | n/a: not an id | where the ask stands for legal; one of the eight values in section 3, which is twice what the retired record declared | be:entities/ENTITY_TYPE/legal_request_21.json "status" |
-| legal-request.f.urgent | urgent | `urgent` | bool | no | no | n/a: not an id | true shows the ask as urgent on the list and in the header | be:entities/ENTITY_TYPE/legal_request_21.json "urgent" |
-| legal-request.f.due | due | `due` | date | no | no | n/a: not an id | when legal must be finished, as epoch milliseconds. The create run stamps it as so many working days after the ask arrived, landing at 17:00 in the settings timezone; Legal Intake \| Route Request then rewrites it as the later of the needed-by date and the floor, which is the matched rule's days or, when no rule days apply, the due already stamped on the row; Legal Intake \| Update Field sets it when a person changes it by hand | be:entities/ENTITY_TYPE/legal_request_21.json "due" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "long ruleDue = dueIn > 0 ? dueAfter(received, dueIn, st) : 0L" · be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_23.json "due = Math.max(neededBy, floorMs)" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "set('due', d)" |
-| legal-request.f.received | received | `received` | date | no | no | n/a: not an id | when the ask itself arrived, which may be earlier than the row was made; the due date is counted from this moment and not from the write | be:entities/ENTITY_TYPE/legal_request_21.json "received" |
-| legal-request.f.source | source | `source` | choice | no | no | n/a: not an id | which channel the ask arrived on. The column declares a closed list of ten, and the create run does not check against it: it stores whatever word the caller sent and falls back to manual when none came, so a value outside the ten can be written. The change-one-field run cannot set it at all. The closed list is on [kinds-legal-request-source.md](../kinds-legal-request-source.md). The request page's header says it after the person who asked, as the prototype's does, set off with its own dot like the header's other parts: From <name> · via <the channel's logo and name>, or via the quill and Manual for one made in the app, as the list's Source column says it | be:entities/ENTITY_TYPE/legal_request_21.json "source" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "String source = str(p.source) ?: 'manual'" · proto:src/modules-work.js "...(r.source ? [' via '" · fe:clavia/intake/RequestPage.tsx "isManualSource(r.source) && <ManualMark className=" · pm:request-2026-11-02-request-page-via.md "we also need to show via where" |
-| legal-request.f.where | channel or mailbox | `where` | text | no | no | n/a: not an id | the one channel, mailbox or deal inside that source, kept as the words the caller sent | be:entities/ENTITY_TYPE/legal_request_21.json "where" |
-| legal-request.f.thread | thread | `thread` | json | no | yes | q.legal-request-undeclared-json-shapes | where to answer the person who asked: the create run copies the caller's whole thread map onto the row without reading it, so the store declares no keys for it. Marked personal because an unread map of channel handles cannot be shown to be free of the address the ask came from, and q.legal-request-undeclared-json-shapes asks what the keys are | be:entities/ENTITY_TYPE/legal_request_21.json "thread" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "req.thread = p.thread" |
-| legal-request.f.submitter | submitted by | `submitter` | json | no | yes | legal-request.l.submitter | the person who asked, embedded rather than pointed at: their platform user key, their name, their email address and the part of the business they are in, all written when the row is made. On a channel ask the caller may name somebody else as the submitter | be:entities/ENTITY_TYPE/legal_request_21.json "submitter" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "Map submitter = [userId: channelAsk ? str(p.submitterUserId) : userId" |
-| legal-request.f.assignee | assigned to | `assignee` | id | no | yes | legal-request.l.assignee | the platform user key of the lawyer it sits with; empty means nobody has it, and the one action that sets it unsets this and the name together when it is given no key | be:entities/ENTITY_TYPE/legal_request_21.json "assignee" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "act('unassigned this', 'assign')" |
-| legal-request.f.assignee-name | assignee name | `assigneeName` | text | no | yes | n/a: not an id | the owner's name as the picker showed it, kept beside the key so somebody on the legal team the tenant has no platform user for can still hold a request by name alone | be:entities/ENTITY_TYPE/legal_request_21.json "assigneeName" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "someone on the legal team known by name only" |
-| legal-request.f.handling | handling | `handling` | choice | no | no | n/a: not an id | how much Clavia does alone; the three-way split pm:answers.md "routing leaves the status alone and Clavia moves it itself when it starts work" speaks of, as one of ai, ai_then_lawyer and lawyer. The matched routing rule sets it. As with the channel, the column declares the three and the create run does not check against them: it takes the rule's word and falls back to lawyer when there is none. The change-one-field run cannot set it at all | be:entities/ENTITY_TYPE/legal_request_21.json "handling" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "String handling = str(rt.handling) ?: 'lawyer'" |
-| legal-request.f.rule-name | routing rule | `ruleName` | text | no | no | n/a: a rule's name and not its key, so no row stands behind it | which routing rule placed the request, kept as the rule's own name; the create run writes it on every request, including the fallback name when no rule fitted | be:entities/ENTITY_TYPE/legal_request_21.json "The Settings › Routing rules rule that placed it" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "req.ruleName = str(rt.rule)" |
-| legal-request.f.delegated-to | delegated to | `delegatedTo` | choice | no | no | n/a: not an id | that Clavia has the work and how far: clavia means end to end, clavia_first_pass means a first pass before a lawyer. Giving the request to a person clears the end-to-end value and leaves a first pass alone | be:entities/ENTITY_TYPE/legal_request_21.json "delegatedTo" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "a person has it now: Clavia stops working it alone" |
-| legal-request.f.waiting-on | waiting on | `waitingOn` | choice | no | no | n/a: not an id | which side the work is sitting with; one of requester, counterparty and legal, and unlike the channel and the handling this one is checked: the change-one-field run refuses a fourth word outright. Moving the status to waiting sets it to requester on its own, and leaving waiting clears it. The closed list is on [kinds-legal-request-waiting-on.md](../kinds-legal-request-waiting-on.md) | be:entities/ENTITY_TYPE/legal_request_21.json "waitingOn" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "set('waitingOn', 'requester')" |
-| legal-request.f.resolved-by | resolved by | `resolvedBy` | text | no | yes | n/a: not an id | unknown: the column is declared with a title and nothing else, no Legal Intake or Legal Document automation writes or reads it, and the frontend adapter does not carry it, so what it is meant to hold could not be read off any file. q.legal-request-resolved-by-meaning asks. Marked personal because a Resolved by column of this shape most likely holds a person, and the cautious mark is the honest one until that is answered | be:entities/ENTITY_TYPE/legal_request_21.json "resolvedBy" |
-| legal-request.f.followers | followers | `followers` | list | no | yes | n/a: not an id column this book links through: the strings are platform user keys with no record of this app behind them, and pm:answers.md "a follower and a deal-team member are held as lists on the request itself" settles that the list is a field of the request | who wanted updates about the request, one platform user key per person, replaced whole on every change. Since LB-90 (PR #120) nothing in the app reads or writes it: following is being on the deal team (legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both), and the Following view reads `dealTeam`. The column is still stored, and since LB-337 (PR #291) `Legal Intake \| Update Field` refuses it, as it refuses any field it does not know, so nothing writes it | be:entities/ENTITY_TYPE/legal_request_21.json "followers" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "default: errors << 'field ' + field + ' cannot be changed here'" |
-| legal-request.f.deal-team | deal team | `dealTeam` | json | no | yes | legal-request.l.deal-team-member | the people on the deal besides legal, one entry each, carrying their platform user key, their name, the part they play, which side they are on, who added them and when. pm:answers.md "a follower and a deal-team member are held as lists on the request itself" settles that this array is where they live and that no record of their own holds them | be:entities/ENTITY_TYPE/legal_request_21.json "dealTeam" · be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json "Map person = [userId: uid" |
-| legal-request.f.linked-to | linked requests | `linkedTo` | list | no | no | n/a: not an id column this book links through: nothing ever puts a value in it | other requests this one is tied to. The create run and the draft run both set it to an empty list and nothing writes it again, so it is empty on every request | be:entities/ENTITY_TYPE/legal_request_21.json "linkedTo" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "linkedTo: []" |
-| legal-request.f.detail | the ask | `detail` | text | no | yes | n/a: not an id | the words the person who asked wrote, kept as free text; the create run reads the type and the path out of these words when the caller names neither | be:entities/ENTITY_TYPE/legal_request_21.json "detail" |
-| legal-request.f.counterparty | counterparty facts | `counterparty` | json | no | no | n/a: keys are name, legalName, kind, registeredIn, number, address and source, none of them an id | the other side of the deal as register facts embedded on the request, not as a key into a counterparty record: its name, its legal name, what kind of body it is, where it is registered, its company number, its registered address, and where each of those was found | be:entities/ENTITY_TYPE/legal_request_21.json "counterparty" |
-| legal-request.f.counterparty-name | counterparty | `counterpartyName` | text | no | no | n/a: not an id | the other side's name on its own, kept in step with the name inside the facts above: setting either one writes both | be:entities/ENTITY_TYPE/legal_request_21.json "counterpartyName" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "case 'counterpartyName'" |
-| legal-request.f.governing-law | governing law | `governingLaw` | text | no | no | n/a: not an id | which law the document is to be under, as a line of words; the routing rules read it as one of their facts | be:entities/ENTITY_TYPE/legal_request_21.json "governingLaw" |
-| legal-request.f.proposed-in | proposed in | `proposedIn` | choice | no | no | n/a: not an id | what the ask arrived as; one of our_template, our_draft, their_paper and their_redline. It is finer than whose paper it is, which the paper field holds | be:entities/ENTITY_TYPE/legal_request_21.json "proposedIn" |
-| legal-request.f.deal | deal facts | `deal` | json | no | yes | legal-request.l.deal-owner · legal-request.l.deal-crm | the sales deal as facts embedded on the request, not as a key into a deal record: its name, its yearly value, its currency, its stage, when it is expected to close, the key of whoever owns it and its key in the CRM. Marked personal for the owner key, which identifies a person | be:entities/ENTITY_TYPE/legal_request_21.json "deal" |
-| legal-request.f.deal-name | deal | `dealName` | text | no | no | n/a: not an id | the deal's name on its own, kept in step with the name inside the facts above: setting either one writes both | be:entities/ENTITY_TYPE/legal_request_21.json "dealName" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "case 'dealName'" |
-| legal-request.f.paper | paper | `paper` | choice | no | no | n/a: not an id | whose template the document is on; one of ours and theirs, and the change-one-field run refuses any third word, as it does for the waiting side. The create run guesses theirs when a file came in and ours when a template was ticked. The closed list is on [kinds-legal-request-paper.md](../kinds-legal-request-paper.md) | be:entities/ENTITY_TYPE/legal_request_21.json "paper" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "paper: given, else their paper when a file came in, ours when a template did" |
-| legal-request.f.template-ids | templates | `templateIds` | json | no | no | legal-request.l.templates | the templates the first draft is to come from, by template key, one per entry; the create run counts them towards the document count and asks for a first draft of each | be:entities/ENTITY_TYPE/legal_request_21.json "templateIds" |
-| legal-request.f.playbook-id | playbook | `playbookId` | id | no | no | legal-request.l.playbook | which playbook the review is to be read against. Nothing in the Legal Intake or Legal Document set writes it, so it is empty on every request those runs make | be:entities/ENTITY_TYPE/legal_request_21.json "playbookId" |
-| legal-request.f.summary | summary | `summary` | json | no | yes | n/a: keys are intro, text, summary and points, none of them an id | Clavia's own summary of the ask: an opening paragraph under any of three key names, and a list of points under a fourth. The screens no longer read it: the request page's AI Summary box comes whole from the Request Summary automation, written for the reader on every open. It names the people the ask is about | be:entities/ENTITY_TYPE/legal_request_21.json "summary" · fe:data/intakeActions.ts "export function useRequestSummary" |
-| legal-request.f.first-pass | first pass | `firstPass` | json | no | yes | q.legal-request-undeclared-json-shapes | unknown: declared as First pass with no keys at all, written by no Legal Intake or Legal Document automation and not carried by the frontend adapter, so what a first pass holds on this record could not be read off any file. q.legal-request-undeclared-json-shapes asks. Marked personal because a review summary is free text that can name anybody | be:entities/ENTITY_TYPE/legal_request_21.json "firstPass" |
-| legal-request.f.main-document-id | main document | `mainDocumentId` | id | no | no | legal-request.l.main-document | which of the request's documents is the one being worked on; it is one of the twenty fields the change-one-field action can set | be:entities/ENTITY_TYPE/legal_request_21.json "mainDocumentId" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "case 'mainDocumentId'" |
-| legal-request.f.portal-token | portal token | `portalToken` | text | no | no | n/a: not an id | a random token minted when the request or its draft is made, as a UUID with the dashes taken out. It is never written again and nothing in the code reads it | be:entities/ENTITY_TYPE/legal_request_21.json "portalToken" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "portalToken: UUID.randomUUID()" |
-| legal-request.f.open-comments | open comments | `openComments` | json | no | no | n/a: keys are open and onMe, neither of them an id | how many comments on the request are still open, and how many of those are on the reader. Both start at zero when the row is made | be:entities/ENTITY_TYPE/legal_request_21.json "openComments" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "openComments: [open: 0, onMe: 0]" |
-| legal-request.f.signed-count | signed count | `signedCount` | json | no | no | n/a: keys are signed and of, neither of them an id | how many of the request's documents are signed, out of how many need to be. Both start at zero, the signing run keeps them, and marking a request finished is refused while fewer are signed than are needed unless the caller forces it | be:entities/ENTITY_TYPE/legal_request_21.json "signedCount" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "unsigned documents; pass force=true" |
-| legal-request.f.envelopes | signature requests | `envelopes` | json | no | yes | n/a: keys are id, state, sent, ended, by, provider, order, reason, levels, docs and signers; the id is the signing provider's own envelope handle and no key is a record of this app | every signature request sent on this ask, one entry each: the provider's envelope handle, where it stands, when it went and when it ended, who sent it, which provider, in turn or in any order, why it stopped, the approval levels, the documents in it and the signers. The signing run reads the list and writes it back whole. It holds the signers' names and addresses. **Which provider, when no rule names one, is DocuSign:** dec.2026-10-30.docusign-is-the-default-signing-service settled the default on 2026-10-30, and settled with it that nothing may be sent for signature until an admin has connected DocuSign. The deployed run does the reverse — it falls back to Clavia's own e-sign and tests no connection — so `provider` is a column whose default the code and this book now disagree about, which is `f.the-send-defaults-to-clavia-e-sign-and-checks-no-connection`. The three services the store allows are unchanged by that decision and are still three words in a free string with no list declared | be:entities/ENTITY_TYPE/legal_request_21.json "envelopes" · be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_37.json "List envs = asList(r.envelopes)" |
-| legal-request.f.fields | contract fields | `fields` | json | no | no | n/a: keys are the Settings › Fields names, each holding that field's value, none of them an id | the workspace's own contract fields and their values on this request, keyed by the name Settings shows. A name given an empty value is taken out rather than blanked, and each change writes its own activity line | be:entities/ENTITY_TYPE/legal_request_21.json "fields" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "the Settings › Fields values, by name" |
-| legal-request.f.obligations | obligations | `obligations` | json | no | yes | q.legal-request-undeclared-json-shapes | what the signed document commits each side to. The one action that writes it takes the caller's list and stores it whole without reading an entry, and the array's items declare no keys, so what an obligation holds could not be read off any file. q.legal-request-undeclared-json-shapes asks. Marked personal until that is answered, because the code comment beside it says the entries carry a record of who did what | be:entities/ENTITY_TYPE/legal_request_21.json "obligations" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "their own history says who did what" |
-| legal-request.f.document-count | documents | `documentCount` | number | no | no | n/a: not an id | how many documents the request has, kept as a number on the request rather than counted; the create run sets it to the files that came in plus the templates that were ticked | be:entities/ENTITY_TYPE/legal_request_21.json "documentCount" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "documentCount: files.size() + templateIds.size()" |
-| legal-request.f.last-activity-at | last activity | `lastActivityAt` | date | no | no | n/a: not an id | when anything last happened on the request. Every accepted field change moves it forward, and a refused one leaves it alone | be:entities/ENTITY_TYPE/legal_request_21.json "lastActivityAt" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "if (!errors) set('lastActivityAt', now)" |
-| legal-request.f.draft-case-id | draft chat | `draftCaseId` | id | no | no | legal-request.l.draft-case | which chat the draft was built in, so the assistant finds the same draft again on its next call and the chat can be named after it | be:entities/ENTITY_TYPE/legal_request_21.json "draftCaseId" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "draftCaseId: caseId" |
-| legal-request.f.needed-by | needed by | `neededBy` | date | no | no | n/a: not an id | the date the person asked for, as against the due date legal works to. The assistant stores it when the ask names one, taking a plain date and resolving it to 17:00 in the settings timezone; a date on a non-working day or a holiday moves back to the working day before it (dec.2026-11-01.a-needed-by-on-a-day-off-moves-back). A zero is no date and is ignored | be:entities/ENTITY_TYPE/legal_request_21.json "neededBy" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "case 'neededBy'" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "set.neededBy = onWorkingDay(e)" |
-| legal-request.f.purpose | purpose | `purpose` | text | no | no | n/a: not an id | what the document is for, in one line. The create run uses it as the ask itself when no words were written, and it is one of the words the type is read from | be:entities/ENTITY_TYPE/legal_request_21.json "purpose" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "case 'purpose'" |
-| legal-request.f.nda-kind | kind | `ndaKind` | choice | no | no | n/a: not an id | which way an NDA runs; one of mutual, one_way_ours and one_way_theirs. It decides which NDA template the first draft comes from, and only a mutual one on our paper can be finished without a lawyer. While it is empty, `Legal Document \| Add` sets it from the NDA template it drafts (mutual-nda: mutual; one-way-nda: one_way_ours) and takes "Mutual or one-way" off the request's missing list, pending q.legal-request-a-template-answers-the-nda-kind | be:entities/ENTITY_TYPE/legal_request_21.json "ndaKind" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "case 'ndaKind'" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "Map KIND_TEMPLATE" |
-| legal-request.f.contact | their contact | `contact` | json | no | yes | legal-request.l.contact-crm | who signs or answers for the other side: their name, their role, their email address and their key in the CRM, embedded on the request. On screen it stays "Contact" on the request card and "Their contact" on the Details tab, not "Signatory": for an Advice or review request the person may answer rather than sign (q.legal-request-the-counterpartys-person-stays-contact, LB-471) | be:entities/ENTITY_TYPE/legal_request_21.json "contact" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "case 'contact'" · pm:answers.md "the person may answer rather than sign" · fe:clavia/intake/RequestPage.tsx "'Their contact'," |
-| legal-request.f.sources | where each fact came from | `sources` | json | no | no | n/a: keys are the request's own field names, each holding where that fact came from and when, none of them an id | which of the request's facts came from the person, from the form, from the register or from Clavia reading the words, and when each was learned. Only the assistant's draft run writes it | be:entities/ENTITY_TYPE/legal_request_21.json "sources" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "set.sources = sources" |
-| legal-request.f.missing | still missing | `missing` | list | no | no | n/a: not an id | what the draft still wants before it can go to legal, by the workspace's own labels for its type, kept word for word. Submitting it stores the list again, measured over the draft and what the plan built, so only labels that do not block can be left on it | be:entities/ENTITY_TYPE/legal_request_21.json "missing" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "set.missing = needs(st, d + set).missing" |
-| legal-request.f.ready | ready to submit | `ready` | bool | no | no | n/a: not an id | true when nothing blocking is still missing from the draft. A new draft starts false, each round of the assistant's run works it out again, and submitting sets it true | be:entities/ENTITY_TYPE/legal_request_21.json "ready" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "set.ready = n.blocking.isEmpty()" |
-| legal-request.f.submitted-at | submitted at | `submittedAt` | date | no | no | n/a: not an id | when the draft was sent to legal, which is a different moment from when the ask arrived. Only the submission writes it, so a draft has none | be:entities/ENTITY_TYPE/legal_request_21.json "submittedAt" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "set.submittedAt = nowMs()" |
-| legal-request.f.removed | deleted | `removed` | bool | no | no | n/a: not an id | true means the list stops showing the request while the row stays whole, and setting it back to false is the toast's Undo. **What Delete means was settled the other way:** dec.2026-10-28.delete-is-a-hard-delete has a delete take the request, its thread, its documents and their versions away for good, and pm:answers.md "the soft-delete flag is not what Delete means" keeps that decision standing and calls this column a gap for the developers to close rather than a change to it. So the column is here, the code writes it, and no rule in this book treats it as the delete | be:entities/ENTITY_TYPE/legal_request_21.json "removed" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "a soft delete the list stops showing" |
-| legal-request.f.contract-id | contract | `contractId` | id | no | no | legal-request.l.contract | the legal work item this request opened, by its key. The column declares a foreign key into the contracts table and declares it unenforced in the same breath | be:entities/ENTITY_TYPE/legal_request_21.json "the legal work item this request opened" · be:entities/ENTITY_TYPE/legal_request_21.json "foreignKeyConstraintEnforced" |
-| legal-request.f.triaged | triaged | `triaged` | bool | no | no | n/a: not an id | true once the routing rules have been run over the request, whether or not one of them fitted. The create run decides the routing inline and writes no such mark, and no automation in the Legal Intake or Legal Document set writes this column at all, so it is false on every request they make | be:entities/ENTITY_TYPE/legal_request_21.json "triaged" |
-| legal-request.f.due-source | due source | `dueSource` | text | no | no | n/a: not an id | what set the due date. It is a plain searchable string, not a pick list, and its four values live in the column's own description rather than in a declared list; pm:answers.md "leave it a plain string and let each writer choose its own word" settled that it stays free text. The create run writes none. Legal Intake \| Route Request writes `requester`, `rule` or `default`, and leaves it as it was (often empty) when nobody asked a date and no rule days apply; Legal Intake \| Update Field writes `manual` when a person sets the due date by hand | be:entities/ENTITY_TYPE/legal_request_21.json "rule \| type_default \| manual \| agent: what set due" · be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_23.json "dueSource = existingSource" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "set('dueSource', 'manual')" |
-| legal-request.f.overdue-notified-at | overdue notified at | `overdueNotifiedAt` | date | no | no | n/a: not an id | when the overdue reminder was sent. Nothing in the Legal Intake or Legal Document set sends one or writes this column | be:entities/ENTITY_TYPE/legal_request_21.json "when the overdue reminder was sent" |
+| legal-request.f.number | request number | `number` | text | no | no | n/a: it is this record's own handle, not a pointer | the handle people say out loud, shaped RQ-nnnn; the create run takes the next one from the settings counter, and a draft has none at all until it is submitted | be:entities/ENTITY_TYPE/legal_request_29.json "number" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "String number = 'RQ-' + next" |
+| legal-request.f.title | title | `title` | text | no | no | n/a: not an id | what the ask is called on the list and in the header; a draft starts as New request, the assistant renames it once it knows the type or the counterparty, and the create run falls back to Untitled request | be:entities/ENTITY_TYPE/legal_request_29.json "title" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "title ?: 'Untitled request'" |
+| legal-request.f.type | type | `type` | choice | no | no | n/a: not an id | which kind of work it is, stored as the label itself and not a code; the closed list is on [kinds-legal-request-type.md](../kinds-legal-request-type.md) | be:entities/ENTITY_TYPE/legal_request_29.json "type" |
+| legal-request.f.pipe | path | `pipe` | choice | no | no | n/a: not an id | which stage ladder the work walks. The create run works it out once, from the type and whose paper it is on, and it is not one of the twenty fields the change-one-field run can set, while the type and the paper both are — so a request whose type is changed afterwards stays on the ladder its first type chose. The closed list is on [kinds-legal-request-pipe.md](../kinds-legal-request-pipe.md) | be:entities/ENTITY_TYPE/legal_request_29.json "pipe" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "String pipe = type == 'Advice' ? 'advice'" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "title \| status \| stage \| assignee \| urgent \| due \| waitingOn \| paper \| proposedIn" |
+| legal-request.f.stage | stage | `stage` | number | no | no | n/a: not an id | how far along its own ladder the work has got, as a position counted from zero and not as a named rung; which names those positions stand for depends on the path | be:entities/ENTITY_TYPE/legal_request_29.json "stage" · fe:data/intakeRecords.ts "an index into the pipe's stages" |
+| legal-request.f.status | status | `status` | choice | no | no | n/a: not an id | where the ask stands for legal; one of the eight values in section 3, which is twice what the retired record declared | be:entities/ENTITY_TYPE/legal_request_29.json "status" |
+| legal-request.f.urgent | urgent | `urgent` | bool | no | no | n/a: not an id | true shows the ask as urgent on the list and in the header | be:entities/ENTITY_TYPE/legal_request_29.json "urgent" |
+| legal-request.f.due | due | `due` | date | no | no | n/a: not an id | when legal must be finished, as epoch milliseconds. The create run stamps it as so many working days after the ask arrived, landing at 17:00 in the settings timezone; Legal Intake \| Route Request then rewrites it as the later of the needed-by date and the floor, which is the matched rule's days or, when no rule days apply, the due already stamped on the row; Legal Intake \| Update Field sets it when a person changes it by hand | be:entities/ENTITY_TYPE/legal_request_29.json "due" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "long ruleDue = dueIn > 0 ? dueAfter(received, dueIn, st) : 0L" · be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "due = Math.max(neededBy, floorMs)" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "set('due', d)" |
+| legal-request.f.received | received | `received` | date | no | no | n/a: not an id | when the ask itself arrived, which may be earlier than the row was made; the due date is counted from this moment and not from the write | be:entities/ENTITY_TYPE/legal_request_29.json "received" |
+| legal-request.f.source | source | `source` | choice | no | no | n/a: not an id | which channel the ask arrived on. The column declares a closed list of ten, and the create run does not check against it: it stores whatever word the caller sent and falls back to manual when none came, so a value outside the ten can be written. The change-one-field run cannot set it at all. The closed list is on [kinds-legal-request-source.md](../kinds-legal-request-source.md). The request page's header says it after the person who asked, as the prototype's does, set off with its own dot like the header's other parts: From <name> · via <the channel's logo and name>, or via the quill and Manual for one made in the app, as the list's Source column says it | be:entities/ENTITY_TYPE/legal_request_29.json "source" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "String source = str(p.source) ?: 'manual'" · proto:src/modules-work.js "...(r.source ? [' via '" · fe:clavia/intake/RequestPage.tsx "isManualSource(r.source) && <ManualMark className=" · pm:request-2026-11-02-request-page-via.md "we also need to show via where" |
+| legal-request.f.where | channel or mailbox | `where` | text | no | no | n/a: not an id | the one channel, mailbox or deal inside that source, kept as the words the caller sent | be:entities/ENTITY_TYPE/legal_request_29.json "where" |
+| legal-request.f.thread | thread | `thread` | json | no | yes | q.legal-request-undeclared-json-shapes | where to answer the person who asked: the create run copies the caller's whole thread map onto the row without reading it, so the store declares no keys for it. Marked personal because an unread map of channel handles cannot be shown to be free of the address the ask came from, and q.legal-request-undeclared-json-shapes asks what the keys are | be:entities/ENTITY_TYPE/legal_request_29.json "thread" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "req.thread = p.thread" |
+| legal-request.f.submitter | submitted by | `submitter` | json | no | yes | legal-request.l.submitter | the person who asked, embedded rather than pointed at: their platform user key, their name, their email address and the part of the business they are in, all written when the row is made. On a channel ask the caller may name somebody else as the submitter | be:entities/ENTITY_TYPE/legal_request_29.json "submitter" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "Map submitter = [userId: channelAsk ? str(p.submitterUserId) : userId" |
+| legal-request.f.assignee | assigned to | `assignee` | id | no | yes | legal-request.l.assignee | the platform user key of the lawyer it sits with; empty means nobody has it, and the one action that sets it unsets this and the name together when it is given no key | be:entities/ENTITY_TYPE/legal_request_29.json "assignee" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "act('unassigned this', 'assign')" |
+| legal-request.f.assignee-name | assignee name | `assigneeName` | text | no | yes | n/a: not an id | the owner's name as the picker showed it, kept beside the key so somebody on the legal team the tenant has no platform user for can still hold a request by name alone | be:entities/ENTITY_TYPE/legal_request_29.json "assigneeName" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "someone on the legal team known by name only" |
+| legal-request.f.handling | handling | `handling` | choice | no | no | n/a: not an id | how much Clavia does alone; the three-way split pm:answers.md "routing leaves the status alone and Clavia moves it itself when it starts work" speaks of, as one of ai, ai_then_lawyer and lawyer. The matched routing rule sets it. As with the channel, the column declares the three and the create run does not check against them: it takes the rule's word and falls back to lawyer when there is none. The change-one-field run cannot set it at all | be:entities/ENTITY_TYPE/legal_request_29.json "handling" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "String handling = str(rt.handling) ?: 'lawyer'" |
+| legal-request.f.rule-name | routing rule | `ruleName` | text | no | no | n/a: a rule's name and not its key, so no row stands behind it | which routing rule placed the request, kept as the rule's own name; the create run writes it on every request, including the fallback name when no rule fitted | be:entities/ENTITY_TYPE/legal_request_29.json "The Settings › Routing rules rule that placed it" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "req.ruleName = str(rt.rule)" |
+| legal-request.f.delegated-to | delegated to | `delegatedTo` | choice | no | no | n/a: not an id | that Clavia has the work and how far: clavia means end to end, clavia_first_pass means a first pass before a lawyer. Giving the request to a person clears the end-to-end value and leaves a first pass alone | be:entities/ENTITY_TYPE/legal_request_29.json "delegatedTo" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "a person has it now: Clavia stops working it alone" |
+| legal-request.f.waiting-on | waiting on | `waitingOn` | choice | no | no | n/a: not an id | which side the work is sitting with; one of requester, counterparty and legal, and unlike the channel and the handling this one is checked: the change-one-field run refuses a fourth word outright. Moving the status to waiting sets it to requester on its own, and leaving waiting clears it. The closed list is on [kinds-legal-request-waiting-on.md](../kinds-legal-request-waiting-on.md) | be:entities/ENTITY_TYPE/legal_request_29.json "waitingOn" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "set('waitingOn', 'requester')" |
+| legal-request.f.resolved-by | resolved by | `resolvedBy` | text | no | yes | n/a: not an id | unknown: the column is declared with a title and nothing else, no Legal Intake or Legal Document automation writes or reads it, and the frontend adapter does not carry it, so what it is meant to hold could not be read off any file. q.legal-request-resolved-by-meaning asks. Marked personal because a Resolved by column of this shape most likely holds a person, and the cautious mark is the honest one until that is answered | be:entities/ENTITY_TYPE/legal_request_29.json "resolvedBy" |
+| legal-request.f.followers | followers | `followers` | list | no | yes | n/a: not an id column this book links through: the strings are platform user keys with no record of this app behind them, and pm:answers.md "a follower and a deal-team member are held as lists on the request itself" settles that the list is a field of the request | who wanted updates about the request, one platform user key per person, replaced whole on every change. Since LB-90 (PR #120) nothing in the app reads or writes it: following is being on the deal team (legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both), and the Following view reads `dealTeam`. The column is still stored, and since LB-337 (PR #291) `Legal Intake \| Update Field` refuses it, as it refuses any field it does not know, so nothing writes it | be:entities/ENTITY_TYPE/legal_request_29.json "followers" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "default: errors << 'field ' + field + ' cannot be changed here'" |
+| legal-request.f.deal-team | deal team | `dealTeam` | json | no | yes | legal-request.l.deal-team-member | the people on the deal besides legal, one entry each, carrying their platform user key, their name, the part they play, which side they are on, who added them and when. pm:answers.md "a follower and a deal-team member are held as lists on the request itself" settles that this array is where they live and that no record of their own holds them | be:entities/ENTITY_TYPE/legal_request_29.json "dealTeam" · be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_44.json "Map person = [userId: uid" |
+| legal-request.f.linked-to | linked requests | `linkedTo` | list | no | no | n/a: not an id column this book links through: nothing ever puts a value in it | other requests this one is tied to. The create run and the draft run both set it to an empty list and nothing writes it again, so it is empty on every request | be:entities/ENTITY_TYPE/legal_request_29.json "linkedTo" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "linkedTo: []" |
+| legal-request.f.detail | the ask | `detail` | text | no | yes | n/a: not an id | the words the person who asked wrote, kept as free text; the create run reads the type and the path out of these words when the caller names neither | be:entities/ENTITY_TYPE/legal_request_29.json "detail" |
+| legal-request.f.counterparty | counterparty facts | `counterparty` | json | no | no | n/a: keys are name, legalName, kind, registeredIn, number, address and source, none of them an id | the other side of the deal as register facts embedded on the request, not as a key into a counterparty record: its name, its legal name, what kind of body it is, where it is registered, its company number, its registered address, and where each of those was found | be:entities/ENTITY_TYPE/legal_request_29.json "counterparty" |
+| legal-request.f.counterparty-name | counterparty | `counterpartyName` | text | no | no | n/a: not an id | the other side's name on its own, kept in step with the name inside the facts above: setting either one writes both | be:entities/ENTITY_TYPE/legal_request_29.json "counterpartyName" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "case 'counterpartyName'" |
+| legal-request.f.governing-law | governing law | `governingLaw` | text | no | no | n/a: not an id | which law the document is to be under, as a line of words; the routing rules read it as one of their facts | be:entities/ENTITY_TYPE/legal_request_29.json "governingLaw" |
+| legal-request.f.proposed-in | proposed in | `proposedIn` | choice | no | no | n/a: not an id | what the ask arrived as; one of our_template, our_draft, their_paper and their_redline. It is finer than whose paper it is, which the paper field holds | be:entities/ENTITY_TYPE/legal_request_29.json "proposedIn" |
+| legal-request.f.deal | deal facts | `deal` | json | no | yes | legal-request.l.deal-owner · legal-request.l.deal-crm | the sales deal as facts embedded on the request, not as a key into a deal record: its name, its yearly value, its currency, its stage, when it is expected to close, the key of whoever owns it and its key in the CRM. Marked personal for the owner key, which identifies a person | be:entities/ENTITY_TYPE/legal_request_29.json "deal" |
+| legal-request.f.deal-name | deal | `dealName` | text | no | no | n/a: not an id | the deal's name on its own, kept in step with the name inside the facts above: setting either one writes both | be:entities/ENTITY_TYPE/legal_request_29.json "dealName" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "case 'dealName'" |
+| legal-request.f.paper | paper | `paper` | choice | no | no | n/a: not an id | whose template the document is on; one of ours and theirs, and the change-one-field run refuses any third word, as it does for the waiting side. The create run guesses theirs when a file came in and ours when a template was ticked. The closed list is on [kinds-legal-request-paper.md](../kinds-legal-request-paper.md) | be:entities/ENTITY_TYPE/legal_request_29.json "paper" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "paper: given, else their paper when a file came in, ours when a template did" |
+| legal-request.f.template-ids | templates | `templateIds` | json | no | no | legal-request.l.templates | the templates the first draft is to come from, by template key, one per entry; the create run counts them towards the document count and asks for a first draft of each | be:entities/ENTITY_TYPE/legal_request_29.json "templateIds" |
+| legal-request.f.playbook-id | playbook | `playbookId` | id | no | no | legal-request.l.playbook | which playbook the review is to be read against. Nothing in the Legal Intake or Legal Document set writes it, so it is empty on every request those runs make | be:entities/ENTITY_TYPE/legal_request_29.json "playbookId" |
+| legal-request.f.summary | summary | `summary` | json | no | yes | n/a: keys are intro, text, summary and points, none of them an id | Clavia's own summary of the ask: an opening paragraph under any of three key names, and a list of points under a fourth. The screens no longer read it: the request page's AI Summary box comes whole from the Request Summary automation, written for the reader on every open. It names the people the ask is about | be:entities/ENTITY_TYPE/legal_request_29.json "summary" · fe:data/intakeActions.ts "export function useRequestSummary" |
+| legal-request.f.first-pass | first pass | `firstPass` | json | no | yes | q.legal-request-undeclared-json-shapes | unknown: declared as First pass with no keys at all, written by no Legal Intake or Legal Document automation and not carried by the frontend adapter, so what a first pass holds on this record could not be read off any file. q.legal-request-undeclared-json-shapes asks. Marked personal because a review summary is free text that can name anybody | be:entities/ENTITY_TYPE/legal_request_29.json "firstPass" |
+| legal-request.f.main-document-id | main document | `mainDocumentId` | id | no | no | legal-request.l.main-document | which of the request's documents is the one being worked on; it is one of the twenty fields the change-one-field action can set | be:entities/ENTITY_TYPE/legal_request_29.json "mainDocumentId" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "case 'mainDocumentId'" |
+| legal-request.f.portal-token | portal token | `portalToken` | text | no | no | n/a: not an id | a random token minted when the request or its draft is made, as a UUID with the dashes taken out. It is never written again and nothing in the code reads it | be:entities/ENTITY_TYPE/legal_request_29.json "portalToken" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "portalToken: UUID.randomUUID()" |
+| legal-request.f.open-comments | open comments | `openComments` | json | no | no | n/a: keys are open and onMe, neither of them an id | how many comments on the request are still open, and how many of those are on the reader. Both start at zero when the row is made | be:entities/ENTITY_TYPE/legal_request_29.json "openComments" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "openComments: [open: 0, onMe: 0]" |
+| legal-request.f.signed-count | signed count | `signedCount` | json | no | no | n/a: keys are signed and of, neither of them an id | how many of the request's documents are signed, out of how many need to be. Both start at zero, the signing run keeps them, and marking a request finished is refused while fewer are signed than are needed unless the caller forces it | be:entities/ENTITY_TYPE/legal_request_29.json "signedCount" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "unsigned documents; pass force=true" |
+| legal-request.f.envelopes | signature requests | `envelopes` | json | no | yes | n/a: keys are id, state, sent, ended, by, provider, order, reason, levels, docs and signers; the id is the signing provider's own envelope handle and no key is a record of this app | every signature request sent on this ask, one entry each: the provider's envelope handle, where it stands, when it went and when it ended, who sent it, which provider, in turn or in any order, why it stopped, the approval levels, the documents in it and the signers. The signing run reads the list and writes it back whole. It holds the signers' names and addresses. **Which provider, when no rule names one, is DocuSign:** dec.2026-10-30.docusign-is-the-default-signing-service settled the default on 2026-10-30, and settled with it that nothing may be sent for signature until an admin has connected DocuSign. The deployed run does the reverse — it falls back to Clavia's own e-sign and tests no connection — so `provider` is a column whose default the code and this book now disagree about, which is `f.the-send-defaults-to-clavia-e-sign-and-checks-no-connection`. The three services the store allows are unchanged by that decision and are still three words in a free string with no list declared | be:entities/ENTITY_TYPE/legal_request_29.json "envelopes" · be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_37.json "List envs = asList(r.envelopes)" |
+| legal-request.f.fields | contract fields | `fields` | json | no | no | n/a: keys are the Settings › Fields names, each holding that field's value, none of them an id | the workspace's own contract fields and their values on this request, keyed by the name Settings shows. A name given an empty value is taken out rather than blanked, and each change writes its own activity line | be:entities/ENTITY_TYPE/legal_request_29.json "fields" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "the Settings › Fields values, by name" |
+| legal-request.f.obligations | obligations | `obligations` | json | no | yes | q.legal-request-undeclared-json-shapes | what the signed document commits each side to. The one action that writes it takes the caller's list and stores it whole without reading an entry, and the array's items declare no keys, so what an obligation holds could not be read off any file. q.legal-request-undeclared-json-shapes asks. Marked personal until that is answered, because the code comment beside it says the entries carry a record of who did what | be:entities/ENTITY_TYPE/legal_request_29.json "obligations" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "their own history says who did what" |
+| legal-request.f.document-count | documents | `documentCount` | number | no | no | n/a: not an id | how many documents the request has, kept as a number on the request rather than counted; the create run sets it to the files that came in plus the templates that were ticked | be:entities/ENTITY_TYPE/legal_request_29.json "documentCount" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "documentCount: files.size() + templateIds.size()" |
+| legal-request.f.last-activity-at | last activity | `lastActivityAt` | date | no | no | n/a: not an id | when anything last happened on the request. Every accepted field change moves it forward, and a refused one leaves it alone | be:entities/ENTITY_TYPE/legal_request_29.json "lastActivityAt" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "if (!errors) set('lastActivityAt', now)" |
+| legal-request.f.draft-case-id | draft chat | `draftCaseId` | id | no | no | legal-request.l.draft-case | which chat the draft was built in, so the assistant finds the same draft again on its next call and the chat can be named after it | be:entities/ENTITY_TYPE/legal_request_29.json "draftCaseId" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "draftCaseId: (str(binding.hasVariable('key') ? binding.getVariable('key') : null) ?: caseId)" |
+| legal-request.f.needed-by | needed by | `neededBy` | date | no | no | n/a: not an id | the date the person asked for, as against the due date legal works to. The assistant stores it when the ask names one, taking a plain date and resolving it to 17:00 in the settings timezone; a date on a non-working day or a holiday moves back to the working day before it (dec.2026-11-01.a-needed-by-on-a-day-off-moves-back). A zero is no date and is ignored | be:entities/ENTITY_TYPE/legal_request_29.json "neededBy" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "case 'neededBy'" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "set.neededBy = fromPhrase ? onWorkingDay(e) : e" |
+| legal-request.f.purpose | purpose | `purpose` | text | no | no | n/a: not an id | what the document is for, in one line. The create run uses it as the ask itself when no words were written, and it is one of the words the type is read from | be:entities/ENTITY_TYPE/legal_request_29.json "purpose" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "case 'purpose'" |
+| legal-request.f.nda-kind | kind | `ndaKind` | choice | no | no | n/a: not an id | which way an NDA runs; one of mutual, one_way_ours and one_way_theirs. It decides which NDA template the first draft comes from, and only a mutual one on our paper can be finished without a lawyer. While it is empty, `Legal Document \| Add` sets it from the NDA template it drafts (mutual-nda: mutual; one-way-nda: one_way_ours) and takes "Mutual or one-way" off the request's missing list, pending q.legal-request-a-template-answers-the-nda-kind | be:entities/ENTITY_TYPE/legal_request_29.json "ndaKind" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "case 'ndaKind'" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json "Map KIND_TEMPLATE" |
+| legal-request.f.contact | their contact | `contact` | json | no | yes | legal-request.l.contact-crm | who signs or answers for the other side: their name, their role, their email address and their key in the CRM, embedded on the request. On screen it stays "Contact" on the request card and "Their contact" on the Details tab, not "Signatory": for an Advice or review request the person may answer rather than sign (q.legal-request-the-counterpartys-person-stays-contact, LB-471) | be:entities/ENTITY_TYPE/legal_request_29.json "contact" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "case 'contact'" · pm:answers.md "the person may answer rather than sign" · fe:clavia/intake/RequestPage.tsx "'Their contact'," |
+| legal-request.f.sources | where each fact came from | `sources` | json | no | no | n/a: keys are the request's own field names, each holding where that fact came from and when, none of them an id | which of the request's facts came from the person, from the form, from the register or from Clavia reading the words, and when each was learned. Only the assistant's draft run writes it | be:entities/ENTITY_TYPE/legal_request_29.json "sources" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "set.sources = sources" |
+| legal-request.f.missing | still missing | `missing` | list | no | no | n/a: not an id | what the draft still wants before it can go to legal, by the workspace's own labels for its type, kept word for word. Submitting it stores the list again, measured over the draft and what the plan built, so only labels that do not block can be left on it | be:entities/ENTITY_TYPE/legal_request_29.json "missing" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "set.missing = needs(st, d + set).missing" |
+| legal-request.f.ready | ready to submit | `ready` | bool | no | no | n/a: not an id | true when nothing blocking is still missing from the draft. A new draft starts false, each round of the assistant's run works it out again, and submitting sets it true | be:entities/ENTITY_TYPE/legal_request_29.json "ready" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "set.ready = blockingNow.isEmpty()" |
+| legal-request.f.submitted-at | submitted at | `submittedAt` | date | no | no | n/a: not an id | when the draft was sent to legal, which is a different moment from when the ask arrived. Only the submission writes it, so a draft has none | be:entities/ENTITY_TYPE/legal_request_29.json "submittedAt" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "set.submittedAt = nowMs()" |
+| legal-request.f.removed | deleted | `removed` | bool | no | no | n/a: not an id | true means the list stops showing the request while the row stays whole, and setting it back to false is the toast's Undo. **What Delete means was settled the other way:** dec.2026-10-28.delete-is-a-hard-delete has a delete take the request, its thread, its documents and their versions away for good, and pm:answers.md "the soft-delete flag is not what Delete means" keeps that decision standing and calls this column a gap for the developers to close rather than a change to it. So the column is here, the code writes it, and no rule in this book treats it as the delete | be:entities/ENTITY_TYPE/legal_request_29.json "removed" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "a soft delete the list stops showing" |
+| legal-request.f.contract-id | contract | `contractId` | id | no | no | legal-request.l.contract | the legal work item this request opened, by its key. The column declares a foreign key into the contracts table and declares it unenforced in the same breath | be:entities/ENTITY_TYPE/legal_request_29.json "the legal work item this request opened" · be:entities/ENTITY_TYPE/legal_request_29.json "foreignKeyConstraintEnforced" |
+| legal-request.f.triaged | triaged | `triaged` | bool | no | no | n/a: not an id | true once the routing rules have been run over the request, whether or not one of them fitted. The create run decides the routing inline and writes no such mark, and no automation in the Legal Intake or Legal Document set writes this column at all, so it is false on every request they make | be:entities/ENTITY_TYPE/legal_request_29.json "triaged" |
+| legal-request.f.due-source | due source | `dueSource` | text | no | no | n/a: not an id | what set the due date. It is a plain searchable string, not a pick list, and its four values live in the column's own description rather than in a declared list; pm:answers.md "leave it a plain string and let each writer choose its own word" settled that it stays free text. The create run writes none. Legal Intake \| Route Request writes `requester`, `rule` or `default`, and leaves it as it was (often empty) when nobody asked a date and no rule days apply; Legal Intake \| Update Field writes `manual` when a person sets the due date by hand | be:entities/ENTITY_TYPE/legal_request_29.json "rule \| type_default \| manual \| agent: what set due" · be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "dueSource = existingSource" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "set('dueSource', 'manual')" |
+| legal-request.f.overdue-notified-at | overdue notified at | `overdueNotifiedAt` | date | no | no | n/a: not an id | when the overdue reminder was sent. Nothing in the Legal Intake or Legal Document set sends one or writes this column | be:entities/ENTITY_TYPE/legal_request_29.json "when the overdue reminder was sent" |
 | legal-request.f.editor-folder | editor folder | `editorFolder` | json | no | no | n/a: keys are provider, siteId, folderId and createdAt, none an id this book's store enforces — siteId and folderId name a place in SharePoint or Google, not a row in this book | not built yet (`ours: no-code-yet`). Which outside provider holds this request's documents for editing — `sharepoint` or `google` — the site or drive id, the folder id inside it, and when the folder was made. One per request, created the first time any document on it is opened in an editor, and reused by every document after that; nothing writes or reads this column today, because no column exists | pm:request-2026-10-31-sharepoint.md "the documents in SharePoint per request" |
-| legal-request.f.no-deal | no deal | `noDeal` | bool | no | no | n/a: not an id | true when the person said there is no deal behind the ask. `Legal Intake \| Update Draft` sets it during a Submit with AI chat, and the request card then leaves out the deal rows. Declared on the record since version 4, under dec.2026-11-05.a-draft-declares-no-deal-and-draft-files; before that the write got through only because the save turned the shape check off, and a later checked edit of the draft was refused | be:entities/ENTITY_TYPE/legal_request_21.json "No deal" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "case 'noDeal': set.noDeal =" · fe:clavia/intake/RequestArtifact.tsx "d.type !== 'Advice' && !d.noDeal" |
-| legal-request.f.draft-files | draft files | `draftFiles` | json | no | no | n/a: keys are name, source, sourceType, fileType and mimeType, none an id this book's store enforces | the files noted during a Submit with AI chat, each with a name, where it came from, and its type. `Legal Intake \| Update Draft` adds to the list, made unique by where each file came from, and Create Request reads it when the draft is submitted. Declared on the record since version 4 as a list of objects with those five keys, more keys allowed, under dec.2026-11-05.a-draft-declares-no-deal-and-draft-files | be:entities/ENTITY_TYPE/legal_request_21.json "Draft files" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "if (add) set.draftFiles = (kept + add.collect" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "files: asList(d.draftFiles)" |
-| legal-request.f.held-files | held files | `heldFiles` | json | no | no | n/a: keys are name, source, sourceType, fileType and turn (and a time `at`), none an id this book's store enforces | files sent during a Submit with AI chat that wait until the person says whether each is a new version of a file already on the draft or another document. `Legal Intake \| Update Draft` keeps them back here and the draft card lists them as received, not added yet. Declared on the record since version 5 as a list of objects with those five string keys, more keys allowed, under dec.2026-11-05.a-draft-declares-held-files | be:entities/ENTITY_TYPE/legal_request_21.json "Held files" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "heldNow << [name: str(nf.name), source: s, sourceType: str(nf.sourceType), fileType: str(nf.fileType), turn: turnId, at: now" |
+| legal-request.f.no-deal | no deal | `noDeal` | bool | no | no | n/a: not an id | true when the person said there is no deal behind the ask. `Legal Intake \| Update Draft` sets it during a Submit with AI chat, and the request card then leaves out the deal rows. Declared on the record since version 4, under dec.2026-11-05.a-draft-declares-no-deal-and-draft-files; before that the write got through only because the save turned the shape check off, and a later checked edit of the draft was refused | be:entities/ENTITY_TYPE/legal_request_29.json "No deal" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "case 'noDeal': set.noDeal =" · fe:clavia/intake/RequestArtifact.tsx "d.type !== 'Advice' && !d.noDeal" |
+| legal-request.f.draft-files | draft files | `draftFiles` | json | no | no | n/a: keys are name, source, sourceType, fileType and mimeType, none an id this book's store enforces | the files noted during a Submit with AI chat, each with a name, where it came from, and its type. `Legal Intake \| Update Draft` adds to the list, made unique by where each file came from, and Create Request reads it when the draft is submitted. Declared on the record since version 4 as a list of objects with those five keys, more keys allowed, under dec.2026-11-05.a-draft-declares-no-deal-and-draft-files | be:entities/ENTITY_TYPE/legal_request_29.json "Draft files" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "if (add) set.draftFiles = (kept + add.collect" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "files: asList(d.draftFiles)" |
+| legal-request.f.held-files | held files | `heldFiles` | json | no | no | n/a: keys are name, source, sourceType, fileType and turn (and a time `at`), none an id this book's store enforces | files sent during a Submit with AI chat that wait until the person says whether each is a new version of a file already on the draft or another document. `Legal Intake \| Update Draft` keeps them back here and the draft card lists them as received, not added yet. Declared on the record since version 5 as a list of objects with those five string keys, more keys allowed, under dec.2026-11-05.a-draft-declares-held-files | be:entities/ENTITY_TYPE/legal_request_29.json "Held files" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "heldNow << [name: str(nf.name), source: s, sourceType: str(nf.sourceType), fileType: str(nf.fileType), turn: turnId, at: now" |
 
 ## 3. States
 The `status` field holds the state. The store declares eight values, where the retired record declared four, and three of the eight are new words rather than renamed ones. legal-activity.legal-intake-update-field moves a request between them; the cells below name the automations in words. `stage` is not a state field here — it is a position in a ladder, which [legal-request.f.stage](#2-fields) covers.
 
-**The run's own label map holds seven of the eight:** `draft` is absent from it, so asking that run for `draft` is refused with its own words about an unknown status, and only the draft-building run ever writes that value (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "Map STATUS_LABEL = [new: 'New'"`).
+**The run's own label map holds seven of the eight:** `draft` is absent from it, so asking that run for `draft` is refused with its own words about an unknown status, and only the draft-building run ever writes that value (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "Map STATUS_LABEL = [new: 'New'"`).
 
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| legal-request.s.draft | Draft, not sent to legal yet | the assistant is still filling the request in a chat; the old record had no such value | `status = draft` | `Legal Intake \| Update Draft`, which makes the chat's draft request | `Legal Intake \| Create Request`, which sends a draft to legal | no | be:entities/ENTITY_TYPE/legal_request_21.json "draft" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "status: 'draft'" |
-| legal-request.s.new | New | sent to legal, and nobody has started on it | `status = new` | `Legal Intake \| Create Request` | `Legal Intake \| Update Field` | no | be:entities/ENTITY_TYPE/legal_request_21.json "new" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "stage: 0, status: 'new'" |
-| legal-request.s.drafting | Drafting | a document is being written | `status = drafting` | `Legal Intake \| Update Field` | `Legal Intake \| Update Field` | no | be:entities/ENTITY_TYPE/legal_request_21.json "drafting" |
-| legal-request.s.negotiation | Negotiation | the two sides are trading changes | `status = negotiation` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | no | be:entities/ENTITY_TYPE/legal_request_21.json "negotiation" |
-| legal-request.s.waiting | Waiting | legal is held up on somebody; who is in `waitingOn` | `status = waiting` | `Legal Intake \| Update Field` | `Legal Intake \| Update Field` | no | be:entities/ENTITY_TYPE/legal_request_21.json "waiting" |
-| legal-request.s.signature | Out for signature | the documents are out to be signed | `status = signature` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | no | be:entities/ENTITY_TYPE/legal_request_21.json "signature" · be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_37.json "outN == n ? 'signature'" |
-| legal-request.s.done | Signed | legal has finished with it. The store calls it Signed; the label the request page shows depends on the path: Answered for advice, Sent for a notice, Signed otherwise | `status = done` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | n/a: Done is the end under legal-activity.legal-intake-update-field.r.done-is-the-end; `Legal Intake \| Update Field` refuses every move off it | yes, and ruled so: pm:answers.md "Done is the end" | be:entities/ENTITY_TYPE/legal_request_21.json "done" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "String doneLabel = str(pr.pipe) == 'advice' ? 'Answered'" |
-| legal-request.s.cancelled | Cancelled | the ask was dropped without being finished. The retired record had no such value, and q.obj-lb-request-cancelled-stored was answered against it; this store has it | `status = cancelled` | `Legal Intake \| Update Field` | n/a: what may follow Cancelled is not settled; legal-activity.legal-intake-update-field.r.cancelled-from-open-only settles only what may lead to it, which the PM set as pm:answers.md "allow it from New, In progress and Waiting but not from Done" | yes | be:entities/ENTITY_TYPE/legal_request_21.json "cancelled" |
+| legal-request.s.draft | Draft, not sent to legal yet | the assistant is still filling the request in a chat; the old record had no such value | `status = draft` | `Legal Intake \| Update Draft`, which makes the chat's draft request | `Legal Intake \| Create Request`, which sends a draft to legal | no | be:entities/ENTITY_TYPE/legal_request_29.json "draft" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "status: 'draft'" |
+| legal-request.s.new | New | sent to legal, and nobody has started on it | `status = new` | `Legal Intake \| Create Request` | `Legal Intake \| Update Field` | no | be:entities/ENTITY_TYPE/legal_request_29.json "new" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "stage: 0, status: 'new'" |
+| legal-request.s.drafting | Drafting | a document is being written | `status = drafting` | `Legal Intake \| Update Field` | `Legal Intake \| Update Field` | no | be:entities/ENTITY_TYPE/legal_request_29.json "drafting" |
+| legal-request.s.negotiation | Negotiation | the two sides are trading changes | `status = negotiation` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | no | be:entities/ENTITY_TYPE/legal_request_29.json "negotiation" |
+| legal-request.s.waiting | Waiting | legal is held up on somebody; who is in `waitingOn` | `status = waiting` | `Legal Intake \| Update Field` | `Legal Intake \| Update Field` | no | be:entities/ENTITY_TYPE/legal_request_29.json "waiting" |
+| legal-request.s.signature | Out for signature | the documents are out to be signed | `status = signature` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | no | be:entities/ENTITY_TYPE/legal_request_29.json "signature" · be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_37.json "outN == n ? 'signature'" |
+| legal-request.s.done | Signed | legal has finished with it. The store calls it Signed; the label the request page shows depends on the path: Answered for advice, Sent for a notice, Signed otherwise | `status = done` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | n/a: Done is the end under legal-activity.legal-intake-update-field.r.done-is-the-end; `Legal Intake \| Update Field` refuses every move off it | yes, and ruled so: pm:answers.md "Done is the end" | be:entities/ENTITY_TYPE/legal_request_29.json "done" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "String doneLabel = str(pr.pipe) == 'advice' ? 'Answered'" |
+| legal-request.s.cancelled | Cancelled | the ask was dropped without being finished. The retired record had no such value, and q.obj-lb-request-cancelled-stored was answered against it; this store has it | `status = cancelled` | `Legal Intake \| Update Field` | n/a: what may follow Cancelled is not settled; legal-activity.legal-intake-update-field.r.cancelled-from-open-only settles only what may lead to it, which the PM set as pm:answers.md "allow it from New, In progress and Waiting but not from Done" | yes | be:entities/ENTITY_TYPE/legal_request_29.json "cancelled" |
 
 ## 4. Part-way states
-While a legal request waits, `waitingOn` says on whom, and the person named is part way through: the work sits with them. The retired record offered two sides to choose from; this one offers three. Moving the status into Waiting sets the side to the requester on its own, whichever side was named before (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "if (k == 'waiting') { if (curStatus != 'waiting') set('waitingOn', 'requester') }"`).
+While a legal request waits, `waitingOn` says on whom, and the person named is part way through: the work sits with them. The retired record offered two sides to choose from; this one offers three. Moving the status into Waiting sets the side to the requester on its own, whichever side was named before (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "if (k == 'waiting') { if (curStatus != 'waiting') set('waitingOn', 'requester') }"`).
 
 | id | state | place stored as | how a person enters | how a person leaves | source |
 |---|---|---|---|---|---|
-| legal-request.s.waiting-on-requester | Waiting on the person who asked | `waitingOn = requester` | `Legal Intake \| Update Field`, when it is told waitingOn requester | `Legal Intake \| Update Field`, when waitingOn is changed or cleared | be:entities/ENTITY_TYPE/legal_request_21.json "requester" |
-| legal-request.s.waiting-on-counterparty | Waiting on the other side | `waitingOn = counterparty` | `Legal Intake \| Update Field`, when it is told waitingOn counterparty | `Legal Intake \| Update Field`, when waitingOn is changed or cleared | be:entities/ENTITY_TYPE/legal_request_21.json "counterparty" |
-| legal-request.s.waiting-on-legal | Waiting on legal | `waitingOn = legal` | `Legal Intake \| Update Field`, when it is told waitingOn legal | `Legal Intake \| Update Field`, when waitingOn is changed or cleared | be:entities/ENTITY_TYPE/legal_request_21.json "legal" |
+| legal-request.s.waiting-on-requester | Waiting on the person who asked | `waitingOn = requester` | `Legal Intake \| Update Field`, when it is told waitingOn requester | `Legal Intake \| Update Field`, when waitingOn is changed or cleared | be:entities/ENTITY_TYPE/legal_request_29.json "requester" |
+| legal-request.s.waiting-on-counterparty | Waiting on the other side | `waitingOn = counterparty` | `Legal Intake \| Update Field`, when it is told waitingOn counterparty | `Legal Intake \| Update Field`, when waitingOn is changed or cleared | be:entities/ENTITY_TYPE/legal_request_29.json "counterparty" |
+| legal-request.s.waiting-on-legal | Waiting on legal | `waitingOn = legal` | `Legal Intake \| Update Field`, when it is told waitingOn legal | `Legal Intake \| Update Field`, when waitingOn is changed or cleared | be:entities/ENTITY_TYPE/legal_request_29.json "legal" |
 
 ## 5. Part-way things that reach it
 None: no link carries a wait from another thing into a request. The three waits above are the request's own, and the one action that writes them names them in its own part-way table.
@@ -124,24 +124,30 @@ Every link here is unenforced: the store declares `foreignKeyConstraintEnforced:
 
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legal-request.l.submitter | unknown | `submitter.userId` | one | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "userId" |
-| legal-request.l.deal-team-member | unknown | `dealTeam[].userId` | many | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "userId" |
-| legal-request.l.deal-owner | unknown | `deal.ownerUserId` | one | nothing | id only | unknown q.legal-request-deal-owner-target | unknown q.legal-request-deal-owner-target | unknown q.legal-request-deal-owner-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "ownerUserId" |
-| legal-request.l.deal-crm | unknown | `deal.crmId` | one | nothing | id only | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "crmId" |
-| legal-request.l.contact-crm | unknown | `contact.crmId` | one | nothing | id only | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "crmId" |
-| legal-request.l.templates | legal-template | `templateIds[]` | many | nothing | id only | n/a: no automation deletes a template; the one that touches the table only lists it | n/a: a template has no archived state; `live` false is the nearest, and nothing sets it | n/a: templates are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "templateIds" · be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json "Legal Intake \| List Templates" |
-| legal-request.l.assignee | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `assignee` | one | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "USER" · be:entities/ENTITY_TYPE/legal_request_21.json "foreignKeyConstraintEnforced" |
-| legal-request.l.followers | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `followers[]` | many | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "followers" · fe:data/intakeRecords.ts "which nothing on screen writes any more." |
-| legal-request.l.main-document | legal-document | `mainDocumentId` | one | nothing | id only | clear legal-document.delete.r.a-delete-takes-the-threads-and-the-row | n/a: documents have no archive | n/a: documents are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "mainDocumentId" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "case 'mainDocumentId': set('mainDocumentId', str(value))" |
-| legal-request.l.playbook | obj-lb-playbook | `playbookId` | one | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged by Intake | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "playbookId" |
-| legal-request.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page belongs to part-7-contracts and is not written | `contractId`, written by `LB \| contract.open_from_request` with the new contract's key, which refuses a request whose `contractId` is already set | one | nothing | id only | n/a: no action in the inventory deletes a contract | n/a: contracts have no archive in the store | n/a: contracts are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "ENTITY_ID:OBJ_lb_contract" · be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_17.json "properties.contractId" |
-| legal-request.l.draft-case | n/a: a chat case, stored in `service_hub_case`, which this app does not define; see the Not written table on part-0-front/features.md | `draftCaseId` | one | nothing | id only | n/a: no action in this app deletes a chat case | n/a: chat cases have no archive in this app | n/a: chat cases are never merged in this app | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "draftCaseId" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "n_req.outputs.properties.draftCaseId" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "service_hub_case" |
+| legal-request.l.submitter | unknown | `submitter.userId` | one | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_29.json "userId" |
+| legal-request.l.deal-team-member | unknown | `dealTeam[].userId` | many | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_29.json "userId" |
+| legal-request.l.deal-owner | unknown | `deal.ownerUserId` | one | nothing | id only | unknown q.legal-request-deal-owner-target | unknown q.legal-request-deal-owner-target | unknown q.legal-request-deal-owner-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_29.json "ownerUserId" |
+| legal-request.l.deal-crm | unknown | `deal.crmId` | one | nothing | id only | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_29.json "crmId" |
+| legal-request.l.contact-crm | unknown | `contact.crmId` | one | nothing | id only | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_29.json "crmId" |
+| legal-request.l.templates | legal-template | `templateIds[]` | many | nothing | id only | keep legal-template.delete.r.a-deleted-template-is-offered-nowhere | keep legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | n/a: templates are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_29.json "templateIds" · be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json "Legal Intake \| List Templates" · pm:request-2026-11-26-templates.md "Archived and deleted templates are no longer offered; a form where one was picked says it is no longer available (Intake's rule)." |
+| legal-request.l.assignee | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `assignee` | one | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_29.json "USER" · be:entities/ENTITY_TYPE/legal_request_29.json "foreignKeyConstraintEnforced" |
+| legal-request.l.followers | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `followers[]` | many | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_29.json "followers" · fe:data/intakeRecords.ts "which nothing on screen writes any more." |
+| legal-request.l.main-document | legal-document | `mainDocumentId` | one | nothing | id only | clear legal-document.delete.r.a-delete-takes-the-threads-and-the-row | n/a: documents have no archive | n/a: documents are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_29.json "mainDocumentId" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "case 'mainDocumentId': set('mainDocumentId', str(value))" |
+| legal-request.l.playbook | obj-lb-playbook | `playbookId` | one | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged by Intake | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_29.json "playbookId" |
+| legal-request.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page belongs to part-7-contracts and is not written | `contractId`, written by `LB \| contract.open_from_request` with the new contract's key, which refuses a request whose `contractId` is already set | one | nothing | id only | n/a: no action in the inventory deletes a contract | n/a: contracts have no archive in the store | n/a: contracts are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_29.json "ENTITY_ID:OBJ_lb_contract" · be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_17.json "properties.contractId" |
+| legal-request.l.draft-case | n/a: a chat case, stored in `service_hub_case`, which this app does not define; see the Not written table on part-0-front/features.md | `draftCaseId` | one | nothing | id only | n/a: no action in this app deletes a chat case | n/a: chat cases have no archive in this app | n/a: chat cases are never merged in this app | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_29.json "draftCaseId" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "n_req.outputs.properties.draftCaseId" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "service_hub_case" |
+
+**A template that is archived or deleted.** Templates never writes a request: a request keeps the template key it
+named, whether the template is later Archived or deleted. The template is then offered nowhere, a form or a
+draft's card where it was picked and not yet submitted says it is no longer available
+(legal-request.r.a-picked-template-that-is-gone), and a document already drafted from it is not changed. A
+restored template comes back as a Draft and is offered again only once it is published.
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Answer an edit of the Teams post that raised a request with a private note, and change nothing](../../answers/legal-request-answer-an-edited-post.md), [Answer a general ask in the thread, and ask whether it did](../../answers/legal-request-answer-channel-ask.md), [Answer an ask for an update in the joined thread with who has the request and its status](../../answers/legal-request-answer-update-ask.md), [Ask for the details when a mail to legal does not say what is needed](../../answers/legal-request-ask-for-mail-details.md), [Delete a request for good](../../answers/legal-request-delete.md), [Join a second ask from the same person about the same thing to the first request](../../answers/legal-request-join-channel-ask.md), [Make and fill the assistant's draft request in a chat](../../answers/legal-request-legal-intake-update-draft.md), [Lift a wrongly joined ask out into a request of its own](../../answers/legal-request-lift-out-joined-ask.md), [Hear each new message on Gmail](../../answers/legal-request-listen-to-gmail.md), [Hear each new message on Outlook](../../answers/legal-request-listen-to-outlook.md), [Hear each new message on Slack](../../answers/legal-request-listen-to-slack.md), [Hear each new message on Teams](../../answers/legal-request-listen-to-teams.md), [Match the sender of a channel ask to an app user](../../answers/legal-request-match-channel-sender.md), [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](../../answers/legal-request-notice-channel-ask.md), [Offer two ways in when somebody asks Clavia to create a request without saying what it is for](../../answers/legal-request-offer-two-ways-to-ask.md), [Open the Slack request form, from Slack's create shortcut or from Clavia's option](../../answers/legal-request-open-slack-form.md), [Open the request form inside Teams, from Clavia's option](../../answers/legal-request-open-teams-form.md), [Post the one standard "request created" message, in the thread or in the form's direct message](../../answers/legal-request-post-request-created-message.md), [Raise a request from a channel ask, and reply in the thread with its number and link](../../answers/legal-request-raise-from-channel.md), [Raise a request from a mail to legal's shared address once the sender confirms](../../answers/legal-request-raise-from-mail.md), [Read a channel ask, say what it is, and wait for the person to let it stand](../../answers/legal-request-read-channel-ask.md), [Reply to a mail ask first, by its kind, and raise it once the sender confirms](../../answers/legal-request-reply-to-mail-ask.md), [Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to](../../answers/legal-request-route-teams-chat-reply.md), [Keep the channel thread on the request, so replies reach the asker](../../answers/legal-request-save-channel-thread.md), [Show Clavia's three prompt starters when a person opens a 1:1 chat with Clavia in Teams](../../answers/legal-request-show-teams-prompt-starters.md), [Start the channel agent, with its tools and its instructions](../../answers/legal-request-start-channel-agent.md), [Submit the Slack or Teams request form and raise the request from it](../../answers/legal-request-submit-slack-form.md), [Turn a mail away with one reply when it is not a legal matter](../../answers/legal-request-turn-away-mail.md).
+**What happens when someone acts on it:** [Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing](../../answers/legal-request-answer-an-edited-post.md), [Answer a general ask in the thread, and ask whether it did](../../answers/legal-request-answer-channel-ask.md), [Answer an ask for an update in the joined thread with who has the request and its status](../../answers/legal-request-answer-update-ask.md), [Ask for the details when a mail to legal does not say what is needed](../../answers/legal-request-ask-for-mail-details.md), [Ask in the thread for what a contract request is missing, before the confirm](../../answers/legal-request-ask-for-missing-details.md), [Delete a request for good](../../answers/legal-request-delete.md), [Join a second ask from the same person about the same thing to the first request](../../answers/legal-request-join-channel-ask.md), [Make and fill the assistant's draft request in a chat](../../answers/legal-request-legal-intake-update-draft.md), [Lift a wrongly joined ask out into a request of its own](../../answers/legal-request-lift-out-joined-ask.md), [Hear each new message on Gmail](../../answers/legal-request-listen-to-gmail.md), [Hear each new message on Outlook](../../answers/legal-request-listen-to-outlook.md), [Hear each new message on Slack](../../answers/legal-request-listen-to-slack.md), [Hear each new message on Teams](../../answers/legal-request-listen-to-teams.md), [Match the sender of a channel ask to an app user](../../answers/legal-request-match-channel-sender.md), [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](../../answers/legal-request-notice-channel-ask.md), [Offer two ways in when somebody asks Clavia to create a request without saying what it is for](../../answers/legal-request-offer-two-ways-to-ask.md), [Open the Slack request form, from Slack's create shortcut or from Clavia's option](../../answers/legal-request-open-slack-form.md), [Open the request form inside Teams, from Clavia's option](../../answers/legal-request-open-teams-form.md), [Post the one standard "request created" message, in the thread or in the form's direct message](../../answers/legal-request-post-request-created-message.md), [Raise a request from a channel ask, and reply in the thread with its number and link](../../answers/legal-request-raise-from-channel.md), [Raise a request from a mail to legal's shared address once the sender confirms](../../answers/legal-request-raise-from-mail.md), [Read a channel ask, say what it is, and wait for the person to let it stand](../../answers/legal-request-read-channel-ask.md), [Reply to a mail ask first, by its kind, and raise it once the sender confirms](../../answers/legal-request-reply-to-mail-ask.md), [Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to](../../answers/legal-request-route-teams-chat-reply.md), [Keep the channel thread on the request, so replies reach the asker](../../answers/legal-request-save-channel-thread.md), [Send each person a daily digest of the work assigned to them, every working day at their time, in Slack, Teams and by email](../../answers/legal-request-send-daily-digest.md), [Show Clavia's three prompt starters when a person opens a 1:1 chat with Clavia in Teams](../../answers/legal-request-show-teams-prompt-starters.md), [Start the channel agent, with its tools and its instructions](../../answers/legal-request-start-channel-agent.md), [Submit the Slack or Teams request form and raise the request from it](../../answers/legal-request-submit-slack-form.md), [Turn a mail away with one reply when it is not a legal matter](../../answers/legal-request-turn-away-mail.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
@@ -160,9 +166,11 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-document.delete (Delete a document) | legal-request.l.main-document | clear | A delete takes the comment threads and the row with every version, for good | legal-document.delete.r.a-delete-takes-the-threads-and-the-row | [open](../../answers/legal-document-delete.md) |
 | obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | legal-request.l.playbook | keep | Archiving changes only the status; clauses and versions stay | obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
 | obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, completely and without condition) | legal-request.l.playbook | keep | A link to a thing that is gone shows a plain deleted state | conv.deleted-link.r.a-deleted-link-reads-as-deleted | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
+| legal-template.archive (Archive a template, with Undo) | legal-request.l.templates | keep | An archived template is read only and offered nowhere | legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | [open](../../answers/legal-template-archive.md) |
+| legal-template.delete (Delete a template, after a dialog, with Undo) | legal-request.l.templates | keep | A deleted template is offered nowhere | legal-template.delete.r.a-deleted-template-is-offered-nowhere | [open](../../answers/legal-template-delete.md) |
 | legal-activity.legal-intake-add-note (Say something on a request: a reply the person who asked will read, or a note that stays inside legal) | legal-activity.l.request | keep | the request keeps every line already on it and gains one more; one field of it is written, its last-active moment, and nothing else about it is touched | legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active | [open](../../answers/legal-activity-legal-intake-add-note.md) |
 | legal-activity.legal-intake-change-deal-team (Add a person to a request's deal team, or take them off) | legal-activity.l.request | keep | the request keeps its thread and gains one line | legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once | [open](../../answers/legal-activity-legal-intake-change-deal-team.md) |
-| legal-activity.legal-intake-change-deal-team (Add a person to a request's deal team, or take them off) | legal-request.l.assignee | clear | taking the assignee off the deal team clears the request's assignee | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | [open](../../answers/legal-activity-legal-intake-change-deal-team.md) |
+| legal-activity.legal-intake-change-deal-team (Add a person to a request's deal team, or take them off) | legal-request.l.assignee | clear | taking the assignee off the deal team clears the request's assignee, its stored key and its stored name (dec.2026-11-30.removing-the-assignee-clears-the-stored-name) | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | [open](../../answers/legal-activity-legal-intake-change-deal-team.md) |
 | legal-activity.legal-intake-change-deal-team (Add a person to a request's deal team, or take them off) | legal-request.l.deal-team-member | keep | the user is not changed; only the request's entry for them is added or taken away | legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once | [open](../../answers/legal-activity-legal-intake-change-deal-team.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-activity.l.request | keep | each line this run writes is given the id of the request it has just changed, and the request row is not read or written again to attach it | n/a: the request row is not touched by the pointer; the columns it does get are in writes_fields | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.l.assignee | keep | nothing of the person is written: the run stores the handle it was handed and the display name it was handed beside it; before it does, it reads that user's app roles (their own and their teams') and refuses one who holds no Legal access role named in the settings row's `legalAccess`, writing nothing (obj-lb-request.assign.r.only-the-legal-side-may-be-picked, dec.2026-11-19.side-and-level-roles-given-by-six-teams); where it is given a name and no handle it stores the name alone, untested, and a cleared owner is not tested either | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | [open](../../answers/legal-activity-legal-intake-update-field.md) |
@@ -185,7 +193,10 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-email.mark-sent (Mark an email sent once Outlook's own Sent Items shows it went) | legal-email.l.request | keep | the request's own row is never written; only its thread gains the "Emailed" line | legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed | [open](../../answers/legal-email-mark-sent.md) |
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-activity.l.request | keep | the two lines this run opens the thread with are given the id of the request it has just written, and the request row is not read or changed again to attach them | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-request.l.submitter | keep | the platform's own user record is never written: the run takes the signed-in person's handle from the run context and copies it onto the request it makes, and reads no row to do it | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
-| legal-intake-settings.legal-intake-create-request (Submit a request) | legal-request.l.templates | keep | a template row is read for its key and its live flag and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it is a document of its own | n/a: the template row itself is not touched | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| legal-intake-settings.legal-intake-create-request (Submit a request) | legal-request.l.templates | keep | a template row is read for its key and whether it is offered, its live flag today and its Published status once Templates is built (legal-template.c.is-offered), and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it, from its last published version, is a document of its own; the request keeps the template's key in its templates, also when the template came as a paper on the gated path (legal-intake-settings.legal-intake-create-request.r.the-request-keeps-the-templates-its-papers-were-made-from) | n/a: the template row itself is not touched | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| legal-template-version.publish (Publish a template, putting its latest version in use) | legal-request.l.templates | old-for-started | a request whose document was already drafted from the earlier version keeps that document; a draft made after the publish comes from version N | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | [open](../../answers/legal-template-version-publish.md) |
+| legal-template.archive (Archive a template, with Undo) | legal-request.l.templates | keep | a request keeps the template it named; the template is no longer offered, and a form where it was picked says it is no longer available, by Intake's rule | legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | [open](../../answers/legal-template-archive.md) |
+| legal-template.delete (Delete a template, after a dialog, with Undo) | legal-request.l.templates | keep | a request keeps what it named; the template is offered nowhere, and a form where it was picked says it is no longer available, by Intake's rule | legal-template.delete.r.a-deleted-template-is-offered-nowhere | [open](../../answers/legal-template-delete.md) |
 | obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | legal-request.l.playbook | keep | a request keeps the playbook id it holds; no request run writes one today | obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
 | obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, completely and without condition) | legal-request.l.playbook | keep | a request keeps the playbook id it holds, and a screen that shows it shows the plain deleted state. No request run writes this id today, so every request holds none | conv.deleted-link.r.a-deleted-link-reads-as-deleted | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-counterparty | clear | a wait on the other side is cleared when the status leaves Waiting, and a second line says the other side is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
@@ -203,13 +214,16 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 |---|---|---|
 | Channel (outside) (`actor.channel`) | legal-request.answer-an-edited-post | [open](../../answers/legal-request-answer-an-edited-post.md) |
 | the action Hear each new message on Teams (`legal-request.listen-to-teams`) | legal-request.answer-an-edited-post | [open](../../answers/legal-request-answer-an-edited-post.md) |
+| the action Hear each new message on Slack (`legal-request.listen-to-slack`) | legal-request.answer-an-edited-post | [open](../../answers/legal-request-answer-an-edited-post.md) |
 | the action Read a channel ask, say what it is, and wait for the person to let it stand (`legal-request.read-channel-ask`) | legal-request.answer-channel-ask | [open](../../answers/legal-request-answer-channel-ask.md) |
-| the Who has it and its status kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.update-answer`) | legal-request.answer-update-ask | [open](../../answers/legal-request-answer-update-ask.md) |
+| the Who has it and its status kind on The situations Clavia writes an email for from legal's shared address (`kind.intake-mail-template.update-answer`) | legal-request.answer-update-ask | [open](../../answers/legal-request-answer-update-ask.md) |
 | the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal (`legal-request.notice-channel-ask`) | legal-request.answer-update-ask | [open](../../answers/legal-request-answer-update-ask.md) |
 | the action Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to (`legal-request.route-teams-chat-reply`) | legal-request.answer-update-ask | [open](../../answers/legal-request-answer-update-ask.md) |
-| the Ask for the details kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.ask-for-details`) | legal-request.ask-for-mail-details | [open](../../answers/legal-request-ask-for-mail-details.md) |
+| the Ask for the details kind on The situations Clavia writes an email for from legal's shared address (`kind.intake-mail-template.ask-for-details`) | legal-request.ask-for-mail-details | [open](../../answers/legal-request-ask-for-mail-details.md) |
 | Channel (outside) (`actor.channel`) | legal-request.ask-for-mail-details | [open](../../answers/legal-request-ask-for-mail-details.md) |
 | the action Reply to a mail ask first, by its kind, and raise it once the sender confirms (`legal-request.reply-to-mail-ask`) | legal-request.ask-for-mail-details | [open](../../answers/legal-request-ask-for-mail-details.md) |
+| Channel (outside) (`actor.channel`) | legal-request.ask-for-missing-details | [open](../../answers/legal-request-ask-for-missing-details.md) |
+| the action Read a channel ask, say what it is, and wait for the person to let it stand (`legal-request.read-channel-ask`) | legal-request.ask-for-missing-details | [open](../../answers/legal-request-ask-for-missing-details.md) |
 | the action Raise a request from a channel ask, and reply in the thread with its number and link (`legal-request.raise-from-channel`) | legal-request.join-channel-ask | [open](../../answers/legal-request-join-channel-ask.md) |
 | Clavia (agent) (`actor.clavia`) | legal-request.legal-intake-update-draft | [open](../../answers/legal-request-legal-intake-update-draft.md) |
 | Channel (outside) (`actor.channel`) | legal-request.listen-to-gmail | [open](../../answers/legal-request-listen-to-gmail.md) |
@@ -226,13 +240,14 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Offer two ways in when somebody asks Clavia to create a request without saying what it is for (`legal-request.offer-two-ways-to-ask`) | legal-request.open-slack-form | [open](../../answers/legal-request-open-slack-form.md) |
 | Channel (outside) (`actor.channel`) | legal-request.open-teams-form | [open](../../answers/legal-request-open-teams-form.md) |
 | the action Offer two ways in when somebody asks Clavia to create a request without saying what it is for (`legal-request.offer-two-ways-to-ask`) | legal-request.open-teams-form | [open](../../answers/legal-request-open-teams-form.md) |
-| the Request created kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.request-created`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
+| the Request created kind on The situations Clavia writes an email for from legal's shared address (`kind.intake-mail-template.request-created`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
 | the action Raise a request from a channel ask, and reply in the thread with its number and link (`legal-request.raise-from-channel`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
 | the action Submit the Slack or Teams request form and raise the request from it (`legal-request.submit-slack-form`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
 | the action Raise a request from a mail to legal's shared address once the sender confirms (`legal-request.raise-from-mail`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
 | Channel (outside) (`actor.channel`) | legal-request.raise-from-channel | [open](../../answers/legal-request-raise-from-channel.md) |
 | the action Read a channel ask, say what it is, and wait for the person to let it stand (`legal-request.read-channel-ask`) | legal-request.raise-from-channel | [open](../../answers/legal-request-raise-from-channel.md) |
 | the action Answer a general ask in the thread, and ask whether it did (`legal-request.answer-channel-ask`) | legal-request.raise-from-channel | [open](../../answers/legal-request-raise-from-channel.md) |
+| the action Ask in the thread for what a contract request is missing, before the confirm (`legal-request.ask-for-missing-details`) | legal-request.raise-from-channel | [open](../../answers/legal-request-raise-from-channel.md) |
 | Channel (outside) (`actor.channel`) | legal-request.raise-from-mail | [open](../../answers/legal-request-raise-from-mail.md) |
 | the action Reply to a mail ask first, by its kind, and raise it once the sender confirms (`legal-request.reply-to-mail-ask`) | legal-request.raise-from-mail | [open](../../answers/legal-request-raise-from-mail.md) |
 | the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal (`legal-request.notice-channel-ask`) | legal-request.read-channel-ask | [open](../../answers/legal-request-read-channel-ask.md) |
@@ -243,13 +258,14 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Join a second ask from the same person about the same thing to the first request (`legal-request.join-channel-ask`) | legal-request.save-channel-thread | [open](../../answers/legal-request-save-channel-thread.md) |
 | the action Submit the Slack or Teams request form and raise the request from it (`legal-request.submit-slack-form`) | legal-request.save-channel-thread | [open](../../answers/legal-request-save-channel-thread.md) |
 | the action Raise a request from a mail to legal's shared address once the sender confirms (`legal-request.raise-from-mail`) | legal-request.save-channel-thread | [open](../../answers/legal-request-save-channel-thread.md) |
+| Daily digest (timer) (`actor.daily-digest-timer`) | legal-request.send-daily-digest | [open](../../answers/legal-request-send-daily-digest.md) |
 | Channel (outside) (`actor.channel`) | legal-request.show-teams-prompt-starters | [open](../../answers/legal-request-show-teams-prompt-starters.md) |
 | the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal (`legal-request.notice-channel-ask`) | legal-request.start-channel-agent | [open](../../answers/legal-request-start-channel-agent.md) |
 | Channel (outside) (`actor.channel`) | legal-request.submit-slack-form | [open](../../answers/legal-request-submit-slack-form.md) |
 | the action Open the Slack request form, from Slack's create shortcut or from Clavia's option (`legal-request.open-slack-form`) | legal-request.submit-slack-form | [open](../../answers/legal-request-submit-slack-form.md) |
 | the action Open the request form inside Teams, from Clavia's option (`legal-request.open-teams-form`) | legal-request.submit-slack-form | [open](../../answers/legal-request-submit-slack-form.md) |
-| the Not a legal matter kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.not-legal`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
-| the Only for people in the company kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.outside-sender`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
+| the Not a legal matter kind on The situations Clavia writes an email for from legal's shared address (`kind.intake-mail-template.not-legal`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
+| the Only for people in the company kind on The situations Clavia writes an email for from legal's shared address (`kind.intake-mail-template.outside-sender`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
 | Channel (outside) (`actor.channel`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
 | the action Reply to a mail ask first, by its kind, and raise it once the sender confirms (`legal-request.reply-to-mail-ask`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
 
@@ -363,7 +379,7 @@ proofs: []
 sources:
   - pm:answers.md "outside handles only"
   - pm:answers.md "the pair is data and not a link into this app"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "req.thread = p.thread"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "req.thread = p.thread"
 ```
 
 **The ruling was given about two columns and now lands on one map.** The PM settled it on 2026-10-29
@@ -413,7 +429,7 @@ proofs: []
 sources:
   - pm:answers.md "which handle the strings carry is the developers' call, not a product decision"
   - pm:answers.md "nothing reads or writes the field today and the product asks nothing of it yet"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "linkedTo: []"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "linkedTo: []"
 ```
 
 **The same list under a new name, and the same ruling over it.** The PM settled this on 2026-10-29
@@ -497,7 +513,7 @@ is on it and is not the one it is assigned to
 legal-request.f.followers: still stored on every request, but read and written by nothing
 (`fe:data/intakeRecords.ts "which nothing on screen writes any more."`). LB-337 (PR #291) took the
 last way to write it out of the change-one-field run, which now refuses the field
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "default: errors << 'field ' + field + ' cannot be changed here'"`), so the deal team is the one list. The stored column
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "default: errors << 'field ' + field + ' cannot be changed here'"`), so the deal team is the one list. The stored column
 itself is not dropped; `f.two-lists-hold-one-set-of-people-and-only-the-wrong-one-is-reachable` in
 `prd-work/findings.md` is where this was found.
 
@@ -742,9 +758,10 @@ feature: feat.intake-work.scope.prototype-controls
 uses: []
 cases: []
 states: []
-status: decided
+status: unknown
 decision: dec.2026-11-01.teams-and-roles-decide-visibility
-questions: []
+questions: [q.legal-request-where-a-juniors-senior-is-set]
+level: edge
 examples: [legal-request.x.the-reporting-line-is-one-named-senior]
 proofs: []
 sources:
@@ -886,7 +903,7 @@ proof: none
 ```
 
 #### legal-request.r.the-intake-list-loads-in-three-reads · The Intake list draws its rows, its counts and its people from separate reads, and its address holds what is asked for
-**The system shall** draw the Intake list's rows, the count of each view and filter choice, and the people its Assigned to and Submitted by menus offer from separate reads, showing Loading… in the table until the first batch of rows answers, each count still out showing its last number, or 0 before its first (see legal-request.r.the-intake-list-counts-what-the-server-counts), and Loading people… in a people menu still waiting; it **shall** keep the view, the filters, the search and the sort a column heading picked in the address, so a link, and ← Intake from a request opened from the list, opens the same list in the same order, and never how far the list was scrolled, so a link opens at the top; an old link's page number is dropped. It **shall** start again at the top of the view, with every request in it, when the filters are cleared, still in the sort it had.
+**The system shall** draw the Intake list's rows, the count of each view and filter choice, and the people its Assigned to and Submitted by menus offer from separate reads, showing the ring with the words Loading the list… beside it in the table until the first batch of rows answers, each count still out showing its last number, or 0 before its first (see legal-request.r.the-intake-list-counts-what-the-server-counts), and Loading people… in a people menu still waiting; it **shall** keep the view, the filters, the search and the sort a column heading picked in the address, so a link, and ← Intake from a request opened from the list, opens the same list in the same order, and never how far the list was scrolled, so a link opens at the top; an old link's page number is dropped. It **shall** start again at the top of the view, with every request in it, when the filters are cleared, still in the sort it had.
 
 ```rule
 id: legal-request.r.the-intake-list-loads-in-three-reads
@@ -920,45 +937,144 @@ given:
   - Priya is on the Following view, scrolled down past the first 25 requests, with Waiting ticked under Status, and the list sorted by Due date turned round
 when: she sends the address to Tom, who opens it, and then presses Clear filters
 then:
-  - Tom's list opens on Following at the top, with Waiting ticked and sorted by Due date turned round, and says Loading… until its rows answer
+  - Tom's list opens on Following at the top, with Waiting ticked and sorted by Due date turned round, and shows the ring with Loading the list… beside it until its rows answer
   - each count beside a view says 0 until its own read answers, never blank
   - Clear filters takes the ticks off and starts again at the top of Following, with every request he follows, still sorted by Due date turned round
 proof: none
 ```
 
 #### legal-request.r.the-request-form-counts-the-templates-it-holds · The request form counts the templates it can offer and the ones chosen
-**The system shall** say on the new request form how many approved templates it can offer, until one is chosen, and then how many are chosen, counting only the templates whose status is live in the app's own template list, which the browser holds and which no server read fills.
+**The system shall** say on the new request form how many templates it can offer, until one is chosen, and then how many are chosen, counting every Published template of the one stored library (legal-template.c.is-offered), each offered from its last published version, and never a Draft, an Archived or a deleted one, and, until the form's picker moves to the status in slice.intake-template-readers-read-status, also each of the six templates stored before the library whose live switch is on, offered as stored.
 
 ```rule
 id: legal-request.r.the-request-form-counts-the-templates-it-holds
 ears: ubiquitous
-feature: feat.intake-work.scope.prototype-controls
-uses: [legal-request.f.template-ids]
+feature: feat.use-template.scope.intake
+uses: [legal-request.f.template-ids, legal-template.c.is-offered, legal-template-version.c.is-the-last-published]
 cases: []
-states: []
-status: today
-decision: none
+states: [legal-template.s.published]
+status: decided
+decision: dec.2026-11-30.legal-template-list-what-the-old-readers-offer-while-the-list-is-empty
 questions: []
 examples: [legal-request.x.three-approved-then-one-chosen]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestForm.tsx "const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])"
-  - fe:clavia/intake/RequestForm.tsx "approved, ready to fill"
-  - fe:clavia/data/templateStore.ts "templates: SEED_TEMPLATES,"
+  - pm:request-2026-11-26-templates.md "is offered in Intake: the New Request form's"
+  - pm:request-2026-11-26-templates.md "Intake always uses the published version."
+  - fe:clavia/intake/requestFormTemplates.ts "approved, ready to fill"
+  - pm:answers.md "the old readers keep offering the ones whose live is on"
 ```
+
+**What runs today (LB-1554).** The form reads the templates Intake may offer as it opens, through
+Legal Intake | List Templates, by its platform automation row
+(`fe:clavia/intake/requestFormTemplates.ts "LIST_TEMPLATES = 'LEGAL_INTAKE_LIST_TEMPLATES'"`), and holds each by its
+key, which is what Create Request's papers find a template by. That read answers the Published templates of the
+library and the six templates stored before it whose live switch is on, as
+dec.2026-11-30.legal-template-list-what-the-old-readers-offer-while-the-list-is-empty says. The words on the row stay
+as before. What the form shows before that read answers is legal-request.r.the-request-form-before-its-templates-are-read.
 
 ```example
 id: legal-request.x.three-approved-then-one-chosen
 rules: [legal-request.r.the-request-form-counts-the-templates-it-holds]
 case: outside
+states: [legal-template.s.published]
+given:
+  - the library holds three Published templates (Mutual NDA, Vendor MSA, SaaS MSA), one Draft (DPA) and one Archived (Order Form)
+when: Ana opens Fill in a form, and then chooses Vendor MSA
+then:
+  - before she chooses, the template row says 3 approved, ready to fill, and the picker lists the three Published templates only
+  - after she chooses, it says 1 chosen
+  - read back: Roger publishes DPA, and when Ana opens the form again the row says 4 approved, ready to fill
+proof: none
+```
+
+#### legal-request.r.the-request-form-before-its-templates-are-read · The request form draws at once and its templates come when read
+**While** the New Request form waits for its read of the Published templates, **the system shall** show the form drawn at once, with "Loading templates…" on the Our templates tile, and open the tile's picker after the read has answered; if that read fails, the tile says "The templates could not be loaded" with Try again, and Their paper still works.
+
+```rule
+id: legal-request.r.the-request-form-before-its-templates-are-read
+ears: state
+feature: feat.use-template.scope.intake
+uses: [legal-request.r.the-request-form-counts-the-templates-it-holds, legal-template.c.is-offered]
+cases: [before-first-answer, piece-fails]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.the-templates-read-fails]
+proofs: []
+sources:
+  - pm:answers.md "the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works"
+```
+
+```example
+id: legal-request.x.the-templates-read-fails
+rules: [legal-request.r.the-request-form-before-its-templates-are-read]
+case: piece-fails
 states: []
 given:
-  - the app's template list holds three live templates and one draft template
-when: Ana opens Fill in a form, and then chooses one template
+  - Priya opens New Request, and the read of the Published templates fails
+when: the form has drawn
 then:
-  - before she chooses, the template row says 3 approved, ready to fill, and the draft template is not counted
-  - after she chooses, it says 1 chosen
-  - the form draws at once, because nothing it shows waits on a read
+  - the Our templates tile says The templates could not be loaded, with Try again, and Priya can still pick Their paper
+proof: none
+```
+
+
+#### legal-request.r.a-picked-template-that-is-gone · A template archived or deleted after it was picked on the form is no longer available
+**If** a template picked on the New Request form, or put on a draft's card beside a Submit with AI chat, is Archived or deleted by the time the request is submitted, **then the system shall** keep the form or the card open with what was filled in, mark that template as no longer available, raise nothing, and let the person take it off and pick a Published one or their paper, the same way the Slack and Teams forms do (legal-request.submit-slack-form.r.a-template-gone-by-submit).
+
+```rule
+id: legal-request.r.a-picked-template-that-is-gone
+ears: unwanted
+feature: feat.use-template.scope.intake
+uses: [legal-request.f.template-ids, legal-template.c.is-offered, legal-request.submit-slack-form.r.a-template-gone-by-submit]
+cases: [deleted-link]
+states: [legal-template.s.archived]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+level: edge
+examples: [legal-request.x.saas-msa-is-archived-before-submit, legal-request.x.another-template-goes-ahead]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "Archived and deleted templates are no longer offered; a form where one was picked says it is no longer available (Intake's rule)."
+  - pm:request-2026-11-26-templates.md "A request form where it was picked says it is no longer available (Intake's rule)."
+  - pm:answers.md "the form stays open, says the template is no longer there, and raises nothing"
+  - pm:request-2026-11-26-templates.md "changed to the Templates request's"
+```
+
+Since LB-1580 the form reads the Published templates from the server, and Submit reads them again before it
+sends, so a template archived or deleted while the form is open is marked no longer available.
+A request already raised keeps the template it named (legal-request.l.templates), and its drafted document is not
+changed.
+
+```example
+id: legal-request.x.saas-msa-is-archived-before-submit
+rules: [legal-request.r.a-picked-template-that-is-gone]
+case: deleted-link
+states: [legal-template.s.archived]
+given:
+  - Ana has the New Request form open, titled NDA for Acme, with the Published template SaaS MSA picked and Acme Ltd as the counterparty
+when: Roger archives SaaS MSA, and then Ana presses Submit Request
+then:
+  - the form stays open with her title and counterparty, and SaaS MSA is marked as no longer available
+  - read back: the Intake list shows no new request
+proof: none
+```
+
+```example
+id: legal-request.x.another-template-goes-ahead
+rules: [legal-request.r.a-picked-template-that-is-gone]
+case: deleted-link
+states: [legal-template.s.published]
+given:
+  - the same form, with SaaS MSA marked as no longer available
+when: Ana takes SaaS MSA off, picks the Published Vendor MSA, and presses Submit Request
+then:
+  - the request is raised with a first draft from Vendor MSA's last published version
+  - read back: the new request's Documents tab shows the Vendor MSA draft
 proof: none
 ```
 
@@ -1007,6 +1123,43 @@ then:
 proof: none
 ```
 
+#### legal-request.r.the-page-reads-again-when-it-comes-back-into-view · The request page reads the request, its thread and its documents again whenever the window comes back into view
+**When** the browser window gets focus again, or the browser tab comes back into view, **the system shall** read the request, its thread and its documents again, at most once a second, whether or not an envelope on the request is out, so a note or any other change made in another tab shows as soon as the person looks at this one.
+
+```rule
+id: legal-request.r.the-page-reads-again-when-it-comes-back-into-view
+ears: event
+feature: feat.intake-work.scope.activity
+uses: [legal-request.f.envelopes, legal-activity.f.request-id, legal-document.f.versions]
+cases: [changed-while-open]
+states: [legal-request.s.new, legal-request.s.drafting, legal-request.s.negotiation, legal-request.s.waiting, legal-request.s.signature]
+status: decided
+decision: dec.2026-11-29.the-request-page-reads-again-when-it-comes-back-into-view
+questions: [q.legal-request-what-a-failed-re-read-on-return-shows, q.legal-request-unsaved-words-when-the-page-reads-again]
+examples: [legal-request.x.a-note-posted-in-another-tab-shows]
+proofs: [proof.the-page-reads-again-on-return]
+sources:
+  - pm:answers.md "yes: the page re-reads when the window gets focus again, and once a minute"
+  - fe:clavia/intake/readOnReturn.ts "window.addEventListener('focus', read)"
+  - fe:clavia/intake/RequestPage.tsx "readOnReturn(readEnvelopesAgain)"
+  - fe:clavia/intake/RequestPage.tsx "refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)"
+```
+
+```example
+id: legal-request.x.a-note-posted-in-another-tab-shows
+rules: [legal-request.r.the-page-reads-again-when-it-comes-back-into-view]
+case: changed-while-open
+states: []
+given:
+  - Grace has RQ-1973 open on its Activity tab in one tab of her browser, with no envelope on the request out
+  - Matt posts a note on RQ-1973 from a second tab
+when: Grace brings the first tab back to the front
+then:
+  - the first tab reads the request, its thread and its documents again and shows Matt's note, with no reload
+  - a bring-to-front inside a second of the last read starts no second read
+proof: proof.the-page-reads-again-on-return
+```
+
 #### legal-request.r.the-requester-view-waits-for-who-is-looking · The requester view waits for the request and for who is looking, and then draws everything at once
 **The system shall** show Loading your request… on the requester view until both the request and the signed-in session have answered, and then draw the page with its messages and shared documents filled as their reads answer, showing No messages yet and Nothing shared yet until they do; the only number it shows is the version number of each shared document's newest version.
 
@@ -1038,7 +1191,7 @@ given:
   - Roger submitted RQ-1052, which has one reply to him and one shared document at its second version
 when: Roger opens the link to its requester view
 then:
-  - the page says Loading your request… until RQ-1052 and his session have both answered
+  - the page shows the ring with the words Loading your request… beside it until RQ-1052 and his session have both answered
   - the page then draws, and for a moment, before the thread read answers, says No messages yet where the reply will be
   - the shared document shows v2
 proof: none
@@ -1080,6 +1233,41 @@ then:
 proof: none
 ```
 
+#### legal-request.r.a-cancelled-request-shows-one-line · A cancelled request shows one line where the tracker and the who-has-it line were
+**While** a request's status is Cancelled, **the system shall** show its requester view one line, "This request was cancelled.", in place of the progress tracker and the line naming who has the request, and **shall** draw neither the tracker nor that line; the request number, its title, its documents and its messages are drawn as they are on any other request.
+
+```rule
+id: legal-request.r.a-cancelled-request-shows-one-line
+ears: state
+feature: feat.intake-requester-view.scope.progress-tracker
+uses: [legal-request.f.status]
+cases: []
+states: [legal-request.s.cancelled]
+status: decided
+decision: dec.2026-11-29.a-cancelled-request-hides-the-tracker
+questions: []
+examples: [legal-request.x.a-cancelled-request-shows-the-line]
+proofs: [proof.a-cancelled-request-shows-one-line]
+sources:
+  - pm:engineering-2026-11-29-lb-1348.md "once a request is cancelled, the requester's view hides the five-step tracker"
+  - fe:clavia/intake/cancelledRequest.ts "export const CANCELLED_LINE = 'This request was cancelled.'"
+  - fe:clavia/intake/RequesterPortal.tsx "{!cancelled && typeof r.stage_index === 'number' && ("
+```
+
+```example
+id: legal-request.x.a-cancelled-request-shows-the-line
+rules: [legal-request.r.a-cancelled-request-shows-one-line]
+case: state
+states: [legal-request.s.cancelled]
+given:
+  - RQ-1052 was cancelled while legal had it, and Roger asked for it
+when: Roger opens the requester view of RQ-1052
+then:
+  - one line says This request was cancelled.
+  - the five-step tracker is not drawn, and no line says who has the request or that legal has it
+proof: none
+```
+
 #### legal-request.r.every-wait-shows-the-working-card · Every wait shows one working card where its result will appear, red with Try again when it fails
 **While** Clavia does something on a request that takes more than a moment, **the system shall** show the one working card in the space where the result will appear: the quill, what Clavia is doing with real names, the inputs under it, and the wait's steps in order, each pending, then turning, then ticked with its result after a middle dot; **when** one step has run 8 s, **the system shall** add "Still working." and the wait's own line under it; **if** the call fails, **then the system shall** turn the step that was running red with the reason under it, and offer Try again, which runs the same call again from that step with the ticks before it kept, and Close; and **when** the answer comes it **shall** tick every step for a moment and then take the card away. No card outlives its call or the screen it stands on.
 
@@ -1092,7 +1280,7 @@ cases: [call-fails, time]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.working-card-which-waits, q.working-card-on-a-failure, q.working-card-still-working-line]
+questions: [q.working-card-which-waits, q.working-card-on-a-failure, q.working-card-still-working-line, q.loading-upload-slow-line, q.loading-cards-for-flows-not-built, q.loading-reading-card-close, q.loading-words-while-a-file-opens, q.loading-pages-and-tables, q.loading-counts-before-their-answer, q.loading-download-toast, q.loading-share-title-before-the-name]
 examples: [legal-request.x.a-send-fails-and-is-tried-again]
 proofs: []
 sources:
@@ -1186,6 +1374,107 @@ answer: yes — pm:answers.md "4> yes". Apoorva Ankit on Atlas LB-559, 2026-11-1
 ```
 
 ```question
+id: q.loading-upload-slow-line
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: A request takes only Word files, so the sample app's upload slow line about scanned files is never true. What does the upload card say after 8 s on one step? (LB-571)
+options: ["Long contracts can take up to a minute." (recommended); the sample app's words about scanned files; no slow line on upload]
+recommended: "Long contracts can take up to a minute."
+default_if_no_answer: "Long contracts can take up to a minute."
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: A, Long contracts can take up to a minute. — pm:answers.md "true for a Word file, not the sample app's line about scanned files". Apoorva Ankit on Atlas LB-571, 2026-11-17
+```
+
+```question
+id: q.loading-cards-for-flows-not-built
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: Four waits with a working card in the sample app are on flows the app does not have (ask for an approval, look up the other side, send the standard NDA to sign, an email into a request), and so are Read the summary again and Export requests. When do they get their card? (LB-571)
+options: [add each card when its flow is built, on that flow's ticket (recommended); build these flows now, inside LB-571; drop these cards]
+recommended: add each card when its flow is built, on that flow's ticket
+default_if_no_answer: add each card when its flow is built, on that flow's ticket
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: A, each card comes with its flow's own ticket — pm:answers.md "is added when that flow is built, on that flow's ticket". Apoorva Ankit on Atlas LB-571, 2026-11-17
+```
+
+```question
+id: q.loading-reading-card-close
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: A failed "Reading the request" card shows a red step with Try again. The sample app also shows Close but never says what it does. What does the app offer? (LB-571)
+options: [Close fades the card and the box says it could not read the request, with Read again (recommended); Close fades the card and leaves the box empty; no Close, only Try again]
+recommended: Close fades the card and the box says it could not read the request, with Read again
+default_if_no_answer: Close fades the card and the box says it could not read the request, with Read again
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: C, no Close, only Try again — pm:answers.md "a failed "Reading the request" card has no Close, only Try again". Apoorva Ankit on Atlas LB-571, 2026-11-17
+```
+
+```question
+id: q.loading-words-while-a-file-opens
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: The sample app's file screen says "Opening the PDF…" while a file opens, but its motion notes say a loader is a plain ring with no words. Which does the app show on the Request, saved contracts and file screens? (LB-571)
+options: [words, as the file screen shows them (recommended); the plain ring with no words]
+recommended: words, as the file screen shows them
+default_if_no_answer: words, as the file screen shows them
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: A, words: Opening the PDF… for a PDF and Opening the document… for a Word file — pm:answers.md "while a file opens it says so in words". Apoorva Ankit on Atlas LB-571, 2026-11-17
+```
+
+```question
+id: q.loading-pages-and-tables
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: The sample app's pages and tables hold made-up data and never wait, so they show no loading state to copy. Every list page, Settings and the menus read real data and do wait. What do they show meanwhile? (LB-571)
+options: [the plain ring alone (recommended); pale empty rows in the shape of the table; the ring with words beside it, like "Loading the list…"]
+recommended: the plain ring alone
+default_if_no_answer: the plain ring alone
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: C, the ring with words beside it, like Loading the list…; carried by word.ring — pm:answers.md "shows the ring with words beside it, like "Loading the list…"". Apoorva Ankit on Atlas LB-571, 2026-11-17
+```
+
+```question
+id: q.loading-counts-before-their-answer
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: A number beside a tab or in a table (the Playbooks list's All, Yours and Shared with you, the Repository's All, the Skills count, a playbook's clause count) is read after the page opens. Before its first answer, what does its place show? The Intake list keeps its faint 0 (legal-request.r.the-intake-list-counts-what-the-server-counts). (LB-571)
+options: [the ring alone in the number's place, no words, as built; a faint 0, as the Intake list shows; the ring on the Intake list too, which changes its rule]
+recommended: the ring alone in the number's place, no words, as built
+default_if_no_answer: the ring alone in the number's place, no words, as built
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
+id: q.loading-download-toast
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: Download on a playbook's row reads its clauses (or its published version) before the Word file is saved. On a slow line that takes seconds and nothing on screen changes. What shows meanwhile? (LB-571)
+options: [a toast "Preparing the download…" until the file is saved or the read fails, as built; nothing, as before; the ring on the row's menu button]
+recommended: a toast "Preparing the download…" until the file is saved or the read fails, as built
+default_if_no_answer: a toast "Preparing the download…" until the file is saved or the read fails, as built
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
+id: q.loading-share-title-before-the-name
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: The playbook Share dialog's title names the playbook. While the playbook is still being read the name is not known yet, and the title said "Share “Untitled playbook”". What does it say until the name comes? (LB-571)
+options: [Share alone, then Share “<name>”, as built; Share “Untitled playbook”, as before; the ring in the name's place]
+recommended: Share alone, then Share “<name>”, as built
+default_if_no_answer: Share alone, then Share “<name>”, as built
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
 id: q.working-card-compare-counts
 blocks: [screen.request-page.compare-pending]
 ask: The Compare card's Lining up the clauses and Marking every change should tick with the clause and change counts, but `Legal Document | Compare` sends none back. Show dummy counts, as the prototype shows counts, or no counts? (LB-559)
@@ -1258,9 +1547,10 @@ feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-request.f.signed-count]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.legal-request-what-is-left-of-the-prototypes-signing-surface]
+level: main
 examples: [legal-request.x.the-envelope-card-the-prototype-shows]
 proofs: []
 sources:
@@ -1292,18 +1582,19 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | n/a: a request is made by legal-intake-settings.legal-intake-create-request, whose page sits under the settings row because it takes the row's counter; a chat draft is made by legal-request.legal-intake-update-draft | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "Legal Intake \| Create Request" |
-| update | n/a: a request's fields are changed by legal-activity.legal-intake-update-field, whose page sits under the thread because every change writes a line there | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "Legal Intake \| Update Field" |
+| create | n/a: a request is made by legal-intake-settings.legal-intake-create-request, whose page sits under the settings row because it takes the row's counter; a chat draft is made by legal-request.legal-intake-update-draft | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "Legal Intake \| Create Request" |
+| update | n/a: a request's fields are changed by legal-activity.legal-intake-update-field, whose page sits under the thread because every change writes a line there | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "Legal Intake \| Update Field" |
 | delete | legal-request.delete | pm:answers.md "away for good at once" |
-| archive | n/a: the store declares no archived state; a hidden request is the deleted flag, not an archive | be:entities/ENTITY_TYPE/legal_request_21.json "status" |
+| archive | n/a: the store declares no archived state; a hidden request is the deleted flag, not an archive | be:entities/ENTITY_TYPE/legal_request_29.json "status" |
 | restore | n/a: a deleted request is gone for good under dec.2026-10-28.delete-is-a-hard-delete; the Undo the deleted flag offers is the gap the PM named | pm:answers.md "so the Undo goes" |
-| move | n/a: a request has no field naming a folder or a workspace, so there is nowhere to move it | be:entities/ENTITY_TYPE/legal_request_21.json "One request the business made to legal" |
-| copy | n/a: no automation writes a request from another one; a second ask is a second request | be:entities/ENTITY_TYPE/legal_request_21.json "One request the business made to legal" |
-| merge | n/a: two requests are linked through `linkedTo`, never merged into one row. A second channel ask that joins a first one never becomes a request at all (legal-request.join-channel-ask), so no two rows are merged | be:entities/ENTITY_TYPE/legal_request_21.json "linkedTo" |
-| update a chat draft | legal-request.legal-intake-update-draft | be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "Legal Intake \| Update Draft" |
+| move | n/a: a request has no field naming a folder or a workspace, so there is nowhere to move it | be:entities/ENTITY_TYPE/legal_request_29.json "One request the business made to legal" |
+| copy | n/a: no automation writes a request from another one; a second ask is a second request | be:entities/ENTITY_TYPE/legal_request_29.json "One request the business made to legal" |
+| merge | n/a: two requests are linked through `linkedTo`, never merged into one row. A second channel ask that joins a first one never becomes a request at all (legal-request.join-channel-ask), so no two rows are merged | be:entities/ENTITY_TYPE/legal_request_29.json "linkedTo" |
+| update a chat draft | legal-request.legal-intake-update-draft | be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "Legal Intake \| Update Draft" |
 | notice a message in a channel that may be an ask | legal-request.notice-channel-ask | pm:answers.md "a message becomes an ask when legal is mentioned in it or the app is tagged" |
 | read a channel ask and say what it is | legal-request.read-channel-ask | pm:answers.md "being tagged starts a reading and not a request" |
 | answer a general channel ask in the thread | legal-request.answer-channel-ask | pm:answers.md "A general ask is answered in the thread and the person is asked whether that did" |
+| ask for what a contract request is missing before the confirm | legal-request.ask-for-missing-details | pm:request-2026-11-25-ask-for-missing-details.md "Before the confirm, Clavia asks in the thread for what a contract request needs (counterparty, our template or their paper, due date if any), then shows the confirm with everything filled in" |
 | raise a request from a channel ask | legal-request.raise-from-channel | pm:answers.md "a reply in the thread with the request number and a link, and the thread stays joined" |
 | reply to a mail ask first | legal-request.reply-to-mail-ask | pm:answers.md "Email is the same shape, replying first basis the request type and confirmation" |
 | raise a request from a confirmed mail ask | legal-request.raise-from-mail | pm:request-2026-11-24-intake-by-email.md "which of two kinds of request" |
@@ -1325,15 +1616,16 @@ proof: none
 | save the channel thread on the request | legal-request.save-channel-thread | pm:answers.md "the thread stays joined" |
 | show the prompt starters of a Teams 1:1 chat | legal-request.show-teams-prompt-starters | pm:request-2026-11-25-teams-intake.md "Teams shows Clavia's prompt starters instead of a welcome message" |
 | open the request form inside Teams | legal-request.open-teams-form | pm:request-2026-11-25-teams-intake.md "The form opens inside Teams." |
-| answer an edit of the Teams post that raised a request | legal-request.answer-an-edited-post | pm:request-2026-11-25-teams-intake.md "If the person edits their original post, the request doesn't change." |
+| answer an edit of the Teams post or Slack message that raised a request | legal-request.answer-an-edited-post | pm:request-2026-11-25-teams-intake.md "If the person edits their original post, the request doesn't change." |
 | send a Teams Reply in a 1:1 chat to its request | legal-request.route-teams-chat-reply | pm:request-2026-11-25-teams-intake.md "The reply goes to that message's request." |
+| send each person a daily digest of their requests | legal-request.send-daily-digest | pm:request-2026-11-27-assignment-and-daily-digest.md "tasks assigned to that person is comes as daily digest" |
 
 ## 11. History rule
 Almost every write to a request puts a row on its activity thread, which is its own record and its own page. One row covers those that do, because they all write the same record the same way: the run works out the line, writes the change, and writes the line. The exception is the draft-building run, legal-request.legal-intake-update-draft, which writes a request over and over while it is still a draft and leaves no line at any point — see legal-request.legal-intake-update-draft.r.a-draft-leaves-no-trail.
 
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-request.history.activity | legal-intake-settings.legal-intake-create-request, legal-activity.legal-intake-update-field, legal-activity.legal-intake-add-note | one `legal_activity` row per write, of a kind from [kinds-legal-activity-ev.md](../kinds-legal-activity-ev.md), carrying who acted and the change in words | legal-request.f.submitter · legal-request.f.assignee-name · legal-request.f.title | yes, for ever: the submitted row carries the submitter map it copied, and an assign line carries the owner's name inside its words, so the thread reads the same after any platform user has gone. dec.2026-10-29.nothing-is-masked-access-is-the-protection keeps both there with nothing to mask them and nothing to take them out | for ever, under dec.2026-10-29.kept-for-ever-and-only-free-text-masked | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "Map submitter = [userId: channelAsk ? str(p.submitterUserId) : userId" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "act('unassigned this', 'assign')" |
+| legal-request.history.activity | legal-intake-settings.legal-intake-create-request, legal-activity.legal-intake-update-field, legal-activity.legal-intake-add-note | one `legal_activity` row per write, of a kind from [kinds-legal-activity-ev.md](../kinds-legal-activity-ev.md), carrying who acted and the change in words | legal-request.f.submitter · legal-request.f.assignee-name · legal-request.f.title | yes, for ever: the submitted row carries the submitter map it copied, and an assign line carries the owner's name inside its words, so the thread reads the same after any platform user has gone. dec.2026-10-29.nothing-is-masked-access-is-the-protection keeps both there with nothing to mask them and nothing to take them out | for ever, under dec.2026-10-29.kept-for-ever-and-only-free-text-masked | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "Map submitter = [userId: channelAsk ? str(p.submitterUserId) : userId" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "act('unassigned this', 'assign')" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
@@ -1343,9 +1635,9 @@ Almost every write to a request puts a row on its activity thread, which is its 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| legal-request.conflict.soft-delete | the PM decided a delete takes the request away for good (dec.2026-10-28.delete-is-a-hard-delete), and on 2026-10-29 confirmed it stands and that the code is the gap | the code that runs today deletes nothing: `Legal Intake \| Update Field` sets `removed` to true, the list stops showing the request, and false is the toast's Undo. No screen sends it: since 2026-11-04 both Delete controls call the hard delete of legal-request.delete | q.obj-lb-request-delete-code-soft-deletes | pm:answers.md "the decision stands and the code is wrong" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "a soft delete the list stops showing" |
-| legal-request.conflict.same-names-different-shapes | seven column names on this record are the same words another page of this book already uses for a stored column, and the shapes do not agree. `counterparty`, `deal` and `submitter` are embedded objects here and were keys on the retired record, so the same name is a lookup on one page and a shape of its own on another. `stage` is a position counted from zero here and was a named rung there. `source` is a closed list here and plain words on a document. `assignee` is marked personal here and not on a comment. `contractId` points at a record the Contracts part will page, and three live pages each describe that target in their own words | STRUCTURE.md's rule is that one JSON shape stored on two things is a thing of its own, and that one stored name carries one type, one personal mark and one target wherever it appears. Neither holds across these seven. Which of them is a real shared shape to be split out, which is two columns that merely share a word, and which is only a page needing to be brought into line, is not readable from any file: the store declares the columns apart and no code treats them as one | q.legal-request-same-names-different-shapes | be:entities/ENTITY_TYPE/legal_request_21.json "counterparty" · be:entities/ENTITY_TYPE/legal_request_21.json "deal" · be:entities/ENTITY_TYPE/legal_request_21.json "submitter" |
-| legal-request.conflict.due-source-values | the column describes itself as holding one of four values — a rule, a type's default, a person by hand, or the agent — and declares no list, so nothing stops a fifth | pm:answers.md "the source records the requester" settled that when a requester asked for a date and the matched rule's floor overrode it, the source is to record the requester, so that the missing-details check stops asking for a date they have already given. There is no requester among the four the column describes. Settled by pm:answers.md "leave it a plain string and let each writer choose its own word": `requester` is written as a word of its own, and the four stay a description, not a list | q.legal-request-due-source-values | be:entities/ENTITY_TYPE/legal_request_21.json "rule \| type_default \| manual \| agent: what set due" |
+| legal-request.conflict.soft-delete | the PM decided a delete takes the request away for good (dec.2026-10-28.delete-is-a-hard-delete), and on 2026-10-29 confirmed it stands and that the code is the gap | the code that runs today deletes nothing: `Legal Intake \| Update Field` sets `removed` to true, the list stops showing the request, and false is the toast's Undo. No screen sends it: since 2026-11-04 both Delete controls call the hard delete of legal-request.delete | q.obj-lb-request-delete-code-soft-deletes | pm:answers.md "the decision stands and the code is wrong" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "a soft delete the list stops showing" |
+| legal-request.conflict.same-names-different-shapes | seven column names on this record are the same words another page of this book already uses for a stored column, and the shapes do not agree. `counterparty`, `deal` and `submitter` are embedded objects here and were keys on the retired record, so the same name is a lookup on one page and a shape of its own on another. `stage` is a position counted from zero here and was a named rung there. `source` is a closed list here and plain words on a document. `assignee` is marked personal here and not on a comment. `contractId` points at a record the Contracts part will page, and three live pages each describe that target in their own words | STRUCTURE.md's rule is that one JSON shape stored on two things is a thing of its own, and that one stored name carries one type, one personal mark and one target wherever it appears. Neither holds across these seven. Which of them is a real shared shape to be split out, which is two columns that merely share a word, and which is only a page needing to be brought into line, is not readable from any file: the store declares the columns apart and no code treats them as one | q.legal-request-same-names-different-shapes | be:entities/ENTITY_TYPE/legal_request_29.json "counterparty" · be:entities/ENTITY_TYPE/legal_request_29.json "deal" · be:entities/ENTITY_TYPE/legal_request_29.json "submitter" |
+| legal-request.conflict.due-source-values | the column describes itself as holding one of four values — a rule, a type's default, a person by hand, or the agent — and declares no list, so nothing stops a fifth | pm:answers.md "the source records the requester" settled that when a requester asked for a date and the matched rule's floor overrode it, the source is to record the requester, so that the missing-details check stops asking for a date they have already given. There is no requester among the four the column describes. Settled by pm:answers.md "leave it a plain string and let each writer choose its own word": `requester` is written as a word of its own, and the four stay a description, not a list | q.legal-request-due-source-values | be:entities/ENTITY_TYPE/legal_request_29.json "rule \| type_default \| manual \| agent: what set due" |
 
 ## 14. Open questions
 
@@ -1731,9 +2023,10 @@ feature: feat.intake-work.scope.prototype-controls
 uses: []
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.legal-request-where-signing-settings-live]
+level: edge
 examples: [legal-request.x.a-lawyer-cannot-change-signing-settings]
 proofs: []
 sources:
@@ -2082,9 +2375,10 @@ feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.legal-request-where-docusign-is-disconnected]
+level: edge
 examples: [legal-request.x.a-disconnect-with-three-envelopes-out]
 proofs: []
 sources:
@@ -2493,9 +2787,10 @@ feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-document.f.versions]
 cases: [call-fails, input-while-busy]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.working-card-which-waits, q.working-card-on-a-failure]
+status: unknown
+decision: none
+questions: [q.working-card-which-waits, q.working-card-on-a-failure, q.legal-request-the-working-card-for-a-docusign-handoff]
+level: main
 examples: [legal-request.x.a-send-fails-and-is-tried-again]
 proofs: []
 sources:
@@ -2907,9 +3202,10 @@ feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.legal-request-where-reminders-and-link-validity-are-set]
+level: main
 examples: [legal-request.x.no-reminder-goes-out-on-its-own]
 proofs: []
 sources:
@@ -3778,6 +4074,132 @@ recommended: nothing yet: until a Share is designed, nothing shares a request wi
 default_if_no_answer: wait
 door: one-way
 who: product
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-the-form-before-its-templates-are-read
+blocks: [screen.request-form.k.before-first-answer]
+ask: Once the New Request form reads the Published templates from the stored library (legal-request.r.the-request-form-counts-the-templates-it-holds), the read takes a moment, where today the browser's own list draws at once. What does the form show before that read answers, and if it fails?
+options: [the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works (recommended) | the whole form waits behind one loader until the templates are read | the form draws at once with no count until the read answers]
+recommended: the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works
+default_if_no_answer: the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option, written as legal-request.r.the-request-form-before-its-templates-are-read, Hitansh Chandra on 2026-11-27 - pm:answers.md "the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works"
+```
+
+```question
+id: q.legal-request-the-working-card-for-a-docusign-handoff
+blocks: [legal-request.r.a-send-shows-the-working-card]
+ask: The rule's working card shows <n> signers, Placing signature fields (two a signer) and Sending to every signer with their names. Since the DocuSign handoff (legal-request.r.the-send-dialog-picks-documents-alone, legal-request.r.the-send-hands-the-documents-to-docusign) the Send dialog names no signer and places no field: the person does both on DocuSign's own page. So no test can see the card the rule describes. What does the working card show for a handoff, and which steps does it tick?
+options: [the card the app shows today for the handoff (LB-616): Making <document> a DocuSign draft, with the version under it, then Preparing the document (v<n> · PDF), Making the draft envelope (DocuSign) and Opening DocuSign (in a new tab); Try again and Close on a failure stay as the rule says | the rule's card as written, once the dialog names signers again | no working card: the dialog closes and DocuSign opens]
+recommended: the card the app shows today for the handoff (LB-616): Making <document> a DocuSign draft, with the version under it, then Preparing the document (v<n> · PDF), Making the draft envelope (DocuSign) and Opening DocuSign (in a new tab); Try again and Close on a failure stay as the rule says
+default_if_no_answer: the card the app shows today for the handoff (LB-616): Making <document> a DocuSign draft, with the version under it, then Preparing the document (v<n> · PDF), Making the draft envelope (DocuSign) and Opening DocuSign (in a new tab); Try again and Close on a failure stay as the rule says
+door: two-way
+level: main
+who: product
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-what-is-left-of-the-prototypes-signing-surface
+blocks: [legal-request.r.the-app-carries-the-prototypes-signing-surface]
+ask: The rule asks for the prototype's envelope card with a row per signer, Approve, Remind and Sign now on each row, reminders that can be undone, a recorded decline, and a Send dialog with signer levels. Since then dec.2026-11-10.signing-moves-to-the-document-row-and-menu took the Signatures tab and its card away (screen.request-page.tab-signatures), legal-request.r.only-docusign-marks-anyone-signed forbids a decline or a signature recorded by hand, and the Send dialog asks for no signer. So no test can see what the rule asks for. Is this rule removed, or which of its parts still stand?
+options: [removed: each part that still stands has its own rule now (the document row's chip and warnings, the ⋯ menu's Remind signers, Change signer…, Send again, Void and Edit, and the DocuSign handoff), and the envelope card, per-row Approve and Sign now, undoable reminders and a recorded decline are not built | kept in part: the PM names the parts of the prototype's envelope management that still stand, and each gets its own rule and screen control]
+recommended: removed: each part that still stands has its own rule now (the document row's chip and warnings, the ⋯ menu's Remind signers, Change signer…, Send again, Void and Edit, and the DocuSign handoff), and the envelope card, per-row Approve and Sign now, undoable reminders and a recorded decline are not built
+default_if_no_answer: wait
+door: one-way
+level: main
+who: product
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-where-a-juniors-senior-is-set
+blocks: [legal-request.r.a-junior-reports-to-one-named-senior]
+ask: The rule says each Junior has one named Senior, and that line is what "their reportees" means. No screen or store sets a reporting line yet (the PM placed it "later in the flow"), so no test can make one person another's reportee, and nothing a test sees shows the rule. What must the book say so a test can see it?
+options: [the rule moves out of feat.intake-work to the later feature that builds the reporting line, and gets its proof row there | the PM names now where a legal admin sets a Junior's Senior (a screen and a control), and who may set it, so a row can set the line and read a reportee's request as that Senior]
+recommended: the rule moves out of feat.intake-work to the later feature that builds the reporting line, and gets its proof row there
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: product
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-what-a-failed-re-read-on-return-shows
+blocks: [legal-request.r.the-page-reads-again-when-it-comes-back-into-view]
+ask: When the page reads the request, its thread and its documents again on returning to the tab, and that read fails while the page already shows the request, what does the page show? Nothing in the book says. The request read is the one piece that swaps the whole page instead of saying why beside what it already has, so a failure there can throw away a page the person is reading. Raised as a book gap in the PR that built the re-read (PR #1009 on Atlas LB-1349); the rule has no words for it and the build shows the request's own error state.
+options: [the page stays as it is and says the update could not be read, with Try again (recommended); the whole page is swapped for This request could not be loaded, with Back to Intake]
+recommended: the page stays as it is and says the update could not be read, with Try again
+default_if_no_answer: the page stays as it is and says the update could not be read, with Try again
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-where-signing-settings-live
+blocks: [legal-request.r.settings-signing-is-admin-only-in-part-1]
+ask: The rule says only legal admins change Settings › Signing, which holds the service, reminders and link expiry in Part 1. The book has no Settings › Signing screen: screen.settings has General, Connectors, Skills and Get App & Extension, and the rule's example still names default signers, a signing order and seeded dummy signers, which the 2026-11-11 DocuSign handoff removed. So no test can open the screen the rule speaks of. Which screen holds the service, reminders and link expiry, and who sees it?
+options: [none in Part 1: the app has no Signing settings; DocuSign's own account holds reminders and link expiry, and the rule moves to the later feature that builds Settings › Signing, with its example rewritten without signers | a Signing tab is added to Settings in Part 1, seen and changed by legal admins only, holding the service, reminders every N days and the link validity DocuSign's account gives; others do not see the tab]
+recommended: none in Part 1: the app has no Signing settings; DocuSign's own account holds reminders and link expiry, and the rule moves to the later feature that builds Settings › Signing, with its example rewritten without signers
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: product
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-where-reminders-and-link-validity-are-set
+blocks: [legal-request.r.reminders-are-off-by-default-and-links-follow-the-account]
+ask: The rule says no automatic reminder goes out until an admin turns them on with an every-N-days setting, and that the link validity is DocuSign's account default, shown in Settings. The book has no screen with the turn-on control or the place that shows the validity; only the "no reminder is set on a new envelope" half can be read, from DocuSign. Where does an admin set reminders, and where is the validity shown?
+options: [in DocuSign's own account settings, not in the app: the app sets no reminder on a new envelope and shows no link validity, and the rule is cut to that half, read from the envelope in DocuSign | in a Settings › Signing tab of the app (see q.legal-request-where-signing-settings-live), with an every-N-days control off by default and the validity shown as DocuSign's account gives it]
+recommended: in DocuSign's own account settings, not in the app: the app sets no reminder on a new envelope and shows no link validity, and the rule is cut to that half, read from the envelope in DocuSign
+default_if_no_answer: wait
+door: one-way
+level: main
+who: product
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-where-docusign-is-disconnected
+blocks: [legal-request.r.disconnecting-docusign-asks-first]
+ask: The rule says disconnecting DocuSign while envelopes are out asks first. No control in the app disconnects DocuSign: screen.settings.connectors-connected and screen.settings.connectors-not-connected say nobody connects or disconnects it from the app. So there is no place for the confirm to show, and no test can see it. Where is Disconnect, and whose confirm is it?
+options: [nowhere in the app: the organization's DocuSign connection is changed only on the platform, so the app owes no confirm, and the rule is removed until a Disconnect control is designed | a Disconnect button on the DocuSign row of Settings › Connectors, for legal admins only, with this confirm before it disconnects]
+recommended: nowhere in the app: the organization's DocuSign connection is changed only on the platform, so the app owes no confirm, and the rule is removed until a Disconnect control is designed
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: product
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-unsaved-words-when-the-page-reads-again
+blocks: [legal-request.r.the-page-reads-again-when-it-comes-back-into-view]
+ask: When the page reads its documents again on returning to the tab while a person has unsaved words in the open document, whose words stay? The re-read brings the stored document back, and the book says nothing about a read landing under typing that has not been saved yet. Raised as a book gap in the PR that built the re-read (PR #1009 on Atlas LB-1349).
+options: [the typed words stay and their save goes ahead as usual (recommended); the read waits until nothing typed is unsaved]
+recommended: the typed words stay and their save goes ahead as usual
+default_if_no_answer: the typed words stay and their save goes ahead as usual
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
 status: open
 answer: none
 ```

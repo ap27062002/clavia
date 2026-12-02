@@ -1,3 +1,5 @@
+import { inHost, type HostKind } from '@/review/logic/hostWords';
+
 import type { ApplyCode } from '../engine/apply/outcome/messages';
 import { type ClauseRecord, type ClauseRecords, isAcceptRecordKey } from '../engine/types';
 
@@ -70,9 +72,39 @@ const CARD_STATE: Record<string, ApplyCardState | undefined> = {
   'changed-since': 'failed',
 } satisfies Record<ApplyCode, ApplyCardState | undefined>;
 
+/**
+ * Codes only the Google Docs host answers (gdocs/engine/types.ts). 'suggest-not-allowed': the
+ * clause sits where Google takes no suggestion, so Apply as tracked change and Apply with comment
+ * wrote nothing and Apply without tracking stays (the PM's answer to
+ * q.google-docs-add-on-apply-suggestion-where-suggest-is-not-allowed).
+ */
+const GOOGLE_CARD_STATE: Record<string, ApplyCardState> = {
+  'suggest-not-allowed': 'failed',
+  // someone edited the document twice over between the engine's read and its write; the clause
+  // itself still read as the run saw it, so the card offers Try again, never Re-run
+  'edited-meanwhile': 'failed',
+};
+
+/**
+ * The Google Docs sidebar's own sentences: for its own codes, and for a Word code whose advice
+ * cannot work in Google Docs. Shown only for the google host; the Word pane keeps APPLY_MESSAGES.
+ */
+const GOOGLE_MESSAGES: Record<string, string> = {
+  'suggest-not-allowed':
+    'Google Docs takes no suggestion here, so nothing was changed. Apply it without tracking instead.',
+  'edited-meanwhile': 'The document was being edited at the same moment, so nothing was changed. Try again.',
+  // the add-on takes at most 200 requests in one write (gdocs/engine/docsApi.ts MAX_BATCH_REQUESTS),
+  // and the apply is never split, so it stays all or nothing
+  'too-large': 'This change is too large for one Google Docs edit. Shorten the wording, or apply it in parts.',
+  // Word breaks the tie by where the cursor is; Google tells an add-on nothing about the cursor
+  // (gdocs/engine/locate.ts), so "go to the clause and apply it there" would be refused again
+  ambiguous:
+    'The clause\'s words appear more than once in the document, so nothing was changed. Make the wording unique in the document, or change it there by hand.',
+};
+
 /** The card one apply code gets, or nothing where the edit reached the document. */
 export function applyCardStateFor(code: string): ApplyCardState | undefined {
-  return CARD_STATE[code];
+  return CARD_STATE[code] ?? GOOGLE_CARD_STATE[code];
 }
 
 /**
@@ -130,7 +162,12 @@ export const APPLY_MESSAGES: Record<ApplyCode, string> = {
   'changed-since': 'This clause changed in the document since the playbook ran, so nothing was changed. Run the playbook again.',
 };
 
-/** What happened, as a sentence. An unknown code gets a general sentence. */
-export function applyOutcomeMessage(code: string): string {
-  return (APPLY_MESSAGES as Record<string, string>)[code] ?? APPLY_MESSAGES.error;
+/**
+ * What happened, as a sentence, in the host's words (Word's sentences name Word; the Google Docs
+ * sidebar's name Google Docs). An unknown code gets a general sentence.
+ */
+export function applyOutcomeMessage(code: string, kind?: HostKind): string {
+  const word = (APPLY_MESSAGES as Record<string, string>)[code];
+  const sentence = (kind === 'google' ? (GOOGLE_MESSAGES[code] ?? word) : (word ?? GOOGLE_MESSAGES[code])) ?? APPLY_MESSAGES.error;
+  return inHost(sentence, kind);
 }

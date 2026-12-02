@@ -34,12 +34,17 @@ request's requester view. The thread stays joined to the request
 names, given one standard shape by Nishtha Sharma's request of 2026-11-21, section 4.
 
 **By mail, the same message is a "request created" mail** (Aashima Chopra's request of 2026-11-24,
-section 3). Clavia sends it in the same mail thread, to everyone on the mail. It shows the number,
-the key details and the one link to the requester view, puts the number in the subject line, asks
-for anything the request is missing, and lists every request when one mail raised several. Every
-mail Clavia sends, this one and the others, is made from a template; the templates are listed on
-kinds-intake-mail-template.md. Their look and wording will come later from the prototype, with no
-prototype page to quote yet.
+section 3). Clavia sends it in the same mail thread, to everyone on the mail. It names the number in
+its body, gives the key details and View Request ↗, and lists every request when one mail raised
+several. It asks for nothing (see legal-request.ask-for-missing-details.r.mail-asks-too).
+
+**Since 2026-12-01 every mail Clavia sends is a plain email, written freely** (Nishtha Sharma's doc,
+pm:request-2026-12-01-plain-email-format.md, which wins over the 2026-11-24 email rules). There are
+no templates: kinds-intake-mail-template.md lists only the situations Clavia writes for. The format,
+the shape and what an email never holds are this page's rules for every mail
+(dec.2026-12-01.emails-are-plain-and-written-freely). The subject is the requester's own
+(dec.2026-12-01.the-email-subject-is-left-as-sent), and every email about a request links to it
+(dec.2026-12-01.every-email-about-a-request-links-to-it).
 
 ## 2. Rules
 
@@ -102,12 +107,16 @@ sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "It links to the request's requester view."
   - proto:slack-v2/slack.html "created*"
   - proto:slack-v2/slack.html "View in Clavia"
-  - proto:slack-v2/slack.html "Updates will follow in this thread. Reply here to add anything."
+  - pm:request-2026-11-28-slack-message-formats.md "5. The request-created card has no"
 ```
 
-How it looks: a bold title line, the number and the word created (RQ-2140 created); the key details
-as labelled fields in two columns; one button, View in Clavia, that opens the requester view; and a
-small line at the foot, Updates will follow in this thread. Reply here to add anything.
+How it looks in Slack: a box, as it has fields and a button
+(legal-request.read-channel-ask.r.which-replies-go-in-a-box), titled with the number and the word
+created (RQ-2140 created); the key details one per line as Field: value; and one button, View, that opens the requester view; the button's name follows
+legal-request.read-channel-ask.r.which-replies-go-in-a-box. It has no small line at its foot, in a channel thread or in a
+direct message: since 2026-11-28 the earlier Updates will follow in this thread. Reply here to add
+anything. is gone (item 5 of Nishtha Sharma's list of that day). The Teams card keeps its own
+(legal-request.post-request-created-message.r.the-teams-card).
 
 #### legal-request.post-request-created-message.r.which-key-details · The key details are the title, the type, who has it, the status and the due date
 **When** the request-created message shows the key details, **the system shall** show the title, the type, who in legal has it (or Not assigned yet), the status, and the due date when there is one.
@@ -136,7 +145,7 @@ fields (counterparty, address, paper, template, the ask's words) are not shown, 
 label is not used.
 
 #### legal-request.post-request-created-message.r.the-only-message-with-an-action · It is the only message in the thread with an action on it
-**When** the request-created message is posted, **the system shall** put the one action of the thread on it, the link to the requester view, and **shall** put no action on any message Clavia posts in that thread after it; the two options and the confirm before it keep their own buttons.
+**When** the request-created message is posted, **the system shall** put the one action of the thread on it, the link to the requester view, and **shall** put no action on any message Clavia posts in that thread after it; the two options and the confirm before it have no buttons, in Slack since 2026-11-28 and in Teams since 2026-11-30, offering the form as a link and asking for a typed yes or no (dec.2026-11-28.four-slack-messages-are-plain, dec.2026-11-30.teams-boxes-only-what-slack-boxes).
 
 ```rule
 id: legal-request.post-request-created-message.r.the-only-message-with-an-action
@@ -201,8 +210,8 @@ whether legal is waiting on the requester (feat.intake-requester-view.scope.what
 message also shows the title and the type, which that row does not name; Nishtha Sharma said on
 2026-11-23 that they are the asker's own ask, so the message fits as it is.
 
-#### legal-request.post-request-created-message.r.by-mail-in-the-same-thread · A request raised from a mail gets a "request created" mail in the same thread
-**When** a request is raised from a mail, **the system shall** send the "request created" mail as a reply in the same mail thread, showing the request's number and the key details legal-request.post-request-created-message.r.which-key-details names, with a link to the request's requester view.
+#### legal-request.post-request-created-message.r.by-mail-in-the-same-thread · A request raised from a mail gets a "request created" email in the same thread
+**When** a request is raised from a mail, **the system shall** send the "request created" email as a reply in the same mail thread, naming the request's number in its body, usually in the opening sentence, giving the key details legal-request.post-request-created-message.r.which-key-details names as **Label:** value bullets, and View Request ↗ on its own line.
 
 ```rule
 id: legal-request.post-request-created-message.r.by-mail-in-the-same-thread
@@ -211,59 +220,71 @@ uses: [legal-request.f.number, legal-request.f.thread, legal-request.f.title, le
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.every-email-about-a-request-links-to-it
 questions: []
 feature: feat.intake-channels.scope.mail-request-created-email
 examples: [legal-request.post-request-created-message.x.rq-2202-by-mail]
-proofs: []
+proofs: [proof.the-request-created-mail-is-one-template-in-outlook-and-gmail]
 sources:
   - pm:request-2026-11-24-intake-by-email.md "Clavia replies in the same email thread"
   - pm:request-2026-11-24-intake-by-email.md "shows the request number and its key details."
   - pm:request-2026-11-24-intake-by-email.md "a link to the request's requester view."
+  - pm:request-2026-12-01-plain-email-format.md "If a request exists, mention its number in the body, usually here."
+  - pm:request-2026-12-01-plain-email-format.md "a bullet list, one fact per line, written as **Label:** value."
 ```
 
-#### legal-request.post-request-created-message.r.the-only-mail-with-the-link · It is the only mail in the thread with a link to the requester view
-**When** later mails go out in a mail thread joined to a request, **the system shall** put no link to the requester view in any of them, so the "request created" mail stays the one mail in the thread that has it.
+#### legal-request.post-request-created-message.r.the-only-mail-with-the-link · Every email about an existing request ends with View Request ↗; other links say what they open
+**When** Clavia sends an email about a request that exists, **the system shall** put View Request ↗, in those words with the arrow and nothing added, on its own line before the sign-off, linking to the request; **shall** give any other link words that say what it opens, never click here or a bare URL; and **shall** link only to a URL it actually has, naming a page it has no link for in plain text or leaving it out.
 
 ```rule
 id: legal-request.post-request-created-message.r.the-only-mail-with-the-link
 ears: event
 uses: [legal-request.f.thread]
-cases: [outside-must-not-hold]
+cases: [outside-value, outside-must-not-hold]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.every-email-about-a-request-links-to-it
 questions: []
 feature: feat.intake-channels.scope.mail-request-created-email
 examples: [legal-request.post-request-created-message.x.rq-2202-by-mail]
-proofs: []
+proofs: [proof.the-request-created-mail-is-one-template-in-outlook-and-gmail]
 sources:
-  - pm:request-2026-11-24-intake-by-email.md "the only email in the thread"
+  - pm:request-2026-12-01-plain-email-format.md "**Request link:** the text is exactly **View Request ↗**, with the arrow, and nothing added."
+  - pm:request-2026-12-01-plain-email-format.md "or a bare URL."
+  - pm:request-2026-12-01-plain-email-format.md "Never invent or guess a URL, and never link to other teams' tools unless Clavia has been given that link."
+  - pm:request-2026-12-01-plain-email-format.md "Yes, my doc wins (Recommended)"
 ```
 
-The message that asks a person to view more in Clavia (legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says) links to the request in Clavia, not to the requester view; whether it counts as a second link like this is in the notes for the PM.
+Until 2026-12-01 the request-created email was the only one in the thread with a link (Aashima
+Chopra's request of 2026-11-24). Since then every email about the request has it
+(dec.2026-12-01.every-email-about-a-request-links-to-it). The id keeps its old words. The email that
+asks a person to view more in Clavia keeps its own link to the request
+(legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link).
 
-#### legal-request.post-request-created-message.r.the-subject-holds-the-number · Once a request exists, the subject line of every mail Clavia sends holds its number
-**When** Clavia sends a mail in a thread joined to a request, from the "request created" mail on, **the system shall** put the request's number in the subject line.
+#### legal-request.post-request-created-message.r.the-subject-holds-the-number · Clavia keeps the requester's subject exactly as sent, and never adds the request number
+**When** Clavia sends an email in a mail thread, **the system shall** keep the subject exactly as the requester sent it, with the mail client's usual RE:, and **shall not** add the request number or anything else to it; the number goes in the body.
 
 ```rule
 id: legal-request.post-request-created-message.r.the-subject-holds-the-number
 ears: event
 uses: [legal-request.f.number, legal-request.f.thread]
-cases: [outside-value]
+cases: [outside-value, outside-must-not-hold]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.the-email-subject-is-left-as-sent
 questions: []
 feature: feat.intake-channels.scope.mail-request-created-email
 examples: [legal-request.post-request-created-message.x.rq-2202-by-mail, legal-request.post-request-created-message.x.two-requests-one-mail]
-proofs: []
+proofs: [proof.the-request-created-mail-is-one-template-in-outlook-and-gmail]
 sources:
-  - pm:request-2026-11-24-intake-by-email.md "The request number goes in the subject line"
-  - pm:request-2026-11-24-intake-by-email.md "has the request number once a request exists."
+  - pm:request-2026-12-01-plain-email-format.md "Clavia replies in the requester's own thread, so it keeps their subject exactly as sent, with the client's usual"
+  - pm:request-2026-12-01-plain-email-format.md "Never add the request number or anything else, because changing the subject can split the conversation in Gmail and Outlook."
+  - pm:request-2026-12-01-plain-email-format.md "Yes, my doc wins (Recommended)"
 ```
 
-The number is shown; a later mail is joined by its mail thread, not by the number (legal-request.save-channel-thread.r.a-later-mail-is-joined-by-its-thread).
+Until 2026-12-01 the number went in the subject (Aashima Chopra's request of 2026-11-24); the id keeps
+its old words. Nothing joins by it: a later mail is joined by its mail thread
+(legal-request.save-channel-thread.r.a-later-mail-is-joined-by-its-thread).
 
 #### legal-request.post-request-created-message.r.the-mail-asks-for-what-is-missing · The "request created" mail asks for what the request is missing
 **When** a request raised from a mail is missing something its kind needs (a file, or the counterparty's name), **the system shall** list each missing item in the "request created" mail and ask the requester to reply with it.
@@ -274,8 +295,8 @@ ears: event
 uses: [legal-request.f.counterparty-name, legal-request.f.thread]
 cases: [empty-input]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm
 questions: []
 feature: feat.intake-channels.scope.mail-what-a-request-holds
 examples: [legal-request.post-request-created-message.x.rq-2203-is-missing-two-things]
@@ -285,10 +306,10 @@ sources:
   - pm:request-2026-11-24-intake-by-email.md "the requester's reply adds it to the request."
 ```
 
-The reply that adds the missing item comes in through legal-activity.take-channel-reply.
+**Removed on 2026-11-27** by dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm. What holds now: legal-request.ask-for-missing-details.r.mail-asks-too and legal-request.raise-from-mail.r.what-is-missing-is-asked-before-the-confirm. The block stays so the old wording can be read.
 
-#### legal-request.post-request-created-message.r.one-mail-for-several-requests · One mail that raised several requests gets one "request created" mail listing them all
-**When** one mail raised two requests or more, **the system shall** send one "request created" mail that lists every one of them, each with its number, its key details and its link.
+#### legal-request.post-request-created-message.r.one-mail-for-several-requests · One mail that raised several requests gets one email, each request under its own bold heading
+**When** one mail raised two requests or more, **the system shall** send one "request created" email in which each request has its own bold heading, its number and name, its own details and its own View Request ↗, never two requests under one heading.
 
 ```rule
 id: legal-request.post-request-created-message.r.one-mail-for-several-requests
@@ -297,17 +318,18 @@ uses: [legal-request.f.number, legal-request.f.thread]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.every-email-about-a-request-links-to-it
 questions: []
 feature: feat.intake-channels.scope.mail-request-created-email
 examples: [legal-request.post-request-created-message.x.two-requests-one-mail]
 proofs: []
 sources:
   - pm:request-2026-11-24-intake-by-email.md "email lists all of them."
+  - pm:request-2026-12-01-plain-email-format.md "Never combine two requests under one heading."
 ```
 
 #### legal-request.post-request-created-message.r.a-mail-sender-with-no-account-gets-the-link · A mail sender with no account in the app gets the link too
-**When** the requester of a request raised from a mail has no account in the app, **the system shall** still put the link to the requester view in the "request created" mail, and they sign in to open it.
+**When** the requester of a request raised from a mail has no account in the app, **the system shall** still put View Request ↗ in every email about the request, and they sign in to open it.
 
 ```rule
 id: legal-request.post-request-created-message.r.a-mail-sender-with-no-account-gets-the-link
@@ -331,8 +353,8 @@ legal-request.post-request-created-message.r.a-link-the-asker-cannot-open, which
 and Teams and is not changed. A sender outside the company, kept as a name and an address, gets the
 link too and signs in.
 
-#### legal-request.post-request-created-message.r.every-mail-is-made-from-a-template · Every mail Clavia sends is made from the one template for its kind, filled in when it is sent
-**When** Clavia sends any mail from legal's shared address, **the system shall** make it from the one template for that kind of mail (kinds-intake-mail-template.md), keep the template's fixed wording and layout, and fill its spaces with the request's own details, such as who asked, its number, the lawyer who has it and where it stands, at the moment it sends.
+#### legal-request.post-request-created-message.r.every-mail-is-made-from-a-template · Every email Clavia sends is written freely to fit the situation, in one plain format, with no fixed template
+**When** Clavia sends any email from legal's mailbox, **the system shall** write it for what was actually asked and what actually happened, in its own words, in the plain format of legal-request.post-request-created-message.r.the-same-templates-in-outlook-and-gmail, and **shall not** pick a fixed template or copy fixed wording; the kinds of kinds-intake-mail-template.md are only the situations it writes for.
 
 ```rule
 id: legal-request.post-request-created-message.r.every-mail-is-made-from-a-template
@@ -341,41 +363,45 @@ uses: [legal-request.f.number, legal-request.f.assignee-name, legal-request.f.st
 cases: [outside-value]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.emails-are-plain-and-written-freely
 questions: []
 feature: feat.intake-channels.scope.mail-templates
 examples: [legal-request.post-request-created-message.x.rq-2202-by-mail]
-proofs: []
+proofs: [proof.the-request-created-mail-is-one-template-in-outlook-and-gmail]
 sources:
-  - pm:request-2026-11-24-intake-by-email.md "made from a template."
-  - pm:request-2026-11-24-intake-by-email.md "one template for each kind of email"
-  - pm:request-2026-11-24-intake-by-email.md "fixed wording and layout"
-  - pm:request-2026-11-24-intake-by-email.md "Clavia fills these in when it sends"
+  - pm:request-2026-12-01-plain-email-format.md "Clavia should **write freely**."
+  - pm:request-2026-12-01-plain-email-format.md "It is not a list of fixed email types or templates to pick from."
+  - pm:request-2026-12-01-plain-email-format.md "The wording is written for this situation, not copied from the examples."
+  - pm:request-2026-12-01-plain-email-format.md "Yes, my doc wins (Recommended)"
 ```
 
-A space whose value is empty is filled as legal-request.post-request-created-message.r.which-key-details says: Not assigned yet for the lawyer, and no due date line when there is none.
+Until 2026-12-01 every mail was made from a fixed template (Aashima Chopra's request of 2026-11-24);
+the id keeps its old words. The prototype her doc links is for format only, and its wording and
+people are samples (pm:request-2026-12-01-plain-email-format.md "Everything in them is sample data").
 
-#### legal-request.post-request-created-message.r.the-same-templates-in-outlook-and-gmail · Outlook and Gmail use the same templates, formatted
-**When** Clavia sends a mail from Outlook or from Gmail, **the system shall** use the same template for the same kind of mail, formatted with bold text, tables and links.
+#### legal-request.post-request-created-message.r.the-same-templates-in-outlook-and-gmail · Outlook and Gmail get the same plain format: a few tags only, no styling, and always a plain-text version
+**When** Clavia sends an email from Outlook or from Gmail, **the system shall** use only the tags p, br, strong, ul, ol, li and a, with no CSS, tables, images (logos included), buttons, custom fonts or colours, and **shall** always send a plain-text version beside it, with numbered items as 1., 2., bullets as -, details as Label: value and links as their words followed by the address in brackets.
 
 ```rule
 id: legal-request.post-request-created-message.r.the-same-templates-in-outlook-and-gmail
 ears: event
 uses: [legal-request.f.source]
-cases: [outside-value]
+cases: [outside-value, outside-must-not-hold]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.emails-are-plain-and-written-freely
 questions: []
 feature: feat.intake-channels.scope.mail-templates
 examples: [legal-request.post-request-created-message.x.rq-2202-by-mail]
-proofs: []
+proofs: [proof.the-request-created-mail-is-one-template-in-outlook-and-gmail]
 sources:
-  - pm:request-2026-11-24-intake-by-email.md "same templates are used for Outlook and Gmail."
-  - pm:request-2026-11-24-intake-by-email.md "formatted, with bold text, tables and links."
+  - pm:request-2026-12-01-plain-email-format.md "**Allowed HTML:** only `<p>`, `<br>`, `<strong>`, `<ul>`, `<ol>`, `<li>` and `<a>`."
+  - pm:request-2026-12-01-plain-email-format.md "**Not allowed:** CSS, tables, images (including logos), buttons, custom fonts or colours."
+  - pm:request-2026-12-01-plain-email-format.md "**Plain-text version:** always include one."
+  - pm:request-2026-12-01-plain-email-format.md "Yes, my doc wins (Recommended)"
 ```
 
-#### legal-request.post-request-created-message.r.where-templates-live · The templates are fixed in the app, their wording taken from the prototype
+#### legal-request.post-request-created-message.r.where-templates-live · Removed: the templates were to be fixed in the app, their wording taken from the prototype
 **When** Clavia makes a mail from a template, **the system shall** read the template fixed in the app, its look and wording taken from the prototype once it is there, and **shall** offer no admin a way to edit it.
 
 ```rule
@@ -384,15 +410,107 @@ ears: event
 uses: [legal-request.f.thread]
 cases: [outside-value]
 states: []
-status: unknown
-decision: none
+status: removed
+decision: dec.2026-12-01.emails-are-plain-and-written-freely
 questions: [q.legal-request-mail-where-templates-live]
 feature: feat.intake-channels.scope.mail-templates
-examples: [legal-request.post-request-created-message.x.rq-2202-by-mail]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-24-intake-by-email.md "wording of each template will be added later."
 ```
+
+Removed on 2026-12-01: there are no templates to keep (dec.2026-12-01.emails-are-plain-and-written-freely).
+
+### Added on 2026-12-01: the shape of an email, its format, and what it never holds
+
+Nishtha Sharma's doc of 2026-12-01 sets these for every email Clavia sends, in Outlook and Gmail.
+They are the format; the words are Clavia's own for each situation.
+
+#### legal-request.post-request-created-message.r.the-shape-of-an-email · An email opens with a greeting and the point, ends with View Request ↗ and a sign-off, and has nothing after it
+**When** Clavia writes an email, **the system shall** use only the parts it needs, in this order: Hi and the first name on its own line, or Dear and the first name for somebody outside the company; one opening sentence with the answer, the outcome or the one thing needed; the body; the next step, when there is one; View Request ↗ when a request exists; then Kind regards, and the legal team's name, or, when a lawyer writes, their name and title; and **shall** put nothing after the sign-off, no footer, logo, disclosure or Sent by Clavia.
+
+```rule
+id: legal-request.post-request-created-message.r.the-shape-of-an-email
+ears: event
+uses: [legal-request.f.submitter, legal-intake-settings.f.email-team-name, legal-intake-settings.f.company]
+cases: [outside-value, outside-must-not-hold]
+states: []
+status: decided
+decision: dec.2026-12-01.emails-are-plain-and-written-freely
+questions: []
+feature: feat.intake-channels.scope.mail-templates
+examples: [legal-request.post-request-created-message.x.rq-2202-by-mail]
+proofs: [proof.the-request-created-mail-is-one-template-in-outlook-and-gmail]
+sources:
+  - pm:request-2026-12-01-plain-email-format.md "on its own line. For someone outside the company, use"
+  - pm:request-2026-12-01-plain-email-format.md "Dear {first name},"
+  - pm:request-2026-12-01-plain-email-format.md "then the legal team's name on the next line"
+  - pm:request-2026-12-01-plain-email-format.md "If a lawyer is writing, use their name and title instead."
+  - pm:request-2026-12-01-plain-email-format.md "Nothing goes after the sign-off: no logo, footer, disclosure line or"
+  - pm:request-2026-12-01-plain-email-format.md "Legal admin sets it (Recommended)"
+```
+
+The team name is legal-intake-settings.f.email-team-name, set by a legal admin on the mailbox
+connection; until it is set, the company name plus Legal (dec.2026-12-01.legal-sets-the-email-team-name).
+The Clavia logo is only the sending mailbox's profile picture, never inside the email; in Gmail that
+needs a Google profile photo on the sending account, or BIMI for the domain. Gone from the old
+template: the header bar, the big title, the status tracker, the grey details table, coloured
+banners, quick-reply chips, the What happens next box, the View your request button, file cards
+(now real attachments named in the body) and the footer.
+
+#### legal-request.post-request-created-message.r.how-an-email-is-formatted · Questions are numbered, facts are Label: value bullets, and text stays short and plain
+**When** Clavia writes an email, **the system shall** put two questions or more as a numbered list and one as a sentence; put questions about several requests under each request's bold name; ask only what is still missing, confirming answered ones in one line, and say when details may be skipped; give facts about a request as **Label:** value bullets, with Not given or Not assigned yet for an unknown, dates as Friday, 18 December and money as $50,000; give each request its own bold heading, details and View Request ↗; show a change as before → after; put parallel points as bullets and steps in order as a numbered list, keeping a list to about 7 items and putting a longer one in an attachment or behind a link; use bold only for labels and request names, with no colour, italics for meaning, capitals or emoji; and keep sentences short, paragraphs to 3 sentences at most, with a blank line between parts, in a plain, warm voice.
+
+```rule
+id: legal-request.post-request-created-message.r.how-an-email-is-formatted
+ears: event
+uses: [legal-request.f.number, legal-request.f.status, legal-request.f.assignee-name, legal-request.f.due]
+cases: [outside-value, empty-input]
+states: []
+status: decided
+decision: dec.2026-12-01.emails-are-plain-and-written-freely
+questions: []
+feature: feat.intake-channels.scope.mail-templates
+examples: [legal-request.post-request-created-message.x.rq-2202-by-mail, legal-request.post-request-created-message.x.two-requests-one-mail]
+proofs: [proof.an-email-numbers-its-questions-and-bullets-its-details]
+sources:
+  - pm:request-2026-12-01-plain-email-format.md "**More than one question:** a numbered list, one question per line."
+  - pm:request-2026-12-01-plain-email-format.md "**Only ask what's missing:** if some questions were already answered in the thread, confirm those in one line, then ask only the rest."
+  - pm:request-2026-12-01-plain-email-format.md "Never leave a value blank or make one up."
+  - pm:request-2026-12-01-plain-email-format.md "weekday and month name, e.g."
+  - pm:request-2026-12-01-plain-email-format.md "**A change to a request:** show it as before → after"
+  - pm:request-2026-12-01-plain-email-format.md "**Lists:** no more than about 7 items. Anything longer goes in an attachment or behind a link."
+  - pm:request-2026-12-01-plain-email-format.md "**Bold:** only for labels and request names. No colours, italics for meaning, ALL CAPS or emoji."
+  - pm:request-2026-12-01-plain-email-format.md "**Length:** short sentences, paragraphs of no more than 3 sentences, and a blank line between parts."
+```
+
+Which details may be skipped is unchanged: it is legal-request.ask-for-missing-details. The voice:
+say what happened, and do not open with Happy to unless something is actually being done.
+
+#### legal-request.post-request-created-message.r.what-an-email-never-holds · An email gives no legal advice, invents nothing and asks nothing already answered
+**When** Clavia writes an email, **the system shall not** give legal advice or approve a specific clause, quote, logo or deviation; **shall not** invent a request number, lawyer, date, value, document or link; **shall not** ask again what the thread already answered; and **shall not** guess about things outside legal, such as IT, HR, facilities or finance.
+
+```rule
+id: legal-request.post-request-created-message.r.what-an-email-never-holds
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside-must-not-hold]
+states: []
+status: decided
+decision: dec.2026-12-01.emails-are-plain-and-written-freely
+questions: []
+feature: feat.intake-channels.scope.mail-templates
+examples: [legal-request.post-request-created-message.x.rq-2202-by-mail]
+proofs: [proof.an-email-invents-nothing-and-approves-nothing]
+sources:
+  - pm:request-2026-12-01-plain-email-format.md "No legal advice. Never approve a specific clause, quote, logo or deviation."
+  - pm:request-2026-12-01-plain-email-format.md "Never invent a request number, lawyer, date, value, document or link."
+  - pm:request-2026-12-01-plain-email-format.md "Never re-ask a question that's already been answered."
+  - pm:request-2026-12-01-plain-email-format.md "Don't guess about things outside legal, such as IT, HR, facilities or finance."
+```
+
+A mail about something outside legal is legal-request.turn-away-mail.r.who-to-ask-instead.
 
 ### Added on 2026-11-25: the request-created card in Teams
 
@@ -420,38 +538,56 @@ sources:
 ```
 
 #### legal-request.post-request-created-message.r.the-teams-card · The Teams card shows the number and key details, links to the requester view, and is the only card with an action
-**When** the request-created card is posted in Teams, **the system shall** show the request's number and its key details (legal-request.post-request-created-message.r.which-key-details), link to the request's requester view in Clavia, and be the only card in the conversation with an action on it from then on; the link follows legal-request.post-request-created-message.r.a-link-the-asker-cannot-open as in Slack.
+**When** the request-created card is posted in Teams, **the system shall** show the request's number and its key details (legal-request.post-request-created-message.r.which-key-details), Due date among them when the request has one, link to the request's requester view in Clavia, and be the only card in the conversation with an action on it from then on; the link follows legal-request.post-request-created-message.r.a-link-the-asker-cannot-open as in Slack.
 
 ```rule
 id: legal-request.post-request-created-message.r.the-teams-card
 ears: event
-uses: [legal-request.f.thread, legal-request.f.title, legal-request.f.type]
+uses: [legal-request.f.thread, legal-request.f.title, legal-request.f.type, legal-request.f.due]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.the-teams-card-shows-the-due-date
 questions: []
 feature: feat.intake-channels.scope.teams-request-created-card
-examples: [legal-request.post-request-created-message.x.rq-2301-in-teams]
+examples: [legal-request.post-request-created-message.x.rq-2301-in-teams, legal-request.post-request-created-message.x.rq-2302-in-teams-with-a-due-date]
 proofs: []
 sources:
   - pm:request-2026-11-25-teams-intake.md "The card shows the request number and its key details, and links to the request's requester view in Clavia."
   - pm:request-2026-11-25-teams-intake.md "It's the only card in the conversation with an action on it."
   - proto:teams-v1/teams.html "View in Clavia"
+  - pm:request-2026-11-30-teams-message-boxes.md "also any thing that was changed in slack should be applied to teams too"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "Yes, add Due date (Recommended)"
 ```
 
 How it looks: a card whose first line is the number and created, "RQ-2301 created", in bold; then
-labelled fields, Request (the title), Type, Status and Assigned to, which reads Not assigned yet until
-a lawyer has it (proto:teams-v1/teams.html "Assigned to"; proto:teams-v1/teams.html "Not assigned yet");
-one button, View in Clavia, opening the requester view; and a last small line, "Updates will follow in
-this thread. Reply here to add anything." in a channel, or "Updates will follow in this chat. Use Reply
-on this card to add anything." in a 1:1 chat
-(proto:teams-v1/teams.html "Updates will follow in this thread. Reply here to add anything.";
-proto:teams-v1/teams.html "Updates will follow in this chat. Use Reply on this card to add anything.").
-The two options and the confirm card before it keep their own buttons, as in Slack. The prototype
+fields one per line, Request (the title), Type, Status, Assigned to, which reads Not assigned yet
+until a lawyer has it, and, since 2026-12-01, Due date when the request has one, as in Slack
+(dec.2026-12-01.the-teams-card-shows-the-due-date) (proto:teams-v1/teams.html "Assigned to"; proto:teams-v1/teams.html "Not assigned yet");
+and one button, View, opening the requester view. Since 2026-11-30 it has no small line at
+its foot, as in Slack (dec.2026-11-30.teams-follows-every-slack-change); the Teams prototype's
+Updates will follow in this thread. Reply here to add anything. and its 1:1 chat form are gone
+(proto:teams-v1/teams.html "Updates will follow in this thread. Reply here to add anything."). Teams'
+Reply on the card still works (legal-request.route-teams-chat-reply). Since 2026-11-30 the two ways
+to ask and the confirm before it are plain messages with no buttons, as in Slack. The prototype
 redraws the card as the request moves; that is not taken.
 
 ## 3. Examples
+
+```example
+id: legal-request.post-request-created-message.x.rq-2302-in-teams-with-a-due-date
+rules: [legal-request.post-request-created-message.r.the-teams-card]
+case: outside
+states: []
+given:
+  - in her 1:1 chat with Clavia, Priya submits the request form asking for an NDA review due Friday, 18 December
+when: RQ-2302 is raised
+then:
+  - Priya's 1:1 chat with Clavia gets one card, RQ-2302 created, with Request, Type, Status New, Assigned to Not assigned yet and Due date Friday, 18 December, and the View button
+  - read back: View opens RQ-2302's requester view, which shows the same due date
+proof: none
+```
+
 
 ```example
 id: legal-request.post-request-created-message.x.rq-2140-in-the-thread
@@ -462,7 +598,7 @@ given:
   - Priya let the reading "an NDA with Acme" stand in #deal-acme, and RQ-2140 was made, routed to Sam, due 28 November
 when: the request-created message is posted
 then:
-  - Priya's thread shows "RQ-2140 created", with Request NDA with Acme, Type NDA, Status New, Assigned to Sam and Due date 28 November, and one View in Clavia button to RQ-2140's requester view
+  - Priya's thread shows a box titled RQ-2140 created, with one per line Request: NDA with Acme, Type: NDA, Status: New, Assigned to: Sam and Due date: 28 November, one View button to RQ-2140's requester view, and no line under it
   - read back: the link opens RQ-2140's requester view, and no later message from Clavia in the thread carries an action
 proof: none
 ```
@@ -511,17 +647,17 @@ proof: none
 
 ```example
 id: legal-request.post-request-created-message.x.rq-2202-by-mail
-rules: [legal-request.post-request-created-message.r.by-mail-in-the-same-thread, legal-request.post-request-created-message.r.the-only-mail-with-the-link, legal-request.post-request-created-message.r.the-subject-holds-the-number, legal-request.post-request-created-message.r.every-mail-is-made-from-a-template, legal-request.post-request-created-message.r.the-same-templates-in-outlook-and-gmail, legal-request.post-request-created-message.r.where-templates-live]
+rules: [legal-request.post-request-created-message.r.by-mail-in-the-same-thread, legal-request.post-request-created-message.r.the-only-mail-with-the-link, legal-request.post-request-created-message.r.the-subject-holds-the-number, legal-request.post-request-created-message.r.every-mail-is-made-from-a-template, legal-request.post-request-created-message.r.the-same-templates-in-outlook-and-gmail, legal-request.post-request-created-message.r.the-shape-of-an-email, legal-request.post-request-created-message.r.how-an-email-is-formatted, legal-request.post-request-created-message.r.what-an-email-never-holds]
 case: outside
 states: []
 given:
   - Omar mailed "Please review the attached Globex MSA" to legal@acme.example on Gmail, replied "yes", and RQ-2202 was raised, routed to Sam
 when: the "request created" mail is sent
 then:
-  - Omar's mail thread gets a reply with the subject "RE: Please review the attached Globex MSA [RQ-2202]"
-  - it is made from the request-created template, in bold and a table: Request Review of the Globex MSA, Type Contract review, Status New, Assigned to Sam, and one link to RQ-2202's requester view
-  - Sam's later message to Omar in that thread also has RQ-2202 in its subject, and no link to the requester view
-  - read back: the link opens RQ-2202's requester view, and the thread holds one mail with that link
+  - Omar's mail thread gets a reply with the subject "RE: Please review the attached Globex MSA", as he sent it, with no request number
+  - it is a plain email Clavia writes for this case: Hi Omar, an opening sentence naming RQ-2202, the details as **Request:**, **Type:**, **Status:** and **Assigned to:** bullets, View Request ↗ on its own line, and Kind regards, with the legal team's name; no table, no logo and no footer
+  - Sam's later message to Omar in that thread keeps the same subject and also ends with View Request ↗
+  - read back: View Request ↗ opens RQ-2202's requester view, and the plain-text version holds the same parts
 proof: none
 ```
 
@@ -541,14 +677,14 @@ proof: none
 
 ```example
 id: legal-request.post-request-created-message.x.two-requests-one-mail
-rules: [legal-request.post-request-created-message.r.one-mail-for-several-requests, legal-request.post-request-created-message.r.the-subject-holds-the-number]
+rules: [legal-request.post-request-created-message.r.one-mail-for-several-requests, legal-request.post-request-created-message.r.the-subject-holds-the-number, legal-request.post-request-created-message.r.how-an-email-is-formatted]
 case: outside
 states: []
 given:
   - one mail of Omar's raised RQ-2205 (the Globex NDA) and RQ-2206 (the Initech logo question)
 when: the "request created" mail is sent
 then:
-  - one mail goes, listing RQ-2205 and RQ-2206, each with its key details and its own link, with both numbers in the subject
+  - one email goes, with RQ-2205 and RQ-2206 each under its own bold heading with its key details and its own View Request ↗, and the subject as Omar sent it
   - read back: Omar's thread holds one "request created" mail, not two
 proof: none
 ```
@@ -562,7 +698,7 @@ given:
   - Ken (ken@acme.example) is in the company and has no account in the app; RQ-2208 was raised from his mail
 when: the "request created" mail is sent
 then:
-  - it holds the link to RQ-2208's requester view
+  - it holds View Request ↗, linking to RQ-2208's requester view, as every later email about RQ-2208 does
   - read back: Ken opens the link, signs in, and sees what he is permitted to see of RQ-2208
 proof: none
 ```
@@ -576,9 +712,9 @@ given:
   - in her 1:1 chat with Clavia, Priya opens the request form from Clavia's option and submits it, asking legal a question with no due date
 when: RQ-2301 is raised
 then:
-  - Priya's 1:1 chat with Clavia gets one card, RQ-2301 created, with Request, Type, Status New and Assigned to Not assigned yet, and the View in Clavia button
+  - Priya's 1:1 chat with Clavia gets one card, RQ-2301 created, with Request, Type, Status New and Assigned to Not assigned yet, no Due date as the request has none, and the View button
   - no Teams channel gets anything
-  - read back: View in Clavia opens RQ-2301's requester view; the card is the only message in her chat with a button on it
+  - read back: View opens RQ-2301's requester view; the card is the only message in her chat with a button on it
 proof: none
 ```
 

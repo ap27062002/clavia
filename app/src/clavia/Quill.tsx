@@ -103,8 +103,11 @@ function quillSVG() {
   )
 }
 
-// The drawing never changes, so it is built once.
-const QUILL_SVG = quillSVG()
+// The drawing never changes, so it is built once. The object is built once too: React compares
+// `dangerouslySetInnerHTML` by identity, so a fresh `{ __html }` on every render re-set innerHTML
+// and replaced the svg, restarting the state's CSS animation (LB-1733).
+const QUILL_HTML = { __html: quillSVG() }
+const QUILL_SVG = QUILL_HTML.__html
 
 // The paper-tone quill, still, as a file of its own: what an <img> shows with none of
 // clavia.css around it (the copilot's agent avatar, LB-265). The cq- rules it needs are written
@@ -166,7 +169,7 @@ export function ClaviaQuill({
       data-state={shown}
       aria-hidden="true"
       style={size ? { width: size, height: size } : undefined}
-      dangerouslySetInnerHTML={{ __html: QUILL_SVG }}
+      dangerouslySetInnerHTML={QUILL_HTML}
     />
   )
 }

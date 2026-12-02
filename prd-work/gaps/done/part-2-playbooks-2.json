@@ -131,8 +131,8 @@
   "severity": "normal",
   "slice": "slice.obj-lb-playbook-version-lb-playbook-publish",
   "feature": "feat.playbooks-publish.scope.publish",
-  "status": "confirmed",
-  "reason": "",
+  "status": "dropped",
+  "reason": "built: LB-1361 (2026-11-30), LB | playbook.publish v33 (QA deploy 15) writes one published row to OBJ_lb_playbook_history after the playbook is set live; test runs 6b0c9304a101da58109dc966 (one row) and 6b0c930291f33f70ab7e2da7 (refused, no row); slice slice.lb-1360-playbook-server-guards-and-history",
   "found_by": "gap-confirmer-playbooks-2",
   "hint": ""
  },

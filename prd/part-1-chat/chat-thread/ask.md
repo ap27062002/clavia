@@ -6,14 +6,14 @@ verb: domain
 title: Send a message in a conversation, and get the turn it runs
 feature: feat.chat-ask.scope.composer
 who_may: [actor.lawyer, actor.requester]
-started_from: [screen.composer.send, screen.bot-turn.suggestion, screen.request-artifact.submit]
+started_from: [screen.composer.send, screen.bot-turn.suggestion, screen.request-artifact.submit, screen.question-card.next, screen.question-card.skip, screen.question-card.key]
 started_by: []
 touches: []
 writes_fields: [chat-thread.f.messages, chat-thread.f.title]
 writes_history: []
 edits_kinds: []
 status: draft
-old_ids: []
+old_ids: [chat-thread.ask.r.the-chat-store-refuses-a-second-message -> chat-thread.ask.r.one-typed-message-at-a-time, chat-thread.ask.x.the-chat-store-refuses-a-second-message -> chat-thread.ask.x.one-typed-message-at-a-time]
 ---
 
 # Send a message in a conversation, and get the turn it runs
@@ -146,7 +146,7 @@ proofs: []
 sources:
   - fe:clavia/chat/chatStore.ts "const turn = planTurn(prompt)"
   - fe:clavia/projects/ProjectPage.tsx "id: `proj-ses-${p.id}-${c.id}`,"
-  - fe:clavia/templates/TemplatePage.tsx "id: `tpl-ses-${pbUid('draft')}`,"
+  - fe:clavia/templates/use/UseTemplatePage.tsx "id: `tpl-ses-${pbUid('draft')}`,"
 ```
 
 Both conversations arrive with an opening exchange their own screen wrote, which reads as though
@@ -235,28 +235,115 @@ It is the most truthful reply in the part, and it is still a written one: the th
 claim a search of the company's own paper, a search of the web and a piece of reasoning, and the
 playbook it names is always the same one.
 
-#### chat-thread.ask.r.one-typed-message-at-a-time · A typed message is refused while the reply is still running
-**While** a reply in the open conversation is still running, **when** somebody sends a message from the box docked under it, **then the system shall** refuse to take it, leave what they typed in the box, and say that Clavia is still answering.
+#### chat-thread.ask.r.review-table-paths-join-home-for-legal-people · On Home, a Legal person's message can take a review-table path as well as a Home job
+**While** the person sending on Home is a Legal person, **when** they send a message, **the system shall** try it against Home's own chat jobs (kind.chat-job) and the review-table paths of kind.review-home-message alike, run whichever fits, never let a review-table path keep a Home job from running, and answer with the review-table can't-help line, the last row of that list, only when neither fits, in place of chat-thread.ask.r.the-fallback-says-it-found-nothing.
+
+```rule
+id: chat-thread.ask.r.review-table-paths-join-home-for-legal-people
+ears: complex
+uses: [chat-thread.f.messages, legal-review-chat.home-small-talk.r.cant-help-only-when-nothing-else-fits, chat-thread.ask.r.the-fallback-says-it-found-nothing]
+cases: [scope]
+states: []
+status: decided
+decision: dec.2026-11-30.home-adds-the-review-table-paths
+questions: []
+examples: [chat-thread.ask.x.grace-on-home-gets-both]
+proofs: []
+sources:
+  - pm:request-2026-11-30-review-tables.md "Home keeps its other jobs; B2.1 adds the review-table paths"
+  - pm:request-2026-11-30-review-tables.md " line is said only when nothing else fits."
+```
+
+**What this rule adds, and what it leaves alone.** It adds paths and replaces none: the renewal
+calendar and the issues list stay their own jobs (conv.review-table-chat.r.the-renewal-calendar-and-issues-list-stay-their-own-jobs),
+and the order within the review-table paths is that list's own
+(conv.review-table-chat.r.messages-are-tested-in-order-first-fit-wins). A Non-legal person on Home gets
+no review-table path and is told nothing of review tables
+(legal-review-chat.home-small-talk.r.a-non-legal-greeting-leaves-out-review-tables); otherwise Home answers
+them as it does today, the fallback included (legal-review-chat.home-small-talk.r.a-non-legal-persons-home-messages,
+Hitansh Chandra's answer of 30 Nov). The words of the fallback rule and of
+chat-thread.ask.r.one-typed-message-at-a-time are not changed; for a Legal person on Home this rule's can't-help
+line answers in the fallback's place. Every other
+chat keeps the fallback as it was. These two rules are part-1's cross-part rows for Home, which the plan check
+leaves in part-1 (dec.2026-11-30.review-table-chat-lives-in-part-10); Clavia's review-table replies stay in part-10.
+Which one runs when a Home job and a
+review-table path both fit the same words is chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit.
+
+#### chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit · When a Home job and a review-table path both fit, Clavia takes the clear one or asks
+**If** a Legal person's message on Home fits one of Home's own chat jobs and also a review-table path (a summary of one contract, a draft to one counterparty), **then the system shall** have Clavia take the path that clearly fits the words and run only that one; **when** both fit and Clavia is unsure which the person wants, it asks on the question card which one, offering the Home job and the review-table path, and runs only the one picked.
+
+```rule
+id: chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit
+ears: unwanted
+uses: [chat-thread.f.messages]
+cases: [scope]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.ask.x.a-summary-both-could-answer, chat-thread.ask.x.both-fit-and-clavia-asks]
+proofs: []
+sources:
+  - pm:request-2026-11-30-review-tables.md "Home keeps its other jobs; B2.1 adds the review-table paths"
+  - pm:request-2026-11-30-review-tables.md "It always depends on Clavia, it should always clarify when confused"
+```
+
+#### chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box · In a template's chat, a typed message waits in the box with send off until the reply ends
+**While** Clavia is still working on a reply in a chat a template flow runs in (Describe, Upload, Extract, or a template's conversation), **when** somebody types a message, **the system shall** not send it: the words stay in the box, and the send button stays off until the reply ends, when it comes on again with the words still there.
+
+```rule
+id: chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box
+ears: complex
+uses: [chat-turn.f.thinking, screen.composer.send]
+cases: [same-time, input-while-busy]
+states: [chat-turn.s.running]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.ask.x.a-template-chat-keeps-a-typed-message-in-the-box, chat-thread.ask.x.send-comes-back-when-the-reply-ends]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "While Clavia is working, a typed message is not sent: it stays in the box and the send button is off until the reply ends."
+  - pm:request-2026-11-26-templates.md "(Same as Intake. The design instead posts "
+```
+
+**This replaces the design's line.** The Templates prototype posts "One moment: I am still working on
+the last step." when a second message is sent; the request replaces that with the box keeping the
+words and send staying off, as Intake does. Nothing is posted, so the conversation holds no message
+the person did not mean to send. This is for the template chats only; every other chat keeps
+chat-thread.ask.r.one-typed-message-at-a-time, which is the Chat part's.
+
+#### chat-thread.ask.r.one-typed-message-at-a-time · A chat's box refuses a typed message while the reply runs, and says so
+**While** a reply in a chat is still running, **when** somebody presses Enter or Send from the box under it, **then the system shall** refuse to take the message, leave what they typed in the box, and show the line "Clavia is still answering — send that once it lands." The box refuses the same way while the question card is up and before its input panel is drawn, so the box is never emptied with nothing sent.
 
 ```rule
 id: chat-thread.ask.r.one-typed-message-at-a-time
 ears: complex
 uses: [chat-turn.f.thinking]
-cases: [same-time]
+cases: [same-time, input-while-busy]
 states: [chat-turn.s.running]
-status: unknown
-decision: none
-questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
+status: decided
+decision: dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why
+questions: []
 examples: [chat-thread.ask.x.one-typed-message-at-a-time]
 proofs: []
 sources:
   - fe:clavia/chat/ThreadScreen.tsx "const busy = thread.messages.some((m)"
   - fe:clavia/chat/ThreadScreen.tsx "toast('Clavia is still answering — send that once it lands.')"
+  - fe:clavia/chat/CopilotDock.tsx "if (refusal) return false"
+  - fe:clavia/chat/CopilotDock.tsx "const refusal = sendRefusal"
   - fe:clavia/chat/Composer.tsx "if (sent === false) return"
 ```
 
-#### chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs · A suggestion under an older reply is taken even while a newer one runs
-**While** a reply in the open conversation is still running, **when** somebody presses a suggestion under an earlier reply whose own set has not been pressed before, **then the system shall** take it, send it as the next message and start a second reply, because the refusal is in the box and not in the action.
+This is what the code does today, and it keeps the id it always had: every chat job's same-time row
+and the proof of a second typed message name it for this behaviour. The chat screen's own box already
+shows the line; the box docked under a chat refuses the press and shows nothing, so this slice brings
+it into line. The template chats' rule above has an id of its own. The press is taken and then
+refused, so send looks on; the template chats' rule keeps send off instead.
+
+#### chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs · Only the newest reply shows follow-ups, and they go when the next message is sent
+**While** a reply in the open conversation is still running, **when** somebody looks at an earlier reply, **then the system shall** show no follow-ups under it, since only the newest reply shows its own set and that set goes when the next message is sent, so no press under an older reply can start a second reply.
 
 ```rule
 id: chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs
@@ -264,23 +351,27 @@ ears: complex
 uses: [chat-turn.f.suggest, chat-turn.f.thinking]
 cases: [same-time]
 states: [chat-turn.s.running]
-status: unknown
-decision: none
-questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
+status: decided
+decision: dec.2026-11-29.a-suggestion-is-not-refused-while-a-reply-runs
+questions: []
 examples: [chat-thread.ask.x.a-suggestion-is-not-refused-while-a-reply-runs]
 proofs: []
 sources:
+  - fe:clavia/chat/ThreadScreen.tsx "const [suggestUsed, setSuggestUsed] = useState(false)"
+  - fe:clavia/chat/ThreadScreen.tsx "{m.suggest?.length && !suggestUsed ? ("
+  - fe:clavia/chat/ThreadScreen.tsx "setSuggestUsed(true)"
   - fe:clavia/chat/ThreadScreen.tsx "const onAsk = (t: string) => {"
   - fe:clavia/chat/ThreadScreen.tsx "if (thread) ask(thread.id, t)"
-  - fe:clavia/chat/ThreadScreen.tsx "{m.suggest?.length && !suggestUsed ? ("
 ```
 
-Suggestions are not cleared from older replies when a newer turn starts: each reply keeps its own
-set until one of that set is pressed, and then the whole set goes. So what bounds the number of
-replies that can run together is not how many chips are on screen but how many **earlier replies
-still have an unpressed set** — one extra run per reply, never two from the same one. The timed runs
-then draw into different positions of the same list at once, which nothing prevents and nothing
-explains on screen.
+This is a target, and it keeps the id it always had: engineering decided on Atlas LB-1148 on
+2026-11-29 that only the newest reply shows follow-ups and that they go when the next message is
+sent, which is what the reachable chat already does (the automated QA run of 2026-11-28 saw one
+Suggestions list under the latest reply before a send and none a second after it). The store's own
+reply draws its set per reply and takes the whole set away when one of it is pressed, so a build
+that reaches this conversation brings it in line with the box's own refusal
+(chat-thread.ask.r.one-typed-message-at-a-time): one reply runs at a time, and no press under an
+older reply can start a second one.
 
 #### chat-thread.ask.r.the-pace-is-a-display-decision · The reply is spread out on a clock that starts nothing
 **When** the written planner answers a turn, **the system shall** space the reply out on four fixed waits — before the first step goes out, while it is out, after it lands, and before the answer — and **shall** do nothing at each wait but draw the next line, since there is nothing running for it to wait on.
@@ -324,9 +415,9 @@ examples: [chat-thread.ask.x.pills-are-flattened-into-the-text]
 proofs: []
 sources:
   - fe:clavia/chat/Composer.tsx "const m = line.length ? line.map((p) => p.label).join"
-  - fe:clavia/chat/Composer.tsx "const sent = onSend(m ? `${m} — ${words}` : words"
+  - fe:clavia/chat/Composer.tsx "const sent = onSend(m ?"
   - fe:clavia/chat/Composer.tsx "setPills([])"
-  - fe:clavia/chat/Composer.tsx "const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, src: 4 }"
+  - fe:clavia/chat/Composer.tsx "const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, tag: 4, src: 5 }"
   - pm:request-2026-11-15-new-chat-skill-library.md "the same as Word"
   - pm:answers.md "clavia loads and answers: a picked skill is loaded and Clavia follows it for that answer (Apoorva Ankit, Atlas LB-840 comment e_6af960e6c1326275f4b399e4 and Slack, 2026-11-15)"
 ```
@@ -405,7 +496,7 @@ examples: [chat-thread.ask.x.pills-with-an-empty-box-still-send]
 proofs: []
 sources:
   - fe:clavia/chat/Composer.tsx "if (!t && !sorted.length"
-  - fe:clavia/chat/Composer.tsx "const sent = onSend(m ? `${m} — ${words}` : words"
+  - fe:clavia/chat/Composer.tsx "const sent = onSend(m ?"
   - fe:clavia/chat/Composer.tsx "const canSend = !!text.trim() || sorted.length > 0"
 ```
 
@@ -413,7 +504,8 @@ So a person who picks an agent from the plus menu and presses send without typin
 `NDA Reviewer — `, and the written planner matches that against its eight patterns like any other
 message. The box's send is enabled in exactly this state, so nothing on screen discourages it.
 
-#### chat-thread.ask.r.the-model-choice-never-reaches-the-turn · Picking a model changes the button and nothing else
+#### chat-thread.ask.r.the-model-choice-never-reaches-the-turn · Removed 2026-11-28: the model picker comes out with the old composer
+**Removed.** The PM replaced the ask box with the new composer on 2026-11-28 and took the model picker out with it (dec.2026-11-28.the-new-composer-replaces-the-old-one), so there is no choice left to reach a turn. What the picker did while it was there is kept below as the record, and it answers q.chat-model-picker-does-nothing: the control goes rather than being made to work. **A new control came back on 2026-12-01:** chat-thread.pick-a-model (dec.2026-12-01.a-model-choice-comes-back-under-the-box) offers Auto and the workspace's enabled models under the box, and its choice goes with the message.
 **When** somebody picks one of the six models offered beside the box, **the system shall** change the words on the button and **shall** carry the choice no further, because the code that sends a message does not read it and no turn records which model answered.
 
 ```rule
@@ -422,8 +514,8 @@ ears: event
 uses: [chat-turn.f.text]
 cases: []
 states: []
-status: today
-decision: none
+status: removed
+decision: dec.2026-11-28.the-new-composer-replaces-the-old-one
 questions: [q.chat-model-picker-does-nothing]
 examples: [chat-thread.ask.x.the-model-choice-never-reaches-the-turn]
 proofs: []
@@ -433,12 +525,10 @@ sources:
   - fe:clavia/chat/Composer.tsx "const submit = () => {"
 ```
 
-Some boxes offer no model at all. The menu is drawn only when the box was not asked to leave it
-out, and a project's own ask box is asked to leave it out, on the grounds that one thing is
-answering there (`fe:clavia/chat/Composer.tsx "{!noModel && <div"`,
-`fe:clavia/chat/Composer.tsx "/** One thing is answering here (a project's ask box), so there is no model to pick. */"`).
-What answers a project's conversation is the written planner either way, so the box that hides the
-picker is the honest one.
+Some boxes offered no model at all: a project's own ask box was asked to leave the menu out, on
+the grounds that one thing is answering there. Since 2026-11-28 no box draws the menu
+(pm:answers.md "the model picker and the Apps menu both come out with it"), and the box still takes the old switch but reads it no more
+(`fe:clavia/chat/Composer.tsx "No longer read: the bar has no model picker"`).
 
 The choice dies with the box, which is thrown away and built again whenever a different conversation
 is opened (`fe:clavia/chat/ThreadScreen.tsx "key={thread.id}"`), so it does not even last
@@ -447,7 +537,8 @@ tiers (chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer), and on
 the name of a model this picker offers — which turns an inert control into a misleading one, for the
 reason set out on conv.money.r.nothing-meters-a-money-figure-in-the-chat.
 
-#### chat-thread.ask.r.the-apps-menu-connects-nothing · Ticking an app in the box connects nothing and scopes nothing
+#### chat-thread.ask.r.the-apps-menu-connects-nothing · Removed 2026-11-28: the Apps menu comes out with the old composer
+**Removed.** The same ruling of 2026-11-28 took the Apps menu out (dec.2026-11-28.the-new-composer-replaces-the-old-one), so no tick claims anything about the workspace any more. What it did while it was there is kept below as the record.
 **When** somebody ticks or unticks one of the five apps in the box's Apps menu, **the system shall** change the tick and the count of connected apps beside it and nothing else — the tick is read by nothing outside that menu, it reaches no message, and it is forgotten when the box is thrown away.
 
 ```rule
@@ -456,8 +547,8 @@ ears: event
 uses: [chat-turn.f.text]
 cases: []
 states: []
-status: today
-decision: none
+status: removed
+decision: dec.2026-11-28.the-new-composer-replaces-the-old-one
 questions: [q.chat-apps-toggles-connect-nothing]
 examples: [chat-thread.ask.x.the-apps-menu-connects-nothing]
 proofs: []
@@ -474,7 +565,7 @@ connected to four systems that nothing in the app has ever reached. The same fiv
 the trace of a written reply as systems that were searched, which makes the claim read as confirmed.
 
 #### chat-thread.ask.r.a-create-pill-only-changes-the-words · Choosing something to create adds words and a prompt, and makes nothing
-**When** somebody chooses Document, Presentation, Sheet, App or Routine from the box, **the system shall** add a pill saying what is to be made and change the box's prompt to ask for the detail it would need, and **shall** make nothing and reserve nothing — the choice reaches the turn only as the words in front of the message.
+**When** somebody chooses Document, Presentation, Sheet, App or Routine from the Projects ask box, **the system shall** add a pill saying what is to be made and change the box's prompt to ask for the detail it would need, and **shall** make nothing and reserve nothing — that box's choice reaches the turn only as the words in front of the message. **In** the box where Clavia's agent answers, the Create section's Document, Presentation and Sheet go further: the kind rides with the message as messageContext.create.type, which the platform turns into one instruction for the agent (chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section).
 
 ```rule
 id: chat-thread.ask.r.a-create-pill-only-changes-the-words
@@ -482,8 +573,8 @@ ears: event
 uses: [chat-turn.f.text]
 cases: []
 states: []
-status: today
-decision: none
+status: decided
+decision: dec.2026-12-01.create-sends-its-type
 questions: []
 examples: [chat-thread.ask.x.a-create-pill-only-changes-the-words]
 proofs: []
@@ -492,6 +583,8 @@ sources:
   - fe:clavia/chat/Composer.tsx "{ c: 'Document', i: 'doc', hint: 'A document about what? Say the subject and who reads it.' },"
   - fe:clavia/chat/Composer.tsx "(hinted?.hint ?? placeholder)"
 ```
+
+That box is the Projects one: it keeps its own Create list, of five rows, and none of them sends a kind. The box where Clavia's agent answers is the one that both draws the mode and sends the type (dec.2026-12-01.create-sends-its-type).
 
 #### chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead · A suggestion that says Open and a request number leaves the conversation
 **If** a suggestion reads the word open followed by a request number, **then the system shall** go to that request's page instead of sending the suggestion as a message, so no turn is added and no reply runs.
@@ -637,12 +730,85 @@ proof: none
 ```
 
 ```example
+id: chat-thread.ask.x.grace-on-home-gets-both
+rules: [chat-thread.ask.r.review-table-paths-join-home-for-legal-people]
+case: scope
+states: []
+given:
+  - Grace is a Legal Senior on Home; the Repository holds 233 contracts that end or renew in the next 90 days
+when: Grace sends Which contracts renew in the next 90 days?, then in a new chat Build a renewal calendar for all our contracts, then in a third Write me a poem about autumn
+then:
+  - the first is a search: Clavia says it found 233 contracts and asks with the card Put these documents in a review table?
+  - the second runs the renewal calendar job, and no review table is offered
+  - the third gets the line I can’t help with that one, but I can find documents in the Repository, answer questions about them, and draft from what they say., not the fallback that names a playbook
+  - read back: History lists the three chats, and only the first holds the question card
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.a-summary-both-could-answer
+rules: [chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit]
+case: scope
+states: []
+given:
+  - Grace is a Legal Senior on Home, and the Repository holds the Kestrel MSA
+when: Grace sends Summarise the Kestrel agreement
+then:
+  - the words name one agreement, which clearly fits Home's summary job: it runs, and Clavia does not answer with the review-table summary of up to 3 documents
+  - read back: the chat holds one reply, the Home job's summary
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.both-fit-and-clavia-asks
+rules: [chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit]
+case: scope
+states: []
+given:
+  - Grace is a Legal Senior on Home, and the Repository holds the Kestrel MSA and two Kestrel order forms
+when: Grace sends Kestrel renewal terms
+then:
+  - the words fit both a Home job and a review-table path, and Clavia is unsure, so it asks on the question card which one she wants
+  - nothing else runs until she picks; then only the picked one runs
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.a-template-chat-keeps-a-typed-message-in-the-box
+rules: [chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box]
+case: same-time
+states: [chat-turn.s.running]
+given:
+  - Grace has asked Clavia to describe a consulting agreement template, and its reply is still on its research step
+when: Grace types "also add a non-solicit clause" in the box
+then:
+  - the send button stays off, and Enter sends nothing
+  - her words stay in the box, and nothing is added to the conversation
+  - no message such as One moment is posted
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.send-comes-back-when-the-reply-ends
+rules: [chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box]
+case: n/a: just across the line, the reply has ended
+states: []
+given:
+  - the same box still holds "also add a non-solicit clause"
+when: Clavia's reply lands, with its card for the Consulting agreement, and Grace presses send
+then:
+  - the send button came on when the reply ended, and the words go as her next message
+  - read back: the conversation shows her message under Clavia's reply, and Clavia's next reply answers it
+proof: none
+```
+
+```example
 id: chat-thread.ask.x.one-typed-message-at-a-time
 rules: [chat-thread.ask.r.one-typed-message-at-a-time]
 case: same-time
 states: [chat-turn.s.running]
 given:
-  - Ana has just sent a message and the reply is three seconds into its run
+  - Ana has just sent a message in a conversation of the chat store and the reply is three seconds into its run
 when: Ana types a second message and presses send
 then:
   - nothing is added to the conversation
@@ -657,15 +823,15 @@ rules: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs]
 case: same-time
 states: [chat-turn.s.running]
 given:
-  - Ana's conversation has an earlier reply whose two suggestions are still on screen
+  - Ana's conversation has an earlier reply that once offered two suggestions
   - she has just sent a new message, and its reply is running
-when: Ana presses one of the older reply's suggestions
+when: Ana looks at the earlier reply
 then:
-  - it is taken, added as the next turn, and a second reply starts under it
-  - two replies are now running in the same conversation, drawing into two different positions
-  - the box would have refused the same words, and the suggestion did not
-  - read back: once both replies land, the conversation opened again from History holds the suggestion as a turn of its own, with a finished reply under each message
-proof: none
+  - it shows no Suggestions list, so there is nothing under it to press
+  - the newest reply is the only one with a set of its own, and that set goes when the next message is sent
+  - one reply is running, and no second one can be started from an older reply
+  - read back: the conversation opened again from History shows the same turns, with no follow-ups under the earlier reply
+proof: proof.the-newest-replys-follow-ups-go-when-the-next-message-is-sent
 ```
 
 ```example
@@ -807,11 +973,12 @@ rules: [chat-thread.ask.r.a-create-pill-only-changes-the-words]
 case: n/a: a plain behaviour, not a case
 states: []
 given:
-  - Ana chooses Document from the box's Create list
+  - Ana chooses Document from the Projects ask box's Create list
 when: Ana reads the box, types "a side letter for Kestrel" and sends it
 then:
   - the box had asked her what the document was about and who reads it
   - her turn reads as the words Create document, then a dash, then what she typed
+  - the message carries no create kind with it, so nothing is made
   - no document exists anywhere afterwards, and the reply is whichever written plan her words matched
   - read back: Ana opens the conversation again from History, and her turn still reads Create document, a dash, and what she typed
 proof: none
@@ -857,7 +1024,7 @@ chat-thread.l.draft, is written when the conversation is made and never again, s
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.ask~chat-turn.s.running | chat-turn.s.running | block | somebody who sends a typed message while the reply is still running is refused, keeps their words and is told to wait; the same words pressed as a suggestion under an older reply are taken instead, and two replies then run together | chat-thread.ask.r.one-typed-message-at-a-time | today | see chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.ask~chat-turn.s.running | chat-turn.s.running | block | in a template's chat, somebody who types while the reply is still running keeps their words in the box, with send off until the reply ends. In a chat of the store a typed message is refused and they are told to wait (chat-thread.ask.r.one-typed-message-at-a-time), and only the newest reply shows follow-ups, so no press under an older reply starts a second run (chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs) | chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box | decided | see chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -884,12 +1051,26 @@ of them had already fired — with the one certainty that the reply they were dr
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| chat-thread.ask.t.still-answering | screen.composer.send | Clavia is still answering — send that once it lands. | true of the box, and not of the conversation: a suggestion under an older reply is taken at that same moment and starts a second reply | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs | no |
-| chat-thread.ask.t.apps-connected | screen.composer.apps | {n} connected | a count of ticks in one menu in one box, which is forgotten when the box is thrown away. Nothing is connected, and four of the five arrive ticked | chat-thread.ask.r.the-apps-menu-connects-nothing | no |
+| chat-thread.ask.t.still-answering | screen.composer.send | Clavia is still answering — send that once it lands. | shown by the box while a reply runs (chat-thread.ask.r.one-typed-message-at-a-time), in the chat screen's own box and in the box docked under a chat. True of the box, and true of the conversation too: only the newest reply shows follow-ups, and they go when the next message is sent, so nothing under an older reply can be pressed at that same moment (chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs). A template's chat shows no message at all: send is off (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box). | chat-thread.ask.r.one-typed-message-at-a-time | yes |
+| chat-thread.ask.t.apps-connected | screen.composer.apps | {n} connected | a count of ticks in one menu in one box, which is forgotten when the box is thrown away. Nothing is connected, and four of the five arrive ticked Both the menu and this count go with the old composer under dec.2026-11-28.the-new-composer-replaces-the-old-one, so nothing will claim a connection at all. | chat-thread.ask.r.the-apps-menu-connects-nothing | no |
 | chat-thread.ask.t.submitted-is-with-legal | screen.composer.send | Submitted. {id} is with legal now | the request is added to a store in the page. No record is written anywhere, nothing reaches legal, and after a reload neither the request nor the conversation that claimed it exists. It is filed for the developers as the finding that Submit with AI reports a success it did not have. No person reaches this text this phase | q.chat-ask-no-screen-reaches-the-chat-store-flows | no |
-| chat-thread.ask.t.model-name | screen.composer.model | Claude Sonnet 5 | the name of whichever of the six models was last picked, which nothing reads. The description beside each one — hardest thinking, stays inside your own network, fastest at high volume — describes a choice that reaches nothing | chat-thread.ask.r.the-model-choice-never-reaches-the-turn | no |
+| chat-thread.ask.t.model-name | screen.composer.model | Claude Sonnet 5 | the name of whichever of the six models was last picked, which nothing reads. The description beside each one — hardest thinking, stays inside your own network, fastest at high volume — describes a choice that reaches nothing The picker goes with the old composer under dec.2026-11-28.the-new-composer-replaces-the-old-one, so no name will be shown and no choice offered. | chat-thread.ask.r.the-model-choice-never-reaches-the-turn | no |
 
 ## 8. Open questions
+
+```question
+id: q.chat-thread-ask-a-home-job-and-a-review-table-path-both-fit
+blocks: [chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit]
+ask: On Home, Home keeps its own chat jobs and the review-table paths are added. Some words fit both, such as a summary of one contract or a draft to one counterparty, which are Home jobs and also rows 5 to 7 of the review-table list. Which one answers?
+options: [the Home job runs, since Home keeps its jobs | the review-table path runs, since it is the newer and more exact reply | Clavia asks on the question card which one the person wants]
+recommended: the Home job runs, since Home keeps its jobs
+default_if_no_answer: the Home job runs, since Home keeps its jobs
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "It always depends on Clavia, it should always clarify when confused": Hitansh Chandra, 2026-11-30, his answer for group 11 of the open-question groups, given for every question of the group (owner rule: Clavia takes the path that clearly fits the words, and asks on the question card when it is unsure); for this question it means when the words clearly fit one path Clavia takes it; when they fit both and Clavia is unsure, it asks on the question card which one the person wants (the third option, asked only when unsure), carried into chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit
+```
 
 ```question
 id: q.chat-model-picker-does-nothing
@@ -901,7 +1082,7 @@ default_if_no_answer: take the picker out until a model really answers
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: none of the three options was taken. The choice is delegated to whoever builds it (pm:answers.md "the developers' call: whether the picker stays, carries the choice onto the record, or comes out is theirs to settle"), so this book fixes no behaviour for the picker and chat-thread.ask.r.the-model-choice-never-reaches-the-turn stands as the record of what runs
+answer: none of the three options was taken. The choice is delegated to whoever builds it (pm:answers.md "the developers' call: whether the picker stays, carries the choice onto the record, or comes out is theirs to settle"), so this book fixes no behaviour for the picker and chat-thread.ask.r.the-model-choice-never-reaches-the-turn stands as the record of what runs **Overtaken on 2026-11-28:** the PM took the delegation back and chose the third option after all — pm:answers.md "the new composer replaces the old one and the model picker and the Apps menu both come out with it, which closes q.chat-model-picker-does-nothing". The picker comes out with the old composer under dec.2026-11-28.the-new-composer-replaces-the-old-one, so this is no longer the developers' call and chat-thread.ask.r.the-model-choice-never-reaches-the-turn is removed.
 ```
 
 **The answer is a delegation, and it must not be read as a choice.** The PM declined to pick between
@@ -957,8 +1138,8 @@ the company's connections.
 
 ```question
 id: q.chat-ask-no-screen-reaches-the-chat-store-flows
-blocks: [canvas.set-version.r.with-nothing-open-it-changes-nothing, chat-thread.ask.r.one-typed-message-at-a-time, chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs, chat-thread.ask.r.a-project-or-template-conversation-has-no-flow, chat-thread.ask.r.the-intake-flow-renames-the-conversation, chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead, chat-thread.ask.r.the-fallback-says-it-found-nothing, chat-thread.ask.r.the-pace-is-a-display-decision, chat-thread.ask.r.the-plan-is-the-first-written-one-that-matches, chat-thread.ask.r.the-trace-is-written-into-the-code, chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever, chat-thread.r.meta-is-the-word-now-for-ever]
-ask: These 12 rules say what a conversation of the chat store does, and what its playbook turn does to a closed canvas: its written planner, its intake flow, its playbook-turn branch, the time it says a time, and how its box and its suggestions behave while a reply runs. No screen reaches them this phase. chat-thread.start is removed, so nothing makes a conversation of the store from a message. chat-thread.seed is started only from Templates and Projects, which are hidden. Nothing hands out an `rq-ses-` handle since LB-99. A `pb-ses-` address draws the agent's chat, not the store's. The agent's chats from New Chat run on other code, and this page does not say whether they refuse a second message while a reply runs. So no proof row can test them. Should they stay in the book's target?
+blocks: [canvas.set-version.r.with-nothing-open-it-changes-nothing, chat-thread.ask.r.one-typed-message-at-a-time, chat-thread.ask.r.a-project-or-template-conversation-has-no-flow, chat-thread.ask.r.the-intake-flow-renames-the-conversation, chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead, chat-thread.ask.r.the-fallback-says-it-found-nothing, chat-thread.ask.r.the-pace-is-a-display-decision, chat-thread.ask.r.the-plan-is-the-first-written-one-that-matches, chat-thread.ask.r.the-trace-is-written-into-the-code, chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever, chat-thread.r.meta-is-the-word-now-for-ever]
+ask: These 11 rules say what a conversation of the chat store does, and what its playbook turn does to a closed canvas: its written planner, its intake flow, its playbook-turn branch, the time it says a time, and how its box behaves while a reply runs. No screen reaches them this phase. chat-thread.start is removed, so nothing makes a conversation of the store from a message. chat-thread.seed is started only from Templates and Projects, which are hidden. Nothing hands out an `rq-ses-` handle since LB-99. A `pb-ses-` address draws the agent's chat, not the store's. The agent's chats from New Chat run on other code, and this page does not say whether they refuse a second message while a reply runs. So no proof row can test them. Should they stay in the book's target?
 options: [take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them | keep them as the target, and name the screen that reaches the chat store again, so a proof row can run | keep them unknown until a screen reaches the chat store again]
 recommended: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them
 default_if_no_answer: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them

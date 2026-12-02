@@ -18,7 +18,7 @@
 
    Loaded before app.js, so everything here runs at call time: h(),
    icon(), menu(), go(), state and save() all live there.
-================================================================== */
+ ================================================================== */
 
 const PB = {
   open: null,         // 'new' while the Build with AI page is showing
@@ -187,7 +187,7 @@ const pbMark = (k, set = true) => h('span', { class: 'pb-mark' + (set ? '' : ' i
    The whole width of the page: a title and the one thing you came to
    do, then every playbook as a row you can scan — what it is, whether
    it is in use, whose it is, and when it last moved.
-================================================================== */
+ ================================================================== */
 
 /* live, draft, archived — each with a mark that says it before the word */
 const PB_STATUS = {
@@ -200,6 +200,10 @@ const PB_STATUS = {
   draft:    { label: 'Draft',
     svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.9" fill="none" stroke="currentColor" '
       + 'stroke-width="1.5"/><path d="M8 4.6a3.4 3.4 0 0 1 0 6.8z" fill="currentColor"/></svg>' },
+  /* templates (16 Nov): sent for sign-off, not yet in use; the ring three-quarters full */
+  approval: { label: 'In Approval',
+    svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.9" fill="none" stroke="currentColor" '
+      + 'stroke-width="1.5"/><path d="M8 4.6a3.4 3.4 0 1 1-3.4 3.4H8z" fill="currentColor"/></svg>' },
   archived: { label: 'Archived',
     svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/>'
       + '<path d="M5.3 8h5.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>' },
@@ -779,8 +783,17 @@ function pbCreatePage() {
 
 /* A small picker for a connected source: its recent files, tick the ones
    you want, add them. */
+/* sources offered in one place only, so they stay out of every other attach menu:
+   DocuSign is where signed contracts live (Templates, 16 Nov) */
+const PB_MORE_SOURCES = {
+  docusign: { name: 'DocuSign', where: 'Completed envelopes', files: [
+    'Northwind Ltd – Master Services Agreement (completed).pdf', 'Harbor Retail – Order Form (completed).pdf',
+    'Trellis Health – Mutual NDA (completed).pdf', 'Brightwell – Reseller Agreement (completed).pdf',
+    'Sentinel Health – Data Processing Addendum (completed).pdf'] },
+};
+
 function sourcePicker(id, onPick) {
-  const src = PB_SOURCES[id];
+  const src = PB_SOURCES[id] || PB_MORE_SOURCES[id];
   const chosen = new Set();
   const dim = h('div', { class: 'pb-dim', onclick: (e) => { if (e.target === dim) close(); } });
   const onKey = (e) => { if (e.key === 'Escape') close(); };

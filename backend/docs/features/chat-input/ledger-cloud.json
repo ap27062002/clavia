@@ -1,0 +1,494 @@
+[
+  {
+    "kind": "automation",
+    "name": "LB | Cloud Connections",
+    "id": "6b0d2b689e14ed1e16e380cd",
+    "version": 1,
+    "deployedVersion": 1,
+    "definitionVersion": 1,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2d113efb1e5d6abfdce0",
+    "tests": [
+      {
+        "case": "caller 19752 (2 own gdrive, no onedrive/dropbox)",
+        "input": {},
+        "result": "success; gdrive connected 6a977047d9259c1b28754b4d account 'Gdrive-2' (newest); onedrive + dropbox connected:false (run 6b0d2b759e14ed1e16e3850e)"
+      }
+    ]
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Cloud List Files",
+    "id": "6b0d2c6f9e14ed1e16e3c1dd",
+    "version": 2,
+    "deployedVersion": 3,
+    "definitionVersion": 2,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2d123efb1e5d6abfdce7",
+    "tests": [
+      {
+        "case": "gdrive root browse, no connectionId",
+        "input": {
+          "appName": "gdrive",
+          "pageSize": 5
+        },
+        "result": "success, account harshal.kotti@unifyapps.com, 2 folders first then files, hasMore true + cursor (run 6b0d2c929e14ed1e16e3cc04)"
+      },
+      {
+        "case": "gdrive next page with cursor",
+        "input": {
+          "appName": "gdrive",
+          "pageSize": 5,
+          "cursor": "<from root>"
+        },
+        "result": "next 5 files (run 6b0d2c9d9e14ed1e16e3cf3d)"
+      },
+      {
+        "case": "gdrive folder browse",
+        "input": {
+          "appName": "gdrive",
+          "folderId": "12kHMf3M..."
+        },
+        "result": "2 sub-folders, hasMore false (run 6b0d2c9e9e14ed1e16e3cfaa)"
+      },
+      {
+        "case": "gdrive search",
+        "input": {
+          "appName": "gdrive",
+          "search": "Adobe"
+        },
+        "result": "2 pdfs, hasMore false (run 6b0d2c949e14ed1e16e3ccb9)"
+      },
+      {
+        "case": "gdrive allowedTypes [.docx, application/pdf]",
+        "input": {
+          "allowedTypes": [
+            ".docx",
+            "application/pdf"
+          ]
+        },
+        "result": "folders + pdfs + Google Doc as 'Untitled document.docx' with exportMimeType docx (run 6b0d2ca09e14ed1e16e3cff9)"
+      },
+      {
+        "case": "someone else's connection id",
+        "input": {
+          "appName": "gdrive",
+          "connectionId": "6a3a4f9becdc08126367f698"
+        },
+        "result": "success:false NOT_FOUND CONNECTION_NOT_FOUND (run 6b0d2ca69e14ed1e16e3d12f)"
+      },
+      {
+        "case": "onedrive not connected",
+        "input": {
+          "appName": "microsoft_onedrive"
+        },
+        "result": "NOT_FOUND CONNECTION_NOT_FOUND 'You have not connected this service yet' (run 6b0d2ca79e14ed1e16e3d2a0)"
+      },
+      {
+        "case": "dropbox not connected",
+        "input": {
+          "appName": "dropbox",
+          "search": "x"
+        },
+        "result": "NOT_FOUND CONNECTION_NOT_FOUND (run 6b0d2ca89e14ed1e16e3d385)"
+      },
+      {
+        "case": "unknown app",
+        "input": {
+          "appName": "box"
+        },
+        "result": "BAD_INPUT NOT_SUPPORTED (run 6b0d2ca99e14ed1e16e3d39e)"
+      },
+      {
+        "case": "gdrive missing folder",
+        "input": {
+          "folderId": "doesnotexist123"
+        },
+        "result": "NOT_FOUND NOT_FOUND (Drive 404 mapped) (run 6b0d2caa9e14ed1e16e3d3bc)"
+      },
+      {
+        "case": "2026-12-01 recent, gdrive, deployed",
+        "input": {
+          "appName": "gdrive",
+          "recent": true
+        },
+        "result": "success, 3 files newest first: 'DDA  - Moro.xlsx' (2026-11-30), 'Clavia Intake – Role Test Results (QA).xlsx' (2026-11-26), 'Applications _ UnifyApps-Tech TalentXO.xlsx' (2026-11-16); no folders; hasMore false, cursor '' (run 6b0e7d6b669dfd6b8b3af7e7)"
+      },
+      {
+        "case": "2026-12-01 recent absent, gdrive root browse, deployed",
+        "input": {
+          "appName": "gdrive"
+        },
+        "result": "unchanged: folders first ('Google Meet', ...), then files ('1766768491164.jpg', 'Adobe Scan 26-Dec-2025 (1).pdf') (run 6b0e7d6b60376a6a2d3f5786)"
+      },
+      {
+        "case": "2026-12-01 browse pageSize 5 still pages",
+        "input": {
+          "appName": "gdrive",
+          "pageSize": 5
+        },
+        "result": "hasMore true + cursor, folders first (run 6b0e7ce660376a6a2d3f4408)"
+      },
+      {
+        "case": "2026-12-01 recent ignores search/folderId/cursor, limit 5",
+        "input": {
+          "appName": "gdrive",
+          "recent": true,
+          "limit": 5,
+          "search": "Adobe",
+          "folderId": "doesnotexist123",
+          "cursor": "x"
+        },
+        "result": "5 newest files, no NOT_FOUND from the bad folder (run 6b0e7ce860376a6a2d3f4535)"
+      },
+      {
+        "case": "2026-12-01 recent + allowedTypes pdf",
+        "input": {
+          "appName": "gdrive",
+          "recent": true,
+          "allowedTypes": [
+            "application/pdf"
+          ]
+        },
+        "result": "3 newest pdfs (run 6b0e7ceb669dfd6b8b3ae496)"
+      },
+      {
+        "case": "2026-12-01 recent limit 99 clamps to 20",
+        "input": {
+          "appName": "gdrive",
+          "recent": true,
+          "limit": 99
+        },
+        "result": "20 files (run 6b0e7cec60376a6a2d3f45a2)"
+      },
+      {
+        "case": "2026-12-01 recent, onedrive not connected, deployed",
+        "input": {
+          "appName": "microsoft_onedrive",
+          "recent": true
+        },
+        "result": "success:false NOT_FOUND CONNECTION_NOT_FOUND (run 6b0e7d6c669dfd6b8b3af812)"
+      },
+      {
+        "case": "2026-12-01 recent, dropbox not connected, deployed",
+        "input": {
+          "appName": "dropbox",
+          "recent": true,
+          "limit": 3
+        },
+        "result": "success:false NOT_FOUND CONNECTION_NOT_FOUND, files [] (run 6b0e7d6d60376a6a2d3f57f5)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 org connection: gdrive recent, no googleDrive.connectionId on the QA settings row",
+        "input": {
+          "appName": "gdrive",
+          "recent": true,
+          "limit": 3
+        },
+        "result": "success:false NOT_FOUND CONNECTION_NOT_FOUND 'Your organization has not connected this service yet' (run 6b0e94da13690255dfaaada9)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 the caller's own gdrive connection id sent: ignored",
+        "input": {
+          "appName": "gdrive",
+          "connectionId": "6a977047d9259c1b28754b4d"
+        },
+        "result": "CONNECTION_NOT_FOUND (run 6b0e94ed13690255dfaab1e5); before, this listed the caller's own drive"
+      },
+      {
+        "case": "2026-12-01 LB-1562 onedrive, no org connection",
+        "input": {
+          "appName": "microsoft_onedrive"
+        },
+        "result": "CONNECTION_NOT_FOUND (run 6b0e94dd13690255dfaaae0a)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 dropbox search, no org connection",
+        "input": {
+          "appName": "dropbox",
+          "search": "x"
+        },
+        "result": "CONNECTION_NOT_FOUND (run 6b0e94de13690255dfaaae7d)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 unknown app",
+        "input": {
+          "appName": "box"
+        },
+        "result": "BAD_INPUT NOT_SUPPORTED (run 6b0e94df13690255dfaaaecc)"
+      }
+    ],
+    "note": "Since v2 (2026-12-01, LB-1562) the connection is the organization's, from legal_intake_settings googleDrive/oneDrive/dropbox.connectionId; connectionId input ignored. NOT RUN connected: no organization drive connection is named on QA, and none was set for the test (privacy: it would show that account's files to every QA user)."
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Cloud Copy File",
+    "id": "6b0d2c789e14ed1e16e3c4f7",
+    "version": 1,
+    "deployedVersion": 2,
+    "definitionVersion": 1,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2d133efb1e5d6abfdcea",
+    "tests": [
+      {
+        "case": "gdrive pdf",
+        "input": {
+          "appName": "gdrive",
+          "file": {
+            "id": "1QFaBc...",
+            "name": "Adobe Scan 26-Dec-2025 (2).pdf"
+          }
+        },
+        "result": "success, link /api/file/download/..., CLOUD_STORAGE, 98368 bytes (run 6b0d2cb59e14ed1e16e3d64d)"
+      },
+      {
+        "case": "Google Doc export docx",
+        "input": {
+          "exportMimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        },
+        "result": "success 'Untitled document.docx' 215789 bytes (run 6b0d2cb99e14ed1e16e3d6b8)"
+      },
+      {
+        "case": "Google Doc export pdf",
+        "input": {
+          "exportMimeType": "application/pdf"
+        },
+        "result": "success 'Untitled document.pdf' 20578 bytes (run 6b0d2cbc9e14ed1e16e3d73b)"
+      },
+      {
+        "case": "too large (pre-check, maxFileSizeInMB 0.05)",
+        "input": {
+          "maxFileSizeInMB": 0.05
+        },
+        "result": "TOO_MANY TOO_LARGE (run 6b0d2cc59077941300db6cc4; cleanup step no-op, onError CONTINUE)"
+      },
+      {
+        "case": "export too large after export (0.01 MB)",
+        "input": {
+          "maxFileSizeInMB": 0.01,
+          "exportMimeType": "application/pdf"
+        },
+        "result": "TOO_MANY TOO_LARGE, copy deleted (run 6b0d2cc79077941300db72b5)"
+      },
+      {
+        "case": "unknown file id",
+        "input": {
+          "file": {
+            "id": "nope123"
+          }
+        },
+        "result": "NOT_FOUND NOT_FOUND (run 6b0d2ccb9e14ed1e16e3d9b5)"
+      },
+      {
+        "case": "onedrive not connected",
+        "input": {
+          "appName": "microsoft_onedrive"
+        },
+        "result": "NOT_FOUND CONNECTION_NOT_FOUND (run 6b0d2ccc9e14ed1e16e3d9f7)"
+      },
+      {
+        "case": "dropbox not connected",
+        "input": {
+          "appName": "dropbox"
+        },
+        "result": "NOT_FOUND CONNECTION_NOT_FOUND (run 6b0d2ccd9e14ed1e16e3da11)"
+      },
+      {
+        "case": "no file.id",
+        "input": {
+          "file": {
+            "name": "x.pdf"
+          }
+        },
+        "result": "BAD_INPUT (run 6b0d2cce9e14ed1e16e3da1c)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 gdrive with the caller's own id sent: ignored, no org connection",
+        "input": {
+          "appName": "gdrive",
+          "connectionId": "6a977047d9259c1b28754b4d",
+          "file": {
+            "id": "1QFaBc",
+            "name": "a.pdf"
+          }
+        },
+        "result": "CONNECTION_NOT_FOUND (run 6b0e94e013690255dfaaaf20)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 dropbox, no org connection",
+        "input": {
+          "appName": "dropbox"
+        },
+        "result": "CONNECTION_NOT_FOUND (run 6b0e94e113690255dfaaaf65)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 unknown app",
+        "input": {
+          "appName": "box"
+        },
+        "result": "BAD_INPUT NOT_SUPPORTED (run 6b0e94e213690255dfaaafba)"
+      }
+    ],
+    "note": "Since v1 (2026-12-01, LB-1562) the organization's connection only; connected path not run on QA (none named)."
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Cloud List Files | Google Drive | Inner",
+    "id": "6b0d2be89e14ed1e16e3a2cb",
+    "version": 0,
+    "deployedVersion": 1,
+    "definitionVersion": 0,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2d133efb1e5d6abfdced",
+    "tests": [
+      {
+        "case": "direct, root q, pageSize 4",
+        "input": {},
+        "result": "4 rows + nextPageToken + account (run 6b0d2bfa9e14ed1e16e3a8a1); also via outer runs above"
+      }
+    ]
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Cloud List Files | OneDrive | Inner",
+    "id": "6b0d2bf29077941300d7f037",
+    "version": 0,
+    "deployedVersion": 1,
+    "definitionVersion": 0,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2d143efb1e5d6abfdcf0",
+    "tests": [
+      {
+        "case": "2026-12-01 search mode as the outer calls it for recent (inner unchanged), on its design-time test connection",
+        "input": {
+          "mode": "search",
+          "kql": "(*) AND IsDocument:true",
+          "from": 0,
+          "pageSize": 3
+        },
+        "result": "3 files newest first: 'Document 38.docx' (2026-11-30), 'Business Review.pptx', 'Book 9.xlsx' (run 6b0e7d4c669dfd6b8b3af0a0); the outer then sets hasMore false"
+      }
+    ],
+    "note": "NOT RUN: no OneDrive connection owned by the test user on QA; other people's connections were not used."
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Cloud List Files | Dropbox | Inner",
+    "id": "6b0d2bf39e14ed1e16e3a660",
+    "version": 2,
+    "deployedVersion": 2,
+    "definitionVersion": 2,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2d153efb1e5d6abfdcf3",
+    "tests": [
+      {
+        "case": "2026-12-01 mode recent, inner run alone on its design-time test connection 'test | N Dropbox Connection'",
+        "input": {
+          "mode": "recent",
+          "pageSize": 3
+        },
+        "result": "3 files newest first: 'versioned-notes.txt', '日本語 ファイル.md', 'naïve & co (draft) [v2].txt'; hasMore false (run 6b0e7d38669dfd6b8b3aed52)"
+      },
+      {
+        "case": "2026-12-01 mode browse unchanged",
+        "input": {
+          "mode": "browse",
+          "path": ""
+        },
+        "result": "root folder 'UA-Toolkit-Test' (run 6b0e7d3b60376a6a2d3f4f52)"
+      },
+      {
+        "case": "2026-12-01 files/search_v2 with empty query (first try, dropped)",
+        "input": {
+          "query": ""
+        },
+        "result": "HTTP 400 invalid_argument (run 6b0e7d1860376a6a2d3f4b2a)"
+      }
+    ],
+    "note": "NOT RUN: no Dropbox connection owned by the test user on QA."
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Cloud Copy File | Google Drive | Inner",
+    "id": "6b0d2c199e14ed1e16e3b0e7",
+    "version": 0,
+    "deployedVersion": 1,
+    "definitionVersion": 0,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2d153efb1e5d6abfdd1c",
+    "tests": [
+      {
+        "case": "via outer",
+        "input": {},
+        "result": "see LB | Cloud Copy File pdf / too large / not found"
+      }
+    ]
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Cloud Copy File | Google Drive Export | Inner",
+    "id": "6b0d2c1a9e14ed1e16e3b130",
+    "version": 0,
+    "deployedVersion": 1,
+    "definitionVersion": 0,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2d163efb1e5d6abfdd20",
+    "tests": [
+      {
+        "case": "via outer",
+        "input": {},
+        "result": "see export docx / pdf / too large"
+      }
+    ]
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Cloud Copy File | OneDrive | Inner",
+    "id": "6b0d2c1b9e14ed1e16e3b187",
+    "version": 0,
+    "deployedVersion": 1,
+    "definitionVersion": 0,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2d163efb1e5d6abfdd23",
+    "tests": [],
+    "note": "NOT RUN: no OneDrive connection for the test user. Same nodes as the ES inner."
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Cloud Copy File | Dropbox | Inner",
+    "id": "6b0d2c1c9077941300d89c41",
+    "version": 0,
+    "deployedVersion": 1,
+    "definitionVersion": 0,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2d173efb1e5d6abfdd26",
+    "tests": [],
+    "note": "NOT RUN: no Dropbox connection for the test user."
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Organization connection status",
+    "id": "6afb01241a8e6965e9e8573d",
+    "version": 7,
+    "deployedVersion": 5,
+    "definitionVersion": 7,
+    "linkedToSolution": true,
+    "tests": [
+      {
+        "case": "2026-12-01 LB-1562 saved v7 test run, QA settings row",
+        "input": {},
+        "result": "success; docusign true, sharepoint true, outlook false, googleDrive false, oneDrive false, dropbox false (run 6b0e947c13690255dfaa8cfd; COMPLETED_WITH_FAILURE only from the 'none' admin lookups, onError CONTINUE, as for outlook before)"
+      }
+    ],
+    "note": "v7 adds googleDrive/oneDrive/dropbox; deployed from the deployed v4 code with node and variable logging off (v5/v6 had only switched logging on)."
+  },
+  {
+    "kind": "object",
+    "name": "Legal | Intake settings",
+    "id": "legal_intake_settings",
+    "version": 36,
+    "linkedToSolution": true,
+    "tests": [],
+    "note": "v36 (2026-12-01, LB-1562): optional object fields googleDrive, oneDrive, dropbox, each {connectionId}; no row value set."
+  }
+]

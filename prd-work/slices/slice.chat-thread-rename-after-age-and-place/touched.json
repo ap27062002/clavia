@@ -1,0 +1,30 @@
+{
+ "slice": "slice.chat-thread-rename-after-age-and-place",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-29T01:46:43Z",
+ "seeds": [
+  "chat-thread.r.a-chats-age-is-said-short",
+  "chat-thread.r.a-chats-age-is-said-short"
+ ],
+ "rows": [
+  {
+   "id": "chat-thread",
+   "kind": "thing",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "thing of chat-thread.r.a-chats-age-is-said-short"
+   ]
+  },
+  {
+   "id": "chat-thread.r.a-chats-age-is-said-short",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What Upload offers when grouped files say different things",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe PM answers this. When several uploaded files differ, Clavia asks which wording to keep. Extract's options talk about signed contracts, which does not fit an upload.\n\n**Question for the PM**\nUpload groups files as Extract does, and asks which wording to keep where grouped files differ. Extract's options name signed contracts. What does Upload's card offer?\nA. What most of them say (Recommended), The newest file, or Market standard, each with its wording and basis. Skipped means what most say; a tie means the newest file.\nB. Extract's own words, as they are.\nC. One option per file, by file name, with the newest Recommended.\n\n**Done when**\n- The PM picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: What most of them say (Recommended), The newest file, or Market standard. Skipped means what most say; a tie means the newest file.\n\n**For the developer**\n- Book question q.legal-template-upload-which-wording-options, a two-way door\n- Answered by product\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-upload-which-wording-options`\n\nBook text version: 3b386e46c08d\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "medium",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-upload-which-wording-options"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-upload-which-wording-options"
+      }
+    ]
+  }
+}

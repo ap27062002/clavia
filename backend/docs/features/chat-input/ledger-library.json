@@ -1,0 +1,1178 @@
+[
+ {
+  "kind": "object",
+  "name": "OBJ_lb_prompt",
+  "id": "OBJ_lb_prompt",
+  "version": 1,
+  "deployedVersion": null,
+  "linkedToSolution": true,
+  "tests": []
+ },
+ {
+  "kind": "object",
+  "name": "OBJ_lb_prompt_user_state",
+  "id": "OBJ_lb_prompt_user_state",
+  "version": 1,
+  "deployedVersion": null,
+  "linkedToSolution": true,
+  "tests": []
+ },
+ {
+  "kind": "object",
+  "name": "OBJ_lb_prompt_offer_state",
+  "id": "OBJ_lb_prompt_offer_state",
+  "version": 1,
+  "deployedVersion": null,
+  "linkedToSolution": true,
+  "tests": []
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Prompt List",
+  "id": "6b0d2c6d9e14ed1e16e3c16c",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "A library: house replaced by own copy, restricted rows with people [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d619e14ed1e16e404f0",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [
+      {
+       "id": "e_6b0d2cea3efb1e5d6abfda0c",
+       "name": "Acme NDA check",
+       "body": "Review this NDA for the counterparty [Counterparty]. Flag anything off-market!",
+       "kind": "own",
+       "scope": "RESTRICTED",
+       "isOwner": true,
+       "canEdit": true,
+       "canDelete": true,
+       "pinned": false,
+       "updatedAt": 1796025687908,
+       "people": [
+        "518514"
+       ]
+      },
+      {
+       "id": "e_6b0d2d043efb1e5d6abfdc1f",
+       "name": "NDA first pass",
+       "body": "My NDA first pass for [Counterparty]. Be very brief.",
+       "kind": "own",
+       "scope": "EVERYONE",
+       "isOwner": true,
+       "canEdit": true,
+       "canDelete": true,
+       "pinned": false,
+       "replacesId": "e_6b0d2cf83efb1e5d6abfdae1",
+       "updatedAt": 1796025659737,
+       "people": []
+      },
+      {
+       "id": "e_6b0d2d483efb1e5d6abfe39e",
+       "name": "zz test restricted",
+       "body": "Check the indemnity cap in [Contract] against our playbook.",
+       "kind": "own",
+       "scope": "RESTRICTED",
+       "isOwner": true,
+       "canEdit": true,
+       "canDelete": true,
+       "pinned": false,
+       "updatedAt": 1796025672562,
+       "people": [
+        "518514"
+       ]
+      }
+     ],
+     "total": 3
+    }
+   },
+   {
+    "case": "B reader: no people, isOwner/canEdit false [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d639077941300de6573",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [
+      {
+       "id": "e_6b0d2cea3efb1e5d6abfda0c",
+       "name": "Acme NDA check",
+       "body": "Review this NDA for the counterparty [Counterparty]. Flag anything off-market!",
+       "kind": "own",
+       "scope": "RESTRICTED",
+       "isOwner": false,
+       "canEdit": false,
+       "canDelete": true,
+       "pinned": false,
+       "updatedAt": 1796025687908
+      },
+      {
+       "id": "e_6b0d2d043efb1e5d6abfdc1f",
+       "name": "NDA first pass",
+       "body": "My NDA first pass for [Counterparty]. Be very brief.",
+       "kind": "own",
+       "scope": "EVERYONE",
+       "isOwner": false,
+       "canEdit": false,
+       "canDelete": true,
+       "pinned": false,
+       "replacesId": "e_6b0d2cf83efb1e5d6abfdae1",
+       "updatedAt": 1796025659737
+      },
+      {
+       "id": "e_6b0d2d483efb1e5d6abfe39e",
+       "name": "zz test restricted",
+       "body": "Check the indemnity cap in [Contract] against our playbook.",
+       "kind": "own",
+       "scope": "RESTRICTED",
+       "isOwner": false,
+       "canEdit": false,
+       "canDelete": true,
+       "pinned": false,
+       "updatedAt": 1796025672562
+      }
+     ],
+     "total": 3
+    }
+   },
+   {
+    "case": "search case-insensitive [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d659077941300de6c7c",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [
+      {
+       "id": "e_6b0d2d483efb1e5d6abfe39e",
+       "name": "zz test restricted",
+       "body": "Check the indemnity cap in [Contract] against our playbook.",
+       "kind": "own",
+       "scope": "RESTRICTED",
+       "isOwner": true,
+       "canEdit": true,
+       "canDelete": true,
+       "pinned": false,
+       "updatedAt": 1796025672562,
+       "people": [
+        "518514"
+       ]
+      }
+     ],
+     "total": 1
+    }
+   },
+   {
+    "case": "page 1 limit 1 -> cursor 1 [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d679e14ed1e16e405ed",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [
+      {
+       "id": "e_6b0d2cea3efb1e5d6abfda0c",
+       "name": "Acme NDA check",
+       "body": "Review this NDA for the counterparty [Counterparty]. Flag anything off-market!",
+       "kind": "own",
+       "scope": "RESTRICTED",
+       "isOwner": true,
+       "canEdit": true,
+       "canDelete": true,
+       "pinned": false,
+       "updatedAt": 1796025687908,
+       "people": [
+        "518514"
+       ]
+      }
+     ],
+     "cursor": "1",
+     "total": 3
+    }
+   },
+   {
+    "case": "page 2 cursor 1 [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d689e14ed1e16e4064e",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [
+      {
+       "id": "e_6b0d2d043efb1e5d6abfdc1f",
+       "name": "NDA first pass",
+       "body": "My NDA first pass for [Counterparty]. Be very brief.",
+       "kind": "own",
+       "scope": "EVERYONE",
+       "isOwner": true,
+       "canEdit": true,
+       "canDelete": true,
+       "pinned": false,
+       "replacesId": "e_6b0d2cf83efb1e5d6abfdae1",
+       "updatedAt": 1796025659737,
+       "people": []
+      }
+     ],
+     "cursor": "2",
+     "total": 3
+    }
+   },
+   {
+    "case": "C sees only shared Everyone copy [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d729e14ed1e16e40ac0",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [
+      {
+       "id": "e_6b0d2d043efb1e5d6abfdc1f",
+       "name": "NDA first pass",
+       "body": "My NDA first pass for [Counterparty]. Be very brief.",
+       "kind": "own",
+       "scope": "EVERYONE",
+       "isOwner": false,
+       "canEdit": false,
+       "canDelete": true,
+       "pinned": false,
+       "replacesId": "e_6b0d2cf83efb1e5d6abfdae1",
+       "updatedAt": 1796025659737
+      }
+     ],
+     "total": 1
+    }
+   },
+   {
+    "case": "pinned first by pinnedAt desc [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d889e14ed1e16e410bf",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [
+      {
+       "id": "e_6b0d2d043efb1e5d6abfdc1f",
+       "name": "NDA first pass",
+       "body": "My NDA first pass for [Counterparty]. Be very brief.",
+       "kind": "own",
+       "scope": "EVERYONE",
+       "isOwner": true,
+       "canEdit": true,
+       "canDelete": true,
+       "pinned": true,
+       "replacesId": "e_6b0d2cf83efb1e5d6abfdae1",
+       "updatedAt": 1796025659737,
+       "people": []
+      },
+      {
+       "id": "e_6b0d2d483efb1e5d6abfe39e",
+       "name": "zz test restricted",
+       "body": "Check the indemnity cap in [Contract] against our playbook.",
+       "kind": "own",
+       "scope": "RESTRICTED",
+       "isOwner": true,
+       "canEdit": true,
+       "canDelete": true,
+       "pinned": true,
+       "updatedAt": 1796025672562,
+       "people": [
+        "518514"
+       ]
+      }
+     ],
+     "rest": [
+      {
+       "id": "e_6b0d2cea3efb1e5d6abfda0c",
+       "name": "Acme NDA check",
+       "body": "Review this NDA for the counterparty [Counterparty]. Flag anything off-market!",
+       "kind": "own",
+       "scope": "RESTRICTED",
+       "isOwner": true,
+       "canEdit": true,
+       "canDelete": true,
+       "pinned": false,
+       "updatedAt": 1796025687908,
+       "people": [
+        "518514"
+       ]
+      }
+     ],
+     "total": 1
+    }
+   },
+   {
+    "case": "after deletes/hides [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d9d9e14ed1e16e4159f",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [
+      {
+       "id": "e_6b0d2d043efb1e5d6abfdc1f",
+       "name": "NDA first pass",
+       "body": "My NDA first pass for [Counterparty]. Be very brief.",
+       "kind": "own",
+       "scope": "EVERYONE",
+       "isOwner": false,
+       "canEdit": false,
+       "canDelete": true,
+       "pinned": false,
+       "replacesId": "e_6b0d2cf83efb1e5d6abfdae1",
+       "updatedAt": 1796025659737
+      }
+     ],
+     "total": 1
+    }
+   },
+   {
+    "case": "last share wins: B copy shown to C, own copy to A and B [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2dd19e14ed1e16e44d6e",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [
+      {
+       "id": "e_6b0d2dcc3efb1e5d6abff886",
+       "name": "NDA first pass",
+       "body": "zz TEST Nishtha's NDA first pass for [Counterparty].",
+       "kind": "own",
+       "scope": "EVERYONE",
+       "isOwner": false,
+       "canEdit": false,
+       "canDelete": true,
+       "pinned": false,
+       "replacesId": "e_6b0d2cf83efb1e5d6abfdae1",
+       "updatedAt": 1796025804004
+      }
+     ],
+     "total": 1
+    }
+   },
+   {
+    "case": "cleanup: empty library for A [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2f153811266e948d20c7",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [],
+     "total": 0
+    }
+   },
+   {
+    "case": "deployed version, caller 19752 (not legal side) -> NOT_ALLOWED",
+    "runId": "6b0d2ec69077941300e49b30",
+    "workflowId": "6b0d2c6d9e14ed1e16e3c16c",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Only the legal team can use the prompt library."
+    }
+   },
+   {
+    "case": "non-legal QA Requester 531508 -> success [2026-12-01, LB-1562 gate = signed in] [harness v22, List code, caller = testUid]",
+    "runId": "6b0e712458578976f9f112c5",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [],
+     "total": 0
+    }
+   },
+   {
+    "case": "legal QA Lawyer Junior 531506 -> success [2026-12-01, LB-1562 gate = signed in] [harness v22, List code, caller = testUid]",
+    "runId": "6b0e712e3f3b26613f201556",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [],
+     "total": 0
+    }
+   },
+   {
+    "case": "not signed in (blank caller) -> NOT_ALLOWED Sign in [2026-12-01, LB-1562 gate = signed in] [harness v22, List code]",
+    "runId": "6b0e71333f3b26613f2015d2",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Sign in to use the prompt library."
+    }
+   },
+   {
+    "case": "non-legal 531508 sees own ME prompt + Restricted prompt a legal user shared to them [2026-12-01, LB-1562 gate = signed in] [harness v24]",
+    "runId": "6b0e718a58578976f9f139a0",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [
+      {
+       "id": "e_6b0e715d5c32396c744a76e0",
+       "name": "QA test only - LB-1562 non-legal user",
+       "body": "QA test only - LB-1562: summarise the termination clause.",
+       "kind": "own",
+       "scope": "ME",
+       "isOwner": true,
+       "canEdit": true,
+       "canDelete": true,
+       "pinned": false,
+       "updatedAt": 1796108637608,
+       "people": []
+      },
+      {
+       "id": "e_6b0e71795c32396c744a8383",
+       "name": "QA test only - LB-1562 restricted to a non-legal user",
+       "body": "QA test only - LB-1562: restricted share check.",
+       "kind": "own",
+       "scope": "RESTRICTED",
+       "isOwner": false,
+       "canEdit": false,
+       "canDelete": true,
+       "pinned": false,
+       "updatedAt": 1796108665702
+      }
+     ],
+     "total": 2
+    }
+   },
+   {
+    "case": "saved v2, caller 19752 (signed in, no app role) -> success [2026-12-01, LB-1562 gate = signed in]",
+    "runId": "6b0e711258578976f9f10993",
+    "workflowId": "6b0d2c6d9e14ed1e16e3c16c",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [
+      {
+       "id": "e_6b0e710d0177dd2980080033",
+       "name": "QA test only - LB-1562 tool user (no app role)",
+       "body": "QA test only - LB-1562: check the governing law clause.",
+       "kind": "own",
+       "scope": "ME",
+       "isOwner": true,
+       "canEdit": true,
+       "canDelete": true,
+       "pinned": false,
+       "updatedAt": 1796108557324,
+       "people": []
+      }
+     ],
+     "total": 1
+    }
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Prompt Save",
+  "id": "6b0d2cc59e14ed1e16e3d88b",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "empty body -> BAD_INPUT [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2ce89e14ed1e16e3dfba",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "BAD_INPUT",
+     "message": "A prompt needs some words."
+    }
+   },
+   {
+    "case": "create, blank name -> first sentence [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2cea9e14ed1e16e3dfdd",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0d2cea3efb1e5d6abfda0c",
+      "name": "Review this NDA for the counterparty [Counterparty].",
+      "body": "Review this NDA for the counterparty [Counterparty]. Flag anything off-market. Then summarise.",
+      "kind": "own",
+      "scope": "ME",
+      "people": [],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "updatedAt": 1796025578346
+     }
+    }
+   },
+   {
+    "case": "update own with right expectedUpdatedAt [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d029e14ed1e16e3e4a4",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0d2cea3efb1e5d6abfda0c",
+      "name": "Acme NDA check",
+      "body": "Review this NDA for the counterparty [Counterparty]. Flag anything off-market.",
+      "kind": "own",
+      "scope": "ME",
+      "people": [],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "updatedAt": 1796025602636
+     }
+    }
+   },
+   {
+    "case": "stale expectedUpdatedAt -> CONFLICT [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d039e14ed1e16e3e4d8",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "CONFLICT",
+     "message": "This prompt was changed since you opened it. Open it again to see the latest."
+    }
+   },
+   {
+    "case": "edit house -> own copy replacesId [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d049e14ed1e16e3e516",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0d2d043efb1e5d6abfdc1f",
+      "name": "My NDA first pass for [Counterparty].",
+      "body": "My NDA first pass for [Counterparty]. Be brief.",
+      "kind": "own",
+      "scope": "ME",
+      "people": [],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "replacesId": "e_6b0d2cf83efb1e5d6abfdae1",
+      "updatedAt": 1796025604923
+     },
+     "copiedFrom": "e_6b0d2cf83efb1e5d6abfdae1"
+    }
+   },
+   {
+    "case": "edit house again -> same copy updated [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d069e14ed1e16e3e53a",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0d2d043efb1e5d6abfdc1f",
+      "name": "NDA first pass",
+      "body": "My NDA first pass for [Counterparty]. Be very brief.",
+      "kind": "own",
+      "scope": "ME",
+      "people": [],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "replacesId": "e_6b0d2cf83efb1e5d6abfdae1",
+      "updatedAt": 1796025606205
+     },
+     "copiedFrom": "e_6b0d2cf83efb1e5d6abfdae1"
+    }
+   },
+   {
+    "case": "B edits A ME prompt -> NOT_FOUND [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d079e14ed1e16e3e581",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_FOUND",
+     "message": "That prompt is not in your library."
+    }
+   },
+   {
+    "case": "B edits prompt shared with B -> NOT_ALLOWED [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d469e14ed1e16e3f40b",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Only its owner can change a shared prompt."
+    }
+   },
+   {
+    "case": "unknown person -> BAD_INPUT [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d089e14ed1e16e3e5b0",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "BAD_INPUT",
+     "message": "Not a user here: 99999999"
+    }
+   },
+   {
+    "case": "bad scope -> BAD_INPUT [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d099e14ed1e16e3e5ff",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "BAD_INPUT",
+     "message": "Scope must be ME, RESTRICTED or EVERYONE."
+    }
+   },
+   {
+    "case": "non-legal caller -> NOT_ALLOWED [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d0a9e14ed1e16e3e63a",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Only the legal team can use the prompt library."
+    }
+   },
+   {
+    "case": "people [] clears list [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d499e14ed1e16e3f4e8",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0d2cea3efb1e5d6abfda0c",
+      "name": "Acme NDA check",
+      "body": "Review this NDA for the counterparty [Counterparty]. Flag anything off-market.",
+      "kind": "own",
+      "scope": "RESTRICTED",
+      "people": [],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "updatedAt": 1796025674117
+     }
+    }
+   },
+   {
+    "case": "people left out keeps list [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d569077941300de355f",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0d2cea3efb1e5d6abfda0c",
+      "name": "Acme NDA check",
+      "body": "Review this NDA for the counterparty [Counterparty]. Flag anything off-market!",
+      "kind": "own",
+      "scope": "RESTRICTED",
+      "people": [
+       "518514"
+      ],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "updatedAt": 1796025687908
+     }
+    }
+   },
+   {
+    "case": "deployed version, caller 19752 (not legal side) -> NOT_ALLOWED",
+    "runId": "6b0d2ec73811266e948d155d",
+    "workflowId": "6b0d2cc59e14ed1e16e3d88b",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Only the legal team can use the prompt library."
+    }
+   },
+   {
+    "case": "non-legal QA Requester 531508 creates ME prompt -> success [2026-12-01, LB-1562 gate = signed in] [harness v23, Save code, caller = testUid]",
+    "runId": "6b0e715d3f3b26613f201b5b",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0e715d5c32396c744a76e0",
+      "name": "QA test only - LB-1562 non-legal user",
+      "body": "QA test only - LB-1562: summarise the termination clause.",
+      "kind": "own",
+      "scope": "ME",
+      "people": [],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "updatedAt": 1796108637608
+     }
+    }
+   },
+   {
+    "case": "legal QA Lawyer Junior 531506 creates ME prompt -> success [2026-12-01, LB-1562 gate = signed in] [harness v23, Save code, caller = testUid]",
+    "runId": "6b0e71633f3b26613f201bda",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0e71635c32396c744a77f7",
+      "name": "QA test only - LB-1562 legal user",
+      "body": "QA test only - LB-1562: check the liability cap.",
+      "kind": "own",
+      "scope": "ME",
+      "people": [],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "updatedAt": 1796108643881
+     }
+    }
+   },
+   {
+    "case": "legal 531506 creates RESTRICTED prompt for non-legal 531508 -> success [2026-12-01, LB-1562 gate = signed in] [harness v23]",
+    "runId": "6b0e71793f3b26613f201dd7",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0e71795c32396c744a8383",
+      "name": "QA test only - LB-1562 restricted to a non-legal user",
+      "body": "QA test only - LB-1562: restricted share check.",
+      "kind": "own",
+      "scope": "RESTRICTED",
+      "people": [
+       "531508"
+      ],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "updatedAt": 1796108665702
+     }
+    }
+   },
+   {
+    "case": "not signed in (blank caller) -> NOT_ALLOWED Sign in [2026-12-01, LB-1562 gate = signed in] [harness v23, Save code]",
+    "runId": "6b0e71693f3b26613f201c58",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Sign in to use the prompt library."
+    }
+   },
+   {
+    "case": "saved v2, caller 19752 (signed in, no app role) -> success [2026-12-01, LB-1562 gate = signed in]",
+    "runId": "6b0e710c58578976f9f105b3",
+    "workflowId": "6b0d2cc59e14ed1e16e3d88b",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0e710d0177dd2980080033",
+      "name": "QA test only - LB-1562 tool user (no app role)",
+      "body": "QA test only - LB-1562: check the governing law clause.",
+      "kind": "own",
+      "scope": "ME",
+      "people": [],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "updatedAt": 1796108557324
+     }
+    }
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Prompt Share",
+  "id": "6b0d2cc79077941300db70f7",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "owner RESTRICTED with B -> access list names [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d349e14ed1e16e3eec0",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "access": [
+      {
+       "userId": "531502",
+       "name": "QA Legal Admin",
+       "role": "OWNER"
+      },
+      {
+       "userId": "518514",
+       "name": "Nishtha Sharma",
+       "role": "CAN_USE"
+      }
+     ]
+    }
+   },
+   {
+    "case": "back to ME keeps list [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d359e14ed1e16e3ef3c",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "access": [
+      {
+       "userId": "531502",
+       "name": "QA Legal Admin",
+       "role": "OWNER"
+      },
+      {
+       "userId": "518514",
+       "name": "Nishtha Sharma",
+       "role": "CAN_USE"
+      }
+     ]
+    }
+   },
+   {
+    "case": "B shares A prompt -> NOT_ALLOWED [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d389e14ed1e16e3f004",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Only its owner can share a prompt."
+    }
+   },
+   {
+    "case": "house prompt -> NOT_ALLOWED [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d1a9e14ed1e16e3ea44",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Only its owner can share a prompt."
+    }
+   },
+   {
+    "case": "unknown id -> BAD_INPUT [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d399e14ed1e16e3f105",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "BAD_INPUT",
+     "message": "Not a user here: 99999999"
+    }
+   },
+   {
+    "case": "non-app user 19752 -> BAD_INPUT [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d3a9e14ed1e16e3f13a",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "BAD_INPUT",
+     "message": "Not a user here: 19752"
+    }
+   },
+   {
+    "case": "not found [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d1c9e14ed1e16e3eae3",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_FOUND",
+     "message": "That prompt is not in your library."
+    }
+   },
+   {
+    "case": "share house copy to Everyone [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d3b9e14ed1e16e3f163",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "access": [
+      {
+       "userId": "531502",
+       "name": "QA Legal Admin",
+       "role": "OWNER"
+      }
+     ]
+    }
+   },
+   {
+    "case": "deployed version, caller 19752 (not legal side) -> NOT_ALLOWED",
+    "runId": "6b0d2ec83811266e948d1587",
+    "workflowId": "6b0d2cc79077941300db70f7",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Only the legal team can use the prompt library."
+    }
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Prompt Delete",
+  "id": "6b0d2cc89e14ed1e16e3d925",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "B deletes shared-with-me -> hidden [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d929077941300df3071",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "removed": "hidden"
+    }
+   },
+   {
+    "case": "A deletes house -> hidden [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d949e14ed1e16e413ed",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "removed": "hidden"
+    }
+   },
+   {
+    "case": "A deletes own -> deleted (soft) [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d959e14ed1e16e41426",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "removed": "deleted"
+    }
+   },
+   {
+    "case": "deleted again -> NOT_FOUND [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d979e14ed1e16e41441",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_FOUND",
+     "message": "That prompt is not in your library."
+    }
+   },
+   {
+    "case": "not visible -> NOT_FOUND [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d989e14ed1e16e41462",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_FOUND",
+     "message": "That prompt is not in your library."
+    }
+   },
+   {
+    "case": "blank id -> NOT_FOUND [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d999e14ed1e16e414e0",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_FOUND",
+     "message": "That prompt is not in your library."
+    }
+   },
+   {
+    "case": "deployed version, caller 19752 (not legal side) -> NOT_ALLOWED",
+    "runId": "6b0d2ec93811266e948d1594",
+    "workflowId": "6b0d2cc89e14ed1e16e3d925",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Only the legal team can use the prompt library."
+    }
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Prompt Pin",
+  "id": "6b0d2cc99e14ed1e16e3d94d",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "pin [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d769077941300deb0c9",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true
+    }
+   },
+   {
+    "case": "pin second [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d7a9e14ed1e16e40c9a",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true
+    }
+   },
+   {
+    "case": "pin again keeps pinnedAt, no second row [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d7c9e14ed1e16e40cee",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true
+    }
+   },
+   {
+    "case": "not visible -> NOT_FOUND [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d7d9e14ed1e16e40d2d",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_FOUND",
+     "message": "That prompt is not in your library."
+    }
+   },
+   {
+    "case": "non-legal -> NOT_ALLOWED [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2d7e9e14ed1e16e40d6d",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Only the legal team can use the prompt library."
+    }
+   },
+   {
+    "case": "deployed version, caller 19752 (not legal side) -> NOT_ALLOWED",
+    "runId": "6b0d2ec93811266e948d15c1",
+    "workflowId": "6b0d2cc99e14ed1e16e3d94d",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Only the legal team can use the prompt library."
+    }
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Prompt Offer",
+  "id": "6b0d2cca9e14ed1e16e3d9a3",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "check no state, long new text -> show [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2da99e14ed1e16e418dc",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "show": true
+    }
+   },
+   {
+    "case": "short text -> no [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2daa9e14ed1e16e4190f",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "show": false
+    }
+   },
+   {
+    "case": "text equals a visible prompt body -> no [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2dac9e14ed1e16e4195d",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "show": false
+    }
+   },
+   {
+    "case": "dismiss [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2dad9e14ed1e16e41977",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "show": false
+    }
+   },
+   {
+    "case": "check after dismiss -> no [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2dae9e14ed1e16e41995",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "show": false
+    }
+   },
+   {
+    "case": "accept [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2daf9e14ed1e16e419b0",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "show": false
+    }
+   },
+   {
+    "case": "check after accept -> no [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2db09e14ed1e16e419ff",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "show": false
+    }
+   },
+   {
+    "case": "bad action -> BAD_INPUT [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2db29e14ed1e16e41a3d",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "BAD_INPUT",
+     "message": "action must be check, accept or dismiss."
+    }
+   },
+   {
+    "case": "dismissed 20 days ago -> no [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2dc09e14ed1e16e41cee",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "show": false
+    }
+   },
+   {
+    "case": "dismissed 22 days ago -> show [harness (same code, caller = testUid with that user's real roles)]",
+    "runId": "6b0d2dc19e14ed1e16e41df7",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "show": true
+    }
+   },
+   {
+    "case": "deployed version, caller 19752 (not legal side) -> NOT_ALLOWED",
+    "runId": "6b0d2eca3811266e948d15cc",
+    "workflowId": "6b0d2cca9e14ed1e16e3d9a3",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Only the legal team can use the prompt library."
+    }
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "zz LB | Prompt test harness (draft, never deployed)",
+  "id": "6b0d2cd09077941300db9784",
+  "version": 21,
+  "deployedVersion": null,
+  "linkedToSolution": false,
+  "tests": [],
+  "note": "test-only draft: holds each automation in turn with RUN.userId replaced by t.testUid; never deployed, not linked; safe to delete"
+ }
+]

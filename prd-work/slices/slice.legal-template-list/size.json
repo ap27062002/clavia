@@ -1,0 +1,26 @@
+{
+  "slice": "slice.legal-template-list",
+  "decision": "full",
+  "reasons": [
+    "11 confirmed gap rows (max for short path is 3)",
+    "severity ['privacy'] is not all 'normal'",
+    "gap row kind ['access'] changes who may reach a record",
+    "no changed automation has more than 1 caller",
+    "chg.md hits door word(s): [('law or privacy', 'personal'), ('permissions', 'who may')]",
+    "chg.md's change block adds, changes or removes stored shape: ['legal-template', 'legal-template.f.description', 'legal-template.f.field-list', 'legal-template.f.jurisdiction', 'legal-template.f.language', 'legal-template.f.last-updated', 'legal-template.f.owner', 'legal-template.f.status', 'legal-template.f.title', 'legal-template.f.type', 'legal-template.f.versions', 'legal-template.f.live']"
+  ],
+  "gap_row_ids": [
+    "access:legal-template.r.a-non-legal-person-sees-published-and-shared-drafts.templates-list-not-built",
+    "missing-action:legal-template.r.the-list-loads-as-the-intake-list-does.templates-list-not-built",
+    "reader-misses-shape:legal-template.f.owner.templates-list-not-built",
+    "reader-misses-shape:legal-template.f.status.templates-list-not-built",
+    "rule-differs:legal-template.r.a-filter-offers-only-values-in-use-with-counts.templates-list-not-built",
+    "rule-differs:legal-template.r.dates-in-the-list.templates-list-not-built",
+    "rule-differs:legal-template.r.empty-no-templates-yet.templates-list-not-built",
+    "rule-differs:legal-template.r.search-matches-name-type-owner-description-and-language.templates-list-not-built",
+    "rule-differs:legal-template.r.the-default-columns.templates-list-not-built",
+    "rule-differs:legal-template.r.the-status-view-counts.templates-list-not-built",
+    "rule-differs:legal-template.r.the-version-cell.templates-list-not-built"
+  ],
+  "gap_row_count": 11
+}

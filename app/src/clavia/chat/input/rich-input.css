@@ -1,0 +1,68 @@
+/* The copilot box's text, with mention pills inside it, as the chat input prototype draws it
+   (prototype/chat-input-v1/chat-input.html, LB-1562: `.ask #ta.cetx` and `#ta .mp`, with the later
+   rules that override them folded in). Values are the prototype's own. */
+.ri-box {
+  display: block;
+  width: 100%;
+  min-height: 30px;
+  max-height: 168px;
+  margin: 0;
+  padding: 0 10px 4px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: 400 14px/26px var(--ci-font, inherit);
+  color: var(--ci-ink, #191919);
+  caret-color: var(--ci-ink, #191919);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow-y: auto;
+  cursor: text;
+  box-sizing: border-box;
+  transition: height .24s cubic-bezier(.22, 1, .36, 1);
+}
+.ri-box:empty::before { content: attr(data-ph); color: var(--ci-ink-ph, #959595); pointer-events: none; }
+.ri-box[contenteditable="false"] { cursor: default; }
+@media (prefers-reduced-motion: reduce) { .ri-box { transition: none; } }
+
+/* a pill: 22px, a white-to-grey wash with a hairline, its mark and its words; no hover of its own */
+.ri-box .ri-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 3px;
+  padding: 0 9px 0 6px;
+  height: 22px;
+  line-height: 22px;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--ci-ink, #191919);
+  -webkit-text-fill-color: var(--ci-ink, #191919);
+  white-space: nowrap;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f1ef 100%);
+  box-shadow: inset 0 0 0 .5px rgba(24, 26, 30, .16), inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 1.5px rgba(24, 26, 30, .08);
+  user-select: all;
+  cursor: default;
+}
+.ri-box .ri-pill:first-child { margin-left: 0; }
+.ri-box .ri-pill-ic { display: inline-grid; place-items: center; width: 14px; height: 14px; flex: none; }
+.ri-box .ri-pill-ic svg { width: 14px; height: 14px; display: block; filter: drop-shadow(0 .5px .5px rgba(0, 0, 0, .08)); }
+.ri-box .ri-pill-ic:has(.ri-pill-av) { width: 16px; height: 16px; }
+/* a person: their initials on a grey disc */
+.ri-box .ri-pill-av {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e6e6e3;
+  color: var(--ci-ink-2, #474747);
+  font-size: 7.5px;
+  letter-spacing: .02em;
+  font-weight: 500;
+  flex: none;
+}
+.ri-box .ri-pill-t { white-space: nowrap; }

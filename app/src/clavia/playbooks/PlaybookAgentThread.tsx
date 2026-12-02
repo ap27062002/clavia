@@ -48,6 +48,7 @@ import ImportAgentPlaybook from '@/clavia/playbooks/ImportAgentPlaybook'
 import { toPlaybook } from '@/clavia/playbooks/playbookModel'
 import { CURRENT_PLAYBOOK_NOTE, playbookForAgent } from '@/clavia/playbooks/agentPlaybook'
 import PageLoader from '@/clavia/shared/PageLoader'
+import { useGateHoldsMainArea } from '@/clavia/playbooks/gateMainArea'
 import type { ChatCapabilities } from '@/data/chatShare'
 
 /** what a Legal Admin may do in someone else's playbook chat: work in it, never delete, rename or share it (LB-997) */
@@ -57,6 +58,7 @@ import { GUARD_TIMEOUT_MS, useAccessCheckTimedOut, useGiveUpAfter } from '@/clav
 /** The conversation a playbook was last worked in, kept per browser and per person so a reopen reads none. Per person
  * because two people on one browser each have their own chat, and one person's would refuse the other (LB-997 rv3.01). */
 const caseMemory = (playbookKey: string, userId: unknown) => (userId != null ? `${playbookKey}.${String(userId)}` : playbookKey)
+// keep in step with playbookCaseMemory.ts, which forgets a deleted chat here (LB-1171)
 const CASE_KEY = (memory: string) => `lb.playbookCase.${memory}`
 function knownCase(memory: string) {
   try {
@@ -174,8 +176,8 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   // rather than a new empty one. Read once per navigation, never again once it has been sent.
   const unsent = useMemo(() => !wasSent(navKey), [navKey])
   const brief = unsent ? (state as { brief?: string } | null)?.brief : undefined
-  // the files the Create Playbook box sent with it
-  const briefFiles = unsent ? (state as { extra?: ComposerExtra } | null)?.extra?.attachments : undefined
+  // the files, tagged resources and skills the Create Playbook box sent with it
+  const briefExtra = unsent ? (state as { extra?: ComposerExtra } | null)?.extra : undefined
   const asked = params.get('case') ?? undefined
   // the playbook's own chat id, read from its row (null once read with none)
   const { playbook: row, loading: rowLoading } = usePlaybook(isNew ? undefined : playbookKey)
@@ -235,6 +237,8 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   // the chat area spin indefinitely).
   const rawStillResolving = chatId === undefined && !live.current && latest === undefined
   const stillResolving = useGiveUpAfter(rawStillResolving)
+  // the loader drawn in the conversation's place, while the chat is looked up (LB-1418)
+  useGateHoldsMainArea(stillResolving)
 
   // the conversation the copilot reports it is on: its first message has made it, or it was
   // opened on one. Kept on the playbook once, by its owner, while the playbook keeps none
@@ -279,7 +283,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
         // chat already open here (the same route, so this page stays mounted on it) and goes into
         // it — dropped there before, so the button seemed to do nothing (Slack, 20 Nov)
         brief={brief}
-        briefFiles={briefFiles}
+        briefExtra={briefExtra}
         briefKey={navKey}
         onChat={onChat}
         grant={adminMayWorkIn && chatId === adminMayWorkIn ? ADMIN_IN_PLAYBOOK_CHAT : undefined}
@@ -297,7 +301,7 @@ function PlaybookCopilot({
   playbookKey,
   chatId,
   brief,
-  briefFiles,
+  briefExtra,
   briefKey,
   onChat,
   onGone,
@@ -308,7 +312,7 @@ function PlaybookCopilot({
   playbookKey: string
   chatId: string | undefined
   brief: string | undefined
-  briefFiles: ComposerExtra['attachments']
+  briefExtra: ComposerExtra | undefined
   /** the navigation that brought the brief: each one is sent once, a second Send to Clavia too */
   briefKey: string
   onChat: (chatId: string) => void
@@ -322,9 +326,15 @@ function PlaybookCopilot({
   // version, which counts the agent's saves, not ours (PB-07: "v1" beside a playbook at v2)
   // no person words: pbLatestVersion reads only the version numbers, never the owner or an author
   const version = playbook ? pbLatestVersion(toPlaybook(playbook, [], versions, () => '')) : undefined
+  // An archived playbook takes no change, and this chat is how one is asked for (LB-1359)
+  const archived = !isNew && playbook?.status === 'archived'
   const reread = useRereadCaseLists()
   const [canSend, setCanSend] = useState(true)
   const [generating, setGenerating] = useState(false)
+  // What the box's place says, when the composer goes: an archived playbook first, else a person
+  // the chat lets read but not write (LB-1359). Read here and in this order, so a Commenter on an
+  // archived playbook reads the archived line.
+  const shut = archived ? ARCHIVED_CHAT : !canSend ? COMMENTER_CHAT : undefined
   // only when a reply starts or ends: the copilot calls this after every render (see generatingChange).
   // A playbook's conversation carries no tag, so only the untagged reads can have moved: the
   // New Chat reads are left alone, and each list is read again once, not once per tag.
@@ -349,6 +359,9 @@ function PlaybookCopilot({
   const checkTimedOut = useAccessCheckTimedOut(rawHiding, GUARD_TIMEOUT_MS, retryTick)
   const hiding = rawHiding
   const accessCheckFailed = rawHiding && checkTimedOut
+  // the loader, and the page that says the chat could not be checked, are drawn in the
+  // conversation's place: on a narrow window they keep the main area (LB-1418)
+  useGateHoldsMainArea(hiding)
   const retryAccessCheck = () => {
     setHiding(true)
     setRetryTick((n) => n + 1)
@@ -393,6 +406,14 @@ function PlaybookCopilot({
           onCanSend={setCanSend}
           onGone={onGone}
           onHide={setHiding}
+          // the header's quick link (LB-1152): Open <the playbook's name>, the same control the
+          // main chat's header draws, bringing the playbook back beside the chat at its latest
+          // version once it has one. Build with AI's chat names Clavia's playbook, the one the
+          // agent has built, and the link brings that in first, as the reply card does
+          quickLink={{
+            name: isNew ? "Clavia's playbook" : playbook?.name || 'Untitled playbook',
+            open: () => openCard.current?.(),
+          }}
           // "Outputs and files" (LB-229): the playbook this chat works on, opened beside it; Build
           // with AI's, the one Clavia has built, brought in first
           outputs={[
@@ -402,6 +423,8 @@ function PlaybookCopilot({
             },
           ]}
         />
+        {/* the chat stays hidden while its access is checked: the ring and words in its place (LB-571) */}
+        {hiding && !accessCheckFailed && <PageLoader label="Opening this chat…" />}
         <div ref={host} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true" hidden={hiding}>
           <ClaviaAvatars root={host} />
           <SkippedAnswers root={host} />
@@ -421,9 +444,30 @@ function PlaybookCopilot({
         )}
         {/* our composer, with the + menu, dictation and the model picker (LB-229); none for a
             person the chat lets read but not write, and none while access is still being
-            checked, unknown, or could not be checked (fails closed, same as the body above) */}
-        <CopilotDock placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER} hidden={!canSend || hiding} />
-        {brief ? <SendOnce key={briefKey} sentKey={briefKey} text={brief} files={briefFiles} host={host} /> : null}
+            checked, unknown, or could not be checked (fails closed, same as the body above).
+            An archived playbook takes no change, so its chat says so in the box's place and
+            offers no message at all (chat-thread.playbook-thread.r.an-archived-playbooks-chat-takes-no-message,
+            LB-1359) — the shape the templates' chat already uses. A person the chat lets read but
+            not write (a Commenter) is told why in the same place
+            (chat-thread.playbook-thread.r.a-commenter-reads-and-cannot-send, the templates
+            sibling's words). Both follow the composer they replace, down to the access check
+            that hides it (`hidden={!canSend || hiding}` below): while that check is still
+            running, or has failed closed, the box's place says nothing rather than claim
+            `hiding` on an answer nobody has (fi. code.3). */}
+        {shut && !hiding ? (
+          <div className="thread-dock lb-copilot-dock">
+            <div className="pb-shut" role="status">
+              {shut}
+            </div>
+          </div>
+        ) : (
+          <CopilotDock placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER} hidden={!canSend || hiding} />
+        )}
+        {/* the brief goes only where there is a box to take it: an archived playbook's chat has
+            none (LB-1359), and the copilot's own input panel is only hidden by CSS, so SendOnce
+            would still find its textarea and send — the one route the shut box leaves open. A
+            person the chat lets read but not write has no box either, so theirs does not go. */}
+        {!archived && canSend && brief ? <SendOnce key={briefKey} sentKey={briefKey} text={brief} extra={briefExtra} host={host} /> : null}
         <Report onChat={onChat} />
         <ImportAgentPlaybook playbookKey={playbookKey} mountedOn={chatId} generating={generating} openCard={openCard} />
       </CopilotProvider>
@@ -435,6 +479,13 @@ function PlaybookCopilot({
 /** What the access-check failure above says (LB-913 round 4): fails closed, never a guess —
  *  the exact line the coordinator's grid asked for. */
 const ACCESS_CHECK_FAILED = 'This chat could not be checked.'
+/** What an archived playbook's chat says in its box's place (LB-1359): the same sentence the
+ *  templates' chat uses for an archived template, and the playbook cannot be changed until it is
+ *  restored to a draft (obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only). */
+const ARCHIVED_CHAT = 'This playbook is archived. Restore it to a draft to change it.'
+/** What the chat of a person who may read but not send says in its box's place (LB-1359):
+ *  the templates' sibling's words (legal-template.start-editing-with-chat.t.commenter-box). */
+const COMMENTER_CHAT = 'You can comment on this playbook but not change it.'
 
 const PLAYBOOK_ADDONS: CopilotProps['addOns'] = {
   responseActions: {
@@ -476,13 +527,13 @@ function markSent(key: string) {
 function SendOnce({
   sentKey,
   text,
-  files,
+  extra,
   host,
 }: {
   /** the navigation that carried the brief: a reload keeps its state, and must not send it again */
   sentKey: string
   text: string
-  files: ComposerExtra['attachments']
+  extra: ComposerExtra | undefined
   host: React.RefObject<HTMLDivElement | null>
 }) {
   const { sendMessage } = useCopilotActions()
@@ -499,11 +550,17 @@ function SendOnce({
       sent.current = true
       markSent(sentKey)
       clearInterval(t)
-      // a message attachment is the copilot's own FileType for a finished upload
-      sendMessage({ message: text, ...(files?.length ? { attachments: files } : {}) })
+      // a message attachment is the copilot's own FileType for a finished upload; skills and tagged
+      // resources ride as CopilotDock's send carries them (chat-thread.tag-in-an-ask)
+      sendMessage({
+        message: text,
+        ...(extra?.attachments?.length ? { attachments: extra.attachments } : {}),
+        ...(extra?.skillIds?.length ? { skillIds: extra.skillIds } : {}),
+        ...(extra?.mentions?.length ? { referenceMentions: extra.mentions } : {}),
+      } as Parameters<typeof sendMessage>[0])
     }, 30)
     return () => clearInterval(t)
-  }, [sentKey, text, files, host, sendMessage])
+  }, [sentKey, text, extra, host, sendMessage])
   return null
 }
 

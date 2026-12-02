@@ -118,3 +118,32 @@ slice: gaps
 | scan-gaps | Step 1, find.py --only | todo.541226 |
 | scan-gaps | Time and the skill version | todo.860674 |
 | write-prd | K65 | todo.415906 |
+| pm-loop | add-feature (scripts/add_feature.py) | todo.856802 |
+| pm-loop | add-feature (scripts/add_feature.py) | todo.349274 |
+| write-prd | K42 | todo.329819 |
+| write-prd | Way 3 step 6 / CHANGES.md | todo.410883 |
+| write-prd | K65 | todo.221355 |
+| write-prd | K109 | todo.826770 |
+| write-prd | K65 | todo.509737 |
+| write-prd | K03 | todo.463643 |
+| write-prd | K42 | todo.931646 |
+| write-prd | K65 | todo.665283 |
+| scan-gaps | step 3 join (scoped) | todo.846329 |
+| lead-loop | N1/stage 1 code reader | todo.280148 |
+| dev-loop | sync_atlas plan-feature | todo.386768 |
+| dev-loop | sync_atlas plan-feature | todo.647337 |
+| lead-loop | sync | todo.244500 |
+| dev-loop | ticket | todo.687066 |
+| dev-loop | plan-feature | todo.177524 |
+| scan-gaps | find | todo.401829 |
+| next-step | gaps | todo.964765 |
+| dev-loop | check_pr_slice | todo.298580 |
+| scan-gaps | find | todo.969590 |
+| write-prd | split | todo.151287 |
+| write-prd | split | todo.765831 |
+| scan-gaps | Inputs: run the code reader again | todo.789646 |
+| scan-gaps | Step 1 find.py / join.py after a split | todo.503975 |
+| scan-gaps | join.py to_live_id / rename_ids | todo.417837 |
+| scan-gaps | Time and the skill version: stamp gaps.md | todo.245844 |
+| write-prd | K24 | todo.172086 |
+| write-prd | K65 | todo.951239 |

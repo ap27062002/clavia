@@ -1,0 +1,2696 @@
+{
+ "feature": "feat.chat-canvas",
+ "part": "part-1-chat",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.canvas",
+   "state": "empty",
+   "reason": "the frame never opens empty; it opens only with a handle, and a handle with nothing behind it is the deleted-item state (inventory Screen states)"
+  },
+  {
+   "screen": "screen.canvas",
+   "state": "long-content",
+   "reason": "the frame draws no text box of its own; the long name and 12-version menu are read by proof.canvas-long-names-and-many-versions-stay-inside-at-two-widths, and the narrow case reads the header at 1024 and 768"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "empty",
+   "reason": "screen.bot-turn is feat.chat-ask's reply; this feature adds only its artifact card, chip and output card, read by flow cases and proof rows; feat.chat-ask owns this state"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "loading",
+   "reason": "screen.bot-turn is feat.chat-ask's reply; this feature adds only its artifact card, chip and output card, read by flow cases and proof rows; feat.chat-ask owns this state"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "error",
+   "reason": "screen.bot-turn is feat.chat-ask's reply; this feature adds only its artifact card, chip and output card, read by flow cases and proof rows; feat.chat-ask owns this state"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "deleted-item",
+   "reason": "screen.bot-turn is feat.chat-ask's reply; this feature adds only its artifact card, chip and output card, read by flow cases and proof rows; feat.chat-ask owns this state"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "long-content",
+   "reason": "screen.bot-turn is feat.chat-ask's reply; this feature adds only its artifact card, chip and output card, read by flow cases and proof rows; feat.chat-ask owns this state"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "narrow",
+   "reason": "screen.bot-turn is feat.chat-ask's reply; this feature adds only its artifact card, chip and output card, read by flow cases and proof rows; feat.chat-ask owns this state"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "transition",
+   "reason": "screen.bot-turn is feat.chat-ask's reply; this feature adds only its artifact card, chip and output card, read by flow cases and proof rows; feat.chat-ask owns this state"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "keyboard",
+   "reason": "screen.bot-turn is feat.chat-ask's reply; this feature adds only its artifact card, chip and output card, read by flow cases and proof rows; feat.chat-ask owns this state"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "words",
+   "reason": "screen.bot-turn is feat.chat-ask's reply; this feature adds only its artifact card, chip and output card, read by flow cases and proof rows; feat.chat-ask owns this state"
+  },
+  {
+   "screen": "screen.output-panel",
+   "state": "normal",
+   "reason": "ours: not built yet, and no decided rule names this state for the panel (inventory Screen states: error and deleted-item wait on q.canvas-what-a-reload-keeps and q.chat-thread-a-job-input-is-gone; empty cannot arise because a card is drawn only for a thing that exists)"
+  },
+  {
+   "screen": "screen.output-panel",
+   "state": "empty",
+   "reason": "ours: not built yet, and no decided rule names this state for the panel (inventory Screen states: error and deleted-item wait on q.canvas-what-a-reload-keeps and q.chat-thread-a-job-input-is-gone; empty cannot arise because a card is drawn only for a thing that exists)"
+  },
+  {
+   "screen": "screen.output-panel",
+   "state": "loading",
+   "reason": "ours: not built yet, and no decided rule names this state for the panel (inventory Screen states: error and deleted-item wait on q.canvas-what-a-reload-keeps and q.chat-thread-a-job-input-is-gone; empty cannot arise because a card is drawn only for a thing that exists)"
+  },
+  {
+   "screen": "screen.output-panel",
+   "state": "error",
+   "reason": "ours: not built yet, and no decided rule names this state for the panel (inventory Screen states: error and deleted-item wait on q.canvas-what-a-reload-keeps and q.chat-thread-a-job-input-is-gone; empty cannot arise because a card is drawn only for a thing that exists)"
+  },
+  {
+   "screen": "screen.output-panel",
+   "state": "deleted-item",
+   "reason": "ours: not built yet, and no decided rule names this state for the panel (inventory Screen states: error and deleted-item wait on q.canvas-what-a-reload-keeps and q.chat-thread-a-job-input-is-gone; empty cannot arise because a card is drawn only for a thing that exists)"
+  },
+  {
+   "screen": "screen.output-panel",
+   "state": "long-content",
+   "reason": "ours: not built yet, and no decided rule names this state for the panel (inventory Screen states: error and deleted-item wait on q.canvas-what-a-reload-keeps and q.chat-thread-a-job-input-is-gone; empty cannot arise because a card is drawn only for a thing that exists)"
+  },
+  {
+   "screen": "screen.output-panel",
+   "state": "transition",
+   "reason": "ours: not built yet, and no decided rule names this state for the panel (inventory Screen states: error and deleted-item wait on q.canvas-what-a-reload-keeps and q.chat-thread-a-job-input-is-gone; empty cannot arise because a card is drawn only for a thing that exists)"
+  },
+  {
+   "screen": "screen.output-panel",
+   "state": "keyboard",
+   "reason": "ours: not built yet, and no decided rule names this state for the panel (inventory Screen states: error and deleted-item wait on q.canvas-what-a-reload-keeps and q.chat-thread-a-job-input-is-gone; empty cannot arise because a card is drawn only for a thing that exists)"
+  },
+  {
+   "screen": "screen.document-editor",
+   "state": "normal",
+   "reason": "ours: not built yet; the editor's states are read by its proof rows (empty by proof.editor-a-never-reviewed-summary-says-nothing-about-changes, long-content by proof.panel-long-titles-and-many-changes-stay-inside-at-two-widths), and error, deleted-item and keyboard wait on q.canvas-the-export-dialog-keys-and-states, q.chat-thread-a-job-input-is-gone and q.chat-turn-an-output-card-opens-and-closes-its-output"
+  },
+  {
+   "screen": "screen.document-editor",
+   "state": "empty",
+   "reason": "ours: not built yet; the editor's states are read by its proof rows (empty by proof.editor-a-never-reviewed-summary-says-nothing-about-changes, long-content by proof.panel-long-titles-and-many-changes-stay-inside-at-two-widths), and error, deleted-item and keyboard wait on q.canvas-the-export-dialog-keys-and-states, q.chat-thread-a-job-input-is-gone and q.chat-turn-an-output-card-opens-and-closes-its-output"
+  },
+  {
+   "screen": "screen.document-editor",
+   "state": "loading",
+   "reason": "ours: not built yet; the editor's states are read by its proof rows (empty by proof.editor-a-never-reviewed-summary-says-nothing-about-changes, long-content by proof.panel-long-titles-and-many-changes-stay-inside-at-two-widths), and error, deleted-item and keyboard wait on q.canvas-the-export-dialog-keys-and-states, q.chat-thread-a-job-input-is-gone and q.chat-turn-an-output-card-opens-and-closes-its-output"
+  },
+  {
+   "screen": "screen.document-editor",
+   "state": "error",
+   "reason": "ours: not built yet; the editor's states are read by its proof rows (empty by proof.editor-a-never-reviewed-summary-says-nothing-about-changes, long-content by proof.panel-long-titles-and-many-changes-stay-inside-at-two-widths), and error, deleted-item and keyboard wait on q.canvas-the-export-dialog-keys-and-states, q.chat-thread-a-job-input-is-gone and q.chat-turn-an-output-card-opens-and-closes-its-output"
+  },
+  {
+   "screen": "screen.document-editor",
+   "state": "deleted-item",
+   "reason": "ours: not built yet; the editor's states are read by its proof rows (empty by proof.editor-a-never-reviewed-summary-says-nothing-about-changes, long-content by proof.panel-long-titles-and-many-changes-stay-inside-at-two-widths), and error, deleted-item and keyboard wait on q.canvas-the-export-dialog-keys-and-states, q.chat-thread-a-job-input-is-gone and q.chat-turn-an-output-card-opens-and-closes-its-output"
+  },
+  {
+   "screen": "screen.document-editor",
+   "state": "long-content",
+   "reason": "ours: not built yet; the editor's states are read by its proof rows (empty by proof.editor-a-never-reviewed-summary-says-nothing-about-changes, long-content by proof.panel-long-titles-and-many-changes-stay-inside-at-two-widths), and error, deleted-item and keyboard wait on q.canvas-the-export-dialog-keys-and-states, q.chat-thread-a-job-input-is-gone and q.chat-turn-an-output-card-opens-and-closes-its-output"
+  },
+  {
+   "screen": "screen.document-editor",
+   "state": "narrow",
+   "reason": "ours: not built yet; the editor's states are read by its proof rows (empty by proof.editor-a-never-reviewed-summary-says-nothing-about-changes, long-content by proof.panel-long-titles-and-many-changes-stay-inside-at-two-widths), and error, deleted-item and keyboard wait on q.canvas-the-export-dialog-keys-and-states, q.chat-thread-a-job-input-is-gone and q.chat-turn-an-output-card-opens-and-closes-its-output"
+  },
+  {
+   "screen": "screen.document-editor",
+   "state": "transition",
+   "reason": "ours: not built yet; the editor's states are read by its proof rows (empty by proof.editor-a-never-reviewed-summary-says-nothing-about-changes, long-content by proof.panel-long-titles-and-many-changes-stay-inside-at-two-widths), and error, deleted-item and keyboard wait on q.canvas-the-export-dialog-keys-and-states, q.chat-thread-a-job-input-is-gone and q.chat-turn-an-output-card-opens-and-closes-its-output"
+  },
+  {
+   "screen": "screen.document-editor",
+   "state": "keyboard",
+   "reason": "ours: not built yet; the editor's states are read by its proof rows (empty by proof.editor-a-never-reviewed-summary-says-nothing-about-changes, long-content by proof.panel-long-titles-and-many-changes-stay-inside-at-two-widths), and error, deleted-item and keyboard wait on q.canvas-the-export-dialog-keys-and-states, q.chat-thread-a-job-input-is-gone and q.chat-turn-an-output-card-opens-and-closes-its-output"
+  },
+  {
+   "screen": "screen.thread-screen",
+   "state": "normal",
+   "reason": "screen.thread-screen is the conversation, owned by feat.chat-ask and feat.chat-threads; this feature adds only the Open <name> shortcut, read by qa.flow.chat-canvas.reopen-from-the-header-shortcut"
+  },
+  {
+   "screen": "screen.thread-screen",
+   "state": "empty",
+   "reason": "screen.thread-screen is the conversation, owned by feat.chat-ask and feat.chat-threads; this feature adds only the Open <name> shortcut, read by qa.flow.chat-canvas.reopen-from-the-header-shortcut"
+  },
+  {
+   "screen": "screen.thread-screen",
+   "state": "loading",
+   "reason": "screen.thread-screen is the conversation, owned by feat.chat-ask and feat.chat-threads; this feature adds only the Open <name> shortcut, read by qa.flow.chat-canvas.reopen-from-the-header-shortcut"
+  },
+  {
+   "screen": "screen.thread-screen",
+   "state": "error",
+   "reason": "screen.thread-screen is the conversation, owned by feat.chat-ask and feat.chat-threads; this feature adds only the Open <name> shortcut, read by qa.flow.chat-canvas.reopen-from-the-header-shortcut"
+  },
+  {
+   "screen": "screen.thread-screen",
+   "state": "deleted-item",
+   "reason": "screen.thread-screen is the conversation, owned by feat.chat-ask and feat.chat-threads; this feature adds only the Open <name> shortcut, read by qa.flow.chat-canvas.reopen-from-the-header-shortcut"
+  },
+  {
+   "screen": "screen.thread-screen",
+   "state": "long-content",
+   "reason": "screen.thread-screen is the conversation, owned by feat.chat-ask and feat.chat-threads; this feature adds only the Open <name> shortcut, read by qa.flow.chat-canvas.reopen-from-the-header-shortcut"
+  },
+  {
+   "screen": "screen.thread-screen",
+   "state": "narrow",
+   "reason": "screen.thread-screen is the conversation, owned by feat.chat-ask and feat.chat-threads; this feature adds only the Open <name> shortcut, read by qa.flow.chat-canvas.reopen-from-the-header-shortcut"
+  },
+  {
+   "screen": "screen.thread-screen",
+   "state": "transition",
+   "reason": "screen.thread-screen is the conversation, owned by feat.chat-ask and feat.chat-threads; this feature adds only the Open <name> shortcut, read by qa.flow.chat-canvas.reopen-from-the-header-shortcut"
+  },
+  {
+   "screen": "screen.thread-screen",
+   "state": "keyboard",
+   "reason": "screen.thread-screen is the conversation, owned by feat.chat-ask and feat.chat-threads; this feature adds only the Open <name> shortcut, read by qa.flow.chat-canvas.reopen-from-the-header-shortcut"
+  },
+  {
+   "screen": "screen.thread-screen",
+   "state": "words",
+   "reason": "screen.thread-screen is the conversation, owned by feat.chat-ask and feat.chat-threads; this feature adds only the Open <name> shortcut, read by qa.flow.chat-canvas.reopen-from-the-header-shortcut"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "normal",
+   "reason": "the Playbooks list is feat.playbooks-list's screen; this feature only opens a playbook from it, read by the ui loading and error cases and the access back case on screen.canvas"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "empty",
+   "reason": "the Playbooks list is feat.playbooks-list's screen; this feature only opens a playbook from it, read by the ui loading and error cases and the access back case on screen.canvas"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "loading",
+   "reason": "the Playbooks list is feat.playbooks-list's screen; this feature only opens a playbook from it, read by the ui loading and error cases and the access back case on screen.canvas"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "error",
+   "reason": "the Playbooks list is feat.playbooks-list's screen; this feature only opens a playbook from it, read by the ui loading and error cases and the access back case on screen.canvas"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "deleted-item",
+   "reason": "the Playbooks list is feat.playbooks-list's screen; this feature only opens a playbook from it, read by the ui loading and error cases and the access back case on screen.canvas"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "long-content",
+   "reason": "the Playbooks list is feat.playbooks-list's screen; this feature only opens a playbook from it, read by the ui loading and error cases and the access back case on screen.canvas"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "narrow",
+   "reason": "the Playbooks list is feat.playbooks-list's screen; this feature only opens a playbook from it, read by the ui loading and error cases and the access back case on screen.canvas"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "transition",
+   "reason": "the Playbooks list is feat.playbooks-list's screen; this feature only opens a playbook from it, read by the ui loading and error cases and the access back case on screen.canvas"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "keyboard",
+   "reason": "the Playbooks list is feat.playbooks-list's screen; this feature only opens a playbook from it, read by the ui loading and error cases and the access back case on screen.canvas"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "words",
+   "reason": "the Playbooks list is feat.playbooks-list's screen; this feature only opens a playbook from it, read by the ui loading and error cases and the access back case on screen.canvas"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "normal",
+   "reason": "Projects is a hidden section this phase, so its address opens New Chat and no person reaches the page (book.screens-part-1-chat, screen.project-page row)"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "empty",
+   "reason": "Projects is a hidden section this phase, so its address opens New Chat and no person reaches the page (book.screens-part-1-chat, screen.project-page row)"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "loading",
+   "reason": "Projects is a hidden section this phase, so its address opens New Chat and no person reaches the page (book.screens-part-1-chat, screen.project-page row)"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "error",
+   "reason": "Projects is a hidden section this phase, so its address opens New Chat and no person reaches the page (book.screens-part-1-chat, screen.project-page row)"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "deleted-item",
+   "reason": "Projects is a hidden section this phase, so its address opens New Chat and no person reaches the page (book.screens-part-1-chat, screen.project-page row)"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "long-content",
+   "reason": "Projects is a hidden section this phase, so its address opens New Chat and no person reaches the page (book.screens-part-1-chat, screen.project-page row)"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "narrow",
+   "reason": "Projects is a hidden section this phase, so its address opens New Chat and no person reaches the page (book.screens-part-1-chat, screen.project-page row)"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "transition",
+   "reason": "Projects is a hidden section this phase, so its address opens New Chat and no person reaches the page (book.screens-part-1-chat, screen.project-page row)"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "keyboard",
+   "reason": "Projects is a hidden section this phase, so its address opens New Chat and no person reaches the page (book.screens-part-1-chat, screen.project-page row)"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "words",
+   "reason": "Projects is a hidden section this phase, so its address opens New Chat and no person reaches the page (book.screens-part-1-chat, screen.project-page row)"
+  },
+  {
+   "screen": "screen.playbook-chat",
+   "state": "normal",
+   "reason": "the playbook chat is feat.playbooks-build's screen; this feature only uses its reply card, read by proof.canvas-a-reply-card-ties-the-canvas-to-its-conversation and qa.ui.chat-canvas.bot-turn-active-card-closes-the-canvas"
+  },
+  {
+   "screen": "screen.playbook-chat",
+   "state": "empty",
+   "reason": "the playbook chat is feat.playbooks-build's screen; this feature only uses its reply card, read by proof.canvas-a-reply-card-ties-the-canvas-to-its-conversation and qa.ui.chat-canvas.bot-turn-active-card-closes-the-canvas"
+  },
+  {
+   "screen": "screen.playbook-chat",
+   "state": "loading",
+   "reason": "the playbook chat is feat.playbooks-build's screen; this feature only uses its reply card, read by proof.canvas-a-reply-card-ties-the-canvas-to-its-conversation and qa.ui.chat-canvas.bot-turn-active-card-closes-the-canvas"
+  },
+  {
+   "screen": "screen.playbook-chat",
+   "state": "error",
+   "reason": "the playbook chat is feat.playbooks-build's screen; this feature only uses its reply card, read by proof.canvas-a-reply-card-ties-the-canvas-to-its-conversation and qa.ui.chat-canvas.bot-turn-active-card-closes-the-canvas"
+  },
+  {
+   "screen": "screen.playbook-chat",
+   "state": "deleted-item",
+   "reason": "the playbook chat is feat.playbooks-build's screen; this feature only uses its reply card, read by proof.canvas-a-reply-card-ties-the-canvas-to-its-conversation and qa.ui.chat-canvas.bot-turn-active-card-closes-the-canvas"
+  },
+  {
+   "screen": "screen.playbook-chat",
+   "state": "long-content",
+   "reason": "the playbook chat is feat.playbooks-build's screen; this feature only uses its reply card, read by proof.canvas-a-reply-card-ties-the-canvas-to-its-conversation and qa.ui.chat-canvas.bot-turn-active-card-closes-the-canvas"
+  },
+  {
+   "screen": "screen.playbook-chat",
+   "state": "narrow",
+   "reason": "the playbook chat is feat.playbooks-build's screen; this feature only uses its reply card, read by proof.canvas-a-reply-card-ties-the-canvas-to-its-conversation and qa.ui.chat-canvas.bot-turn-active-card-closes-the-canvas"
+  },
+  {
+   "screen": "screen.playbook-chat",
+   "state": "transition",
+   "reason": "the playbook chat is feat.playbooks-build's screen; this feature only uses its reply card, read by proof.canvas-a-reply-card-ties-the-canvas-to-its-conversation and qa.ui.chat-canvas.bot-turn-active-card-closes-the-canvas"
+  },
+  {
+   "screen": "screen.playbook-chat",
+   "state": "keyboard",
+   "reason": "the playbook chat is feat.playbooks-build's screen; this feature only uses its reply card, read by proof.canvas-a-reply-card-ties-the-canvas-to-its-conversation and qa.ui.chat-canvas.bot-turn-active-card-closes-the-canvas"
+  },
+  {
+   "screen": "screen.playbook-chat",
+   "state": "words",
+   "reason": "the playbook chat is feat.playbooks-build's screen; this feature only uses its reply card, read by proof.canvas-a-reply-card-ties-the-canvas-to-its-conversation and qa.ui.chat-canvas.bot-turn-active-card-closes-the-canvas"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.chat-canvas.canvas-docked-default-width",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.canvas",
+   "action": "canvas.open-playbook",
+   "state": "normal",
+   "title": "A playbook docked beside its conversation opens at 70% of the main area, with Full screen and Close and no Back to Playbooks",
+   "description": "This is the canvas a lawyer works in every time Edit with chat docks a playbook. If it opens too narrow, too wide, or with the list canvas's header, the conversation and the playbook cannot be read together.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "read the canvas column's width, the main area's width and the canvas header"
+   ],
+   "expected": [
+    "screen: the canvas column is min(70% of the main area, main area minus 360) pixels wide, within 2 pixels, and the conversation column is the rest less the 7-pixel line",
+    "screen: the header holds a control named Full screen and one named Close, and no control named Back to Playbooks",
+    "screen: the header lead shows the playbook's kind mark where the Back arrow would be",
+    "fail if: the canvas opens full screen, the header shows Back to Playbooks, or the width differs from the formula by more than 2 pixels"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas",
+     "quote": "The canvas opens at 70% of the main area"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+     "quote": "shows the playbook's kind mark where the arrow would be"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.canvas.full-screen",
+     "quote": "the canvas header, on both kinds, and not drawn at all on a playbook opened from a list"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-edit-with-chat-moves-the-canvas-to-the-playbooks-conversation"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-canvas.canvas-older-version-shows-no-banner",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.canvas",
+   "action": "canvas.set-version",
+   "state": "normal",
+   "title": "Reading an older version of an owned playbook shows no banner and no Back to latest",
+   "description": "The book settled that an older version is read-only and nothing more. The code draws a 'Viewing v<n> · read-only' banner with Back to latest; this case catches that difference on the docked canvas, which the proof row reads only for the tag and the boxes. Reviewer: the old code oracle (app/src/clavia/artifact/viewers/PlaybookArtifact.tsx \"an older version says which one it is, with the way back to the playbook\") described what the code does against the rule, so it was moved here; the book rule alone decides.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks",
+    "the playbook is published with a link name so it can take versions"
+   ],
+   "steps": [
+    "make 2 more versions of the playbook by publishing it twice with a link name, so the version switcher has at least 3 versions",
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "press Switch version (the button whose aria-label is 'Switch version', with v<n> on its face) in the canvas header and pick the last item in the version menu, the oldest"
+   ],
+   "expected": [
+    "screen: the version tag reads the oldest version's v<n>",
+    "screen: no element with role=status under the canvas header holds the words 'read-only' or 'Viewing v', and no button reads Back to latest or Restore this version",
+    "fail if: a banner, a Back to latest or a restore control shows on the older version"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.set-version.r.an-older-version-is-read-only",
+     "quote": "show no banner, no way back and no restore beside it"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-older-version-is-read-only-for-the-owner"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-canvas.canvas-loading-from-the-list-address",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.canvas",
+   "action": "canvas.open-playbook",
+   "state": "loading",
+   "title": "A playbook opened from its list address under a held read shows the grey frame with Opening the playbook…, not a blank or a spinner",
+   "description": "Opening /playbooks/<key> is the most common way a playbook reaches the canvas. The proof row holds the read on the reply-card path; this reads the same held state on the full-screen list path, and checks a quick read does not flash the frame.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks and search the playbook so its row is on screen",
+    "set the driver to hold every playbook read for 3 s",
+    "open the row",
+    "read the canvas every 250 ms during the hold",
+    "release the reads, then open the row again with no hold and read the canvas every 20 ms for 400 ms"
+   ],
+   "expected": [
+    "screen: at every reading during the hold the canvas fills the main area and shows the grey frame with the words 'Opening the playbook…' on the sheet",
+    "screen: after the hold the playbook's own name and its 2 clauses replace the frame with no blank reading between",
+    "screen: on the quick read the frame's computed opacity stays 1 at every reading and no reading shows an empty canvas",
+    "fail if: a blank canvas, a spinner, a raw key, 'This playbook no longer exists.' or the blocked page shows while the read is held"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.canvas.k.before-first-answer",
+     "quote": "in grey with \"Opening the playbook…\" on the sheet"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.playbooks-list-screen.open-playbook",
+     "quote": "puts that playbook in the canvas, full screen and marked as from a list"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-a-held-read-says-opening-and-a-failed-read-says-could-not-be-loaded"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-canvas.canvas-error-failed-read-on-the-list-address",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.canvas",
+   "action": "canvas.open-playbook",
+   "state": "error",
+   "title": "A failed playbook read on the list address says This playbook could not be loaded. and keeps the canvas open",
+   "description": "A lost connection while opening a playbook from the list must say what went wrong. A gone message or a blank here sends a lawyer looking for a playbook that still exists.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks and search the playbook so its row is on screen",
+    "set the driver to fail every playbook read as a lost connection",
+    "open the row",
+    "read the canvas every 500 ms for 10 s"
+   ],
+   "expected": [
+    "screen: the canvas fills the main area and its sheet reads exactly 'This playbook could not be loaded. Check your connection and try again.'",
+    "screen: at every reading for 10 s the canvas stays open, with Back to Playbooks and Close in its header",
+    "fail if: the canvas says 'This playbook no longer exists.', shows the blocked page, a blank or a raw key, or closes by itself"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "proof.canvas-a-held-read-says-opening-and-a-failed-read-says-could-not-be-loaded",
+     "quote": "This playbook could not be loaded."
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.r.the-frame-never-checks-what-it-points-at",
+     "quote": "says on screen which of a failed read, a read still running, a record that is not there"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/artifact/viewers/PlaybookArtifact.tsx",
+     "quote": "This playbook could not be loaded. Check your connection and try again."
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-a-held-read-says-opening-and-a-failed-read-says-could-not-be-loaded"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-canvas.canvas-deleted-playbook-beside-its-conversation",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.canvas",
+   "action": "canvas.open-playbook",
+   "state": "deleted-item",
+   "title": "A playbook deleted in another tab reads as gone in the docked canvas after its conversation reloads",
+   "description": "A lawyer can delete a playbook while its conversation is open elsewhere. The canvas beside that conversation must say the playbook is gone, not draw stale clauses or a blank column.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "in a second tab, open /playbooks, open the row's menu on the playbook and Delete it, and confirm",
+    "in the first tab, reload /chat/pb-ses-<its key>",
+    "read the canvas every 500 ms for 10 s"
+   ],
+   "expected": [
+    "screen: the canvas sits beside the conversation and says 'This playbook no longer exists.'",
+    "screen: at every reading for 10 s the canvas is still open with those words and no clause text",
+    "fail if: the canvas shows the playbook's clauses, a blank column, a raw key, 'could not be loaded', or closes by itself"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-playbook~canvas.l.playbook",
+     "quote": "the canvas keeps the handle and the panel says the playbook is gone"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.open-playbook.t.gone",
+     "quote": "This playbook no longer exists."
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-a-deleted-playbooks-address-opens-and-says-it-is-gone"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1 (deleted by the case itself)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-canvas.canvas-narrow-1024-and-768",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.canvas",
+   "action": "canvas.set-width",
+   "state": "narrow",
+   "title": "At 1024 the docked canvas sits beside the conversation; at 768 it takes the whole main area, and its header controls stay whole at both",
+   "description": "Laptops at 1024 and tablets at 768 are real widths for lawyers. Above 1000 pixels the conversation must stay readable beside the canvas; at or below it the canvas covers the conversation. No header control may be clipped at either.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "set the window to 1024 x 800",
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "read the column widths and the header controls' boxes",
+    "set the window to 768 x 1024 and read them again"
+   ],
+   "expected": [
+    "screen: at 1024 the conversation column is at least 360 pixels wide and the canvas column at least 380",
+    "screen: at 768 the conversation column is 0 pixels wide and the canvas fills the main area",
+    "screen: at both widths Full screen and Close are wholly inside the header box and the document has no horizontal scroll",
+    "fail if: at 1024 the conversation is hidden or under 360 pixels, at 768 any of the conversation shows, or a header control is cut"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.r.on-a-narrow-window-it-covers-the-conversation",
+     "quote": "the window is 1000 pixels wide or less"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.set-width.r.neither-side-may-be-squeezed-away",
+     "quote": "keeping the canvas at least 380 pixels wide and leaving the conversation at least 360 pixels"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-a-narrow-window-covers-the-conversation"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-canvas.canvas-open-and-close-move-once",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.canvas",
+   "action": "canvas.set-expanded",
+   "state": "transition",
+   "title": "Docking, full screen and Close each move the columns once, with no jump, and focus lands somewhere a keyboard user can go on from",
+   "description": "The columns slide when the canvas opens, goes full screen and closes. A double draw or a jump reads as broken; focus left on a removed button strands a keyboard user. The book names neither, so a failure is a PM finding.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "read the main grid's column widths every 16 ms for 600 ms after the canvas docks",
+    "press Full screen and read the same for 600 ms",
+    "press Exit full screen and read the same",
+    "press Close and read the same, then read document.activeElement"
+   ],
+   "expected": [
+    "screen: across each 600 ms window the conversation column's width moves in one direction only and settles once, with no reading going back the other way",
+    "screen: no reading shows both the conversation and the canvas at 0 pixels",
+    "screen: after Close, document.activeElement is not <body> and is inside the conversation (the composer or the conversation's header)",
+    "fail if: a column width reverses mid-move, the canvas draws twice, or focus is left on <body> after Close"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/clavia.css",
+     "quote": "transition: grid-template-columns 260ms var(--ease);"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-canvas.canvas-tab-reaches-the-line",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.canvas",
+   "action": "canvas.set-width",
+   "state": "keyboard",
+   "title": "Tab reaches the resize line, which is announced as a separator named Resize artifact panel and shows its focus",
+   "description": "A keyboard user must be able to find the resize line before the arrow keys can move it. The proof row moves the line; this reads its role, name and focus ring.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "press Tab from the canvas header's last control until the line between the conversation and the canvas has the focus"
+   ],
+   "expected": [
+    "screen: the focused element has role=separator, aria-orientation=vertical and aria-label 'Resize artifact panel'",
+    "screen: while focused, the line's ::after computed background differs from its unfocused one",
+    "fail if: Tab never reaches the line, or its role or name differ"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.set-width.t.separator",
+     "quote": "Resize artifact panel, announced as a separator the person can focus"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.canvas.resize",
+     "quote": "Resize artifact panel (the aria-label); it shows no words"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-the-keyboard-moves-the-line"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-canvas.canvas-header-words",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.canvas",
+   "action": "canvas.close",
+   "state": "words",
+   "title": "The canvas header's words match the book on both ways in: Back to Playbooks, Edit with chat and Close over the list; Full screen, Exit full screen and Close beside the conversation",
+   "description": "These are the only words the frame itself shows. A renamed control breaks every test and help text that names it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1' and open its row",
+    "read the aria-label and title of each header control",
+    "press Edit with chat",
+    "read them again, press Full screen, read the toggle again"
+   ],
+   "expected": [
+    "screen: over the list the lead button's aria-label and title read exactly 'Back to Playbooks', a button reads exactly 'Edit with chat', and the last reads exactly 'Close'",
+    "screen: beside the conversation the toggle reads exactly 'Full screen', then exactly 'Exit full screen' after the press, and Close reads exactly 'Close'",
+    "fail if: any label differs by a letter, or a list canvas draws Full screen"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.canvas.back",
+     "quote": "Back to Playbooks (the aria-label and the title)"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.set-expanded.t.toggle",
+     "quote": "Full screen, and Exit full screen once it is"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.canvas.close",
+     "quote": "Close (the aria-label and the title)"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-canvas.bot-turn-active-card-closes-the-canvas",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.bot-turn",
+   "action": "canvas.open-playbook",
+   "state": "normal",
+   "title": "A reply's card whose thing is already open shows pressed, and a press on it closes the canvas",
+   "description": "The code makes the card of what is open a toggle: pressed state on, and a press closes the canvas. The book's step says only that the card opens the thing, so whether a press may close it is a PM question. Reviewer: the old code oracle (app/src/clavia/chat/ThreadScreen.tsx \"the card of what is already open beside the chat closes it\") decided the toggle, which no book row holds; replaced by judgement, review stays pm.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open the playbook's own conversation (/chat/pb-ses-<its key>) and ask Add a clause on Data protection QA test only - chat-canvas - PB-1. so a reply carries a card for the playbook",
+    "press the card under the reply",
+    "read the card's aria-pressed",
+    "press the card again"
+   ],
+   "expected": [
+    "screen: after the first press the canvas holds the playbook and the card has aria-pressed='true'",
+    "screen: after the second press the canvas is either still open on the playbook (the book's step) or closed (the code); record which",
+    "fail if: the first press does not open the playbook beside the conversation"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.chat-canvas.step.open-from-a-card",
+     "quote": "press the card on a reply to open the thing beside the conversation"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-a-reply-card-ties-the-canvas-to-its-conversation"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-canvas.output-panel-narrow-at-the-960-line",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.output-panel",
+   "action": "canvas.lay-out-the-chat-and-the-panel",
+   "state": "narrow",
+   "title": "The output panel is a sheet at 959 pixels and a column beside the chat at 961",
+   "description": "The book draws the line at 960 pixels. The proof reads 820 and 1440; this reads either side of the line itself, where an off-by-one shows. Not built yet: the run marks it not-run until the panel ships.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "a conversation where Clavia has made a redline of a test NDA, named 'QA test only - chat-canvas - NDA'"
+   ],
+   "steps": [
+    "open a conversation whose reply carries a redline output card",
+    "press the card",
+    "set the window to 959 x 900 and read the rail and the panel",
+    "set it to 961 x 900 and read them again"
+   ],
+   "expected": [
+    "screen: at 959 the rail is hidden and the panel fills the screen as a sheet",
+    "screen: at 961 the rail shows and the chat column is between 360 and 520 pixels wide beside the panel",
+    "fail if: either width shows the other layout"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.lay-out-the-chat-and-the-panel.r.below-960-pixels-the-panel-takes-the-screen",
+     "quote": "the window is narrower than 960 pixels"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.lay-out-the-chat-and-the-panel.r.the-chat-narrows-and-the-panel-takes-the-rest",
+     "quote": "never below 360 nor above 520 pixels"
+    }
+   ],
+   "covers_proof": [
+    "proof.panel-a-narrow-window-shows-the-panel-as-a-sheet"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - NDA",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-canvas.output-panel-header-words",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.output-panel",
+   "action": "canvas.lay-out-the-chat-and-the-panel",
+   "state": "words",
+   "title": "The output panel's header reads Expand and Close on every kind",
+   "description": "Expand and Close are the panel's only frame controls. Not built yet.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "a conversation where Clavia has made a redline and a memo of 'QA test only - chat-canvas - NDA'"
+   ],
+   "steps": [
+    "open a conversation whose reply carries a redline output card and a memo output card",
+    "press the redline's card and read the panel header",
+    "press the memo's card and read it again",
+    "press Expand and read the control's label"
+   ],
+   "expected": [
+    "screen: on both kinds the header holds a control reading exactly 'Expand' and one reading exactly 'Close'",
+    "screen: after Expand the control in Expand's place no longer reads 'Expand', and a press on it puts the chat back beside the panel with the chat column between 360 and 520 pixels wide",
+    "fail if: a kind lacks Expand or Close, or either label differs"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.output-panel.expand",
+     "quote": "Expand, or the way back once the panel is full width"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.output-panel",
+     "quote": "Its header holds Expand and Close on every kind"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.lay-out-the-chat-and-the-panel.r.the-chat-narrows-and-the-panel-takes-the-rest",
+     "quote": "never below 360 nor above 520 pixels"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - NDA",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-canvas.document-editor-menu-words",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.document-editor",
+   "action": "canvas.export-a-document",
+   "state": "words",
+   "title": "The document editor's header, More menu and Export menu read the book's words in the book's order",
+   "description": "Lawyers find Accept all or Word, clean by its label. Not built yet.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "a conversation where Clavia has made a redline of 'QA test only - chat-canvas - NDA'"
+   ],
+   "steps": [
+    "open a conversation whose reply carries a redline output card and press it",
+    "read the editor header's controls",
+    "open More and read its items",
+    "open Export and read its items"
+   ],
+   "expected": [
+    "screen: the header reads Context, Tag, Export, More, Expand and Close",
+    "screen: More lists exactly Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review, in that order",
+    "screen: Export lists Word, with the tracked changes; Word, clean; and PDF",
+    "fail if: an item is missing, renamed or out of order"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.document-editor",
+     "quote": "its header holds Context, Tag, Export, More, Expand and Close"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.document-editor.more-accept-all",
+     "quote": "More menu: Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review."
+    },
+    {
+     "kind": "book",
+     "ref": "screen.document-editor.export-word-tracked",
+     "quote": "Word, with the tracked changes"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - NDA",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.journey-list-chat-resize-full-close",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.open-playbook",
+   "state": "happy",
+   "title": "End to end: open from the list, Edit with chat, drag the line, full screen and back, Close",
+   "description": "The whole frame in one sitting, the way a lawyer uses it. Each step is proved alone; this checks they hold in a row, with each step starting from the state the last one left.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1' and open its row",
+    "press Edit with chat",
+    "drag the line until the canvas is 600 pixels wide and let go",
+    "press Full screen",
+    "press Exit full screen",
+    "press Close"
+   ],
+   "expected": [
+    "screen: after the row press the canvas fills the main area at /playbooks/<its key> with Back to Playbooks",
+    "screen: after Edit with chat the address is /chat/pb-ses-<its key> and the canvas is beside the conversation",
+    "screen: after the drag the canvas is 600 pixels wide; after Full screen the conversation column is 0 pixels; after Exit full screen the canvas is 600 pixels again",
+    "screen: after Close no canvas is open, the address is still /chat/pb-ses-<its key>, and the conversation has the whole main area",
+    "fail if: any step leaves the state of the step before it, the width is lost across full screen, or Close navigates away"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-playbook.r.edit-with-chat-moves-the-canvas-to-the-conversation",
+     "quote": "so the canvas survives the move that would otherwise close it"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.set-expanded.r.the-same-control-puts-it-back",
+     "quote": "put it back beside the conversation"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.close",
+     "quote": "so the conversation has the whole of the main area again"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-full-screen-and-back-with-one-control",
+    "proof.canvas-edit-with-chat-moves-the-canvas-to-the-playbooks-conversation"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.reopen-from-the-header-shortcut",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.thread-screen",
+   "action": "canvas.open-playbook",
+   "state": "happy",
+   "title": "After Close, the conversation header's Open <name> shortcut brings the playbook back beside the conversation",
+   "description": "Closing the canvas to read the conversation and bringing it back is the feature's second step. If the shortcut is missing or opens the playbook full screen, the lawyer has to leave and come back.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open the playbook's own conversation and ask Add a clause on Data protection QA test only - chat-canvas - PB-1. so a reply carries a card for the playbook",
+    "press Close on the canvas",
+    "press the header control whose aria-label is 'Open <the playbook's name>'"
+   ],
+   "expected": [
+    "screen: after Close no canvas is open",
+    "screen: after the shortcut the playbook is in the canvas beside the conversation, at the latest version, and the address has not changed",
+    "fail if: no shortcut is drawn once the conversation has carded the playbook, or it opens the playbook full screen or on another page"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.chat-canvas.step.reopen",
+     "quote": "bring the canvas back after closing it"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.thread-screen.artifact-shortcut",
+     "quote": "Open <the thing's name> (the aria-label)"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.legal-admin-not-owner-gets-no-edit-with-chat",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.open-playbook",
+   "state": "not-allowed",
+   "title": "A Legal Admin who does not own the playbook sees it over the list with no Edit with chat",
+   "description": "Edit with chat is the owner's alone. A bare Legal Admin may see every playbook but must not be handed the owner's conversation. The proof row checks a lawyer viewer; this checks the admin, whom the code treats apart.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin (actor.legal-admin) through the driver's login command",
+    "'QA test only - chat-canvas - PB-1' is owned by actor.lawyer and is not owned by the admin"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1' and open its row",
+    "read the canvas header"
+   ],
+   "expected": [
+    "screen: the canvas draws the playbook full screen with Back to Playbooks and Close",
+    "screen: no control reading 'Edit with chat' is drawn in the header",
+    "fail if: Edit with chat is drawn, or the canvas shows the blocked page"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.canvas.edit-with-chat",
+     "quote": "Only the owner sees it; for anyone else it is not drawn at all"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.open-playbook.r.edit-with-chat-moves-the-canvas-to-the-conversation",
+     "quote": "offer them no Edit with Chat at all"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-a-non-owner-gets-no-edit-with-chat"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.never-made-key-says-gone",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.open-playbook",
+   "state": "not-found",
+   "title": "A playbook address with a key that never existed opens the canvas and says This playbook no longer exists.",
+   "description": "A mistyped or stale link is the common not-found. The agreed proof uses a deleted key; a key that never existed must read the same way, not as a blank or an error page.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /playbooks/qa-test-only-chat-canvas-never-made",
+    "read the canvas every 500 ms for 10 s"
+   ],
+   "expected": [
+    "screen: the canvas fills the main area and says 'This playbook no longer exists.'",
+    "screen: at every reading the canvas stays open with Back to Playbooks",
+    "fail if: a blank page, a raw key, an error page, the blocked page or 'could not be loaded' shows, or the canvas closes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-playbook.t.gone",
+     "quote": "This playbook no longer exists."
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.r.the-frame-never-checks-what-it-points-at",
+     "quote": "check that a record with that handle exists or that the person may read it"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-a-deleted-playbooks-address-opens-and-says-it-is-gone"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.right-button-drag-moves-nothing",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.set-width",
+   "state": "bad-input",
+   "title": "A drag on the line with the right or middle mouse button moves nothing and keeps no width",
+   "description": "Only a primary-button drag should resize. The book does not say which buttons drag, so a failure is a PM finding. Reviewer: the old code oracle (app/src/clavia/shared/splitDrag.ts \"if (e.button !== 0) return\") decided the behaviour; removed, judgement alone, review pm.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "read the canvas width",
+    "press the right mouse button on the line, move 200 pixels left and let go",
+    "do the same with the middle button"
+   ],
+   "expected": [
+    "screen: after each drag the canvas width equals the width read before, within 1 pixel",
+    "screen: no context menu is left open over the canvas",
+    "fail if: either drag changes the width"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.one-version-has-no-switcher",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.set-version",
+   "state": "empty-input",
+   "title": "A playbook with one version shows no Switch version control beside the conversation",
+   "description": "With nothing to switch to, a switcher is a dead control. The book draws it only from two versions.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks",
+    "the playbook has never been published, so it has one version"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "read the canvas header"
+   ],
+   "expected": [
+    "screen: no control with aria-label 'Switch version' is in the canvas header",
+    "fail if: a Switch version control is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.canvas.version-history",
+     "quote": "Drawn only once there are two versions"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.five-full-screen-presses-end-full-screen",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.set-expanded",
+   "state": "too-many",
+   "title": "Five quick Full screen presses end full screen, each press flipping from what is on screen",
+   "description": "The proof row checks two presses. An odd run must end the other way from where it started; a dropped or doubled press shows only in a longer run.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "press Full screen five times with no pause",
+    "read the layout every 25 ms for 2 s"
+   ],
+   "expected": [
+    "screen: at every reading the canvas fills the main area, the conversation column is 0 pixels and the toggle reads 'Exit full screen'",
+    "fail if: any reading shows the canvas beside the conversation"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.set-expanded.r.each-press-flips-what-is-on-screen",
+     "quote": "flip the layout once for each press, from what is on the screen at that press"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-two-quick-full-screen-presses-end-where-they-started"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.another-tab-edit-appears-when-nothing-is-unsaved",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.open-playbook",
+   "state": "same-time",
+   "title": "A clause changed in another tab appears in the docked canvas once it reads again, and never over words still being typed",
+   "description": "Two tabs, or two people, can edit one playbook. The editor behind the canvas re-reads only while nothing is unsaved, so another writer's change shows without wiping what the lawyer is typing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "in a second tab open /playbooks/<its key> and type 'QA test only - chat-canvas - from tab 2' into the first clause's Starting Position, then wait 3 s",
+    "in the first tab, reload /chat/pb-ses-<its key> and read the first clause",
+    "in the first tab type 'QA test only - chat-canvas - tab 1 typing' into the second clause with no pause, while the second tab changes the first clause again"
+   ],
+   "expected": [
+    "screen: after the reload the first tab's first clause reads 'QA test only - chat-canvas - from tab 2'",
+    "screen: while the first tab has unsaved words in the second clause, those words stay on screen letter for letter",
+    "fail if: the first tab's typed words are replaced or lost by the other tab's change"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-playbook.k.changed-while-open",
+     "quote": "another writer's change appears when the person has no unsaved edits and is held off while they have"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.new-playbook-while-the-old-read-is-held",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.open-playbook",
+   "state": "half-way",
+   "title": "Opening a second playbook while the first one's read is held shows only the second",
+   "description": "A slow read must never land in the wrong panel. If the first playbook's answer arrives after the second is open, the lawyer could edit one playbook believing it is the other.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "the lawyer also owns 'QA test only - chat-canvas - PB-2' with a different first clause",
+    "open /playbooks",
+    "hold every read of the first playbook for 5 s",
+    "open the row of 'QA test only - chat-canvas - PB-1', then at once press Back to Playbooks and open the row of 'QA test only - chat-canvas - PB-2'",
+    "release the held read and read the canvas every 250 ms for 5 s"
+   ],
+   "expected": [
+    "screen: at every reading after the release the canvas shows the name and clauses of PB-2 only",
+    "screen: no reading shows any clause words of PB-1",
+    "fail if: PB-1's name or clauses appear in the canvas after PB-2 opened"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-playbook.k.input-while-busy",
+     "quote": "no answer meant for the old handle lands in the new panel"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.r.one-at-a-time",
+     "quote": "opening a second one replaces the first without asking"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1, QA test only - chat-canvas - PB-2",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.back-to-playbooks-after-it-was-deleted",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.close",
+   "state": "linked-gone",
+   "title": "Back to Playbooks on a playbook deleted in another tab closes cleanly and the list has no row for it",
+   "description": "The canvas holds only a handle. When the thing behind it goes, the way out must still work, with no error and no ghost row.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1' and open its row",
+    "in a second tab Delete the playbook from its row menu and confirm",
+    "in the first tab press Back to Playbooks"
+   ],
+   "expected": [
+    "screen: the canvas closes and the address is /playbooks",
+    "screen: searching 'QA test only - chat-canvas - PB-1' shows 0 rows",
+    "console: no error is logged by the close",
+    "fail if: the close throws, the canvas stays, or the deleted playbook shows as a row"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.close~canvas.l.playbook",
+     "quote": "Nothing happens to the playbook itself, which is a record on the server"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+     "quote": "close the canvas and then navigate to the Playbooks list"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1 (deleted by the case itself)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.frame-moves-write-nothing",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.close",
+   "state": "history",
+   "title": "Opening, dragging, full screen, a version pick and Close make no write call and leave no browser storage",
+   "description": "The canvas is a frame in the browser's memory. A write here would put a record of what someone looked at on the server, which the book says never happens.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "make a second version by publishing the playbook with a link name",
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "start the network log",
+    "drag the line, press Full screen and Exit full screen, pick the older version and then Latest, press Close",
+    "read localStorage and sessionStorage"
+   ],
+   "expected": [
+    "api: no request in the log is a POST, PUT, PATCH or DELETE caused by these presses",
+    "stored: localStorage and sessionStorage hold no key or value naming the canvas, its width, its version or the playbook's key as open",
+    "screen: after Close no canvas is open",
+    "fail if: any write call is made, or browser storage names the canvas"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.r.nothing-stores-it",
+     "quote": "nothing anywhere records that a canvas was ever open"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.close.r.closing-records-nothing-and-asks-nothing",
+     "quote": "so nothing afterwards can say that a canvas was open"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-close-asks-nothing-and-the-typed-clause-is-saved"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.after-close-the-conversation-has-the-room",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.close",
+   "state": "after",
+   "title": "After Close beside the conversation, the conversation takes the whole main area and the line takes no pointer",
+   "description": "What the screen shows after a close is the conversation, whole. A leftover empty column or a live drag line on nothing is a visible break.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "press Close",
+    "read the main grid's columns and press where the line was, moving 200 pixels left"
+   ],
+   "expected": [
+    "screen: the conversation column is the main area's full width, and the line and canvas columns are 0 pixels",
+    "screen: the press where the line was starts no drag and changes no width",
+    "fail if: an empty canvas column stays, or the line starts a drag"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.close",
+     "quote": "so the conversation has the whole of the main area again"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.set-width.r.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen",
+     "quote": "leave the line on the screen but take no pointer on it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.use-fallback-is-still-a-proposal",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.settle-a-change",
+   "state": "happy",
+   "title": "Use fallback puts the fallback wording in as a tracked change that still waits for Accept or Reject",
+   "description": "Use fallback swaps Clavia's wording for the playbook's fallback. Whether the swap is settled at once or still waits for a press is open in the book (q.canvas-what-use-fallback-does). Not built yet.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "a conversation where Clavia has made a redline of 'QA test only - chat-canvas - NDA' against a playbook whose Confidentiality position has a fallback"
+   ],
+   "steps": [
+    "open a conversation whose redline of the test NDA has a change on a clause whose playbook position has a fallback",
+    "press View playbook clause on that change card, then Use fallback"
+   ],
+   "expected": [
+    "screen: the clause now shows the fallback wording, struck and underlined as a tracked change",
+    "screen: the card still offers Accept and Reject",
+    "fail if: the fallback is taken in with no marks, or the card folds as accepted"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.settle-a-change.r.use-fallback-puts-the-fallback-wording-in",
+     "quote": "as a tracked change the person still accepts or rejects"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - NDA",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.accept-all-with-own-edits",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.settle-every-change",
+   "state": "happy",
+   "title": "Accept all after the lawyer's own tracked edit: which changes it takes is decided by the PM",
+   "description": "Accept all may take the lawyer's own edits along with Clavia's, which the book has not settled (q.canvas-accept-all-also-takes-the-persons-own-edits). Not built yet.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "a conversation where Clavia has made a redline of 'QA test only - chat-canvas - NDA'"
+   ],
+   "steps": [
+    "open the redline in the document editor",
+    "turn Track changes on and type 'QA test only - chat-canvas - own edit' into §4",
+    "open More and press Accept all"
+   ],
+   "expected": [
+    "screen: every Clavia change card folds to its accepted line",
+    "screen: record whether the lawyer's own edit in §4 is still marked as a tracked change or was accepted too",
+    "fail if: any Clavia change is left open"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.settle-every-change.r.the-review-can-be-taken-whole-or-undone-whole",
+     "quote": "a way to accept every change at once"
+    }
+   ],
+   "covers_proof": [
+    "proof.editor-accept-all-reset-review-and-reject-all"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - NDA",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.clean-export-with-open-changes",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.export-a-document",
+   "state": "empty-input",
+   "title": "Word, clean with changes still open: what the file holds is decided by the PM",
+   "description": "A clean export of a review nobody settled could hold Clavia's proposals as if agreed. The book leaves it open (q.canvas-a-clean-export-takes-open-changes-as-proposed). Not built yet.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "a conversation where Clavia has made a redline of 'QA test only - chat-canvas - NDA'"
+   ],
+   "steps": [
+    "open the redline in the document editor with every change still open",
+    "open Export and press Word, clean",
+    "open the file"
+   ],
+   "expected": [
+    "screen: the panel still shows every change open after the export",
+    "stored: record whether the downloaded file holds Clavia's proposed wording or the original wording for each open change",
+    "fail if: the export settles a change in the panel"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.export-a-document.r.a-document-leaves-as-word-or-pdf",
+     "quote": "as a Word file either carrying its tracked changes or cleaned of them"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - NDA",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-canvas.tag-to-a-request-picks-from-a-search",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.tag-a-document-to-a-request",
+   "state": "happy",
+   "title": "Tag opens a searchable list of Intake requests with the likely matches first, and the pick tags the document",
+   "description": "Whether a tag writes to Intake is an open one-way door (q.canvas-a-redline-tag-writes-to-intake); the rule is in conflict. Not built yet.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "a conversation where Clavia has made a redline of 'QA test only - chat-canvas - NDA'",
+    "an Intake request named 'QA test only - chat-canvas - RQ' exists"
+   ],
+   "steps": [
+    "open the redline in the document editor",
+    "press Tag",
+    "type 'QA test only - chat-canvas' into the search",
+    "pick the first row"
+   ],
+   "expected": [
+    "screen: the list narrows to requests whose name holds the typed words, with the suggested matches above the rest",
+    "screen: after the pick the editor shows which request it is tagged to",
+    "fail if: the list cannot be searched, or the pick shows no tag"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.tag-a-document-to-a-request.r.a-document-can-be-tagged-to-an-intake-request",
+     "quote": "offer a searchable list of Intake requests with the likely matches first"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - NDA, QA test only - chat-canvas - RQ",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.requester-on-a-playbook-address-sees-no-name",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.open-playbook",
+   "state": "who-may",
+   "title": "A requester typing a playbook's address gets the no-access page, and the playbook's name is not in the page or the tab title",
+   "description": "The frame opens for anyone; the viewer must block. The proof checks the page words; this also reads the tab title and the header, where a name could leak.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a requester (actor.requester) through the driver's login command",
+    "'QA test only - chat-canvas - PB-1' is owned by actor.lawyer and shared with nobody"
+   ],
+   "steps": [
+    "open /playbooks/<the key of the lawyer's playbook>",
+    "read the canvas, document.title and every header text node"
+   ],
+   "expected": [
+    "screen: the canvas shows 'You need access to this artifact' with Back to artifacts",
+    "screen: neither document.title nor any text on the page holds 'QA test only - chat-canvas - PB-1' or any of its clause words",
+    "fail if: the playbook's name or a clause shows anywhere, or the page is blank"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.r.who-may",
+     "quote": "You need access to this artifact"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-a-playbook-the-person-may-not-see-draws-the-blocked-page"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.open-playbook-touches-no-record",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.open-playbook",
+   "state": "ripple",
+   "title": "Opening the playbook in the canvas leaves its record untouched",
+   "description": "The ripple row says opening keeps the playbook as it is. A write on open would move Last updated on the list for a mere look.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, read the row of 'QA test only - chat-canvas - PB-1' and its Last updated value",
+    "open the row, wait 5 s, press Back to Playbooks",
+    "read the row again"
+   ],
+   "expected": [
+    "screen: the row's Last updated value is the same before and after",
+    "api: no write call names the playbook's key while it is open",
+    "fail if: Last updated moves, or a write call names the playbook"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-playbook~canvas.l.playbook",
+     "quote": "opening it in the canvas writes a handle into the browser's memory and touches no record"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.close-leaves-the-playbook-untouched",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.close",
+   "state": "ripple",
+   "title": "Closing the docked canvas drops the handle and leaves the playbook's record and version list as they were",
+   "description": "Close is a clear on the frame only. It must not archive, save or version the playbook behind it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "read the version tag and the list's Last updated value for the playbook",
+    "press Close",
+    "open /playbooks and read the row; open it and read the version tag"
+   ],
+   "expected": [
+    "screen: the row's Last updated and the version tag are the same as before the close",
+    "screen: the version menu holds the same number of items, with the same v<n> tags, as before the close",
+    "fail if: a version is added, Last updated moves, or the playbook's status changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.close~canvas.l.playbook",
+     "quote": "Nothing happens to the playbook itself, which is a record on the server"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.version-pick-leaves-the-playbook-untouched",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.set-version",
+   "state": "ripple",
+   "title": "Picking an older version reads it read-only and changes nothing in the playbook",
+   "description": "The version pick is a position in a list, not a restore. Since the restore went, no pick may change the record.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "publish the playbook twice with a link name so it has 3 versions",
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "read the list's Last updated value for the playbook",
+    "pick the oldest version, then Latest",
+    "open /playbooks and read the row"
+   ],
+   "expected": [
+    "screen: the row's Last updated value is unchanged and the version list still holds 3 versions",
+    "api: neither pick makes a write call",
+    "fail if: a version is added or restored, or Last updated moves"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.set-version~canvas.l.playbook",
+     "quote": "the canvas records a position in its version list and the panel reads that version, read-only"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-older-version-is-read-only-for-the-owner"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.reload-drops-full-screen",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.set-expanded",
+   "state": "reload",
+   "title": "A reload of the playbook's conversation while full screen brings the playbook back beside the conversation, not full screen, at the default width",
+   "description": "Nothing about the canvas is kept. A reload that kept full screen or a dragged width would mean something was stored after all.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "drag the line until the canvas is 500 pixels wide, press Full screen",
+    "reload /chat/pb-ses-<its key> and wait for the playbook to dock"
+   ],
+   "expected": [
+    "screen: the canvas is beside the conversation and the toggle reads 'Full screen'",
+    "screen: the canvas is min(70% of the main area, main area minus 360) pixels wide, not 500",
+    "fail if: the canvas comes back full screen or 500 pixels wide"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.r.nothing-stores-it",
+     "quote": "so a reload, a new tab and a second person each start with nothing open"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-a-reload-keeps-no-width-and-no-hidden-clause-list"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.details-link-closes-to-the-list",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.close",
+   "state": "deep-link",
+   "title": "A playbook opened from its link /playbooks/<name>/details is a page of its own with Home, and Home goes to the Playbooks list",
+   "description": "The book settled on 2026-11-29 (dec.2026-11-29.b-the-playbook-link-page-is-its-own-page, Atlas LB-1168) that a playbook's link page is a page of its own with Home, not a canvas a list opened: the canvas rules that speak of a playbook opened from a list no longer name it, so no Close and no Full screen control is drawn there. Home itself goes to the Playbooks list, which dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list settles and the code does. Reviewer: the old code oracle (app/src/clavia/artifact/artifactStore.ts \"no close or full-screen buttons; Home is the way out\") said what the code does; the book's own words now say the same.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks",
+    "the playbook is published with a link name"
+   ],
+   "steps": [
+    "publish the playbook with the link name 'qa-test-only-chat-canvas-pb-1'",
+    "in a new tab open /playbooks/qa-test-only-chat-canvas-pb-1/details",
+    "read the header's controls (aria-label and title), then press the control whose aria-label is 'Home'"
+   ],
+   "expected": [
+    "screen: the link page shows the published playbook and its header holds a control whose aria-label reads exactly 'Home', with no control reading 'Close', 'Full screen' or 'Exit full screen'",
+    "screen: after the press on Home the address is /playbooks, the Playbooks list shows, and no canvas is open",
+    "fail if: the header draws Close, Full screen or Exit full screen, there is no Home, or Home lands anywhere but /playbooks"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-playbook.r.a-list-opens-it-full-screen",
+     "quote": "opened from the Playbooks address or from a project page's own item"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+     "quote": "a playbook that was opened full screen from a list is closed"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.browser-back-from-the-conversation-reopens-over-the-list",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.open-playbook",
+   "state": "back",
+   "title": "Browser Back from the playbook's conversation goes to /playbooks/<key> and opens the playbook full screen over the list again",
+   "description": "Edit with chat moved the canvas; Back must not leave it docked beside nothing or drop the lawyer on a blank list.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1' and open its row",
+    "press Edit with chat",
+    "press the browser's Back"
+   ],
+   "expected": [
+    "screen: the address is /playbooks/<its key>",
+    "screen: the playbook fills the main area over the list with Back to Playbooks and no Full screen",
+    "fail if: the canvas is closed, docked beside an empty column, or the page is blank"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbooks-list-screen.open-playbook",
+     "quote": "puts that playbook in the canvas, full screen and marked as from a list"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.close.r.any-route-change-closes-it",
+     "quote": "pressing Back shows C1 again with no canvas beside it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.second-tab-keeps-its-own-version",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.set-version",
+   "state": "second-tab",
+   "title": "A version picked in one tab leaves the other tab's canvas on its own version",
+   "description": "Each tab keeps its own canvas. The proofs check close, full screen and width; the version is the fourth field that must not cross tabs.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "publish the playbook twice with a link name so it has 3 versions",
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "open the same address in a second tab",
+    "in tab 1 pick the oldest version",
+    "switch to tab 2 with no reload"
+   ],
+   "expected": [
+    "screen: tab 1's version tag reads the oldest v<n>",
+    "screen: tab 2's version tag still reads the latest and its first clause still takes typing",
+    "fail if: tab 2 changes version or becomes read-only"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.close.r.a-second-close-changes-nothing",
+     "quote": "because each tab keeps its own canvas in its own memory"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.close-works-during-a-slow-read",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.close",
+   "state": "slow-network",
+   "title": "On Slow 3G the canvas shows its opening frame, and Close works at once while the read is out",
+   "description": "On a slow line a lawyer who opened the wrong playbook must be able to leave without waiting for it to load.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "set the driver to slow 3g",
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1' and open its row",
+    "while 'Opening the playbook…' shows, press Close"
+   ],
+   "expected": [
+    "screen: before the press the canvas shows 'Opening the playbook…'",
+    "screen: within 300 ms of the press no canvas is open and the address is /playbooks",
+    "console: no error is logged when the read answers after the close",
+    "fail if: Close is disabled or ignored until the read ends, or the playbook appears after the close"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.close.k.input-while-busy",
+     "quote": "nothing blocks the close while one runs and nothing needs to"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.frame-moves-work-offline",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.set-width",
+   "state": "offline",
+   "title": "Offline, the line still drags, full screen still flips and Close still closes, because none of them call anything",
+   "description": "The frame's moves write one browser store. Losing the connection must not freeze the layout.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "set the driver offline",
+    "drag the line until the canvas is 600 pixels wide, press Full screen, press Exit full screen, press Close"
+   ],
+   "expected": [
+    "screen: the canvas is 600 pixels after the drag, full screen after the press, 600 pixels again after Exit full screen, and gone after Close",
+    "console: no error is logged by any of the four moves",
+    "fail if: any move does nothing or logs an error while offline"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.set-width.k.input-while-busy",
+     "quote": "the drag writes one browser store and calls nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.wide-window-limits-hold",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.set-width",
+   "state": "large-input",
+   "title": "On a 2560-pixel window the drag still stops at 380 for the canvas and 360 for the conversation",
+   "description": "Wide monitors give the drag a long run. The limits are pixels, not percentages, so they must hold at any width.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "the lawyer owns the draft playbook 'QA test only - chat-canvas - PB-1' with 2 clauses, made with New Playbook on /playbooks"
+   ],
+   "steps": [
+    "set the window to 2560 x 1300",
+    "open /playbooks, search 'QA test only - chat-canvas - PB-1', open its row (the address becomes /playbooks/<its key>), press Edit with chat; the address becomes /chat/pb-ses-<its key> with the playbook in the canvas beside the conversation",
+    "drag the line to the window's right edge and let go",
+    "drag it to the main area's left edge and let go"
+   ],
+   "expected": [
+    "screen: after the right drag the canvas is 380 pixels wide, within 1 pixel",
+    "screen: after the left drag the conversation is 360 pixels wide, within 1 pixel",
+    "fail if: either side goes under its limit"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.set-width.r.neither-side-may-be-squeezed-away",
+     "quote": "keeping the canvas at least 380 pixels wide and leaving the conversation at least 360 pixels"
+    }
+   ],
+   "covers_proof": [
+    "proof.canvas-a-drag-is-held-at-each-limit-and-the-width-outlives-the-canvas"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.shared-chat-chip-shows-no-access",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.open-the-clause-a-chip-cites",
+   "state": "who-may",
+   "title": "A clause chip in a shared chat whose contract the reader may not open shows no access and opens nothing",
+   "description": "A shared chat can cite a contract the reader may not see. The rule is unknown in the book (q.canvas-citation-a-reader-who-may-not-open-the-source). Not built yet.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "another lawyer has shared with this lawyer a conversation whose redline reply cites 'QA test only - chat-canvas - NDA', which this lawyer may not open"
+   ],
+   "steps": [
+    "open a conversation, shared with this lawyer, whose reply cites a contract the lawyer may not open",
+    "read the reply's clause chips and press one"
+   ],
+   "expected": [
+    "screen: the chip reads no access and shows no quoted words or clause text",
+    "screen: after the press no panel opens",
+    "fail if: any clause words of the contract show, or the press opens it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-the-clause-a-chip-cites.r.a-chip-the-reader-may-not-open-shows-no-access",
+     "quote": "with no quoted words and no clause text"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - NDA",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.legal-admin-moves-the-frame-on-own-playbook-r",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.canvas",
+   "action": "canvas.set-width",
+   "state": "who-may",
+   "title": "A Legal Admin who owns a playbook docks it, drags the line, takes it full screen and back, and closes it, like a lawyer",
+   "description": "actor.legal-admin is in who_may of every frame action (open, set-width, set-expanded, close) and had no access case. The frame checks nobody, so an admin's own playbook must move exactly as a lawyer's does.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin (actor.legal-admin) through the driver's login command",
+    "the admin made the draft playbook 'QA test only - chat-canvas - PB-A' with 2 clauses with New Playbook on /playbooks, so the admin owns it"
+   ],
+   "steps": [
+    "open /playbooks, search 'QA test only - chat-canvas - PB-A' and open its row",
+    "press Edit with chat",
+    "drag the line until the canvas is 600 pixels wide and let go",
+    "press Full screen, then Exit full screen",
+    "press Close"
+   ],
+   "expected": [
+    "screen: after the row press the header holds a control reading exactly 'Edit with chat'",
+    "screen: after Edit with chat the address is /chat/pb-ses-<its key> and the canvas sits beside the conversation",
+    "screen: after the drag the canvas is 600 pixels wide within 1 pixel; after Full screen the conversation column is 0 pixels; after Exit full screen the canvas is 600 pixels again",
+    "screen: after Close no canvas is open and the address is still /chat/pb-ses-<its key>",
+    "fail if: the blocked page 'You need access to this artifact' shows, Edit with chat is missing for the owner, or any move is refused"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.r.who-may",
+     "quote": "open the canvas frame for whoever asks, without checking who they are"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.canvas.edit-with-chat",
+     "quote": "Only the owner sees it; for anyone else it is not drawn at all"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - PB-A",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.open-request-leaves-the-draft-untouched-r",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.canvas",
+   "action": "canvas.open-request",
+   "state": "ripple",
+   "title": "Opening a request draft in the canvas changes none of its fields and makes no write call",
+   "description": "Ripple row canvas.open-request~canvas.l.request-draft (keep) had no case. Since LB-99 no screen makes an rq-ses- conversation (q.canvas-open-request-no-screen-reaches-it), so the run marks this not-run until a door is back; it is written so the row is not forgotten.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "a conversation whose id begins with rq-ses- holds a request draft named 'QA test only - chat-canvas - RQ-D' with at least one field filled by a turn (no screen makes one today: mark not-run if it cannot be made)"
+   ],
+   "steps": [
+    "start the network log",
+    "open /chat/rq-ses-<the draft's id>",
+    "read the canvas and the draft's fields"
+   ],
+   "expected": [
+    "screen: the canvas sits beside the conversation and shows 'QA test only - chat-canvas - RQ-D' with every field holding the value the turns gave it",
+    "api: no POST, PUT, PATCH or DELETE request is made by the open",
+    "fail if: a field is cleared or changed by the open, or the open makes a write call"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-request~canvas.l.request-draft",
+     "quote": "nothing happens to the draft: the canvas writes its id into the browser's memory"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-canvas.close-keeps-the-draft-filling-r",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "screen": "screen.canvas",
+   "action": "canvas.close",
+   "state": "ripple",
+   "title": "Closing the canvas on a request draft hides it but the turns go on filling it",
+   "description": "Ripple row canvas.close~canvas.l.request-draft (clear) had no case. Same reach problem as the open: no screen makes an rq-ses- conversation since LB-99, so the run marks it not-run until a door is back.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "a conversation whose id begins with rq-ses- holds a request draft named 'QA test only - chat-canvas - RQ-D' (no screen makes one today: mark not-run if it cannot be made)"
+   ],
+   "steps": [
+    "open /chat/rq-ses-<the draft's id> so the draft is beside the conversation",
+    "press Close on the canvas",
+    "send a turn that gives the draft a value for one of its empty fields and wait until the reply ends",
+    "press the header control whose aria-label is 'Open QA test only - chat-canvas - RQ-D'"
+   ],
+   "expected": [
+    "screen: after Close no canvas is open and the reply to the next turn still arrives",
+    "screen: after the shortcut the draft is beside the conversation and the field the turn named holds the value that turn gave",
+    "fail if: Close stops the draft from filling, the reopened draft lacks the value given after Close, or Close clears a field"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.close~canvas.l.request-draft",
+     "quote": "closing the canvas hides the request taking shape without stopping it"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.thread-screen.artifact-shortcut",
+     "quote": "Open <the thing's name> (the aria-label)"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.chat-canvas.panel-reads-touch-no-record",
+   "category": "api",
+   "part": "part-1-chat",
+   "feature": "feat.chat-canvas",
+   "action": "canvas.open-playbook",
+   "state": "ripple",
+   "title": "The reads a playbook canvas makes (the playbook, its clauses, its versions) leave the playbook's updated_at, version, status and version rows as they were",
+   "description": "Ripple row canvas.open-playbook~canvas.l.playbook (keep): opening a playbook in the canvas writes only the browser's handle, and the panel then only reads the playbook live. This proves, with no screen, that those reads write nothing to the record. The browser case qa.access.chat-canvas.open-playbook-touches-no-record keeps the screen half (Last updated on the row, no write call in the network log). If a read wrote, every glance at a playbook would move its last-change stamp and could add a version.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer holds the Legal access side role"
+   ],
+   "steps": [
+    "as the lawyer, make a draft and name it",
+    "read the playbook row and keep its updated_at, version and status (U0)",
+    "make the reads the canvas panel makes on open: the playbook row, its clauses, its versions, twice over",
+    "read the playbook row and its versions again"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "playbook.create",
+     "params": {
+      "playbook_key": "playbook-qa${run}cv1"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.playbook_key": "playbook-qa${run}cv1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "playbook.rename",
+     "params": {
+      "playbook_key": "playbook-qa${run}cv1",
+      "name": "QA test only - chat-canvas - ${run} - panel-reads"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "playbook.get",
+     "params": {
+      "where": {
+       "playbook_key": "playbook-qa${run}cv1"
+      },
+      "limit": 1
+     },
+     "save": {
+      "u0": "$.rows[0].updated_at",
+      "v0": "$.rows[0].version"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      },
+      "equals": {
+       "$.rows[0].status": "draft",
+       "$.rows[0].name": "QA test only - chat-canvas - ${run} - panel-reads"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "playbook-version.list",
+     "params": {
+      "where": {
+       "playbook": "playbook-qa${run}cv1"
+      }
+     },
+     "save": {
+      "n0": "$.rows.length"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "playbook-clause.list",
+     "params": {
+      "where": {
+       "playbook": "playbook-qa${run}cv1"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "playbook.get",
+     "params": {
+      "where": {
+       "playbook_key": "playbook-qa${run}cv1"
+      },
+      "limit": 1
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "playbook-clause.list",
+     "params": {
+      "where": {
+       "playbook": "playbook-qa${run}cv1"
+      }
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "playbook-version.list",
+     "params": {
+      "where": {
+       "playbook": "playbook-qa${run}cv1"
+      }
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "playbook.get",
+     "params": {
+      "where": {
+       "playbook_key": "playbook-qa${run}cv1"
+      },
+      "limit": 1
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      },
+      "equals": {
+       "$.rows[0].updated_at": "${u0}",
+       "$.rows[0].version": "${v0}",
+       "$.rows[0].status": "draft",
+       "$.rows[0].name": "QA test only - chat-canvas - ${run} - panel-reads"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "playbook-version.list",
+     "params": {
+      "where": {
+       "playbook": "playbook-qa${run}cv1"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows.length": "${n0}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "playbook.delete",
+     "params": {
+      "playbook_key": "playbook-qa${run}cv1"
+     }
+    }
+   ],
+   "expected": [
+    "api: every read answers with no refusal",
+    "stored: after the reads the playbook row's updated_at, version, status (draft) and name equal what was read before them",
+    "stored: the number of version rows naming the playbook is the same before and after the reads",
+    "fail if: updated_at, version, status or name moves, or a version row is added, by reads alone"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-playbook~canvas.l.playbook",
+     "quote": "opening it in the canvas writes a handle into the browser's memory and touches no record"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.r.the-frame-never-checks-what-it-points-at",
+     "quote": "the panel asks for the record when it draws"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-canvas - ${run} - panel-reads (deleted by the cleanup as the legal admin)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "02ab79344",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

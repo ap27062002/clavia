@@ -6,7 +6,7 @@ verb: domain
 title: Open a playbook in the canvas
 feature: feat.chat-canvas.scope.two-kinds
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.bot-turn.artifact-card, screen.thread-screen.artifact-shortcut, screen.canvas.edit-with-chat, screen.playbooks-list-screen.open-playbook, screen.project-page.open-playbook, screen.playbook-chat.reply-card]
+started_from: [screen.bot-turn.artifact-card, screen.thread-screen.artifact-shortcut, screen.playbook-chat.open-playbook, screen.canvas.edit-with-chat, screen.playbooks-list-screen.open-playbook, screen.project-page.open-playbook, screen.playbook-chat.reply-card]
 started_by: []
 touches: [canvas.l.playbook]
 writes_fields: [canvas.f.kind, canvas.f.id, canvas.f.vi, canvas.f.route, canvas.f.from-list, canvas.f.expanded]
@@ -24,8 +24,8 @@ old_ids: []
 
 ## 1. What it does
 Puts a playbook in the canvas: beside a conversation when it is opened from a turn's card or the
-thread header's shortcut, or full screen over a list when it is opened from the Playbooks address,
-from the playbook's link or from a project page's own item. It writes the kind, the handle, the page it belongs to and whether it came
+thread header's shortcut, or full screen over a list when it is opened from the Playbooks address
+or from a project page's own item. It writes the kind, the handle, the page it belongs to and whether it came
 from a list, and it always starts at the latest version. What the panel then draws is the live
 playbook editor, which is part-2-playbooks and not written.
 
@@ -51,7 +51,7 @@ sources:
 ```
 
 #### canvas.open-playbook.r.always-starts-at-the-latest-version · Opening a playbook always starts at the latest version
-**When** a playbook is opened in the canvas, **the system shall** put the version being read back to the latest, so a person who was reading an older version of one playbook and then opens another is not left on a version number that belongs to the one before. The owner then sees the latest; anyone else is shown the published version, until they pick another from the version list.
+**When** a playbook is opened in the canvas, **the system shall** put the version being read back to the latest, so a person who was reading an older version of one playbook and then opens another is not left on a version number that belongs to the one before. The owner then sees the latest; anyone else is shown the published version, until they pick another from the version list. **While** the canvas is read-only — while it reads anything other than the owner's latest (canvas.set-version.r.an-older-version-is-read-only) — **the system shall** mark the version being read in the canvas's header as v\<n\>, its number, the same number the Playbooks list's Version column shows for that playbook.
 
 ```rule
 id: canvas.open-playbook.r.always-starts-at-the-latest-version
@@ -59,18 +59,31 @@ ears: event
 uses: [canvas.f.vi]
 cases: []
 states: [canvas.s.older-version]
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-29.a-read-only-playbook-shows-its-version
 questions: []
 examples: [canvas.open-playbook.x.always-starts-at-the-latest-version]
 proofs: []
 sources:
   - fe:clavia/artifact/artifactStore.ts "set({ open: { artifact, vi: null, route, fromList, published"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const current = viewedVersionIndex({ requested: open.vi, owner, published: pb.published ?? null, last })"
+  - fe:clavia/playbooks/playbookModel.ts "export function viewedVersionNumber(args: { fallback: number; index: number | null; versions: PlaybookVersion[] }): number {"
 ```
 
+**A read-only canvas marks the version it is reading, so the canvas and the list agree.** Whoever is
+not the owner is shown the published version (canvas.open-playbook.r.a-list-opens-it-full-screen and
+`viewedVersionIndex`), and the Playbooks list's Version column names that same published number
+(obj-lb-playbook.r.the-list-figures), so the header mark is that number and never a second one worked
+out another way: `viewedVersionNumber` takes the number the list's own cell reads
+(`listedVersionNumber`) as its fallback, so the two screens cannot drift
+(dec.2026-11-29.a-read-only-playbook-shows-its-version). The mark is drawn only where the version
+switcher is not: a canvas with two versions to switch between, and the owner on the full page, reach
+the same number from the switcher's own face instead (screen.canvas.version-history), and an owner on
+their own newest sees no mark at all, since the newest is what they edit. A playbook that has never
+been published is read as the live draft by anyone let in, so its mark is the draft's own number.
+
 #### canvas.open-playbook.r.a-list-opens-it-full-screen · Opened from a list, a playbook takes the whole view and remembers the list
-**When** a playbook is opened from the Playbooks address, from its link `/playbooks/<name>/details`, or from a project page's own item, **the system shall** open it full screen over the list and mark it as having come from a list, so the header shows a way back instead of the kind mark, closing it returns to the Playbooks list, and the full-screen control is not drawn at all — for the owner, Edit with Chat is drawn in its place, as a separate control of its own. **If** the playbook was just deleted from this list, and the list still hides it, **then the system shall** not open it and shall go to the Playbooks list instead. A delete has had no Undo since 2026-11-14 (feat.playbooks-archive-and-delete.scope.undo).
+**When** a playbook is opened from the Playbooks address or from a project page's own item, **the system shall** open it full screen over the list and mark it as having come from a list, so the header shows a way back instead of the kind mark, closing it returns to the Playbooks list, and the full-screen control is not drawn at all — for the owner, Edit with Chat is drawn in its place, as a separate control of its own. **If** the playbook was just deleted from this list, and the list still hides it, **then the system shall** not open it and shall go to the Playbooks list instead. A delete has had no Undo since 2026-11-14 (feat.playbooks-archive-and-delete.scope.undo).
 
 ```rule
 id: canvas.open-playbook.r.a-list-opens-it-full-screen
@@ -79,7 +92,7 @@ uses: [canvas.f.from-list, canvas.f.expanded]
 cases: []
 states: [canvas.s.full-screen]
 status: today
-decision: none
+decision: dec.2026-11-29.b-the-playbook-link-page-is-its-own-page
 questions: []
 examples: [canvas.open-playbook.x.a-list-opens-it-full-screen]
 proofs: []
@@ -89,7 +102,7 @@ sources:
   - fe:clavia/screens/PlaybooksScreen.tsx "if (gone) return <Navigate"
   - fe:clavia/projects/ProjectPage.tsx "openArtifact(playbookArtifact(it.ref), { route: `/playbooks/${it.ref}`, full: true, fromList: true })"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const full = (open.fromList && expanded)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (open.fromList) navigate('/playbooks')"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (open.page || open.fromList) navigate('/playbooks')"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{!full && !open.page && ("
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{full && canOpenChat && !renaming && ("
 ```
@@ -123,7 +136,7 @@ questions: []
 examples: [canvas.open-playbook.x.edit-with-chat-moves-the-canvas-to-the-conversation]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (!canOpenChat) return"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (!canOpenChat || archived) return"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const id = playbookThread(pb)"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const route = `/chat/${id}`"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "openArtifact(playbookArtifact(pb.id), { route })"
@@ -267,7 +280,8 @@ versions and reviews put people part way through is part-2-playbooks', which is 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| canvas.open-playbook.t.shortcut | screen.thread-screen.artifact-shortcut | Open \<the thing's name\> | the shortcut is the header's way to the last thing the conversation produced or pointed at, and it opens the canvas only when that thing is a playbook or a request; for a template or a contract the same control leaves the conversation instead, which the label does not say | canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card | no |
+| canvas.open-playbook.t.shortcut | screen.thread-screen.artifact-shortcut | Open \<the thing's name\> | the shortcut is the header's way to the last thing the conversation produced or pointed at, and it opens the canvas only when that thing is a playbook, a request or, under the Templates request of 2026-11-26, a template (canvas.open-template; today's code still sends a template away); for a contract the same control leaves the conversation instead (chat-turn.r.two-card-kinds-leave-the-chat), which the label does not say | canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card | no |
+| canvas.open-playbook.t.playbook-chat-shortcut | screen.playbook-chat.open-playbook | Open \<the playbook's name\> | true, and it is the same control and the same words the conversation's own header draws (canvas.open-playbook.t.shortcut): the playbook comes back beside that chat at its latest version, and the address does not change. It needs no card to have arrived, because this chat is about one playbook | canvas.open-playbook.r.always-starts-at-the-latest-version | yes |
 | canvas.open-playbook.t.gone | screen.playbooks-list-screen.open-playbook | This playbook no longer exists. | true, and it is the only thing the person is told: the canvas stays open with the handle in it, and nothing closes it. This phase a person meets it through the address /playbooks/<key> of a playbook that is gone; the reply-card way in comes only from chat-store conversations no screen reaches | canvas.r.the-frame-never-checks-what-it-points-at | yes |
 | canvas.open-playbook.t.back-to-playbooks | screen.canvas.edit-with-chat | Open the conversation and change this | true. The control is drawn for the owner only, on the header and on the list's row menu alike, so nobody else can reach it from a screen | canvas.open-playbook.r.edit-with-chat-moves-the-canvas-to-the-conversation | yes |
 

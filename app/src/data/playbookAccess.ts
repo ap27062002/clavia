@@ -290,6 +290,24 @@ export function publishGate(args: {
   return { canPublish: ok, reason: ok ? undefined : NOTHING_TO_PUBLISH }
 }
 
+/**
+ * Where a Publish sends the link name (LB-1299, LB-1356). The name is the owner's alone
+ * (obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view), so a viewer who is not
+ * the owner sends none, Legal Admin included. An owner's first publish carries it inside the
+ * publish call, which refuses a taken name before any version is written
+ * (obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact); only when nothing is
+ * published (a live playbook with no link yet) does `set_link_name` send it on its own.
+ */
+export function linkNameWrites(args: {
+  viewerIsOwner: boolean
+  linkSet: boolean
+  contentChanged: boolean
+  name: string
+}): { withPublish?: string; separately?: string } {
+  if (!args.viewerIsOwner || args.linkSet) return {}
+  return args.contentChanged ? { withPublish: args.name } : { separately: args.name }
+}
+
 /** What the Published banner says about who can see it now. */
 export function publishedWords(audience: Audience, people: number): string {
   if (audience === 'workspace') return 'Anyone signed in to your workspace can view this playbook. Everything else stays private.'
@@ -374,15 +392,6 @@ async function copyUrl(url: string, say: (words: string) => void): Promise<boole
 
 /** Copy Link, everywhere it is offered: the link on the clipboard, and what happened. */
 export const copyPlaybookLink = (uniqueName: string, say: (words: string) => void) => copyUrl(detailsUrl(uniqueName), say)
-
-/**
- * The link a row of the Playbooks list copies: the enterprise chat's Playbooks page adds
- * `?isArtifactPreview=true` to it. The link page reads only the name, so it opens the same.
- */
-export const listDetailsUrl = (uniqueName: string) => `${detailsUrl(uniqueName)}?isArtifactPreview=true`
-
-/** Copy Link on a row of the Playbooks list. */
-export const copyPlaybookListLink = (uniqueName: string, say: (words: string) => void) => copyUrl(listDetailsUrl(uniqueName), say)
 
 /** Copy link before the first publish: the playbook's own page (the enterprise chat copies its preview). */
 export const copyPlaybookPageLink = (playbookKey: string, say: (words: string) => void) => copyUrl(playbookPageUrl(playbookKey), say)

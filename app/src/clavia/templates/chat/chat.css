@@ -1,0 +1,193 @@
+/* Area F — Templates chat flows: the question, grouping and blanks cards in the composer's place, the Upload and
+   Extract dialog, the Create New Template ask box, and the template beside the chat. Ported from the prototype's
+   template-new.css and the agent builder's question card (agents.css .agb-q), in the app's tokens. */
+
+/* ── the thread wrapper: the same box the thread fills, with room for the empty chat's quill ── */
+.tc-thread { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.tc-empty { position: absolute; inset: 0 0 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; pointer-events: none; }
+.tc-empty-quill { width: 56px; height: 56px; }
+.tc-empty-t { font-family: var(--serif); font-size: 26px; line-height: 32px; color: var(--text, #201f1e); }
+
+/* ── a box that takes nothing, with why ── */
+.tc-shut { padding: 14px 18px; border-radius: 16px; background: var(--surface, #fff); box-shadow: 0 0 0 1px #ece9e3; font-size: 14px; color: var(--text-soft, #4a4745); }
+
+/* ── the question card ── */
+.tq { margin-bottom: 10px; padding: 8px; border-radius: 16px; background: var(--surface, #fff); outline: 0;
+  box-shadow: 0 0 0 1px #ece9e3, 0 2px 6px rgba(70, 66, 58, .06), 0 16px 32px -22px rgba(70, 66, 58, .3);
+  animation: tcIn 240ms cubic-bezier(.2, 0, 0, 1) backwards; max-height: min(60vh, 560px); display: flex; flex-direction: column; }
+@keyframes tcIn { from { opacity: 0; transform: translateY(4px); } }
+.tq-top { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px 10px; }
+.tq-q { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.45; }
+.tq-q .prose, .tq-q p { font-size: 14px; font-weight: 600; margin: 0; }
+.tq-back { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 7px; background: none; color: var(--text-faint, #8f8a85); cursor: pointer; margin-left: -4px; }
+.tq-back:hover { background: #f5f3ef; color: var(--text, #201f1e); }
+.tq-steps { flex: none; display: inline-flex; gap: 5px; padding-top: 6px; }
+.tq-steps i { width: 6px; height: 6px; border-radius: 50%; background: #e2ded6; }
+.tq-steps i.is-done { background: #b8b2a7; }
+.tq-steps i.is-on { width: 16px; border-radius: 3px; background: var(--text, #201f1e); }
+.tq-opt { display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 10px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 13.5px; color: var(--text, #201f1e); text-align: left; cursor: pointer; }
+.tq-opt:hover { background: #f7f5f1; }
+.tq-opt.is-on { background: #f3f1ec; }
+.tq-radio { display: grid; color: #b8b2a7; flex: none; }
+.tq-radio .tq-radio-dot { opacity: 0; }
+.tq-opt.is-on .tq-radio { color: var(--text, #201f1e); }
+.tq-opt.is-on .tq-radio .tq-radio-dot { opacity: 1; }
+.tq-opt-l { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tq-rec { margin-left: 8px; font-size: 11.5px; color: var(--text-faint, #8f8a85); }
+.tq-opt-n { font-size: 11.5px; color: var(--text-faint, #8f8a85); font-variant-numeric: tabular-nums; }
+.tq-opt-other { cursor: text; }
+.tq-in { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 13.5px; padding: 0; color: var(--text, #201f1e); }
+.tq-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 2px 2px; margin-top: 6px; border-top: 1px solid #f0ede8; }
+.tq-foot .btn { height: 32px; padding: 0 16px; font-size: 13px; }
+
+/* ── the grouping card ── */
+.tg-groups { list-style: none; margin: 0; padding: 0 8px; overflow-y: auto; min-height: 0; }
+.tg-g { padding: 10px 0; border-top: 1px solid #f0ede7; }
+.tg-g:first-child { border-top: 0; padding-top: 2px; }
+.tg-name { font-size: 13.5px; font-weight: 600; margin-bottom: 6px; overflow-wrap: anywhere; }
+.tg-files { display: flex; flex-wrap: wrap; gap: 6px; }
+.tg-file { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 8px; border-radius: 7px; background: #f5f3ef; font-size: 12.5px; color: var(--text-soft, #4a4745); }
+.tg-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tg-note { margin-top: 6px; font-size: 12px; color: var(--text-faint, #8f8a85); }
+.tg-out { margin: 6px 8px 0; padding-top: 10px; border-top: 1px solid #f0ede7; }
+.tg-out-h { font-size: 12px; font-weight: 500; color: var(--text-soft, #4a4745); margin-bottom: 4px; }
+.tg-out-r { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.tg-out-t { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
+.tg-out-f { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tg-out-why { font-size: 12px; color: var(--text-faint, #8f8a85); }
+.tg-back { flex: none; height: 28px; padding: 0 10px; font-size: 12.5px; }
+
+/* ── the blanks card ── */
+.tb { margin-bottom: 10px; padding: 2px 16px 0; background: var(--surface, #fff); border: 1px solid var(--line, #e6e2dc); border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(26, 26, 24, .04), 0 12px 26px -20px rgba(26, 26, 24, .26); font-size: 13px; display: flex; flex-direction: column; max-height: min(60vh, 560px); }
+.tb-body { overflow-y: auto; min-height: 0; margin: 0 -16px; padding: 0 16px; }
+.tb-r { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 40px; }
+.tb-r + .tb-r, .tb-group + .tb-group .tb-r:first-child { border-top: 1px solid #f0ede7; }
+.tb-hd { min-height: 38px; font-size: 12px; font-weight: 500; color: var(--text-soft, #4a4745); border-bottom: 1px solid #f0ede7; }
+.tb-hd > span:last-child { padding-right: 8px; }
+.tb-g { display: flex; align-items: baseline; justify-content: space-between; padding: 16px 0 6px 28px; }
+.tb-g b { font-weight: 600; font-size: 12.5px; }
+.tb-g span { font-size: 12px; color: var(--text-faint, #8f8a85); font-variant-numeric: tabular-nums; }
+.tb-v { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.tb-vt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text, #201f1e); }
+.tb-vt.is-blank { color: var(--text-soft, #4a4745); }
+.tb-n { flex: none; font-size: 12px; color: var(--text-faint, #8f8a85); font-variant-numeric: tabular-nums; }
+.tb-ph { justify-self: end; display: inline-flex; align-items: center; max-width: 230px; padding: 2px 8px; border-radius: 6px; background: #f3f1ec; color: var(--text-soft, #4a4745); font-size: 12.5px; line-height: 20px; }
+.tb-ph::before { content: '['; } .tb-ph::after { content: ']'; }
+.tb-ph-t { min-width: 1ch; max-width: 200px; outline: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; }
+.tb-ph-t[contenteditable="false"] { cursor: default; }
+.tb-ph:focus-within { background: #fff; box-shadow: inset 0 0 0 1px var(--line-strong, #d9d4cb); color: var(--text, #201f1e); }
+.tb-r.is-off .tb-ph { opacity: .42; text-decoration: line-through; }
+.tb-ph.is-new { padding: 0; background: none; }
+.tb-ph.is-new::before, .tb-ph.is-new::after { content: none; }
+.tb-in { min-width: 0; width: 100%; border: 0; padding: 0; background: none; font: inherit; color: var(--text, #201f1e); outline: 0; }
+.tb-in::placeholder { color: var(--text-faint); }
+.tb-in-ph { width: 150px; text-align: right; font-size: 12.5px; }
+.tb-act { width: 100%; border: 0; padding: 0; background: none; font: inherit; text-align: left; color: var(--text-soft, #4a4745); cursor: pointer; }
+.tb-act:hover { color: var(--text, #201f1e); }
+.tb-act > span:last-child { grid-column: 2 / -1; }
+.tb-plus { display: grid; place-items: center; }
+.tb-cb { flex: none; width: 16px; height: 16px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 4.5px; background: none; color: #fff; box-shadow: inset 0 0 0 1.5px #c9c4ba; cursor: pointer; }
+.tb-cb:hover { box-shadow: inset 0 0 0 1.5px #a8a296; }
+.tb-cb[aria-checked="true"], .tb-cb[aria-checked="mixed"] { background: var(--rail-bg, #0d1f16); box-shadow: none; }
+.tb-cb i { width: 8px; height: 1.8px; border-radius: 1px; background: #fff; }
+.tb-cb:disabled { cursor: default; opacity: .55; }
+.tb-ft { display: flex; justify-content: flex-end; margin: 0 -16px; padding: 12px 16px; border-top: 1px solid #f0ede7; }
+/* the card over a server chat's box (LB-1556): the message column's width, as the box under it */
+.tc-server-card { padding: 0 24px; }
+.tc-server-card > * { margin-inline: auto; max-width: 760px; }
+/* folded after Apply: Applied N placeholders · M kept as written, opened to read */
+.tb.tb-fold { padding: 0 16px; }
+.tb-fold-t { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: var(--text-soft, #4a4745); }
+.tb-fold-rows { margin: 0; padding: 0 0 8px; list-style: none; }
+.tb-fold-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 34px; border-top: 1px solid #f0ede7; }
+.tb-fold-rows li.is-off .tb-ph { opacity: .42; text-decoration: line-through; }
+@media (max-width: 720px) { .tc-server-card { padding: 0 16px; } }
+
+/* ── the Upload / Extract dialog ── */
+.pb-dlg.tc-dlg { width: min(620px, calc(100vw - 32px)); padding: 18px 18px 14px; max-height: min(720px, 82vh); display: flex; flex-direction: column; }
+.tc-dlg-in { display: flex; flex-direction: column; min-height: 0; }
+.pb-dlg-head.tc-dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 14px 4px; }
+.tc-dlg-x { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
+.tc-dlg-x:hover { background: var(--cv-hover); color: var(--text); }
+.tc-zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 196px; padding: 24px; border-radius: 14px; cursor: pointer; outline: 0; text-align: center;
+  border: 1.5px dashed #dcd7ce; background: var(--surface, #fff); color: var(--text-soft, #4a4745); }
+.tc-zone:hover, .tc-zone:focus-visible { border-color: #c9c2b6; }
+.tc-zone.is-over { border-color: var(--text-soft, #4a4745); background: #fcfbf9; }
+.tc-zone-t { font-size: 14px; color: var(--text, #201f1e); }
+.tc-fan { position: relative; display: grid; place-items: center; width: 120px; height: 66px; margin-bottom: 4px; }
+.tc-zone-ic { position: relative; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px; background: var(--surface, #fff); color: var(--text, #201f1e); box-shadow: 0 0 0 1px var(--line, #e6e2dc), 0 6px 16px -8px rgba(20, 20, 19, .22); transition: transform 200ms cubic-bezier(.2, 0, 0, 1); }
+.tc-page { position: absolute; top: 9px; left: 50%; display: flex; flex-direction: column; gap: 3px; width: 36px; height: 46px; margin-left: -18px; padding: 10px 7px 0; border-radius: 6px;
+  background: var(--surface, #fff); box-shadow: 0 0 0 1px var(--line, #e6e2dc), 0 4px 12px -6px rgba(20, 20, 19, .18); transition: transform 360ms cubic-bezier(.2, 0, 0, 1); }
+.tc-page i { display: block; height: 2px; border-radius: 1px; background: #ece8e1; }
+.tc-page i:nth-child(2) { width: 70%; }
+.tc-page b { position: absolute; left: 6px; bottom: 6px; padding: 0 3px; border-radius: 2px; background: #2b579a; color: #fff; font-size: 7px; font-weight: 700; letter-spacing: .03em; line-height: 10px; }
+.tc-page b.is-pdf { background: #b4362b; }
+.tc-page.is-l { transform: translateX(-24px) rotate(-11deg); }
+.tc-page.is-r { transform: translateX(24px) rotate(11deg); }
+/* they spread a little on hover, and further while files are dragged over (template-new.css .tpn-zone:hover / .is-over) */
+.tc-zone:hover .tc-page.is-l { transform: translateX(-28px) translateY(-2px) rotate(-14deg); }
+.tc-zone:hover .tc-page.is-r { transform: translateX(28px) translateY(-2px) rotate(14deg); }
+.tc-zone.is-over .tc-page.is-l { transform: translateX(-34px) translateY(-6px) rotate(-18deg); }
+.tc-zone.is-over .tc-page.is-r { transform: translateX(34px) translateY(-6px) rotate(18deg); }
+.tc-zone.is-over .tc-zone-ic { transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) { .tc-page { transition: none; } }
+.tc-acts { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.tc-acts .btn { height: 32px; display: inline-flex; align-items: center; gap: 4px; }
+.tc-c { display: grid; color: var(--text-faint, #8f8a85); }
+.tc-files { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.tc-files .mx-rqf-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.tc-tile { position: relative; flex: none; display: grid; }
+.tc-tile .mx-tile-ext { left: 50%; right: auto; bottom: 3px; transform: translateX(-50%); padding: 0 2.5px; border-radius: 2px; color: #fff; line-height: 9px; letter-spacing: .03em; }
+.tc-tile.is-doc .mx-tile-ext { background: #2b579a; }
+.tc-tile.is-pdf .mx-tile-ext { background: #b4362b; }
+.tc-tile-src { position: absolute; right: -4px; bottom: -1px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--surface, #fff); box-shadow: 0 0 0 1px var(--line); }
+.tc-tile-src svg, .tc-tile-src img { width: 9px; height: 9px; display: block; color: var(--text); }
+/* the name hugs its words, grey under the pointer with a Rename tip; editing, the box hugs them too (template-new.css .tpn-nm) */
+.tc-nm { align-self: flex-start; max-width: 100%; margin: -2px -5px; padding: 2px 5px; border: 0; border-radius: 5px; background: none; font: inherit; color: inherit; text-align: left; cursor: text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background var(--fast) var(--ease); }
+.tc-nm:hover { background: #f5f3ef; }
+.tc-nm:focus-visible { outline: 0; box-shadow: 0 0 0 1.5px var(--line-strong, #d9d4cb); }
+.tc-nm-in { align-self: flex-start; box-sizing: content-box; width: auto; min-width: 2ch; max-width: calc(100% - 10px); field-sizing: content; padding: 2px 5px; margin: -2px -5px; border: 0; border-radius: 5px; background: var(--surface, #fff); font: inherit; color: inherit; outline: 0; box-shadow: 0 0 0 1.5px var(--line-strong, #d9d4cb); }
+.tc-ctx { flex: none; margin-top: 18px; }
+.tc-ctx-l { display: flex; align-items: baseline; gap: 6px; margin-bottom: 7px; font-size: 13px; font-weight: 500; color: var(--text, #201f1e); }
+.tc-ctx-o { font-size: 12px; font-weight: 400; color: var(--text-faint, #8f8a85); }
+textarea.tc-ctx-in { display: block; width: 100%; box-sizing: border-box; min-height: 64px; max-height: 160px; padding: 10px 12px; border: 1px solid var(--line, #e6e2dc); border-radius: 10px;
+  background: var(--surface, #fff); box-shadow: 0 1px 2px rgba(20, 20, 19, .03); font: inherit; font-size: 14px; line-height: 1.5; color: var(--text, #201f1e); resize: none; outline: 0; field-sizing: content; }
+textarea.tc-ctx-in:focus { border-color: var(--text-faint, #8f8a85); box-shadow: 0 0 0 3px rgba(20, 20, 19, .05); }
+textarea.tc-ctx-in::placeholder { color: var(--text-faint); }
+.tc-foot { display: flex; align-items: center; gap: 8px; padding-top: 14px; margin-top: 10px; border-top: 1px solid #f0ede8; }
+.tc-foot-l { flex: 1; }
+.tc-foot .btn { height: 34px; }
+
+/* ── Create New Template (modules.js mxCreatePage): the home page's lockup, "Create New Template" in the display
+   type, and the home composer — 660px, the shadow it lifts with, Geist 16.5 in the box, the + and the send ── */
+.home.tc-create { position: relative; background: var(--surface, #fff); }
+.tc-create .ask.tc-create-ask {
+  box-shadow: 0 1px 2px rgba(20, 20, 19, .04), 0 4px 10px -5px rgba(20, 20, 19, .06), 0 14px 28px -20px rgba(20, 20, 19, .12);
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease);
+}
+.tc-create .ask.tc-create-ask:focus-within { border-color: var(--line-strong); box-shadow: 0 1px 2px rgba(20, 20, 19, .05), 0 5px 12px -5px rgba(20, 20, 19, .08), 0 16px 32px -20px rgba(20, 20, 19, .15); }
+.tc-create .ask.tc-create-ask.is-over { border-color: var(--gold-tint); background: #fdfbf6; }
+.tc-create .ask.tc-create-ask textarea { display: inline-block; vertical-align: top; min-height: 94px; }
+.tc-create .ask.tc-create-ask.hasmode textarea { min-height: 72px; }
+/* the line under the box the prototype keeps for its working steps: kept, so the lockup sits where it does there */
+.tc-create-status { min-height: 22px; margin-top: 14px; }
+.tc-create .askbar .send, .tc-ask-chat .askbar .send { margin-left: auto; }
+/* a file in the box: the composer's pill, its name cut short when it is long */
+.tc-chip { max-width: min(420px, 100%); min-width: 0; cursor: default; }
+.tc-chip-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc-chip-more { border: 0; font: inherit; font-size: 13px; font-weight: 500; color: var(--text-soft); cursor: pointer; }
+
+/* ── Edit with Chat in the page header ── */
+.xp-btn.tc-ewc { display: inline-flex; align-items: center; gap: 7px; }
+.tc-ewc-ic svg { width: 14px; height: 14px; display: block; }
+
+/* ── the template beside the chat ── */
+.tc-beside .pbv-kind.tc-kind { width: 22px; height: 22px; display: grid; place-items: center; margin: 0 -7px 0 6px; }
+.tc-beside .pbv-kind.tc-kind svg { width: 20px; height: 20px; display: block; }
+.tc-beside { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.tc-beside-body { flex: 1; min-height: 0; overflow: auto; }
+.tc-beside-body .mx-tpl { min-height: 100%; }
+.tc-beside-gone { margin: 48px 24px; text-align: center; color: var(--text-soft, #4a4745); font-size: 14px; }
+.tc-lit { animation: tcLit 2.4s var(--ease, ease) both; border-radius: 4px; }
+@keyframes tcLit { 0%, 60% { background: #fff0c7; } 100% { background: transparent; } }

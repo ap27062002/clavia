@@ -19,9 +19,11 @@ import {
   PINNED_ORDER,
   railRowsOf,
   unmark,
+  caseTitle,
   deleteParameters,
   pinParameters,
   playbookKeysOf,
+  templateThreadsOf,
   requestIdsOf,
   renameParameters,
 } from '@/data/chatCase'
@@ -214,6 +216,37 @@ describe('caseRoute', () => {
   })
 })
 
+// LB-1679: a template chat's History row opens the template chat screen on that conversation, its template beside it
+// (chat-thread.r.a-history-row-opens-where-its-conversation-lives, chat-thread.template-thread)
+describe('templateThreadsOf', () => {
+  it('maps a template flow chat to its flow’s screen, and an Edit with Chat one to its template’s', () => {
+    const found = {
+      response: {
+        object: {
+          e_up: { id: 'e_up', properties: { additional: { runtimeContext: { templateChat: 'upload' } } } },
+          e_ex: { id: 'e_ex', properties: { additional: { runtimeContext: { templateChat: 'extract', repositoryFiles: [{ name: 'a.pdf', repositoryId: 'e_d' }] } } } },
+          e_de: { id: 'e_de', properties: { additional: { runtimeContext: { templateChat: 'describe' } } } },
+          e_ed: { id: 'e_ed', properties: { additional: { runtimeContext: { templateKey: 'tpl-abc' } } } },
+          e_pb: { id: 'e_pb', properties: { additional: { runtimeContext: { playbookId: 'pb-1' } } } },
+          e_odd: { id: 'e_odd', properties: { additional: { runtimeContext: { templateChat: 'other' } } } },
+          e_none: { id: 'e_none', properties: {} },
+        },
+      },
+    }
+    expect(templateThreadsOf(found)).toEqual({ e_up: 'tpl-ses-upload', e_ex: 'tpl-ses-extract', e_de: 'tpl-ses-describe', e_ed: 'tpl-ses-edit-tpl-abc' })
+  })
+
+  it('reads a find-by-ids answer too', () => {
+    expect(templateThreadsOf({ objects: [{ id: 'e_1', properties: { additional: { runtimeContext: { templateKey: 'k1' } } } }] })).toEqual({ e_1: 'tpl-ses-edit-k1' })
+  })
+
+  it('opens the row on the template chat screen, on that conversation', () => {
+    expect(caseRoute('e_ex', undefined, 'tpl-ses-extract')).toBe('/chat/tpl-ses-extract?case=e_ex')
+    expect(railRowsOf([{ caseId: 'e_ed', summary: 'NDA template' }], {}, false, { e_ed: 'tpl-ses-edit-tpl-abc' })[0]!.to).toBe('/chat/tpl-ses-edit-tpl-abc?case=e_ed')
+    expect(railRowsOf([{ caseId: 'e_x' }], {}, false, {})[0]!.to).toBe('/chat/c/e_x')
+  })
+})
+
 describe('railRowsOf', () => {
   it('keeps every conversation, in the order the list sent, with a playbook or not', () => {
     const cases = [
@@ -284,6 +317,28 @@ describe('mergeCaseLists', () => {
 
   it('lists a case once', () => {
     expect(mergeCaseLists([[c('x', 5)], [c('x', 5)]], HISTORY_ORDER.recent).cases).toHaveLength(1)
+  })
+})
+
+// chat-thread.tag-in-an-ask.r.a-sent-tag-stays-one-pill: the platform names a chat after its
+// first message, where a tag is `@<label>`; the name shows the label without the @
+describe('caseTitle', () => {
+  it('drops the @ of a tag at a word start', () => {
+    expect(caseTitle('QA test only - LB-1562 tag check @QA test only - playbooks-publish - 26')).toBe('QA test only - LB-1562 tag check QA test only - playbooks-publish - 26')
+    expect(caseTitle('@NDA v2 and @MSA')).toBe('NDA v2 and MSA')
+  })
+  it('turns the @ of a tag put right after a word into a space', () => {
+    expect(caseTitle('Give me sumary of this laybook@QA test only - part-2-playbooks-screens - 5')).toBe('Give me sumary of this laybook QA test only - part-2-playbooks-screens - 5')
+  })
+  it('keeps an email, a lone @ and the search marks off', () => {
+    expect(caseTitle('Reply to ann@acme.com today')).toBe('Reply to ann@acme.com today')
+    expect(caseTitle('Call @ 5pm')).toBe('Call @ 5pm')
+    expect(caseTitle('Mutual **NDA** with @Acme')).toBe('Mutual NDA with Acme')
+    expect(caseTitle(undefined)).toBeUndefined()
+  })
+  it('is what the rail rows show', () => {
+    expect(railRowsOf([{ caseId: 'e_1', summary: 'sum this laybook@QA - 5' }], {}, false)[0]!.title).toBe('sum this laybook QA - 5')
+    expect(railRowsOf([{ caseId: 'e_1', summary: '@' }], {}, false)[0]!.title).toBe('@')
   })
 })
 

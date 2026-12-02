@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Templates shows in the menu for everyone, between Playbooks and Intake",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe book says Templates is a top-level menu item for everyone signed in, since 26 Nov. The menu still hides it, and its address sends people to a new chat, so nobody can reach Templates.\n\n**What changes**\n- Take Templates out of the list of sections hidden this phase\n- Show Templates in the menu between Playbooks and Intake, for everyone signed in\n- Its address opens the Templates list, not a new chat\n\n**Done when**\n- Templates is in the menu for every signed-in person, between Playbooks and Intake\n- Opening the Templates address shows the Templates list\n- The other hidden sections stay hidden\n\n**Where it stands**\nThe menu hides Templates, and its address opens a new chat.\n\n**For the developer**\n- The hidden list is in the menu settings file of the app\n- The menu tests list the hidden sections and need the same change\n\n**Book:** `chat-thread.r.a-hidden-section-address-opens-new-chat`, `feat.templates-list.scope.menu-item`\n\nBook text version: 684aea081e19\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "medium",
+        "status": "Dev Todo",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "chat-thread.r.a-hidden-section-address-opens-new-chat; feat.templates-list.scope.menu-item"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "UI"
+          },
+          {
+            "field": "Type",
+            "value": "Bug"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:build:templates-in-the-menu"
+      }
+    ]
+  }
+}

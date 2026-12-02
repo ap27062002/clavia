@@ -1,9 +1,5 @@
 /* ================================================================
    The artifact card, standing in for the deck in the conversation
-================================================================ */
-/* ── the thing it made, offered in the thread ──────────────
-   A hairline ring and a whisper of a lift, deepening on hover — and
-   no rise: a card that lifts off the page competes with the page. */
 .artifact {
   appearance: none; cursor: pointer;
   display: flex; align-items: center; gap: 12px;
@@ -46,7 +42,7 @@
    The canvas — a column beside the conversation, not over it.
    Columns are pinned so the stage cannot slide into the wrong one
    when the rail or the chat hides.
-================================================================ */
+ ================================================================ */
 .main {
   --artifact-w: 54%;
   display: grid;
@@ -81,6 +77,13 @@
 }
 /* the canvas is a card that sits on the page, not a wall welded to its edge */
 .main[data-expanded="true"] .artifact-panel { padding: 12px; }
+/* the detail pages of playbooks and templates (19 Nov): closer to the edge, and a crisp
+   shadow that is even on all four sides rather than a soft drop below */
+.main[data-expanded="true"] .artifact-panel:has(> .deck-view:is([data-kind="playbook"], [data-kind="template"])) { padding: 6px; }
+.main[data-expanded="true"] .deck-view:is([data-kind="playbook"], [data-kind="template"]) {
+  border-color: rgba(20, 20, 19, .09);
+  box-shadow: 0 0 0 .5px rgba(20, 20, 19, .03), 0 0 2px rgba(20, 20, 19, .06), 0 0 8px -2px rgba(20, 20, 19, .08);
+}
 
 .deck-view {
   height: 100%;
@@ -330,7 +333,7 @@
 
 /* ================================================================
    Sheet — an actual spreadsheet, not a styled table
-================================================================ */
+ ================================================================ */
 .sheet { display: grid; grid-template-rows: auto minmax(0,1fr) auto; min-height: 0; background: var(--surface); }
 .sheet-bar {
   display: flex; align-items: center; gap: 10px;
@@ -409,21 +412,6 @@
 
 /* ================================================================
    Doc — a page, on a surround
-================================================================ */
-/* ── the surround, after the artifact ───────────────────
-   A cool grey, lit from above the page rather than a flat warm board:
-   a radial wash over a soft vertical gradient, so the sheet reads as
-   lying under a window. The page keeps 16px corners and a hairline
-   ring with a wide, low lift — paper on a desk, not a card in a deck. */
-.doc-scroll {
-  overflow-y: auto; min-height: 0; padding: 32px; scrollbar-width: thin;
-  /* the page answers the width of its own column, which in the ladder
-     view is a good deal narrower than the panel around it */
-  container-type: inline-size;
-  background:
-    radial-gradient(1200px 480px at 50% -140px, rgba(222, 228, 236, .35), rgba(222, 228, 236, 0) 70%),
-    linear-gradient(180deg, #F4F5F6 0, #F6F6F7 100%);
-}
 .doc-page {
   max-width: 640px; margin: 0 auto;
   background: var(--surface);
@@ -459,7 +447,7 @@
 
 /* ================================================================
    Interactive
-================================================================ */
+ ================================================================ */
 .appview { overflow-y: auto; min-height: 0; padding: 26px 28px 40px; scrollbar-width: thin; }
 .app-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .app-title { font-family: var(--serif); font-weight: 400; font-size: 24px; letter-spacing: -0.01em; margin: 6px 0 6px; }
@@ -487,7 +475,7 @@
 
 /* ================================================================
    Library
-================================================================ */
+ ================================================================ */
 .lib { width: 100%; max-width: 1140px; margin: 0 auto; padding: 34px 28px 72px; }
 .lib-head {
   display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
@@ -751,7 +739,7 @@
 
 /* ================================================================
    Deck: editing
-================================================================ */
+ ================================================================ */
 .slide [contenteditable] { outline: 0; border-radius: 2px; }
 .slide [contenteditable]:hover { background: rgba(132,115,71,.06); }
 .slide [contenteditable]:focus { background: rgba(132,115,71,.11); }
@@ -801,7 +789,7 @@
 }
 /* ================================================================
    Version history
-================================================================ */
+ ================================================================ */
 .ver-btn {
   appearance: none; cursor: pointer;
   display: inline-flex; align-items: center; gap: 5px;
@@ -873,7 +861,7 @@
 .artifact-shell[data-readonly="true"] [contenteditable] { pointer-events: none; }
 /* ================================================================
    Export — destination first
-================================================================ */
+ ================================================================ */
 .xp { display: flex; align-items: stretch; flex: none; }
 
 .xp-main-btn {

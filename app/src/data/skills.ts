@@ -97,11 +97,25 @@ function frontValue(lines: string[], key: string): string {
   return raw.replace(/[ \t]+#.*$/, '').trim()
 }
 
+/** The front matter block at the top of a SKILL.md, its lines in group 1; the file may carry none, and a block may hold no lines (`---\n---`), so the group and its empty line are optional. */
+const FRONT_MATTER = /^\uFEFF?---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/
+
+/**
+ * True when the SKILL.md's front matter carries a description line, even one left empty.
+ * A file with no such line keeps the description the skill already has; one with an empty line
+ * emptied it on purpose or by mistake, and a save must not read that as "no change" (LB-1315).
+ */
+export function hasDescriptionLine(md: string): boolean {
+  const m = FRONT_MATTER.exec(md)
+  if (!m) return false
+  return (m[1] ?? '').split(/\r?\n/).some((line) => /^description:(?:[ \t]|$)/.test(line))
+}
+
 /** Splits a SKILL.md into its front matter's name and description, and the body under it. */
 export function parseSkillMarkdown(md: string): { name: string; description: string; body: string } {
-  const m = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(md)
+  const m = FRONT_MATTER.exec(md)
   if (!m) return { name: '', description: '', body: md }
-  const lines = m[1]!.split(/\r?\n/)
+  const lines = (m[1] ?? '').split(/\r?\n/)
   return {
     name: frontValue(lines, 'name'),
     description: frontValue(lines, 'description'),
@@ -115,6 +129,9 @@ export function parseSkillMarkdown(md: string): { name: string; description: str
  */
 export function skillFromFile(fileName: string, md: string): { name: string; description: string; body: string } {
   const parsed = parseSkillMarkdown(md)
+  // with front matter the name and the description come from it alone: a missing one is left
+  // empty, and the screen opens "Create a skill" filled with what the file has
+  if (FRONT_MATTER.test(md)) return parsed
   const base = fileName.replace(/\.md$/i, '').trim()
   const firstLine =
     parsed.body
@@ -122,8 +139,8 @@ export function skillFromFile(fileName: string, md: string): { name: string; des
       .map((l) => l.replace(/^#+\s*/, '').trim())
       .find(Boolean) ?? ''
   return {
-    name: parsed.name || (base.toUpperCase() === 'SKILL' ? '' : base),
-    description: parsed.description || firstLine.slice(0, 1024),
+    name: base.toUpperCase() === 'SKILL' ? '' : base,
+    description: firstLine.slice(0, 1024),
     body: parsed.body,
   }
 }

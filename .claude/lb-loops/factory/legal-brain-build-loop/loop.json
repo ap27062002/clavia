@@ -1,0 +1,1079 @@
+{
+  "id": "e_6b0b103709ddfd3dc5532c86",
+  "properties": {
+    "outputs": {
+      "verdict": "steps.decide.output.verdict",
+      "pr": "steps.create_pr.output",
+      "report": "steps.report.output.report",
+      "children": "steps.fan_out.output"
+    },
+    "goal": "One Legal Brain ticket is built in full from the book, verified on the local dev server in a headless browser, checked for regressions (full suite, build and the screens the diff touches), reviewed with every finding fixed, and only then opened as one draft PR with the proof; or stopped with one plain-words report naming the gate or question and who acts next.",
+    "kind": "PIPELINE",
+    "description": "Build one Legal Brain ticket from the book: decide, build the whole feature or fix, verify on the dev server in a headless browser (fix and re-verify once), regression (full suite, build, affected screens), code review and fix every finding, re-check, then open one draft PR with screenshots. Never merges or moves tickets.",
+    "control": "ENGINE",
+    "doneWhen": [
+      {
+        "type": "PREDICATE",
+        "expression": "report.report != null"
+      }
+    ],
+    "stopWhen": {
+      "maxWallClockMillis": 21600000,
+      "maxPasses": 2,
+      "maxCostUsd": 25,
+      "noProgressPasses": 2
+    },
+    "triggers": [
+      {
+        "loopFinished": false,
+        "id": "t1",
+        "event": false,
+        "type": "MANUAL",
+        "watch": false,
+        "scheduled": false
+      }
+    ],
+    "observe": {
+      "notify": {
+        "on": [
+          "needs_human",
+          "done",
+          "stopped",
+          "failed"
+        ],
+        "via": [
+          "in_app"
+        ]
+      }
+    },
+    "agents": {
+      "analyst": "coding_explorer_agent",
+      "coder": "coding_coder_agent",
+      "investigator": "coding_explorer_agent",
+      "judge": "loop_judge_agent",
+      "lead": "coding_coder_agent",
+      "live-tester": "coding_live_tester_agent",
+      "reviewer": "coding_reviewer_agent",
+      "runner": "coding_coordinator_agent",
+      "tester": "coding_test_writer_agent",
+      "writer": "coding_docs_agent"
+    },
+    "input": {
+      "task": {
+        "type": "text",
+        "required": true,
+        "description": "the ticket key LB-n, title, link, status and text, or a triage brief"
+      },
+      "key": {
+        "type": "text",
+        "description": "the ticket key, LB-n"
+      },
+      "change": {
+        "type": "text",
+        "description": "what to change, when already decided"
+      },
+      "kind": {
+        "type": "text",
+        "description": "bug or feature"
+      },
+      "dryRun": {
+        "type": "text",
+        "default": "false"
+      },
+      "qaUser": {
+        "type": "text",
+        "default": "lb-qa-legal-admin",
+        "description": "the default QA test user secret (see .claude/lb-loops/qa-users.json); others are picked from the book's who_may"
+      },
+      "base": {
+        "type": "text",
+        "default": "main",
+        "description": "the branch to build on: main, or a parent's shared-part branch (set by the parent run's fan_out)"
+      }
+    },
+    "approvals": [
+      {
+        "action": "push"
+      },
+      {
+        "action": "deploy",
+        "to": [
+          "qa",
+          "uat",
+          "prod"
+        ]
+      }
+    ],
+    "name": "legal-brain-build-loop",
+    "iteration": {
+      "context": "FRESH",
+      "steps": [
+        {
+          "command": "set -e\nmkdir -p .loop\nR=$(git rev-parse --show-toplevel 2>/dev/null || pwd)\nB=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo none)\nS=$(git rev-parse HEAD 2>/dev/null || echo none)\nprintf '{\"ready\": true, \"root\": \"%s\", \"branch\": \"%s\", \"sha\": \"%s\", \"mode\": \"%s\", \"dryRun\": \"%s\"}\\n' \"$R\" \"$B\" \"$S\" \"{{input.mode}}\" \"{{input.dryRun}}\" > .loop/checkout.json\ncat .loop/checkout.json",
+          "limits": {
+            "timeoutMillis": 900000
+          },
+          "name": "checkout",
+          "parse": ".loop/checkout.json",
+          "proof": {
+            "check": "output.ready == true",
+            "evidence": "the run's own checkout is the repository this triage reads, on its current branch and head"
+          },
+          "retries": 1,
+          "type": "STAGE"
+        },
+        {
+          "type": "STAGE",
+          "name": "base_checkout",
+          "retries": 1,
+          "gitCredential": true,
+          "parse": ".loop/base.json",
+          "limits": {
+            "timeoutMillis": 300000
+          },
+          "command": "mkdir -p .loop\nB=\"{{input.base}}\"\ncase \"$B\" in \"\"|*\"{\"*) B=main;; esac\nif [ \"$B\" != main ]; then\n  if ! git fetch -q origin \"+refs/heads/$B:refs/remotes/origin/$B\" || ! git checkout -q -B \"$B\" \"origin/$B\"; then\n    printf '{\"ok\": false, \"base\": \"%s\", \"failed\": \"cannot check out origin/%s\"}\\n' \"$B\" \"$B\" > .loop/base.json; cat .loop/base.json; exit 0\n  fi\nfi\nprintf '%s' \"$B\" > .loop/base\nprintf '{\"ok\": true, \"base\": \"%s\", \"sha\": \"%s\"}\\n' \"$B\" \"$(git rev-parse HEAD)\" > .loop/base.json\ncat .loop/base.json",
+          "proof": {
+            "check": "output.ok == true",
+            "evidence": "the checkout is on the base branch the run was given (main unless a parent run passed its shared-part branch)"
+          },
+          "failWhen": [
+            {
+              "kind": "SETUP",
+              "when": "output.ok != true",
+              "reason": "base branch: {{output.failed}}"
+            }
+          ]
+        },
+        {
+          "type": "STAGE",
+          "name": "setup",
+          "gitCredential": true,
+          "command": "mkdir -p .loop\n# a fix run on an old PR branch: bring main in first (the PR rebuilds onto main anyway), so the loop scripts exist\nif [ ! -f .claude/lb-loops/scripts/sandbox-setup.sh ]; then git fetch -q origin main && git show origin/main:.claude/lb-loops/scripts/sync_main.sh > .loop/sync_main.sh && GIT_AUTHOR_NAME=loop GIT_AUTHOR_EMAIL=loop@local GIT_COMMITTER_NAME=loop GIT_COMMITTER_EMAIL=loop@local bash .loop/sync_main.sh . > .loop/sync-old-base.log 2>&1; echo \"old base synced with main: exit $? $(git log -1 --format=%h)\"; fi\nif [ ! -f .claude/lb-loops/scripts/sandbox-setup.sh ]; then printf '{\"green\": false, \"failed\": \"no .claude/lb-loops/scripts/sandbox-setup.sh in this checkout\"}\\n' > .loop/setup.json; cat .loop/setup.json; exit 0; fi\nbash .claude/lb-loops/scripts/sandbox-setup.sh\n# logs vanish with the sandbox: show their tails when setup is not green\nif ! grep -q '\"green\": true' .loop/setup.json; then for f in .loop/*.log; do [ -f \"$f\" ] && { echo \"--- $f\"; tail -15 \"$f\"; }; done; fi\ncat .loop/setup.json",
+          "parse": ".loop/setup.json",
+          "limits": {
+            "timeoutMillis": 1500000
+          },
+          "retries": 1,
+          "proof": {
+            "check": "output.green == true",
+            "evidence": "bun installed app/ from app/bun.lock, the Vite dev server answered on 127.0.0.1:5173, and .loop/dev.sh and .loop/env.sh are written for later steps"
+          },
+          "failWhen": [
+            {
+              "kind": "SETUP",
+              "when": "output.green != true",
+              "reason": "sandbox setup failed: {{output.failed}}"
+            }
+          ]
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_start",
+          "when": "input.key != null && input.key != '' && input.dryRun != 'true'",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "update_issues",
+              "record": {
+                "updates": [
+                  {
+                    "issue": "{{input.key}}",
+                    "status": "In Dev"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "ACTION",
+          "name": "parent_read",
+          "when": "input.key != null && input.key != ''",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "get_issues",
+              "record": {
+                "issues": [
+                  "{{input.key}}"
+                ],
+                "fields": [
+                  "description",
+                  "links",
+                  "customFields"
+                ],
+                "fullValues": [
+                  "rows"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "parent_find",
+          "run": "analyst",
+          "retries": 1,
+          "when": "input.key != null && input.key != ''",
+          "outputSchema": {
+            "required": [
+              "id"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "Loop legal-brain-build-loop, step \"parent_find\". Open .claude/lb-loops/steps/build/parent_find.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: {{input.key}}\nTicket now: {{steps.parent_read.output}}"
+        },
+        {
+          "type": "ACTION",
+          "name": "parent_subs",
+          "when": "parent_find.id != null && parent_find.id != ''",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "list_issues",
+              "record": {
+                "scope": "team",
+                "scopeId": "8646676203",
+                "filters": {
+                  "op": "AND",
+                  "values": [
+                    {
+                      "field": "parent",
+                      "op": "IN",
+                      "values": [
+                        "{{steps.parent_find.output.id}}"
+                      ]
+                    }
+                  ]
+                },
+                "fields": [
+                  "description",
+                  "links",
+                  "customFields"
+                ],
+                "fullValues": [
+                  "rows"
+                ],
+                "size": 20
+              }
+            }
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "prior_prs",
+          "when": "input.key != null && input.key != ''",
+          "retries": 1,
+          "gitCredential": true,
+          "parse": ".loop/prior-prs.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop\nK=\"{{input.key}}\"\nJ=$(gh pr list --repo unify-apps/legal-brain --state all --search \"$K in:title\" --json number,title,state,headRefName,baseRefName,url --limit 20 2>/dev/null) || J='[]'\n[ -n \"$J\" ] || J='[]'\nprintf '{\"prs\": %s}\\n' \"$J\" > .loop/prior-prs.json\ncat .loop/prior-prs.json"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "parent_plan",
+          "run": "analyst",
+          "retries": 1,
+          "when": "input.key != null && input.key != ''",
+          "outputSchema": {
+            "required": [
+              "mode",
+              "foundation",
+              "lanes"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "Loop legal-brain-build-loop, step \"parent_plan\". Open .claude/lb-loops/steps/build/parent_plan.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nParent key: {{input.key}}\nParent now: {{steps.parent_read.output}}\nSub tickets: {{steps.parent_subs.output}}\nPrior PRs: {{steps.prior_prs.output.prs}}"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "decide",
+          "run": "investigator",
+          "retries": 1,
+          "outputSchema": {
+            "required": [
+              "verdict",
+              "evidence"
+            ]
+          },
+          "with": "Loop legal-brain-build-loop, step \"decide\". Open .claude/lb-loops/steps/build/decide.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: key {{input.key}}, kind {{input.kind}}, change {{input.change}}. Task: {{task}}\nParent plan: {{steps.parent_plan.output}}",
+          "tools": {
+            "mode": "read-only"
+          },
+          "when": "parent_plan.mode != 'parent' || parent_plan.foundation == true"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "book_add",
+          "run": "writer",
+          "retries": 1,
+          "when": "decide.verdict == 'missing-from-prd' && decide.valid == true",
+          "outputSchema": {
+            "required": [
+              "summary",
+              "stop"
+            ]
+          },
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          },
+          "with": "Loop legal-brain-build-loop, step \"book_add\". Open .claude/lb-loops/steps/build/book_add.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nDecision: {{steps.decide.output}}"
+        },
+        {
+          "type": "STAGE",
+          "name": "book_checks",
+          "when": "book_add.summary != null && book_add.stop != true",
+          "retries": 1,
+          "parse": ".loop/book-checks.json",
+          "limits": {
+            "timeoutMillis": 900000
+          },
+          "command": "bash .claude/lb-loops/scripts/sandbox-checks.sh book-checks book"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "build",
+          "run": "coder",
+          "retries": 1,
+          "outputSchema": {
+            "required": [
+              "summary",
+              "stop"
+            ]
+          },
+          "with": "Loop legal-brain-build-loop, step \"build\". Open .claude/lb-loops/steps/build/build.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nAsks (from decide, each \"in\" one must be built and proved): {{steps.decide.output.asks}}\nDecision: {{steps.decide.output}}\nParent plan: {{steps.parent_plan.output}}",
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          },
+          "when": "decide.verdict == 'solvable'"
+        },
+        {
+          "type": "STAGE",
+          "name": "checks",
+          "when": "build.summary != null && build.stop != true",
+          "retries": 1,
+          "limits": {
+            "timeoutMillis": 1800000
+          },
+          "parse": ".loop/checks.json",
+          "command": "bash .claude/lb-loops/scripts/sandbox-checks.sh checks ci book types tests"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "verify",
+          "run": "coder",
+          "retries": 1,
+          "with": "Loop legal-brain-build-loop, step \"verify\". Open .claude/lb-loops/steps/build/verify.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nAsks (from decide, each \"in\" one must be built and proved): {{steps.decide.output.asks}}\nBook ids: {{steps.build.output.bookIds}}\nBrowser needed: {{steps.decide.output.browser}}\nqaUser: {{input.qaUser}}\nParent plan: {{steps.parent_plan.output}}",
+          "outputSchema": {
+            "required": [
+              "pass",
+              "checks"
+            ]
+          },
+          "when": "build.summary != null && build.stop != true && setup.devserver == true",
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          },
+          "inputs": {
+            "defaultTools": {
+              "httpCheck": true
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "verify_fix",
+          "run": "coder",
+          "retries": 1,
+          "with": "Loop legal-brain-build-loop, step \"verify_fix\". Open .claude/lb-loops/steps/build/verify_fix.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nFailed checks: {{steps.verify.output.failures}}",
+          "outputSchema": {
+            "required": [
+              "summary"
+            ]
+          },
+          "when": "verify.pass == false",
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "verify_again",
+          "run": "coder",
+          "retries": 1,
+          "with": "Loop legal-brain-build-loop, step \"verify_again\". Open .claude/lb-loops/steps/build/verify_again.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nFix: {{steps.verify_fix.output.summary}}\nFirst checks: {{steps.verify.output.checks}}\nBrowser needed: {{steps.decide.output.browser}}\nqaUser: {{input.qaUser}}",
+          "outputSchema": {
+            "required": [
+              "pass",
+              "checks"
+            ]
+          },
+          "when": "verify_fix.summary != null",
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          },
+          "inputs": {
+            "defaultTools": {
+              "httpCheck": true
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "regression_plan",
+          "run": "reviewer",
+          "retries": 1,
+          "with": "Loop legal-brain-build-loop, step \"regression_plan\". Open .claude/lb-loops/steps/build/regression_plan.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nChanged files (from build): {{steps.build.output.files}}",
+          "outputSchema": {
+            "required": [
+              "areas"
+            ]
+          },
+          "when": "(verify.pass == true || verify_again.pass == true)",
+          "tools": {
+            "mode": "read-only"
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "regression",
+          "command": "bash .claude/lb-loops/scripts/sandbox-checks.sh regression ci types lint tests build",
+          "parse": ".loop/regression.json",
+          "retries": 1,
+          "limits": {
+            "timeoutMillis": 1800000
+          },
+          "when": "(verify.pass == true || verify_again.pass == true)"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "regression_browser",
+          "run": "coder",
+          "retries": 1,
+          "with": "Loop legal-brain-build-loop, step \"regression_browser\". Open .claude/lb-loops/steps/build/regression_browser.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nAreas: {{steps.regression_plan.output.areas}}\nqaUser: {{input.qaUser}}",
+          "outputSchema": {
+            "required": [
+              "pass"
+            ]
+          },
+          "when": "(regression_plan.areas != null) && (decide.browser != false || regression_plan.otherScreens == true)",
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          },
+          "inputs": {
+            "defaultTools": {
+              "httpCheck": true
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "regression_fix",
+          "run": "coder",
+          "retries": 1,
+          "with": "Loop legal-brain-build-loop, step \"regression_fix\". Open .claude/lb-loops/steps/build/regression_fix.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nSuite: {{steps.regression.output}}\nBroken screens: {{steps.regression_browser.output.broken}}",
+          "outputSchema": {
+            "required": [
+              "summary"
+            ]
+          },
+          "when": "regression.green == false || regression_browser.pass == false",
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "review",
+          "run": "reviewer",
+          "retries": 1,
+          "outputSchema": {
+            "required": [
+              "ok"
+            ]
+          },
+          "with": "Loop legal-brain-build-loop, step \"review\". Open .claude/lb-loops/steps/build/review.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nAsks (from decide, each \"in\" one must be built and proved): {{steps.decide.output.asks}}\nBuild: {{steps.build.output}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}}\nRegression: {{steps.regression.output}} {{steps.regression_browser.output}}",
+          "tools": {
+            "mode": "read-only"
+          },
+          "when": "(verify.pass == true || verify_again.pass == true)"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "review_fix",
+          "run": "coder",
+          "retries": 1,
+          "with": "Loop legal-brain-build-loop, step \"review_fix\". Open .claude/lb-loops/steps/build/review_fix.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nFindings: {{steps.review.output.findings}}",
+          "outputSchema": {
+            "required": [
+              "summary",
+              "fixed"
+            ]
+          },
+          "when": "review.ok == false || regression_fix.summary != null",
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "final_checks",
+          "command": "bash .claude/lb-loops/scripts/sandbox-checks.sh final-checks ci book types tests",
+          "parse": ".loop/final-checks.json",
+          "retries": 1,
+          "limits": {
+            "timeoutMillis": 1800000
+          },
+          "when": "(verify.pass == true || verify_again.pass == true)"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "final_verify",
+          "run": "coder",
+          "retries": 1,
+          "with": "Loop legal-brain-build-loop, step \"final_verify\". Open .claude/lb-loops/steps/build/final_verify.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nAsks (from decide, each \"in\" one must be built and proved): {{steps.decide.output.asks}}\nFixes: {{steps.regression_fix.output.summary}} {{steps.review_fix.output.summary}}\nTicket checks: {{steps.verify.output.checks}}\nAreas: {{steps.regression_plan.output.areas}}\nBrowser needed: {{steps.decide.output.browser}}\nqaUser: {{input.qaUser}}\nParent plan: {{steps.parent_plan.output}}",
+          "outputSchema": {
+            "required": [
+              "pass"
+            ]
+          },
+          "when": "regression_fix.summary != null || review_fix.summary != null",
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          },
+          "inputs": {
+            "defaultTools": {
+              "httpCheck": true
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "gaps",
+          "run": "writer",
+          "retries": 1,
+          "when": "(verify.pass == true || verify_again.pass == true)",
+          "outputSchema": {
+            "required": [
+              "hasGap",
+              "gaps"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "Loop legal-brain-build-loop, step \"gaps\". Open .claude/lb-loops/steps/build/gaps.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nFound: verify {{steps.verify.output.bookGaps}} {{steps.verify_again.output.bookGaps}}; plan {{steps.regression_plan.output.bookGaps}}; browser {{steps.regression_browser.output.bookGaps}}; review {{steps.review.output.bookGaps}}; final {{steps.final_verify.output.bookGaps}}"
+        },
+        {
+          "type": "STAGE",
+          "name": "pr_candidate",
+          "when": "(final_checks.green == true && (verify.pass == true || verify_again.pass == true) && (final_verify.pass == true || (final_verify.pass == null && regression.green == true && regression_browser.pass != false && review.ok == true)) && (review.ok == true || review_fix.summary != null) && review_fix.stop != true && input.dryRun != 'true') || (book_checks.green == true && book_add.stop != true && input.dryRun != 'true')",
+          "retries": 1,
+          "parse": ".loop/pr-candidate.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop\nB=$(cat .loop/base 2>/dev/null || echo main)\ngit fetch -q origin \"+refs/heads/$B:refs/remotes/origin/$B\" 2>/dev/null || true\nif git diff --quiet \"origin/$B\"...HEAD --; then printf '{\"hasChange\":false,\"base\":\"%s\"}\\n' \"$B\"; else printf '{\"hasChange\":true,\"base\":\"%s\"}\\n' \"$B\"; fi > .loop/pr-candidate.json\ncat .loop/pr-candidate.json",
+          "gitCredential": true
+        },
+        {
+          "type": "STAGE",
+          "name": "pr_branch",
+          "when": "pr_candidate.hasChange == true",
+          "retries": 1,
+          "parse": ".loop/pr-branch.json",
+          "push": "chore/loop-{{runId}}",
+          "limits": {
+            "timeoutMillis": 300000
+          },
+          "command": "mkdir -p .loop; git checkout -q -B chore/loop-{{runId}} HEAD || exit 3; F=$(git diff --name-only \"origin/$(cat .loop/base 2>/dev/null || echo main)\"...chore/loop-{{runId}} | wc -l | tr -d ' '); printf '{\"branch\": \"chore/loop-{{runId}}\", \"files\": %s}' \"$F\" > .loop/pr-branch.json; cat .loop/pr-branch.json"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "pr_text",
+          "run": "writer",
+          "retries": 1,
+          "outputSchema": {
+            "required": [
+              "title",
+              "body"
+            ]
+          },
+          "with": "Loop legal-brain-build-loop, step \"pr_text\". Open .claude/lb-loops/steps/build/pr_text.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}} {{steps.final_verify.output}}\nRegression: {{steps.regression.output}} and {{steps.regression_browser.output}}\nReview: {{steps.review.output.findings}}; fixed: {{steps.review_fix.output.fixed}}; not fixed with why: {{steps.review_fix.output.notFixed}}\nChecks: {{steps.final_checks.output}}\nBook gaps: {{steps.gaps.output.gaps}}\nBook only: {{steps.book_add.output}} {{steps.book_checks.output}}\nParent plan: {{steps.parent_plan.output}}",
+          "tools": {
+            "mode": "read-only"
+          },
+          "when": "pr_branch.branch != null"
+        },
+        {
+          "type": "ACTION",
+          "name": "create_pr",
+          "when": "pr_branch.branch != null && pr_text.title != null",
+          "action": {
+            "appName": "git_by_unifyapps",
+            "resourceName": "git_by_unifyapps_create_pull_request",
+            "continueOnError": true,
+            "inputs": {
+              "connectionId": "{{scope.workspaceGitConnectionId}}",
+              "sessionId": "{{scope.workspaceSessionId}}",
+              "headBranch": "chore/loop-{{runId}}",
+              "baseBranch": "{{steps.pr_candidate.output.base}}",
+              "title": "{{steps.pr_text.output.title}}",
+              "body": "{{steps.pr_text.output.body}}",
+              "draft": "true"
+            }
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "ci_wait",
+          "when": "pr_branch.branch != null && pr_text.title != null && input.dryRun != 'true'",
+          "retries": 1,
+          "gitCredential": true,
+          "limits": {
+            "timeoutMillis": 2100000
+          },
+          "parse": ".loop/ci-wait.json",
+          "command": "bash .claude/lb-loops/scripts/ci-wait.sh chore/loop-{{runId}} ci-wait 30"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "ci_fix",
+          "run": "coder",
+          "retries": 1,
+          "when": "ci_wait.checked == true && ci_wait.pending == false && ci_wait.green == false",
+          "outputSchema": {
+            "required": [
+              "summary",
+              "stop"
+            ]
+          },
+          "with": "Loop legal-brain-build-loop, step \"ci_fix\". Open .claude/lb-loops/steps/build/ci_fix.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nrunId: {{runId}}\nTask: {{task}}\nCI: {{steps.ci_wait.output}}",
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}",
+              "chore/loop-{{runId}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "ci_push",
+          "when": "ci_fix.summary != null && ci_fix.stop != true",
+          "retries": 1,
+          "gitCredential": true,
+          "push": "chore/loop-{{runId}}",
+          "parse": ".loop/ci-push.json",
+          "limits": {
+            "timeoutMillis": 300000
+          },
+          "command": "mkdir -p .loop; git checkout -q -B chore/loop-{{runId}} HEAD || exit 3; printf '{\"branch\": \"chore/loop-{{runId}}\", \"sha\": \"%s\"}\\n' \"$(git rev-parse HEAD)\" > .loop/ci-push.json; cat .loop/ci-push.json"
+        },
+        {
+          "type": "STAGE",
+          "name": "ci_wait_again",
+          "when": "ci_push.branch != null",
+          "retries": 1,
+          "gitCredential": true,
+          "limits": {
+            "timeoutMillis": 2100000
+          },
+          "parse": ".loop/ci-wait_again.json",
+          "command": "bash .claude/lb-loops/scripts/ci-wait.sh chore/loop-{{runId}} ci-wait_again 30"
+        },
+        {
+          "type": "ACTION",
+          "name": "build_runs",
+          "when": "parent_plan.mode == 'parent'",
+          "action": {
+            "appName": "loops_by_unifyapps",
+            "resourceName": "loops_by_unifyapps_list_loop_runs",
+            "continueOnError": true,
+            "inputs": {
+              "loopId": "e_6b0b103709ddfd3dc5532c86",
+              "limit": 100
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "fan_out",
+          "agentId": "ai_frontend_engineer_agent",
+          "when": "parent_plan.mode == 'parent' && (parent_plan.foundation != true || ci_wait.green == true || ci_wait_again.green == true || build.stop == true || decide.verdict != 'solvable' || ci_wait.green == false)",
+          "outputSchema": {
+            "required": [
+              "started",
+              "notStarted"
+            ]
+          },
+          "with": "Loop legal-brain-build-loop, step \"fan_out\". Open .claude/lb-loops/steps/build/fan_out.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nParent key: {{input.key}}\nParent plan: {{steps.parent_plan.output}}\nSub tickets: {{steps.parent_subs.output}}\nFoundation PR: {{steps.create_pr.output}}\nBuild: {{steps.build.output}}\nverdict: {{steps.decide.output.verdict}}\nCI: {{steps.ci_wait.output}}\nBuild runs: {{steps.build_runs.output}}\nrunId: {{runId}}\ndryRun: {{input.dryRun}}\nqaUser: {{input.qaUser}}"
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_read",
+          "when": "input.key != null && input.key != '' && input.dryRun != 'true'",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "get_issues",
+              "record": {
+                "issues": [
+                  "{{input.key}}"
+                ],
+                "fields": [
+                  "links"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "ticket_note",
+          "run": "writer",
+          "retries": 1,
+          "when": "input.key != null && input.key != '' && input.dryRun != 'true'",
+          "outputSchema": {
+            "required": [
+              "case",
+              "status",
+              "addLink",
+              "links",
+              "body"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "Loop legal-brain-build-loop, step \"ticket_note\". Open .claude/lb-loops/steps/build/ticket_note.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: {{input.key}}\nTicket now: {{steps.ticket_read.output}}\nDecision: {{steps.decide.output}}\nverdict: {{steps.decide.output.verdict}}\nBook gaps: {{steps.gaps.output.gaps}}\nPR: {{steps.create_pr.output}}\nPR text: {{steps.pr_text.output.title}}\nVerify: {{steps.verify.output.checks}} {{steps.final_verify.output.checks}}\nBuild: {{steps.build.output}}\nGates: setup {{steps.setup.output.green}}; verify {{steps.verify.output.pass}} again {{steps.verify_again.output.pass}}; regression {{steps.regression.output.green}} browser {{steps.regression_browser.output.pass}}; review {{steps.review.output.ok}}; checks {{steps.final_checks.output.green}}; book only {{steps.book_checks.output.green}}\nCI: {{steps.ci_wait.output}}; after the fix: {{steps.ci_wait_again.output}}\nrunId: {{runId}}\nParent plan: {{steps.parent_plan.output}}\nChildren: {{steps.fan_out.output}}\nBase: {{steps.pr_candidate.output.base}}"
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_comment",
+          "when": "ticket_note.body != null && ticket_note.body != ''",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "create_comments",
+              "record": {
+                "comments": [
+                  {
+                    "issue": "{{input.key}}",
+                    "body": "{{steps.ticket_note.output.body}}"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_link",
+          "when": "ticket_note.addLink == true",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "update_issues",
+              "record": {
+                "updates": [
+                  {
+                    "issue": "{{input.key}}",
+                    "links": "{{steps.ticket_note.output.links}}"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_status",
+          "when": "ticket_note.status == 'Dev Review' || ticket_note.status == 'Dev Blocked' || ticket_note.status == 'Dev Todo'",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "update_issues",
+              "record": {
+                "updates": [
+                  {
+                    "issue": "{{input.key}}",
+                    "status": "{{steps.ticket_note.output.status}}"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "report",
+          "run": "writer",
+          "retries": 1,
+          "outputSchema": {
+            "required": [
+              "report"
+            ]
+          },
+          "with": "Loop legal-brain-build-loop, step \"report\". Open .claude/lb-loops/steps/build/report.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nDecision: {{steps.decide.output}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}} {{steps.final_verify.output}}\nRegression: {{steps.regression.output}} {{steps.regression_browser.output}}\nReview: {{steps.review.output}} {{steps.review_fix.output}}\nChecks: {{steps.final_checks.output}}\nPR: {{steps.create_pr.output}}\nCI: {{steps.ci_wait.output}}; fix: {{steps.ci_fix.output.summary}}; after the fix: {{steps.ci_wait_again.output}}\nBook only: {{steps.book_add.output}}\nBook gaps: {{steps.gaps.output}}\nTicket note: {{steps.ticket_note.output.case}} -> {{steps.ticket_note.output.status}}; comment: {{steps.ticket_comment.output}}; link: {{steps.ticket_link.output}}; status move: {{steps.ticket_status.output}}\ndryRun: {{input.dryRun}}\nverdict: {{steps.decide.output.verdict}}\nParent plan: {{steps.parent_plan.output}}\nChildren: {{steps.fan_out.output}}",
+          "tools": {
+            "mode": "read-only"
+          }
+        },
+        {
+          "afterRun": true,
+          "inputs": {
+            "defaultTools": {
+              "rememberFact": true
+            }
+          },
+          "name": "remember",
+          "outputSchema": {
+            "required": [
+              "remembered"
+            ]
+          },
+          "retries": 1,
+          "run": "writer",
+          "tools": {
+            "mode": "read-only"
+          },
+          "type": "AGENT_TURN",
+          "with": "Loop legal-brain-build-loop, step \"remember\". Open .claude/lb-loops/steps/build/remember.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows."
+        }
+      ]
+    },
+    "defaultScope": [
+      {
+        "kind": "repository",
+        "key": "repo_f5e6269b2f97c684f122570d3f745e59c1304823",
+        "workspace": "e_6afc21a42f94fa6a745d5434"
+      }
+    ],
+    "status": "PAUSED"
+  }
+}

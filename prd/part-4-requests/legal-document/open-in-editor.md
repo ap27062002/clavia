@@ -77,7 +77,7 @@ ears: event
 uses: [legal-document.f.editor-file]
 cases: [same-time]
 states: []
-status: decided
+status: today
 decision: dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder
 questions: []
 examples: [legal-document.open-in-editor.x.second-open-joins-the-first]
@@ -85,6 +85,10 @@ proofs: []
 sources:
   - pm:request-2026-10-31-sharepoint.md "you will be able to open in Word, or make workflows to fetch comments from Word or send them there"
   - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_73.json "LB-1142: a file of this name is there already: maybe the other open of this version just made it"
+  - be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_73.json "LB-1142: SharePoint did not take the file: maybe the other open of this version is writing it"
+  - be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_73.json "LB-1142: join the other open's file, if it kept one"
+  - be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_73.json "LB-1142: this person is on the file too"
 ```
 
 #### legal-document.open-in-editor.r.a-locked-document-opens-read-only · A locked document opens read only
@@ -334,7 +338,7 @@ examples: [legal-document.open-in-editor.x.one-expired-sign-in-pauses-every-docu
 proofs: []
 sources:
   - pm:answers.md "popup with instructions on what to do"
-  - be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_62.json "6a5dd9741001c143f099d23d"
+  - be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_73.json "6a5dd9741001c143f099d23d"
 ```
 
 #### legal-document.open-in-editor.r.an-expired-sign-in-pauses-every-session · An expired SharePoint sign-in pauses the Word sync of every document

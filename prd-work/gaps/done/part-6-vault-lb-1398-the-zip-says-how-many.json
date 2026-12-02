@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered.message-has-no-count",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+  "part": "part-6-vault",
+  "target_says": "show \"Downloading N documents from <group> as one .zip file\", N being the documents in it (legal-repository-document.download-group.t.downloading-n)",
+  "code_does": "Download ZIP on a group shows only \"Downloading <group>.zip\" (LB-883 moved it before the server's answer) and never shows the answer's own message, which the automation words \"Downloading N documents from <group> as one .zip file\", so the person never sees how many documents the .zip holds (Atlas LB-1398, QA run 2026-11-28)",
+  "source": "fe:clavia/repository/RepositoryListScreen.tsx \"const res = await runDownload({ op: 'group', groupBy: group, group: g.value, filters, search: query, today })\"",
+  "severity": "normal",
+  "slice": "slice.lb-1398-the-zip-says-how-many",
+  "feature": "feat.repository-download-and-delete.scope.download-zip",
+  "level": "",
+  "status": "confirmed",
+  "reason": "reproduced on the local dev server against QA, 2026-11-28 as hk: /repository?group=counterparty, Acme ⋯ Download ZIP showed only \"Downloading Acme.zip\" and no count; with the fix the same toast then reads \"Downloading 1 document from Acme as one .zip file\"",
+  "found_by": "lb-qa-run 2026-11-28 (qa.flow.repository-download-and-delete.collapsed-group-zip-equals-open-group-zip)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

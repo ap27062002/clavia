@@ -1,0 +1,16 @@
+# rt-front-pages notes (Review tables run, 2026-11-30)
+
+## Wrote
+- 17 feature pages, prd/part-10-review-tables/feature-review-table*.md: 200 scope rows (176 in, 24 out; 13 out rows say `later: section 31 of the request`), every plan §1.2 id plus four added: feat.review-table-access.scope.a-verified-only-role (out, S6), feat.review-table-review.scope.comments-in-the-document-view (out), feat.review-table-screen.scope.nav-folds-only-by-hand (in), feat.review-table-screen.scope.zoom-and-page-picker (out). Steps (feat.*.step.*) and work rows (feat.*.work.*) are new ids. Each page has its open main question q.feat-<slug>-load-and-cost (who: engineering; reading also product), named in load: and cost:.
+- 15 decisions dec.2026-11-30.* of plan §7.3. One-way (8): a-review-table-delete-is-for-good, review-table-roles, files-added-to-a-table-stay-in-the-table, review-table-notices, clavia-never-verifies, only-pdf-doc-and-docx-become-rows, the-daily-digest-has-a-review-table-section (replaces dec.2026-11-27.the-daily-digest-ships-with-requests-only), an-unconnected-folder-source-shows-off. Two-way (7): review-tables-is-written-from-the-request, review-tables-is-in-the-rail, review-tables-depth, vault-reads-as-the-repository, review-table-chat-lives-in-part-10, home-adds-the-review-table-paths, a-review-table-chat-waits-as-every-chat. All decided_by Hitansh Chandra, quoting the request. (Plan §7.3 says "nine one-way"; its own table lists eight.) `changes` lists every rule naming the decision plus each row K68 found, plus rt-crosspart's rows (canvas.l.review-table, chat-thread.ask.r.review-table-paths-join-home-for-legal-people, kind.chat-job.renewal-calendar, .issues-list, the three send-daily-digest rules, feat.intake-channels.scope.daily-digest, screen.rail).
+- part-0: features.md (17 rows, intro, q.review-tables-depth answered), overview.md (paragraph, main flow line and chart, 17 rows, a What it is not row with its decisions), glossary.md (19 words incl. "not the same as" for review-table template vs template, and the Vault vs the Repository), actors.md (new actor.folder-watcher; sentences on legal-admin, lawyer, requester, clavia, both pickers, link-guesser; the pickers now start legal-review-row.add-from-a-folder-service), goals-duties-cost.md (5 targets: documents limit 10,000, columns limit 100, preview 5, email threshold 10,000 cells, emailed export usually within 10 minutes).
+- prd/README.md: prototype note. prd-work/findings/part-10-review-tables.md: the four plan §14 rows.
+
+## Requests to others
+- rt-reading-writer: repoint legal-review-comment.tell-the-mentioned.r.a-mention-notifies-in-the-app-and-by-email `decision:` to dec.2026-11-30.review-table-notices (it is in that decision's changes; R17 reports it until then).
+- rt-table-writer: K54 still blocks on legal-review-table.delete~canvas.l.review-table and .archive~canvas.l.review-table (rt-crosspart's request).
+- journey writer: J3, J4, J9 block until the review-table journeys exist.
+- integrator: add to the change note the 4 new scope rows, the feat.*.step.* and feat.*.work.* ids, the 5 targets, the 19 glossary words, f.* findings ids.
+
+## Check
+`check.py prd --changed <my 38 pages>`: only K54 (rt-table-writer) and J3/J4/J9 (journeys) block.

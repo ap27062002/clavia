@@ -1,0 +1,252 @@
+{
+  "id": "e_6b0b10da09ddfd3dc553363a",
+  "properties": {
+    "outputs": {
+      "report": "steps.report.output.report"
+    },
+    "goal": "Every open Legal Brain ticket of the person is started on its child loop, asked of PM once, shown fixed, or skipped with why, with no ticket worked twice, in one report table.",
+    "kind": "PIPELINE",
+    "description": "On demand: sweep every open Legal Brain ticket assigned to one person, now, without waiting for the Frontend Router. Skips tickets already taken (In Dev or later, a build or triage run going, an open PR), sorts the rest (build, triage, PM question, already fixed), starts build and triage child runs in parallel, asks PM once per ticket with every question in one comment, and reports one table.",
+    "control": "ENGINE",
+    "doneWhen": [
+      {
+        "type": "PREDICATE",
+        "expression": "report.report != null"
+      }
+    ],
+    "stopWhen": {
+      "maxWallClockMillis": 10800000,
+      "maxPasses": 2,
+      "maxCostUsd": 25,
+      "noProgressPasses": 2
+    },
+    "triggers": [
+      {
+        "loopFinished": false,
+        "id": "t1",
+        "event": false,
+        "type": "MANUAL",
+        "watch": false,
+        "scheduled": false
+      }
+    ],
+    "observe": {
+      "notify": {
+        "on": [
+          "needs_human",
+          "done",
+          "stopped",
+          "failed"
+        ],
+        "via": [
+          "in_app"
+        ]
+      }
+    },
+    "agents": {
+      "analyst": "coding_explorer_agent",
+      "coder": "coding_coder_agent",
+      "investigator": "coding_explorer_agent",
+      "judge": "loop_judge_agent",
+      "lead": "coding_coder_agent",
+      "live-tester": "coding_live_tester_agent",
+      "reviewer": "coding_reviewer_agent",
+      "runner": "coding_coordinator_agent",
+      "tester": "coding_test_writer_agent",
+      "writer": "coding_docs_agent"
+    },
+    "input": {
+      "assignee": {
+        "type": "text",
+        "required": true,
+        "description": "email or name of the person whose tickets to sweep"
+      },
+      "statuses": {
+        "type": "text",
+        "default": "Todo, Dev Todo, QA Rejected, UAT Rejected, Reopened, Dev Blocked"
+      },
+      "kinds": {
+        "type": "text",
+        "default": "bug, feature"
+      },
+      "max": {
+        "type": "text",
+        "default": "10",
+        "description": "most child runs to start in one sweep; raise it to clear the whole board"
+      },
+      "dryRun": {
+        "type": "text",
+        "default": "true"
+      },
+      "task": {
+        "type": "text",
+        "description": "optional note for this sweep"
+      }
+    },
+    "approvals": [
+      {
+        "action": "deploy",
+        "to": [
+          "qa",
+          "uat",
+          "prod"
+        ]
+      }
+    ],
+    "name": "legal-brain-sweep-loop",
+    "iteration": {
+      "context": "FRESH",
+      "steps": [
+        {
+          "type": "ACTION",
+          "name": "list",
+          "action": {
+            "appName": "atlas_by_unifyapps",
+            "resourceName": "atlas_by_unifyapps_query_team_issues",
+            "connectionId": "6ad41027435c9436797f29ed",
+            "continueOnError": true,
+            "inputs": {
+              "teamId": "8646676203",
+              "workspaceId": "e_6a99e149b75ecd55304e3674",
+              "openOnly": "true",
+              "pageSize": "500",
+              "maxPages": "2",
+              "maxResults": "1000"
+            }
+          }
+        },
+        {
+          "type": "ACTION",
+          "name": "build_runs",
+          "action": {
+            "appName": "loops_by_unifyapps",
+            "resourceName": "loops_by_unifyapps_list_loop_runs",
+            "continueOnError": true,
+            "inputs": {
+              "loopId": "e_6b0b103709ddfd3dc5532c86",
+              "limit": 100
+            }
+          }
+        },
+        {
+          "type": "ACTION",
+          "name": "triage_runs",
+          "action": {
+            "appName": "loops_by_unifyapps",
+            "resourceName": "loops_by_unifyapps_list_loop_runs",
+            "continueOnError": true,
+            "inputs": {
+              "loopId": "e_6b0b0a6ad8aa736e989a349b",
+              "limit": 100
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "sort",
+          "run": "runner",
+          "retries": 1,
+          "tools": {
+            "mode": "read-only"
+          },
+          "outputSchema": {
+            "required": [
+              "tickets",
+              "summary"
+            ]
+          },
+          "with": "Loop legal-brain-sweep-loop, step \"sort\". Open .claude/lb-loops/steps/sweep/sort.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nPerson: {{input.assignee}}. Statuses: {{input.statuses}}. Kinds: {{input.kinds}}.\nOpen tickets: {{steps.list.output.issues}}\nBuild runs: {{steps.build_runs.output}}\nTriage runs: {{steps.triage_runs.output}}"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "dispatch",
+          "agentId": "ai_frontend_engineer_agent",
+          "when": "input.dryRun != 'true' && sort.tickets != null",
+          "outputSchema": {
+            "required": [
+              "started"
+            ]
+          },
+          "with": "Loop legal-brain-sweep-loop, step \"dispatch\". Open .claude/lb-loops/steps/sweep/dispatch.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTickets: {{steps.sort.output.tickets}}\nmax: {{input.max}}\nrunId: {{runId}}\nassignee: {{input.assignee}}"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "comments",
+          "run": "writer",
+          "retries": 1,
+          "tools": {
+            "mode": "read-only"
+          },
+          "when": "input.dryRun != 'true' && sort.tickets != null",
+          "outputSchema": {
+            "required": [
+              "comments"
+            ]
+          },
+          "with": "Loop legal-brain-sweep-loop, step \"comments\". Open .claude/lb-loops/steps/sweep/comments.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTickets: {{steps.sort.output.tickets}}"
+        },
+        {
+          "type": "ACTION",
+          "name": "post_comments",
+          "when": "input.dryRun != 'true' && comments.comments != null",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "create_comments",
+              "record": {
+                "comments": "{{steps.comments.output.comments}}"
+              }
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "report",
+          "run": "writer",
+          "retries": 1,
+          "tools": {
+            "mode": "read-only"
+          },
+          "outputSchema": {
+            "required": [
+              "report"
+            ]
+          },
+          "with": "Loop legal-brain-sweep-loop, step \"report\". Open .claude/lb-loops/steps/sweep/report.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nassignee: {{input.assignee}}\nSorted tickets and skips: {{steps.sort.output}}\nStarted: {{steps.dispatch.output}}\nComments: {{steps.comments.output}}\ndryRun: {{input.dryRun}}"
+        },
+        {
+          "afterRun": true,
+          "inputs": {
+            "defaultTools": {
+              "rememberFact": true
+            }
+          },
+          "name": "remember",
+          "outputSchema": {
+            "required": [
+              "remembered"
+            ]
+          },
+          "retries": 1,
+          "run": "writer",
+          "tools": {
+            "mode": "read-only"
+          },
+          "type": "AGENT_TURN",
+          "with": "Loop legal-brain-sweep-loop, step \"remember\". Open .claude/lb-loops/steps/sweep/remember.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows."
+        }
+      ]
+    },
+    "defaultScope": [
+      {
+        "kind": "repository",
+        "key": "repo_f5e6269b2f97c684f122570d3f745e59c1304823",
+        "workspace": "e_6afc21a42f94fa6a745d5434"
+      }
+    ],
+    "status": "PAUSED"
+  }
+}

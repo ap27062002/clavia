@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "title": "Should a draft made in Intake count on its template",
+ "why": "The PM answers this. It is for the Intake owners. A template shows how many drafts were made from it, and a line in its Activity. Since 27 Nov nothing writes either, so Legal sees a count that never moves.",
+ "question": "Should Intake's draft from a template add one to the template's Drafts made count? Should it also write the Activity line \"made a draft for <counterparty>\"?",
+ "options": [
+  "Yes: Intake's draft from a template adds one to Drafts made and writes the line, naming the request's counterparty.",
+  "It adds one to Drafts made and writes no line.",
+  "Neither: Drafts made and the line are taken out of Templates."
+ ],
+ "done_when": [
+  "The PM picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: Intake's draft from a template adds one to Drafts made and writes the line, naming the request's counterparty.",
+ "details": [
+  "Book question q.legal-template-drafts-made-and-its-line-from-intake, a two-way door",
+  "Answered by product",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-drafts-made-and-its-line-from-intake"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-drafts-made-and-its-line-from-intake",
+ "feature": "feat.use-template",
+ "key": "question:q.legal-template-drafts-made-and-its-line-from-intake",
+ "priority": "medium"
+}

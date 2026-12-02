@@ -1,0 +1,25 @@
+{
+  "slice": "slice.lb-1157-gated-submit-and-route-fixes",
+  "decision": "full",
+  "reasons": [
+    "11 confirmed gap rows (max for short path is 3)",
+    "severity is normal",
+    "gap row kind ['access'] changes who may reach a record",
+    "changes an automation with 2 or more callers: {'Legal Intake | Create Request': 7}",
+    "chg.md not read yet (door-word check not run); re-run with --chg once S1 has written it"
+  ],
+  "gap_row_ids": [
+    "access:legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person.lb-1140",
+    "access:legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person.lb-1141",
+    "access:legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once.lb-1154",
+    "access:legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once.lb-1155",
+    "access:legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once.lb-1248",
+    "access:legal-intake-settings.legal-intake-create-request.t.submitted-toast.lb-1248",
+    "rule-differs:legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days.lb-1229",
+    "rule-differs:legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds.lb-1308",
+    "rule-differs:legal-intake-settings.legal-intake-create-request.r.writes-two-lines.lb-1157",
+    "rule-differs:legal-intake-settings.legal-intake-create-request.r.writes-two-lines.lb-1158",
+    "rule-differs:legal-intake-settings.legal-intake-create-request.r.writes-two-lines.lb-1325"
+  ],
+  "gap_row_count": 11
+}

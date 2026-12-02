@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How Intake fills fields made in Templates",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe PM answers this. It is for the Intake owners. A field made in Templates has a name and an example only. So Intake does not know which request detail fills it, and drafts may come out with empty spots.\n\n**Question for the PM**\nA field made in Templates names no request detail to fill it. When Intake drafts from such a template, how should it fill that field?\nA. Intake keeps filling fields from the request detail they name, where they name one. It fills the rest from the values it is given, as today.\nB. Intake matches a field that names no request detail to a request detail of the same name.\nC. Templates lets the owner or a Legal Admin set which request detail fills a field.\n\n**Done when**\n- The PM picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: Intake keeps filling fields from the request detail they name. It fills the rest from the values it is given, as today.\n\n**For the developer**\n- Book question q.legal-template-field-from-for-intake, a two-way door\n- Answered by product\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-field-from-for-intake`\n\nBook text version: 5fdf864111eb\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "medium",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-field-from-for-intake"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-field-from-for-intake"
+      }
+    ]
+  }
+}

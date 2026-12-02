@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:canvas.r.on-a-narrow-window-it-covers-the-conversation.request-document-title-under-buttons",
+  "kind": "rule-differs",
+  "book_id": "canvas.r.on-a-narrow-window-it-covers-the-conversation",
+  "part": "part-4-requests",
+  "target_says": "give the canvas the whole main area and the conversation no width at all",
+  "code_does": "a request document's side view at 1024 and 768 draws a long name at its full width, running under the header's Download, Email and Word buttons (1024: title x425-779, Download from x609; 768: title x65-419, Download from x353) (Atlas LB-1416, QA run 2026-11-28)",
+  "source": "fe:clavia/clavia.css \"flex-direction: column; align-items: flex-start; gap: 0;\"",
+  "severity": "normal",
+  "slice": "slice.request-document-title-narrow",
+  "feature": "feat.chat-canvas.scope.layout",
+  "level": "",
+  "status": "confirmed",
+  "reason": "read on origin/main 2026-11-28: the request document's title is a column with align-items flex-start, so its name is as wide as its text and its ellipsis never applies",
+  "found_by": "lb-qa-run 2026-11-28 (qa.ui.part-4-requests-screens.narrow-1024-and-768)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

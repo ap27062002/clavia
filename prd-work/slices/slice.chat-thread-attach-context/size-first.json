@@ -1,0 +1,37 @@
+{
+ "build items": 1,
+ "data moves": 0,
+ "layers": 1,
+ "rows to cover": 30,
+ "rows that need no build": 8,
+ "rows to build": 22,
+ "proofs": 11,
+ "feature": "feat.chat-composer",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-1-chat",
+ "rows per task at most": 3,
+ "range": [
+  19,
+  34
+ ],
+ "moves": [
+  {
+   "range": [
+    19,
+    36
+   ],
+   "changed": {
+    "rows that need no build": [
+     8,
+     6
+    ],
+    "rows to build": [
+     22,
+     24
+    ]
+   },
+   "why": "size checker round 1: docked-menu-placement and every-menu-opens-downward are not built (placeDown never reads the docked line), so 2 rows moved from section 4 to a new build task"
+  }
+ ]
+}

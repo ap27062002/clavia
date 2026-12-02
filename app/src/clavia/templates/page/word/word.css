@@ -1,0 +1,13 @@
+/* Area E — the Word mode band over the wording, and the simulated Word session dialog. */
+.mx-wband {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 12px; padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  font-size: 13px; line-height: 1.45; color: var(--text);
+}
+.mx-wband > span:first-child { min-width: 0; flex: 1 1 260px; overflow-wrap: anywhere; }
+.mx-wband-who { font-weight: 600; }
+.mx-wband .btn { flex: none; }
+.pb-dlg.rn-dlg.mx-wsim { width: min(640px, calc(100vw - 32px)); }
+.mx-wsim-hint { margin: 0 0 10px; font-size: 13px; color: var(--text-faint); }
+.rn-dlg-input.mx-wsim-in { height: auto; min-height: 240px; padding: 10px 12px; resize: vertical; font-family: var(--serif, Georgia, serif); line-height: 1.5; margin-bottom: 14px; }

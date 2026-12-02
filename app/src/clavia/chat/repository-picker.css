@@ -1,0 +1,200 @@
+/* The composer's "Add from Repository" picker (RepositoryPicker.tsx) and the drive pickers
+   (CloudFilePicker.tsx, .ckp), in the pick dialogs' dress (pb-dim, pb-dlg). The shared rpk-* rules
+   first; the Repository window's own look, the prototype's .cw.rp, at the end
+   (chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard). */
+.pb-dlg.rpk {
+  width: min(640px, calc(100vw - 32px));
+  height: min(560px, calc(86vh - 16px));
+  padding: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--cv-surface); border: 1px solid var(--cv-line);
+}
+.rpk-inner { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.rpk-find { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px 16px; color: var(--cv-text-faint); }
+.rpk-find-ic { width: 16px; height: 16px; flex: none; }
+.rpk-q {
+  flex: 1; min-width: 0; height: 32px; border: 0; outline: 0; background: none;
+  font: inherit; font-size: var(--cv-font-size-xl); color: var(--cv-text);
+}
+.rpk-q::placeholder { color: var(--cv-text-faint); }
+.rpk-q::-webkit-search-cancel-button { display: none; }
+
+.rpk-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.rpk-list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 6px 8px 8px; }
+
+.rpk-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: var(--cv-radius-md); cursor: pointer; user-select: none;
+}
+.rpk-row:hover, .rpk-row.is-at { background: var(--cv-hover); }
+.rpk-row.is-at { box-shadow: inset 0 0 0 1px var(--cv-line-strong); }
+.rpk-row.is-on { background: var(--cv-tint); }
+.rpk-n { flex: 1; min-width: 0; font-size: var(--cv-font-size-lg); color: var(--cv-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* a tick for a whole group or a chosen row, a dash for a group only partly chosen */
+.rpk-box {
+  flex: none; width: 16px; height: 16px; border-radius: 4px; display: grid; place-items: center;
+  border: 1.5px solid var(--cv-line-strong); background: var(--cv-surface); color: var(--cv-on-primary);
+}
+.rpk-box svg { width: 12px; height: 12px; }
+.rpk-row:hover .rpk-box.is-none { border-color: var(--cv-text-faint); }
+.rpk-box.is-all, .rpk-box.is-some { background: var(--cv-primary); border-color: var(--cv-primary); }
+
+.rpk-note { margin: 0; padding: 28px 20px; text-align: center; font-size: var(--cv-font-size-lg); color: var(--cv-text-faint); }
+.rpk-note--error { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--cv-text-soft); }
+.rpk-note--error p { margin: 0; }
+
+/* the next page, read as the list nears its end */
+.rpk-more { display: flex; justify-content: center; padding: 10px 10px 4px; font-size: var(--cv-font-size-md); color: var(--cv-text-soft); }
+.rpk-more-failed { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 10px 4px; font-size: var(--cv-font-size-md); color: var(--cv-text-soft); }
+
+.rpk-foot { flex: none; display: flex; justify-content: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--cv-line-soft); }
+.rpk-sum { flex: 1; min-width: 0; font-size: var(--cv-font-size-sm); color: var(--cv-text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- the chat input's look, as the Add context window (.srcp) wears it (chat-input.css,
+   source-picker.css; prototype/chat-input-v1 .cw, .cw-f, .cbtn). These pickers open only from the
+   composer, so the look is theirs everywhere. chat-input.css names the --ci-* greys on .srcp only,
+   so the same values are named here for these two windows. ---- */
+.pb-dlg.rpk, .pb-dlg.ckp {
+  --ci-ink: #191919;
+  --ci-ink-3: #676767;
+  --ci-ink-ph: #959595;
+  --ci-line: #e9e9e9;
+  --ci-primary: linear-gradient(180deg, #1d3628, #0d1f16);
+  --ci-ease: cubic-bezier(.22, 1, .36, 1);
+  --ci-font: "Instrument Sans", ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+  font-family: var(--ci-font); font-size: 14px; line-height: 21px;
+  color: var(--ci-ink);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 24px 60px -20px rgba(0, 0, 0, .35);
+}
+.pb-dlg.rpk :is(button, input), .pb-dlg.ckp :is(button, input) { font-family: var(--ci-font); }
+/* the prototype's repository window: 680 wide, 620 high at most (.cw.rp) */
+.pb-dlg.rpk { width: min(680px, calc(100vw - 32px)); height: min(620px, calc(100vh - 64px)); }
+.pb-dim:has(> .pb-dlg.rpk), .pb-dim:has(> .pb-dlg.ckp) { place-items: center; padding-top: 0; background: rgba(20, 22, 20, .28); }
+
+.pb-dlg:is(.rpk, .ckp) .rpk-q::placeholder { color: var(--ci-ink-ph); }
+.pb-dlg:is(.rpk, .ckp) .rpk-foot {
+  align-items: center; gap: 8px;
+  padding: 12px 18px 16px 22px;
+  border-top: .5px solid var(--ci-line);
+  background: #f8f8f7;
+}
+.pb-dlg:is(.rpk, .ckp) .rpk-sum, .pb-dlg.ckp .ckp-count { flex: 1; min-width: 0; margin: 0; font-size: 12.5px; color: var(--ci-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn {
+  height: 32px; padding: 0 14px; border: 0; border-radius: 9px;
+  font-size: 13px; font-weight: 400; line-height: 21px; color: var(--ci-ink);
+  background: #fff; box-shadow: inset 0 0 0 .5px #d4d4d4;
+  transition: background-color .2s var(--ci-ease), opacity .2s var(--ci-ease);
+}
+.pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn:hover:not(:disabled) { background: #f7f7f7; }
+.pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn--primary,
+.pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn--primary:hover:not(:disabled) {
+  background: var(--ci-primary); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+.pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn--primary:disabled { opacity: .35; }
+.pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn:focus-visible { outline: 2px solid rgba(24, 24, 24, .32); outline-offset: 2px; }
+
+@media (max-width: 520px) {
+  .pb-dlg.rpk, .pb-dlg.ckp { height: calc(100vh - 32px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-dim:has(> .rpk), .pb-dlg.rpk { animation: none; }
+  .pb-dim.is-closing:has(> .rpk) { transition: none; }
+  .pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn, .rpk-b { transition: none; }
+}
+
+/* ---- the Repository window, as the prototype draws it (proto:chat-input-v1/chat-input.html .cw,
+   .cw-h, .cw-s, .cw.rp .rp-f / .rpf / .rpm / .rp-c / .rpr, .dbx, .cbx4, .em, .lnk4) ---- */
+.pb-dlg.rpk { --ci-ink-2: #474747; --ci-hover: #f0f0f0; --ci-rail: #0d1f16; }
+.rpk-h { flex: none; display: flex; align-items: center; gap: 10px; padding: 18px 18px 0 22px; }
+.rpk-ttl { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: var(--ci-ink); }
+.rpk-h .pb-icon-btn { width: 30px; height: 30px; border-radius: 8px; color: var(--ci-ink-3); }
+.rpk-h .pb-icon-btn:hover { background: var(--ci-hover); color: var(--ci-ink); }
+.rpk-h .pb-icon-btn svg { width: 16px; height: 16px; }
+
+.rpk-s {
+  flex: none; display: flex; align-items: center; gap: 8px;
+  margin: 14px 22px 0; height: 38px; padding: 0 12px; border-radius: 10px;
+  background: #f4f4f3; color: var(--ci-ink-3);
+}
+.rpk-s svg { width: 15px; height: 15px; flex: none; }
+.rpk-s input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 14px var(--ci-font); color: var(--ci-ink); }
+.rpk-s input::placeholder { color: var(--ci-ink-ph); }
+.rpk-s input::-webkit-search-cancel-button { display: none; }
+
+/* the filter chips: a name and a chevron, or the value chosen and its ✕ on a grey ground */
+.rpk-f { position: relative; flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 10px 14px 0; }
+.rpk-chip {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px 0 10px; border-radius: 8px;
+  font-size: 13px; color: var(--ci-ink-2); white-space: nowrap;
+}
+.rpk-chip:hover, .rpk-chip.is-open { background: var(--ci-hover); }
+.rpk-chip > svg { width: 13px; height: 13px; color: var(--ci-ink-ph); }
+.rpk-chip.is-on { background: #ececea; color: var(--ci-ink); }
+.rpk-chip:focus-visible, .rpk-clr:focus-visible, .rpk-mrow:focus-visible, .rpk-lnk:focus-visible { outline: 2px solid rgba(24, 24, 24, .32); outline-offset: 1px; }
+.rpk-xx { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; margin-left: 2px; }
+.rpk-xx:hover { background: rgba(0, 0, 0, .08); }
+.rpk-xx svg { width: 11px; height: 11px; color: var(--ci-ink-3); }
+.rpk-clr { appearance: none; border: 0; background: none; cursor: pointer; height: 30px; padding: 0 8px; font-size: 13px; color: var(--ci-ink-3); }
+.rpk-clr:hover { color: var(--ci-ink); }
+
+/* a filter's menu, under its chip */
+.rpk-menu {
+  position: absolute; top: 44px; left: 14px; z-index: 6; width: 250px; max-height: 300px; overflow: auto; padding: 6px;
+  background: #fff; border-radius: 12px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 14px 32px -12px rgba(0, 0, 0, .25);
+}
+.rpk-mrow {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 10px; border-radius: 8px;
+  font-size: 13.5px; color: var(--ci-ink); text-align: left;
+}
+.rpk-mrow:hover { background: #f2f2f1; }
+.rpk-mrow.is-dim { color: var(--ci-ink-ph); }
+.rpk-mt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rpk-mn { margin-left: auto; font-size: 12px; color: var(--ci-ink-ph); font-variant-numeric: tabular-nums; }
+.rpk-mtk { margin-left: auto; opacity: 0; display: grid; }
+.rpk-mtk svg { width: 14px; height: 14px; }
+.rpk-mrow.is-cur .rpk-mtk { opacity: 1; }
+.rpk-mnone { margin: 0; padding: 8px 10px; font-size: 13px; color: var(--ci-ink-ph); }
+.rpk-cbx {
+  width: 15px; height: 15px; border-radius: 4px; box-shadow: inset 0 0 0 1px #cfcfcb;
+  display: grid; place-items: center; color: #fff; flex: none;
+}
+.rpk-cbx svg { width: 11px; height: 11px; opacity: 0; }
+.rpk-cbx.is-on { background: var(--ci-rail); box-shadow: none; }
+.rpk-cbx.is-on svg { opacity: 1; }
+
+/* "21 documents · most recent first" */
+.rpk-c { flex: none; min-height: 34px; padding: 12px 22px 4px; font-size: 12px; color: var(--ci-ink-ph); }
+
+/* the list: a tick, the file's mark, the name over its grey line */
+.rpk-b { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; padding: 2px 12px 12px; transition: opacity .15s var(--ci-ease); }
+.rpk-b.is-refreshing { opacity: .6; }
+.rpk-dr {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 8px 10px; border-radius: 8px;
+  font-size: 13.5px; color: var(--ci-ink); cursor: pointer; user-select: none;
+}
+.rpk-dr:hover, .rpk-dr.is-at { background: var(--ci-hover); }
+.rpk-dbx {
+  width: 15px; height: 15px; border-radius: 4px; margin-right: 6px; box-shadow: inset 0 0 0 1px #c9c9c9;
+  display: grid; place-items: center; flex: none;
+}
+.rpk-dbx svg { width: 11px; height: 11px; color: #fff; opacity: 0; }
+.rpk-dbx.is-on { background: #1d3628; box-shadow: none; }
+.rpk-dbx.is-on svg { opacity: 1; }
+.rpk-ft { flex: none; width: 20px; height: 20px; margin-right: -2px; }
+.rpk-dn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rpk-dt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rpk-dn small { display: block; font-size: 12px; color: var(--ci-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rpk-em { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px 10px; font-size: 13.5px; color: var(--ci-ink-3); }
+.rpk-lnk {
+  appearance: none; border: 0; background: none; padding: 0; cursor: pointer;
+  font-size: 13px; color: var(--ci-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #c9c9c9;
+}
+.pb-dlg.rpk .rpk-note { color: var(--ci-ink-3); font-size: 13.5px; }
+

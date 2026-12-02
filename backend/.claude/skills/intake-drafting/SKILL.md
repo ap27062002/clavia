@@ -13,8 +13,10 @@ update_draft or submit_request, and answer as word-add-in says.
    anything about it: `counterparty {name, legalName, kind, registeredIn, number, address}`, source `register` or
    `web`. One registered company fits: store it. Several fit (a company that trades in several countries has a
    registered company in each) and they have not said which: store only its `name` and ask which one, with the
-   companies you found as the options. None is found: ask for the legal name once. Never look up our own company or
-   one only mentioned.
+   companies you found as the options. The companies a lookup found are only what you ask with, never the answer:
+   when they say theirs is not one of them, store the name they gave word for word, and never swap it for a company
+   you found. None is found: store the name they gave and ask for the legal name once. Never look up our own company
+   or one only mentioned.
 2. Store every new fact with **update_draft** before you reply, a question for legal included, each with its source in
    `sources`: `user` for what they said, `register` or `web` for what a lookup found. The first call makes the request.
    Say a request was started, or something noted, only after update_draft answered.

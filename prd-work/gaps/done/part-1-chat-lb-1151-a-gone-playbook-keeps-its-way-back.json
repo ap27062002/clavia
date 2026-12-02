@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list.gone-playbook-has-no-way-out",
+  "kind": "rule-differs",
+  "book_id": "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+  "part": "part-1-chat",
+  "target_says": "a playbook opened full screen from a list or from its link is closed by Close or by Back to Playbooks (canvas.close.t.back), back to the Playbooks list; a playbook that is not there still opens the canvas on its handle and says \"This playbook no longer exists.\" (canvas.open-playbook.t.gone, canvas.r.the-frame-never-checks-what-it-points-at)",
+  "code_does": "for a playbook that is not there, and for a failed read, PlaybookArtifactLive returns a bare pbv-gone div with no canvas header, so the full-screen page has no Back to Playbooks and no Close: a dead end (Atlas LB-1151, QA run 2026-11-28)",
+  "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"This playbook no longer exists.\"",
+  "severity": "normal",
+  "slice": "slice.lb-1151-a-gone-playbook-keeps-its-way-back",
+  "feature": "feat.chat-canvas.scope.the-frame",
+  "level": "",
+  "status": "confirmed",
+  "reason": "reproduced on the local dev server against QA, 2026-11-28 as hk: /playbooks/qa-test-only-chat-canvas-never-made showed only \"This playbook no longer exists.\" with no header button; after the fix the header shows Back to Playbooks and Close, and Back to Playbooks opens /playbooks",
+  "found_by": "lb-qa-run 2026-11-28 (qa.flow.chat-canvas.never-made-key-says-gone)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

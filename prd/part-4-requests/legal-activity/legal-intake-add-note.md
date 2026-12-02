@@ -26,12 +26,14 @@ old_ids: [legal-activity.legal-intake-add-note.r.nothing-asks-who-is-posting, le
 A lawyer picks one of two things to say under a request's Activity tab and sends it. The person who
 asked can send one thing from their own view of the request, and it is always the first of the two.
 One line is added to the request's story and the request's own last-active moment is moved to the
-same instant. Nothing goes anywhere outside the app.
+same instant. Add Note itself sends nothing outside the app; it hands legal's line to the person who
+asked, on a request joined to a channel thread, to legal-activity.send-reply-to-channel
+(legal-activity.legal-intake-add-note.r.nothing-leaves-the-app).
 
 The automation is `Legal Intake | Add Note`
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "Legal Intake | Add Note"`), at
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Legal Intake | Add Note"`), at
 saved version 1, which is the version the platform is running
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "workflowVersion"`). Its graph:
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "workflowVersion"`). Its graph:
 read the request being acted on, read the team, work out who is calling and whether they may act on
 that request, refuse them without writing if not, build the line in code, ask whether anything came
 in to post, create the line, write the one field on the request, answer the caller. A single run
@@ -52,10 +54,10 @@ repeated here.
 where the old one knew three, and that is still true. The gate went the other way twice: the re-point
 shipped without one, LB-84 built a member-and-role gate in version 4, and version 5 took it out again
 under dec.2026-10-31.intake-people-are-platform-users, as its own comment says
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "no role is checked; roles come later"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "no role is checked; roles come later"`).
 The run reads no member row and checks no role: it refuses, before it writes anything, only a caller
 who is not signed in or a request it could not read
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "Refuse without writing anything"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Refuse without writing anything"`).
 What the run tests and what the PM asked for are far apart again, and the two rules that say so are
 legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked and
 legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post below.
@@ -84,9 +86,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.writes-one-line-and-marks-the-request-active]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "Map a = [requestId: str(p.id)"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "legal_activity"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "properties.lastActivityAt"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Map a = [requestId: str(p.id)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "legal_activity"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "properties.lastActivityAt"
 ```
 
 The moment is read once, at the top of the run (`:243 "def nowMs = { System.currentTimeMillis() }"`),
@@ -109,8 +111,8 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.the-kind-and-who-may-read-it-come-from-one-test]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "ev: open ? 'reply' : 'note'"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "internal: !open"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "ev: open ? 'reply' : 'note'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "internal: !open"
   - fe:data/intakeActions.ts "kind?: 'reply' | 'note'"
 ```
 
@@ -135,8 +137,8 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.anything-that-is-not-a-reply-lands-as-a-note]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "boolean reply = str(p.kind) == 'reply'"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "ev: open ? 'reply' : 'note'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "boolean reply = str(p.kind) == 'reply'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "ev: open ? 'reply' : 'note'"
   - fe:data/automationTypes.ts "no error is"
 ```
 
@@ -161,9 +163,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.refuses-a-post-with-no-words-and-no-file]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "an empty note"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "{{ n_plan.outputs.result.ok }}"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "n_plan.outputs.result.error"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "an empty note"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "{{ n_plan.outputs.result.ok }}"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "n_plan.outputs.result.error"
 ```
 
 This is the whole of what the run asks before it writes. A post carrying a named file and no words
@@ -186,15 +188,15 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.nothing-asks-who-is-posting]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "The caller is the signed-in platform user (dec.2026-10-31): no member record is read and no role is checked; roles come later."
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "You are not signed in, so nothing was recorded."
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "That request could not be read, so nothing was done."
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "Refuse without writing anything"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "The caller is the signed-in platform user (dec.2026-10-31): no member record is read."
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "You are not signed in, so nothing was recorded."
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "That request could not be read, so nothing was done."
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Refuse without writing anything"
 ```
 
 **Who the caller is, and what happens when nobody is signed in.** The run takes the signed-in
 platform user's id, name and email from the session and reads no member row
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "resolved_by: (signedIn ? 'session' : '').toString()"`). A caller with neither an id nor an
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "resolved_by: (signedIn ? 'session' : '').toString()"`). A caller with neither an id nor an
 email is refused with words meant for a person to read, and so is a call whose request could not be
 read. The refusal happens before the line is built, so nothing is written and the request's
 last-active moment does not move.
@@ -263,8 +265,8 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.the-author-is-the-signed-in-person-or-clavia-on-their-behalf]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "Map me = [userId: meId, name: meName, email: meEmail]"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "[name: 'Clavia', agent: true, onBehalfOf: me]"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Map me = [userId: meId, name: meName, email: meEmail]"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "[name: 'Clavia', agent: true, onBehalfOf: me]"
   - fe:data/intakeActions.ts "WHO ACTS is the signed-in user"
 ```
 
@@ -289,9 +291,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.a-channel-and-a-named-recipient-are-kept-on-a-reply-alone]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "if (!replyTo && reply && str(p.to)) a.to = str(p.to)"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "if (!replyTo && reply && str(p.via)) a.via = str(p.via)"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "reply: the channel it goes out on (outlook, teams, slack, ...)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "if (!replyTo && reply && str(p.to) && legalT) a.to = str(p.to)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "if (!replyTo && reply && str(p.via)) a.via = str(p.via)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "reply: the channel it goes out on (outlook, teams, slack, ...)"
 ```
 
 Neither value is checked against anything. The channel the superseded composer held to a list of
@@ -316,7 +318,7 @@ proofs: []
 sources:
   - fe:data/callables.ts "overridable"
   - fe:data/intakeActions.ts "const params: LegalAddNoteInput = {"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "asList(p.mentions).collect { asMap(it) }.findAll { str(it.userId) || str(it.name) }"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "asList(p.mentions).collect { asMap(it) }.findAll { str(it.userId) || str(it.name) }"
 ```
 
 **The mention is no longer one of them.** It was until LB-96, which widened the wrapper and put an at
@@ -334,13 +336,13 @@ dec.2026-10-31.a-mention-is-an-id-and-a-name, and the store does not declare tha
 (legal-activity.conflict.mentions-is-a-list-of-people); what a document id names is
 q.legal-activity-ref-docid-target.
 
-#### legal-activity.legal-intake-add-note.r.nothing-leaves-the-app · A reply is written down, not delivered
-**When** a reply is posted, **the system shall** write it on the request and **shall not** put a message into the channel the ask arrived on, send an email, or tell anybody at all — so the person who asked learns of a reply only by opening their own view of the request again.
+#### legal-activity.legal-intake-add-note.r.nothing-leaves-the-app · Add Note sends nothing itself, and a line leaves the app only through the send, on a request joined to a channel thread
+**When** a line is posted, **the system shall** write it on the request, and Add Note itself **shall not** post into any channel or send an email; it **shall** hand the line to `Legal Intake | Send Reply To Channel` (legal-activity.send-reply-to-channel) only when somebody on the Legal side posted a line the person who asked sees (a reply, or a comment that tags them) and the request is joined to a channel thread, so on a request with no channel thread, and for a note that tags nobody who asked or a line from somebody outside legal, nothing leaves the app.
 
 ```rule
 id: legal-activity.legal-intake-add-note.r.nothing-leaves-the-app
 ears: event
-uses: [legal-activity.f.ev, legal-activity.f.via]
+uses: [legal-activity.f.ev, legal-activity.f.via, legal-request.f.thread]
 cases: [outside]
 states: []
 status: today
@@ -349,15 +351,20 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.nothing-leaves-the-app]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "posts an internal note with mentions, or a reply to the person who asked"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "legal_activity"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "properties.lastActivityAt"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "posts an internal note with mentions, or a reply to the person who asked"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "legal_activity"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "properties.lastActivityAt"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "boolean goesOut = legalT && open"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "A message to the asker, on a request from a channel?"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Send it into the thread"
 ```
 
-The run's whole effect is the two writes named in those last two quotes. There is no connector node
-in it, no mail node, and no call to another automation, so the word "reply" in its own description
-names a kind of line and not a delivery. Three sentences on the two screens say otherwise, and
-section 7 lists each of them.
+**Narrowed on 2026-11-30 (chg.2026-11-30.intake-work-rules-no-test-can-see).** Until then this rule said a reply is
+written down and never delivered, and that Add Note calls no other automation. The saved run (version 49) now ends,
+for a line legal wrote that the person who asked sees, on a request whose thread has an app, in a call to the send.
+Where a reply does go out is the decided rules' to say: legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked,
+legal-activity.send-reply-to-channel.r.a-reply-to-the-asker-goes-out and
+legal-activity.send-reply-to-channel.r.a-request-with-no-outside-thread. This rule keeps only what Add Note does itself.
 
 #### legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked · A reply goes back to the thread the person asked in; a note goes nowhere unless it @-mentions the person who asked
 **When** a reply is posted on a request, **the system shall** deliver it into the thread the person asked in, and **shall** send nothing outward for a note, unless the note @-mentions the person who asked (legal-activity.send-reply-to-channel.r.a-note-naming-the-asker-goes-out).
@@ -437,7 +444,7 @@ sources:
 
 **Built (LB-318, on the backend of LB-326).** The read is `Legal Intake | List Activity (gated)`,
 deployed at version 5: to the person who asked or a member of the deal team it sends every line that names them,
-internal notes included, and the lines they wrote, and no other internal line; legal still gets
+internal notes included, and the lines they wrote (since version 35, an internal line they wrote only when it is their reply under a line), and no other internal line; legal still gets
 every line. The requester view keeps, under Messages, only the lines that reach the person reading
 (`fe:data/intakeRecords.ts "export function reachesViewer("`): a reply marked for the requester, a
 note or reply whose mentions hold their user id, and their own answer to one of those. That test
@@ -447,15 +454,27 @@ asked would see, the way it does for the doc comments drawn in the same Messages
 
 **Version 6 is deployed** (LB-325, 2026-11-05). For a
 reader outside legal it finds a line that names them by the typed column `properties_mentions_userId`
-(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_22.json "properties_mentions_userId"`),
+(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_35.json "properties_mentions_userId"`),
 where version 5 looked for their id inside the mention's JSON text. And it finds a Clavia note written
 on their behalf by the real column
-(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_22.json "properties_who_onBehalfOf_userId"`);
+(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_35.json "properties_who_onBehalfOf_userId"`);
 version 5 named a path that is not a column, so that clause most likely never matched
 (f.2026-11-05-list-activity-on-behalf-names-no-column in `prd-work/findings.md`). Checked on RQ-2007 on
 2026-11-05: the requester's read now carries the note that names them and the Clavia note written for
 them, and not an internal note that names nobody. The Messages list still draws only the first
 (f.2026-11-05-requester-page-drops-a-clavia-note-written-for-them).
+
+**Version 35 narrows "the lines they wrote"** (LB-1324, deployed on QA 2026-12-01). A line a reader
+outside legal wrote, or Clavia wrote for them, now comes back only when it is not marked internal or
+it is their reply under a line. So their own reply to a note that names them still reaches them, as
+this rule says, while an internal line they did not reply with stays on the server: the routing
+line first of all (legal-activity.r.the-routing-line-is-kept-and-not-shown), and also an internal
+Clavia note written for them that names nobody, which the Messages list never drew. This follows the
+PM's answer that an unmarked row never leaves the server
+(`pm:answers.md "the read for the requester view asks the server for marked rows only"`). Checked
+on QA with test runs as a person outside legal: the person who asked and a deal-team member each got
+the submitted line, legal's marked reply, the note naming them, their reply under it and their own
+unmarked lines, and no routing line, no internal note naming nobody and no Clavia note naming nobody.
 
 A line that names the person reading has a Reply under it. It calls `Legal Intake | Add Note` v7 with
 the request, the words and `replyTo`, the id of the line being answered
@@ -489,7 +508,7 @@ examples: [legal-activity.legal-intake-add-note.x.roger-answers-legals-message]
 proofs: []
 sources:
   - pm:request-2026-11-07-lb-523-requester-view.md "when a non legal signed person is tagged / assigned they are not yet able to respond to that message/comment"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "LB-523: legal's message to the person who asked (Message the requester) names nobody; that person may answer it"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "LB-523: legal's message to the person who asked (Message the requester) names nobody; that person may answer it"
   - fe:data/intakeRecords.ts "export function mayAnswerLine("
   - fe:clavia/intake/RequesterPortal.tsx "const mayAnswer = mayAnswerLine(a, meId, r.submitter_user_id)"
 ```
@@ -612,9 +631,10 @@ ears: unwanted
 uses: [legal-activity.f.at, legal-request.f.last-activity-at]
 cases: [part-done]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.legal-activity-add-note-how-a-test-sees-a-failed-stamp]
+level: edge
 examples: [legal-activity.legal-intake-add-note.x.a-failed-stamp-never-takes-the-line-back]
 proofs: []
 sources:
@@ -626,7 +646,7 @@ A successor to obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-
 and the order of the two writes is the same on this layer as on the old one: the line is created
 first (`:307` above) and the request is stamped second (`:339`). No node retries, and every node of
 the run stops on failure
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "fallbackMode"`), so what the
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "fallbackMode"`), so what the
 run leaves behind is the line with a request whose last-active moment is behind it. Keeping the line
 is what runs; trying the stamp again is what the PM asked for and nothing does.
 
@@ -941,12 +961,12 @@ rules: [legal-activity.legal-intake-add-note.r.nothing-leaves-the-app]
 case: outside
 states: []
 given:
-  - RQ-1052 came in on Outlook, and Roger asked for it there
-when: Ana posts a reply on RQ-1052
+  - RQ-1060 was raised in the app by Roger, so it is joined to no channel thread
+when: Ana, in legal, posts a reply to Roger on RQ-1060, and then a note that tags nobody
 then:
-  - the line is on the story and marked as not held inside legal
-  - no mail leaves the app and Roger's Outlook thread is untouched
-  - Roger learns of it only by opening his own view of RQ-1052 again
+  - both lines are on the story; the reply is marked as not held inside legal
+  - Add Note calls no send for either line, so no channel message and no mail leaves the app
+  - read back: Roger's own view of RQ-1060 shows the reply, and nothing about either line reaches any channel or inbox
 proof: none
 ```
 
@@ -1105,7 +1125,7 @@ answer: the recommended option — pm:answers.md "yes, remove the switch and the
 
 **Two of this action's own are open (asked by slice.legal-activity-messages-column, LB-326).** The first is
 who sees a named person's reply to an internal note. The run keeps the reply as internal as the line it
-answers (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "boolean open = replyTo ? toLine.internal == false : reply"`)
+answers (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "boolean open = replyTo ? toLine.internal == false : reply"`)
 and stores whatever tags the caller sends; the requester view's Reply sends none, so outside legal only its
 writer is shown it (`fe:data/intakeRecords.ts "return wrote && !!a.reply_to"`). The PM's words cover the people a
 reply tags (`pm:answers.md "during their replies they can mention anyone from the deal team"`), not the
@@ -1143,13 +1163,13 @@ answer: option A as this page writes them - pm:answers.md "yes: every note that 
 ```question
 id: q.legal-request-channel-who-is-in-the-room
 blocks: [legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room]
-ask: Before a reply goes out, legal is shown who else is in the channel. How is that list read, and what is the room for a direct message or a mail?
-options: [the channel's member list is read from Slack or Teams when the composer opens, and matched to the deal team by address; a direct message has no one else; a mail's room is its To and Cc lines | the list is read once, when the request is raised, and kept on the request | the count only is read, and names are not]
-recommended: the channel's member list is read from Slack or Teams when the composer opens, and matched to the deal team by address; a direct message has no one else; a mail's room is its To and Cc lines
-default_if_no_answer: the channel's member list is read from Slack or Teams when the composer opens, and matched to the deal team by address; a direct message has no one else; a mail's room is its To and Cc lines
-door: two-way
+ask: Before legal's reply goes out, legal is shown who else is in the room. How is that list read, and what is the room for a Slack channel, a Teams post, a direct message and a mail?
+options: [the channel's member list is read from Slack, or from Teams through a Microsoft Teams connection, each time the composer opens, and each member is matched to the asker, the deal team and legal by login email; a direct message has nobody else; a mail's room is everyone on the reply's To and Cc, since the reply goes reply-all; the app's own bot and mailbox are never listed | the list is read once, when the request is raised, and kept on the request | the count only is read, and names are not]
+recommended: the channel's member list is read from Slack, or from Teams through a Microsoft Teams connection, each time the composer opens, and each member is matched to the asker, the deal team and legal by login email; a direct message has nobody else; a mail's room is everyone on the reply's To and Cc, since the reply goes reply-all; the app's own bot and mailbox are never listed
+default_if_no_answer: wait
+door: one-way
 level: edge
-who: engineering
+who: the PM, Apoorva Ankit
 status: open
 answer: none
 ```
@@ -1162,6 +1182,20 @@ options: [the line keeps to = the requester, as Message [Requester] does today, 
 recommended: the line keeps to = the requester, as Message [Requester] does today, and mentions holds only app users
 default_if_no_answer: wait
 door: one-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-activity-add-note-how-a-test-sees-a-failed-stamp
+blocks: [legal-activity.legal-intake-add-note.r.a-failed-stamp-never-takes-the-line-back]
+ask: The rule says that when the line is written and the stamp of the request's last-active moment then fails, the line stays and the stamp is tried again. A test on the tenant cannot make that stamp fail: it may not change code, the clock or shared data, and a missing request is refused before the line is built. So no test can see the retry. What must the book say so a test can see it?
+options: [a row reads the saved Add Note automation as stored: the line is created before the stamp, and the stamp step is retried rather than stopping the run (today it stops, so the row fails until it is built) | engineering adds a test-only switch on the QA tenant that makes the stamp step fail once, and the book names it, so a row posts a line, sees it kept, and sees the last-active moment land on the retry | the rule stays a build rule with no proof row, and the book says why]
+recommended: a row reads the saved Add Note automation as stored: the line is created before the stamp, and the stamp step is retried rather than stopping the run (today it stops, so the row fails until it is built)
+default_if_no_answer: a row reads the saved Add Note automation as stored: the line is created before the stamp, and the stamp step is retried rather than stopping the run (today it stops, so the row fails until it is built)
+door: two-way
 level: edge
 who: engineering
 status: open

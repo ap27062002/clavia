@@ -6,6 +6,7 @@ import type { Ref } from 'react'
 import type { RedlineRow } from './redlineMarks'
 import type { LiveVersion } from './requestDocuments'
 import { TrackedLine } from './TrackedLine'
+import OpeningNote from '@/clavia/shared/OpeningNote'
 
 /** One paragraph of a saved comparison, as the reference paints it (`paintComparison`): a
  *  heading stays a heading, and `rqp-rl` gives the struck and new words their tint. */
@@ -54,13 +55,14 @@ export function VersionText({
             </p>
           ),
         )}
-      {!blocks?.length && !redline?.length && (
-        <p className="doc-p">
-          {loading
-            ? 'Reading the words of this version…'
-            : ver.note ?? (ver.file ? `This version is the file “${ver.file}”. Download it to read it.` : 'This version has no text to show.')}
-        </p>
-      )}
+      {!blocks?.length && !redline?.length &&
+        (loading ? (
+          <OpeningNote text="Reading the words of this version…" />
+        ) : (
+          <p className="doc-p">
+            {ver.note ?? (ver.file ? `This version is the file “${ver.file}”. Download it to read it.` : 'This version has no text to show.')}
+          </p>
+        ))}
     </div>
   )
 }

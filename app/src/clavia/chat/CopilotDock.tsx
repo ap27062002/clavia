@@ -8,13 +8,18 @@
 // the composer's place; while the card is up the dock marks the box `data-lb-asking`, the panel
 // shows again with the card in it, and the dock steps aside, as the composer would.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
+import { toast } from 'sonner'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
 import { FILES_ONLY_TEXT, hasNoWords } from '@/data/composerAttachments'
-import { dockInsets } from '@/clavia/chat/dockInsets'
+import { caseSendParams } from '@/data/modelPick'
+import { dockInsets, layoutBox } from '@/clavia/chat/dockInsets'
 import { CONVERSATION_PLACEHOLDER, dockPlaceholder, hasStarted, showsOpening } from '@/clavia/chat/chatStart'
+import { STILL_ANSWERING, sendRefusal } from '@/clavia/chat/busySend'
+import { describeFromNewChat } from '@/clavia/templates/chat/templateChat'
 
 /** The copilot's message column (760px at most): Clavia's replies first, else any message. */
 const COLUMN = '[class*="max-w-[var(--copilot-chat-message-max-width)]"]'
@@ -82,7 +87,9 @@ function useChatBox(
     const measure = () => {
       frame = 0
       if (!column?.isConnected) column = chat.querySelector<HTMLElement>(REPLY_COLUMN) ?? chat.querySelector<HTMLElement>(COLUMN)
-      const insets = column ? dockInsets(el.getBoundingClientRect(), column.getBoundingClientRect()) : null
+      // the column's laid-out box, not its drawn one: a sent message still sliding into place
+      // would otherwise leave the box off the column for good (LB-1562)
+      const insets = column ? dockInsets(el.getBoundingClientRect(), layoutBox(column, el)) : null
       for (const [k, v] of Object.entries(insets ?? { l: null, r: null, w: null })) {
         if (v == null) el.style.removeProperty(`--lb-col-${k}`)
         else el.style.setProperty(`--lb-col-${k}`, `${v}px`)
@@ -146,7 +153,8 @@ export default function CopilotDock({
   fresh?: boolean
 }) {
   const { sendMessage, stopResponse } = useCopilotActions()
-  const { isGenerating } = useCopilotStatus()
+  const { isGenerating, chatId } = useCopilotStatus()
+  const navigate = useNavigate()
   const dock = useRef<HTMLDivElement>(null)
   // the copilot's clarification card takes the composer's place
   const [asked, setAsked] = useState(false)
@@ -182,24 +190,43 @@ export default function CopilotDock({
         // the opening's box is the reference's Home box (LB-495): the full box, + on the left,
         // the model picker and a send arrow that stays on the right
         keepSend={opening}
-        ariaLabel="Write a message"
+        // the opening's box is named as the prototype's ("Ask anything"); a conversation's says Write a message
+        ariaLabel={opening ? 'Ask anything' : 'Write a message'}
         placeholder={dockPlaceholder({ home, opening, placeholder })}
         copilot={{ agentId: CLAVIA_AGENT_ID }}
+        // New Chat's box, the home's and the docked one's, carries the model picker (LB-1562)
+        modelPicker={home}
+        // the saved chat's people head the @ menu (chat-thread.tag-in-an-ask)
+        caseId={chatId && chatId !== 'new' ? chatId : undefined}
+        surface={chatId && chatId !== 'new' ? 'thread' : 'new_chat'}
         generating={isGenerating}
         onStop={stopResponse}
         onSend={(text, extra) => {
-          if (isGenerating) return false
+          // the box refuses while Clavia answers, while its question card stands in the box's
+          // place, and before its input panel is drawn; the words stay, and a busy press says why
+          const refusal = sendRefusal({ generating: isGenerating, asking: asked, panel: !!chatOf(dock.current)?.querySelector(PANEL) })
+          if (refusal === 'busy') toast(STILL_ANSWERING)
+          if (refusal) return false
           const files = extra?.attachments
+          // a template ask as New Chat's first message runs Templates' Describe (area F, legal-template.start-describing)
+          if (opening && describeFromNewChat(text, files ?? [], navigate)) return
           // the start screen goes now, not when the copilot's thread catches up; only once the
           // copilot has drawn its input panel, as its sendMessage does nothing before it mounts
-          if (chatOf(dock.current)?.querySelector(PANEL)) setStarted(true)
+          setStarted(true)
           // a picked skill goes as its id, so Clavia loads it for this answer (LB-870); the copilot's
           // sendMessage passes its input through to the block, which reads skillIds, though its
           // type names only message and attachments
+          // one merged createCaseParams for the model pick and a Create mode (LB-1750); the pure
+          // merge is caseSendParams, tested in modelPick.test.ts
+          const caseParams = caseSendParams(extra && 'modelId' in extra ? (extra.modelId ?? null) : undefined, extra?.create).createCaseParams
           sendMessage({
             message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text),
             ...(files?.length ? { attachments: files } : {}),
             ...(extra?.skillIds?.length ? { skillIds: extra.skillIds } : {}),
+            // the tagged resources by type and id: the block hands referenceMentions on as the send's
+            // `mentions`, for the agent's read_mentioned_item (chat-thread.tag-in-an-ask)
+            ...(extra?.mentions?.length ? { referenceMentions: extra.mentions } : {}),
+            ...(caseParams ? { createCaseParams: caseParams } : {}),
           } as Parameters<typeof sendMessage>[0])
         }}
       />

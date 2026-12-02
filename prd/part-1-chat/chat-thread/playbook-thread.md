@@ -113,6 +113,66 @@ Not built yet: the playbook has its `chat_id` field and an automation that store
 (obj-lb-playbook.f.chat-id, obj-lb-playbook.save-chat-id), but no screen sends or reads it. Until one
 does, chat-thread.playbook-thread.r.today-each-browser-finds-the-chat is what runs.
 
+#### chat-thread.playbook-thread.r.an-archived-playbooks-chat-takes-no-message · An archived playbook's chat shuts its box
+**While** a playbook is archived, **the system shall** draw its conversation read only, with no box that takes a message and nothing to send, and **shall** say in the box's place "This playbook is archived. Restore it to a draft to change it."; the conversation is still read, and a reply still running is untouched.
+
+```rule
+id: chat-thread.playbook-thread.r.an-archived-playbooks-chat-takes-no-message
+ears: state
+uses: [obj-lb-playbook.f.status]
+cases: [locked]
+states: [obj-lb-playbook.s.archived]
+status: decided
+decision: dec.2026-11-30.an-archived-playbooks-chat-takes-no-message
+questions: []
+examples: [chat-thread.playbook-thread.x.an-archived-playbooks-chat-takes-no-message]
+proofs: []
+sources:
+  - fe:clavia/templates/chat/TemplateChatThread.tsx "This template is archived. Restore it to a draft to change it."
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "const ARCHIVED_CHAT = 'This playbook is archived. Restore it to a draft to change it.'"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "const archived = !isNew && playbook?.status === 'archived'"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "the brief goes only where there is a box to take it"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (!canOpenChat || archived) return"
+```
+
+An archived playbook takes no change
+(obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only, decided by
+dec.2026-11-02.playbook-delete-and-archive), and its chat is how a change is asked for. Until this
+rule the box stayed open, so a message was offered on a playbook that could take none. The import's
+own refusal keeps saying why it wrote nothing
+(obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import), and the
+templates' chat already shuts its box this way
+(legal-template.edit-with-chat-land-the-change.r.an-archived-template-takes-no-change).
+
+#### chat-thread.playbook-thread.r.a-commenter-reads-and-cannot-send · A Commenter reads the conversation and cannot send
+**While** the person is shared on the playbook's chat as Commenter (and the playbook is not archived), **the system shall** show them the conversation to read and **shall** say in the box's place "You can comment on this playbook but not change it." (chat-thread.playbook-thread.t.commenter-chat-box); comments are made on the playbook beside the chat.
+
+```rule
+id: chat-thread.playbook-thread.r.a-commenter-reads-and-cannot-send
+ears: state
+uses: [obj-lb-playbook.c.may-edit, obj-lb-playbook.f.chat-id]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-30.a-playbook-chat-commenter-reads-and-cannot-send
+questions: []
+examples: [chat-thread.playbook-thread.x.a-commenter-reads-and-cannot-send]
+proofs: []
+sources:
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "const COMMENTER_CHAT = 'You can comment on this playbook but not change it.'"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "const shut = archived ? ARCHIVED_CHAT : !canSend ? COMMENTER_CHAT : undefined"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "the brief goes only where there is a box to take it"
+  - pm:answers.md "commentor should not be able to edit the playbook, but they should be able to view the playbook"
+```
+
+A Commenter holds no write on the playbook
+(obj-lb-playbook.r.editors-are-the-owner-and-chat-openers,
+dec.2026-11-13.a-chat-commenter-reads-the-playbook-only): they read it and the chat, and comment on
+it. Until this rule the chat drew nothing in the box's place, so a screen with no box and no word
+read as broken. The words are the templates' sibling's, from
+legal-template.start-editing-with-chat.t.commenter-box, with this thing's own name in place of the
+template's.
+
 #### chat-thread.playbook-thread.r.a-new-chat-greets · A playbook's new chat opens on the quill and Ask Clavia
 **When** Edit with chat opens a chat that has no message, and the look for an earlier chat has found none, **the system shall** draw the Clavia quill, playing its greeting once and then swaying, over the words "Ask Clavia", in the middle of the chat above the docked composer. **If** the playbook has an earlier chat, **then the system shall** open on its messages and draw no greeting, also while it is still being looked for. The greeting goes when the first message is sent. Build with AI's chat opens on its brief and draws none (Atlas LB-576 asks for the quill and Ask Clavia).
 
@@ -334,6 +394,38 @@ proof: none
 ```
 
 ```example
+id: chat-thread.playbook-thread.x.an-archived-playbooks-chat-takes-no-message
+rules: [chat-thread.playbook-thread.r.an-archived-playbooks-chat-takes-no-message]
+case: locked
+states: [obj-lb-playbook.s.archived]
+given:
+  - Ana owns the DPA playbook, whose chat she has worked in, and a Legal Admin has archived it
+when: Ana opens the DPA playbook's chat, and the agent's reply in it starts obj-lb-playbook.lb-playbook-import-from-eb
+then:
+  - the conversation is read, with no box that takes a message and nothing to send
+  - the box's place says This playbook is archived. Restore it to a draft to change it.
+  - the import is skipped with the reason that it must be restored to a draft first
+  - read back: the playbook's clauses, read again, are unchanged
+proof: none
+```
+
+```example
+id: chat-thread.playbook-thread.x.a-commenter-reads-and-cannot-send
+rules: [chat-thread.playbook-thread.r.a-commenter-reads-and-cannot-send]
+case: who-may
+states: [obj-lb-playbook.s.live, obj-lb-playbook.s.draft]
+given:
+  - Ana owns the draft DPA playbook and shares the chat kept on it with Ben as a Commenter
+when: Ben opens the DPA playbook's chat, and his browser sends a message to it by hand
+then:
+  - the conversation is read, with no box that takes a message and nothing to send
+  - the box's place says You can comment on this playbook but not change it.
+  - the hand-sent message is refused
+  - read back: the playbook's clauses, read again, are unchanged
+proof: none
+```
+
+```example
 id: chat-thread.playbook-thread.x.the-canvas-writes-turns-nothing-draws
 rules: [chat-thread.playbook-thread.r.the-canvas-writes-turns-nothing-draws]
 case: n/a: a plain behaviour, not a case
@@ -374,6 +466,8 @@ proof: none
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | chat-thread.playbook-thread.t.edit-with-chat | screen.canvas.edit-with-chat | Open the conversation and change this | the agent's chat opens with the playbook beside it, and the agent edits that playbook | chat-thread.playbook-thread.r.the-address-names-the-playbook | yes |
+| chat-thread.playbook-thread.t.archived-chat-box | screen.playbook-chat.composer | This playbook is archived. Restore it to a draft to change it. | drawn in the composer's place on an archived playbook's chat, which takes no message; the conversation above it is still read | chat-thread.playbook-thread.r.an-archived-playbooks-chat-takes-no-message | yes |
+| chat-thread.playbook-thread.t.commenter-chat-box | screen.playbook-chat.composer | You can comment on this playbook but not change it. | drawn in the composer's place for a Commenter on a playbook that is not archived; comments are made on the playbook beside the chat | chat-thread.playbook-thread.r.a-commenter-reads-and-cannot-send | yes |
 
 ## 8. Open questions
 None. The PM answered which chat a playbook opens (q.obj-lb-playbook-chat-id-stored,

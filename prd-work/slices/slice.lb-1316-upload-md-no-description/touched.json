@@ -1,0 +1,86 @@
+{
+ "slice": "slice.lb-1316-upload-md-no-description",
+ "book": "prd",
+ "inventory": "prd-work/inventory-2026-11-26/inventory.json",
+ "made_at": "2026-11-29T17:32:39Z",
+ "seeds": [
+  "skill.create-skill.r.upload-a-md-file",
+  "skill.create-skill.r.upload-a-md-file"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-11-16.the-skills-tab-copies-the-enterprise-chat",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-16.the-skills-tab-copies-the-enterprise-chat.md",
+   "why": [
+    "named by skill.create-skill.r.upload-a-md-file"
+   ]
+  },
+  {
+   "id": "q.skill-the-screen-copies-the-enterprise-chat",
+   "kind": "question",
+   "page": "part-9-settings/feature-settings-app.md",
+   "why": [
+    "named by skill.create-skill.r.upload-a-md-file"
+   ]
+  },
+  {
+   "id": "skill",
+   "kind": "thing",
+   "page": "part-9-settings/skill/00-about.md",
+   "why": [
+    "thing of skill.create-skill.r.upload-a-md-file"
+   ]
+  },
+  {
+   "id": "skill.create-skill",
+   "kind": "action",
+   "page": "part-9-settings/skill/create-skill.md",
+   "why": [
+    "action of skill.create-skill.r.upload-a-md-file"
+   ]
+  },
+  {
+   "id": "skill.create-skill.r.upload-a-md-file",
+   "kind": "rule",
+   "page": "part-9-settings/skill/create-skill.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "skill.create-skill.x.an-uploaded-file",
+   "kind": "example",
+   "page": "part-9-settings/skill/create-skill.md",
+   "why": [
+    "named by skill.create-skill.r.upload-a-md-file"
+   ]
+  },
+  {
+   "id": "skill.f.description",
+   "kind": "field",
+   "page": "part-9-settings/skill/00-about.md",
+   "why": [
+    "named by skill.create-skill.r.upload-a-md-file"
+   ]
+  },
+  {
+   "id": "skill.f.name",
+   "kind": "field",
+   "page": "part-9-settings/skill/00-about.md",
+   "why": [
+    "named by skill.create-skill.r.upload-a-md-file"
+   ]
+  },
+  {
+   "id": "skill.f.skill",
+   "kind": "field",
+   "page": "part-9-settings/skill/00-about.md",
+   "why": [
+    "named by skill.create-skill.r.upload-a-md-file"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

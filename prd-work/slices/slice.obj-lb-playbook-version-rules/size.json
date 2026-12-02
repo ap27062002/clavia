@@ -1,0 +1,13 @@
+{
+  "slice": "slice.obj-lb-playbook-version-rules",
+  "decision": "short",
+  "reasons": [
+    "0 confirmed gap rows left: all 3 of slice.obj-lb-playbook-version-rules's rows are dropped, so nothing is left to build",
+    "severity is normal",
+    "no changed automation has more than 1 caller",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [],
+  "gap_row_count": 0
+}

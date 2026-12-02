@@ -1,0 +1,36 @@
+[
+ {
+  "id": "seed:f-2026-11-28-the-prompt",
+  "kind": "missing-action",
+  "book_id": "",
+  "part": "unplaced",
+  "target_says": "unknown: the confirm agent finds the target book row",
+  "code_does": "f.2026-11-28-the-prompt-thing-page-is-owed · dec.2026-11-28.a-prompt-is-one-record-with-an-audience makes a saved prompt its own stored thing — one record with an owner, a scope, a people list for Restricted, a pinned mark per person, and a mark telling the firm's house prompts from a person's own. None of it has a store: the prototype the PRD describes keeps nothing, so no field could be given a stored name without inventing one, and feat.chat-composer therefore has a feature page and an action page but no thing page. That page is owed, and with it the create, update, delete, share and pin actions a prompt needs. Until it exists no slice of the library, the pinning or the sharing can be built past its screens.",
+  "source": "",
+  "severity": "normal",
+  "slice": "",
+  "feature": "",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "seed",
+  "hint": "/Users/harshalkotti/Desktop/Legal brain/wt-main-latest/prd-work/findings/part-1-chat.md:150 · section: From the Chat PRD's own prototype run (2026-11-18, the PM) · word: gap · also names: dec.2026-11-28.a-prompt-is-one-record-with-an-audience"
+ },
+ {
+  "id": "seed:f-2026-11-28-the-composer",
+  "kind": "missing-action",
+  "book_id": "",
+  "part": "unplaced",
+  "target_says": "unknown: the confirm agent finds the target book row",
+  "code_does": "f.2026-11-28-the-composer-owes-full-depth · The PM chose full depth for feat.chat-composer on 2026-11-28 (q.chat-composer-depth) and the page is written at medium, the same debt Ask, Threads and Canvas carry. What full depth adds here: what each picker does when its read fails or returns nothing; two people sharing one prompt at the same moment, now that a prompt is one record rather than a copy each; a prompt that names a document which has since been deleted; and what the Repository picker does when a group is larger than one read returns.",
+  "source": "",
+  "severity": "normal",
+  "slice": "",
+  "feature": "",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "seed",
+  "hint": "/Users/harshalkotti/Desktop/Legal brain/wt-main-latest/prd-work/findings/part-1-chat.md:151 · section: From the Chat PRD's own prototype run (2026-11-18, the PM) · word: gap · also names: q.chat-composer-depth"
+ }
+]

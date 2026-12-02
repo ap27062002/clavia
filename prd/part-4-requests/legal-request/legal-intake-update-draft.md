@@ -12,8 +12,9 @@ touches: [legal-request.l.submitter, legal-request.l.draft-case, legal-request.l
 writes_fields: [legal-request.f.title, legal-request.f.type, legal-request.f.status, legal-request.f.stage, legal-request.f.source, legal-request.f.received, legal-request.f.submitter, legal-request.f.followers, legal-request.f.linked-to, legal-request.f.detail, legal-request.f.purpose, legal-request.f.nda-kind, legal-request.f.paper, legal-request.f.urgent, legal-request.f.needed-by, legal-request.f.counterparty, legal-request.f.counterparty-name, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.contact, legal-request.f.template-ids, legal-request.f.governing-law, legal-request.f.fields, legal-request.f.sources, legal-request.f.missing, legal-request.f.ready, legal-request.f.last-activity-at, legal-request.f.draft-case-id, legal-request.f.open-comments, legal-request.f.signed-count, legal-request.f.portal-token, legal-request.f.no-deal, legal-request.f.draft-files, legal-request.f.held-files]
 writes_history: []
 edits_kinds: []
+reads: [legal-template, legal-template-version]
 status: draft
-old_ids: [legal-request.legal-intake-update-draft.r.the-first-call-makes-the-draft, legal-request.legal-intake-update-draft.r.stores-the-facts-and-what-is-missing, legal-request.legal-intake-update-draft.x.the-first-call-makes-the-draft, legal-request.legal-intake-update-draft.r.the-draft-beside-the-chat-is-pushed-and-nothing-shows, legal-request.legal-intake-update-draft.x.the-draft-beside-the-chat-is-pushed-and-nothing-shows, legal-request.legal-intake-update-draft.r.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported -> legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported, legal-request.legal-intake-update-draft.x.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported -> legal-request.legal-intake-update-draft.x.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported]
+old_ids: [legal-request.legal-intake-update-draft.r.the-first-call-makes-the-draft, legal-request.legal-intake-update-draft.r.stores-the-facts-and-what-is-missing, legal-request.legal-intake-update-draft.x.the-first-call-makes-the-draft, legal-request.legal-intake-update-draft.r.the-draft-beside-the-chat-is-pushed-and-nothing-shows, legal-request.legal-intake-update-draft.x.the-draft-beside-the-chat-is-pushed-and-nothing-shows, legal-request.legal-intake-update-draft.r.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported -> legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported, legal-request.legal-intake-update-draft.x.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported -> legal-request.legal-intake-update-draft.x.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported, legal-request.legal-intake-update-draft.x.a-new-company-renames-the-title-and-the-defaults-follow -> legal-request.legal-intake-update-draft.x.a-new-company-renames-the-title]
 ---
 
 # Make and fill the assistant's draft request in a chat
@@ -48,16 +49,16 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.ana-starts-a-chat]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "properties_draftCaseId"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "storage_by_unifyapps_create_record"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "status: 'draft'"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "which draft? give requestId, or call from the chat the draft is built in"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "properties_draftCaseId"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "storage_by_unifyapps_create_record"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "status: 'draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "which draft? give requestId, or call from the chat the draft is built in"
 ```
 
 **So this is the one action of this book that makes a request and does not give it a number.** The
 create run in part-9-settings claims the next number off the settings counter before it writes
 anything; this one writes a row with no number at all and says so in its own words
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "it gets its RQ number when it is submitted"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "it gets its RQ number when it is submitted"`).
 A draft is therefore a request in every other respect — it has a row, a submitter, a portal token
 and a state of its own, legal-request.s.draft — and has nothing a person could quote at legal until
 it is sent. Which run sends it, and where the number comes from, is
@@ -69,7 +70,7 @@ neither a draft nor a chat cannot accidentally pick up somebody else's row: it f
 refusal above fires.
 
 #### legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported · What the turn learned is written, with what follows from it, and a value it cannot read is handed back rather than stored
-**When** a turn hands over fields, **the system shall** write those fields and what follows from them — a question added to the request's detail, a title that named the old counterparty renamed after the new one, a blank's answer kept in the request's contract fields, and the standard template for the type while nobody has picked one — **shall** leave every other field of the draft as it stands, and **shall** accept a value only when it can read it: a request type must be one of the seven, a mutual-or-one-way answer and a whose-paper answer must be one of the words it knows, and a needed-by date must parse; anything else, and any field name it does not know, **shall** be named in a rejected list handed back to the caller and **shall not** be stored.
+**When** a turn hands over fields, **the system shall** write those fields and what follows from them — a question added to the request's detail, a title that named the old counterparty renamed after the new one, a blank's answer kept in the request's contract fields, and, while nobody has picked a template, the template that fits, by legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits — **shall** leave every other field of the draft as it stands, and **shall** accept a value only when it can read it: a request type must be one of the seven, a mutual-or-one-way answer and a whose-paper answer must be one of the words it knows, and a needed-by date must parse; anything else, and any field name it does not know, **shall** be named in a rejected list handed back to the caller and **shall not** be stored.
 
 ```rule
 id: legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported
@@ -80,20 +81,19 @@ states: []
 status: today
 decision: none
 questions: []
-examples: [legal-request.legal-intake-update-draft.x.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported, legal-request.legal-intake-update-draft.x.a-new-company-renames-the-title-and-the-defaults-follow]
+examples: [legal-request.legal-intake-update-draft.x.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported, legal-request.legal-intake-update-draft.x.a-new-company-renames-the-title]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "Only what you learned this turn"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "default: bad << ('unknown field ' + k)"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "a question about this request is added to what it says, never in its place"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "set.title = str(r.title).replace(oldName, str(set.counterpartyName))"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "set.fields = asMap(r.fields) + blankAnswers"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "src.templateIds = 'default'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "Only what you learned this turn"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "default: bad << ('unknown field ' + k)"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "a question about this request is added to what it says, never in its place"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "set.title = str(r.title).replace(oldName, str(set.counterpartyName))"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "set.fields = asMap(r.fields) + blankAnswers"
 ```
 
 **The keys it takes.** Besides the type, the paper, the dates and the people, a turn may send the
 governing law, which is stored as given
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "case 'governingLaw': if (str(v)) set.governingLaw = str(v)"`),
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "case 'governingLaw': if (str(v)) set.governingLaw = str(v)"`),
 a question, and the answers to a template's blanks. A question is added to the end of the detail on
 a new line, and only when the detail does not already hold it. A blank's answer is kept in
 legal-request.f.fields under the blank's own key, where the first draft fills it from; a blank the
@@ -104,12 +104,21 @@ skipped in the sources, so it is left off the list of blanks still to fill.
 **What it writes that the turn did not send.** Three things follow from a turn without being in it.
 When the counterparty is now another company and the title still holds the old company's name, that
 name in the title is swapped for the new one, unless the turn sent a title or the title was one the
-run made up. While nobody has picked a template, the run picks the type's standard one on our paper
-and marks it as the default: a mutual or one-way NDA template once the NDA's kind is known, the
-non-renewal letter for a termination, the order form, reseller or short MSA template for drafting
-(by words in the title, the detail and the purpose), and the DPA for privacy. It picks none when
-files were noted or the paper is theirs, and picks only a template that is live. The pick follows
-the type until somebody picks one; a list the turn sends is a pick, and replaces the list whole.
+run made up. While nobody has picked a template, the draft gets the Published template that fits it
+(legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits). A list the
+turn sends is a pick, and replaces the list whole.
+
+**The template pick, as it runs today.** Not yet as decided. Today the run picks the type's standard
+template on our paper from a map written into it, and marks it as the default
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "src.templateIds = 'default'"`): a mutual
+or one-way NDA template once the NDA's kind is known, the non-renewal letter for a termination, the order
+form, reseller or short MSA template for drafting (by words in the title, the detail and the purpose), and
+the DPA for privacy. It picks none when files were noted or the paper is theirs, and only a template whose
+`live` flag is on, from the first fifty it reads. The pick follows the type until somebody picks one. The
+submit run makes the same pick again at submit for a draft that still has none
+(legal-intake-settings.legal-intake-create-request). That map goes under
+dec.2026-11-26.clavia-offers-the-template-that-fits; the code that still runs it is
+legal-template.conflict.request-type-is-not-what-picks-one.
 
 **How the counterparty and the deal are merged.** The deal is merged onto what the draft already
 holds, key by key, so a turn that learns only the deal's value keeps the name learned before. The
@@ -117,24 +126,24 @@ counterparty is merged the same way while it is the same company, so a turn that
 registered number keeps the name. When the turn names another company — none of the old names
 matches the new ones once words like Ltd and Inc are taken off — the new counterparty replaces the
 old one whole, and the title is renamed as above
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "set.counterparty = other ? c : was + c"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "set.counterparty = other ? c : was + c"`).
 An attached file is added to the files already noted and the list is made unique by where each file
-came from (`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json ".unique { str(it.source) }"`);
+came from (`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json ".unique { str(it.source) }"`);
 in the chat, a file new to a draft that already holds one waits for the person to say what it is
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "a file new to a draft that already holds one is held until the person says what it is"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "a file new to a draft that already holds one is held until the person says what it is"`).
 The contact replaces the old one whole.
 
 **Three columns it writes are now declared on the record.** `noDeal`, the mark that says there is no
 deal behind the ask
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "case 'noDeal': set.noDeal ="`),
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "case 'noDeal': set.noDeal ="`),
 and `draftFiles`, the files noted during the chat, were written to `legal_request` while neither was a
 declared property of it. The write got through because the save turns the store's own shape check off
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "skipSchemaValidation"`), but a
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "skipSchemaValidation"`), but a
 later edit that does check the shape was refused: a title edit of such a draft failed with HTTP 500
 (LB-338). Under dec.2026-11-05.a-draft-declares-no-deal-and-draft-files, `legal_request` version 4
 declares both, so that edit now saves, and each has a field row on [00-about.md](00-about.md):
 legal-request.f.no-deal and legal-request.f.draft-files
-(`be:entities/ENTITY_TYPE/legal_request_21.json "Draft files"`). The request card reads `noDeal`, and
+(`be:entities/ENTITY_TYPE/legal_request_29.json "Draft files"`). The request card reads `noDeal`, and
 Create Request reads `draftFiles`. `f.a-draft-writes-two-columns-the-record-does-not-declare` in
 `prd-work/findings.md` is closed by it; on UAT on 2026-11-10 the test rows d1 and d3
 (`tests/automations/6adcfd7f230de622dde3affc.json`) edited such drafts and the edits saved.
@@ -143,8 +152,78 @@ Create Request reads `draftFiles`. `f.a-draft-writes-two-columns-the-record-does
 until the person says whether it is a new version or another document. It had the same fault: a title
 edit of a draft holding such a file was refused with HTTP 500 naming `heldFiles`. Under
 dec.2026-11-05.a-draft-declares-held-files, `legal_request` version 5 declares it
-(`be:entities/ENTITY_TYPE/legal_request_21.json "Held files"`), the same edit now saves, and it has the
+(`be:entities/ENTITY_TYPE/legal_request_29.json "Held files"`), the same edit now saves, and it has the
 field row legal-request.f.held-files. With that, every column the run writes is declared.
+
+#### legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits · Clavia works out the request and picks the Published template that fits it
+**When** a Submit with AI turn tells Clavia what the request is, in the person's own words or in a document they upload, and the draft is on our paper with no template picked, **the system shall** work out from it what contract the request needs (its contract type, kind.legal-repository-type), which side we are, its jurisdiction and its language, and put on the draft the one Published template that fits all four, from its last published version, marked as Clavia's pick rather than the person's; **shall** choose from every Published template and from nothing else, never by a fixed map from request types to templates; and **shall** leave a template the person picked as it is. The submit adds no template of its own. Not built yet: today the run picks from a fixed map (The template pick, as it runs today, below).
+
+```rule
+id: legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits
+ears: event
+feature: feat.use-template.scope.submit-with-ai-picks
+uses: [legal-request.f.template-ids, legal-request.f.type, legal-request.f.paper, legal-request.f.governing-law, legal-request.f.sources, legal-request.f.draft-files, legal-template.c.is-offered, legal-template.f.type, legal-template.f.jurisdiction, legal-template.f.language, legal-template-version.c.is-the-last-published]
+cases: [read-cap]
+states: [legal-request.s.draft, legal-template.s.published]
+status: decided
+decision: dec.2026-11-26.clavia-offers-the-template-that-fits
+questions: []
+examples: [legal-request.legal-intake-update-draft.x.ana-gets-the-uk-nda, legal-request.legal-intake-update-draft.x.ana-keeps-the-template-she-picked]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "picks the template that fits the request (type, which side we are, jurisdiction, language)."
+  - pm:request-2026-11-26-templates.md "Submit with AI, upload both should both be able to understand the type"
+  - pm:request-2026-11-26-templates.md "the fixed request-type map goes; whether a request comes through Submit with AI or as an uploaded document, Clavia works out its type (and side, jurisdiction, language) and offers the published template that fits"
+  - pm:request-2026-11-26-templates.md "Yes, that's it"
+  - pm:request-2026-11-26-templates.md "Intake always uses the published version."
+```
+
+The request's type (legal-request.f.type) is one of the seven request types, a different list from the
+contract types a template carries (kinds-legal-request-type.md, kind.legal-repository-type): Clavia works the
+contract type out of the request itself, not out of its request type. A pick reads every Published template,
+with no cap, where today's run stops at fifty. Several Published templates may share a type
+(legal-template.r.several-published-templates-may-share-a-type), which is why the side, the jurisdiction and the
+language count too. How the draft's blanks are then filled is Intake's, as it stands.
+
+#### legal-request.legal-intake-update-draft.r.more-than-one-template-fits-asks-with-a-card · When more than one Published template could fit, Clavia asks with a card
+**When** more than one Published template could fit the request, **the system shall** ask the person which one with a question card (chat-turn.r.question-card-one-question-at-a-time), one option per template that could fit, by its name, and put on the draft the one they pick, as their pick.
+
+```rule
+id: legal-request.legal-intake-update-draft.r.more-than-one-template-fits-asks-with-a-card
+ears: event
+feature: feat.use-template.scope.submit-with-ai-picks
+uses: [legal-request.f.template-ids, legal-request.f.sources, legal-template.c.is-offered, chat-turn.r.question-card-one-question-at-a-time]
+cases: []
+states: [legal-request.s.draft, legal-template.s.published]
+status: decided
+decision: dec.2026-11-26.clavia-offers-the-template-that-fits
+questions: []
+examples: [legal-request.legal-intake-update-draft.x.two-msas-could-fit]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "When more than one could fit, it asks with a card"
+  - pm:request-2026-11-26-templates.md "asking with a card when more than one could fit"
+```
+
+#### legal-request.legal-intake-update-draft.r.no-template-fits-says-so · When no Published template fits, Clavia says so
+**When** no Published template fits the request, **the system shall** say so in Clavia's reply and put no template on the draft, so the request goes on with none.
+
+```rule
+id: legal-request.legal-intake-update-draft.r.no-template-fits-says-so
+ears: event
+feature: feat.use-template.scope.submit-with-ai-picks
+uses: [legal-request.f.template-ids, legal-template.c.is-offered]
+cases: [empty-input]
+states: [legal-request.s.draft]
+status: decided
+decision: dec.2026-11-26.clavia-offers-the-template-that-fits
+questions: []
+level: edge
+examples: [legal-request.legal-intake-update-draft.x.no-reseller-template]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "when none fits, it says so."
+```
 
 #### legal-request.legal-intake-update-draft.r.a-needed-by-date-of-zero-is-no-date · A needed-by date of zero means no date, not the epoch
 **When** a turn hands over a needed-by date of zero, **the system shall** read it as no date at all, **shall** leave the field on the draft exactly as it stands, and **shall** say so in the contract the caller is given, so that nobody sends a zero meaning the epoch. **This is met.** LB-94 gave the needed-by case a zero test of its own, so a zero is ignored and the date on the draft stands, and put what a zero means into the run's own `fields` description, which is the contract a caller is handed.
@@ -163,8 +242,8 @@ proofs: []
 sources:
   - pm:answers.md "treat zero as no date, carry on as today"
   - pm:answers.md "say so in the connector contract so nobody sends zero meaning the epoch"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "boolean noDate = (v instanceof Number) ? ((Number) v).doubleValue() == 0 : str(v) == '0'"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "a zero means no date and is ignored, so never send 0 meaning the epoch"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "boolean noDate = (v instanceof Number) ? ((Number) v).doubleValue() == 0 : str(v) == '0'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "a zero means no date and is ignored, so never send 0 meaning the epoch"
 ```
 
 **The ruling was given about a different run, and the date it is about moved rather than went.** The
@@ -176,12 +255,12 @@ this is where the answer now belongs — under a new id, because the old one nam
 
 **This was a gap and it is closed, both halves of it.** The reader this run uses for a date returns
 any number straight back as it stands
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "def epochOf = { Object v -> if (v instanceof Number) return v as long"`),
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "def epochOf = { Object v -> if (v instanceof Number) return v as long"`),
 so a numeric zero was not a value it failed to read: it read perfectly and stored the epoch as the
 date the person asked for. LB-94 put a zero test in front of that reader on the needed-by case
 alone — the number zero and the string `0` are both taken as no date — so the run writes nothing
 and names nothing, and the date already on the draft stands
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "if (!noDate) {"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "if (!noDate) {"`).
 The reader itself was left as it is, because it reads the deal's expected close as well, where a
 zero is a different question. The second half of the ruling is met in the same change: the run's
 `fields` input says a zero means no date and is ignored, so never send 0 meaning the epoch, and that
@@ -209,8 +288,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.where-each-fact-came-from-is-stored-beside-it]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "Where each field came from"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "sources[k] = [source: str(src[k]) ?: (byForm ? 'form' : 'user'), at: now]"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "Where each field came from"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "sources[k] = [source: str(src[k]) ?: (byForm ? 'form' : 'user'), at: now]"
 ```
 
 **Two of the fields it writes get no such note, on purpose.** The counterparty's short name and the
@@ -234,9 +313,9 @@ questions: [q.legal-request-a-chat-requests-title-stays-as-today]
 examples: [legal-request.legal-intake-update-draft.x.a-title-is-written-when-nobody-gave-one]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "src.title = 'auto'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "src.title = 'auto'"
   - pm:answers.md "keep it as it is today"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "status: 'draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "status: 'draft'"
 ```
 
 **The mark is what makes this safe to run again.** Because the origin says the title was made up, the
@@ -261,8 +340,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.a-request-that-has-gone-to-legal-is-refused]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "already submitted as "
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "error: 'no such draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "already submitted as "
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "error: 'no such draft'"
 ```
 
 **This is the one boundary the action does enforce, and it is a boundary about state and not about
@@ -285,8 +364,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.the-checklist-is-measured-on-every-accepted-call]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "set.missing = asList(n.missing)"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "set.ready = n.blocking.isEmpty()"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "set.missing = asList(n.missing)"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "set.ready = blockingNow.isEmpty()"
 ```
 
 **This run's measuring reaches a draft and nothing else.** The same checklist is read by the create
@@ -315,8 +394,8 @@ questions: [q.legal-request-which-types-ask-whose-paper]
 examples: [legal-request.legal-intake-update-draft.x.whose-paper-is-asked-for-an-msa]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "'Whose paper': 'paper'"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "'Drafting': ['Counterparty', 'Whose paper', 'The deal'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "'Whose paper': 'paper'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "'Drafting': ['Counterparty', 'Whose paper', 'The deal'"
   - pm:answers.md "an NDA, a Drafting request and a Privacy request ask whose paper the work starts from"
 ```
 
@@ -335,14 +414,14 @@ questions: [q.legal-request-the-card-edited-by-hand, q.legal-request-every-card-
 examples: [legal-request.legal-intake-update-draft.x.ana-moves-the-date-on-the-card, legal-request.legal-intake-update-draft.x.ana-fixes-the-deal-value-on-the-card]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "Only the person who started this request can change it."
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "(byForm ? 'form' : 'user')"
-  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_19.json "Map EDIT = [type: [field: 'type', input: 'choice'"
-  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_19.json "if (draft) sections.each"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "Only the person who started this request can change it."
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "(byForm ? 'form' : 'user')"
+  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json "Map EDIT = [type: [field: 'type', input: 'choice'"
+  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json "if (draft) sections.each"
   - pm:answers.md "the person who started the chat"
   - pm:answers.md "Everything should be editable in the requeast"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "case 'templateFields':"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "kd in ['name','value','currency','stage','expectedClose','ownerName','crmId']"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "case 'templateFields':"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "kd in ['name','value','currency','stage','expectedClose','ownerName','crmId']"
   - fe:data/draftCardEdit.ts "case 'dealValue': {"
 ```
 
@@ -361,9 +440,9 @@ questions: [q.legal-request-the-card-edited-by-hand, q.legal-request-a-hand-edit
 examples: [legal-request.legal-intake-update-draft.x.clavia-asks-before-moving-a-date-ana-set]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "Not saved, because the person set these on the card themselves"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "they set on the request card that this call"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "the same value again changes nothing, so the field stays the person's"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "Not saved, because the person set these on the card themselves"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "they set on the request card that this call"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "the same value again changes nothing, so the field stays the person's"
   - pm:answers.md "the person's edit wins, and Clavia asks before changing it"
 ```
 
@@ -416,9 +495,9 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.the-chat-is-renamed-after-the-draft]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "Title the chat after the request"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "service_hub_case"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "properties.subject"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "Title the chat after the request"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "service_hub_case"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "properties.subject"
 ```
 
 **It is the only write this action makes outside this book's own records.** The chat is a platform
@@ -442,8 +521,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.a-draft-leaves-no-trail]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "The agent's update_draft tool, and the form beside the chat"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "storage_by_unifyapps_create_record"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "The agent's update_draft tool, and the form beside the chat"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "storage_by_unifyapps_create_record"
 ```
 
 **The evidence is an absence, and it was looked for rather than assumed.** Of the three writes this
@@ -469,8 +548,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.nobody-is-asked-who-is-calling]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "skipPermissionCheck"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "error: 'no such draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "skipPermissionCheck"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "error: 'no such draft'"
 ```
 
 **One thing does stand between a caller and a draft, and it is not this run's.** The save leaves the
@@ -534,24 +613,24 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.the-draft-is-pushed-beside-the-chat]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "return [push: !byForm && !changed.isEmpty()]"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "properties.automationIds.show"
-  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_19.json "previewDetails: [canvas: [type: 'intake_viewer', props: [fileName: title, pageInputs: pi]]"
-  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_19.json "post: push && !str(art.messageId)"
-  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_19.json "689aed17aebbc06353598193"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "return [push: !byForm && !changed.isEmpty()]"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "properties.automationIds.show"
+  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json "previewDetails: [canvas: [type: 'intake_viewer', props: [fileName: title, pageInputs: pi]]"
+  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json "post: push && !str(art.messageId)"
+  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json "689aed17aebbc06353598193"
 ```
 
 **The push is narrower than it reads.** Update Draft asks to post only when the call is not from the
 form and something changed this turn
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "return [push: !byForm && !changed.isEmpty()]"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "return [push: !byForm && !changed.isEmpty()]"`).
 Update Draft still calls Show Request on every accepted call, form or agent. When the draft has a
 chat, Show Request points the canvas record at the request's new version each time. It posts the
 card only when the draft has a chat, its canvas (made on the first call) has not been posted before,
 and an agent is answering in the chat
-(`be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_19.json "properties.currentAIAgentId"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json "properties.currentAIAgentId"`).
 Whether it posted or not, it then sends `intake_changed_<canvas id>` so a card already open reads
 the row again
-(`be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_19.json "intake_changed_"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json "intake_changed_"`).
 So a turn that learns nothing posts nothing, neither does the form, and the card is posted once;
 only the post is skipped, and the open card is told to re-read on every call.
 
@@ -624,20 +703,18 @@ proof: none
 ```
 
 ```example
-id: legal-request.legal-intake-update-draft.x.a-new-company-renames-the-title-and-the-defaults-follow
+id: legal-request.legal-intake-update-draft.x.a-new-company-renames-the-title
 rules: [legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported]
 case: n/a: an always-true rule, not a case
 states: []
 given:
   - Priya's NDA draft is titled "Mutual NDA with Northwind", a title Priya gave it, with Northwind as the counterparty
-  - the draft is on our paper, no file has been noted, and nobody has picked a template yet
   - its detail does not yet hold the question "Can we cap liability at fees paid?"
-when: a turn names Acme as the counterparty and hands over that question, and sends no title and no template
+when: a turn names Acme as the counterparty and hands over that question, and sends no title
 then:
   - Acme replaces Northwind whole, because it is another company, and the title becomes "Mutual NDA with Acme"
   - the question is added to the detail, and a second turn with the same question does not add it again
-  - the NDA type's default template is picked, and its source is stored as default rather than as Priya's
-  - read back: the form beside the chat shows Acme, the new title, the question and the template
+  - read back: the form beside the chat shows Acme, the new title and the question
 proof: none
 ```
 
@@ -864,12 +941,70 @@ then:
 proof: none
 ```
 
+```example
+id: legal-request.legal-intake-update-draft.x.ana-gets-the-uk-nda
+rules: [legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits]
+case: n/a: the main path, not a case
+states: [legal-request.s.draft, legal-template.s.published]
+given:
+  - the library holds the Published Mutual NDA (UK) (Mutual NDA, England and Wales, English) and Mutual NDA (US) (Mutual NDA, New York, English), and the Draft Mutual NDA (DE)
+  - Ana's draft is on our paper and has no template
+when: Ana types in Submit with AI that she needs a mutual NDA with Acme Ltd, a London company, before we share our roadmap
+then:
+  - Clavia puts Mutual NDA (UK) on the draft, from its last published version, marked as Clavia's pick
+  - read back: the card beside the chat shows Mutual NDA (UK) as the template it starts from
+proof: none
+```
+
+```example
+id: legal-request.legal-intake-update-draft.x.ana-keeps-the-template-she-picked
+rules: [legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits]
+case: n/a: the main path, not a case
+states: [legal-request.s.draft, legal-template.s.published]
+given:
+  - the same library, and Ana has asked for Mutual NDA (US) herself
+when: a later turn says Acme Ltd is a London company
+then:
+  - the draft keeps Mutual NDA (US); Clavia does not swap in Mutual NDA (UK)
+  - read back: Ana reopens the chat, and the card still shows Mutual NDA (US)
+proof: none
+```
+
+```example
+id: legal-request.legal-intake-update-draft.x.two-msas-could-fit
+rules: [legal-request.legal-intake-update-draft.r.more-than-one-template-fits-asks-with-a-card]
+case: n/a: the main path, not a case
+states: [legal-request.s.draft, legal-template.s.published]
+given:
+  - the Published Vendor MSA and SaaS MSA are both MSAs, for England and Wales, in English, with us as the supplier
+when: Ana asks in Submit with AI for an MSA with Northwind, where we supply the service
+then:
+  - a question card asks which template to start from, with Vendor MSA and SaaS MSA as its options
+  - Ana picks SaaS MSA, and it goes on the draft as her pick
+  - read back: the card beside the chat shows SaaS MSA
+proof: none
+```
+
+```example
+id: legal-request.legal-intake-update-draft.x.no-reseller-template
+rules: [legal-request.legal-intake-update-draft.r.no-template-fits-says-so]
+case: empty-input
+states: [legal-request.s.draft]
+given:
+  - the library's Published templates are Mutual NDA (UK), Vendor MSA and SaaS MSA
+when: Ana asks in Submit with AI for a reseller agreement with Birch Labs
+then:
+  - Clavia says in its reply that no published template fits, and puts none on the draft
+  - read back: the card beside the chat shows no template
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-request.legal-intake-update-draft~legal-request.l.submitter | legal-request.l.submitter | copy | whatever the platform holds for the signed-in person is not touched; the draft takes its own copy of their key, their name and their email address when it is created, and never reads them again | legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling | today | see legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling |
 | legal-request.legal-intake-update-draft~legal-request.l.draft-case | legal-request.l.draft-case | keep | the chat stays where it is and keeps its own key, which is what the draft stores; one field of it is written, its subject, and nothing else about it is read or changed | legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft | today | see legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft |
-| legal-request.legal-intake-update-draft~legal-request.l.templates | legal-request.l.templates | keep | no template row is written. The live templates are read, up to fifty: the default pick is made only from them, and their blanks are listed for the person to fill. Keys the turn sends are stored as they come, and a key that names no template is stored just the same and simply has no blanks listed | legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported | today | see legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported |
+| legal-request.legal-intake-update-draft~legal-request.l.templates | legal-request.l.templates | keep | no template row is written. Only Published templates are read, every one of them, each from its last published version: Clavia's pick is made only from them, and their blanks are listed for the person to fill. A template the draft names that is Archived or deleted before the submit is no longer available on the card (legal-request.r.a-picked-template-that-is-gone). Today the run reads the templates marked live, up to fifty, and a key the turn sends is stored as it comes, even one that names no template | legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits | decided | see legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits |
 | legal-request.legal-intake-update-draft~legal-request.l.deal-crm | legal-request.l.deal-crm | keep | nothing in this app holds the deal the key names, so there is nothing to touch; the key is kept inside the deal object as the turn gave it, unchecked | legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported | today | see legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported |
 | legal-request.legal-intake-update-draft~legal-request.l.contact-crm | legal-request.l.contact-crm | keep | the same: the contact's key is kept inside the contact object as given and nothing resolves it. The run accepts this key although the tool's own description of the contact does not mention it | legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported | today | see legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported |
 
@@ -888,6 +1023,8 @@ one up.
 | legal-request.legal-intake-update-draft.k.who-may | who-may | q.legal-request-update-draft-who-may |
 | legal-request.legal-intake-update-draft.k.time | time | legal-request.legal-intake-update-draft.x.a-draft-leaves-no-trail |
 | legal-request.legal-intake-update-draft.k.part-done | part-done | legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft |
+| legal-request.legal-intake-update-draft.k.read-cap | read-cap | legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits |
+| legal-request.legal-intake-update-draft.k.deleted-link | deleted-link | legal-request.r.a-picked-template-that-is-gone |
 
 **Why part-done is answered here although every field written is a request's own.** The run writes
 two records, not one: the request, and then the chat's subject. The two writes are separate steps

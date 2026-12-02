@@ -6,6 +6,8 @@
 // - whether the organization's connection exists and is active is read by
 //   `LB | Organization connection status`, and its token by `LB | SharePoint connection token`;
 //   no person has, or makes, a SharePoint connection of their own;
+// - connected, or still being read: the row reads "SharePoint", as Google Drive, OneDrive and
+//   Dropbox read their names (dec.2026-11-29.the-add-menu-holds-the-pms-list);
 // - not connected: the row reads "Connect SharePoint" and opens Settings › Connectors on the
 //   SharePoint row, which says to ask the admin; no connect page is offered anywhere;
 // - a connection the platform gives no token for, or a status that could not be read: the row
@@ -19,7 +21,10 @@ export const SHAREPOINT_APP_NAME = 'microsoft_sharepoint'
 
 /** The enterprise chat's words (common:Actions.*, common:SharePointPicker.*). */
 export const SHAREPOINT_TEXT = {
+  /** the picker's own title (the dialog and its frame) */
   add: 'Add from SharePoint',
+  /** the Add menu row, named as its siblings are (dec.2026-11-29.the-add-menu-holds-the-pms-list) */
+  row: 'SharePoint',
   connect: 'Connect SharePoint',
   unavailable: 'SharePoint isn’t available',
   importing: 'Adding files from SharePoint…',
@@ -92,11 +97,11 @@ export function sharePointRow(s: {
 
 /** The words each drawn row reads. */
 export const SHAREPOINT_ROW_TEXT: Record<SharePointRow, string> = {
-  loading: SHAREPOINT_TEXT.add,
+  loading: SHAREPOINT_TEXT.row,
   connect: SHAREPOINT_TEXT.connect,
   unavailable: SHAREPOINT_TEXT.unavailable,
   misconfigured: SHAREPOINT_TEXT.misconfigured,
-  add: SHAREPOINT_TEXT.add,
+  add: SHAREPOINT_TEXT.row,
 }
 
 // ─── the picker (Microsoft file picker v8) ────────────────────────────────

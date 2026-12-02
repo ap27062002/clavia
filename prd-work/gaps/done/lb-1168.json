@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list.lb-1168",
+  "kind": "rule-differs",
+  "book_id": "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+  "part": "part-1-chat",
+  "target_says": "Closing a playbook opened from a list goes back to the Playbooks list: When a playbook that was opened full screen from a list is closed, by the Close control or by the back arrow, the system shall close the canvas and then navigate to the Playbooks list, so the way out of a canvas that took the window over is back to where it was opened from rather than to whatever is behind it.",
+  "code_does": "the canvas rules named a playbook opened from its link among those a list opened, while the link page is a page of its own whose lead control is Home (Atlas LB-1168)",
+  "source": "fe:clavia/playbooks/PlaybookDetailsPage.tsx \"published: true, page: true, fromList\"",
+  "severity": "normal",
+  "slice": "slice.lb-1168-link-page-is-its-own-page",
+  "feature": "feat.chat-canvas.scope.the-frame",
+  "level": "",
+  "status": "dropped",
+  "reason": "the book was wrong, not the code: three canvas rules and one screen-text row named a playbook's link page among the playbooks opened full screen from a list, while the code draws /playbooks/<name>/details as a page of its own with Home, no Close and no Full screen. Engineering decided it on 2026-11-29 (Harshal Kotti, a standard-UI point, two-way): the link page is a page of its own with Home, carried by dec.2026-11-29.b-the-playbook-link-page-is-its-own-page and the change note chg.2026-11-29.lb-1168-the-link-page-is-its-own-page, and app/ keeps doing what it already did (Atlas LB-1168). Was: rule-differs on the rule's wording about the link page",
+  "found_by": "build-loop LB-1168",
+  "hint": "",
+  "keep_near": ""
+ }
+]

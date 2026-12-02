@@ -1,0 +1,488 @@
+{
+ "slice": "slice.lb-1173-chat-dock-refuses-a-send-while-a-reply-runs",
+ "book": "prd",
+ "inventory": "prd-work/slices/slice.lb-1173-chat-dock-refuses-a-send-while-a-reply-runs/inventory/inventory.json",
+ "made_at": "2026-11-29T18:19:38Z",
+ "seeds": [
+  "chat-thread.ask.r.one-typed-message-at-a-time",
+  "chat-thread.ask.r.one-typed-message-at-a-time",
+  "chat-thread.ask.r.one-typed-message-at-a-time"
+ ],
+ "rows": [
+  {
+   "id": "canvas.open-request.k.input-while-busy",
+   "kind": "case",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread",
+   "kind": "thing",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "thing of chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.ask",
+   "kind": "action",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "action of chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.ask.r.one-typed-message-at-a-time",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "chat-thread.ask.x.one-typed-message-at-a-time",
+   "kind": "example",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "named by chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.build-a-deal-review-pack.k.input-while-busy",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/build-a-deal-review-pack.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.build-a-deal-review-pack.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/build-a-deal-review-pack.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.build-a-deal-review-pack~chat-turn.s.running",
+   "kind": "partway",
+   "page": "part-1-chat/chat-thread/build-a-deal-review-pack.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.build-a-renewal-calendar.k.input-while-busy",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/build-a-renewal-calendar.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.build-a-renewal-calendar.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/build-a-renewal-calendar.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.build-a-renewal-calendar~chat-turn.s.running",
+   "kind": "partway",
+   "page": "part-1-chat/chat-thread/build-a-renewal-calendar.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.compare-two-versions.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/compare-two-versions.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.compare-two-versions~chat-turn.s.running",
+   "kind": "partway",
+   "page": "part-1-chat/chat-thread/compare-two-versions.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.edit-a-document.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/edit-a-document.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.edit-a-document~chat-turn.s.running",
+   "kind": "partway",
+   "page": "part-1-chat/chat-thread/edit-a-document.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.gather-my-actionables.k.input-while-busy",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/gather-my-actionables.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.gather-my-actionables~chat-turn.s.running",
+   "kind": "partway",
+   "page": "part-1-chat/chat-thread/gather-my-actionables.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.pull-an-issues-list.k.input-while-busy",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/pull-an-issues-list.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.pull-an-issues-list.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/pull-an-issues-list.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.pull-an-issues-list~chat-turn.s.running",
+   "kind": "partway",
+   "page": "part-1-chat/chat-thread/pull-an-issues-list.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.redline-against-a-playbook.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/redline-against-a-playbook.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.redline-against-a-playbook~chat-turn.s.running",
+   "kind": "partway",
+   "page": "part-1-chat/chat-thread/redline-against-a-playbook.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.summarise-a-contract.k.input-while-busy",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/summarise-a-contract.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.summarise-a-contract.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/summarise-a-contract.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.summarise-a-contract~chat-turn.s.running",
+   "kind": "partway",
+   "page": "part-1-chat/chat-thread/summarise-a-contract.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.write-a-memo-on-a-document.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/write-a-memo-on-a-document.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-thread.write-a-memo-on-a-document~chat-turn.s.running",
+   "kind": "partway",
+   "page": "part-1-chat/chat-thread/write-a-memo-on-a-document.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.build-a-calendar.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/build-a-calendar.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.build-a-deck.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/build-a-deck.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.build-a-table.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/build-a-table.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.draft-an-email.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/draft-an-email.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.draw-a-reply.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/draw-a-reply.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.f.thinking",
+   "kind": "field",
+   "page": "part-1-chat/chat-turn/00-about.md",
+   "why": [
+    "named by chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.hand-the-playbook-to-the-agent.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/hand-the-playbook-to-the-agent.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.hand-the-review-state-to-the-agent.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/hand-the-review-state-to-the-agent.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.instruct-the-document-tool.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/instruct-the-document-tool.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.press-a-suggestion.k.input-while-busy",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/press-a-suggestion.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.press-a-suggestion.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/press-a-suggestion.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.s.running",
+   "kind": "state",
+   "page": "part-1-chat/chat-turn/00-about.md",
+   "why": [
+    "named by chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.show-proposals-on-a-document.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/show-proposals-on-a-document.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.show-tracked-changes-on-a-document.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/show-tracked-changes-on-a-document.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.switch-on-the-deck-tool.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/switch-on-the-deck-tool.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.switch-on-the-email-tool.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/switch-on-the-email-tool.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.switch-on-the-table-tool.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/switch-on-the-table-tool.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "chat-turn.write-a-document.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-turn/write-a-document.md",
+   "why": [
+    "names chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  },
+  {
+   "id": "dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why.md",
+   "why": [
+    "named by chat-thread.ask.r.one-typed-message-at-a-time"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_template_12.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 64,
+   "highest": 64
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 60,
+   "highest": 60
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 49,
+   "highest": 49
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cc5ab9a14c13dd505758_3.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_36.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 36,
+   "highest": 36
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b04817441f6a14c91d040e4_0.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b05641b3765934f18495f5c_23.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "fe:data/automationTypes.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeActions.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

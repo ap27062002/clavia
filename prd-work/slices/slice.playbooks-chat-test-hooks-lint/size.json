@@ -1,0 +1,13 @@
+{
+  "slice": "slice.playbooks-chat-test-hooks-lint",
+  "decision": "short",
+  "reasons": [
+    "no gap row: a test file only, the app does the same",
+    "severity is normal",
+    "no automation changed",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [],
+  "gap_row_count": 0
+}

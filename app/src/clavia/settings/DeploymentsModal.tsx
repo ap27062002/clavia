@@ -5,9 +5,11 @@
 // Book: legal-intake-settings.connect-slack, legal-intake-settings.connect-gmail-mailbox,
 // legal-intake-settings.disconnect-channel. Slack's connection is made on the page from the
 // pasted bot and user tokens; Gmail's in the platform's connect popup (Google's sign-in needs
-// it). ./channelDeploy.ts does the rest. As the design draws it, Slack's head has a switch (off shows
-// nothing below the head; on shows the steps) and Gmail's head has Connect, or Connected with
-// Disconnect. Turning off marks the record not deployed; turning back on resumes it
+// it). ./channelDeploy.ts does the rest. As the design draws it, Slack's head has a switch (a record
+// turned off shows nothing below the head; on shows the steps) and Gmail's head has Connect, or
+// Connected with Disconnect. A channel with no connection at all shows Not connected and its set-up
+// whatever the switch is (dec.2026-11-29.slack-not-connected-shows-its-steps, LB-1227). Turning off
+// marks the record not deployed; turning back on resumes it
 // (resumeChannel). Not drawn, as each waits on a PM question:
 // the design's "Choose how people reach Clavia" step
 // (q.legal-intake-settings-slack-doorways-switchable) and Always CC
@@ -16,6 +18,7 @@
 // Slack's steps 1, 2 and 4 ("I've installed it", "I've created the app", "I've added the URL") are
 // this browser's own progress and nothing is saved for them; step 3 is done once a deployment
 // exists. The design's fifth step is not drawn (above), so the progress counts four.
+import Ring from '@/clavia/shared/Ring'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -219,8 +222,8 @@ const CopyIcon = () => (
 )
 const TILE_ICON: Record<ChannelKey, () => ReactNode> = { slack: ChatIcon, gmail: MailIcon }
 
-// the spinner is decorative: the words beside it are what the status line announces
-const Spin = () => <span className="dp-spin" aria-hidden="true" />
+// the app's ring (LB-571), decorative: the words beside it are what the status line announces
+const Spin = () => <Ring />
 const BusyLine = ({ text }: { text: string }) => (
   <div className="dp-busy" role="status" aria-live="polite">
     <Spin />
@@ -521,8 +524,10 @@ export default function DeploymentsModal() {
   } else if (mySwitching) {
     body = <BusyLine text={mySwitching === 'on' ? DEPLOY_TEXT.turningOn : DEPLOY_TEXT.turningOff} />
   } else if (channel === 'slack') {
-    // the design: Slack switched off shows nothing below its head
-    body = !switchOn ? null : !myBusy && view.deployment && (view.state === 'paused' || view.state === 'failed') ? (
+    // the design: Slack switched off shows nothing below its head. Slack with no connection at all
+    // shows its set-up whatever the switch (dec.2026-11-29.slack-not-connected-shows-its-steps, LB-1227)
+    const showSetUp = switchOn || view.state === 'not-connected'
+    body = !showSetUp ? null : !myBusy && view.deployment && (view.state === 'paused' || view.state === 'failed') ? (
       <StateBanner view={view} label={c.label} />
     ) : (
       <SlackSteps
@@ -557,8 +562,15 @@ export default function DeploymentsModal() {
   // in this click); Connected with Disconnect, which asks first, while it has a deployment
   let headControl: ReactNode = null
   if (!ready) headControl = null
-  else if (channel === 'slack') headControl = <Switch on={switchOn} label={DEPLOY_TEXT.switchLabel(c.label)} disabled={anyRunning} onClick={onSwitch} />
-  else if (view.deployment) {
+  else if (channel === 'slack') {
+    // Slack with no connection reads Not connected here too, beside its switch (LB-1227)
+    headControl = (
+      <div className="dp-head-acts">
+        {view.state === 'not-connected' && <span className="dp-not-connected">{DEPLOY_TEXT.state['not-connected']}</span>}
+        <Switch on={switchOn} label={DEPLOY_TEXT.switchLabel(c.label)} disabled={anyRunning} onClick={onSwitch} />
+      </div>
+    )
+  } else if (view.deployment) {
     const record = view.deployment
     headControl = (
       <div className="dp-head-acts">
@@ -597,7 +609,8 @@ export default function DeploymentsModal() {
                 {CHANNEL_KEYS.map((key) => {
                   const v = views[key]
                   const on = key === channel
-                  const word = v.loading || v.error || v.state === 'not-connected' || v.state === 'off' ? '' : DEPLOY_TEXT.state[v.state]
+                  // a channel with no connection at all says so on its entry (LB-1227); a turned-off one does not
+                  const word = v.loading || v.error || v.state === 'off' ? '' : DEPLOY_TEXT.state[v.state]
                   return (
                     <button
                       key={key}
@@ -610,7 +623,7 @@ export default function DeploymentsModal() {
                     >
                       <span className={`dp-tile dp-tile--${key}`} aria-hidden="true" />
                       <span className="dp-tab-n">{CHANNELS[key].label}</span>
-                      {word && <span className={`dp-dot is-${v.state}`} role="img" title={word} aria-label={word} />}
+                      {v.loading ? <Ring /> : word && <span className={`dp-dot is-${v.state}`} role="img" title={word} aria-label={word} />}
                     </button>
                   )
                 })}
@@ -822,9 +835,11 @@ function TokenForm({ held, onSave }: { held: boolean; onSave: (botToken: string,
   const [sending, setSending] = useState(false)
   const b = bot.trim()
   const u = user.trim()
-  const wrong = b && !b.startsWith('xoxb-') ? DEPLOY_TEXT.step3.botWrong : u && !u.startsWith('xoxp-') ? DEPLOY_TEXT.step3.userWrong : ''
+  // each box is checked on its own: two wrong tokens show two messages, each under its own box
+  const botWrong = !!b && !b.startsWith('xoxb-')
+  const userWrong = !!u && !u.startsWith('xoxp-')
+  const wrong = botWrong || userWrong
   const filled = !!b && !!u
-  const showWrong = tried && !!wrong
   const save = async () => {
     if (wrong) {
       setTried(true)
@@ -840,33 +855,41 @@ function TokenForm({ held, onSave }: { held: boolean; onSave: (botToken: string,
       setSending(false)
     }
   }
-  const field = (id: string, label: string, value: string, set: (v: string) => void, placeholder: string, hint: string, bad: boolean) => (
-    <div className="dp-field">
-      <label className="dp-label" htmlFor={id}>
-        {label}
-      </label>
-      <input
-        id={id}
-        className="dp-input dp-input--plain"
-        type="password"
-        autoComplete="off"
-        spellCheck={false}
-        autoCapitalize="off"
-        autoCorrect="off"
-        placeholder={placeholder}
-        value={value}
-        aria-invalid={bad || undefined}
-        aria-describedby={`${id}-hint`}
-        onChange={(e) => {
-          set(e.target.value)
-          setTried(false)
-        }}
-      />
-      <span className="dp-hint" id={`${id}-hint`}>
-        {hint}
-      </span>
-    </div>
-  )
+  const field = (id: string, label: string, value: string, set: (v: string) => void, placeholder: string, hint: string, error: string) => {
+    const bad = tried && !!error
+    return (
+      <div className="dp-field">
+        <label className="dp-label" htmlFor={id}>
+          {label}
+        </label>
+        <input
+          id={id}
+          className="dp-input dp-input--plain"
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          placeholder={placeholder}
+          value={value}
+          aria-invalid={bad || undefined}
+          aria-describedby={bad ? `${id}-hint ${id}-error` : `${id}-hint`}
+          onChange={(e) => {
+            set(e.target.value)
+            setTried(false)
+          }}
+        />
+        <span className="dp-hint" id={`${id}-hint`}>
+          {hint}
+        </span>
+        {bad && (
+          <p className="dp-error" role="alert" id={`${id}-error`}>
+            {error}
+          </p>
+        )}
+      </div>
+    )
+  }
   return (
     <form
       className="dp-tokens"
@@ -876,13 +899,8 @@ function TokenForm({ held, onSave }: { held: boolean; onSave: (botToken: string,
         if (filled && !held && !sending) void save()
       }}
     >
-      {field('dp-bot-token', DEPLOY_TEXT.step3.bot, bot, setBot, 'xoxb-…', DEPLOY_TEXT.step3.botHint, showWrong && wrong === DEPLOY_TEXT.step3.botWrong)}
-      {field('dp-user-token', DEPLOY_TEXT.step3.user, user, setUser, 'xoxp-…', DEPLOY_TEXT.step3.userHint, showWrong && wrong === DEPLOY_TEXT.step3.userWrong)}
-      {showWrong && (
-        <p className="dp-error" role="alert">
-          {wrong}
-        </p>
-      )}
+      {field('dp-bot-token', DEPLOY_TEXT.step3.bot, bot, setBot, 'xoxb-…', DEPLOY_TEXT.step3.botHint, botWrong ? DEPLOY_TEXT.step3.botWrong : '')}
+      {field('dp-user-token', DEPLOY_TEXT.step3.user, user, setUser, 'xoxp-…', DEPLOY_TEXT.step3.userHint, userWrong ? DEPLOY_TEXT.step3.userWrong : '')}
       <div className="dp-acts dp-acts--tight">
         <button className="dp-primary" type="submit" disabled={!filled || held || sending}>
           {DEPLOY_TEXT.step3.save}
@@ -952,7 +970,7 @@ function GmailInbox({ deployment }: { deployment: ChannelDeployment }) {
           <span className="dp-mail-s">{DEPLOY_TEXT.inboxSub}</span>
         </div>
         <span className="dp-chip-val" title={name.data || undefined}>
-          {name.data || DEPLOY_TEXT.inboxUnknown}
+          {name.isLoading ? <Ring label={DEPLOY_TEXT.loading} /> : name.data || DEPLOY_TEXT.inboxUnknown}
         </span>
       </div>
     </div>

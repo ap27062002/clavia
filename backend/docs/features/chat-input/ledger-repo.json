@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "automation",
+    "name": "Legal Repository | Groups",
+    "id": "6b0d2bb19e14ed1e16e39663",
+    "version": 1,
+    "deployedVersion": 1,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2cb43efb1e5d6abfcceb",
+    "tests": [
+      {"case": "full run, caller 19752 holds no Legal side role", "input": {"sample": {"groups": 3, "rows": 3}}, "result": "success:false NOT_ALLOWED 'Only the legal team can use the Repository.' (run 6b0d2bdd9e14ed1e16e39f54)"},
+      {"case": "full run, groupBy counterparty, no Legal role", "input": {"groupBy": "counterparty"}, "result": "NOT_ALLOWED (run 6b0d2c819e14ed1e16e3c6c3)"},
+      {"case": "shaping step on all 67 real QA docs, uid 518361 not admin, All sample", "input": {"sample": {"groups": 3, "rows": 3}}, "result": "totals {all:42, counterparty:23, type:7}; top cp groups Lumen Analytics Ltd 17, Whitlock Financial Group Ltd 9, ...; 3 items each; docIds = whole group"},
+      {"case": "cross-check: Legal Repository | List's own groovy on the same docs and uid", "input": {"mode": "list", "groupBy": "counterparty"}, "result": "List all=42, 23 counterparty groups: same as Groups"},
+      {"case": "shaping, groupBy counterparty limit 5", "input": {"groupBy": "counterparty", "limit": 5}, "result": "5 groups, cursor '5'"},
+      {"case": "shaping, groupBy type", "input": {"groupBy": "type"}, "result": "7 groups (mutual_nda 18, dpa 13, msa 4, other 4, ...), cursor ''"},
+      {"case": "shaping, search 'orchard'", "input": {"search": "orchard"}, "result": "2 flat items (counterparty Orchard Cloud Systems Ltd), totals.matched 2"},
+      {"case": "shaping, flat page", "input": {"limit": 10}, "result": "10 items newest first, cursor '10'"},
+      {"case": "shaping, bad groupBy", "input": {"groupBy": "foo"}, "result": "success:false BAD_INPUT"},
+      {"case": "shaping, Legal Admin", "input": {"sample": {"groups": 3, "rows": 3}}, "result": "totals {all:67, counterparty:39, type:8} (admin sees every doc)"}
+    ]
+  },
+  {
+    "kind": "automation",
+    "name": "Legal Repository | Resolve Link",
+    "id": "6b0d2bc19e14ed1e16e39896",
+    "version": 1,
+    "deployedVersion": 1,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2cb53efb1e5d6abfccee",
+    "tests": [
+      {"case": "full run, no Legal role", "input": {"url": "https://qa.unifyapps.com/repository/e_6b06eb159d432e551cb49f9d"}, "result": "NOT_ALLOWED (run 6b0d2c7e9e14ed1e16e3c656)"},
+      {"case": "parse: bare id, https /a/clavia/repository/<id>, localhost /repository/<id>/, /repository/<id>?x=1#top, ?doc=<id>", "input": "various", "result": "ok, id e_6b06eb159d432e551cb49f9d"},
+      {"case": "parse: https://google.com/foo, 'hello world', 'e_123', ''", "input": "various", "result": "BAD_INPUT"},
+      {"case": "decide: owner 518361 / viewer 518555 (sharedWith) / Legal Admin", "input": {"id": "e_6b06eb159d432e551cb49f9d"}, "result": "success, doc {id, name QA-1125-MSA-Orchard, counterparty Lumen Analytics Ltd, type msa}"},
+      {"case": "decide: uid 518614 on restricted doc not shared", "input": {"id": "e_6b06eb159d432e551cb49f9d"}, "result": "NOT_ALLOWED"},
+      {"case": "decide: unknown link /repository/e_000000000000000000000000 (get_record_by_id answers {})", "input": {"id": "e_000000000000000000000000"}, "result": "NOT_FOUND"}
+    ]
+  },
+  {
+    "kind": "automation",
+    "name": "Legal Repository | Copy To Chat",
+    "id": "6b0d2bc39e14ed1e16e3993f",
+    "version": 0,
+    "deployedVersion": 1,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2cb53efb1e5d6abfccfc",
+    "tests": [
+      {"case": "full run, 31 ids, no Legal role (gate runs first)", "input": {"docIds": "31 ids"}, "result": "NOT_ALLOWED (run 6b0d2c7f9e14ed1e16e3c68f)"},
+      {"case": "input step: 31 ids", "input": {"docIds": "31 ids"}, "result": "TOO_MANY"},
+      {"case": "input step: 30 ids / [] / a string / dup + 'junk'", "input": "various", "result": "ok / BAD_INPUT / BAD_INPUT / ids deduped, 'junk' to failed NOT_FOUND"},
+      {"case": "decide: owner 518361 on e_6b06eb159d432e551cb49f9d", "input": {}, "result": "go yes, name QA-1125-MSA-Orchard.pdf, application/pdf, 5851 bytes"},
+      {"case": "decide: 518614 (cannot see) / unknown id", "input": {}, "result": "NOT_ALLOWED / NOT_FOUND"},
+      {"case": "asset step on the real file, accessScope USER", "input": {}, "result": "assetUrl /api/file/asset/download/e_6b0d2c763efb1e5d6abfbdc2"},
+      {"case": "join step: one copied, one not allowed, one unknown, one asset failure, one junk id", "input": {}, "result": "files [{id e_6b0d2c763efb1e5d6abfbdc2, url, sourceType URL, mimeType, size 5851, docId}], failed with NOT_FOUND / NOT_ALLOWED / NOT_FOUND / FAILED"}
+    ]
+  }
+]

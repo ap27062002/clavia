@@ -58,7 +58,7 @@ Nobody; it fixes the decision's words, so the proofs that run today are not held
 The PM is the reference, and is silent on when a case of a two-way count decision is reachable.
 
 ### 4. What our code does today
-Check v14 shows a batch's waiting documents together at its end (be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_72.json "Its batch's documents show together"); Delete v11 erases the import with the document (be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_41.json "importDel: (!clavia && imp.id) ? imp.id : 'none',").
+Check v14 shows a batch's waiting documents together at its end (be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_89.json "Its batch's documents show together"); Delete v11 erases the import with the document (be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_41.json "importDel: (!clavia && imp.id) ? imp.id : 'none',").
 
 ### 5. Options
 - Reachable today after the end: proofs 1 to 3 and 6 of the count decision run now.

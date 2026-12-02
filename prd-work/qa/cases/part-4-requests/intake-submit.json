@@ -1,0 +1,4648 @@
+{
+ "feature": "feat.intake-submit",
+ "part": "part-4-requests",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.intake-list",
+   "state": "empty",
+   "reason": "owned by feat.intake-list; this feature uses only the New Request button and its menu, which hold no rows and have no empty state"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "loading",
+   "reason": "owned by feat.intake-list; the New Request menu reads nothing from the server, so it never waits"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "error",
+   "reason": "owned by feat.intake-list; the New Request menu makes no call that can fail"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "deleted-item",
+   "reason": "owned by feat.intake-list; the New Request menu names no stored record"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "long-content",
+   "reason": "owned by feat.intake-list; the menu's two items have fixed words, read in qa.ui.intake-submit.new-request-menu-narrow"
+  },
+  {
+   "screen": "screen.request-form",
+   "state": "deleted-item",
+   "reason": "the book's Screen states row: New Request makes a request and names no record that can be deleted while it is open; its templates come from the browser's own list"
+  },
+  {
+   "screen": "screen.request-form",
+   "state": "long-content",
+   "reason": "read in full by the agreed proof.legal-intake-the-request-form-holds-long-names-at-two-widths (300-character title, every template and long file names at 1280 and 390 px); a case would repeat it. The two widths it skips are in qa.ui.intake-submit.dialog-at-768-and-1024"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.intake-submit.new-request-menu-normal",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.intake-list",
+   "state": "normal",
+   "title": "New Request opens the two-ways menu with Submit with AI first and Fill in a form second",
+   "description": "The menu is the only way into this feature from Intake. If one way is missing or the order flips, a person who does not know legal's words lands on the form instead of the conversation.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "wait for the first batch of rows to settle",
+    "press New Request"
+   ],
+   "expected": [
+    "screen: a menu opens under New Request holding exactly 2 items",
+    "screen: the first item reads 'Submit with AI' and the second reads 'Fill in a form'",
+    "screen: the page behind the menu still reads 'Intake' and no dialog is open",
+    "fail if: the menu holds 1 or 3 items, the order is reversed, or a dialog opens straight from New Request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.new-request",
+     "quote": "no action: opens the two-ways menu under it"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.intake-submit.scope.two-ways",
+     "quote": "two ways to ask: a conversation with Clavia, or a short form"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.new-with-form",
+     "quote": "Fill in a form | second item of the New Request menu"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.new-request-menu-words",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.intake-list",
+   "state": "words",
+   "title": "Each of the two ways says what it does in the words the book and the prototype give",
+   "description": "The two lines under the menu items are how a person picks between them. A wrong line sends them down the path they did not want. Re-oracled by review: the old oracle chat-thread.request-thread.t.submit-with-ai stands on a page whose status is removed (the simulated chat), so the words now rest on the prototype's menu, which draws the same line.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "read the text under each menu item"
+   ],
+   "expected": [
+    "screen: under 'Submit with AI' the line reads exactly 'Say what you need in your own words, and Clavia fills in the request.'",
+    "screen: under 'Fill in a form' the line reads exactly 'Answer a few short questions about the work and the deal.'",
+    "fail if: either line differs by a letter, is missing, or the two lines are swapped"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "Say what you need in your own words, and Clavia fills in the request."
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "Answer a few short questions about the work and the deal."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.new-request-menu-keyboard",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.intake-list",
+   "state": "keyboard",
+   "title": "The two-ways menu takes the focus on open, moves with the arrow keys and closes on Escape",
+   "description": "A person working from the keyboard must be able to reach both ways. The code says the menu takes the focus so the arrow keys work straight away; the book says nothing about it. Review: the code oracle app/src/clavia/shared/Menus.tsx \"A menu takes the focus when it opens, so the arrow keys work straight away\" was removed; it decided behaviour. The case stays a pm judgement.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press Tab until New Request has the focus, then press Enter",
+    "read which item has the focus",
+    "press the Down arrow, read which item has the focus",
+    "press Escape"
+   ],
+   "expected": [
+    "screen: after Enter, the focused element is the 'Submit with AI' item",
+    "screen: after the Down arrow, the focused element is the 'Fill in a form' item",
+    "screen: after Escape, 0 menus are open and no dialog opened",
+    "fail if: the focus stays on New Request, the arrow keys do nothing, or Escape opens the form"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.new-request-menu-narrow",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.intake-list",
+   "state": "narrow",
+   "title": "At 1024 and 768 wide the two-ways menu sits inside the window with both items whole",
+   "description": "Lawyers use the app on laptops and split screens. A menu cut off at the right edge hides Fill in a form.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "resize the window to 1024 x 768",
+    "open /intake",
+    "press New Request",
+    "read the menu's box",
+    "press Escape, resize the window to 768 x 1024, press New Request again, read the menu's box"
+   ],
+   "expected": [
+    "screen: at both widths the menu's right edge is at or left of the window's right edge and its bottom inside the window",
+    "screen: at both widths each item's name and line are whole, with no text cut mid-word without an ellipsis",
+    "fail if: the menu or an item spills outside the window, the page scrolls sideways, or an item is hidden"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.new-request",
+     "quote": "no action: opens the two-ways menu under it"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.fill-in-a-form-opens-the-dialog",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.intake-list",
+   "state": "transition",
+   "title": "Fill in a form closes the menu and opens the dialog over the list with the focus in Request Title",
+   "description": "The form opens over the Intake list rather than on a page of its own. If the menu stays up behind the dialog, or the focus is left on the list, the first keystroke goes nowhere. Review: the code oracle (autoFocus in RequestForm.tsx) was removed because it decided behaviour; the prototype's focus line holds where the focus lands.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "read the screen within 500 ms of the press"
+   ],
+   "expected": [
+    "screen: 0 menus are open and 1 dialog labelled 'Submit New Request' is open over the Intake list",
+    "screen: the address is still /intake",
+    "screen: the focused element is the Request Title input",
+    "fail if: the menu stays open, the address changes, a second dialog opens, or the focus is outside the dialog"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.new-with-form",
+     "quote": "no action: opens screen.request-form"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "requestAnimationFrame(() => titleIn.focus());"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.form-normal-first-look",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "normal",
+   "title": "The new request form opens with its title, four fields in order, two document tiles and Submit Request turned off",
+   "description": "This is the whole form a business person sees. The book names the four things it asks; a missing field or a Submit that is on before anything is typed lets an empty request through. Fixed by review: the part 'Submit Request is disabled' was dropped. No book row says what turns Submit Request on, and two agreed proofs submit with a title only; that question is carried by the pm cases qa.flow.intake-submit.submit-off-with-a-blank-title and submit-off-with-no-document.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "read the dialog before typing anything"
+   ],
+   "expected": [
+    "screen: the dialog heading reads exactly 'Submit New Request' and a Close button (aria-label 'Close') is at its top right",
+    "screen: the field labels read, top to bottom, 'Request Title', 'Documents', 'Counterparty Name', 'Counterparty Address' with 'Optional' beside the last",
+    "screen: the Documents row shows 2 tiles, 'Our templates' and 'Their paper', and no list of chosen documents",
+    "screen: the footer holds 'Cancel' and 'Submit Request', in that order, Submit Request at the right",
+    "fail if: a field is missing or out of order, Optional is on any other field, a chosen-documents list shows, or the footer lacks Cancel or Submit Request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-submit.scope.form-fields",
+     "quote": "a title, our templates or their paper, the other side's name, and their address"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.request-form.address",
+     "quote": "Counterparty Address, marked Optional"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "h('h2', { class: 'pb-dlg-t' }, 'Submit New Request')"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.form-words-placeholders-and-tiles",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "words",
+   "title": "The form's placeholders and tile lines match the prototype letter for letter",
+   "description": "The placeholders show a person what a good answer looks like. The tile lines tell them how many templates they can pick and that only Word files go in.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "read the placeholder of each text field and the two lines inside the tiles"
+   ],
+   "expected": [
+    "screen: Request Title's placeholder reads 'e.g. Fleetwise Mobility — Enterprise MNDA'",
+    "screen: Counterparty Name's placeholder reads 'e.g. Northwind EV Infrastructure' and Counterparty Address's reads 'e.g. 14 Calder Street, Leeds LS1 4AB'",
+    "screen: the Our templates tile's line reads '<n> approved, ready to fill' where n is the number of live templates, and the Their paper tile's line reads 'Upload a Word .docx'",
+    "fail if: any placeholder or tile line differs by a letter, or n counts a template that is not live"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "e.g. Fleetwise Mobility — Enterprise MNDA"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "e.g. 14 Calder Street, Leeds LS1 4AB"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-request-form-counts-the-templates-it-holds",
+     "quote": "say on the new request form how many approved templates it can offer, until one is chosen, and then how many are chosen"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-request.r.the-request-form-counts-the-templates-it-holds']"
+  },
+  {
+   "id": "qa.ui.intake-submit.picker-counts-chosen-templates",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "words",
+   "title": "The template picker's foot says Choose one or more, then counts the templates ticked",
+   "description": "The count is the only place the form says how many templates will be drafted. A count that lags or miscounts sends the wrong number of first drafts. Sharpened by review: the prototype's picker foot holds both the count words ('<n> template(s) chosen') and 'Choose one or more'. The book example legal-request.x.three-approved-then-one-chosen says '1 chosen' of the tile row, not of this foot.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "press Our templates",
+    "read the picker's foot",
+    "tick the first template row, read the foot",
+    "tick the second template row, read the foot"
+   ],
+   "expected": [
+    "screen: before any tick the foot reads 'Choose one or more'",
+    "screen: after one tick the foot reads '1 template chosen'; after two it reads '2 templates chosen'",
+    "screen: the ticked rows show a tick mark and carry aria-selected='true', the others 'false'",
+    "fail if: the foot keeps the old count, says '1 templates', or a ticked row is not marked"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-request-form-counts-the-templates-it-holds",
+     "quote": "and then how many are chosen"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "Choose one or more"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "'template')} chosen` : 'Choose one or more'"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.picker-search-no-match-line",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "empty",
+   "title": "A template search that matches nothing says No template called and the words typed",
+   "description": "The agreed proof checks that no row shows; this case reads the line that does show, so a blank picker is not mistaken for a broken one.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "press Our templates",
+    "type 'zz QA test only no such template' in Find a template…",
+    "read the picker"
+   ],
+   "expected": [
+    "screen: the picker shows 0 template rows",
+    "screen: the picker shows the line 'No template called “zz QA test only no such template”'",
+    "screen: Done is inside the window and the foot still reads 'Choose one or more'",
+    "fail if: the line is missing, shows other words, a spinner shows, or Done is off the screen"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "No template called"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.request-form.k.before-first-answer",
+     "quote": "the form reads nothing from the server; its templates come from the app's own list in the browser, so it draws at once"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['screen.request-form.k.before-first-answer']"
+  },
+  {
+   "id": "qa.ui.intake-submit.submit-button-says-uploading-then-submitting",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "loading",
+   "title": "Submit Request reads Uploading… while a file goes up and Submitting… while the run works, and is off both times",
+   "description": "The form reads nothing, so its only waits are the upload and the submit. A button that stays pressable during either sends a request without its paper or sends it twice.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 1 loading' in Request Title",
+    "press Their paper and pick a Word file of about 5 MB named 'QA test only - intake-submit - loading.docx'",
+    "read the Submit button every 100 ms until the upload ends",
+    "press Submit Request",
+    "read the Submit button every 100 ms until the dialog closes"
+   ],
+   "expected": [
+    "screen: while the file uploads the button reads 'Uploading…' and is disabled",
+    "screen: after the upload the file is listed and the button reads 'Submit Request' and is enabled",
+    "screen: from the press until the dialog closes the button reads 'Submitting…' and is disabled",
+    "fail if: the button is enabled during either wait, reads 'Submit Request' while uploading, or never shows 'Submitting…' for a run longer than 300 ms"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-form.submit",
+     "quote": "Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.t.submit",
+     "quote": "with Uploading… while the chosen files go up and Submitting… while it runs"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 1 loading (one request with one uploaded file)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.upload-that-fails-is-named-and-not-listed",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "error",
+   "title": "A file whose upload fails is not listed and can be picked again",
+   "description": "If a failed upload stayed listed, the person would submit believing legal has their paper. The book says it leaves at once so it can be tried again. Fixed by review: the expected words 'QA test only - intake-submit - fails.docx could not be uploaded' came only from the code (RequestForm.tsx), which may say where a thing is drawn but not what it must say; no book row or prototype holds a message for a failed upload on the form. That part was dropped; the words are a book hole.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 2 upload fails' in Request Title",
+    "set the browser offline for the storage host only (block the upload request)",
+    "press Their paper and pick 'QA test only - intake-submit - fails.docx'",
+    "wait for the upload to end",
+    "restore the network",
+    "press Their paper and pick the same file again"
+   ],
+   "expected": [
+    "screen: once the failed upload ends, the Documents row does not list 'QA test only - intake-submit - fails.docx'",
+    "screen: after the failure the Documents row lists 0 files and still shows the two tiles, and Submit Request is disabled",
+    "screen: after the second pick the file is listed once, with 'Uploaded, ready to send' under its name",
+    "fail if: the failed file is listed, the second pick does nothing, or the file is listed twice"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-form.upload-their-paper",
+     "quote": "a file whose upload failed leaves it at once, so it can be tried again"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.submit-failure-keeps-the-dialog-and-what-was-typed",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "error",
+   "title": "A submit that fails says so and leaves the dialog open with the title, documents and counterparty still filled in",
+   "description": "The book says the person is told the submission failed. It does not say whether what they typed survives; the code keeps the dialog open. Losing a long title and three picked templates to one failure is the kind of thing that makes people email legal instead. Review: the code oracle RequestForm.tsx \"This request could not be submitted.\" was replaced by judgement; the book says only that the person is told, not that the dialog stays filled in.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 3 fails' in Request Title",
+    "press Our templates, tick the first template, press Done",
+    "type 'QA test only Northwind' in Counterparty Name",
+    "make the next call to the create automation answer with a server error (block it in the driver)",
+    "press Submit Request",
+    "read the screen when the button stops reading Submitting…"
+   ],
+   "expected": [
+    "screen: 1 error message shows, and it is not a request number",
+    "screen: the dialog is still open with Request Title holding 'QA test only - intake-submit - 3 fails', the template still listed and Counterparty Name holding 'QA test only Northwind'",
+    "screen: Submit Request is enabled again",
+    "stored: 0 legal_request rows are titled 'QA test only - intake-submit - 3 fails'",
+    "fail if: the dialog closes, any field is emptied, the page navigates to a request, or a request with that title is stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind",
+     "quote": "undo everything it has written and tell the person the submission failed"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.picker-stays-put-and-done-on-screen-in-a-short-window",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "narrow",
+   "title": "In a 1024 x 600 window the template picker opens above its control when there is no room below, and Done stays on the screen while ticks lengthen the list",
+   "description": "The agreed proof checks widths of 1280 and 390; this case checks a short window, where LB-566 sent Done off the bottom of the screen with nothing to scroll to.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "resize the window to 1024 x 600",
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "press Their paper and pick 'QA test only - intake-submit - a.docx', wait for it to list",
+    "press Add, then A template",
+    "read the picker's top and bottom",
+    "tick every template row one by one, reading the picker's top after each tick"
+   ],
+   "expected": [
+    "screen: the picker's bottom edge, with Done, is inside the window when it opens",
+    "screen: the picker's top stays within 2 px of where it opened after every tick",
+    "screen: Done is inside the window after the last tick and pressing it closes the picker",
+    "fail if: Done is ever below the window's bottom edge, the picker moves more than 2 px, or the page must scroll to reach Done"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-form.pick-templates",
+     "quote": "opens under the control, above it when there is no room below, and stays where it opened while the list under it grows, so its Done is never off the screen"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-the-request-form-holds-long-names-at-two-widths"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.dialog-at-768-and-1024",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "narrow",
+   "title": "At 1024 and 768 wide the form fits the window, with Cancel and Submit Request whole",
+   "description": "The agreed proof checks 1280 and 390 wide. The two widths in between are where a laptop and a split screen sit.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "resize the window to 1024 x 768",
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "read the dialog's box",
+    "press Cancel, resize to 768 x 1024, open Fill in a form again, read the dialog's box"
+   ],
+   "expected": [
+    "screen: at both widths the dialog's left and right edges are inside the window and the dialog has no sideways scroll",
+    "screen: Close, Cancel and Submit Request are whole and inside the dialog",
+    "screen: the two document tiles sit side by side or stacked with neither cut",
+    "fail if: a control is cut or outside the window, the dialog scrolls sideways, or a tile's text spills out of it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-form",
+     "quote": "a dialog over the Intake list, from Fill in a form"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-the-request-form-holds-long-names-at-two-widths"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.first-tick-swaps-tiles-for-the-list-and-add",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "transition",
+   "title": "Ticking the first template swaps the two tiles for the chosen list and one Add button, and removing the last brings the tiles back",
+   "description": "The Documents row changes shape as things are chosen. A row that keeps the tiles and the list together, or loses both, leaves the person unsure what will be sent. Fixed by review: the part 'Submit Request is disabled again after the X' was dropped; no book row says what turns Submit Request on (see the submit-off pm cases).",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "press Our templates, tick the first template, press Done",
+    "read the Documents row",
+    "press the X on the chosen template (aria-label 'Remove <name>')",
+    "read the Documents row"
+   ],
+   "expected": [
+    "screen: after the tick the row shows 1 chosen item with the template's name, an 'Add' button under it at its left, and 0 tiles",
+    "screen: after the X the row shows the two tiles 'Our templates' and 'Their paper' again and 0 chosen items",
+    "fail if: tiles and list show together, the Add button is missing, or the removed template stays listed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-form.add-more",
+     "quote": "once a template or a file is listed. It replaces the two tiles"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.request-form.remove-item",
+     "quote": "drops that template or file from the draft, not from any stored request"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.after-submit-the-dialog-closes-and-the-request-opens",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "transition",
+   "title": "After a submit the dialog closes, the new request's page opens and one confirmation names its number and who has it",
+   "description": "This is the moment the person gets the number they will follow. The book names the confirmation's words; the prototype opens the new request. Two confirmations, or a dialog left behind, read as two requests.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 4 lands' in Request Title",
+    "press Our templates, tick the first template, press Done",
+    "press Submit Request",
+    "read the screen when the button stops reading Submitting…"
+   ],
+   "expected": [
+    "screen: 0 dialogs are open and the address is /intake/RQ-<n>",
+    "screen: exactly 1 confirmation shows, reading 'RQ-<n> is submitted', with '<the lawyer's name> has it.' under it",
+    "screen: the request page's title reads 'QA test only - intake-submit - 4 lands'",
+    "fail if: the dialog stays, the address stays /intake, 2 confirmations show, or the confirmation says 'It waits in Unassigned.' for a lawyer's own request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.t.submitted-toast",
+     "quote": "the request number, then either a name saying who has it or the words that it waits in Unassigned"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+     "quote": "a lawyer or a legal admin who raises a request holds it from the moment it exists"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "mxOpen('intake', r.id);"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-a-lawyer-raises-her-own-request-and-holds-it"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 4 lands",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.escape-closes-the-picker-first-then-the-form",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "keyboard",
+   "title": "Escape in the template picker closes only the picker; a second Escape closes the form; Enter in the search ticks the first match",
+   "description": "The prototype gives the picker its own Escape and Enter. The book names no key on this form, so a lost form on one Escape is a question for the PM, not a bug.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 5 keys' in Request Title",
+    "press Our templates",
+    "type the first word of the first template's name",
+    "press Enter",
+    "read the picker's foot",
+    "press Escape",
+    "read the screen",
+    "press Escape again",
+    "read the screen"
+   ],
+   "expected": [
+    "screen: after Enter the foot reads '1 template chosen'",
+    "screen: after the first Escape 0 pickers are open, the dialog is open and Request Title still holds 'QA test only - intake-submit - 5 keys'",
+    "screen: after the second Escape 0 dialogs are open",
+    "stored: 0 legal_request rows are titled 'QA test only - intake-submit - 5 keys'",
+    "fail if: the first Escape closes the whole form, Enter does nothing, or a request is stored"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "if (e.key === 'Enter' && document.activeElement === q)"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); }"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.intake-submit.step.fill-form",
+     "quote": "nothing is stored until Submit"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.tab-order-through-the-form",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "keyboard",
+   "title": "Tab walks the form in reading order: title, the two tiles, counterparty, address, Cancel, Submit Request",
+   "description": "A person filling the form from the keyboard must reach every field in the order the book lists them.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "press Tab repeatedly from Request Title, noting the focused element after each press"
+   ],
+   "expected": [
+    "screen: the focus moves Request Title, Our templates, Their paper, Counterparty Name, Counterparty Address, Cancel, then Submit Request is skipped while disabled",
+    "screen: the focus never leaves the dialog for the list behind it",
+    "fail if: a field is skipped, the order differs, or the focus reaches a control on the Intake list behind the dialog"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-submit.scope.form-fields",
+     "quote": "a title, our templates or their paper, the other side's name, and their address"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-submit.confirmation-has-a-close-button",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "words",
+   "title": "The submit confirmation uses the one message area and carries a close button",
+   "description": "Every message after an action in the app shares one place and one look, with a close button. A confirmation drawn anywhere else is missed.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 6 message' in Request Title",
+    "press Our templates, tick the first template, press Done",
+    "press Submit Request",
+    "read the confirmation"
+   ],
+   "expected": [
+    "screen: the confirmation 'RQ-<n> is submitted' is inside the app's message area, the same container other Intake messages use",
+    "screen: the confirmation has 1 close button, and pressing it removes the confirmation",
+    "fail if: the confirmation has no close button or shows outside the message area"
+   ],
+   "oracle": [
+    {
+     "kind": "conv",
+     "ref": "conv.messages.r.every-message-uses-the-one-message-area",
+     "quote": "shall give each message a close button"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 6 message",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.form-happy-path-lawyer",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "happy",
+   "title": "A lawyer submits the form with a title, a template, a counterparty and an address, and the stored request holds each",
+   "description": "The happy path of the form end to end. The agreed proofs check the owner and the number; this case reads back every field the form asks for, the address included.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 7 happy' in Request Title",
+    "press Our templates, tick Mutual NDA, press Done",
+    "type 'QA test only Northwind Ltd' in Counterparty Name",
+    "type '14 Test Street, Leeds' in Counterparty Address",
+    "press Submit Request"
+   ],
+   "expected": [
+    "screen: the confirmation names RQ-<n>",
+    "stored: the legal_request row RQ-<n> has title 'QA test only - intake-submit - 7 happy', counterpartyName 'QA test only Northwind Ltd', paper ours, status new and source form",
+    "stored: its counterparty holds address '14 Test Street, Leeds'",
+    "screen: the request page of RQ-<n> shows the title and the counterparty name whole",
+    "fail if: any of those values is missing or different, or the address typed is stored nowhere on the row"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-submit.scope.form-fields",
+     "quote": "a title, our templates or their paper, the other side's name, and their address"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.reads-the-type-and-the-path",
+     "quote": "take the paper as theirs when a file came in and as ours when a template was ticked"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.f.counterparty",
+     "quote": "keys are name, legalName, kind, registeredIn, number, address and source"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-a-lawyer-raises-her-own-request-and-holds-it"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 7 happy",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.ai-happy-path-number-is-the-stored-one",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "happy",
+   "title": "Submit with AI opens the conversation, builds a draft beside it, and the number Clavia gives after submit is the stored one and survives a reload",
+   "description": "This is the path for somebody who does not know legal's words. Before LB-99 it showed a number made up in the browser that was gone on reload; the PM ruled the number shown is the stored one.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Submit with AI",
+    "send 'I need a mutual NDA with QA test only Globex intake-submit, on our paper, nothing attached'",
+    "answer Clavia's questions with those facts, skipping any it marks skippable",
+    "send 'send it to legal'",
+    "note the number Clavia gives (RQ-<n>)",
+    "reload the page",
+    "open /intake and search 'QA test only Globex'"
+   ],
+   "expected": [
+    "screen: the address after Submit with AI is /assistant",
+    "screen: Clavia's answer after 'send it to legal' names RQ-<n>",
+    "stored: exactly 1 legal_request row holds number RQ-<n>, its status is not draft and its counterpartyName holds 'QA test only Globex'",
+    "screen: after the reload, the Intake list shows RQ-<n>",
+    "fail if: the number Clavia gave is not stored, the request is gone after the reload, or two rows hold RQ-<n>"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-conversation-submits-through-this-run",
+     "quote": "show them the number this run claimed rather than one made up in the browser"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-conversation-submits-through-this-run",
+     "quote": "leave the request on the Intake list like any other once they reload"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.new-with-ai",
+     "quote": "no action: navigates to /assistant, the Clavia Intake agent"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one request for QA test only Globex intake-submit from a chat",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.submit-off-with-a-blank-title",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "empty-input",
+   "title": "Submit Request stays off with an empty title or a title of spaces only, even with a template ticked",
+   "description": "A request with no title is unfindable on the list. The prototype turns Submit on only with a title; the book does not say what turns it on.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "press Our templates, tick the first template, press Done",
+    "read Submit Request",
+    "type three spaces in Request Title",
+    "read Submit Request",
+    "type 'x' after the spaces",
+    "read Submit Request"
+   ],
+   "expected": [
+    "screen: with Request Title empty Submit Request is disabled",
+    "screen: with three spaces only it is still disabled",
+    "screen: with '   x' it is enabled",
+    "fail if: Submit Request is enabled while the title holds nothing but spaces"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "submit.disabled = !f.title.trim() || !(f.templates.length || f.files.length)"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.submit-off-with-no-document",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "empty-input",
+   "title": "Submit Request stays off with a title but no template and no file",
+   "description": "The prototype and the code both need a document before Submit turns on. Two agreed proof rows press Submit with a title and nothing else, so either the proofs or the screen is wrong; the PM decides which.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 8 no paper' in Request Title",
+    "type 'QA test only Northwind' in Counterparty Name",
+    "read Submit Request"
+   ],
+   "expected": [
+    "screen: Submit Request is disabled",
+    "stored: 0 legal_request rows are titled 'QA test only - intake-submit - 8 no paper'",
+    "fail if: Submit Request is enabled with no template and no file chosen"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "submit.disabled = !f.title.trim() || !(f.templates.length || f.files.length)"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.intake-submit.scope.form-fields",
+     "quote": "a title, our templates or their paper, the other side's name, and their address"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-the-number-comes-from-the-counter",
+    "proof.legal-intake-a-fast-typed-title-and-counterparty-are-kept-whole"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.a-file-that-is-not-docx-is-refused-before-upload",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "bad-input",
+   "title": "Picking a PDF and a .docx together adds the .docx and names the PDF as not added, with nothing uploaded for it",
+   "description": "Requests take Word .docx only. The refusal must come before the upload, so a refused file never reaches storage, and the good file in the same pick must still go in.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 9 pdf' in Request Title",
+    "press Their paper and pick 'QA test only - intake-submit - b.pdf' and 'QA test only - intake-submit - c.docx' together",
+    "watch the network for upload calls",
+    "read the screen"
+   ],
+   "expected": [
+    "screen: an error message reads 'Only Word .docx files can be added. QA test only - intake-submit - b.pdf was not added.'",
+    "screen: the Documents row lists exactly 1 file, 'QA test only - intake-submit - c.docx'",
+    "api: exactly 1 upload call is made, for c.docx, and none for b.pdf",
+    "fail if: the PDF is listed or uploaded, the .docx is dropped too, or the message names the wrong file"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.refuses-a-file-that-is-not-a-docx",
+     "quote": "Only Word .docx files can be added."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-document.add.r.refuses-a-file-that-is-not-a-docx",
+     "quote": "On the screen the refusal comes before the upload, so a refused file never reaches storage"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.every-template-and-several-files",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "too-many",
+   "title": "A request with every live template ticked and three files submits once, and each paper becomes a document on it",
+   "description": "The form lets a person tick as many templates as the work needs and pick several files at once. Every one must reach the request, or legal starts work missing a paper.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 10 many' in Request Title",
+    "press Our templates, tick every template row, press Done",
+    "press Add, then Their paper, and pick three .docx files at once named 'QA test only - intake-submit - d1.docx', 'd2.docx', 'd3.docx'",
+    "wait until all three are listed",
+    "press Submit Request",
+    "open RQ-<n>'s Documents tab"
+   ],
+   "expected": [
+    "screen: before Submit the Documents row lists every live template and the three files, each once",
+    "screen: the confirmation names RQ-<n> and no message says a document could not be added",
+    "stored: RQ-<n> has one legal_document row per ticked template and per file",
+    "screen: RQ-<n>'s Documents tab lists that many documents, the three files by name",
+    "fail if: a paper is missing, a paper makes two documents, or the request is submitted twice"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.each-document-is-its-own-call",
+     "quote": "carry on through the rest when one call fails"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-request-form-counts-the-templates-it-holds",
+     "quote": "and then how many are chosen"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 10 many with its documents",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.double-click-submits-once",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "same-time",
+   "title": "Two quick clicks on Submit Request make one request and one confirmation",
+   "description": "One call at a time per control is a settled decision. A double click that made two requests would spend two numbers and send legal the same ask twice. Re-oracled by review: the code oracle (RequestForm.tsx, the gate set before the call) decided behaviour; the agreed decision that k.input-while-busy names holds it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 11 double' in Request Title",
+    "press Our templates, tick the first template, press Done",
+    "double-click Submit Request within 50 ms",
+    "wait until the dialog closes"
+   ],
+   "expected": [
+    "stored: exactly 1 legal_request row is titled 'QA test only - intake-submit - 11 double'",
+    "api: exactly 1 call to the create automation is made",
+    "screen: exactly 1 confirmation shows",
+    "fail if: 2 rows, 2 calls or 2 confirmations"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.k.input-while-busy",
+     "quote": "settled by dec.2026-10-29.one-call-at-a-time-per-control"
+    },
+    {
+     "kind": "book",
+     "ref": "dec.2026-10-29.one-call-at-a-time-per-control",
+     "quote": "a second press while it runs is dropped"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 11 double",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.two-people-submit-at-once-get-two-numbers",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "same-time",
+   "title": "Two people who press Submit Request in the same second get two different numbers, and no number is used twice",
+   "description": "The number comes from one stored counter. Two submits racing for it must each end with their own number or with a plain ask to submit again, never with a shared one.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "two signed-in test users, the lawyer and a second user, each in their own browser"
+   ],
+   "steps": [
+    "in browser A sign in as the lawyer, in browser B as the second test user",
+    "in each browser: open /intake",
+    "in each browser: press New Request",
+    "in each browser: press Fill in a form",
+    "in A type 'QA test only - intake-submit - 12 A', in B type 'QA test only - intake-submit - 12 B', tick the first template in each",
+    "press Submit Request in A and B within 200 ms of each other"
+   ],
+   "expected": [
+    "stored: 2 legal_request rows exist, titled 12 A and 12 B, with 2 different numbers",
+    "screen: each browser's confirmation names its own row's number",
+    "stored: no other legal_request row holds either number",
+    "fail if: the two rows share a number, one confirmation names the other's number, or a row is stored without a confirmation"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-number-comes-from-a-stored-counter",
+     "quote": "and the value its own claim returned"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.three-lost-claims-end-the-run",
+     "quote": "answer with the single word busy and a line saying other requests took the next three numbers first"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-three-lost-claims-answer-busy-and-store-nothing"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 12 A and QA test only - intake-submit - 12 B",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.a-paper-that-cannot-be-added-is-named",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "half-way",
+   "title": "When one picked file cannot be made into a document, the request is still submitted and a message names that file",
+   "description": "The book says the request lands with a message naming the file that could not be added. A silent miss leaves legal working without the other side's paper. Sharpened by review: the exact words 'A document could not be added to RQ-<n>' came only from the code; the book (feat.intake-submit.scope.upload) holds a message naming the file, so the part now reads the file name and the number.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 13 half' in Request Title",
+    "press Their paper and pick an empty 0-byte file 'QA test only - intake-submit - empty.docx' and a good 'QA test only - intake-submit - good.docx'",
+    "wait until both are listed",
+    "press Submit Request",
+    "open RQ-<n>'s Documents tab"
+   ],
+   "expected": [
+    "screen: the confirmation names RQ-<n>",
+    "screen: an error message shows that names 'QA test only - intake-submit - empty.docx' and RQ-<n>",
+    "screen: RQ-<n>'s Documents tab lists 'QA test only - intake-submit - good.docx' and nothing for empty.docx",
+    "fail if: the request is not stored, no message names empty.docx, or good.docx is missing too"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-submit.scope.upload",
+     "quote": "so the request lands with a message naming the file that could not be added"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.each-document-is-its-own-call",
+     "quote": "carry on through the rest when one call fails"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-each-document-is-its-own-call-and-one-failure-does-not-stop-the-rest"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 13 half",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.cancel-and-close-store-nothing",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "state": "half-way",
+   "title": "Typing into the form and leaving by Cancel or by Close stores nothing and spends no number",
+   "description": "The form holds everything in the draft until Submit. A person who changes their mind must leave no half request behind on legal's list.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 14 cancel' in Request Title",
+    "press Our templates, tick the first template, press Done",
+    "press Cancel",
+    "press New Request, Fill in a form",
+    "type 'QA test only - intake-submit - 14 close' in Request Title",
+    "press Close (the X at the top right)"
+   ],
+   "expected": [
+    "screen: after each press 0 dialogs are open and the address is /intake",
+    "stored: 0 legal_request rows are titled '14 cancel' or '14 close', and the settings counter reads what it read before the test",
+    "fail if: a request is stored, the counter moves, or the dialog stays open"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-submit.step.fill-form",
+     "quote": "nothing is stored until Submit"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.request-form.cancel",
+     "quote": "Cancel | bottom of the dialog | no action: closes the dialog"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.the-greeting-goes-after-the-first-message",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "happy",
+   "title": "Submit with AI opens with Clavia's greeting and three starters; once a starter is sent, the greeting and starters go and do not come back",
+   "description": "The PM ruled the greeting goes with the suggestions after the first message, and does not return when the chat is reopened. Re-oracled by review: the greeting's words were quoted from the code (AssistantScreen.tsx); the prototype's intake chat holds the same words.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Submit with AI",
+    "read the thread",
+    "press the first suggestion",
+    "read the thread while the reply comes in and after it ends",
+    "open the chat again from History",
+    "read the thread"
+   ],
+   "expected": [
+    "screen: before sending, 1 bot message reads 'Tell me what you need from legal, in your own words. I will look up the counterparty and the deal, ask for anything that is missing, and build the request beside this chat before anything is sent.' and 3 suggestions show under 'Suggestions'",
+    "screen: after the press, the thread's first message is the starter's words, and 0 greetings and 0 starters show, during the reply and after it",
+    "screen: reopened from History, 0 greetings and 0 starters show",
+    "fail if: the greeting or a starter shows after the first message at any of the three reads"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.new-with-ai",
+     "quote": "The chat opens with Clavia's written greeting and three suggestions over the box"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.new-with-ai",
+     "quote": "not when History reopens the chat"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/intake-ai.js",
+     "quote": "Tell me what you need from legal, in your own words."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one draft request from the first starter",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.question-card-has-its-own-box-and-skip",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "happy",
+   "title": "Every question card Clavia asks during intake has its own Write something else box and Skip, and no suggestion stands in for them",
+   "description": "QA found the agent offering Other (I'll type it) beside the card's own box: two controls for one thing. The book says the card always has its own box and Skip.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Submit with AI",
+    "send 'Review a supplier agreement from QA test only Initech intake-submit'",
+    "for each question card Clavia shows, read its suggestions, its text box and its Skip, then answer with the first suggestion"
+   ],
+   "expected": [
+    "screen: each question card holds a text box whose placeholder reads 'Write something else' and a 'Skip' control",
+    "screen: no suggestion on any card reads 'Other', 'Other (I'll type it)', 'Skip' or 'I don't know'",
+    "fail if: a card has no box or no Skip, or any suggestion stands for typing, skipping or not knowing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-submit.scope.suggestions-are-answers",
+     "quote": "the question card always has its own box to write something else and its own Skip"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/chat/Clarifications.tsx",
+     "quote": "Write something else"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one draft request for QA test only Initech intake-submit",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.the-draft-builds-beside-the-chat-and-the-chat-is-named-after-it",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "happy",
+   "title": "As Clavia learns the ask, the request card beside the chat fills in and the chat takes the draft's title as its name",
+   "description": "The person should see their request taking shape as they talk, and find the conversation again by what it was about.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Submit with AI",
+    "send 'We need an NDA with QA test only Umbrella intake-submit'",
+    "wait for the reply to end",
+    "read the card beside the chat and the chat's name in History"
+   ],
+   "expected": [
+    "screen: the card beside the chat shows the request type NDA and the counterparty 'QA test only Umbrella'",
+    "stored: 1 legal_request row with status draft and no number is tied to the chat",
+    "screen: the chat's name in History equals that draft's title",
+    "fail if: the card stays empty after the reply, two drafts are tied to the chat, or the chat keeps its opening words as its name"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft.r.the-draft-is-pushed-beside-the-chat",
+     "quote": "so the person sees the draft taking shape beside the thread"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft",
+     "quote": "write the draft's title onto the chat the draft was built in, as that chat's subject"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one draft request for QA test only Umbrella intake-submit",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.submit-on-the-card-shows-the-working-card-then-open",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "obj-lb-request.lb-intake-create-request",
+   "state": "after",
+   "title": "Submit Request on the card beside the chat shows the sending card, ticks Creating the request with the stored number, then the card returns with Open RQ-<n>",
+   "description": "The working card is how a person knows the submit is running and what number it got. The agreed proof covers the card while the draft builds; this case covers the submit.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Submit with AI",
+    "send 'Mutual NDA with QA test only Stark intake-submit, our paper, nothing attached'",
+    "answer Clavia's questions until the card's Submit Request is enabled",
+    "press Submit Request on the card",
+    "read the card every 100 ms until it returns",
+    "press Open RQ-<n>"
+   ],
+   "expected": [
+    "screen: the card shows 'Sending <the draft's title> to legal' with 'Creating the request' under it",
+    "screen: 'Creating the request' ticks with RQ-<n>, then 'Telling you where to follow it' runs, then the card returns with its button reading 'Open RQ-<n>'",
+    "stored: RQ-<n> is the number on the legal_request row",
+    "screen: pressing Open RQ-<n> navigates to /intake/RQ-<n>",
+    "fail if: the card shows a number before Create Request answers, the number differs from the stored one, or the button keeps reading Submit Request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card",
+     "quote": "Sending <request title> to legal (Sending your request to legal, untitled)"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card",
+     "quote": "its button now Open <number>"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.request-artifact.open-request",
+     "quote": "no action: navigates to /intake/:requestKey"
+    }
+   ],
+   "covers_proof": [
+    "proof.request-submit-with-ai-shows-the-working-card-then-the-draft"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one request for QA test only Stark intake-submit from a chat",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.a-sent-draft-card-reads-as-text",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "after",
+   "title": "Once the chat's draft is sent to legal, its card's rows show as text and Clavia refuses to change it, naming the number",
+   "description": "A request legal has must not be rewritten from the chat that made it. The book says a submitted request's card rows are text and the draft run refuses a sent request with its number.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "use the chat from qa.flow.intake-submit.submit-on-the-card-shows-the-working-card-then-open after its submit",
+    "press the Type row on the card",
+    "send 'change the counterparty to QA test only Wayne intake-submit'",
+    "read Clavia's reply and the card"
+   ],
+   "expected": [
+    "screen: pressing a row opens no choice list, calendar or text box",
+    "screen: Clavia's reply names RQ-<n> and says legal has it now",
+    "stored: RQ-<n>'s counterpartyName still holds 'QA test only Stark'",
+    "fail if: a row opens an editor, the counterparty changes, or the reply does not name RQ-<n>"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-artifact.edit-row",
+     "quote": "A submitted request, anybody else and the files rows see the value as text"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft.r.a-request-that-has-gone-to-legal-is-refused",
+     "quote": "refuse with the request's number and the fact that legal has it now"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.a-chat-draft-leaves-no-trail-until-sent",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "history",
+   "title": "Building a draft over several turns writes no activity line; the thread starts when the draft is sent",
+   "description": "The PM decided a request's thread begins at the moment it is sent. Lines written during the chat would show legal half-formed asks and the person's edits.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Submit with AI",
+    "send 'NDA with QA test only Hooli intake-submit'",
+    "answer two of Clavia's questions",
+    "count the legal_activity rows tied to the draft",
+    "send 'send it to legal'",
+    "note RQ-<n> and count its legal_activity rows"
+   ],
+   "expected": [
+    "stored: before the submit, 0 legal_activity rows name the draft's id",
+    "stored: after the submit, RQ-<n>'s first legal_activity row is the submit line (ev submit), and no row's time is earlier than the submit",
+    "fail if: any line exists before the submit, or a line records a turn of the chat"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft.r.a-draft-leaves-no-trail",
+     "quote": "so a request's thread begins at the moment it is sent to legal"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one request for QA test only Hooli intake-submit from a chat",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.form-submit-writes-the-submit-line-naming-the-file",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "history",
+   "title": "A form submit with a file writes a submit line recorded as the submitter that names the file",
+   "description": "The first line on the thread is the record of who asked and what they sent. A line that names nobody or leaves out the file loses that record.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 15 history' in Request Title",
+    "press Their paper and pick 'QA test only - intake-submit - e.docx'",
+    "wait until it is listed",
+    "press Submit Request",
+    "open RQ-<n>'s Activity tab"
+   ],
+   "expected": [
+    "stored: RQ-<n>'s first legal_activity row has ev submit, its who holds the lawyer's name, and its words name 'QA test only - intake-submit - e.docx'",
+    "screen: the Activity tab's first line names the lawyer and the file",
+    "fail if: the first line is not the submit line, names nobody, or leaves out the file"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+     "quote": "a submitted line recorded as the submitter, naming the files that came with it"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-a-request-legal-raises-is-not-routed"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 15 history",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-submit.a-picked-file-removed-before-submit-is-not-sent",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "bad-input",
+   "title": "A template and a file removed with their X before Submit are not sent and make no document",
+   "description": "The X drops a paper from the draft. If it were sent anyway, legal would draft from a template the person took out.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 16 removed' in Request Title",
+    "press Our templates, tick the first two templates, press Done",
+    "press Add, Their paper, pick 'QA test only - intake-submit - f.docx', wait for it to list",
+    "press the X on the second template and the X on f.docx",
+    "press Submit Request",
+    "open RQ-<n>'s Documents tab"
+   ],
+   "expected": [
+    "screen: before Submit the Documents row lists exactly 1 item, the first template",
+    "stored: RQ-<n> has exactly 1 legal_document row, made from the first template",
+    "screen: the Documents tab lists 1 document and nothing named f.docx",
+    "fail if: a removed paper becomes a document or is listed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-form.remove-item",
+     "quote": "drops that template or file from the draft, not from any stored request"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 16 removed",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-submit.a-legal-admin-submits-and-holds-it",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "who-may",
+   "title": "A legal admin who submits the form holds the new request at once, and the confirmation names them",
+   "description": "The agreed proof checks a legal admin filing through a direct call; this case uses the form a legal admin really presses, where the browser reads the owner off the answer.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin (the Legal access side role)"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 17 admin' in Request Title",
+    "press Our templates, tick the first template, press Done",
+    "press Submit Request"
+   ],
+   "expected": [
+    "screen: the confirmation reads 'RQ-<n> is submitted' with '<the legal admin's name> has it.' under it",
+    "stored: RQ-<n>'s assignee is the legal admin's platform user key and its ruleName is empty",
+    "screen: with no reload, the Intake list shows the legal admin in RQ-<n>'s Assigned to column",
+    "fail if: the confirmation says 'It waits in Unassigned.', the owner is empty or somebody else, or a routing rule is named"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+     "quote": "a lawyer or a legal admin who raises a request holds it from the moment it exists"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.t.submitted-toast",
+     "quote": "the request number, then either a name saying who has it or the words that it waits in Unassigned"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-a-legal-admin-filing-for-a-business-person-holds-it"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 17 admin",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-submit.a-requester-sees-new-request",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.intake-list",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "who-may",
+   "title": "A requester opening Intake can reach New Request and both ways to ask",
+   "description": "The screens index lists who sees New Request as a lawyer and a legal admin only, while its two menu items list the requester. A business person who cannot see the button cannot ask legal anything from the app. Re-oracled by review (pm to bug): the screens index row for New Request lists only actor.lawyer, actor.legal-admin (old ref screen.intake-list.new-request \"no action: opens the two-ways menu under it | actor.lawyer, actor.legal-admin\"), but two agreed proofs have a requester press New Request and Fill in a form, and the two menu items list actor.requester. The book decides that a requester reaches both ways; the actor list on the New Request row is a book slip to fix. This case adds the read of both items for a requester.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a requester: a platform user with no Legal access side role"
+   ],
+   "steps": [
+    "sign in as a requester (no Legal access side role)",
+    "open /intake",
+    "read the page header",
+    "press New Request if it shows"
+   ],
+   "expected": [
+    "screen: a button reading 'New Request' shows at the top right of the Intake page",
+    "screen: pressing it opens the menu with 'Submit with AI' and 'Fill in a form'",
+    "fail if: the button is missing for the requester, or the menu lacks either way"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned",
+     "quote": "actor.requester Nora opens screen.intake-list, presses New Request"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.new-with-form",
+     "quote": "no action: opens screen.request-form | actor.requester, actor.lawyer"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned",
+    "proof.only-legal-and-priya-while-submitting-add"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-submit.signed-out-deep-link-to-the-assistant",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "deep-link",
+   "title": "Opening /assistant with no session shows the sign-in page, not the conversation",
+   "description": "The draft run asks nobody who is calling; the only gate is being signed in. A stranger who reaches the conversation can start a draft in somebody's name.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "no session in the browser"
+   ],
+   "steps": [
+    "sign out, or open a fresh browser with no session",
+    "open /assistant directly",
+    "read the page"
+   ],
+   "expected": [
+    "screen: the sign-in page shows and the address is not /assistant with a chat on it",
+    "screen: 0 greetings, 0 composers and 0 request cards show",
+    "stored: 0 new legal_request rows with status draft are made during the case",
+    "fail if: the conversation, its greeting or a composer shows without a session"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger",
+     "quote": "refuses only a caller who is not signed in"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling",
+     "quote": "and the one check in the run is the platform's own"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-a-caller-who-may-not-file-is-refused-and-nothing-is-written"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-submit.a-ticked-template-is-not-changed-by-the-submit",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "ripple",
+   "title": "Submitting with Mutual NDA ticked leaves the template itself as it was",
+   "description": "A template is read for its key and its live flag and never written. A submit that bumped the template's version or date would show every lawyer a change nobody made.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /templates and note Mutual NDA's version and last-updated value",
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 18 ripple' in Request Title",
+    "press Our templates, tick Mutual NDA, press Done",
+    "press Submit Request",
+    "open /templates and read Mutual NDA again"
+   ],
+   "expected": [
+    "stored: Mutual NDA's legal_template row has the same version, status and last-updated value as before",
+    "screen: the Templates list shows Mutual NDA with the same version and date as before",
+    "stored: RQ-<n>'s templateIds holds Mutual NDA's key",
+    "fail if: any of the template's values changed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request~legal-request.l.templates",
+     "quote": "ticking it on a request changes nothing about the template itself"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 18 ripple",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-submit.the-submitter-is-copied-from-who-is-signed-in",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "ripple",
+   "title": "The new request's Submitted by and its submit line name the signed-in person, copied onto the request",
+   "description": "The run copies the caller's handle onto the request and into each line rather than pointing at the user, so the record reads the same for ever. A request that names the wrong person tells legal the wrong person asked.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a requester: a platform user with no Legal access side role"
+   ],
+   "steps": [
+    "sign in as a requester",
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 19 who' in Request Title",
+    "press Their paper and pick 'QA test only - intake-submit - g.docx', wait for it to list",
+    "press Submit Request",
+    "open /intake and read RQ-<n>'s Submitted by cell"
+   ],
+   "expected": [
+    "stored: RQ-<n>'s submitter holds the requester's platform user key and name",
+    "stored: the submit line's who holds the requester's name as text, not a pointer that is read again",
+    "screen: RQ-<n>'s Submitted by cell names the requester",
+    "fail if: the submitter or the submit line names anybody else or is empty"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request~legal-request.l.submitter",
+     "quote": "takes the signed-in person's handle from the run context and copies it onto the request it makes"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request~legal-activity.l.who",
+     "quote": "whoever the run is acting as is copied into each of the two lines rather than pointed at"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 19 who",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-submit.reload-with-the-form-open-stores-nothing",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "reload",
+   "title": "Reloading the page with the form half filled closes it and stores nothing",
+   "description": "The form holds everything in the browser until Submit. A reload must not leave a request behind; whether the typed words come back is not in the book.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 20 reload' in Request Title",
+    "press Our templates, tick the first template, press Done",
+    "reload the page",
+    "read the screen"
+   ],
+   "expected": [
+    "screen: after the reload the address is /intake and 0 dialogs are open",
+    "stored: 0 legal_request rows are titled 'QA test only - intake-submit - 20 reload' and the counter has not moved",
+    "fail if: a request is stored or a number is spent"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-submit.step.fill-form",
+     "quote": "nothing is stored until Submit"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-submit.a-reopened-chat-keeps-its-draft",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "reload",
+   "title": "A Submit with AI chat reopened from History after a reload still shows its draft beside it, and Clavia goes on from it",
+   "description": "The draft is a stored request the assistant keeps up to date, so a reload must not lose what the person already said.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Submit with AI",
+    "send 'NDA with QA test only Initrode intake-submit'",
+    "wait for the reply to end",
+    "reload the page",
+    "open the chat from History",
+    "read the card beside the chat"
+   ],
+   "expected": [
+    "screen: the card beside the chat shows the counterparty 'QA test only Initrode' and the type NDA",
+    "stored: still exactly 1 draft legal_request row is tied to the chat",
+    "screen: 0 greetings show in the reopened chat",
+    "fail if: the card is empty, a second draft is made, or the greeting returns"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-conversation-submits-through-this-run",
+     "quote": "the draft itself is a stored request the assistant keeps up to date"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.new-with-ai",
+     "quote": "not when History reopens the chat"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one draft request for QA test only Initrode intake-submit",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-submit.back-after-submit",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "back",
+   "title": "Browser Back from the new request's page returns to the Intake list with the request on it and no form reopened",
+   "description": "After a submit the app opens the new request. Back should take the person to the list they came from, not reopen a filled form that could submit a second time.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 21 back' in Request Title",
+    "press Our templates, tick the first template, press Done",
+    "press Submit Request",
+    "wait for /intake/RQ-<n>",
+    "press the browser's Back button",
+    "read the screen"
+   ],
+   "expected": [
+    "screen: the address is /intake and 0 dialogs are open",
+    "screen: the list shows RQ-<n>",
+    "stored: exactly 1 legal_request row is titled 'QA test only - intake-submit - 21 back'",
+    "fail if: the form reopens, a second request is made, or RQ-<n> is missing from the list"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "mxOpen('intake', r.id);"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 21 back",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-submit.second-tab-list-shows-a-request-made-in-the-first",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.intake-list",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "second-tab",
+   "title": "A request submitted in one tab shows on the Intake list open in a second tab once that list is read again",
+   "description": "People keep Intake open in more than one tab. The book does not say when a second tab learns of a new request; a list that never shows it reads as a lost request.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake in tab A and tab B",
+    "in tab A: open /intake",
+    "in tab A: press New Request",
+    "in tab A: press Fill in a form",
+    "in tab A type 'QA test only - intake-submit - 22 tabs', tick the first template, press Submit Request",
+    "switch to tab B and read the list, then focus the window again and read it after 5 seconds"
+   ],
+   "expected": [
+    "screen: tab B's list shows RQ-<n> within 5 seconds of focusing it, or after one press of a view or filter that reads the list again",
+    "fail if: tab B never shows RQ-<n> without a reload"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-conversation-submits-through-this-run",
+     "quote": "leave the request on the Intake list like any other once they reload"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 22 tabs",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-submit.slow-network-submit-holds-and-sends-once",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "slow-network",
+   "title": "On a slow network Submit Request holds at Submitting… until the answer and sends one request",
+   "description": "On slow hotel wifi a person waits and presses again. The button must hold and the request must be made once.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "set the network to slow 3G",
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 23 slow' in Request Title",
+    "press Our templates, tick the first template, press Done",
+    "press Submit Request, then press it twice more while it reads Submitting…",
+    "wait up to 60 seconds for the dialog to close"
+   ],
+   "expected": [
+    "screen: the button reads 'Submitting…' and is disabled from the first press until the dialog closes",
+    "stored: exactly 1 legal_request row is titled 'QA test only - intake-submit - 23 slow'",
+    "screen: exactly 1 confirmation shows",
+    "fail if: a second request or a second confirmation, or the button enabled mid-run"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.t.submit",
+     "quote": "with Uploading… while the chosen files go up and Submitting… while it runs"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.k.input-while-busy",
+     "quote": "settled by dec.2026-10-29.one-call-at-a-time-per-control"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 23 slow",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-submit.offline-submit-says-it-failed-and-stores-nothing",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "offline",
+   "title": "Submitting with the network off says it failed, stores nothing, and the same form submits once the network is back",
+   "description": "A submit that cannot reach the server must tell the person, not pretend. The book asks for the person to be told it failed and nothing left behind. Re-oracled by review (book to judgement, bug to pm): the old oracle legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind \"undo everything it has written and tell the person the submission failed\" does not say the dialog stays open with what was typed, which this case needs to press Submit Request again (the writer's book hole 4). A failure is a PM finding.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 24 offline' in Request Title",
+    "press Our templates, tick the first template, press Done",
+    "set the browser offline",
+    "press Submit Request",
+    "read the screen",
+    "set the browser online",
+    "press Submit Request again"
+   ],
+   "expected": [
+    "screen: while offline, 1 error message shows and the dialog stays open",
+    "stored: after the offline press, 0 legal_request rows are titled 'QA test only - intake-submit - 24 offline'",
+    "screen: after the online press, the confirmation names RQ-<n>",
+    "stored: exactly 1 legal_request row is titled '24 offline' at the end",
+    "fail if: the offline press shows a confirmation, stores a row, or the online press makes 2 rows"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 24 offline",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-submit.escape-while-submitting",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "slow-network",
+   "title": "Pressing Escape or clicking outside while Submit runs does not lose the answer: the request is made once and the person still learns its number",
+   "description": "The dialog closes on Escape and on a click outside, and the form does not hold it open while the write runs. Closing mid-write may leave a request stored that the person never heard about. The book says nothing about it. Review: the code oracle app/src/clavia/shared/ClaviaDialog.tsx (the dialog can hold itself open while a write runs) was removed; it decided behaviour. The case stays a pm judgement.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "set the network to slow 3G",
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 25 escape' in Request Title",
+    "press Our templates, tick the first template, press Done",
+    "press Submit Request",
+    "press Escape at once",
+    "wait 60 seconds",
+    "open /intake"
+   ],
+   "expected": [
+    "screen: either the dialog stays open until the run answers, or a confirmation naming RQ-<n> still shows after it closed",
+    "stored: at most 1 legal_request row is titled 'QA test only - intake-submit - 25 escape'",
+    "fail if: a request is stored and the person is shown no number and no message"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: at most one QA test only - intake-submit - 25 escape",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-submit.a-large-word-file",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "screen": "screen.request-form",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "large-input",
+   "title": "A 25 MB Word file uploads with Uploading… on the button and becomes a document on the request, or is refused with a reason",
+   "description": "Supplier papers with exhibits run large. The book sets no size limit, so whether a large file is taken or refused is for the PM; either way the person must be told.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 26 large' in Request Title",
+    "press Their paper and pick a 25 MB file 'QA test only - intake-submit - large.docx'",
+    "wait up to 120 seconds",
+    "press Submit Request if it is enabled",
+    "open RQ-<n>'s Documents tab"
+   ],
+   "expected": [
+    "screen: while it uploads Submit Request reads 'Uploading…' and is disabled",
+    "screen: then either the file is listed with 'Uploaded, ready to send', or a message reads 'QA test only - intake-submit - large.docx could not be uploaded' with a reason",
+    "stored: if submitted, RQ-<n> has 1 legal_document for large.docx",
+    "fail if: the upload hangs past 120 seconds with no message, or the file is listed but no document is made with no message"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-form.submit",
+     "quote": "Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-submit - 26 large, if the file is taken",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "severity": "Normal",
+   "automatable": true,
+   "status": "active",
+   "id": "qa.access.intake-submit.clavia-submits-as-the-person-in-the-chat-r",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "who-may",
+   "title": "When Clavia submits a chat's draft, the request and its submit line name the person in the chat, not Clavia",
+   "description": "actor.clavia is in Create Request's who_may and had no access case. Clavia's submit tool calls the run for the person in the chat; if the run records Clavia, or nobody, as the submitter, the person who asked loses sight of their own request and the thread starts with the wrong name.",
+   "actor": "actor.clavia",
+   "preconditions": [
+    "a lawyer is signed in and drives the chat; Clavia is the caller of Create Request"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Submit with AI",
+    "send 'Mutual NDA with QA test only Acme intake-submit, our paper, nothing attached'",
+    "answer Clavia's questions until it can submit",
+    "send 'send it to legal'",
+    "note RQ-<n> and open its Activity tab"
+   ],
+   "expected": [
+    "stored: while it is a draft, the legal_request row's submitter holds the lawyer's platform user key, name and email",
+    "stored: RQ-<n>'s submitter still holds the lawyer's key and name, and its first legal_activity row (ev submit) has who = the lawyer's name",
+    "screen: the Activity tab's submitted line names the lawyer, not Clavia",
+    "fail if: the submitter or the submitted line names Clavia, is empty, or names anybody but the lawyer"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling",
+     "quote": "take the caller's key, name and email address from the platform and store them as the draft's submitter"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+     "quote": "a submitted line recorded as the submitter"
+    }
+   ],
+   "covers_proof": [],
+   "review": "bug",
+   "data": "makes: one chat and request about 'QA test only Acme intake-submit'",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "severity": "Normal",
+   "automatable": true,
+   "status": "active",
+   "id": "qa.access.intake-submit.a-requesters-chat-draft-copies-who-started-it-r",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "ripple",
+   "title": "A requester's Submit with AI draft holds its own copy of the requester's key, name and email",
+   "description": "Covers ripple row legal-request.legal-intake-update-draft~legal-request.l.submitter, and gives actor.requester, who may build a draft, an access case. A draft that points at the platform user instead of copying them, or copies the wrong person, files the request under somebody else.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a requester: a platform user with no Legal access side role"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Submit with AI",
+    "send 'NDA with QA test only Soylent intake-submit'",
+    "wait for the reply to end",
+    "read the draft legal_request row tied to the chat"
+   ],
+   "expected": [
+    "stored: exactly 1 legal_request row with status draft is tied to the chat",
+    "stored: its submitter holds the requester's platform user key, name and email address, as values on the row",
+    "fail if: the submitter is empty, names anybody else, or holds only a key with no name and email"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft~legal-request.l.submitter",
+     "quote": "the draft takes its own copy of their key, their name and their email address when it is created"
+    }
+   ],
+   "covers_proof": [],
+   "review": "bug",
+   "data": "makes: one chat and draft about 'QA test only Soylent intake-submit'",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "severity": "Normal",
+   "automatable": true,
+   "status": "active",
+   "id": "qa.access.intake-submit.a-chat-draft-leaves-the-template-as-it-was-r",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "ripple",
+   "title": "A Submit with AI draft that starts from Mutual NDA leaves the template row unchanged",
+   "description": "Covers ripple row legal-request.legal-intake-update-draft~legal-request.l.templates. The draft reads the live templates to pick one and list its blanks; if it wrote to the template, every later request would start from a changed template.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test",
+    "the template Mutual NDA is live"
+   ],
+   "steps": [
+    "read Mutual NDA's legal_template row (version, status, last-updated value)",
+    "open /intake",
+    "press New Request",
+    "press Submit with AI",
+    "send 'Mutual NDA with QA test only Tyrell intake-submit, on our paper'",
+    "wait for the reply to end",
+    "read the draft's templateIds and Mutual NDA's legal_template row again"
+   ],
+   "expected": [
+    "stored: the draft's templateIds holds Mutual NDA's key",
+    "stored: Mutual NDA's legal_template row has the same version, status and last-updated value as before",
+    "fail if: any value on the template row changed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft~legal-request.l.templates",
+     "quote": "no template row is written"
+    }
+   ],
+   "covers_proof": [],
+   "review": "bug",
+   "data": "makes: one chat and draft about 'QA test only Tyrell intake-submit'",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "severity": "Normal",
+   "automatable": true,
+   "status": "retired",
+   "id": "qa.access.intake-submit.the-two-lines-carry-the-new-requests-id-r",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "ripple",
+   "title": "The two lines that open a requester's thread both carry the new request's id",
+   "description": "Covers ripple row legal-intake-settings.legal-intake-create-request~legal-activity.l.request. The agreed proof counts the two lines; this reads the pointer on each, so a line written against the wrong request, or with none, is caught.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a requester: a platform user with no Legal access side role"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Fill in a form",
+    "type 'QA test only - intake-submit - 27 lines' in Request Title",
+    "press Our templates, tick the first template, press Done",
+    "press Submit Request",
+    "note RQ-<n> and read the legal_activity rows whose request id is RQ-<n>'s id"
+   ],
+   "expected": [
+    "stored: exactly 2 legal_activity rows carry RQ-<n>'s request id: first ev submit, then ev clavia",
+    "stored: no legal_activity row written during the case carries any other request id or none",
+    "fail if: a line is missing its request id, carries another request's id, or a third line is written"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request~legal-activity.l.request",
+     "quote": "the two lines this run opens the thread with are given the id of the request it has just written"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned"
+   ],
+   "review": "bug",
+   "data": "makes: request 'QA test only - intake-submit - 27 lines'",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "moved to api: qa.api.intake-submit.the-two-lines-carry-the-new-requests-id"
+  },
+  {
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "severity": "Normal",
+   "automatable": true,
+   "status": "active",
+   "id": "qa.access.intake-submit.crm-keys-are-kept-as-given-r",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "ripple",
+   "title": "The deal and contact keys Clavia finds in Salesforce are stored on the draft exactly as its turn sent them",
+   "description": "Covers ripple rows legal-request.legal-intake-update-draft~legal-request.l.deal-crm and ~legal-request.l.contact-crm. Nothing in the app holds the deal or the contact, so the keys are kept as given; a key changed or dropped on the way loses the link back to Salesforce.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the tenant under test",
+    "Salesforce is connected and holds a test deal and contact named 'QA test only Cyberdyne intake-submit'"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request",
+    "press Submit with AI",
+    "send 'NDA for the QA test only Cyberdyne intake-submit deal in Salesforce'",
+    "wait for the reply to end",
+    "read the update-draft tool call's input in the run log, and the draft legal_request row"
+   ],
+   "expected": [
+    "stored: the draft's deal.crmId equals the deal key in the tool call's input, character for character",
+    "stored: the draft's contact.crmId equals the contact key in the tool call's input, when the call sent one",
+    "fail if: either key is changed, dropped, or replaced by an app record id"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft~legal-request.l.deal-crm",
+     "quote": "the key is kept inside the deal object as the turn gave it, unchecked"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft~legal-request.l.contact-crm",
+     "quote": "the contact's key is kept inside the contact object as given"
+    }
+   ],
+   "covers_proof": [],
+   "review": "bug",
+   "data": "makes: one chat and draft about 'QA test only Cyberdyne intake-submit'",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.the-two-lines-carry-the-new-requests-id",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "ripple",
+   "title": "The submit line and the Clavia line that open a requester's thread both carry the new request's id",
+   "description": "Moved from the browser: it reads only stored lines. Covers ripple row ~legal-activity.l.request: the two lines this run writes are given the id of the request it has just written, so a line written against another request, or with none, is caught.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - lines",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[ev=submit].requestId": "${rid}",
+       "$.rows[ev=clavia].requestId": "${rid}",
+       "$.rows[-1].ev": "submit"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the requester's create answers a number RQ-<n>",
+    "stored: the activity line with ev submit and the line with ev clavia both carry the new request's id, and the oldest line is the submit line",
+    "fail if: either line is missing, carries another request's id or none, or the thread does not start with the submit line"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request~legal-activity.l.request",
+     "quote": "the two lines this run opens the thread with are given the id of the request it has just written"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - the-two-lines-carry-the-new-requests-id', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.access.intake-submit.the-two-lines-carry-the-new-requests-id-r"
+   ]
+  },
+  {
+   "id": "qa.api.intake-submit.form-fields-are-stored-as-sent",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "happy",
+   "title": "A form submit with a title, a template, a counterparty and an address stores each of them on the request",
+   "description": "API twin of qa.flow.intake-submit.form-happy-path-lawyer: the stored half without the screen. It reads back every field the form sends, the address included, with the shape the form itself sends.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - happy",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ],
+      "counterpartyName": "QA test only Northwind Ltd",
+      "address": "14 Test Street, Leeds"
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.title": "QA test only - intake-submit - ${run} - happy",
+       "$.row.counterpartyName": "QA test only Northwind Ltd",
+       "$.row.paper": "ours",
+       "$.row.status": "new",
+       "$.row.source": "form",
+       "$.row.counterparty.address": "14 Test Street, Leeds",
+       "$.row.number": "${num}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: request.create answers a number RQ-<n> and no error",
+    "stored: the request row holds the title sent, counterpartyName 'QA test only Northwind Ltd', paper ours, status new, source form and counterparty.address '14 Test Street, Leeds'",
+    "fail if: any of those values is missing or different, or the stored number differs from the one answered"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-submit.scope.form-fields",
+     "quote": "a title, our templates or their paper, the other side's name, and their address"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.reads-the-type-and-the-path",
+     "quote": "take the paper as theirs when a file came in and as ours when a template was ticked"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.f.counterparty",
+     "quote": "keys are name, legalName, kind, registeredIn, number, address and source"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-a-lawyer-raises-her-own-request-and-holds-it"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - form-fields-are-stored-as-sent', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.every-live-template-becomes-a-document",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "too-many",
+   "title": "A submit carrying every live template makes one document per template, each once",
+   "description": "API twin of qa.flow.intake-submit.every-template-and-several-files (templates half; files need the uploader the callmap lacks). Every paper sent must reach the request as its own document, or legal starts work missing one.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - every template",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       },
+       {
+        "templateKey": "one-way-nda",
+        "whose": "clavia",
+        "name": "One-way NDA"
+       },
+       {
+        "templateKey": "msa-short",
+        "whose": "clavia",
+        "name": "Master Services Agreement — short form"
+       },
+       {
+        "templateKey": "dpa",
+        "whose": "clavia",
+        "name": "Data Processing Addendum"
+       },
+       {
+        "templateKey": "order-form",
+        "whose": "clavia",
+        "name": "Order Form"
+       },
+       {
+        "templateKey": "non-renewal",
+        "whose": "clavia",
+        "name": "Notice of Non-renewal"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.papers": 6
+      },
+      "matches": {
+       "$.papers[0].documentId": "^e_",
+       "$.papers[5].documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 6
+      },
+      "contains": {
+       "$.rows": "Notice of Non-renewal"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the create answer lists 6 papers, each with a documentId",
+    "stored: the request has exactly 6 documents, one per live template",
+    "fail if: a paper has no document, a paper makes two documents, or the count is not 6"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.each-document-is-its-own-call",
+     "quote": "carry on through the rest when one call fails"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.each-document-is-its-own-call",
+     "quote": "Only Published templates, each from its last published version"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - every-live-template-becomes-a-document', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.two-submits-at-once-get-two-numbers",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "same-time",
+   "title": "Two requesters who submit at the same moment get two different numbers, each stored on its own request",
+   "description": "API twin of qa.flow.intake-submit.two-people-submit-at-once-get-two-numbers. The number is claimed from one stored counter; two racing claims must end with their own numbers, never a shared one.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "parallel": [
+      {
+       "as": "actor.requester",
+       "call": "request.create",
+       "params": {
+        "title": "QA test only - intake-submit - ${run} - 12 A",
+        "type": "NDA",
+        "source": "form",
+        "paper": "ours",
+        "papers": [
+         {
+          "templateKey": "mutual-nda",
+          "whose": "clavia",
+          "name": "Mutual NDA"
+         }
+        ]
+       },
+       "save": {
+        "a": "$.id",
+        "na": "$.number"
+       },
+       "expect": {
+        "ok": true,
+        "matches": {
+         "$.number": "^RQ-[0-9]+$"
+        }
+       }
+      },
+      {
+       "as": "actor.requester-2",
+       "call": "request.create",
+       "params": {
+        "title": "QA test only - intake-submit - ${run} - 12 B",
+        "type": "NDA",
+        "source": "form",
+        "paper": "ours",
+        "papers": [
+         {
+          "templateKey": "mutual-nda",
+          "whose": "clavia",
+          "name": "Mutual NDA"
+         }
+        ]
+       },
+       "save": {
+        "b": "$.id",
+        "nb": "$.number"
+       },
+       "expect": {
+        "ok": true,
+        "matches": {
+         "$.number": "^RQ-[0-9]+$"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request.get",
+     "params": {
+      "request_key": "${na}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.id": "${a}"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request.get",
+     "params": {
+      "request_key": "${nb}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.id": "${b}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${a}"
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${b}"
+     }
+    }
+   ],
+   "expected": [
+    "api: both creates answer a number RQ-<n>",
+    "stored: the number answered to A reads back request A, and the number answered to B reads back request B, so the two numbers differ",
+    "fail if: both requests share a number, or a number reads back the other request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-number-comes-from-a-stored-counter",
+     "quote": "and the value its own claim returned"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.three-lost-claims-end-the-run",
+     "quote": "read the counter again and claim again, up to three times in all"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: two requests titled 'QA test only - intake-submit - <run> - 12 A' and '12 B', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.a-legal-admin-holds-what-they-submit",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "who-may",
+   "title": "A request a legal admin submits for themselves is stored with them as its owner and no routing rule named",
+   "description": "API twin of qa.access.intake-submit.a-legal-admin-submits-and-holds-it: the stored half. A request legal raises is theirs from the moment it exists and never waits in Unassigned.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.legal-admin has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "user.whoami",
+     "params": {},
+     "save": {
+      "me": "$.user.id",
+      "myname": "$.user.name"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - admin holds",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.assignee": "${me}",
+       "$.row.assigneeName": "${myname}"
+      },
+      "absent": [
+       "$.row.ruleName"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the legal admin's create answers a number",
+    "stored: the request's assignee is the legal admin's own user key and assigneeName their name, and ruleName is empty",
+    "fail if: the owner is empty or somebody else, or a routing rule is named on the row"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+     "quote": "store the request with that person as its owner, naming them in both the owner's key and the owner's name"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing",
+     "quote": "run no routing rule over it at all"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - a-legal-admin-holds-what-they-submit', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.a-submitted-request-refuses-a-card-change",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "after",
+   "title": "Once a request is with legal, a card change from the chat is refused naming its number, and nothing changes",
+   "description": "API twin of qa.flow.intake-submit.a-sent-draft-card-reads-as-text: the refusal and the stored half. A conversation left open must not rewrite a request a lawyer already has.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - stark",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ],
+      "counterpartyName": "QA test only Stark"
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.update-draft-card",
+     "params": {
+      "requestId": "${rid}",
+      "fields": {
+       "counterpartyName": "QA test only Changed"
+      }
+     },
+     "expect": {
+      "ok": false,
+      "contains": {
+       "$.error": "${num}"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.counterpartyName": "QA test only Stark"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the card change is refused and the refusal names RQ-<n>",
+    "stored: the request's counterpartyName is still 'QA test only Stark'",
+    "fail if: the change is accepted, the refusal does not name the number, or the counterparty changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft.r.a-request-that-has-gone-to-legal-is-refused",
+     "quote": "refuse with the request's number and the fact that legal has it now"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand",
+     "quote": "refuse the change from anybody else and on a request already submitted"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - a-submitted-request-refuses-a-card-change', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.the-submitter-is-copied-from-who-is-signed-in",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "ripple",
+   "title": "The new request's submitter and its submit line hold the signed-in requester's own key and name",
+   "description": "API twin of qa.access.intake-submit.the-submitter-is-copied-from-who-is-signed-in: the stored half. The run copies the caller's handle onto the request and into the line, so the record says who really asked.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "read": "user.whoami",
+     "params": {},
+     "save": {
+      "me": "$.user.id",
+      "myname": "$.user.name"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - submitter",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.submitter.userId": "${me}",
+       "$.row.submitter.name": "${myname}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[ev=submit].who.name": "${myname}",
+       "$.rows[ev=submit].who.userId": "${me}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the request's submitter.userId is the requester's user key and submitter.name their name",
+    "stored: the submit line's who holds the same name and key, as values on the line",
+    "fail if: the submitter or the submit line names anybody else or is empty"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request~legal-request.l.submitter",
+     "quote": "takes the signed-in person's handle from the run context and copies it onto the request it makes"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request~legal-activity.l.who",
+     "quote": "whoever the run is acting as is copied into each of the two lines rather than pointed at"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - the-submitter-is-copied-from-who-is-signed-in', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.the-submit-line-is-recorded-as-the-submitter",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "history",
+   "title": "A form submit opens the thread with the submit line, recorded as the lawyer who submitted",
+   "description": "API twin of qa.flow.intake-submit.form-submit-writes-the-submit-line-naming-the-file (template half; naming a file needs the uploader the callmap lacks). The first line is the record of who asked.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "user.whoami",
+     "params": {},
+     "save": {
+      "me": "$.user.id",
+      "myname": "$.user.name"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - submit line",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[-1].ev": "submit",
+       "$.rows[-1].who.name": "${myname}",
+       "$.rows[-1].requestId": "${rid}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the oldest activity line of the new request has ev submit, its who.name is the lawyer's name and it carries the request's id",
+    "fail if: the first line is not the submit line, names nobody or somebody else"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+     "quote": "a submitted line recorded as the submitter, naming the files that came with it"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-a-request-legal-raises-is-not-routed"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - the-submit-line-is-recorded-as-the-submitter', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.a-requester-may-submit-and-read-it-back",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "who-may",
+   "title": "A requester may submit a request, it is stored new with a number, and they can read it back by that number",
+   "description": "who_may names actor.requester for this action. The requester must get a stored request with a number, at the opening status, that their own read finds.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - requester may",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.id": "${rid}",
+       "$.row.status": "new",
+       "$.row.source": "form",
+       "$.row.stage": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the requester's create is accepted with a number RQ-<n> and no error",
+    "stored: the requester's own read of RQ-<n> finds that request, at status new, stage 0 and source form",
+    "fail if: the create is refused, or the requester cannot read back the request they made, or its status is not new"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.reads-the-type-and-the-path",
+     "quote": "store the request at the first rung with the opening status"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger",
+     "quote": "refuse a caller that files for somebody who is not themselves unless that caller is allowed to file for others"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - a-requester-may-submit-and-read-it-back', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.a-junior-lawyer-holds-what-they-submit",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "who-may",
+   "title": "A junior lawyer who submits a request holds it at once: owner key and name are theirs, and no rule is named",
+   "description": "Anybody holding the Legal access side role is on the legal team, whatever their level. A junior lawyer's own request must not wait in Unassigned.",
+   "actor": "actor.lawyer-junior",
+   "preconditions": [
+    "actor.lawyer-junior has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer-junior",
+     "read": "user.whoami",
+     "params": {},
+     "save": {
+      "me": "$.user.id",
+      "myname": "$.user.name"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer-junior",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - junior holds",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer-junior",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.assignee": "${me}",
+       "$.row.assigneeName": "${myname}"
+      },
+      "absent": [
+       "$.row.ruleName"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the request's assignee is the junior lawyer's user key and assigneeName their name, and ruleName is empty",
+    "fail if: the owner is empty or somebody else, or a routing rule is named"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+     "quote": "a lawyer or a legal admin who raises a request holds it from the moment it exists"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+     "quote": "holding the Legal access side role"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - a-junior-lawyer-holds-what-they-submit', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.a-requester-may-not-file-for-somebody-else",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "not-allowed",
+   "title": "A requester who names somebody else as the submitter is refused and nothing is stored",
+   "description": "The run must refuse a caller filing for somebody who is not themselves unless that caller may file for others. Who may file for others is not listed; a requester filing for a stranger is the plainest case of one who may not.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - for somebody else",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ],
+      "submitterName": "QA test only Somebody Else",
+      "submitterEmail": "qa-test-only@example.invalid"
+     },
+     "save": {
+      "rid": "$.id"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request.list",
+     "params": {
+      "where": [
+       {
+        "property": "properties.title",
+        "filter": {
+         "operator": "EQUAL",
+         "value": "QA test only - intake-submit - ${run} - for somebody else"
+        }
+       }
+      ],
+      "sort": [
+       {
+        "field": "createdTime",
+        "order": "DESC"
+       }
+      ],
+      "search": "{}",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the create naming another submitter is refused",
+    "stored: a legal admin's list read finds 0 requests with that title",
+    "fail if: the create is accepted, or a request with that title is stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger",
+     "quote": "refuse a caller that files for somebody who is not themselves unless that caller is allowed to file for others"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - a-requester-may-not-file-for-somebody-else', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.a-card-change-naming-no-draft-is-refused",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "empty-input",
+   "title": "A card change that names no draft and comes from no chat is refused, saying what it wanted",
+   "description": "A call with neither a draft nor a chat must not pick up anybody's row; it is refused and says which of the two it wanted.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.update-draft-card",
+     "params": {
+      "fields": {
+       "purpose": "QA test only - intake-submit - no draft"
+      }
+     },
+     "expect": {
+      "ok": false,
+      "matches": {
+       "$.error": "requestId|chat"
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: the call is refused and the refusal names a requestId or a chat",
+    "fail if: the call is accepted or the refusal says nothing about what was missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft.r.one-draft-per-chat",
+     "quote": "refuse and say which of the two it wanted"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.a-card-change-on-a-missing-draft-is-refused",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "not-found",
+   "title": "A card change on a draft id that does not exist is refused with 'no such draft'",
+   "description": "A stale or mistyped draft id must be refused plainly, not create or change anything.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.update-draft-card",
+     "params": {
+      "requestId": "e_000000000000000000000000",
+      "fields": {
+       "purpose": "QA test only - intake-submit - missing"
+      }
+     },
+     "expect": {
+      "ok": false,
+      "contains": {
+       "$.error": "no such draft"
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: the call is refused and its error reads 'no such draft'",
+    "fail if: the call is accepted or the refusal says something else"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft.r.a-request-that-has-gone-to-legal-is-refused",
+     "quote": "refuse by saying there is no such draft"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.submitting-a-request-twice-is-refused-naming-its-number",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "bad-input",
+   "title": "Submitting an already submitted request again is refused naming the number it got, and it keeps that number",
+   "description": "A second submit of the same request (a chat left open, a retried call) must not spend a second number or change the request.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - twice",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.submit-draft",
+     "params": {
+      "requestId": "${rid}"
+     },
+     "expect": {
+      "ok": false,
+      "contains": {
+       "$.error": "${num}"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.number": "${num}",
+       "$.row.status": "new"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the second submit is refused and the refusal names RQ-<n>",
+    "stored: the request still holds number RQ-<n> and status new",
+    "fail if: the second submit is accepted, names no number, or the request's number changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready",
+     "quote": "refuse a draft that has already been submitted by naming the number it got"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - submitting-a-request-twice-is-refused-naming-its-number', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.a-paper-that-cannot-be-made-does-not-stop-the-rest",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "half-way",
+   "title": "When the first paper of a submit cannot be made into a document, the request is stored and the next paper still becomes one",
+   "description": "Each document is its own call. One that fails must not stop the rest or the request; the answer names the paper that failed so the person can be told.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - half way",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "qa-test-only-no-such-template",
+        "whose": "clavia",
+        "name": "QA test only - intake-submit - no such template"
+       },
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$",
+       "$.papers[0].error": ".+",
+       "$.papers[1].documentId": "^e_"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      },
+      "equals": {
+       "$.rows[0].title": "Mutual NDA"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the create answers a number; its papers list names an error for the first paper and a documentId for Mutual NDA",
+    "stored: the request has exactly 1 document, Mutual NDA",
+    "fail if: the request is not stored, Mutual NDA is missing, or the failed paper is not named in the answer"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.each-document-is-its-own-call",
+     "quote": "carry on through the rest when one call fails"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-each-document-is-its-own-call-and-one-failure-does-not-stop-the-rest"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - a-paper-that-cannot-be-made-does-not-stop-the-rest', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.a-template-that-is-not-published-makes-no-document",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "linked-gone",
+   "title": "A submit naming a template that is not published (a draft) makes no document from it, and the request and its other papers are still stored",
+   "description": "Drafts come only from Published templates. A picked template that is no longer offered must not become a document, and must not stop the request.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - unpublished",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "reseller",
+        "whose": "clavia",
+        "name": "Reseller Agreement"
+       },
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      },
+      "absent": [
+       "$.papers[name=Reseller Agreement].documentId"
+      ]
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${rid}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      },
+      "equals": {
+       "$.rows[0].title": "Mutual NDA"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the create answers a number and no documentId for Reseller Agreement",
+    "stored: the request has exactly 1 document, Mutual NDA, and none titled Reseller Agreement",
+    "fail if: a document is made from the draft template, or the request or Mutual NDA is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.each-document-is-its-own-call",
+     "quote": "Only Published templates, each from its last published version"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.each-document-is-its-own-call",
+     "quote": "no longer available, and nothing is raised"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - a-template-that-is-not-published-makes-no-document', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-submit.a-requesters-thread-opens-with-the-submit-line-and-clavias-line",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-submit",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "history",
+   "title": "A requester's new request opens its thread with the submit line recorded as them and a line recorded as Clavia with no handle",
+   "description": "Every new request opens its thread with two lines: one from the submitter and one from Clavia carrying the routing sentence. The Clavia line carries no person's handle.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "read": "user.whoami",
+     "params": {},
+     "save": {
+      "myname": "$.user.name"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-submit - ${run} - two lines",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[ev=submit].who.name": "${myname}",
+       "$.rows[ev=clavia].who.name": "Clavia"
+      },
+      "matches": {
+       "$.rows[ev=clavia].rule": ".+"
+      },
+      "absent": [
+       "$.rows[ev=clavia].who.userId"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the thread holds a line with ev submit whose who.name is the requester's name",
+    "stored: it holds a line with ev clavia whose who.name is Clavia, with a routing sentence and no userId",
+    "fail if: either line is missing, the Clavia line is recorded as a person, or it carries no routing sentence"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+     "quote": "a line recorded as Clavia carrying the routing sentence"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request~legal-activity.l.who",
+     "quote": "the Clavia line carries no handle at all"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: request(s) titled 'QA test only - intake-submit - <run> - a-requesters-thread-opens-with-the-submit-line-and-clavias-line', hard-deleted by the legal admin in cleanup",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "44a61be48",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

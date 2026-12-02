@@ -7,6 +7,12 @@ status: agreed
 
 # The stored legal_template object becomes the real template library, not the browser's own list
 
+> **Replaced in part on 2026-11-26 by [dec.2026-11-26.owner-or-legal-admin-publishes](dec.2026-11-26.owner-or-legal-admin-publishes.md).**
+> Hitansh Chandra answered "Replace both (Recommended)" for the PM team. What still holds from this page:
+> the stored object is the library, and the browser list goes. What ends: a Legal Admin approving a template
+> by making it live. The owner or a Legal Admin publishes, with no approval in this version, and Draft,
+> Published and Archived with published versions replace the `live` flag. The page is kept as the record.
+
 ## 1. Question
 Two lists have stood side by side since this book began: the Templates screens, which keep their
 own list inside the browser and never touch the store, and `legal_template`, a stored object with
@@ -31,7 +37,7 @@ decided_by: Apoorva Ankit
 date: 2026-10-31
 answers: [q.legal-template-who-writes-one]
 changes: [legal-template.conflict.screens-read-another-store, legal-template.s.live, legal-template.s.not-live, legal-template.f.live]
-may_change_if: the Templates screens' own data shape (field editing, paragraph blocks) turns out not to map cleanly onto the nine stored columns, in which case the object's own schema is revisited rather than this choice
+may_change_if: the Templates screens' own data shape (field editing, paragraph blocks) turns out not to map cleanly onto the nine stored columns, in which case the object's own schema is revisited rather than this choice. Its approval half has already changed: dec.2026-11-26.owner-or-legal-admin-publishes replaced it on 2026-11-26
 ```
 
 ## 3. Why

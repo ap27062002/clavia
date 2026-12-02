@@ -136,7 +136,7 @@ of this book holds its id.
 | chat-thread.build-a-renewal-calendar.k.who-may | who-may | chat-thread.build-a-renewal-calendar.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see |
 | chat-thread.build-a-renewal-calendar.k.time | time | chat-thread.build-a-renewal-calendar.r.a-calendar-reply-leads-with-what-is-about-to-bite |
 | chat-thread.build-a-renewal-calendar.k.empty-input | empty-input | q.chat-thread-build-a-renewal-calendar-no-dates |
-| chat-thread.build-a-renewal-calendar.k.deleted-link | deleted-link | q.chat-thread-a-job-input-is-gone |
+| chat-thread.build-a-renewal-calendar.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
 | chat-thread.build-a-renewal-calendar.k.read-cap | read-cap | q.chat-thread-build-a-renewal-calendar-how-many-contracts |
 | chat-thread.build-a-renewal-calendar.k.input-while-busy | input-while-busy | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.build-a-renewal-calendar.k.outside-value | outside-value | q.chat-thread-build-a-renewal-calendar-email-to-owners |

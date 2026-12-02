@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Where a template's share list is kept",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEngineering answers this. A template and its chat share one list of people. Sharing cannot be built until we know which one holds it.\n\n**Question for the PM**\nA template's list Share and its conversation's chat share are one list. Where is that one list kept?\nA. The conversation's chat share is the list. A template with no conversation gets one at its first share, and the template row keeps nothing.\nB. A list on the template row, copied to the chat share on every change.\nC. Both kept, with the template row as the one that wins.\n\n**Done when**\n- Engineering picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: the conversation's chat share is the list. A template with no conversation gets one at its first share. The template row keeps nothing.\n\n**For the developer**\n- Book question q.legal-template-where-the-share-list-lives, a one-way door\n- Answered by engineering\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-where-the-share-list-lives`\n\nBook text version: 2cb723c38c6d\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "high",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-where-the-share-list-lives"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-where-the-share-list-lives"
+      }
+    ]
+  }
+}

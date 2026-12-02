@@ -348,6 +348,61 @@ export function usePlaybookClauseCounts(playbookKeys: string[]) {
   }
 }
 
+/** The most version rows the published-clause read reads, page after page, before it says it was cut. */
+export const VERSION_COUNT_LIMIT = VERSIONS_LIMIT * 20
+
+/**
+ * The version rows of these playbooks, grouped by playbook key.
+ *
+ * The list's Clauses figure for a row that is not the reader's own counts the clauses of the
+ * published version — the version that reader may open, and the one the Version cell names — so
+ * that figure needs those versions' saved text (obj-lb-playbook.r.the-list-figures, LB-1277). As
+ * with the clause counts, one `IN` read covers every listed playbook, and the rest are read page by
+ * page to the total the first page states, so a playbook with a long history is still counted.
+ * `complete` is false only past `VERSION_COUNT_LIMIT` rows, or when the first page states no total.
+ */
+export function usePlaybookPublishedVersions(playbookKeys: string[]) {
+  const key = playbookKeys.join(',')
+  const where = useMemo<LeafFilter[]>(
+    () =>
+      playbookKeys.length > 0
+        ? [{ property: 'properties.playbook', filter: { operator: 'IN', value: playbookKeys } }]
+        : [],
+    // the joined keys are the real identity; the array is rebuilt every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key],
+  )
+  const object = playbookKeys.length > 0 ? ENTITY.playbookVersion : ''
+  // a fixed order, so no row moves between two pages while they are read
+  const sort = useMemo(() => [{ field: 'id', order: 'ASC' as const }], [])
+  const first = useData<PlaybookVersionRow[]>('playbook-published-versions', 'storage', {
+    object,
+    where,
+    sort,
+    limit: VERSIONS_LIMIT,
+  })
+  const offsets = useMemo(
+    () => restOffsets(first.total, first.hasMore === true, VERSIONS_LIMIT, VERSION_COUNT_LIMIT),
+    [first.total, first.hasMore],
+  )
+  const rest = useStorageChunks<PlaybookVersionRow>({ object, where, sort }, offsets, VERSIONS_LIMIT)
+  const versions = useMemo(() => {
+    const by = new Map<string, PlaybookVersionRow[]>()
+    for (const version of [...(first.data ?? []), ...(rest.rows ?? [])]) {
+      if (!version.playbook) continue
+      by.set(version.playbook, [...(by.get(version.playbook) ?? []), version])
+    }
+    return by
+  }, [first.data, rest.rows])
+  const cut = first.hasMore === true && (first.total === undefined || first.total > VERSION_COUNT_LIMIT)
+  return {
+    versions,
+    complete: !cut,
+    loading: first.loading || rest.loading,
+    error: first.error ?? rest.error,
+  }
+}
+
 /**
  * The offsets of the pages still to read after the first, from the total the first page
  * stated. None when the first page held them all, or when there is no total to read to.

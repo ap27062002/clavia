@@ -63,6 +63,7 @@ const NAV = [
   { id: 'intake',    label: typeof INTAKE_NAME !== 'undefined' ? INTAKE_NAME : 'Requests',    icon: 'intake' },     // what the business asks legal for; to be defined
   { id: 'agents',    label: 'Agents',      icon: 'agents' },     // to be defined (15 Oct): the nav item and an empty page for now
   { id: 'repository', label: 'Repository', icon: 'vault' },   // every signed document (repository.js); it took the Vault's place (12 Nov)
+  { id: 'review-tables', label: 'Review Tables', icon: 'review-tables' },   // ask the same questions of many documents (review-tables.js, 30 Nov design)
   ...(SHOW_SKILLS ? [{ id: 'skills',    label: 'Skills',      icon: 'skills' }] : []),      // how we do a piece of work, written down once (skills.js); off for now
   { id: 'requests',  label: 'Contracts',   icon: 'requests' },   // the module once called Requests; ids and routes keep the old name
   /* hidden for now (16 Oct); the view and #horizon still work */
@@ -2007,7 +2008,8 @@ function openByHash(hash) {
   const art = /^artifact\/(.+)$/.exec(hash);
   if (art) {
     const aid = decodeURIComponent(art[1]);
-    const a = ARTIFACTS[aid] || (typeof pbArtifactById === 'function' ? pbArtifactById(aid) : null);
+    const a = ARTIFACTS[aid] || (typeof pbArtifactById === 'function' ? pbArtifactById(aid) : null)
+      || (typeof tplArtifactById === 'function' ? tplArtifactById(aid) : null);
     /* the link named an artifact and there is none — that is the 404,
        arrived at the way it actually happens */
     if (!a) { go('artifacts'); notFound(); return true; }
@@ -2015,7 +2017,7 @@ function openByHash(hash) {
     hashArtifact = a.id;
     /* a playbook lives in Playbooks, so that is what sits behind it and
        what closing it comes back to */
-    go(a.kind === 'playbook' ? 'playbooks' : 'artifacts');
+    go(a.kind === 'playbook' ? 'playbooks' : a.kind === 'template' ? 'templates' : 'artifacts');
     /* the address of an artifact opens the artifact, not the library with
        something docked beside it — a link somebody sends you should land
        on the thing itself */
@@ -2036,6 +2038,7 @@ function openByHash(hash) {
   /* a playbook's conversation is made when it is first opened, so a link
      to it makes it again */
   if (typeof pbSessionRoute === 'function' && pbSessionRoute(id)) return true;
+  if (typeof tplSessionRoute === 'function' && tplSessionRoute(id)) return true;
   return false;
 }
 
@@ -4277,6 +4280,8 @@ function answer(prompt, pills) {
   /* a conversation working on a playbook is asked about that playbook */
   const onPb = ARTIFACTS[lastArtifactIn()];
   if (onPb?.kind === 'playbook' && typeof playbookTurn === 'function') return playbookTurn(onPb, prompt);
+  /* and one working on a template, about that template (template-chat.js) */
+  if (onPb?.kind === 'template' && typeof templateTurn === 'function') return templateTurn(onPb, prompt);
   /* a conversation building a request answers as the request */
   const onRq = thread?.id?.startsWith('rq-ses-') ? ARTIFACTS[thread.id.slice(7)] : null;
   if ((onRq || onPb)?.kind === 'request' && typeof requestTurn === 'function') return requestTurn(onRq || onPb, prompt);
@@ -13549,6 +13554,7 @@ register('playbooks', playbooksView);
 /* the Repository replaced the Vault: an old #vault or #vault/<id> link opens the Repository list */
 register('vault', () => { MX.vault.open = null; setTimeout(() => go('repository'), 0); return h('div', {}); });
 register('repository', repositoryView);
+register('review-tables', reviewTablesView);
 register('templates', templatesView);
 register('skills', () => { if (!SHOW_SKILLS) { setTimeout(() => go('home'), 0); return h('div', {}); } return skillsView(); });
 register('requests', requestsView);

@@ -617,23 +617,6 @@ body:has(.word-pane .cv-app.word-review),
   color: var(--cv-text-soft);
   font-variant-numeric: tabular-nums;
 }
-.word-rv-row-title[data-analyzing='true'] {
-  background: linear-gradient(
-      90deg,
-      color-mix(in srgb, currentColor 30%, transparent) 40%,
-      currentColor 50%,
-      color-mix(in srgb, currentColor 30%, transparent) 60%
-    )
-    0 0 / 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: word-rv-shimmer 2.4s linear infinite;
-}
-@keyframes word-rv-shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: 0 0; }
-}
 /* the chevron: 12px icon-tertiary, a quarter turn in 150ms as the row opens */
 .word-rv-chevron {
   width: 12px;
@@ -659,9 +642,18 @@ body:has(.word-pane .cv-app.word-review),
   justify-content: center;
   color: #6a6662;
 }
-.word-rv-spinner svg {
+/* a clause still waiting for its verdict: the prototype's row spinner, .jv-rowspin (LB-571,
+   2026-11-17); its title stays as it is, as the prototype's busy row */
+.word-rv-rowspin {
+  box-sizing: border-box;
   width: 14px;
   height: 14px;
+  flex: none;
+  margin-right: 2px;
+  border: 1.8px solid var(--cv-line, #e8e4df);
+  border-top-color: var(--cv-text-soft, #6b6862);
+  border-radius: 50%;
+  animation: word-rv-pspin 0.8s linear infinite;
 }
 /* "View playbook clause": the ghost xs Button without its padding, text-xs medium text-secondary,
    underlined under the pointer */
@@ -684,19 +676,129 @@ body:has(.word-pane .cv-app.word-review),
 .word-rv-link:hover {
   text-decoration: underline;
 }
-/* "Analyzing", the list's own wait: a spinner, then text-sm text-secondary, gap-md */
-.word-rv-analyzing {
+/* The loading card while a playbook is run, as the prototype draws it (review.css "Loading card",
+   .jv-progress2 and the rest; LB-571, 2026-11-17): it takes the pane, centred; a 420px card with
+   the document, a sliding bar and the three steps (RunProgressCard.tsx). */
+.word-rv-progress {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+.word-rv-progress-card {
+  box-sizing: border-box;
+  width: min(420px, 100%);
+  padding: 22px 22px 18px;
+  border: 1px solid var(--cv-line, #e8e4df);
+  border-radius: 16px;
+  background: var(--cv-surface, #ffffff);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+  color: var(--cv-text, #1a1a18);
+}
+.word-rv-progress-doc {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  line-height: 20px;
-  color: #4a4745;
+  gap: 12px;
 }
-.word-rv-analyzing svg {
-  width: 14px;
-  height: 14px;
-  color: #6a6662;
+.word-rv-progress-docic {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  background: #f6f5f2;
+  color: var(--cv-text-soft, #6b6862);
+}
+.word-rv-progress-t {
+  min-width: 0;
+}
+.word-rv-progress-eyebrow {
+  margin: 0 0 1px;
+  font-size: 12px;
+  color: var(--cv-text-faint, #9a968e);
+}
+.word-rv-progress-t b {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.word-rv-progress-bar {
+  height: 3px;
+  margin: 18px 0 16px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #f6f5f2;
+}
+.word-rv-progress-fill {
+  width: 35%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--cv-text, #1a1a18);
+  animation: word-rv-pslide 1.3s ease-in-out infinite;
+}
+@keyframes word-rv-pslide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.word-rv-progress-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.word-rv-progress-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--cv-text-faint, #9a968e);
+  transition: color 0.2s;
+}
+.word-rv-progress-steps li[data-state='on'] {
+  color: var(--cv-text, #1a1a18);
+}
+.word-rv-progress-steps li[data-state='done'] {
+  color: var(--cv-text-soft, #6b6862);
+}
+.word-rv-progress-st {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--cv-line, #e8e4df);
+}
+.word-rv-progress-steps li[data-state='done'] .word-rv-progress-st {
+  background: #ddf2e3;
+  color: #1a8a3f;
+  box-shadow: none;
+}
+.word-rv-progress-steps li[data-state='on'] .word-rv-progress-st {
+  box-shadow: none;
+}
+.word-rv-progress-spin {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--cv-line, #e8e4df);
+  border-top-color: var(--cv-text, #1a1a18);
+  border-radius: 50%;
+  animation: word-rv-pspin 0.7s linear infinite;
+}
+@keyframes word-rv-pspin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-rv-progress-fill,
+  .word-rv-progress-spin {
+    animation-duration: 3s;
+  }
 }
 
 /* ClauseDetail: gap-lg pb-lg pt-xs ps-9 pe-md; the reasoning gap-md; the summary text-sm on
@@ -884,24 +986,49 @@ button.word-rv-chip:disabled { opacity: 0.7; pointer-events: none; }
   color: #079455;
   text-decoration-line: underline;
 }
+/* the wording being rewritten breathes until the new one lands, as the prototype's
+   .jv-sbody.jv-rewriting (LB-571, 2026-11-17) */
 .word-rv-redline[data-rewriting='true'] {
-  position: relative;
+  animation: word-rv-airewrite 1.1s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+@keyframes word-rv-airewrite {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.35; }
+}
+/* Edit with AI at work: the prototype's busy pill (.jv-aipill.jv-busy) in the foot where the
+   button stood, the quill working and "Rewriting", Apply still beside it (LB-571, 2026-11-17) */
+.word-rv-ai-busy {
+  display: flex;
+  box-sizing: border-box;
+  height: 30px;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 10px;
+  border-radius: 999px;
+  background: var(--cv-surface, #ffffff);
+  box-shadow: inset 0 0 0 1px var(--cv-line-strong, #d8d3cc);
+  font-size: 13px;
+  color: var(--cv-text-soft, #6b6862);
+}
+.word-rv-ai-busy .cq {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.word-rv-ai-busy .cq svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.word-rv-ai-busy-w {
+  min-width: 0;
+  flex: 1;
   overflow: hidden;
-  opacity: 0.5;
-}
-.word-rv-redline[data-rewriting='true']::after {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 40%;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, #ffffff 80%, transparent), transparent);
-  animation: word-rv-sweep 1.3s ease-in-out infinite;
-}
-@keyframes word-rv-sweep {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(260%); }
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* the foot: with Edit with AI min-h-9, border-t border-tertiary, py-[3px] ps-md pe-sm; without
    it min-h-[41px], py-sm ps-[14px] pe-sm; gap-md either way */
@@ -1722,16 +1849,10 @@ body:has(.word-rv-sheet) [data-slot='sheet-overlay'] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word-rv-row-title[data-analyzing='true'],
-  .word-rv-redline,
+  .word-rv-redline:not([data-rewriting='true']),
   .word-rv-refine,
-  .word-cp-menu.word-rv-filter-menu,
-  .word-rv-redline[data-rewriting='true']::after {
+  .word-cp-menu.word-rv-filter-menu {
     animation: none;
-  }
-  .word-rv-row-title[data-analyzing='true'] {
-    background: none;
-    -webkit-text-fill-color: currentColor;
   }
   .word-rv-chevron {
     transition: none;

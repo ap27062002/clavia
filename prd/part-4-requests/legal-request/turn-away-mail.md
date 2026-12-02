@@ -123,8 +123,8 @@ sources:
 
 Today such a mail is a general ask: Clavia finds nothing for it and offers to raise a request (feat.intake-channels.scope.when-clavia-cannot-answer). That stands until the question is answered.
 
-#### legal-request.turn-away-mail.r.who-to-ask-instead · Who to ask instead is named by team, from the mail's words
-**When** Clavia replies that a mail is not a legal matter, **the system shall** name the team the ask belongs to (such as IT, HR, Finance or Facilities), read from the mail's words, with no person's name and no address.
+#### legal-request.turn-away-mail.r.who-to-ask-instead · Who to ask instead: the team when the mail plainly says it, else the person's manager or the relevant team, never a guess
+**When** Clavia replies that a mail is not a legal matter, **the system shall** say that legal does not handle it, name the team it belongs to (such as IT, HR, Finance or Facilities) only when the mail's words make it plain, and otherwise suggest the person checks with their manager or the relevant team; **shall** never guess, and **shall** give no person's name and no address it was not given.
 
 ```rule
 id: legal-request.turn-away-mail.r.who-to-ask-instead
@@ -132,18 +132,19 @@ ears: event
 uses: [legal-request.f.detail]
 cases: [outside-value]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-12-01.emails-are-plain-and-written-freely
 questions: [q.legal-request-mail-who-to-ask-instead]
 level: edge
 examples: [legal-request.turn-away-mail.x.ken-asks-about-his-laptop]
-proofs: []
+proofs: [proof.a-laptop-mail-is-turned-away-from-the-not-legal-template]
 sources:
   - pm:request-2026-11-24-intake-by-email.md "Clavia replies saying who to ask instead."
+  - pm:request-2026-12-01-plain-email-format.md "If Clavia doesn't know who handles something, say legal doesn't handle it and suggest the person checks with their manager or the relevant team."
 ```
 
-#### legal-request.turn-away-mail.r.made-from-its-template · The turn-away reply is made from the not-legal template
-**When** Clavia turns away a mail that is not a legal matter, **the system shall** make the reply from the template kind.intake-mail-template.not-legal.
+#### legal-request.turn-away-mail.r.made-from-its-template · The turn-away reply is written by Clavia in the plain email format
+**When** Clavia turns away a mail that is not a legal matter, **the system shall** write the one reply itself, in the plain email format (legal-request.post-request-created-message.r.every-mail-is-made-from-a-template), with no template.
 
 ```rule
 id: legal-request.turn-away-mail.r.made-from-its-template
@@ -152,17 +153,17 @@ uses: [legal-request.f.thread]
 cases: [outside-value]
 states: []
 status: decided
-decision: dec.2026-11-24.a-mail-from-outside-the-company-is-taken-as-in-slack
+decision: dec.2026-12-01.emails-are-plain-and-written-freely
 questions: []
 feature: feat.intake-channels.scope.mail-templates
 examples: [legal-request.turn-away-mail.x.ken-asks-about-his-laptop]
 proofs: []
 sources:
-  - pm:request-2026-11-24-intake-by-email.md "one template for each kind of email"
+  - pm:request-2026-12-01-plain-email-format.md "It is not a list of fixed email types or templates to pick from."
   - pm:answers.md "same as slack"
 ```
 
-The outside-sender template is no longer used (kind.intake-mail-template.outside-sender, removed).
+The outside-sender situation is no longer used (kind.intake-mail-template.outside-sender, removed).
 
 ## 3. Examples
 
@@ -189,7 +190,7 @@ given:
   - Ken (ken@acme.example) is in the company
 when: Ken mails legal@acme.example "My laptop will not start, who can fix it?"
 then:
-  - Ken gets one reply, made from the not-legal template, saying this is one for IT, with no name or address
+  - Ken gets one plain email, written by Clavia, saying legal does not handle this and it is one for IT, with no name or address
   - read back: the Intake list shows no new request, and Ken's thread holds no offer to raise one
 proof: none
 ```
@@ -289,6 +290,6 @@ default_if_no_answer: it names the team, such as IT, HR, Finance or Facilities, 
 door: two-way
 level: edge
 who: the PM, Aashima Chopra
-status: open
-answer: none
+status: answered
+answer: settled by Nishtha Sharma's doc of 2026-12-01 - pm:request-2026-12-01-plain-email-format.md "Don't guess about things outside legal": the team when the mail plainly says it, else the manager or the relevant team. Carried by dec.2026-12-01.emails-are-plain-and-written-freely
 ```

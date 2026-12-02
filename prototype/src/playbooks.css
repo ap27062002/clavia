@@ -3,7 +3,7 @@
    Three positions carry the only colour: green for where we start,
    red for what we will not accept, amber for where we can move to.
    Everything else is ink on paper.
-================================================================ */
+ ================================================================ */
 :root {
   --pos-preferred: #2F6B45;  --pos-preferred-bg: #E1EDE4;
   --pos-walkaway:  #B4472F;  --pos-walkaway-bg:  #F1E2DC;
@@ -26,7 +26,7 @@
 
 /* ================================================================
    The list — the whole width, a table you scan
-================================================================ */
+ ================================================================ */
 .pb {
   width: 100%;
   padding: 34px 40px 72px;
@@ -163,6 +163,7 @@
 .pb-st-ic svg { width: 14px; height: 14px; display: block; }
 .pb-st[data-st="live"] .pb-st-ic { color: #3A8457; }
 .pb-st[data-st="draft"] .pb-st-ic { color: #C28A1E; }
+.pb-st[data-st="approval"] .pb-st-ic { color: #4F78C4; }
 .pb-st[data-st="archived"] { color: var(--text-soft); }
 .pb-st[data-st="archived"] .pb-st-ic { color: #B5B0A7; }
 
@@ -422,7 +423,7 @@
    A playbook, as an artifact (playbook-view.js)
    An index down the left; one sheet in the middle on a quiet ground;
    every clause laid out as its positions, each in its own card.
-================================================================ */
+ ================================================================ */
 .deck-view[data-kind="playbook"] .artifact-shell { container-type: inline-size; }
 .artifact-shell > .pbv { min-height: 0; overflow: hidden; }
 .pbv {

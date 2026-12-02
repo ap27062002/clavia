@@ -2,29 +2,22 @@
 // (request-2026-10-31-composer-plus-menu; www carbon MessageInput AddAttachmentAndTools, and
 // the Homepage composer's addAttachments action in ua-enterprise-chat.json):
 //
-// - FILES: the 34 types its Homepage accepts, many at once, at most 30 to a message, 50 MB a
-//   file and 7 MB an image, readable by every user of the app (fileVisibility ALL_USERS).
+// - FILES: any type, many at once (dec.2026-11-28.an-upload-takes-any-type-under-a-size-ceiling),
+//   at most 30 to a message, 50 MB a file and 7 MB an image until engineering names the ceiling, readable by every user of the app (fileVisibility ALL_USERS).
 //   Each goes up the moment it is picked; the message cannot be sent while one is still going
 //   up or one failed.
 // - A FOLDER: every top-level folder picked becomes one `<folder>.zip` of the files in it that
-//   are of an accepted type; the system files are dropped without a word, the others are
-//   named as skipped; a folder left empty or over 50 MB is dropped.
+//   are not system files, which are dropped without a word; a folder left empty or over 50 MB is
+//   dropped. The zip keeps each file's path with the folder's name first and holds no folder
+//   entries, as the enterprise chat's stored fflate zip; it counts as one file of the 30.
 // - TOOLS: Deep Research stays on until taken off, and travels with the message as
 //   `defaultTools`, the enterprise chat's create-case parameter.
 //
 // Pure, so every rule is asserted in ./composerAttachments.test.ts.
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { saveFromUrl } from '@/lib/saveFile'
-
-/** The Homepage composer's `supportedFileTypes`, in its order. */
-export const ACCEPTED_FILE_TYPES = [
-  '.pdf', '.doc', '.docx', '.ppt', '.pptx', '.xlsx', '.xls', '.csv', '.odt', '.txt', '.md', '.html', '.htm',
-  '.json', '.xml', '.rtf', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.heic', '.heif', '.tif', '.tiff', '.svg',
-  '.mp3', '.wav', '.mp4', '.mov', '.zip', '.py', '.java', '.c', '.js',
-] as const
-
-/** What the file picker is told to accept, as the composer joins it. */
-export const ACCEPT = ACCEPTED_FILE_TYPES.join(', ')
+import type { CopiedFile } from './cloudDrives'
+import type { CreateType } from './plusMenu'
 
 /** At most this many files on one message, those already attached included. */
 export const MAX_FILES = 30
@@ -42,8 +35,6 @@ const extOf = (name: string) => {
   const i = name.lastIndexOf('.')
   return i < 0 ? '' : name.slice(i).toLowerCase()
 }
-
-export const isAccepted = (name: string) => (ACCEPTED_FILE_TYPES as readonly string[]).includes(extOf(name))
 
 /** A file's own limit, in MB: images have the smaller one. */
 export const limitMbOf = (file: { type: string }) => (file.type.startsWith('image/') ? MAX_IMAGE_MB : MAX_FILE_MB)
@@ -63,14 +54,12 @@ export interface Refusal {
 export function checkFiles<F extends { name: string; size: number; type: string }>(
   picked: readonly F[],
   alreadyAttached: number,
-  opts: { skipTypeCheck?: boolean } = {},
 ): { take: F[]; refused: Refusal[] } {
   const take: F[] = []
   const refused: Refusal[] = []
+  // any type is taken; only the size and the count turn a file away
   for (const f of picked) {
-    if (!opts.skipTypeCheck && !isAccepted(f.name)) {
-      refused.push({ name: f.name, reason: `Selected file type not allowed, allowed file types are ${ACCEPT}` })
-    } else if (f.size > limitMbOf(f) * MB) {
+    if (f.size > limitMbOf(f) * MB) {
       refused.push({ name: f.name, reason: `File size exceeds the maximum allowed size i.e ${limitMbOf(f)} MB` })
     } else if (alreadyAttached + take.length >= MAX_FILES) {
       refused.push({ name: f.name, reason: `Maximum number of files exceeded, allowed only ${MAX_FILES} files` })
@@ -115,6 +104,55 @@ export function sendHeld(files: readonly Pick<UploadedFile, 'status'>[]): 'uploa
   return undefined
 }
 
+// ─── stored copies ────────────────────────────────────────────────────────
+// A file already in chat storage when it reaches the box (a cloud drive's copy, a Repository
+// document) rides as the same chip as a disk upload, with no second upload
+// (chat-thread.attach-context.r.every-attachment-is-the-same-chip).
+
+/** A stored copy as an upload that already finished: its link is the URL, its key the source. */
+export function storedChip(id: string, copied: CopiedFile, fallbackName: string): UploadedFile {
+  const url = copied.link!
+  const type = copied.mimeType || ''
+  return {
+    id,
+    name: copied.name || fallbackName,
+    size: copied.size ?? 0,
+    type,
+    status: 'success',
+    progress: 100,
+    url,
+    ...(type.startsWith('image/') ? { previewUrl: url } : {}),
+    ...(copied.source ? { key: copied.source } : {}),
+  }
+}
+
+/** A chip held while its copy runs: it takes its slot at once and holds Send until it lands. */
+export function pendingChip(id: string, name: string): UploadedFile {
+  return { id, name, size: 0, type: '', status: 'uploading', progress: 0 }
+}
+
+/**
+ * Finished copies for their held chips. The count was taken when each was held; the size rule is
+ * read here, from the copy's own size and type, in the disk upload's words. A copy whose chip was
+ * removed meanwhile is neither landed nor refused.
+ */
+export function landCopies(
+  held: readonly Pick<UploadedFile, 'id'>[],
+  done: readonly { id: string; file: CopiedFile; name: string }[],
+): { land: UploadedFile[]; refused: (Refusal & { id: string })[] } {
+  const still = new Set(held.map((f) => f.id))
+  const land: UploadedFile[] = []
+  const refused: (Refusal & { id: string })[] = []
+  for (const d of done) {
+    if (!still.has(d.id)) continue
+    const chip = storedChip(d.id, d.file, d.name)
+    const [r] = checkFiles([chip], 0).refused
+    if (r) refused.push({ ...r, id: d.id })
+    else land.push(chip)
+  }
+  return { land, refused }
+}
+
 // ─── folders ──────────────────────────────────────────────────────────────
 
 /** Files a folder carries that nobody meant to send; dropped without a word. */
@@ -123,31 +161,45 @@ export const isSystemFile = (name: string) =>
 
 export interface FolderPlan<F> {
   folder: string
-  /** each kept file with its path inside the folder */
+  /** each kept file with its whole path from the folder picked, the folder's own name first,
+   *  so the zip opens to the folder (the enterprise chat's zip entries) */
   files: { path: string; file: F }[]
   skipped: string[]
 }
 
+/** A picked file's path from the folder picked, leading slashes off; undefined for a loose file. */
+const relPathOf = (f: { webkitRelativePath?: string; relativePath?: string | null }) => {
+  const rel = f.relativePath || f.webkitRelativePath
+  return rel ? rel.replace(/^\/+/, '') : undefined
+}
+
 /**
- * The picked files of a folder upload, one plan per top-level folder (zipFolders.ts): the
- * files of an accepted type are kept, system files dropped, the rest named as skipped. A
- * folder with nothing kept, or over the file limit in total, is left out.
+ * The picked files of a folder upload, as the enterprise chat splits them (Copilot chunk EZ/CZ):
+ * a file with no folder path goes up as itself; the rest make one plan per top-level folder, every
+ * file kept but the system files, which are dropped. A folder with nothing kept, or over the file
+ * limit in total, is left out without a word.
  */
-export function planFolders<F extends { name: string; size: number; webkitRelativePath: string }>(picked: readonly F[]): FolderPlan<F>[] {
+export function planFolders<F extends { name: string; size: number; webkitRelativePath?: string; relativePath?: string | null }>(
+  picked: readonly F[],
+): { loose: F[]; folders: FolderPlan<F>[] } {
+  const loose: F[] = []
   const by = new Map<string, FolderPlan<F>>()
   for (const f of picked) {
-    const rel = f.webkitRelativePath || f.name
-    const [top, ...rest] = rel.split('/')
-    const folder = rest.length ? top! : ''
+    const path = relPathOf(f)
+    if (!path) {
+      loose.push(f)
+      continue
+    }
+    const folder = path.split('/')[0]!
     const plan = by.get(folder) ?? { folder, files: [], skipped: [] }
     by.set(folder, plan)
     if (isSystemFile(f.name)) continue
-    if (!isAccepted(f.name)) plan.skipped.push(f.name)
-    else plan.files.push({ path: rest.length ? rest.join('/') : f.name, file: f })
+    plan.files.push({ path, file: f })
   }
-  return [...by.values()].filter(
-    (p) => p.folder && p.files.length && p.files.reduce((n, x) => n + x.file.size, 0) <= MAX_FILE_MB * MB,
+  const folders = [...by.values()].filter(
+    (p) => p.files.length && p.files.reduce((n, x) => n + x.file.size, 0) <= MAX_FILE_MB * MB,
   )
+  return { loose, folders }
 }
 
 /** The note under a folder's zip: "12 files · 2 skipped" (common:Uppy.FolderFileCount…). */
@@ -156,11 +208,12 @@ export function folderNote(kept: number, skipped: number): string {
   return skipped ? `${files} · ${skipped} skipped` : files
 }
 
-/** Its tooltip: up to ten of the names left out. */
+/** Its tooltip: up to ten of the names left out, then "+N" (common:Uppy.FolderSkippedFiles). */
 export function skippedNote(names: readonly string[]): string | undefined {
   if (!names.length) return undefined
-  const shown = names.slice(0, 10).join(', ')
-  return `Not added (unsupported type): ${names.length > 10 ? `${shown}, …` : shown}`
+  const shown = names.slice(0, 10)
+  const more = names.length - shown.length
+  return `Not added (unsupported type): ${more ? `${shown.join(', ')}, +${more}` : shown.join(', ')}`
 }
 
 // ─── how a file looks ─────────────────────────────────────────────────────
@@ -271,33 +324,36 @@ export function sentFilesLayout(files: readonly SentFile[]): { tiles: boolean; u
 
 // ─── tools ────────────────────────────────────────────────────────────────
 
-export type ComposerTool = 'deepResearch'
+export type ComposerTool = 'webSearch' | 'deepResearch'
 
 export const TOOL_LABEL: Record<ComposerTool, { menu: string; pill: string }> = {
-  deepResearch: { menu: 'Deep Research', pill: 'Research' },
+  webSearch: { menu: 'Web search', pill: 'Web search' },
+  deepResearch: { menu: 'Deep research', pill: 'Research' },
 }
 
 /**
  * Which tools the menu offers for an agent, by its standard-action records (name → enabled),
- * as toolDefinitions.ts decides: Deep Research stays on unless a record turns it off. Its
- * other tools (Create Image and the rest) are not wanted here.
+ * in the prototype's order: Web search, then Deep research
+ * (chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag). Deep Research stays on unless a record
+ * turns it off, as toolDefinitions.ts decides; Web search shows only when the agent has its record
+ * switched on. Its other tools (Create Image and the rest) are not wanted here.
  */
 export function toolsOffered(records: Readonly<Record<string, boolean>> | undefined): ComposerTool[] {
   if (!records) return []
   const out: ComposerTool[] = []
+  if (records.webSearch === true) out.push('webSearch')
   if (records.deepResearch !== false) out.push('deepResearch')
   return out
 }
 
 /**
  * The create-case `defaultTools` for the tools that are on (getCreateCaseParams.ts): absent
- * while none is, so a plain message asks for what it always did. Web search is off on the
- * enterprise chat's Homepage composer, so it goes as false.
+ * while none is, so a plain message asks for what it always did.
  */
 export function defaultToolsOf(on: ReadonlySet<ComposerTool>) {
   if (!on.size) return undefined
   return {
-    webSearch: false,
+    webSearch: on.has('webSearch'),
     deepResearch: on.has('deepResearch'),
     documentVision: false,
     enableKnowledge: false,
@@ -311,6 +367,22 @@ export interface ComposerExtra {
   defaultTools?: NonNullable<ReturnType<typeof defaultToolsOf>>
   /** the skills picked with "/" for this message, by record id (LB-870) */
   skillIds?: string[]
+  /** the resources tagged with @ or the Source picker, for the agent to read by type and id
+   *  (chat-thread.tag-in-an-ask); people are not here */
+  mentions?: ReferenceMention[]
+  /** the model New Chat's picker chose for this message (LB-1562); absent for Auto, the agent's default */
+  modelId?: string | null
+  /** a Create chip on this message: the kind, sent as the platform's messageContext.create.type
+   *  (LB-1750); absent when no Create chip is on the message */
+  create?: CreateType
+}
+
+/** A tagged resource as the copilot's send carries it (`referenceMentions`, sent as `mentions`). */
+export interface ReferenceMention {
+  /** PLAYBOOK, TEMPLATE or ARTIFACT: the types the agent's `read_mentioned_item` reads */
+  type: string
+  id: string
+  metadata: { name: string; [key: string]: unknown }
 }
 
 // ─── on a sent message ────────────────────────────────────────────────────

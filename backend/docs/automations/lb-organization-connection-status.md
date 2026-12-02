@@ -5,7 +5,7 @@ name: "Settings › Connectors reads the organization's connections (LB | Organi
 summary: "One callable automation answers whether the organization's DocuSign, SharePoint and (old) Outlook connections, named on the settings row, exist and are active: true or false only, never a token or an id. Data source e_6afb019428ac06493f1d47a8."
 entities: [{"kind":"automation","name":"LB | Organization connection status"}]
 planIds: []
-updatedAt: "2026-11-16T17:30:00.000Z"
+updatedAt: "2026-12-01T12:00:00.000Z"
 ---
 ## What it does
 `LB | Organization connection status` (6afb01241a8e6965e9e8573d, version 2, deployed v2 on UAT 2026-11-16; export `backend/entities/WORKFLOW_DEFINITION/6afb01241a8e6965e9e8573d_2.json`) is read
@@ -85,3 +85,12 @@ in-this-solution).
 QA's settings row also has a top-level `sharepoint.connectionId` (`6a5dd9741001c143f099d23d`,
 which Open in Word uses). That is not `repository.connections.sharepoint`, so it does not make
 SharePoint connected here.
+
+## Google Drive, OneDrive and Dropbox (QA v7, 2026-12-01, LB-1562)
+Harshal Kotti decided on 2026-12-01 that the drives New Chat's + menu offers are organization connections for now, as
+SharePoint is (dec.2026-12-01.the-drives-are-the-organizations-connections). QA v7 (deployed as deployment 5) also reads
+`googleDrive.connectionId`, `oneDrive.connectionId` and `dropbox.connectionId` from the settings row and answers
+`googleDrive`, `oneDrive` and `dropbox`, each true only when that connection exists and is active, by the same admin API
+read. Node and variable logging are off again (QA v5/v6 had switched them on without a deploy). QA export:
+`backend/docs/features/chat-input/automations/organization-connection-status.ts`. UAT still runs the older version;
+its copy is owed with the next changeset.

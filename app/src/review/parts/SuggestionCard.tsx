@@ -1,12 +1,15 @@
-import { Check, Loader2, MessageSquare, RefreshCw, Undo2, X } from 'lucide-react'
+import { Check, MessageSquare, RefreshCw, Undo2, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { ClaviaQuill } from '@/clavia/Quill'
+import Ring from '@/clavia/shared/Ring'
 import { UnappliedCard } from '@/word/unapplied/UnappliedCard'
+import { useHostKind } from '@/documentHost/context'
 import { applyCardStateFor, applyOutcomeMessage } from '@/word/unapplied/unapplied'
 
 import { APPLY_MODES } from '../labels'
 import { isInsertionOnly } from '../logic/buildRedline'
+import { hostName } from '../logic/hostWords'
 import type { RefineResult } from '../session/useReviewSession'
 import type { ApplyMode, ClauseSuggestion } from '../types'
 import { ApplyMenu, PositionChip, Redline, SuggestionTitle } from './CardControls'
@@ -35,10 +38,18 @@ export interface SuggestionActions {
   onRerun?: () => void
   /** Why the last Undo wrote nothing, on the applied card: the applied words changed since (B1.11). */
   undoRefusedWhy?: string
+  /**
+   * The applied suggestion was accepted in the document by someone, so Undo is gone and the card
+   * says so (Google Docs, google-docs-add-on.undo-suggestion.r.after-an-accept).
+   */
+  acceptedWhy?: string
 }
 
 /** What an applied card says when its Undo was refused (legal-document.undo-suggestion.r.a-changed-clause-is-not-undone). */
 export const UNDO_CHANGED_SINCE = 'This clause changed in the document since it was applied, so Undo changed nothing. Run the playbook again.'
+
+/** What an applied card says once its suggestion was accepted in the document (google-docs-add-on.undo-suggestion.r.after-an-accept). */
+export const ACCEPTED_IN_DOCUMENT = 'This suggestion was accepted in the document, so there is nothing to undo.'
 
 /**
  * The proposal for one clause, in whichever state it is in: proposed, applied, put away, or an
@@ -60,6 +71,7 @@ export default function SuggestionCard({
   isDismissed: boolean
   unappliedCode?: string
 }) {
+  const kind = useHostKind()
   // how the last apply was asked for, so Try again repeats it
   const lastMode = useRef<Exclude<ApplyMode, 'comment'>>('tracked')
   const apply = (mode: Exclude<ApplyMode, 'comment'>) => {
@@ -76,7 +88,7 @@ export default function SuggestionCard({
     return (
       <UnappliedCard
         isBusy={isPending}
-        message={applyOutcomeMessage(unappliedCode)}
+        message={applyOutcomeMessage(unappliedCode, kind)}
         onDismiss={actions.onDismiss}
         onRetry={actions.onApply ? () => { apply(lastMode.current) } : undefined}
         // the clause changed since the run: the same apply would be refused again, a new run reads it
@@ -97,6 +109,7 @@ export default function SuggestionCard({
         onUndo={actions.onUndo}
         suggestion={suggestion}
         undoRefusedWhy={actions.undoRefusedWhy}
+        acceptedWhy={actions.acceptedWhy}
       />
     )
   }
@@ -191,24 +204,26 @@ function ProposalCard({
             />
           ) : (
             <>
-              {onEditWithAi ? (
+              {onEditWithAi && isRewriting ? (
+                // the prototype's busy pill while the wording is rewritten: the quill at work and
+                // "Rewriting", where the button stood (LB-571, 2026-11-17)
+                <div className="word-rv-ai-busy" role="status">
+                  <ClaviaQuill state="work" tone="paper" />
+                  <span className="word-rv-ai-busy-w">Rewriting</span>
+                </div>
+              ) : onEditWithAi ? (
                 <button
                   aria-pressed={false}
                   className="word-rv-ai-button"
-                  disabled={isRewriting}
                   onClick={() => { setPanel('refine') }}
                   type="button"
                 >
                   {/* the green Clavia quill, as the ChargePoint add-in draws its brand glyph here (LB-251) */}
-                  {isRewriting ? (
-                    <Loader2 aria-hidden className="animate-spin" />
-                  ) : (
-                    <ClaviaQuill className="word-rv-ai-quill" size={14} tone="paper" />
-                  )}
+                  <ClaviaQuill className="word-rv-ai-quill" size={14} tone="paper" />
                   Edit with AI
                 </button>
               ) : null}
-              <span className="word-rv-spacer" />
+              {isRewriting && onEditWithAi ? null : <span className="word-rv-spacer" />}
             </>
           )}
           {onApply ? (
@@ -241,6 +256,7 @@ function AppliedCard({
   onUndo,
   onRerun,
   undoRefusedWhy,
+  acceptedWhy,
 }: {
   suggestion: ClauseSuggestion
   isPending: boolean
@@ -248,7 +264,9 @@ function AppliedCard({
   onUndo?: () => void
   onRerun?: () => void
   undoRefusedWhy?: string
+  acceptedWhy?: string
 }) {
+  const kind = useHostKind()
   const [isCommenting, setIsCommenting] = useState(false)
 
   return (
@@ -267,11 +285,17 @@ function AppliedCard({
         </div>
       ) : null}
 
+      {acceptedWhy ? (
+        <div className="word-rv-applied-note" role="status">
+          <p>{acceptedWhy}</p>
+        </div>
+      ) : null}
+
       <div className="word-rv-applied-foot">
         {isPending ? (
           <span className="word-rv-applied-state" data-tone="pending" role="status">
-            <Loader2 aria-hidden className="animate-spin" />
-            Working in Word…
+            <Ring className="size-3.5!" />
+            Working in {hostName(kind)}…
           </span>
         ) : (
           <span className="word-rv-applied-state">

@@ -9,19 +9,27 @@ parent: none
 held_by: []
 runs: no
 status: draft
-old_ids: []
+old_ids: [canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card -> canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card, canvas.x.it-takes-two-of-the-five-kinds-a-turn-can-card -> canvas.x.it-takes-four-of-the-six-kinds-a-turn-can-card, canvas.r.it-takes-three-of-the-five-kinds-a-turn-can-card -> canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card, canvas.x.it-takes-three-of-the-five-kinds-a-turn-can-card -> canvas.x.it-takes-four-of-the-six-kinds-a-turn-can-card]
 ---
 
 # Canvas
 
 ## 1. What it is
 The second column of the master chat: the thing the running flow is working on, shown beside the
-conversation that is changing it, or full screen over it. It is one object at a time — a playbook or
-a request taking shape — and it belongs to the page it was opened for, so moving anywhere else
-closes it.
+conversation that is changing it, or full screen over it. It is one object at a time — a playbook,
+a request taking shape, or a template — and it belongs to the page it was opened for, so moving
+anywhere else closes it.
 
 It is a frame and nothing else. What is drawn inside it belongs to the flow: a request's own fields
-are part-4-requests, and a playbook's clauses, versions and publishing are part-2-playbooks'.
+are part-4-requests, a playbook's clauses, versions and publishing are part-2-playbooks', and a
+template's wording, fields, versions, Publish, Share and comments are part-3-templates'.
+**A template is the third kind since the Templates request of 2026-11-26** (canvas.open-template,
+canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card). Nothing of it is built: today's frame
+still takes two kinds, and every template row on this page is the target.
+**A review table is the fourth kind, from 30 November 2026** (legal-review-chat.open-a-table,
+part-10). Its grid, cards, document view and switcher are part-10-review-tables'; a chat can hold
+several tables, and the canvas still shows one of them at a time (canvas.r.one-at-a-time). Nothing of
+it is built.
 What part-1 says about the canvas is which thing is open, whether it sits
 beside the conversation or over it, how wide it is, which version is being read, and what closes it.
 
@@ -32,13 +40,13 @@ persistence, so a reload leaves no canvas open and no width behind
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| canvas.f.kind | what kind of thing is open | `open.artifact.type` | choice | yes | no | n/a: not an id; it decides which of the two links below the id belongs to | one of two values, `Playbook` or `RequestDraft`, and the whole of what the frame knows about what it is showing. One switch reads it and nothing else does: a playbook draws the live playbook editor, a request draft draws the request panel, and any other value draws nothing. The closed list is kind.canvas. A turn's own artifact card has **five** kinds, and the three the canvas has no value for leave the conversation instead of opening in it — see canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card | fe:clavia/artifact/types.ts "export const CanvasType = {" · fe:clavia/artifact/ArtifactViewer.tsx "switch (artifact.type) {" |
-| canvas.f.id | what it points at | `open.artifact.props.entityId` for a playbook, `open.artifact.props.draftId` for a request draft | id | yes | no | canvas.l.playbook, canvas.l.request-draft | the handle of the thing being shown. Which record it names depends on canvas.f.kind: for a playbook it is a `playbook_key`, the handle the whole app and all four playbook automations use rather than a stored row id; for a request it is the id of a draft that lives only in the browser. The frame never checks that a record with this handle exists (canvas.r.the-frame-never-checks-what-it-points-at) | fe:clavia/artifact/types.ts "`entityId` is its playbook_key" · fe:clavia/artifact/types.ts "props: { draftId: string }" |
-| canvas.f.vi | version being read | `open.vi` | number | no | no | n/a: not an id; it is a position in the thing's own version list | which version of the open thing is on screen, as a position in the list, with empty meaning the latest. Only a playbook has versions, so only a playbook canvas can carry a value here; the request panel is drawn with its read-only flag hardcoded off and has no version list to point into | fe:clavia/artifact/artifactStore.ts "The version being read; null is the latest." · fe:clavia/artifact/viewers/RequestDraftArtifact.tsx "its name, Submit, full screen and close" |
+| canvas.f.kind | what kind of thing is open | `open.artifact.type` | choice | yes | no | n/a: not an id; it decides which of the four links below the id belongs to | one of four values, `Playbook`, `RequestDraft`, `Template` or `ReviewTable`, and the whole of what the frame knows about what it is showing. One switch reads it and nothing else does: a playbook draws the live playbook editor, a request draft draws the request panel, a template draws the template page, a review table draws part-10's table beside its chat (ours: `Template` and `ReviewTable` are not built; today the switch has the first two and any other value draws nothing). The closed list is kind.canvas. A turn's own artifact card has **five** kinds, and the two the canvas has no value for, contract and doc, leave the conversation instead of opening in it — see canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card | fe:clavia/artifact/types.ts "export const CanvasType = {" · fe:clavia/artifact/ArtifactViewer.tsx "switch (artifact.type) {" |
+| canvas.f.id | what it points at | `open.artifact.props.entityId` for a playbook, `open.artifact.props.draftId` for a request draft | id | yes | no | canvas.l.playbook, canvas.l.request-draft, canvas.l.template, canvas.l.review-table | the handle of the thing being shown. Which record it names depends on canvas.f.kind: for a playbook it is a `playbook_key`, the handle the whole app and all four playbook automations use rather than a stored row id; for a request it is the id of a draft that lives only in the browser; for a template it is the template's own key, legal-template.f.key (ours: not built); for a review table it is the table's id, which is the chat's open table, legal-review-chat.f.open-table (ours: not built). The frame never checks that a record with this handle exists (canvas.r.the-frame-never-checks-what-it-points-at) | fe:clavia/artifact/types.ts "`entityId` is its playbook_key" · fe:clavia/artifact/types.ts "props: { draftId: string }" |
+| canvas.f.vi | version being read | `open.vi` | number | no | no | n/a: not an id; it is a position in the thing's own version list | which version of the open thing is on screen, as a position in the list, with empty meaning the latest. Only a playbook canvas carries a value here. A template has versions too, but the template page inside the frame shows an older one by itself, read only, under part-3's rules (legal-template-version.r.every-published-version-is-kept-and-opens-read-only), and canvas.open-template leaves this field empty (ours); the request panel is drawn with its read-only flag hardcoded off and has no version list to point into | fe:clavia/artifact/artifactStore.ts "The version being read; null is the latest." · fe:clavia/artifact/viewers/RequestDraftArtifact.tsx "its name, Submit, full screen and close" |
 | canvas.f.route | the page it belongs to | `open.route` | text | yes | no | n/a: not an id; it is the address of a page, not a record | the address the canvas was opened for. It is set by the app from the page it opens on, and no person types it. It is the whole of what ties a canvas to a conversation, and it is what closes it: the panel compares it with the page the router is on and closes the canvas when the two differ | fe:clavia/artifact/artifactStore.ts "The pathname it belongs to; navigating elsewhere closes it." · fe:clavia/artifact/ArtifactPanel.tsx "pathname !== o.route" |
-| canvas.f.from-list | opened full screen from a list | `open.fromList` | bool | yes | no | n/a: not an id | true when the canvas was opened over a list rather than beside a conversation — from `/playbooks/<id>`, from a playbook's link `/playbooks/<name>/details`, or from a project page's own item. It changes three things and none of them is what is drawn: the header shows a back arrow instead of the kind mark, closing navigates back to the list, and the full-screen control is not drawn, with Edit with Chat in its place for the owner | fe:clavia/artifact/artifactStore.ts "Opened full screen from a list" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "open.fromList && expanded" |
+| canvas.f.from-list | opened full screen from a list | `open.fromList` | bool | yes | no | n/a: not an id | true when the canvas was opened over a list rather than beside a conversation — from `/playbooks/<id>`, from a project page's own item, or from a list row of a playbook another person owns, whose own click opens the link page with the mark already set. It changes three things and none of them is what is drawn: the header shows a back arrow instead of the kind mark, closing navigates back to the list, and the full-screen control is not drawn, with Edit with Chat in its place for the owner. A playbook's link page reached by its own address sets no mark: it is a page of its own, led by Home rather than a back arrow (dec.2026-11-29.b-the-playbook-link-page-is-its-own-page) | fe:clavia/artifact/artifactStore.ts "Opened full screen from a list" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "open.fromList && expanded" |
 | canvas.f.expanded | full screen | `expanded` | bool | yes | no | n/a: not an id | true when the canvas covers the view instead of sitting beside it. It is kept outside the open object, and every open sets it from that call's own flag, which is off unless the call asks: so opening a playbook from a list turns it on, and opening a request always puts it back to false | fe:clavia/artifact/artifactStore.ts "expanded: false" · fe:clavia/artifact/artifactStore.ts "expanded: full" |
-| canvas.f.width | width once dragged | `width` | number | no | no | n/a: not an id | the canvas's width in pixels once somebody has dragged the separator, with empty meaning the layout's own 70% of the main area, never leaving the conversation under 360 pixels (Atlas LB-525: the PM asked for a wider canvas and a narrower chat). It is kept outside the open object and is never put back, so it outlives the canvas it was set on and applies to the next one (canvas.r.the-width-and-the-hidden-clause-list-outlive-it) | fe:clavia/artifact/artifactStore.ts "The panel's width in px once dragged" · fe:clavia/clavia.css "--artifact-w: min(70%, calc(100% - 360px));" |
+| canvas.f.width | width once dragged | `width` | number | no | no | n/a: not an id | the canvas's width in pixels once somebody has dragged the separator, with empty meaning the layout's own 70% of the main area, never leaving the conversation under 360 pixels (Atlas LB-525: the PM asked for a wider canvas and a narrower chat). It is kept outside the open object and is never put back, so it outlives the canvas it was set on and applies to the next one (canvas.r.the-width-and-the-hidden-clause-list-outlive-it) | fe:clavia/artifact/artifactStore.ts "The panel's width in px once dragged" · fe:clavia/clavia.css "--artifact-w: min(70%, calc(100% - 367px));" |
 
 **Two more fields of the same store are not written here, and the reason is that they are a
 playbook's and not the frame's.** `flash` is a clause id that was just changed from the chat, which
@@ -66,9 +74,9 @@ canvas.r.the-width-and-the-hidden-clause-list-outlive-it.
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| canvas.s.closed | Closed | no canvas at all: the conversation has the whole of the main area, and the resize separator is there but takes no pointer | `open` is empty | canvas.close | canvas.open-playbook, canvas.open-request | no | fe:clavia/artifact/artifactStore.ts "open: null" · fe:clavia/Shell.tsx "data-artifact={artifact ? 'open' : 'closed'}" |
-| canvas.s.beside | Beside the conversation | the main area is split in two: the conversation on the left, the canvas on the right at its own width | `open` is set and `expanded` is false | canvas.open-request, canvas.open-playbook, canvas.set-expanded | canvas.set-expanded, canvas.close | no | fe:clavia/clavia.css "grid-template-columns: minmax(0, 1fr) 7px var(--artifact-w)" · fe:clavia/Shell.tsx "data-artifact={artifact ? 'open' : 'closed'}" |
-| canvas.s.full-screen | Full screen over the conversation | the canvas takes the whole main area and the conversation's column is given no width at all, so the conversation is not on screen | `open` is set and `expanded` is true | canvas.set-expanded, canvas.open-playbook | canvas.set-expanded, canvas.close | no | fe:clavia/clavia.css "grid-template-columns: 0 0 minmax(0, 1fr)" · fe:clavia/Shell.tsx "data-expanded={String(!!artifact && expanded)}" |
+| canvas.s.closed | Closed | no canvas at all: the conversation has the whole of the main area, and the resize separator is there but takes no pointer | `open` is empty | canvas.close | canvas.open-playbook, canvas.open-request, canvas.open-template, legal-review-chat.open-a-table | no | fe:clavia/artifact/artifactStore.ts "open: null" · fe:clavia/Shell.tsx "data-artifact={artifact ? 'open' : 'closed'}" |
+| canvas.s.beside | Beside the conversation | the main area is split in two: the conversation on the left, the canvas on the right at its own width | `open` is set and `expanded` is false | canvas.open-request, canvas.open-playbook, canvas.open-template, legal-review-chat.open-a-table, canvas.set-expanded | canvas.set-expanded, canvas.close | no | fe:clavia/clavia.css "grid-template-columns: minmax(0, 1fr) 7px var(--artifact-w)" · fe:clavia/Shell.tsx "data-artifact={artifact ? 'open' : 'closed'}" |
+| canvas.s.full-screen | Full screen over the conversation | the canvas takes the whole main area and the conversation's column is given no width at all, so the conversation is not on screen; beside a review table, Full screen folds the chat into its narrow rail instead (legal-review-table.r.full-screen-folds-chat-narrow-rail) | `open` is set and `expanded` is true | canvas.set-expanded, canvas.open-playbook | canvas.set-expanded, canvas.close | no | fe:clavia/clavia.css "grid-template-columns: 0 0 minmax(0, 1fr)" · fe:clavia/Shell.tsx "data-expanded={String(!!artifact && expanded)}" |
 | canvas.s.older-version | Reading an older version | the canvas is showing a version that is not the owner's latest, which makes what it draws read-only and says nothing more: no banner, no way back but the version list, no restore. Anyone but the owner is always in this state: they open on the published version and may pick any other, all read-only | `open.vi` is set, or the person is not the owner | canvas.set-version | canvas.set-version, canvas.close | no | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "data-readonly={String(!latest)}" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const latest = owner && current === last" |
 
 ## 4. Part-way states
@@ -85,12 +93,18 @@ None: this thing has no part-way state, so nothing reaches one through it.
 |---|---|---|---|---|---|---|---|---|---|---|
 | canvas.l.playbook | obj-lb-playbook | `open.artifact.props.entityId`, while `open.artifact.type` is `Playbook` | one | nothing | id only | keep canvas.r.the-frame-never-checks-what-it-points-at | keep obj-lb-playbook.r.who-may-see-a-playbook | n/a: playbooks are never merged; the inventory has nine playbook actions and not one of them merges | n/a: a canvas is never copied; there is only ever one, and opening another replaces it | fe:clavia/artifact/getArtifactState.ts "props: { entityId: playbookKey }" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "`entityId` is a `playbook_key`" |
 | canvas.l.request-draft | n/a: a request draft, which is a row of `useDraftStore` in the browser's memory and not a stored record at all; the request it becomes is part-4-requests' | `open.artifact.props.draftId`, while `open.artifact.type` is `RequestDraft` | one | nothing | id only | keep canvas.r.the-frame-never-checks-what-it-points-at | n/a: a draft has no archive and no archived state; it is submitted, which makes a request, or it is lost on reload | n/a: drafts are never merged; nothing folds two drafts into one | n/a: a canvas is never copied; there is only ever one, and opening another replaces it | fe:clavia/artifact/getArtifactState.ts "props: { draftId }" · fe:clavia/artifact/ArtifactViewer.tsx "draftId={artifact.props.draftId}" |
+| canvas.l.template | legal-template | `open.artifact.props.entityId`, while `open.artifact.type` is `Template` (ours: not built) | one | nothing | id only | keep legal-template.r.a-deleted-templates-link-says-so | keep legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | n/a: templates are never merged; no template action folds two into one | n/a: a canvas is never copied; there is only ever one, and opening another replaces it | pm:request-2026-11-26-templates.md "the canvas beside a conversation holds a playbook, a request **or a template**" |
+| canvas.l.review-table | legal-review-table | `open.artifact.props.entityId`, while `open.artifact.type` is `ReviewTable`; it is the chat's open table, legal-review-chat.f.open-table (ours: not built) | one | nothing | id only | keep legal-review-table.delete.r.name-deleted-no-undo-table-leaves | keep legal-review-table.archive.r.leaves-everyone-else-list-link-place | n/a: review tables are never merged; no review-table action folds two into one | n/a: a canvas is never copied; a duplicated table opens beside a new chat (legal-review-table.duplicate.r.what-is-copied-and-what-is-not) | pm:request-2026-11-30-review-tables.md "The table opens **beside the chat**; the navigation stays as it is." · pm:request-2026-11-30-review-tables.md "picking one shows it in place of the current one." |
+
+The review-table link and legal-review-chat.l.open-table name the same handle from two sides: the canvas
+holds it, and the chat's open table is what it holds. A deleted or archived table keeps its place in
+the canvas, which then reads the table's own line; what that line says is part-10's.
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Close the canvas](../../answers/canvas-close.md), [Copy the clean draft or the issues summary, or show the clean copy, from the editor's More menu](../../answers/canvas-copy-or-show-a-clean-copy.md), [Export a document from the editor, as Word with or without its tracked changes, or as PDF](../../answers/canvas-export-a-document.md), [Lay out the chat and the panel: the chat narrows, the panel expands to the full width or closes](../../answers/canvas-lay-out-the-chat-and-the-panel.md), [Press an output card under a reply to open its output beside the chat](../../answers/canvas-open-an-output-from-its-card.md), [Open a playbook in the canvas](../../answers/canvas-open-playbook.md), [Open a request draft in the canvas](../../answers/canvas-open-request.md), [Press a clause chip, or View playbook clause, to open the clause a claim rests on](../../answers/canvas-open-the-clause-a-chip-cites.md), [Put the canvas full screen, or beside the conversation again](../../answers/canvas-set-expanded.md), [Read an older version in the canvas](../../answers/canvas-set-version.md), [Resize the canvas](../../answers/canvas-set-width.md), [Accept, reject or undo one change on its card, or take its fallback](../../answers/canvas-settle-a-change.md), [Accept every change, reject every change, or reset the review, from the editor's More menu](../../answers/canvas-settle-every-change.md), [Turn Show changes or Track changes on or off in the editor](../../answers/canvas-switch-show-or-track-changes.md), [Tag a document to an Intake request from the editor](../../answers/canvas-tag-a-document-to-a-request.md).
+**What happens when someone acts on it:** [Close the canvas](../../answers/canvas-close.md), [Copy the clean draft or the issues summary, or show the clean copy, from the editor's More menu](../../answers/canvas-copy-or-show-a-clean-copy.md), [Export a document from the editor, as Word with or without its tracked changes, or as PDF](../../answers/canvas-export-a-document.md), [Lay out the chat and the panel: the chat narrows, the panel expands to the full width or closes](../../answers/canvas-lay-out-the-chat-and-the-panel.md), [Press an output card under a reply to open its output beside the chat](../../answers/canvas-open-an-output-from-its-card.md), [Open a playbook in the canvas](../../answers/canvas-open-playbook.md), [Open a request draft in the canvas](../../answers/canvas-open-request.md), [Open a template beside the conversation](../../answers/canvas-open-template.md), [Press a clause chip, or View playbook clause, to open the clause a claim rests on](../../answers/canvas-open-the-clause-a-chip-cites.md), [Put the canvas full screen, or beside the conversation again](../../answers/canvas-set-expanded.md), [Read an older version in the canvas](../../answers/canvas-set-version.md), [Resize the canvas](../../answers/canvas-set-width.md), [Accept, reject or undo one change on its card, or take its fallback](../../answers/canvas-settle-a-change.md), [Accept every change, reject every change, or reset the review, from the editor's More menu](../../answers/canvas-settle-every-change.md), [Turn Show changes or Track changes on or off in the editor](../../answers/canvas-switch-show-or-track-changes.md), [Tag a document to an Intake request from the editor](../../answers/canvas-tag-a-document-to-a-request.md).
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
@@ -98,6 +112,15 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 |---|---|---|---|---|---|
 | obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | canvas.l.playbook | keep | The server shows a playbook only to those who may see it, and an Admin sees every one | obj-lb-playbook.r.who-may-see-a-playbook | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
 | obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, completely and without condition) | canvas.l.playbook | keep | The frame keeps a handle, not a record | canvas.r.the-frame-never-checks-what-it-points-at | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
+| legal-review-table.archive (Archive a review table) | canvas.l.review-table | keep | Their link and their place in the chat say it is archived | legal-review-table.archive.r.leaves-everyone-else-list-link-place | [open](../../answers/legal-review-table-archive.md) |
+| legal-review-table.delete (Delete a review table for good) | canvas.l.review-table | keep | After a delete: the message, every list, its chats and its link | legal-review-table.delete.r.name-deleted-no-undo-table-leaves | [open](../../answers/legal-review-table-delete.md) |
+| legal-template.archive (Archive a template, with Undo) | canvas.l.template | keep | An archived template is read only and offered nowhere | legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | [open](../../answers/legal-template-archive.md) |
+| legal-template.delete (Delete a template, after a dialog, with Undo) | canvas.l.template | keep | A deleted template's link says so | legal-template.r.a-deleted-templates-link-says-so | [open](../../answers/legal-template-delete.md) |
+| legal-review-chat.open-a-table (Open a review table beside its chat, from the list, a link, History, the card or the switcher) | canvas.l.review-table | keep | the canvas shows the new table in the place of the old one; neither table is changed | legal-review-chat.open-a-table.r.chat-can-hold-several-tables-made | [open](../../answers/legal-review-chat-open-a-table.md) |
+| legal-review-table.archive (Archive a review table) | canvas.l.review-table | keep | a canvas that holds the table beside a chat keeps it; for everyone but the owner and Legal Admins its place reads "This review table is archived." | legal-review-table.archive.r.leaves-everyone-else-list-link-place | [open](../../answers/legal-review-table-archive.md) |
+| legal-review-table.delete (Delete a review table for good) | canvas.l.review-table | keep | a canvas that holds the table beside a chat keeps its place, now reading "This review table was deleted." | legal-review-table.delete.r.name-deleted-no-undo-table-leaves | [open](../../answers/legal-review-table-delete.md) |
+| legal-template.archive (Archive a template, with Undo) | canvas.l.template | keep | a template open beside a chat stays open there, Archived and read only | legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | [open](../../answers/legal-template-archive.md) |
+| legal-template.delete (Delete a template, after a dialog, with Undo) | canvas.l.template | keep | a template open beside a chat reads "This template has been deleted." | legal-template.r.a-deleted-templates-link-says-so | [open](../../answers/legal-template-delete.md) |
 | obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | canvas.l.playbook | keep | a canvas open on it keeps its key; the owner, its editors and an Admin still see it, and anyone else gets the no-access page on the next read | obj-lb-playbook.r.who-may-see-a-playbook | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
 | obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, completely and without condition) | canvas.l.playbook | keep | a canvas open on the playbook keeps its key; the panel reads it again and says "This playbook no longer exists." | canvas.r.the-frame-never-checks-what-it-points-at | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
 
@@ -109,6 +132,13 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the a playbook, opened beside the conversation kind on What a card under a reply leads to (`kind.chat-artifact.playbook`) | canvas.open-playbook | [open](../../answers/canvas-open-playbook.md) |
 | the Request kind on Canvas kinds (`kind.canvas.request`) | canvas.open-request | [open](../../answers/canvas-open-request.md) |
 | the a request being put together, opened beside the conversation kind on What a card under a reply leads to (`kind.chat-artifact.request`) | canvas.open-request | [open](../../answers/canvas-open-request.md) |
+| the Template kind on Canvas kinds (`kind.canvas.template`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
+| the a template, opened beside the conversation kind on What a card under a reply leads to (`kind.chat-artifact.template`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
+| Clavia (agent) (`actor.clavia`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
+| the action Open the conversation a template is changed in (`chat-thread.template-thread`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
+| the action Start describing a template, and get one Draft back (`legal-template.start-describing`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
+| the action Build the uploaded templates, and reply (`legal-template.upload-build-and-reply`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
+| the action Build the extracted templates, and reply (`legal-template.extract-build-and-reply`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | canvas.set-version | [open](../../answers/canvas-set-version.md) |
 
 <!-- made by build.py: end -->
@@ -116,7 +146,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| canvas.c.kind-opens-beside | the thing on a card is one the canvas takes | the card's kind is `playbook` and its address matches `/playbooks/<id>`, or its kind is `request` and its address matches `/chat/rq-ses-<id>`. Both halves must hold: a kind the canvas takes whose address does not match the shape fails the test as surely as a kind it does not take, and the card then navigates away instead | fe:clavia/artifact/getArtifactState.ts "case 'playbook': {" · fe:clavia/artifact/getArtifactState.ts "case 'request': {" · fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)" |
+| canvas.c.kind-opens-beside | the thing on a card is one the canvas takes | the card's kind is `playbook` and its address matches `/playbooks/<id>`, or its kind is `request` and its address matches `/chat/rq-ses-<id>`, or its kind is `template` and its address is a template page's own address (legal-template.r.the-template-page-has-its-own-address; ours: the template half is not built, and today a template card fails the test), or its kind is `review-table` and it names a table of this chat (legal-review-chat.f.tables; ours: not built). Both halves must hold: a kind the canvas takes whose address does not match the shape fails the test as surely as a kind it does not take, and the card then navigates away instead | fe:clavia/artifact/getArtifactState.ts "case 'playbook': {" · fe:clavia/artifact/getArtifactState.ts "case 'request': {" · fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)" · pm:request-2026-11-26-templates.md "and its card in a chat reply opens it beside that chat." · pm:request-2026-11-30-review-tables.md "clicking it opens the table beside the chat." |
 | canvas.c.on-its-own-page | the canvas is on the page it was opened for | the address the router is on is the same text as `open.route`. It is a comparison of two strings and nothing more: the test knows nothing of threads, playbooks or drafts, so a canvas opened for one conversation does not survive a move to another even when the same thing would be shown | fe:clavia/artifact/ArtifactPanel.tsx "pathname !== o.route" |
 
 ## 9. Always-true rules
@@ -226,8 +256,8 @@ proof: none
 
 
 
-#### canvas.r.a-template-from-precedents-starts-from-the-newest-and-says-what-it-took · A template built from precedents starts from the newest, blanks the deal detail, and cites where each adopted wording came from
-**When** a template is built from precedents, **the system shall** start from the most recent of them, **shall** replace every value that belongs to that deal with a placeholder, and **shall** bring over the wording the other precedents settled on as tracked changes, each one naming the precedent it came from.
+#### canvas.r.a-template-from-precedents-starts-from-the-newest-and-says-what-it-took · A template built from precedents used to start from the newest one (replaced)
+**When** a template is built from precedents, **the system shall** start from the most recent of them, **shall** replace every value that belongs to that deal with a placeholder, and **shall** bring over the wording the other precedents settled on as tracked changes, each one naming the precedent it came from. (This is the replaced rule; see below.)
 
 ```rule
 id: canvas.r.a-template-from-precedents-starts-from-the-newest-and-says-what-it-took
@@ -235,7 +265,7 @@ ears: event
 uses: []
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [canvas.x.three-precedents-become-a-template]
@@ -243,6 +273,16 @@ proofs: []
 sources:
   - pm:request-2026-11-18-chat-prd.md "R-6.1 Start from the most recent precedent; replace deal-specific values with placeholders; adopt wording the other precedents agreed on, each as a tracked change citing its source."
 ```
+
+**Replaced on 2026-11-27, at the Templates plan check.** Asked whether this rule or the Templates
+request wins, Hitansh Chandra answered for the PM team that the request wins
+(pm:request-2026-11-26-templates.md "part-1's canvas rule that a template from precedents follows the newest one"):
+the chat job "template from precedents" runs Extract, and a skipped wording question keeps what most
+of the precedents agreed, with a tie going to the most recently signed. That rule has one home,
+legal-template.extract-group-and-ask.r.skipped-is-majority-and-a-tie-is-the-newest, and the job's row,
+kind.chat-job.template-from-precedents, now calls legal-template.start-extracting. Blanking the deal's own
+values and saying where each section came from are the Templates rules too
+(conv.template-drafting), so nothing of this rule is kept here.
 
 #### canvas.r.a-template-from-a-redline-keeps-the-reviewed-wording · A template built from a redline keeps the wording that was just reviewed and blanks only the party detail
 **When** a template is built from a redline in the conversation, **the system shall** keep the wording as the review left it and **shall** turn every detail belonging to the parties into a placeholder, so the work of reviewing is what the template inherits.
@@ -506,6 +546,11 @@ sources:
   - fe:clavia/artifact/ArtifactViewer.tsx "const key = getArtifactRemountKey(artifact)"
 ```
 
+**A chat with several review tables still shows one.** The switcher above the table lists the chat's
+tables (legal-review-chat.f.tables), and picking one puts it in the canvas in place of the one shown,
+which is this rule for a review table; the table Clavia acts on is the one in the canvas
+(legal-review-chat.f.open-table).
+
 #### canvas.r.the-frame-never-checks-what-it-points-at · The frame keeps a handle, not a record
 **When** the canvas is opened for something, **the system shall** keep what it needs to draw a frame — its kind, its handle, the version being read, the page it was opened for, whether it came from a list and whether it came from a playbook's link — and **shall not** check that a record with that handle exists or that the person may read it; the panel asks for the record when it draws, and says on screen which of a failed read, a read still running, a record that is not there, or a record this person may not see it got.
 
@@ -536,7 +581,7 @@ message off the screen: a failed read says the playbook could not be loaded and 
 connection (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "This playbook could not be loaded."`),
 a playbook this person may not see draws the blocked page instead
 (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "return <ArtifactBlocked kind="`), a read still running
-shows the playbook's grey opening frame with the words "Opening the playbook…" on it (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "<PlaybookOpening>Opening the playbook…</PlaybookOpening>"`), a
+shows the playbook's grey opening frame with the words "Opening the playbook…" on it (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "<PlaybookOpening closable>Opening the playbook…</PlaybookOpening>"`), a
 record that is not there says it no longer exists
 (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "This playbook no longer exists."`), and only the
 fifth draws the playbook. **So "no longer exists" is what the person is shown for a handle with nothing
@@ -635,41 +680,45 @@ record and q.chat-three-card-kinds-leave-the-chat is what has to be answered bef
 hold. The flows' own substance stays with the flows: a request's fields are part-4-requests' and a
 playbook's clauses and versions are part-2-playbooks'.
 
-#### canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card · A turn can card five kinds of thing; the canvas takes two of them
-**The system shall** take two kinds of thing in the canvas, a playbook and a request, while a bot turn's artifact card may name five — playbook, template, contract, doc and request — so a card for a template or a contract navigates to that thing's own page instead of opening beside the conversation, and the navigation then closes whatever canvas was open, while a card for a doc cannot arise because nothing produces one.
+#### canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card · A turn can card six kinds of thing; the canvas takes four of them
+**The system shall** take four kinds of thing in the canvas — a playbook, a request, a template and a review table — of the six a bot turn's artifact card may name, so a template card opens its template, and a review table card its table, beside the conversation as a playbook card does; what a contract card and a doc card do is chat-turn.r.two-card-kinds-leave-the-chat.
 
 ```rule
-id: canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card
+id: canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card
 ears: ubiquitous
-uses: [canvas.f.kind]
+uses: [canvas.f.kind, canvas.open-template]
 cases: []
-states: []
-status: unknown
-decision: none
-questions: [q.canvas-a-chat-store-card-leaves-the-chat, q.chat-three-card-kinds-leave-the-chat, q.canvas-which-card-kinds-open-beside-the-conversation]
-examples: [canvas.x.it-takes-two-of-the-five-kinds-a-turn-can-card]
+states: [canvas.s.beside]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [canvas.x.it-takes-four-of-the-six-kinds-a-turn-can-card, canvas.x.a-review-table-card-opens-beside]
 proofs: []
 sources:
-  - fe:clavia/artifact/types.ts "export const CanvasType = {"
-  - fe:clavia/artifact/getArtifactState.ts "or `undefined` when no viewer shows it"
-  - fe:clavia/chat/types.ts "kind: 'playbook' | 'template' | 'contract' | 'doc' | 'request'"
-  - fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)"
-  - fe:clavia/artifact/ArtifactPanel.tsx "pathname !== o.route"
+  - pm:request-2026-11-26-templates.md "the canvas beside a conversation holds a playbook, a request **or a template**"
+  - pm:request-2026-11-26-templates.md "A template is its own **artifact type**, handled exactly as a playbook is"
+  - pm:request-2026-11-30-review-tables.md "The chat shows the table card:"
+  - pm:request-2026-11-30-review-tables.md "clicking it opens the table beside the chat."
 ```
 
-**Said plainly, because it is the one place this part contradicts the PM.** The target above is that
-the canvas follows the flow. For three of the five kinds a card can carry it does not follow it — it
-leaves. The card calls the router, the router changes the page, and the page change trips the rule
-that closes the canvas (canvas.close.r.any-route-change-closes-it), so reading a template the chat
-just pointed at costs you both the canvas and the conversation. Of those three, `doc` is declared on
-the card's type and produced nowhere in the app, so the kind that leaves in practice is `template`
-and `contract`. The mismatch is two declarations, five values against two, and neither declaration
-knows about the other.
+**Four kinds now.** The review table's card is
+kind.chat-artifact.review-table, and pressing it runs part-10's legal-review-chat.open-a-table. The
+id was renamed for the four of six (old_ids keeps canvas.r.it-takes-three-of-the-five-kinds-a-turn-can-card).
 
-The two things the mismatch is **not**: it is not the card being broken, because a card that
-navigates does take you to the thing; and it is not a part-2 or part-3 matter, because what is in
-question is the frame, which is part-1's. The conflict row canvas.conflict.five-card-kinds-two-canvas-kinds
-names it and q.chat-three-card-kinds-leave-the-chat is where it is settled.
+**What changed, and what did not.** Until the Templates request of 2026-11-26 this rule said the
+canvas takes two kinds, a playbook and a request, because the code's viewer switch has those two and
+nothing else (`fe:clavia/artifact/types.ts "export const CanvasType = {"`); a template card navigated
+to the template's own page, which closed the canvas and the conversation with it. The request moves
+the template into the canvas, following this page's own recommended answer that every card kind opens
+beside the conversation (q.chat-three-card-kinds-leave-the-chat). The code still has two kinds, so
+this rule is the target, and canvas.conflict.five-card-kinds-two-canvas-kinds keeps the gap in view.
+The contract card is untouched by the request: it still navigates away, and whether it should is
+q.canvas-which-card-kinds-open-beside-the-conversation, asked on the chat-turn side as
+chat-turn.r.two-card-kinds-leave-the-chat.
+
+What the frame draws for a template is part-3's template page, the same page its own address shows
+(canvas.open-template.r.the-frame-draws-the-template-page). This page says only that the frame takes
+it.
 
 #### canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not · The chat used to write a seed beside a live panel
 **While** a playbook is in the canvas beside its own conversation, **the system shall** read and write the stored clause table in the panel while the turn in the conversation beside it changes the prototype's seeded playbook store instead — two halves of one screen reading two different databases. (This is the superseded behaviour; see below.)
@@ -793,8 +842,8 @@ not opened yet, with no control in sight until the show control is found again. 
 part-2-playbooks' to decide, which is why there is no question here; what is part-1's, and what this
 rule says, is that closing the canvas does not put it back.
 
-#### canvas.r.on-a-narrow-window-it-covers-the-conversation · Below 1000 pixels the canvas takes the whole view
-**While** the window is 1000 pixels wide or less, **the system shall** give the canvas the whole main area and the conversation no width at all, whether or not anybody asked for full screen, so on a narrow window opening a canvas hides the conversation that is driving it.
+#### canvas.r.on-a-narrow-window-it-covers-the-conversation · Below 1000 pixels the canvas takes the whole view, and a page drawn in the conversation's place keeps it
+**While** the window is 1000 pixels wide or less, **the system shall** give the canvas the whole main area and the conversation no width at all, whether or not anybody asked for full screen, so on a narrow window opening a canvas hides the conversation that is driving it; **and while** the window is that wide and the conversation's own column holds a page of the chat instead of the chat — the playbook chat gate, the no-access page, the loader that says it is opening the chat, or the page that says the chat could not be checked — **the system shall** give that page the whole main area and the docked side view no width at all, so the page a person is reading is never the thing pushed off screen, and the gate **shall** carry its own control that closes the docked side view, so the conversation can have the main area back without widening the window (dec.2026-11-30.the-narrow-gate-keeps-the-main-area).
 
 ```rule
 id: canvas.r.on-a-narrow-window-it-covers-the-conversation
@@ -802,15 +851,18 @@ ears: state
 uses: [canvas.f.width, canvas.f.expanded]
 cases: []
 states: [canvas.s.beside]
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-30.the-narrow-gate-keeps-the-main-area
 questions: []
-examples: [canvas.x.on-a-narrow-window-it-covers-the-conversation]
-proofs: []
+examples: [canvas.x.on-a-narrow-window-it-covers-the-conversation, canvas.x.the-narrow-gate-keeps-the-main-area]
+proofs: [proof.canvas-a-narrow-window-keeps-a-page-of-the-chat-on-screen]
 sources:
   - fe:clavia/clavia.css "@media (max-width: 1000px) {"
   - fe:clavia/clavia.css "grid-template-columns: 0 minmax(0, 1fr)"
   - fe:clavia/clavia.css "grid-template-columns: minmax(0, 1fr) 7px var(--artifact-w)"
+  - fe:clavia/clavia.css "minmax(0, 1fr) 0 0"
+  - fe:clavia/playbooks/gateMainArea.ts "main.dataset.gate = 'on'"
+  - fe:clavia/playbooks/PlaybookChatGate.tsx "onClick={closeDock}"
 ```
 
 **What the narrow window changes and what it leaves alone.** The media rule replaces the three-column
@@ -823,6 +875,20 @@ pointer off it name the closed state and the full-screen state, and this is neit
 across the two lines).
 What a drag cannot do here is give the conversation its width back, because the layout at this width
 does not read the dragged width at all.
+**A page drawn in the conversation's place is the exception, and it is the point of the second half.**
+The gate, the no-access page, the loader and the page that says the chat could not be checked are drawn
+in the conversation's own column — there is no other room for them — so the rule above would have given
+them no width at all while the side view held the main area, and the gate's own Clone ended up under the
+side view with no way to press it. Each of them marks `.main` while it is showing
+(`fe:clavia/playbooks/gateMainArea.ts "main.dataset.gate = 'on'"`), and the same media rule gives that
+mark the conversation the whole main area and the docked side view no width
+(`fe:clavia/clavia.css "grid-template-columns: minmax(0, 1fr) 0 0"`, the rule
+`.main[data-artifact="open"][data-gate="on"]`). The gate also carries Close
+(`fe:clavia/playbooks/PlaybookChatGate.tsx "onClick={closeDock}"`), which closes the docked side view,
+so the conversation can have the main area back on the same narrow
+window (dec.2026-11-30.the-narrow-gate-keeps-the-main-area, engineering's decision on Atlas LB-1418).
+The mark lands with a layout effect, before the browser paints, so the gate is never drawn squeezed for
+a frame and then moved.
 
 ```example
 id: canvas.x.one-at-a-time
@@ -902,18 +968,34 @@ proof: none
 ```
 
 ```example
-id: canvas.x.it-takes-two-of-the-five-kinds-a-turn-can-card
-rules: [canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card]
+id: canvas.x.it-takes-four-of-the-six-kinds-a-turn-can-card
+rules: [canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card]
 case: n/a: an always-true rule, not a case
-states: []
+states: [canvas.s.beside]
 given:
-  - a conversation has a request canvas open beside it
-  - a later bot turn cards a template, which is one of the three kinds the canvas has no value for
-when: the person clicks the template card
+  - Roger's conversation has a request canvas open beside it
+  - a later reply carries a card of kind template, for the Mutual NDA template Clavia just made
+when: Roger presses Open on that card
 then:
-  - the app navigates to the template's own page
-  - the request canvas closes, because the page changed
-  - the conversation is no longer on screen either, so the person has lost both halves of the screen to read one template
+  - the Mutual NDA template opens in the canvas beside the conversation, in place of the request
+  - the conversation stays on screen, and the address does not change
+  - read back: Roger reads the reply and the template side by side, and pressing the request's card again puts the request back beside the conversation
+proof: none
+```
+
+```example
+id: canvas.x.a-review-table-card-opens-beside
+rules: [canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card]
+case: n/a: an always-true rule, not a case
+states: [canvas.s.beside]
+given:
+  - Grace's chat holds two review tables, NDA review and Supplier renewals, and NDA review is open beside it
+  - an earlier reply carries the card Supplier renewals · Review table · 40 documents · 3 columns
+when: Grace presses that card
+then:
+  - Supplier renewals opens in the canvas on the right, in place of NDA review, with the chat still on the left
+  - the address and the navigation do not change
+  - read back: the switcher above the table names Supplier renewals as the one shown, and her next question in the chat is answered from Supplier renewals
 proof: none
 ```
 
@@ -994,6 +1076,24 @@ then:
 proof: none
 ```
 
+```example
+id: canvas.x.the-narrow-gate-keeps-the-main-area
+rules: [canvas.r.on-a-narrow-window-it-covers-the-conversation]
+case: n/a: an always-true rule, not a case
+states: [canvas.s.beside]
+given:
+  - the window is 768 pixels wide
+  - Ana may see playbook PB-1 but may not edit it, so its chat address shows her the page that says This chat is the owner's
+  - the playbook is docked beside that chat, as opening the chat docks it
+when: Ana opens /chat/pb-ses-<PB-1's key>
+then:
+  - the gate takes the whole main area, with its heading, its sentence and Clone on screen, and Clone can be pressed
+  - the docked side view is given no width at all, so the gate is not the thing pushed off screen
+  - the gate draws Close, and pressing it leaves nothing docked beside the chat: the conversation has the whole main area again
+  - the address does not change, and nothing anywhere records that the side view was closed
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
@@ -1007,6 +1107,8 @@ proof: none
 | merge | n/a: canvases are never merged; nothing anywhere folds two into one | fe:clavia/artifact/artifactStore.ts "open: null" |
 | open a playbook | canvas.open-playbook | fe:clavia/artifact/getArtifactState.ts "export const playbookArtifact = (playbookKey: string)" |
 | open a request | canvas.open-request | fe:clavia/artifact/getArtifactState.ts "export const requestDraftArtifact = (draftId: string)" |
+| open a template | canvas.open-template | pm:request-2026-11-26-templates.md "A template is its own **artifact type**, handled exactly as a playbook is" |
+| open a review table | n/a: part-10's legal-review-chat.open-a-table, which writes the chat's open table (legal-review-chat.f.open-table) and puts it in this frame through canvas.l.review-table | pm:request-2026-11-30-review-tables.md "The table opens **beside the chat**; the navigation stays as it is." |
 | close | canvas.close | fe:clavia/artifact/artifactStore.ts "close: () => set({ open: null, expanded: false })" |
 | full screen | canvas.set-expanded | fe:clavia/artifact/artifactStore.ts "setExpanded: (on) => set({ expanded: on })" |
 | read a version | canvas.set-version | fe:clavia/artifact/artifactStore.ts "setVersion: (vi) => set((s) => (s.open" |
@@ -1026,7 +1128,7 @@ proof: none
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| canvas.history.none | canvas.open-playbook, canvas.open-request, canvas.close, canvas.set-expanded, canvas.set-version, canvas.set-width, canvas.open-the-clause-a-chip-cites, canvas.open-an-output-from-its-card, canvas.lay-out-the-chat-and-the-panel, canvas.settle-a-change, canvas.settle-every-change, canvas.copy-or-show-a-clean-copy, canvas.export-a-document, canvas.tag-a-document-to-a-request, canvas.switch-show-or-track-changes | none: not one of them writes a history, audit, log or activity row anywhere, and the store has no history of its own either — each call replaces a value and the value before it is gone | n/a: no history row is written, so no field is copied into one | n/a: no history row is written, so there is no copied name to read back | n/a: nothing is kept; see the keep rule below | fe:clavia/artifact/artifactStore.ts "create<ArtifactStore>((set) => ({" · fe:clavia/artifact/artifactStore.ts "close: () => set({ open: null, expanded: false })" |
+| canvas.history.none | canvas.open-playbook, canvas.open-request, canvas.open-template, canvas.close, canvas.set-expanded, canvas.set-version, canvas.set-width, canvas.open-the-clause-a-chip-cites, canvas.open-an-output-from-its-card, canvas.lay-out-the-chat-and-the-panel, canvas.settle-a-change, canvas.settle-every-change, canvas.copy-or-show-a-clean-copy, canvas.export-a-document, canvas.tag-a-document-to-a-request, canvas.switch-show-or-track-changes | none: not one of them writes a history, audit, log or activity row anywhere, and the store has no history of its own either — each call replaces a value and the value before it is gone | n/a: no history row is written, so no field is copied into one | n/a: no history row is written, so there is no copied name to read back | n/a: nothing is kept; see the keep rule below | fe:clavia/artifact/artifactStore.ts "create<ArtifactStore>((set) => ({" · fe:clavia/artifact/artifactStore.ts "close: () => set({ open: null, expanded: false })" |
 
 **Nothing in the canvas is personal**, so none of the four privacy traps this book checks for can
 reach it: the seven fields are two choices, two handles, an address, a flag and a number, and the
@@ -1042,7 +1144,7 @@ and it cannot be audited either.
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| canvas.conflict.five-card-kinds-two-canvas-kinds | the canvas takes two kinds of thing, a playbook and a request draft, and the viewer switches on nothing else | a bot turn's artifact card declares five kinds — playbook, template, contract, doc and request — and the handler that opens cards sends the other three to the router instead, which then closes the canvas. So for three of the five the canvas does not follow the flow, it leaves it, which is the one thing the PM's sentence rules out. `doc` is declared and produced nowhere, so two of the three arise in practice | q.chat-three-card-kinds-leave-the-chat | fe:clavia/artifact/types.ts "export const CanvasType = {" · fe:clavia/chat/types.ts "kind: 'playbook' \| 'template' \| 'contract' \| 'doc' \| 'request'" · fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)" · pm:request-2026-10-29-chat.md "the canvas evrything remains according to the flow" |
+| canvas.conflict.five-card-kinds-two-canvas-kinds | the target since the Templates request of 2026-11-26: the canvas takes four kinds of thing, a playbook, a request draft, a template and, since the Review tables request of 2026-11-30, a review table (canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card), and a template card opens beside the conversation | the code's viewer switches on two kinds only, a playbook and a request draft; a bot turn's artifact card declares five kinds — playbook, template, contract, doc and request; the review table, the target's sixth, has no card in the code — and the handler that opens cards sends the other three to the router instead, which then closes the canvas. So today a template card still leaves the conversation, and a contract card leaves it under the target too, which is the one thing the PM's sentence rules out. `doc` is declared and produced nowhere | q.canvas-which-card-kinds-open-beside-the-conversation | fe:clavia/artifact/types.ts "export const CanvasType = {" · fe:clavia/chat/types.ts "kind: 'playbook' \| 'template' \| 'contract' \| 'doc' \| 'request'" · fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)" · pm:request-2026-10-29-chat.md "the canvas evrything remains according to the flow" · pm:request-2026-11-26-templates.md "the canvas beside a conversation holds a playbook, a request **or a template**" |
 | canvas.conflict.playbook-panel-and-chat-read-two-stores | the playbook in the canvas is read and written live: clause edits go to the stored clause table and publish, archive and restore call real runs | the turn in the conversation beside it writes the prototype's seeded playbook store, and then puts the canvas back to the latest version as if it had changed what the panel reads. One screen, two databases, and the half that claims a new version is not the half that could have made one. **Settled on 2026-10-29**: the PM answered that the two must work on one set of records (canvas.r.the-chat-and-the-panel-must-work-on-the-same-records) and left which store to the data layer, so the two sources disagreed in the code while agreeing about what ought to be. **Closed on 2026-10-30 by LB-169**: the turn now writes through the live playbook editor itself (canvas.r.the-chat-and-the-panel-must-work-on-the-same-records is `today`), and this row is kept as the record of the gap and of its closing | q.canvas-playbook-panel-and-the-chat-read-two-stores | fe:clavia/playbooks/usePlaybookEditor.ts "with every edit written back through" · fe:clavia/chat/chatStore.ts "editor.change(spec.change)" · fe:clavia/chat/chatStore.ts "useArtifactStore.getState().setVersion(null)" |
 | canvas.conflict.escape-closes-only-one-of-the-two-kinds | the code's own comment says Escape leaves full screen and then closes, as a property of the canvas | the handler that does it is inside the playbook viewer, so it is mounted only while a playbook is open. A request canvas has no Escape handler at all, and the only other Escape in the playbook viewer cancels a rename. So the same key does two different things depending on which kind is open, and nothing on screen says which. **Settled on 2026-10-29**, and not the way this book recommended: the key is to answer nothing at all rather than to answer the same thing on both (canvas.r.escape-answers-nothing). This row is kept as the record of what the answer removes | q.canvas-escape-is-playbook-only | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Escape leaves full screen, then closes" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "document.addEventListener('keydown', key)" · fe:clavia/artifact/viewers/RequestDraftArtifact.tsx "export default function RequestDraftArtifact({ draftId }" |
 | canvas.conflict.a-claim-can-lose-its-chip | the target rule canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on says every claim names the clause it rests on, and the name opens it | what the chat does today, chat-turn.r.a-citation-is-counted-off-the-list, draws nothing at all — not the brackets, not a gap, not a warning — when a bracketed number has no citation behind it, so a claim silently loses its chip and reads as if it stood on nothing | q.canvas-citation-a-claim-with-no-clause | pm:request-2026-11-18-chat-prd.md "1. Traceability: every claim in chat, memo, table, deck or email cites a clause" · fe:clavia/chat/Markdown.tsx "if (c)" |
@@ -1055,8 +1157,8 @@ and it cannot be audited either.
 ## 14. Open questions
 ```question
 id: q.canvas-a-chat-store-card-leaves-the-chat
-blocks: [canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card]
-ask: This rule is about the card under a reply of the chat store: a card for a template or a contract navigates to that thing's page and closes the canvas. Only a chat-store conversation draws that card (fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)"), and no screen makes one this phase. The agent's chats draw their own cards. So no proof row can test this rule. Should it stay as a rule to build and test?
+blocks: [chat-turn.r.two-card-kinds-leave-the-chat]
+ask: This rule is about the card under a reply of the chat store: a card for a contract navigates to that thing's page and closes the canvas (a template card opens beside the conversation since the Templates request of 2026-11-26, canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card). Only a chat-store conversation draws that card (fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)"), and no screen makes one this phase. The agent's chats draw their own cards. So no proof row can test this rule. Should it stay as a rule to build and test?
 options: [no: mark it removed, keep it as the record of what the code does, and no proof row tests it | yes: keep it, and name the screen that draws a chat-store card for a template or a contract, so a proof row can run | keep it unknown until such a screen comes back]
 recommended: no: mark it removed, keep it as the record of what the code does, and no proof row tests it
 default_if_no_answer: no: mark it removed, keep it as the record of what the code does, and no proof row tests it
@@ -1239,7 +1341,7 @@ answer: none
 
 ```question
 id: q.chat-three-card-kinds-leave-the-chat
-blocks: [canvas.r.the-canvas-follows-the-flow, canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card, canvas.conflict.five-card-kinds-two-canvas-kinds, canvas.f.kind, kind.canvas.playbook, kind.canvas.request]
+blocks: [canvas.r.the-canvas-follows-the-flow, canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card, canvas.conflict.five-card-kinds-two-canvas-kinds, canvas.f.kind, kind.canvas.playbook, kind.canvas.request]
 ask: A bot turn's artifact card can name five kinds of thing — playbook, template, contract, doc and request — and the canvas takes two of them. A card for a template or a contract navigates to that thing's own page instead of opening beside the conversation, and that navigation closes whatever canvas was open, so reading a template the chat just pointed at costs both the canvas and the conversation. A card for a doc is declared and never produced. Should all five open in the canvas?
 options: [all five open in the canvas, so the canvas always follows the flow and nothing the chat points at is reached by leaving the conversation (recommended); the two that open stay as they are, and the other three say where they are taking you before they go, so at least the loss is not a surprise; the three that leave keep the conversation open behind them, which means the route-change rule stops closing the canvas and some other test takes over; as today, and the book says plainly that the canvas follows the flow for two kinds out of five]
 recommended: all five open in the canvas, so the canvas always follows the flow and nothing the chat points at is reached by leaving the conversation
@@ -1253,10 +1355,10 @@ answer: answered in part, and the part she answered is not the part that was ask
 ```question
 id: q.canvas-which-card-kinds-open-beside-the-conversation
 blocks: [canvas.r.the-canvas-follows-the-flow]
-ask: Of the card kinds a bot turn can name, the canvas opens the playbook and the request beside the conversation; a template or a contract navigates to its own page instead, which closes the canvas and the conversation with it. Asked about this on 2026-11-18 you answered the doc card half - the agent may not name a thing it did not make - and not this half. Should a template and a contract open beside the conversation too? Put to the PM on 2026-11-18 she declined it and handed it to the developers: pm:answers.md "leave it to devs". So this is theirs to settle, and until they do, today stands - the playbook and the request open beside the conversation, a template and a contract navigate away and take the canvas with them.
-options: [yes, both open in the canvas, so nothing the chat points at costs the conversation; no, but a card that is about to navigate says so before it goes; no, and navigating stops closing the canvas, so the conversation is still there when you come back; as today, and the book says plainly that the canvas follows the flow for two kinds and not the others]
-recommended: yes, both open in the canvas, so nothing the chat points at costs the conversation
-default_if_no_answer: yes, both open in the canvas, so nothing the chat points at costs the conversation
+ask: Of the card kinds a bot turn can name, the canvas opens the playbook, the request, since the Templates request of 2026-11-26 the template, and since the Review tables request of 2026-11-30 the review table beside the conversation; a contract card navigates to its own page instead, which closes the canvas and the conversation with it. Asked about this on 2026-11-18 you answered the doc card half - the agent may not name a thing it did not make - and not this half. Put to the PM on 2026-11-18 she declined it and handed it to the developers: pm:answers.md "leave it to devs". The template half is now settled by Hitansh Chandra's request for the PM team (canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card). What is left is the contract card. Should a contract card open beside the conversation too? Until the developers settle it, today stands for the contract card: it navigates away and takes the canvas with it.
+options: [yes, a contract card opens in the canvas too, so nothing the chat points at costs the conversation; no, but a contract card that is about to navigate says so before it goes; no, and navigating stops closing the canvas, so the conversation is still there when you come back; as today, and the book says plainly that the canvas follows the flow for four kinds and not the contract]
+recommended: yes, a contract card opens in the canvas too, so nothing the chat points at costs the conversation
+default_if_no_answer: yes, a contract card opens in the canvas too, so nothing the chat points at costs the conversation
 door: two-way
 level: main
 who: the developers, handed to them by the PM on 2026-11-18

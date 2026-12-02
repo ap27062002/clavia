@@ -28,7 +28,7 @@ The sheet sends it to `LB | playbook.edit` (op `set_description`), which refuses
 and an archived playbook
 (fe:clavia/playbooks/playbookEdits.ts "if (draft.description !== saved.description) return { op: 'set_description', description: draft.description }"; obj-lb-playbook.r.every-write-checks-the-editor).
 On the server, op `set_description` writes the description only when it differs from the stored one
-(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "case 'set_description':").
+(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "case 'set_description':").
 
 (from [part-2-playbooks/obj-lb-playbook/edit-description.md](../part-2-playbooks/obj-lb-playbook/edit-description.md))
 

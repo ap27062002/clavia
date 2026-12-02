@@ -1,0 +1,759 @@
+{
+ "fetched_at": "2026-11-28T07:44:54.657037+00:00",
+ "issues": [
+  {
+   "key": "LB-204",
+   "title": "Clause list is hidden beside the chat",
+   "status": "Done",
+   "updatedAt": "2026-11-17T14:34:31.096Z",
+   "assignees": [
+    "Apoorva Ankit",
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-209",
+   "title": "Older version shows the wrong name and text",
+   "status": "Done",
+   "updatedAt": "2026-11-17T14:34:51.463Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-212",
+   "title": "List row menu does not match the design",
+   "status": "Done",
+   "updatedAt": "2026-11-17T14:34:51.722Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-424",
+   "title": "Word Add-In | UI |  Login Page Redesign",
+   "status": "Done",
+   "updatedAt": "2026-11-17T14:42:20.132Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-452",
+   "title": "Lawyers type straight into a request's document",
+   "status": "Done",
+   "updatedAt": "2026-11-04T09:44:48.201Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-document.edit-in-place"
+   }
+  },
+  {
+   "key": "LB-453",
+   "title": "Typed words take the style of the words next to them",
+   "status": "Done",
+   "updatedAt": "2026-11-04T09:44:48.254Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-document.edit-in-place"
+   }
+  },
+  {
+   "key": "LB-454",
+   "title": "Compare two versions from the version menu",
+   "status": "Done",
+   "updatedAt": "2026-11-04T09:44:48.173Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-document.edit-in-place"
+   }
+  },
+  {
+   "key": "LB-455",
+   "title": "Buttons to style and lay out the document's text",
+   "status": "Done",
+   "updatedAt": "2026-11-04T17:43:54.467Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-document.edit-in-place"
+   }
+  },
+  {
+   "key": "LB-456",
+   "title": "Track people's edits and show Clavia's changes",
+   "status": "Done",
+   "updatedAt": "2026-11-04T17:43:54.513Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-document.track-changes"
+   }
+  },
+  {
+   "key": "LB-457",
+   "title": "Accept or reject Clavia's changes one by one",
+   "status": "Done",
+   "updatedAt": "2026-11-04T17:43:54.538Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-document.accept-reject-change"
+   }
+  },
+  {
+   "key": "LB-458",
+   "title": "People who asked for the work read the latest document",
+   "status": "Done",
+   "updatedAt": "2026-11-04T17:43:54.621Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-document.track-changes"
+   }
+  },
+  {
+   "key": "LB-459",
+   "title": "Keep typed words when a new file is uploaded",
+   "status": "Done",
+   "updatedAt": "2026-11-04T18:08:10.217Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-document.edit-in-place"
+   }
+  },
+  {
+   "key": "LB-460",
+   "title": "Ask to start an approval again after editing",
+   "status": "Done",
+   "updatedAt": "2026-11-04T17:43:54.788Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-document.edit-in-place"
+   }
+  },
+  {
+   "key": "LB-656",
+   "title": "How busy will the Repository list be, and what may one load cost?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T18:57:16.863Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.feat-repository-list-load-and-cost"
+   }
+  },
+  {
+   "key": "LB-657",
+   "title": "How do we mark the list of named people as personal data?",
+   "status": "Done",
+   "updatedAt": "2026-11-23T09:44:47.335Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-activity-mentions-pii-marker"
+   }
+  },
+  {
+   "key": "LB-658",
+   "title": "Should old notes, written as legal only, show to the people they name?",
+   "status": "Done",
+   "updatedAt": "2026-11-23T09:44:47.320Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-activity-notes-before-lb-318-reach-the-named"
+   }
+  },
+  {
+   "key": "LB-659",
+   "title": "Who sees a reply under a note that names people outside legal?",
+   "status": "Done",
+   "updatedAt": "2026-11-23T09:44:47.303Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-activity-who-sees-a-reply-to-a-named-line"
+   }
+  },
+  {
+   "key": "LB-660",
+   "title": "Does a person keep seeing a comment after their name is edited out?",
+   "status": "Done",
+   "updatedAt": "2026-11-23T09:44:47.277Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-comment-a-name-an-edit-takes-out"
+   }
+  },
+  {
+   "key": "LB-661",
+   "title": "What should Clavia say on opening a thread again while Word is open?",
+   "status": "Done",
+   "updatedAt": "2026-11-23T09:44:47.261Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-comment-a-reopen-while-open-in-word"
+   }
+  },
+  {
+   "key": "LB-662",
+   "title": "Which user list does a name in a comment point to?",
+   "status": "Done",
+   "updatedAt": "2026-11-19T20:22:07.208Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-comment-mentions-userid-target-is-the-developers-call"
+   }
+  },
+  {
+   "key": "LB-663",
+   "title": "Who may close a comment thread or open it again?",
+   "status": "Done",
+   "updatedAt": "2026-11-23T09:44:47.240Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-comment-resolve-reopen-gate-now-shipped"
+   }
+  },
+  {
+   "key": "LB-664",
+   "title": "Should old threads now tell the person they are given to?",
+   "status": "Done",
+   "updatedAt": "2026-11-23T09:44:47.206Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-comment-threads-assigned-before-the-tag"
+   }
+  },
+  {
+   "key": "LB-665",
+   "title": "What does marking a note For them do?",
+   "status": "Done",
+   "updatedAt": "2026-11-23T09:44:47.192Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-comment-what-for-them-does"
+   }
+  },
+  {
+   "key": "LB-668",
+   "title": "What happens when two people add a version at the same moment?",
+   "status": "Done",
+   "updatedAt": "2026-11-19T20:22:07.137Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-document-add-same-time"
+   }
+  },
+  {
+   "key": "LB-669",
+   "title": "What should Clavia do with words inside a change not yet accepted?",
+   "status": "Done",
+   "updatedAt": "2026-11-19T20:22:07.118Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-document-chat-edits-inside-a-pending-change"
+   }
+  },
+  {
+   "key": "LB-670",
+   "title": "What does the chat panel show after its document was deleted?",
+   "status": "Done",
+   "updatedAt": "2026-11-19T20:22:07.099Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-document-chat-edits-panel-document-gone"
+   }
+  },
+  {
+   "key": "LB-671",
+   "title": "Can a version with typed edits be picked in Compare?",
+   "status": "Done",
+   "updatedAt": "2026-11-19T20:22:07.079Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-document-compare-with-edits"
+   }
+  },
+  {
+   "key": "LB-672",
+   "title": "Should the request page update itself while a file is open in Word?",
+   "status": "Done",
+   "updatedAt": "2026-11-23T09:44:47.178Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-document-open-in-editor-re-read-while-open"
+   }
+  },
+  {
+   "key": "LB-673",
+   "title": "What does a document row say when an older version is open in Word?",
+   "status": "Done",
+   "updatedAt": "2026-11-19T20:22:07.045Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-document-open-in-editor-the-band-names-the-version"
+   }
+  },
+  {
+   "key": "LB-674",
+   "title": "Should an older version download, or open in Word online?",
+   "status": "Done",
+   "updatedAt": "2026-11-19T20:22:07.030Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-document-open-in-word-an-older-version-how"
+   }
+  },
+  {
+   "key": "LB-675",
+   "title": "Should a signing envelope be a record of its own?",
+   "status": "Done",
+   "updatedAt": "2026-11-19T20:22:07.010Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-document-signing-envelope-is-the-developers-call"
+   }
+  },
+  {
+   "key": "LB-676",
+   "title": "If typed words cannot be kept, should the upload still go through?",
+   "status": "Done",
+   "updatedAt": "2026-11-23T09:44:47.165Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-document-typed-text-snapshot-fails"
+   }
+  },
+  {
+   "key": "LB-677",
+   "title": "Should the page say why Word could not make a new file?",
+   "status": "Done",
+   "updatedAt": "2026-11-23T09:44:47.151Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-document-word-rebuild-error-shown"
+   }
+  },
+  {
+   "key": "LB-678",
+   "title": "What goes in the body of the email sent to Outlook?",
+   "status": "Done",
+   "updatedAt": "2026-11-19T20:22:06.951Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-email-what-the-handed-off-body-carries"
+   }
+  },
+  {
+   "key": "LB-696",
+   "title": "Is each custom field saved as its own row?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.444Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-field-is-its-own-row"
+   }
+  },
+  {
+   "key": "LB-705",
+   "title": "Does a row changed by hand stop following the sales records?",
+   "status": "Done",
+   "updatedAt": "2026-11-19T20:22:06.936Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-request-a-hand-edited-looked-up-row-stops-following"
+   }
+  },
+  {
+   "key": "LB-706",
+   "title": "What happens when a signing draft is made but never sent?",
+   "status": "Done",
+   "updatedAt": "2026-11-23T09:44:47.136Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-request-a-handoff-that-is-never-sent"
+   }
+  },
+  {
+   "key": "LB-707",
+   "title": "Does picking a standard NDA answer if it is mutual or one-way?",
+   "status": "Done",
+   "updatedAt": "2026-11-19T20:22:06.904Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "q.legal-request-a-template-answers-the-nda-kind"
+   }
+  },
+  {
+   "key": "LB-769",
+   "title": "Playbooks publish | Set audience | Share “<name>” › Share “<name>” | Copy Link sits in the Share dialog's header, not its foot",
+   "status": "Done",
+   "updatedAt": "2026-11-13T17:50:16.852Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.share-playbook-dialog-copy-link"
+   }
+  },
+  {
+   "key": "LB-771",
+   "title": "Does an empty witness, initials or optional-signer block keep a signed file out of the Repository?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.459Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-772",
+   "title": "Which counterparty does a Repository document show when two or more parties signed with the company?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.474Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-773",
+   "title": "How are signed documents that are not in English read into the Repository?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.489Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-774",
+   "title": "Are a Repository document's custom fields kept inside the document, or one row each?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.506Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-781",
+   "title": "Does a request delete also remove its signed copy in the Repository?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.126Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-import.add-signed-in-clavia"
+   }
+  },
+  {
+   "key": "LB-782",
+   "title": "Does the 7-year erase also remove copies on the request and DocuSign?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.141Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.erase-after-retention"
+   }
+  },
+  {
+   "key": "LB-783",
+   "title": "Can a Legal Admin put a document on hold so the erase skips it?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.157Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.erase-after-retention"
+   }
+  },
+  {
+   "key": "LB-784",
+   "title": "Should anyone be told before the timer erases documents?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.173Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.erase-after-retention"
+   }
+  },
+  {
+   "key": "LB-785",
+   "title": "Is every auto renewal 12 months long?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.189Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.set-renewal"
+   }
+  },
+  {
+   "key": "LB-786",
+   "title": "Should the notice period be a fixed field with its own last day?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.204Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "feat.repository-details"
+   }
+  },
+  {
+   "key": "LB-787",
+   "title": "Are reminders before an end date or renewal out for now?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.220Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "feat.repository-details"
+   }
+  },
+  {
+   "key": "LB-788",
+   "title": "Is one Counterparty enough for a contract signed by several companies?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.237Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.set-counterparty"
+   }
+  },
+  {
+   "key": "LB-789",
+   "title": "Should every Legal role see every signed contract?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.253Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document"
+   }
+  },
+  {
+   "key": "LB-790",
+   "title": "How does Legal change a document's file without losing edited fields?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.272Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.add"
+   }
+  },
+  {
+   "key": "LB-791",
+   "title": "Is Signed date enough, or do we need a Start date?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.288Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "feat.repository-details"
+   }
+  },
+  {
+   "key": "LB-792",
+   "title": "Should we record which of our own companies signed?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.303Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "feat.repository-list"
+   }
+  },
+  {
+   "key": "LB-793",
+   "title": "Should people search or filter by custom field values?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.320Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "feat.repository-list"
+   }
+  },
+  {
+   "key": "LB-794",
+   "title": "Does contract value need an amount and currency field?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.336Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "feat.repository-details"
+   }
+  },
+  {
+   "key": "LB-795",
+   "title": "Should Legal be able to export the list as a file?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.352Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "feat.repository-download-and-delete"
+   }
+  },
+  {
+   "key": "LB-796",
+   "title": "Should Legal be able to act on many documents at once?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.366Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "feat.repository-list"
+   }
+  },
+  {
+   "key": "LB-797",
+   "title": "Should Clavia record who opened or downloaded a contract?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.382Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.download"
+   }
+  },
+  {
+   "key": "LB-798",
+   "title": "Should signed DocuSign envelopes sent outside Clavia come in?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.399Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-import.add-signed-in-clavia"
+   }
+  },
+  {
+   "key": "LB-799",
+   "title": "Is the Repository for computer screens only?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.414Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "feat.repository-list"
+   }
+  },
+  {
+   "key": "LB-800",
+   "title": "Should the exact same file be added again?",
+   "status": "Done",
+   "updatedAt": "2026-11-15T08:05:02.429Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.add"
+   }
+  },
+  {
+   "key": "LB-902",
+   "title": "Settings | Connections tab | Show each connection as it really is",
+   "status": "Done",
+   "updatedAt": "2026-11-27T18:20:02.065Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "slice.settings-connectors-real-state; feat.settings-app.scope.connectors; screen.settings.connectors-connected; screen.settings.connectors-connect"
+   }
+  }
+ ]
+}

@@ -1,0 +1,189 @@
+{
+  "id": "OBJ_lb_composer_event",
+  "name": "LB Composer Event",
+  "version": 0,
+  "fields": [
+    "event",
+    "userId",
+    "props",
+    "at"
+  ],
+  "required": [
+    "event",
+    "userId",
+    "at"
+  ],
+  "unmirroredFields": [],
+  "fieldDefinitions": {
+    "event": {
+      "input": {
+        "type": "string",
+        "title": "Event",
+        "format": "single-select",
+        "filterable": true,
+        "sortable": true,
+        "oneOf": [
+          {
+            "const": "send",
+            "title": "Send"
+          },
+          {
+            "const": "improve",
+            "title": "Improve"
+          },
+          {
+            "const": "improve_undo",
+            "title": "Improve undo"
+          },
+          {
+            "const": "prompt_save",
+            "title": "Prompt save"
+          },
+          {
+            "const": "prompt_use",
+            "title": "Prompt use"
+          },
+          {
+            "const": "prompt_share",
+            "title": "Prompt share"
+          },
+          {
+            "const": "offer_shown",
+            "title": "Offer shown"
+          },
+          {
+            "const": "offer_accept",
+            "title": "Offer accept"
+          },
+          {
+            "const": "offer_dismiss",
+            "title": "Offer dismiss"
+          }
+        ]
+      },
+      "schema": {
+        "type": "string",
+        "title": "Event",
+        "format": "single-select",
+        "filterable": true,
+        "sortable": true,
+        "oneOf": [
+          {
+            "const": "send",
+            "title": "Send"
+          },
+          {
+            "const": "improve",
+            "title": "Improve"
+          },
+          {
+            "const": "improve_undo",
+            "title": "Improve undo"
+          },
+          {
+            "const": "prompt_save",
+            "title": "Prompt save"
+          },
+          {
+            "const": "prompt_use",
+            "title": "Prompt use"
+          },
+          {
+            "const": "prompt_share",
+            "title": "Prompt share"
+          },
+          {
+            "const": "offer_shown",
+            "title": "Offer shown"
+          },
+          {
+            "const": "offer_accept",
+            "title": "Offer accept"
+          },
+          {
+            "const": "offer_dismiss",
+            "title": "Offer dismiss"
+          }
+        ]
+      }
+    },
+    "userId": {
+      "input": {
+        "type": "string",
+        "title": "User",
+        "help": "The platform user who did it, read on the server.",
+        "filterable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "string",
+        "title": "User",
+        "help": "The platform user who did it, read on the server.",
+        "filterable": true,
+        "sortable": true
+      }
+    },
+    "props": {
+      "input": {
+        "type": "object",
+        "title": "Props",
+        "help": "Counts and ids only (attachments, tags, sources, promptId, scope). Never message text.",
+        "additionalProperties": true
+      },
+      "schema": {
+        "type": "object",
+        "title": "Props",
+        "help": "Counts and ids only (attachments, tags, sources, promptId, scope). Never message text.",
+        "additionalProperties": true
+      }
+    },
+    "at": {
+      "input": {
+        "type": "integer",
+        "title": "At",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "sortable": true,
+        "filterable": true
+      },
+      "schema": {
+        "type": "integer",
+        "title": "At",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "sortable": true,
+        "filterable": true
+      }
+    }
+  },
+  "indexes": [
+    {
+      "name": "index_1",
+      "fields": [
+        {
+          "field": "event",
+          "direction": "asc"
+        },
+        {
+          "field": "at",
+          "direction": "desc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "index_2",
+      "fields": [
+        {
+          "field": "userId",
+          "direction": "asc"
+        },
+        {
+          "field": "at",
+          "direction": "desc"
+        }
+      ],
+      "status": "SUCCESS"
+    }
+  ]
+}

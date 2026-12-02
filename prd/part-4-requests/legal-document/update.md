@@ -6,7 +6,7 @@ verb: update
 title: Rename a document or one of its versions
 feature: feat.intake-work.scope.tabs
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.request-page.rename-document, screen.request-page.rename-version]
+started_from: [screen.request-page.rename-version]
 started_by: []
 touches: []
 writes_fields: [legal-document.f.title, legal-document.f.versions]
@@ -46,7 +46,7 @@ questions: []
 examples: [legal-document.update.x.no-such-document]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "if (!d.id) return [ok: false, error: 'no such document']"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "if (!d.id) return [ok: false, error: 'no such document']"
 ```
 
 #### legal-document.update.r.a-bad-version-number-is-refused · Renaming a version that does not exist is refused
@@ -64,7 +64,7 @@ questions: []
 examples: [legal-document.update.x.bad-version-number]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "if (n < 1 || n > vs.size()) return [ok: false, error: 'no version ' + n]"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "if (n < 1 || n > vs.size()) return [ok: false, error: 'no version ' + n]"
 ```
 
 #### legal-document.update.r.an-empty-name-is-refused · An empty new name or title is refused
@@ -82,8 +82,8 @@ questions: []
 examples: [legal-document.update.x.empty-name, legal-document.update.x.empty-title]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "if (!str(p.name)) return [ok: false, error: 'the new name is empty']"
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "if (!str(p.title)) return [ok: false, error: 'the new title is empty']"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "if (!str(p.name)) return [ok: false, error: 'the new name is empty']"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "if (!str(p.title)) return [ok: false, error: 'the new title is empty']"
 ```
 
 #### legal-document.update.r.a-version-rename-rewrites-the-whole-list · Renaming a version rewrites the whole versions list, with just that one entry's name changed
@@ -101,8 +101,8 @@ questions: []
 examples: [legal-document.update.x.rename-a-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "String old = str(vs[n - 1].name)\n        vs[n - 1].name = str(p.name)\n        ups << [actionType: 'SET', fieldName: 'properties.versions', setValue: vs]"
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "what = 'renamed v' + n + ' from ' + old + ' to ' + str(p.name)"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "String old = str(vs[n - 1].name)\n        vs[n - 1].name = str(p.name)\n        ups << [actionType: 'SET', fieldName: 'properties.versions', setValue: vs]"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "what = 'renamed v' + n + ' from ' + old + ' to ' + str(p.name)"
 ```
 
 #### legal-document.update.r.a-title-rename-writes-one-field · Renaming the document writes its title alone
@@ -120,8 +120,8 @@ questions: []
 examples: [legal-document.update.x.rename-the-title]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "ups << [actionType: 'SET', fieldName: 'properties.title', setValue: str(p.title)]"
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "what = 'renamed ' + str(d.title) + ' to ' + str(p.title)"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "ups << [actionType: 'SET', fieldName: 'properties.title', setValue: str(p.title)]"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "what = 'renamed ' + str(d.title) + ' to ' + str(p.title)"
 ```
 
 ## 3. Examples

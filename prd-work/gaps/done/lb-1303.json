@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.settings.skills-search.lb-1303",
+  "kind": "rule-differs",
+  "book_id": "screen.settings.skills-search",
+  "part": "part-9-settings",
+  "target_says": "control (words shown): Search skills (the aria-label), a magnifier; once clicked, a box Search skills; where: Skills, at the top right; action: no action: filters the list as the person types, every word in any order in a skill's name or description; No skills match your search when none does. Escape empties the box; who sees it: actor.lawyer, actor.legal-admin, actor.requester; source: fe:clavia/settings/SkillsTab.tsx \"No skills match your search\" · fe:data/skills.ts \"The search box: every word, in any order, in the name or the description.\"",
+  "code_does": "with no skills at all and words in the search box, the empty cell shows 'No skills yet' instead of 'No skills match your search' (Atlas LB-1303)",
+  "source": "fe:clavia/settings/SkillsTab.tsx \"skills.length === 0 ? 'No skills yet' : 'No skills match your search'\"",
+  "severity": "normal",
+  "slice": "slice.lb-1303-skills-search-no-match-on-empty-list",
+  "feature": "feat.settings-app.scope.skills",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1303: read on origin/main 010d8f8d2; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1303",
+  "hint": "",
+  "keep_near": ""
+ }
+]

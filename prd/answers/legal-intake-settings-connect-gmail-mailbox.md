@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-9-sett
 - **Who may:** Legal admin (`actor.legal-admin`).
 - **Started from:** "Connect, and Connect Gmail to set the intake inbox and choose who is always copied on replies. above it" on Deployments (ours: Gmail, in screen.deployments, while Gmail is not connected); Legal admin (side × level: Legal access, Admin (the Legal Admins team)).
 - **Where the code starts it:** `actor.legal-admin`, `screen.deployments.gmail-connect`.
-- **Its own rules:** 8 (1 conflict, 3 decided, 4 unknown).
+- **Its own rules:** 9 (1 conflict, 4 decided, 4 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -66,6 +66,11 @@ Not built yet (`ours: no-code-yet`). Legal's Gmail mailbox, connected once by a 
 - Status: unknown; open: q.legal-intake-settings-one-deployment-per-channel.
 - Example legal-intake-settings.connect-gmail-mailbox.x.lena-connects-gmail: Given Lena, a legal admin, can sign in as legal@ the company's shared legal mailbox; Gmail is not connected. When Lena connects Gmail and signs in as the legal mailbox. Then the Gmail connection is made, Clavia is deployed to it, and one deployment record joins them; Gmail shows Listening and the address legal@, with nothing to paste; read back: Priya mails legal@, and within 5 minutes her mail is heard and Clavia replies.
 
+#### legal-intake-settings.connect-gmail-mailbox.r.the-team-name-for-emails · A legal admin sets the team name emails sign off with, on the mailbox connection
+**When** a legal admin saves Team name for emails on the Gmail mailbox connection, **the system shall** store the same one value, legal-intake-settings.f.email-team-name, so Outlook and Gmail sign off alike, falling back to the company name plus Legal while it is empty.
+- Status: decided.
+- Example legal-intake-settings.connect-gmail-mailbox.x.lena-names-the-team: Given the company name is Acme, and legal's Gmail mailbox is connected with Team name for emails empty. When Lena, a legal admin, sets Team name for emails to Acme Legal and Commercial, and saves. Then emails Clavia sends from then on sign off Kind regards, Acme Legal and Commercial; before the save they signed off Kind regards, Acme Legal; read back: after a reload the field still reads Acme Legal and Commercial.
+
 ## 3. What happens to linked things
 
 None: it changes no link, and no end-of-life or copy answer applies.
@@ -87,6 +92,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **call-fails**: [legal-intake-settings.connect-gmail-mailbox.r.shows-listening-and-the-mailbox](../part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) · A connected Gmail shows Listening and the address it listens to (unknown; open: q.legal-intake-settings-a-paused-or-failed-channel).
+- **changed-while-open**: n/a, Team name for emails is one value; the save that lands last is the one kept.
 - **copy**: n/a, a connection is never copied.
 - **deleted-link**: [legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) · It listens only while a Gmail mailbox is connected, and says so where channels are connected (conflict; open: q.legal-intake-settings-where-channels-are-connected).
 - **empty-input**: [legal-intake-settings.connect-gmail-mailbox.r.which-senders-are-heard](../part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) · Whose mail the mailbox hears (decided).

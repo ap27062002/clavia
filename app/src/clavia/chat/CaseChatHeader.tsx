@@ -6,7 +6,7 @@
 // A chat the platform will not show the person (no VIEW) quietly becomes a new chat, as the
 // enterprise chat's does: no message, no request for access.
 import type { ChatCapabilities } from '@/data/chatShare'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import { toast } from 'sonner'
@@ -23,6 +23,13 @@ export interface ChatOutput {
   open: () => void
 }
 
+/** The header's quick link to the one thing this chat is about: its name, and how to open it
+ *  beside the conversation. The same control the main chat's header draws (LB-1152). */
+export interface ChatQuickLink {
+  name: string
+  open: () => void
+}
+
 export default function CaseChatHeader({
   onCanSend,
   onGone,
@@ -31,6 +38,7 @@ export default function CaseChatHeader({
   onHide,
   resumeId,
   grant,
+  quickLink,
 }: {
   /** what the app lets the person do in this chat on top of its sharing (a Legal Admin in a playbook's chat, LB-997) */
   grant?: ChatCapabilities
@@ -43,6 +51,8 @@ export default function CaseChatHeader({
   onGone?: () => void
   /** what the chat has made, when it has a header button for them (LB-229); none, no button */
   outputs?: ChatOutput[]
+  /** the one thing this chat is about, when it has a header shortcut to it (LB-1152); none, none */
+  quickLink?: ChatQuickLink
   /** the way back to what the chat is about, before its title (LB-604); none, nothing */
   back?: ReactNode
   /** whether the conversation beside this header should stay off screen right now — its access
@@ -62,9 +72,20 @@ export default function CaseChatHeader({
   useEffect(() => onCanSend(canSend), [canSend, onCanSend])
 
   const denied = !!chatCase?.denied
+  // a chat that reads back as nothing was deleted: it goes where `onGone` says, as after a
+  // delete here (a playbook's chat goes back to its playbook, LB-1171); one refused goes Home
+  const gone = !!chatCase?.gone
+  // the sharing read can come back empty before the record read says the chat is gone: wait
+  // for it when there is somewhere better than Home to go
+  const waiting = !!onGone && !!chatCase?.reading
+  const leave = useRef(onGone)
   useEffect(() => {
-    if (denied) navigate('/', { replace: true })
-  }, [denied, navigate])
+    leave.current = onGone
+  })
+  useEffect(() => {
+    if (gone && leave.current) leave.current()
+    else if (denied && !waiting) navigate('/', { replace: true })
+  }, [denied, gone, waiting, navigate])
 
   const hiding = hideConversationWhile(caseId, { loading: !!chatCase?.loading, denied })
   useEffect(() => onHide?.(hiding), [hiding, onHide])
@@ -94,7 +115,10 @@ export default function CaseChatHeader({
           aria-haspopup="menu"
           onClick={(e) => {
             e.stopPropagation()
-            setMenu({ anchor: e.currentTarget, items })
+            const el = e.currentTarget
+            // the press that opened the name menu is the press that closes it
+            // (chat-thread.r.the-name-menu-closes-on-a-second-press)
+            setMenu((m) => (m?.anchor === el ? null : { anchor: el, items }))
           }}
         >
           <span className="thread-title-text">{title}</span>
@@ -103,6 +127,17 @@ export default function CaseChatHeader({
         <div className="thread-share">
           <ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />
         </div>
+        {quickLink ? (
+          <button
+            className="icon-btn icon-btn-canvas"
+            type="button"
+            aria-label={`Open ${quickLink.name}`}
+            title={quickLink.name}
+            onClick={quickLink.open}
+          >
+            <MI g="files" />
+          </button>
+        ) : null}
         {outputs ? (
           <button
             className="icon-btn icon-btn-canvas"

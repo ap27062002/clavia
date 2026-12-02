@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`).
 - **Started from:** "Edit with chat" on The canvas (a playbook canvas's header, and only while it is full screen from a list. Only the owner sees it; for anyone else it is not drawn at all); "Edit with Chat" on Playbooks list (a row's menu; only for an editor of the playbook, and not on an archived one).
 - **Where the code starts it:** `screen.canvas.edit-with-chat`, `screen.playbooks-list-screen.edit-with-chat`.
-- **Its own rules:** 7 (1 decided, 2 removed, 4 today).
+- **Its own rules:** 9 (3 decided, 2 removed, 4 today).
 - **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
 - **At a glance:** chat-thread.l.playbook → new-for-all; obj-lb-playbook.l.chat → keep; people in chat-turn.s.running → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -57,6 +57,17 @@ The agent's edits to the playbook belong to part-2-playbooks.
 - Status: decided; answered: q.obj-lb-playbook-chat-id-stored.
 - Example chat-thread.playbook-thread.x.the-kept-chat-opens-on-every-device: Given the DPA playbook keeps the id of Ana's chat; Ben may edit the DPA playbook. When Ben presses Edit with chat on the DPA playbook on his own laptop. Then Ana's chat opens, with her messages in it; read back: History does not gain a second chat about the DPA playbook.
 - Example chat-thread.playbook-thread.x.after-a-hand-over-a-new-chat: Given the DPA playbook keeps the id of Ana's chat; an Admin hands the DPA playbook to Ben. When Ben presses Edit with chat on the DPA playbook. Then a new, empty chat opens; Ben's first message stores the new chat's id on the DPA playbook; read back: Ana's old chat is still in her History, and it no longer edits the DPA playbook.
+
+#### chat-thread.playbook-thread.r.an-archived-playbooks-chat-takes-no-message · An archived playbook's chat shuts its box
+**While** a playbook is archived, **the system shall** draw its conversation read only, with no box that takes a message and nothing to send, and **shall** say in the box's place "This playbook is archived. Restore it to a draft to change it."; the conversation is still read, and a reply still running is untouched.
+- Status: decided.
+- Example chat-thread.playbook-thread.x.an-archived-playbooks-chat-takes-no-message: Given Ana owns the DPA playbook, whose chat she has worked in, and a Legal Admin has archived it. When Ana opens the DPA playbook's chat, and the agent's reply in it starts obj-lb-playbook.lb-playbook-import-from-eb. Then the conversation is read, with no box that takes a message and nothing to send; the box's place says This playbook is archived. Restore it to a draft to change it.; the import is skipped with the reason that it must be restored to a draft first; read back: the playbook's clauses, read again, are unchanged.
+
+#### chat-thread.playbook-thread.r.a-commenter-reads-and-cannot-send · A Commenter reads the conversation and cannot send
+**While** the person is shared on the playbook's chat as Commenter (and the playbook is not archived), **the system shall** show them the conversation to read and **shall** say in the box's place "You can comment on this playbook but not change it." (chat-thread.playbook-thread.t.commenter-chat-box); comments are made on the playbook beside the chat.
+- Status: decided.
+- Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or holds the Admin or the Contributor role on the chat kept on the playbook (`chat_id`), read from their own role row on that chat, else the link's row (decided: dec.2026-11-13.a-chat-commenter-reads-the-playbook-only). Those are share roles on that one chat: the chat's Admin is not the Admin level role and never makes a person a Legal Admin (dec.2026-11-19.side-and-level-roles-given-by-six-teams). A Legal Admin may edit every playbook, their own and anybody else's, without being an editor of it (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, decided 2026-11-17). A Commenter on that chat may not edit; they see it (obj-lb-playbook.c.may-see) and comment. A chat named in an address never counts. The screens check it; the server checks it in the edit, import and restore automations on QA only, and UAT's copies still let the owner alone (Atlas LB-637)
+- Example chat-thread.playbook-thread.x.a-commenter-reads-and-cannot-send: Given Ana owns the draft DPA playbook and shares the chat kept on it with Ben as a Commenter. When Ben opens the DPA playbook's chat, and his browser sends a message to it by hand. Then the conversation is read, with no box that takes a message and nothing to send; the box's place says You can comment on this playbook but not change it.; the hand-sent message is refused; read back: the playbook's clauses, read again, are unchanged.
 
 #### chat-thread.playbook-thread.r.a-new-chat-greets · A playbook's new chat opens on the quill and Ask Clavia
 **When** Edit with chat opens a chat that has no message, and the look for an earlier chat has found none, **the system shall** draw the Clavia quill, playing its greeting once and then swaying, over the words "Ask Clavia", in the middle of the chat above the docked composer. **If** the playbook has an earlier chat, **then the system shall** open on its messages and draw no greeting, also while it is still being looked for. The greeting goes when the first message is sent. Build with AI's chat opens on its brief and draws none (Atlas LB-576 asks for the quill and Ask Clavia).
@@ -109,7 +120,7 @@ None: no history rule names this action.
 - **outside**: n/a, nothing leaves the app. The chat is the platform's own record in the same tenant.
 - **same-time**: [obj-lb-playbook.save-chat-id.r.two-first-chats-at-once](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When two editors start a chat at once, the first one stored stays (decided; answered: q.obj-lb-playbook-two-first-chats).
 - **time**: n/a, the chat opens the moment the control is pressed, and nothing waits for a time.
-- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 
 ## 8. Where the screen says something else
 
@@ -120,7 +131,7 @@ None: no row on its page says the screen and the system disagree.
 - [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (today; answered: q.obj-lb-playbook-chat-id-when-copied-or-gone).
 - [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When the chat is deleted, the id is cleared (decided; answered: q.obj-lb-playbook-chat-id-when-copied-or-gone).
 - [obj-lb-playbook.save-chat-id.r.two-first-chats-at-once](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When two editors start a chat at once, the first one stored stays (decided; answered: q.obj-lb-playbook-two-first-chats).
-- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 
 ## 10. Open questions on the way
 

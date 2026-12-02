@@ -1,0 +1,2646 @@
+{
+ "feature": "feat.web-review-redline",
+ "part": "part-7-contracts",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.web-review",
+   "state": "deleted-item (a deleted counterparty version)",
+   "reason": "no action deletes a document version or a review clause (obj-lb-contract-review-clause actions table: delete n/a), so the only linked thing that can go is a History row's author, covered by qa.ui.web-review-redline.deleted-item-history-author-gone"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.web-review-redline.normal-cards-and-controls",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "normal",
+   "title": "The Review screen draws one suggestion card per open change, each with Accept and Reject, and the redline controls around them",
+   "description": "A lawyer who opens a contract sent back by the other side must see every change as a card to decide. A missing card is a change nobody decides.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "wait for the contract pane and the clause panel to settle",
+    "count the suggestion cards and the del/ins marks in the contract text"
+   ],
+   "expected": [
+    "screen: the number of suggestion cards equals the number of tracked changes (each del/ins pair, or a lone del or ins) drawn in the contract pane, both counted on screen",
+    "screen: every card holds one button reading exactly 'Accept' and one reading exactly 'Reject'",
+    "screen: one button 'Accept all' and one 'Reject all' sit above the cards; 'Show changes', 'Track changes', 'History' and 'Finish review' are on screen",
+    "fail if: a change in the text has no card, a card lacks Accept or Reject, or any of the named controls is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.web-review-redline.scope.suggestion-cards",
+     "quote": "one card per suggested change, each with Accept and Reject"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.web-review.accept-all",
+     "quote": "Accept all | target, no code yet: above the suggestion cards"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.web-review-redline.empty-no-version-text",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "empty",
+   "title": "A contract with no version text says it has no text to show, and offers nothing to accept, reject or edit",
+   "description": "A contract opened from a legal request keeps only the .docx; until some version holds text the redline has nothing to act on, and the screen must say so rather than show a blank.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side",
+    "a contract on the tenant whose document versions and review clauses hold no text (for example one opened from a legal request whose only document is a .docx)"
+   ],
+   "steps": [
+    "open /review?contract=<key of a contract whose versions hold no text and whose clauses hold no text>",
+    "wait for the read to settle"
+   ],
+   "expected": [
+    "screen: the contract pane reads exactly 'This contract has no text to show yet. Its counterparty version is read from its documents, and none has text.'",
+    "screen: 0 suggestion cards and 0 clause Edit buttons that answer a press",
+    "fail if: the pane is blank, shows a spinner that stays, or offers a card or an Edit"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-document-version.r.no-text-means-nothing-to-redline",
+     "quote": "show on the Review screen that the contract has no text to show yet"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/review/ContractPane.tsx",
+     "quote": "This contract has no text to show yet."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "needs: a contract on the tenant whose document versions hold no text (any contract opened from a legal request with only a .docx)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.web-review-redline.empty-no-open-changes",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "empty",
+   "title": "A contract with text but no open suggestion shows no card; what Accept all and Reject all show then is not in the book",
+   "description": "After every change is decided the card list is empty. The book does not say whether Accept all and Reject all turn off or what line stands in the empty card list, so this is a finding for the PM.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "press 'Accept all' so that no suggestion is left open",
+    "read the card list and the two all-buttons"
+   ],
+   "expected": [
+    "screen: 0 suggestion cards",
+    "screen: record whether 'Accept all' and 'Reject all' are disabled (the disabled attribute) and the exact words shown where the cards were",
+    "fail if: a card for an already-decided change is still drawn, or pressing 'Accept all' again writes any history row"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.accept-all.r.accept-all-takes-every-open-change",
+     "quote": "accept every open suggestion on the contract"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.web-review-redline.loading-held-read",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "loading",
+   "title": "While the contract is read the screen says Loading the review…, and a fast read does not flash it",
+   "description": "A held read must say something; a read under 300 ms must not flash a line in and out.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1> with the network throttled to slow 3g",
+    "watch the clause panel until it settles",
+    "reload with no throttle and record whether the line flashes"
+   ],
+   "expected": [
+    "screen: while the clauses are out the clause panel reads exactly 'Loading the review…'",
+    "screen: while both the text and the clauses are out the contract pane reads exactly 'Loading the contract…'",
+    "screen: with no throttle, record in ms how long each loading line stays on screen (a reading for the report; the book sets no flash limit, so this part never fails the case)",
+    "fail if: a blank panel, a card list drawn before the text, or a loading line that never goes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.web-review.k.before-first-answer",
+     "quote": "until the contract answers"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.web-review.k.partly-loaded",
+     "quote": "the contract pane says Loading the contract… only while both the text and the clauses are out"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['screen.web-review.k.partly-loaded']"
+  },
+  {
+   "id": "qa.ui.web-review-redline.error-clauses-read-fails",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "error",
+   "title": "When the clause read fails, the clause panel says so and the contract text still shows",
+   "description": "A failed read must name itself; a lawyer must never take an empty card list for a contract with no changes.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1> with the clause read blocked in the driver (route the review-clauses data source call to fail)",
+    "wait for the screen to settle"
+   ],
+   "expected": [
+    "screen: the clause panel reads exactly 'The review clauses could not be loaded. Check your connection and try again.'",
+    "screen: the contract pane still shows the version text",
+    "screen: 0 suggestion cards and no 'Accept all' that answers a press",
+    "fail if: the panel is blank, or Accept all can be pressed over clauses that were never read"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.web-review.k.piece-fails",
+     "quote": "failed clauses show their own error line in the clause panel while the text still shows"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/screens/ReviewScreen.tsx",
+     "quote": "The review clauses could not be loaded. Check your connection and try again."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.web-review-redline.error-redline-save-fails",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "error",
+   "title": "When an Accept cannot be saved, the screen says why and the card stays open",
+   "description": "A save that fails silently leaves a lawyer thinking a change is decided. The book points the failed call to an open question and names no words, so the words are a finding.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "block the redline save call in the driver",
+    "press 'Accept' on one card"
+   ],
+   "expected": [
+    "screen: a message with the reason is on screen within 5 s (record its exact words)",
+    "screen: the card is still drawn and the clause text still shows the change marked",
+    "stored: no history row for that accept",
+    "fail if: the card closes, or the text changes, while nothing was saved"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.accept-all.k.call-fails",
+     "quote": "call-fails | q.obj-lb-contract-review-clause-where-redline-work-is-saved"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.web-review-redline.deleted-item-history-author-gone",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "deleted-item",
+   "title": "A History row whose author can no longer be read shows a plain deleted state, not a raw id",
+   "description": "History names who decided each change. When that person is gone, the row must still read, in words.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1> on a contract whose History holds a row by a user the users lookup gives no name for",
+    "press 'History'"
+   ],
+   "expected": [
+    "screen: the row is listed and shows a plain words state in place of the name (record the words)",
+    "screen: no string matching a platform user id (24 hex characters or e_...) is drawn",
+    "fail if: the row is missing, blank, or shows a raw id, or the History list errors"
+   ],
+   "oracle": [
+    {
+     "kind": "conv",
+     "ref": "conv.deleted-link",
+     "quote": "it shall never show a blank, a raw id, or an error that stops the screen"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "needs: a History row written by a test user later removed; if none exists the case is not-run",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.web-review-redline.long-content-many-cards",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "long-content",
+   "title": "A contract with 60 open suggestions and a 2,000-word clause draws every card and wraps the text",
+   "description": "Counterparty markups are often long. The card list and the clause text must stay readable and complete.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - long exists, with 60 open suggestions and one clause of about 2,000 words, and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - long>",
+    "scroll the card list to the end",
+    "measure the contract pane and the card list"
+   ],
+   "expected": [
+    "screen: the card count equals 60",
+    "screen: no element of the card list or the contract pane has scrollWidth greater than clientWidth (no sideways scroll)",
+    "screen: the card holding the longest seeded insertion has textContent containing that whole insertion, or a control on the card that shows it in full",
+    "fail if: cards are cut off, overlap, or the count is short"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - long, a contract with 60 open suggestions and one clause of about 2,000 words",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.web-review-redline.narrow-1024-768",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "narrow",
+   "title": "At 1024 and 768 wide every redline control stays on screen and unclipped",
+   "description": "Lawyers review on laptops and tablets. A clipped Finish review or Accept is a control nobody can press.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "resize the window to 1024 x 800, then 768 x 1024",
+    "read the bounding box of each control"
+   ],
+   "expected": [
+    "screen: at both widths, 'Accept', 'Reject', 'Accept all', 'Reject all', 'Finish review', 'Show changes', 'Track changes' and 'History' each have a bounding box fully inside the viewport or reachable by vertical scroll",
+    "screen: document.documentElement.scrollWidth <= window.innerWidth",
+    "fail if: any control is clipped, overlapped, or needs a sideways scroll"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.web-review-redline.transition-card-closes",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "transition",
+   "title": "After Accept the card closes without a jump, and focus lands on a sensible next control",
+   "description": "A card that closes with a jump or a double draw makes a lawyer lose their place in a long markup.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "press 'Accept' on the first of three cards",
+    "record the card list's layout over 1 s and where document.activeElement is"
+   ],
+   "expected": [
+    "screen: the card count drops by exactly 1 and the remaining cards move up once (no second redraw)",
+    "screen: document.activeElement is the next card's 'Accept' or the card list, not body",
+    "fail if: the list flashes empty, draws twice, or focus is lost to body"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.accept-suggestion.r.accept-takes-the-change",
+     "quote": "close the card"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.web-review-redline.transition-show-changes",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "transition",
+   "title": "Show changes off draws the clean text and on draws the marked-up text, with no reload",
+   "description": "Reading the clean text is how a lawyer checks the contract reads well. The switch must change only what is drawn.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "count del and ins elements in the contract pane",
+    "press 'Show changes' to off",
+    "count again",
+    "press 'Show changes' to on"
+   ],
+   "expected": [
+    "screen: with Show changes off, 0 del and 0 ins elements are drawn in the contract pane",
+    "screen: with it on again, the del and ins counts equal the first count",
+    "stored: no record is written by either press (no new history row, no change to any clause)",
+    "fail if: off still shows marks, on loses any, or a press writes a record"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.web-review-redline.scope.show-changes",
+     "quote": "It changes only what is drawn"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.web-review.show-changes",
+     "quote": "the marked-up text or the clean text, and saves nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.web-review-redline.keyboard-cards",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "keyboard",
+   "title": "Accept and Reject on a card are reachable by Tab and pressed by Enter",
+   "description": "Lawyers who work from the keyboard must reach every card's buttons in reading order.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "press Tab from the top of the card list until focus is on the first 'Accept'",
+    "press Enter"
+   ],
+   "expected": [
+    "screen: Tab order goes Accept then Reject within a card, cards in reading order",
+    "screen: Enter on a focused 'Accept' closes that card exactly as a click does (card count drops by 1)",
+    "fail if: a button is skipped by Tab, or Enter does nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.web-review-redline.words-controls",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "words",
+   "title": "Every redline control reads the words the book gives it, letter for letter",
+   "description": "Words on a legal screen are the contract between the product and the lawyer; the book names each control's words.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "read the visible text of each redline control"
+   ],
+   "expected": [
+    "screen: the controls read exactly 'Accept', 'Reject', 'Accept all', 'Reject all', 'Show changes', 'Track changes', 'Edit', 'Save' (while editing), 'History', 'Restore original', 'Finish review'",
+    "fail if: any control's words differ, or a control is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.web-review.finish-review",
+     "quote": "Finish review | target, no code yet: the screen's header"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.web-review.restore-original",
+     "quote": "Restore original | target, no code yet"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.web-review.suggestion-accept",
+     "quote": "Accept | target, no code yet: on each suggestion card"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.web-review.suggestion-reject",
+     "quote": "Reject | target, no code yet: on each suggestion card, beside Accept"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.web-review.reject-all",
+     "quote": "Reject all | target, no code yet: beside Accept all"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.web-review.clause-edit-save",
+     "quote": "Save | target, no code yet: under a clause being edited"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.web-review.history",
+     "quote": "History | target, no code yet: beside the suggestion cards"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.web-review-redline.edit-off-while-open",
+   "category": "ui",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "normal",
+   "title": "A clause with an open card draws its Edit off; a clause with none draws Edit on",
+   "description": "Typing over open suggestions loses the other side's changes. The book keeps Edit off until they are decided.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "read the Edit button of the clause with an open card, and of the clause with none"
+   ],
+   "expected": [
+    "screen: Edit on the clause with an open card has the disabled attribute (or aria-disabled=true) and a press opens no editor",
+    "screen: Edit on the clause with no open card is enabled",
+    "fail if: Edit is on for a clause with an open card"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.edit-clause.r.edit-waits-for-open-changes",
+     "quote": "keep that clause's Edit control off"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.web-review.clause-edit",
+     "quote": "on each clause, off while the clause has open changes"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.accept-one",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-suggestion",
+   "state": "happy",
+   "title": "Accept on one card makes the change part of the clause, closes the card and turns Edit on",
+   "description": "The core of the redline: a lawyer takes the other side's wording for one clause.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "on the clause with one open suggestion, press 'Accept' on its card",
+    "reload the page"
+   ],
+   "expected": [
+    "screen: the clause reads with the inserted words and without the deleted words, with no del or ins mark on them",
+    "screen: that card is gone and the clause's Edit is enabled",
+    "screen: after reload the clause still reads the accepted words and no card for that change is drawn",
+    "fail if: the card stays, a mark stays, or the reload brings the change back open"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.accept-suggestion.r.accept-takes-the-change",
+     "quote": "make that one change part of the clause's current text"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.accept-suggestion.x.accept-their-cap",
+     "quote": "the card is closed, and clause 4 has no open changes"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.reject-one",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.reject-suggestion",
+   "state": "happy",
+   "title": "Reject on one card drops the change: inserted words go, deleted words come back",
+   "description": "A lawyer refuses the other side's wording for one clause and keeps their own.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "on the clause with one open suggestion, press 'Reject' on its card",
+    "reload the page"
+   ],
+   "expected": [
+    "screen: the clause reads with the deleted words back and without the inserted words, with no mark",
+    "screen: that card is gone and the clause's Edit is enabled",
+    "screen: after reload the clause still reads its first words",
+    "fail if: the inserted words remain, the deleted words stay gone, or the card stays"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.reject-suggestion.r.reject-drops-the-change",
+     "quote": "an insertion goes, deleted words come back"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.accept-all",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-all",
+   "state": "happy",
+   "title": "Accept all accepts every open change across every clause and writes one history row per change",
+   "description": "A lawyer agrees to the whole markup at once. Every change must land and each must be in History.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 5 exists, with five open suggestions (three in one clause, two in another), and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 5>",
+    "press 'Accept all'",
+    "press 'History'"
+   ],
+   "expected": [
+    "screen: 0 suggestion cards and 0 del/ins marks in the contract text",
+    "screen: every clause's Edit is enabled",
+    "screen: History lists exactly 5 new accept rows",
+    "fail if: any change is left open, or History holds fewer or more than 5 new rows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.accept-all.r.accept-all-takes-every-open-change",
+     "quote": "write one history row per change accepted"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.accept-all.x.accept-all-on-req-149",
+     "quote": "History lists five accepts"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 5, a contract with five open suggestions, three in one clause and two in another",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.reject-all",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.reject-all",
+   "state": "happy",
+   "title": "Reject all drops every open change and the text reads as it did before them",
+   "description": "A lawyer refuses the whole markup at once.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 5 exists, with five open suggestions (three in one clause, two in another), and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 5>",
+    "press 'Reject all'",
+    "press 'History'"
+   ],
+   "expected": [
+    "screen: 0 suggestion cards; every deleted word is back and every inserted word is gone",
+    "screen: History lists exactly 5 new reject rows",
+    "fail if: any change is left open or half dropped"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.reject-all.r.reject-all-drops-every-open-change",
+     "quote": "write one history row per change rejected"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 5, a contract with five open suggestions, three in one clause and two in another",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.edit-tracked",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.edit-clause",
+   "state": "happy",
+   "title": "With Track changes on, a saved edit becomes a new suggestion card and the text is unchanged until accepted",
+   "description": "A tracked edit is how the lawyer proposes their own words back to the other side.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "set 'Track changes' on",
+    "press 'Edit' on the clause with no open changes, change one word, press 'Save'",
+    "reload"
+   ],
+   "expected": [
+    "screen: the clause shows one new suggestion card: the old word deleted, the new word inserted",
+    "screen: with Show changes off the clause still reads the old word",
+    "screen: after reload the card is still open and History lists the edit",
+    "fail if: the new word lands in the text with no card, or the card is gone after reload"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.edit-clause.r.track-changes-decides-what-an-edit-becomes",
+     "quote": "keep the edit as a new suggestion card"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.edit-clause.x.edit-with-track-changes-on",
+     "quote": "the text still reads \"New York\" until someone accepts the card"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.edit-untracked",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.edit-clause",
+   "state": "happy",
+   "title": "With Track changes off, a saved edit replaces the words with no card, and History keeps the words before and after",
+   "description": "An untracked edit hides a change from the other side; whether the web allows it at all is an open legal question, so this case is a finding until the PM answers.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "set 'Track changes' off",
+    "press 'Edit' on the clause with no open changes, change one word, press 'Save'",
+    "press 'History'"
+   ],
+   "expected": [
+    "screen: if 'Track changes' can be set off, the clause reads the new word with no mark and no card",
+    "screen: the History row for the edit shows the words before and the words after",
+    "fail if: an untracked edit leaves no History row, or the History row lacks the words before"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.edit-clause.r.track-changes-decides-what-an-edit-becomes",
+     "quote": "Whether the off way is allowed at all for a legal review is not decided."
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.edit-clause.r.an-edit-changes-one-clause",
+     "quote": "the words before and the words after"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Law",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.edit-refused-while-open",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.edit-clause",
+   "state": "not-allowed",
+   "title": "Edit cannot be opened on a clause with an open card until the card is decided",
+   "description": "This stops a lawyer typing over the other side's open changes.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "press 'Edit' on the clause with one open card",
+    "press 'Accept' on that card",
+    "press 'Edit' on the same clause"
+   ],
+   "expected": [
+    "screen: the first press opens no editor and no Save button appears",
+    "screen: after the accept, Edit opens the editor with a 'Save' button",
+    "fail if: the editor opens while the card is open"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.edit-clause.x.edit-is-off-while-a-card-is-open",
+     "quote": "once the card is accepted or rejected, Edit on clause 4 turns on"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.edit-only-one-clause",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.edit-clause",
+   "state": "after",
+   "title": "Saving an edit to one clause changes no other clause",
+   "description": "An edit that leaks into the next clause changes contract terms nobody chose.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "copy the text of every clause",
+    "edit one clause (Track changes on) and press 'Save'",
+    "compare every other clause's text"
+   ],
+   "expected": [
+    "screen: every clause other than the edited one reads exactly as before, character for character",
+    "stored: only the edited clause's record has a new decided-at",
+    "fail if: any other clause's text or marks change"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.edit-clause.r.an-edit-changes-one-clause",
+     "quote": "change only that clause's wording"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.edit-bad-input-markup",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.edit-clause",
+   "state": "bad-input",
+   "title": "Words typed into an edit that look like a script-bearing tag are kept as words, never drawn as markup",
+   "description": "Contract text is drawn through a short allow-list. Pasted markup or a script must show as text, not run. Reviewer: the <b> part was dropped, because the allow-list the book names may keep b and strong, so bold text would not break the rule.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "edit the clause with no open changes; type '<img src=x onerror=alert(1)> QA test only' and press 'Save'",
+    "read the clause"
+   ],
+   "expected": [
+    "screen: the clause shows the characters '<img src=x onerror=alert(1)>' as text, or drops the tag and keeps 'QA test only'; no img element is drawn inside the clause",
+    "console: no alert dialog opens and no script error",
+    "fail if: an img element is drawn from the typed tag, or a dialog opens"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.r.the-version-text-is-one-block",
+     "quote": "through a short list of allowed tags and never as raw HTML"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.edit-empty-input",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.edit-clause",
+   "state": "empty-input",
+   "title": "Saving an edit that empties the clause, or changes nothing, is not in the book",
+   "description": "A lawyer may delete a whole clause or press Save by mistake with no change. The book does not say whether an empty clause or an unchanged save is refused, saved, or writes a History row.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "edit the clause with no open changes, change nothing, press 'Save'",
+    "press 'History'",
+    "edit it again, clear all its words, press 'Save'"
+   ],
+   "expected": [
+    "screen: record whether an unchanged Save writes a History row and whether an emptied clause is refused (with what words) or kept as a deletion card",
+    "stored: record the clause's text after each save",
+    "fail if: an emptied clause vanishes from the clause list with no card and no History row"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.restore-original",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.restore-original",
+   "state": "happy",
+   "title": "Restore original puts the counterparty words back and opens their suggestions again",
+   "description": "Restore is the way back after a lawyer goes too far. It must bring back the other side's version as it was when the review began.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "on the clause with one open suggestion, press 'Accept'",
+    "press 'Restore original' on that clause (or for the contract, where the screen puts it)"
+   ],
+   "expected": [
+    "screen: the clause reads as the counterparty version did when the review began, with its suggestion card open again",
+    "screen: record whether Restore acted on one clause or the whole contract",
+    "fail if: the accepted words stay, or the suggestion does not come back open"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.restore-original.r.restore-puts-their-version-back",
+     "quote": "put the text back to what the counterparty version said when the review began"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.restore-keeps-history",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.restore-original",
+   "state": "history",
+   "title": "Restore original writes one more History row and deletes none",
+   "description": "History is the record of what was decided on a legal document; a restore that erases it loses that record.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "edit a clause (Track changes on), accept the edit, press 'History' and count the rows",
+    "press 'Restore original' on that clause",
+    "press 'History' and count again"
+   ],
+   "expected": [
+    "screen: History holds exactly one more row than before, a restore row, newest first",
+    "screen: the edit and the accept rows are still listed",
+    "fail if: the count drops, or the edit or accept row is gone"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.restore-original.r.restore-puts-their-version-back",
+     "quote": "delete any earlier history row"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.restore-original.x.restore-clause-6",
+     "quote": "nothing is gone from it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.history-newest-first",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-suggestion",
+   "state": "history",
+   "title": "Each accept, reject and edit writes one History row naming the clause and the change, listed newest first",
+   "description": "The History list is how a lawyer and a reviewer see what was decided and in what order.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 5 exists, with five open suggestions (three in one clause, two in another), and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 5>",
+    "press 'Accept' on one card, 'Reject' on another, then edit a clause and press 'Save'",
+    "press 'History'"
+   ],
+   "expected": [
+    "screen: History lists 3 new rows, top to bottom: the edit, the reject, the accept",
+    "screen: each row names its clause heading and the change (the words added or dropped)",
+    "fail if: a row is missing, rows are oldest first, or a row names no clause"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.history.redline-line",
+     "quote": "which the History list reads newest first"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.accept-suggestion.r.accept-takes-the-change",
+     "quote": "write one history row naming the clause and the change"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 5, a contract with five open suggestions, three in one clause and two in another",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.accept-all-too-many",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-all",
+   "state": "too-many",
+   "title": "Accept all over 200 open suggestions accepts every one and writes 200 History rows",
+   "description": "A heavily marked-up contract must not leave changes behind when the lawyer accepts all.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 200 exists, with 200 open suggestions over 20 clauses, and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 200>",
+    "press 'Accept all'",
+    "wait up to 60 s",
+    "reload and press 'History'"
+   ],
+   "expected": [
+    "screen: 0 suggestion cards after reload",
+    "screen: History lists 200 new accept rows",
+    "fail if: any change stays open, or the count of rows is not 200"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.accept-all.r.accept-all-takes-every-open-change",
+     "quote": "accept every open suggestion on the contract"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 200, a contract with 200 open suggestions over 20 clauses",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.accept-all-half-way",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-all",
+   "state": "half-way",
+   "title": "When Accept all fails part way, the screen and the record agree on which changes were accepted",
+   "description": "A half-done Accept all with no word on screen leaves a contract where some changes landed and the lawyer believes all did. The book points this to an open question.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 5 exists, with five open suggestions (three in one clause, two in another), and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 5>",
+    "in the driver, let the first redline save through and fail every later one",
+    "press 'Accept all'",
+    "reload"
+   ],
+   "expected": [
+    "screen: a message says Accept all did not finish (record its words)",
+    "screen: after reload, the cards still open are exactly the changes with no accept History row",
+    "fail if: the screen says all were accepted while some cards come back open on reload, or a change is in the text with no History row"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.accept-all.k.part-done",
+     "quote": "part-done | q.obj-lb-contract-review-clause-where-redline-work-is-saved"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 5, a contract with five open suggestions, three in one clause and two in another",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.reject-all-half-way",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.reject-all",
+   "state": "half-way",
+   "title": "When Reject all fails part way, the screen and the record agree on which changes were dropped",
+   "description": "The same corner as Accept all, for a refusal of the whole markup.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 5 exists, with five open suggestions (three in one clause, two in another), and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 5>",
+    "in the driver, let the first redline save through and fail every later one",
+    "press 'Reject all'",
+    "reload"
+   ],
+   "expected": [
+    "screen: a message says Reject all did not finish (record its words)",
+    "screen: after reload, the cards still open are exactly the changes with no reject History row",
+    "fail if: the screen and the History disagree after reload"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.reject-all.k.call-fails",
+     "quote": "call-fails | q.obj-lb-contract-review-clause-where-redline-work-is-saved"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 5, a contract with five open suggestions, three in one clause and two in another",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.same-clause-two-sessions",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.reject-suggestion",
+   "state": "same-time",
+   "title": "A second Reject on a suggestion already accepted elsewhere is refused and the clause reloads",
+   "description": "Two lawyers on one contract must not undo each other's decision without seeing it. The answer is the PM's recommended one, not yet decided.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1> in session A and in session B (two browser contexts, same lawyer)",
+    "in A press 'Accept' on the clause's only card",
+    "in B, without reloading, press 'Reject' on the same card"
+   ],
+   "expected": [
+    "screen: in B the reject is refused with a message, and the clause redraws showing A's accept",
+    "stored: the clause holds A's accept; History has no reject row from B",
+    "fail if: B's reject lands over A's accept with no message"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.r.a-stale-redline-is-refused",
+     "quote": "refuse the second write and reload that clause"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.x.two-lawyers-one-clause",
+     "quote": "Ben's reject is refused and clause 4 is reloaded on his screen"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.finish-saves-new-version",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-document-version.finish-review",
+   "state": "happy",
+   "title": "Finish review saves the reviewed text as a new version numbered one above the newest, and no earlier version changes",
+   "description": "Finish review is where the redline becomes the document. Overwriting the other side's version would lose the record of what they sent.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "note the version list and the text of every version",
+    "accept the open card, edit one clause (Track changes on) and accept the edit",
+    "press 'Finish review'",
+    "open the contract's version list"
+   ],
+   "expected": [
+    "screen: the version list holds one more version, numbered one above the newest before",
+    "stored: the new version's content holds the accepted change and the edit and no rejected change",
+    "stored: every earlier version's content is byte for byte as noted",
+    "fail if: an earlier version's text changed, or no new version is made"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-document-version.finish-review.r.finish-saves-a-new-version",
+     "quote": "numbered one above the newest"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-document-version.finish-review.x.v4-is-saved",
+     "quote": "v1, v2 and v3 are unchanged"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.finish-leaves-rejected-out",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-document-version.finish-review",
+   "state": "after",
+   "title": "The version Finish review saves leaves every rejected change out",
+   "description": "A rejected change that slips into the saved version is a term the lawyer refused.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 5 exists, with five open suggestions (three in one clause, two in another), and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 5>",
+    "press 'Reject' on two cards and 'Accept' on the other three",
+    "press 'Finish review'",
+    "read the new version's text"
+   ],
+   "expected": [
+    "stored: the new version's content holds none of the two rejected insertions and keeps both rejected deletions' words",
+    "screen: Review opened again shows the new version's text",
+    "fail if: a rejected insertion is in the saved text"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-document-version.finish-review.r.finish-saves-a-new-version",
+     "quote": "every rejected change left out"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-document-version.finish-review.x.v4-is-saved",
+     "quote": "Review opened again shows v4's text"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 5, a contract with five open suggestions, three in one clause and two in another",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.finish-with-open-changes",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-document-version.finish-review",
+   "state": "not-allowed",
+   "title": "Finish review with suggestions still open is refused, naming how many are open",
+   "description": "Saving a version with undecided changes in it sends an unclear document. The refusal is the PM's recommended answer, still open.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 5 exists, with five open suggestions (three in one clause, two in another), and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 5>",
+    "accept three cards and leave two open",
+    "press 'Finish review'"
+   ],
+   "expected": [
+    "screen: a message says 2 changes are still open (record the exact words)",
+    "stored: no new version is made",
+    "fail if: a version is saved while 2 cards are open, or the message names no count"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-document-version.finish-review.r.open-changes-are-asked-about",
+     "quote": "The recommended answer is to refuse, naming how many changes are still open"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-document-version.finish-review.x.two-open-changes",
+     "quote": "the screen says two changes are still open"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 5, a contract with five open suggestions, three in one clause and two in another",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.no-text-nothing-to-redline",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "linked-gone",
+   "title": "A contract whose versions hold no text offers no redline action, and Finish review has nothing to save",
+   "description": "Until the Doc API turns a .docx into text, a contract from a legal request cannot be redlined. The screen must not offer actions that act on nothing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "a contract on the tenant whose document versions and review clauses hold no text (for example one opened from a legal request whose only document is a .docx)"
+   ],
+   "steps": [
+    "open /review?contract=<key of a contract whose versions hold no text>",
+    "look for every redline control"
+   ],
+   "expected": [
+    "screen: 0 suggestion cards, 0 clause Edit buttons that open an editor",
+    "screen: record whether 'Accept all', 'Reject all' and 'Finish review' are drawn, and if drawn, that a press writes nothing",
+    "stored: no new document version and no history row after any press",
+    "fail if: any press writes a record"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.web-review-redline.scope.contracts-with-text-only",
+     "quote": "only a contract that already has a version row with text can be redlined"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-document-version.x.a-contract-from-a-legal-request",
+     "quote": "there is no suggestion to accept or reject, and no clause text to edit"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "needs: a contract on the tenant whose document versions hold no text",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.contract-not-found",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "not-found",
+   "title": "Review opened for a contract key that does not exist says so and offers no redline control",
+   "description": "A stale link or a deleted contract must not draw an empty review that looks real. The book names no words for a missing contract.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side"
+   ],
+   "steps": [
+    "open /review?contract=QA-test-only-web-review-redline-does-not-exist",
+    "wait for the read to settle"
+   ],
+   "expected": [
+    "screen: a line says the contract could not be found or loaded (record its exact words; today's code draws 'There is no contract <key>.' with a 'Back to Contracts' link when the read finds nothing, and 'This contract could not be loaded…' only when the read errors)",
+    "screen: 0 suggestion cards and no 'Finish review'",
+    "fail if: a blank screen, a spinner that stays, or redline controls over nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/screens/ReviewScreen.tsx",
+     "quote": "There is no contract"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.web-review-redline.show-and-track-save-nothing",
+   "category": "flow",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "state": "after",
+   "title": "Switching Show changes or Track changes writes no record",
+   "description": "Both switches only change what is drawn or how the next edit is kept; neither is itself a decision on the contract.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "press 'History' and count rows",
+    "switch 'Show changes' off and on, and 'Track changes' off and on",
+    "press 'History' and count again"
+   ],
+   "expected": [
+    "screen: the History count is unchanged",
+    "stored: no clause record's decided-at changes",
+    "fail if: either switch writes a history row or changes a clause"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.web-review.track-changes",
+     "quote": "it sets how the next saved edit is kept"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.web-review.show-changes",
+     "quote": "and saves nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.web-review-redline.who-may-lawyer",
+   "category": "access",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-suggestion",
+   "state": "who-may",
+   "title": "A lawyer on the Legal side sees and can use every redline control",
+   "description": "The Legal side is who the code and the recommended answer let redline; the run's lawyer must be able to do the whole job.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "press 'Accept' on one card"
+   ],
+   "expected": [
+    "screen: Accept, Reject, Accept all, Reject all, Edit, Finish review are enabled for this lawyer",
+    "screen: the card closes after Accept",
+    "fail if: any redline control is disabled or missing for a Legal-side lawyer"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.r.who-may-redline",
+     "quote": "draw those controls only for a person on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.web-review-redline.who-may-non-legal-refused",
+   "category": "access",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-suggestion",
+   "state": "who-may",
+   "title": "A signed-in person not on the Legal side is offered no redline control and is told why",
+   "description": "Deciding a contract's wording is Legal's job; a requester must not change terms. The words today come from the screen's existing line.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a person who does not hold the Legal access side role",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1> signed in as a user who does not hold the Legal access side role"
+   ],
+   "expected": [
+    "screen: 0 enabled Accept, Reject, Accept all, Reject all, Edit, Restore original or Finish review controls",
+    "screen: the line reads exactly 'Only someone with a Legal role can start, decide or complete a review.'",
+    "fail if: any redline control is enabled for this person"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.r.who-may-redline",
+     "quote": "draw those controls only for a person on the Legal side and tell anyone else why"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.r.who-may-redline",
+     "quote": "Only someone with a Legal role can start, decide or complete a review."
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/screens/ReviewScreen.tsx",
+     "quote": "Only someone with a Legal role can start, decide or complete a review."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "needs: a second test user not on the Legal side; if the run has only the lawyer, the case is not-run",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.web-review-redline.who-may-non-legal-api-refused",
+   "category": "access",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-suggestion",
+   "state": "who-may",
+   "title": "A redline write sent by hand by a non-Legal person is refused and writes nothing",
+   "description": "Hiding a button is not a permission. The backend must refuse the write too.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a person who does not hold the Legal access side role",
+    "the lawyer's Accept call has been captured once from the driver"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1> signed in as a user who does not hold the Legal access side role",
+    "send the redline accept call by hand for one open suggestion (the call the lawyer's Accept sends)",
+    "reload as the lawyer"
+   ],
+   "expected": [
+    "api: the call answers with a refusal (record the status and the message)",
+    "stored: the clause's text, segments, decided-by and decided-at are unchanged; no history row",
+    "fail if: the call writes anything"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.r.who-may-redline",
+     "quote": "refuse to start a review, decide a clause or complete a review, and write nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "needs: a second test user not on the Legal side; if the run has only the lawyer, the case is not-run",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.web-review-redline.ripple-finish-document-current",
+   "category": "access",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-document-version.finish-review",
+   "state": "ripple",
+   "title": "After Finish review, the new version names the same document; whether the document's current version moves to it is not decided",
+   "description": "The contract page and every later send read the document's current version. If it does not move, the next send goes out with the old text.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "decide every card and press 'Finish review'",
+    "open the contract page and read which version it shows as current"
+   ],
+   "expected": [
+    "stored: the new version's document is the same document as the version under review",
+    "screen: record which version the contract page shows as current",
+    "fail if: the new version names a different document"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-document-version.finish-review~obj-lb-document-version.l.document",
+     "quote": "whether the document's own current-version number moves to it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.web-review-redline.reload-keeps-work",
+   "category": "access",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-suggestion",
+   "state": "reload",
+   "title": "A reload keeps every accept, reject and edit, and History lists them newest first",
+   "description": "A lawyer's work in progress must survive a reload; the book keeps it in one place, wherever that place is decided to be.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 5 exists, with five open suggestions (three in one clause, two in another), and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 5>",
+    "accept two cards in one clause and edit another clause (Track changes on)",
+    "reload the page",
+    "press 'History'"
+   ],
+   "expected": [
+    "screen: the two accepted changes read as accepted and the edit card is still open",
+    "screen: History lists the two accepts and the edit, newest first",
+    "fail if: any decision is lost or comes back open after reload"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.r.redline-work-is-kept-in-one-place",
+     "quote": "so a reload or a second reader sees the same state"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.x.reload-keeps-the-work",
+     "quote": "History lists the two accepts and the edit, newest first"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 5, a contract with five open suggestions, three in one clause and two in another",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.web-review-redline.deep-link-newest-theirs",
+   "category": "access",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-suggestion",
+   "state": "deep-link",
+   "title": "Review opened straight from its address shows the newest counterparty version with text, marks and all",
+   "description": "Links to a review are shared by mail and chat. A fresh open must land on the same text the lawyer redlines.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - versions exists: one document with versions v1 ours, v2 theirs, v3 theirs, all with text"
+   ],
+   "steps": [
+    "in a fresh session signed in as the lawyer, open /review?contract=<key of a contract with versions v1 ours, v2 theirs, v3 theirs, all with text>"
+   ],
+   "expected": [
+    "screen: the contract pane shows the text of v3, with its del and ins marks",
+    "fail if: v1 or v2 is shown, or the marks are missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.r.the-text-is-the-newest-counterparty-version",
+     "quote": "the text of the newest version of the contract's documents whose side is theirs"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - versions, a contract with one document and versions v1 ours, v2 theirs, v3 theirs, all with text",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.web-review-redline.back-button",
+   "category": "access",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-suggestion",
+   "state": "back",
+   "title": "Leaving Review and coming back with the browser back button keeps the decisions made",
+   "description": "Lawyers jump to the contract page and back. A decision must not undo itself on the way.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "press 'Accept' on one card",
+    "open the contract page from the header",
+    "press the browser back button"
+   ],
+   "expected": [
+    "screen: the Review screen shows the accepted words and no card for that change",
+    "fail if: the card is back open or the text shows the change marked"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.r.redline-work-is-kept-in-one-place",
+     "quote": "keep the current text, the open suggestions"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.web-review-redline.second-tab-sees-same-state",
+   "category": "access",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-suggestion",
+   "state": "second-tab",
+   "title": "A decision in one tab is shown in a second tab once it reloads",
+   "description": "A lawyer with Review open in two tabs must not see two versions of the truth.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1> in tab A and tab B",
+    "in tab A press 'Accept' on one card",
+    "reload tab B"
+   ],
+   "expected": [
+    "screen: tab B shows the accepted words and no card for that change",
+    "fail if: tab B still shows the card open after reload"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.r.redline-work-is-kept-in-one-place",
+     "quote": "so a reload or a second reader sees the same state"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.web-review-redline.slow-network-double-press",
+   "category": "access",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-suggestion",
+   "state": "slow-network",
+   "title": "On a slow network, pressing Accept twice writes one decision, not two",
+   "description": "Under slow 3g a lawyer presses again when nothing seems to happen. Whether the button turns off is the developers' call; a second write is not.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1> with the network throttled to slow 3g",
+    "press 'Accept' on one card twice within 1 s",
+    "wait for the save to settle and press 'History'"
+   ],
+   "expected": [
+    "screen: History lists exactly 1 accept row for that change",
+    "screen: record whether the card's buttons were disabled while the save ran",
+    "fail if: 2 accept rows, or an error caused by the second press"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.accept-suggestion.k.input-while-busy",
+     "quote": "whether the card's buttons turn off while the save runs is the developers' call"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.web-review-redline.offline-accept",
+   "category": "access",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.accept-suggestion",
+   "state": "offline",
+   "title": "Pressing Accept with the network off says it could not save and leaves the card open",
+   "description": "A lawyer on a train must be told a decision did not save, not shown a closed card that comes back later.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "set the driver offline",
+    "press 'Accept' on one card",
+    "set the driver online and reload"
+   ],
+   "expected": [
+    "screen: while offline, a message with the reason is shown and the card stays open",
+    "screen: after reload the change is still open",
+    "fail if: the card closes offline and then comes back open on reload with no message"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.accept-suggestion.r.accept-takes-the-change",
+     "quote": "Where the text and the row are kept is not decided."
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.web-review-redline.large-edit",
+   "category": "access",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "screen": "screen.web-review",
+   "action": "obj-lb-contract-review-clause.edit-clause",
+   "state": "large-input",
+   "title": "An edit of about 20,000 characters saves whole and its History row keeps both versions",
+   "description": "Lawyers paste whole schedules into a clause. A cut-off save silently changes contract terms.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "not built yet: the redline controls are not on the Review screen today (every action page says ours: no-code-yet); the case runs as not-run until they show",
+    "signed in as a lawyer on the Legal side",
+    "the test contract QA test only - web-review-redline - 1 exists and its review is started"
+   ],
+   "steps": [
+    "open /review?contract=<key of QA test only - web-review-redline - 1>",
+    "edit the clause with no open changes (Track changes on), paste 20,000 characters ending with the words 'QA test only end marker', press 'Save'",
+    "reload"
+   ],
+   "expected": [
+    "screen: the new suggestion card's inserted words end with 'QA test only end marker'",
+    "stored: the saved text length equals the pasted length",
+    "fail if: the text is cut short, or the save errors with no message"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.edit-clause.r.an-edit-changes-one-clause",
+     "quote": "the words before and the words after"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - 1, a contract whose newest counterparty version holds text with tracked changes (at least one clause with one open suggestion that deletes and inserts words, and one clause with no open changes)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.web-review-redline.start-refused-non-legal",
+   "category": "api",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "action": "obj-lb-contract-review-clause.accept-suggestion",
+   "state": "who-may",
+   "title": "A review start sent by a person on the Non-Legal side, Senior or Junior, is refused with the Legal-side reason and writes no review clause, no review stamp and no activity",
+   "description": "The redline actions are not built, so the Legal-side gate they will share (obj-lb-contract-review-clause.r.who-may-redline) is proved today on the review start, the one review write a case can reach on a contract it makes. If a requester can start a review, a Non-Legal person can grade and later redline a contract.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester (Non-Legal Seniors) and actor.requester-2 (Non-Legal Juniors) sign in on QA",
+    "the contract is made by the case through contract.create, naming a playbook key that does not exist, so a start that passes the gate stops at the playbook check and writes nothing either way"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "contract.create",
+     "params": {
+      "contract_key": "REQ-QA${run}n",
+      "title": "QA test only - web-review-redline - ${run} - n",
+      "type": "contract_review",
+      "status": "new",
+      "created_at": 1764288000000,
+      "updated_at": 1764288000000,
+      "due": 1764720000000,
+      "detail": "QA test only - web-review-redline - ${run} - a contract with no review, for the review gate",
+      "playbook": "qa-test-only-no-such-playbook-${run}"
+     },
+     "save": {
+      "ck": "$.contract_key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.contract_key": "REQ-QA${run}n"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "review.start",
+     "params": {
+      "contract_key": "${ck}"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.message": "Only someone on the Legal side can review this contract. Nothing was written."
+      }
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "call": "review.start",
+     "params": {
+      "contract_key": "${ck}"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.message": "Only someone on the Legal side can review this contract. Nothing was written."
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "contract-review-clause.list-by-contract",
+     "params": {
+      "where": {
+       "contract": "${ck}"
+      },
+      "limit": 300
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "contract.get",
+     "params": {
+      "where": {
+       "contract_key": "${ck}"
+      },
+      "limit": 1
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      },
+      "absent": [
+       "$.rows[0].review_playbook_key",
+       "$.rows[0].review_playbook_version"
+      ],
+      "equals": {
+       "$.rows[0].contract_key": "${ck}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "legal-activity.list-by-contract",
+     "params": {
+      "where": {
+       "contractId": "${ck}"
+      },
+      "limit": 200
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: review.start as actor.requester answers success false with the message 'Only someone on the Legal side can review this contract. Nothing was written.'",
+    "api: review.start as actor.requester-2 answers the same refusal and message",
+    "stored: the contract has 0 OBJ_lb_contract_review_clause rows, no review_playbook_key and no review_playbook_version, and 0 legal_activity rows",
+    "fail if: either call is accepted, is refused with another reason (the gate was skipped), or any clause, review stamp or activity row is written"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.r.who-may-redline",
+     "quote": "refuse to start a review, decide a clause or complete a review, and write nothing"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.x.no-member-no-decision",
+     "quote": "Priya is signed in and does not hold the Legal access side role"
+    }
+   ],
+   "covers_proof": [
+    "proof.review-controls-only-for-the-legal-side-eight-people"
+   ],
+   "covers_note": "adds: runs in seconds on a contract the case makes, with no eight-person fixture and no legalAccess rewrite; the proof's start-review refusals for Non-Legal Seniors and Juniors, read through the store",
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - <run> - n, one OBJ_lb_contract row (no call removes a contract, so it stays on QA)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.web-review-redline.start-gate-passes-legal-side-any-level",
+   "category": "api",
+   "part": "part-7-contracts",
+   "feature": "feat.web-review-redline",
+   "action": "obj-lb-contract-review-clause.accept-suggestion",
+   "state": "who-may",
+   "title": "A review start sent by a Legal Senior who is not an admin, a Legal Junior and a Legal Admin passes the Legal-side gate (stops at the next check, not with the Legal-side reason) and writes nothing",
+   "description": "The gate must let every level on the Legal side through, not only admins; a gate still reading the old Legal app role or a workspace Admin role would refuse the Senior and the Junior. The case names a playbook that does not exist, so each call stops after the gate and the contract stays untouched.",
+   "actor": "actor.lawyer-2",
+   "preconditions": [
+    "actor.lawyer-2 (Legal Seniors, not admin), actor.lawyer-junior (Legal Juniors) and actor.legal-admin (Legal Admins) sign in on QA",
+    "the contract is made by the case through contract.create, naming a playbook key that does not exist"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "contract.create",
+     "params": {
+      "contract_key": "REQ-QA${run}p",
+      "title": "QA test only - web-review-redline - ${run} - p",
+      "type": "contract_review",
+      "status": "new",
+      "created_at": 1764288000000,
+      "updated_at": 1764288000000,
+      "due": 1764720000000,
+      "detail": "QA test only - web-review-redline - ${run} - a contract with no review, for the review gate",
+      "playbook": "qa-test-only-no-such-playbook-${run}"
+     },
+     "save": {
+      "ck": "$.contract_key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.contract_key": "REQ-QA${run}p"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer-2",
+     "call": "review.start",
+     "params": {
+      "contract_key": "${ck}"
+     },
+     "expect": {
+      "ok": false,
+      "matches": {
+       "$.message": "^(?!.*Only someone on the Legal side).*names playbook .*which does not exist"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer-junior",
+     "call": "review.start",
+     "params": {
+      "contract_key": "${ck}"
+     },
+     "expect": {
+      "ok": false,
+      "matches": {
+       "$.message": "^(?!.*Only someone on the Legal side).*names playbook .*which does not exist"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "review.start",
+     "params": {
+      "contract_key": "${ck}"
+     },
+     "expect": {
+      "ok": false,
+      "matches": {
+       "$.message": "^(?!.*Only someone on the Legal side).*names playbook .*which does not exist"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "contract-review-clause.list-by-contract",
+     "params": {
+      "where": {
+       "contract": "${ck}"
+      },
+      "limit": 300
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "contract.get",
+     "params": {
+      "where": {
+       "contract_key": "${ck}"
+      },
+      "limit": 1
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      },
+      "absent": [
+       "$.rows[0].review_playbook_key",
+       "$.rows[0].review_playbook_version"
+      ],
+      "equals": {
+       "$.rows[0].contract_key": "${ck}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "legal-activity.list-by-contract",
+     "params": {
+      "where": {
+       "contractId": "${ck}"
+      },
+      "limit": 200
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: review.start as each of actor.lawyer-2, actor.lawyer-junior and actor.legal-admin answers success false with a message that names the playbook and says it does not exist, and never 'Only someone on the Legal side can review this contract. Nothing was written.'",
+    "stored: the contract has 0 OBJ_lb_contract_review_clause rows, no review_playbook_key and no review_playbook_version, and 0 legal_activity rows",
+    "fail if: any of the three is refused with the Legal-side reason, or anything is written to the contract"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-contract-review-clause.r.who-may-redline",
+     "quote": "Only someone on the Legal side may start, decide or complete a review"
+    },
+    {
+     "kind": "book",
+     "ref": "dec.2026-11-19.side-and-level-roles-given-by-six-teams",
+     "quote": "the Legal access role and the Senior or Junior level role"
+    }
+   ],
+   "covers_proof": [
+    "proof.review-controls-only-for-the-legal-side-eight-people"
+   ],
+   "covers_note": "adds: the start call as a Legal Senior, a Legal Junior and a Legal Admin through the api; the proof has them only press Accept, Reject and Finish on the screen",
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - web-review-redline - <run> - p, one OBJ_lb_contract row (no call removes a contract, so it stays on QA)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

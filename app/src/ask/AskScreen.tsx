@@ -14,7 +14,6 @@
 // reached the copilot (LB-236).
 
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { LoaderCircle } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   CopilotChat,
@@ -32,6 +31,7 @@ import { startClientToolWatchdog } from '@/word/bridge/clientToolWatchdog'
 import { openDocument, whenOfficeReady } from '@/word/office'
 import { WORD_CHAT_KEY, keepOnlyThisDocumentsChat, readSavedChatId, realChatId, saveChatId } from './savedChat'
 import AskClauseCards from './clauseCard/AskClauseCards'
+import { clearProposalCards } from './clauseCard/proposalCards'
 import { WordGreeting } from './WordGreeting'
 import { watchClauseCitations } from './clauseCitations'
 import { watchSkillTooltipKeyboard } from './skillTooltipKeyboard'
@@ -40,6 +40,7 @@ import { ClockIcon, MessagePlusSquareIcon, XCloseIcon } from './icons'
 import { WORD_COPILOT_SETTINGS, wordCopilotAddOns } from './copilotSettings'
 import { refreshCopilotHistory } from './historyRefresh'
 import wordSystemPrompt from './wordSystemPrompt.txt?raw'
+import { RingWords } from '@/clavia/shared/Ring'
 
 /** The old add-in's tag, so its history drawer lists the same conversations. */
 const CHAT_SOURCE = 'EXTENSION'
@@ -68,6 +69,8 @@ export interface AskPlace {
   chatFor?: string
   /** the context a NEW chat starts with */
   context: () => string
+  /** the message box's hint; the Word pane's own when absent */
+  placeholder?: string
 }
 
 /** The Word pane's place, for the document at `url`. */
@@ -111,8 +114,8 @@ export default function AskScreen({ place }: { place?: AskPlace }) {
 
 function Loading() {
   return (
-    <div className="flex h-full items-center justify-center text-muted-foreground">
-      <LoaderCircle className="size-5 animate-spin" aria-label="Loading" />
+    <div className="flex h-full items-center justify-center">
+      <RingWords size="md" label="Loading…" />
     </div>
   )
 }
@@ -146,7 +149,7 @@ function AskChat({ place }: { place: AskPlace }) {
       chatSource={place.chatSource}
       size="sm"
       colorScheme="light"
-      placeholder={WORD_ASK_TEXT.placeholder}
+      placeholder={place.placeholder ?? WORD_ASK_TEXT.placeholder}
       runtimeContext={runtimeContext}
       allowAttachments
       showFollowUpPrompts
@@ -231,6 +234,8 @@ function AskLayout({
   const startNewChat = () => {
     newChat()
     saveChatId(undefined, place.chatIdKey, place.chatFor)
+    // the last chat's proposal cards (the Google sidebar's, LB-1077) are not this one's
+    clearProposalCards()
     onNewChat()
     setHistoryOpen(false)
   }

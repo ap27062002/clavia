@@ -39,6 +39,8 @@ import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
 import { playbookDockedBeside } from '@/clavia/railStore'
 import PageLoader from '@/clavia/shared/PageLoader'
 import { useClonePlaybook } from '@/clavia/playbooks/useClonePlaybook'
+import { useGateHoldsMainArea } from '@/clavia/playbooks/gateMainArea'
+import { CLOSE_D, Ic } from '@/clavia/artifact/components/icons'
 
 /**
  * What to do to the docked panel, read fresh each time `refused` (or what it would resolve to)
@@ -82,6 +84,11 @@ export default function PlaybookChatGate({ playbookKey, children }: { playbookKe
   const refused = ready && !opens && !seen
   const { pathname } = useLocation()
   const closedByGate = useRef(false)
+  // the gate, its loader and the no-access page are drawn in the conversation's place, so on a
+  // narrow window they keep the whole main area and the docked panel steps aside (LB-1418)
+  const docked = useArtifactStore((s) => playbookDockedBeside(s.open, playbookKey))
+  const closeDock = useArtifactStore((s) => s.close)
+  useGateHoldsMainArea(!ready || !opens)
   // refused here, the playbook docked beside this chat goes too: its own panel would say
   // "You need access" a second time beside this one — and once access resolves to allowed,
   // the panel comes back (LB-913 round 5)
@@ -101,18 +108,27 @@ export default function PlaybookChatGate({ playbookKey, children }: { playbookKe
     <div className="pb-blocked" role="alert">
       <h2 className="pb-blocked-t">This chat is the owner's</h2>
       <p className="pb-blocked-p">{OWNER_ONLY_CHAT}</p>
-      {mayClonePlaybook(row, me) && (
-        <button
-          className="btn btn--primary"
-          type="button"
-          disabled={cloning}
-          // someone who is not the owner copies the version published, never the draft
-          // (obj-lb-playbook.lb-playbook-duplicate.r.someone-else-copies-only-the-published-version)
-          onClick={() => void clone({ playbookKey, name: row.name, fromVersion: row.published_version ?? undefined })}
-        >
-          {cloning ? 'Cloning…' : 'Clone'}
-        </button>
-      )}
+      <div className="pb-blocked-acts">
+        {mayClonePlaybook(row, me) && (
+          <button
+            className="btn btn--primary"
+            type="button"
+            disabled={cloning}
+            // someone who is not the owner copies the version published, never the draft
+            // (obj-lb-playbook.lb-playbook-duplicate.r.someone-else-copies-only-the-published-version)
+            onClick={() => void clone({ playbookKey, name: row.name, fromVersion: row.published_version ?? undefined })}
+          >
+            {cloning ? 'Cloning…' : 'Clone'}
+          </button>
+        )}
+        {/* Below 1000px the docked side view steps aside for this page, so the page must carry its
+            own way back to the conversation: no header of the chat's is on screen here (LB-1418). */}
+        {docked && (
+          <button className="icon-btn icon-btn-canvas" type="button" aria-label="Close" title="Close" onClick={closeDock}>
+            <Ic d={CLOSE_D} />
+          </button>
+        )}
+      </div>
     </div>
   )
 }

@@ -43,6 +43,10 @@ export default function PlaybookCreateScreen() {
         <Composer
           noModel
           className="pb-create-ask"
+          // the new playbook's box keeps its own two-line start (screen.composer.box: "or at the height
+          // its host gives it"); only New Chat's greeting box went to one line (LB-1642)
+          rows={2}
+          surface="build_with_ai"
           ariaLabel="Describe the playbook"
           placeholder="Upload sample contracts and define what kind of playbook you want"
           copilot={{ agentId: CLAVIA_AGENT_ID }}

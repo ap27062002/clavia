@@ -73,7 +73,7 @@ why this action's starts are screen.rename-chat.update and screen.rename-chat.en
 item is not among them: closing the dialog without saving leaves the name as it was.
 
 #### chat-thread.rename.r.sets-the-name · The name becomes what was typed
-**When** somebody presses Update, or Enter in the field, with a name in it, **the system shall** replace the conversation's name with the words in the field, with the blank space at each end dropped, close the dialog, and **shall** show the new name in the conversation's header at once.
+**When** somebody presses Update, or Enter in the field, with a name in it, **the system shall** replace the conversation's name with the words in the field, with the blank space at each end dropped, close the dialog, and **shall** show the new name in the conversation's header at once; **when** the words in the field, with the blank space at each end dropped, are the name the conversation already has, it **shall** close the dialog, write nothing and show no message (dec.2026-11-30.saving-an-unchanged-name-writes-nothing).
 
 ```rule
 id: chat-thread.rename.r.sets-the-name
@@ -81,21 +81,25 @@ ears: event
 uses: [chat-thread.f.title]
 cases: []
 states: []
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-30.saving-an-unchanged-name-writes-nothing
 questions: []
 examples: [chat-thread.rename.x.sets-the-name]
-proofs: []
+proofs: [proof.chat-rename-an-unchanged-name-writes-nothing-and-says-nothing]
 sources:
+  - pm:engineering-2026-11-30-lb-1192.md "Saving a chat's same name writes nothing and says nothing."
   - fe:clavia/chat/RenameChatDialog.tsx "const next = value.trim()"
+  - fe:clavia/chat/RenameChatDialog.tsx "if (next === name.trim()) return onClose()"
+  - fe:clavia/chat/RenameChatDialog.tsx "the same name is no change: nothing is written"
   - fe:clavia/chat/RenameChatDialog.tsx "await onSave(next)"
   - fe:clavia/chat/RenameChatDialog.tsx "if (e.key === 'Enter') void save()"
   - fe:clavia/chat/ThreadScreen.tsx "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}"
   - fe:clavia/chat/chatStore.ts "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
 ```
 
-The dialog no longer compares the new name with the old one: saving the very name the conversation
-already has writes it again, which changes nothing a person can see.
+The dialog holds the typed name against the one its field opened with, and leaves the moment the two
+match: a save that changes nothing is not a write, so nothing is stored again and nobody is told a
+rename happened. Typing a different name is what reaches the one writer of a conversation's name.
 
 #### chat-thread.rename.r.a-blank-name-is-not-saved · An empty field cannot be saved
 **If** the field holds nothing, or nothing but blank space, **then the system shall** keep Update off and make Enter do nothing, so the dialog stays open and the conversation keeps its name; no conversation can be left without one.
@@ -236,10 +240,11 @@ case: n/a: a plain behaviour, not a case
 states: []
 given:
   - Ana's conversation is called "Where does Acme's v3 liability cap…"
-when: Ana chooses Rename, replaces the name with "  Acme cap  " and presses Enter
+when: Ana chooses Rename, replaces the name with "  Acme cap  " and presses Enter; then she chooses Rename again and presses Update without changing anything in the field
 then:
   - the dialog closes and the header reads Acme cap, without the spaces at either end
   - nothing else about the conversation changed
+  - the second time the dialog closes as well, and no message shows: nothing was written, because the field held the name the conversation already had
   - read back: Ana opens another screen and comes back with the browser's back button, and the header still reads Acme cap. What a reload keeps is chat-thread.r.a-conversation-is-kept, not this rule
 proof: none
 ```

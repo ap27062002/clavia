@@ -1,0 +1,14 @@
+[
+ {
+  "issue": "LB-1105",
+  "body": "Thanks Pranshu. The service name is still an open question in the book. Option C there is the model provider's own web search. Once Naman confirms, it is recorded with you both as deciding, and its terms check stays a task before Describe ships."
+ },
+ {
+  "issue": "LB-1106",
+  "body": "Thanks Pranshu. The book's decision is that the Word file itself is the draft wording. It is kept in the app's own file storage and edited in Clavia's Word editor. SharePoint holds only the Word mode working copy, as you say. If your doc is that Word file, this matches. If it is another format and a Word file is made from it, that is the other option. Vinay did not pick it, so it needs him. Keeping the published copy in the old fields for Intake matches his answer to keep the old columns beside the new ones."
+ },
+ {
+  "issue": "LB-1101",
+  "body": "Thanks Pranshu, this matches answer B. The book sent it back for one reason: it waits on LB-1440, Hitansh's question on keeping a Word file when no SharePoint is connected. Two marks also need a home: the text changed since this was suggested, and the suggestion no longer fits. Once LB-1440 is answered, the answer is recorded in the book."
+ }
+]

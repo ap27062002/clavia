@@ -8,14 +8,14 @@ feature: feat.intake-channels.scope.mail-what-a-request-holds
 who_may: [actor.channel]
 started_from: [actor.channel]
 started_by: [legal-request.reply-to-mail-ask]
-touches: [legal-request.l.submitter, legal-document.l.request]
-writes_fields: [legal-request.f.source, legal-request.f.where, legal-request.f.thread, legal-request.f.submitter, legal-request.f.title, legal-request.f.detail, legal-request.f.summary, legal-request.f.type, legal-request.f.counterparty-name, legal-request.f.counterparty, legal-request.f.due, legal-request.f.needed-by, legal-document.f.request-id, legal-document.f.title, legal-document.f.versions, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at]
+touches: [legal-request.l.submitter, legal-document.l.request, legal-request.l.templates]
+writes_fields: [legal-request.f.source, legal-request.f.where, legal-request.f.thread, legal-request.f.submitter, legal-request.f.title, legal-request.f.detail, legal-request.f.summary, legal-request.f.type, legal-request.f.counterparty-name, legal-request.f.counterparty, legal-request.f.paper, legal-request.f.template-ids, legal-request.f.due, legal-request.f.needed-by, legal-document.f.request-id, legal-document.f.title, legal-document.f.versions, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at]
 writes_history: [kind.legal-activity-ev.submit, kind.legal-activity-ev.clavia, kind.legal-activity-ev.version]
 edits_kinds: []
-reads: [legal-intake-settings]
+reads: [legal-intake-settings, legal-template]
 ours: no-code-yet
 status: draft
-old_ids: [legal-request.raise-from-mail.r.no-template-even-for-a-self-serve-nda -> legal-request.raise-from-mail.r.a-self-serve-nda-is-drafted-as-for-every-request]
+old_ids: [legal-request.raise-from-mail.r.no-template-even-for-a-self-serve-nda -> legal-request.raise-from-mail.r.a-self-serve-nda-is-drafted-as-for-every-request, legal-request.raise-from-mail.r.something-missing-still-raises -> legal-request.raise-from-mail.r.what-is-missing-is-asked-before-the-confirm]
 ---
 
 # Raise a request from a mail to legal's shared address once the sender confirms
@@ -31,15 +31,18 @@ question Clavia can answer raises nothing. Once the sender confirms, this run ra
 through the one create run, with source outlook or gmail. It reads which of two kinds the request
 is, Ask legal a question or Get a contract drafted or reviewed, and fills that kind's details from
 the mail. Only the mail's own files become documents, except that a self-serve NDA is drafted from
-our template as for every other request (dec.2026-11-24.a-self-serve-nda-by-mail-is-drafted-as-in-slack). Something missing still raises the request,
-and the "request created" mail asks for it (legal-request.post-request-created-message). One mail
+our template as for every other request (dec.2026-11-24.a-self-serve-nda-by-mail-is-drafted-as-in-slack),
+and when the sender answers "our template", the create run drafts from the one picked, as in Slack
+or Teams (dec.2026-11-27.a-mail-ask-on-our-template-is-drafted-from-the-template-picked). What a contract ask leaves out is
+asked for first (see legal-request.raise-from-mail.r.what-is-missing-is-asked-before-the-confirm).
+One mail
 asking for two different things raises two requests.
 
 Aashima Chopra, a PM for this request, asked for it on 2026-11-24. Her words also had Clavia raise
 with no wait for a yes, and raise a request for every question. In chat that day she chose the book
 as it stands for both (q.legal-request-mail-raises-with-no-confirm and
-q.legal-request-mail-a-question-is-raised-not-answered, on legal-request.reply-to-mail-ask). The
-missing item the requester sends back in a reply comes in through legal-activity.take-channel-reply.
+q.legal-request-mail-a-question-is-raised-not-answered, on legal-request.reply-to-mail-ask). A file
+the requester sends later in the thread comes in through legal-activity.take-channel-reply.
 
 ## 2. Rules
 
@@ -140,8 +143,8 @@ sources:
   - pm:request-2026-11-24-intake-by-email.md "counterparty address: optional, if the email gives one."
 ```
 
-#### legal-request.raise-from-mail.r.only-the-mails-files-become-documents · Only the files attached to the mail become documents, with the self-serve NDA draft as the one exception
-**When** a request is raised from a mail with files attached, **the system shall** add each attached file to the request as one of its documents, and **shall not** start a draft from one of our contract templates, except the self-serve NDA draft of legal-request.raise-from-mail.r.a-self-serve-nda-is-drafted-as-for-every-request.
+#### legal-request.raise-from-mail.r.only-the-mails-files-become-documents · Only the files attached to the mail become documents, beside a first draft from our template when the mail ask is on our template or a self-serve NDA
+**When** a request is raised from a mail with files attached, **the system shall** add each attached file to the request as one of its documents, and **shall not** start a draft from one of our contract templates, except the first draft from the template picked when the mail ask is on our template (legal-request.ask-for-missing-details.r.our-template-by-mail) and the self-serve NDA draft of legal-request.raise-from-mail.r.a-self-serve-nda-is-drafted-as-for-every-request.
 
 ```rule
 id: legal-request.raise-from-mail.r.only-the-mails-files-become-documents
@@ -150,7 +153,7 @@ uses: [legal-document.f.request-id, legal-document.f.title, legal-document.f.ver
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-11-24.a-self-serve-nda-by-mail-is-drafted-as-in-slack
+decision: dec.2026-11-27.a-mail-ask-on-our-template-is-drafted-from-the-template-picked
 questions: []
 examples: [legal-request.raise-from-mail.x.omar-sends-the-globex-msa, legal-request.raise-from-mail.x.three-files-one-ask]
 proofs: []
@@ -159,7 +162,13 @@ sources:
   - pm:request-2026-11-24-intake-by-email.md "documents: the files attached to the email;"
   - pm:request-2026-11-24-intake-by-email.md "Only the attached files become documents."
   - pm:request-2026-11-24-intake-by-email.md "doesn't start from one of our contract templates."
+  - pm:answers.md "yes: the first draft is made from the template picked, as for a Slack or Teams ask"
 ```
+
+Her request's words that a mail "doesn't start from one of our contract templates" held for every
+mail but a self-serve NDA (dec.2026-11-24.a-self-serve-nda-by-mail-is-drafted-as-in-slack). Nishtha
+Sharma widened them on 2026-11-27: a mail ask on our template is drafted from the template picked,
+as for a Slack or Teams ask (dec.2026-11-27.a-mail-ask-on-our-template-is-drafted-from-the-template-picked). A mail on their paper still holds only its own files.
 
 Each file is its own call, as legal-intake-settings.legal-intake-create-request.r.each-document-is-its-own-call says.
 
@@ -181,7 +190,7 @@ sources:
   - pm:answers.md "like it is done in slack flow"
 ```
 
-The draft is made by the create run, as legal-intake-settings.legal-intake-create-request.r.a-self-serve-nda-is-drafted-and-a-person-presses-send says, and a person presses Send. Her request's words that a mail "doesn't start from one of our contract templates" now hold for every mail but this one (legal-request.raise-from-mail.r.only-the-mails-files-become-documents).
+The draft is made by the create run, as legal-intake-settings.legal-intake-create-request.r.a-self-serve-nda-is-drafted-and-a-person-presses-send says, and a person presses Send. Her request's words that a mail "doesn't start from one of our contract templates" no longer hold for this mail, nor for a mail ask on our template (legal-request.raise-from-mail.r.only-the-mails-files-become-documents).
 
 #### legal-request.raise-from-mail.r.other-details-are-added · A due date or any other detail in the mail is added to the request
 **When** a mail gives a due date or any other detail beyond the kind's own fields, **the system shall** add it to the request too: a due date as the date the person asked for, floored as for every request (legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored), and any other detail in the request's details.
@@ -221,21 +230,23 @@ sources:
   - pm:request-2026-11-24-intake-by-email.md "Due date: optional, if the email gives one."
 ```
 
-#### legal-request.raise-from-mail.r.something-missing-still-raises · A contract ask with no file or no counterparty is still raised
-**When** a Get a contract drafted or reviewed mail has no file attached or names no counterparty, **the system shall** still raise the request, and the "request created" mail asks for what is missing (legal-request.post-request-created-message.r.the-mail-asks-for-what-is-missing).
+#### legal-request.raise-from-mail.r.what-is-missing-is-asked-before-the-confirm · A contract ask that leaves out what is needed is asked for it before the confirm; one with no file is still raised
+**When** a Get a contract drafted or reviewed mail names no counterparty, or does not say our template or their paper, or whether there is a due date, **the system shall** ask for it before the confirm (legal-request.ask-for-missing-details.r.mail-asks-too) and raise the request, with what the sender told Clavia, only once the sender confirms; and **when** it has no file attached, **the system shall** still raise it, with no document, and no mail asks for the file (dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm).
 
 ```rule
-id: legal-request.raise-from-mail.r.something-missing-still-raises
+id: legal-request.raise-from-mail.r.what-is-missing-is-asked-before-the-confirm
 ears: event
-uses: [legal-request.f.counterparty-name, legal-document.f.request-id]
+uses: [legal-request.f.counterparty-name, legal-request.f.paper, legal-request.f.due, legal-document.f.request-id]
 cases: [empty-input]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm
 questions: []
+remembers: Clavia's own ask in the mail thread and the time it was sent, read back from legal's mailbox, until the sender confirms or seven days have passed
 examples: [legal-request.raise-from-mail.x.lena-sends-no-file]
 proofs: []
 sources:
+  - pm:answers.md "yes: mail asks for what is missing before its confirm, as in Slack and Teams, and the request-created email no longer asks"
   - pm:request-2026-11-24-intake-by-email.md "no file is attached or no counterparty is named"
   - pm:request-2026-11-24-intake-by-email.md "the request is still raised."
 ```
@@ -364,7 +375,7 @@ case: outside
 states: []
 given:
   - legal@acme.example is legal's shared address, on Gmail
-when: Omar mails "Please review the attached Globex MSA by 5 December. Globex Ltd, 1 Dock Road, Leeds." with Globex-MSA.docx attached, gets Clavia's reading, and replies "yes"
+when: Omar mails "Please review the attached Globex MSA by 5 December. It is their paper. Globex Ltd, 1 Dock Road, Leeds." with Globex-MSA.docx attached, gets Clavia's reading, and replies "yes"
 then:
   - RQ-2202 is raised as Get a contract drafted or reviewed, titled "Review of the Globex MSA"
   - its counterparty is Globex Ltd with the address 1 Dock Road, Leeds, and 5 December is the date Omar asked for
@@ -380,7 +391,7 @@ case: outside
 states: []
 given:
   - Initech is on the counterparty register, and a mutual NDA on our paper meets the self-serve test
-when: Ken (ken@acme.example) mails "We need a mutual NDA with Initech", with no file
+when: Ken (ken@acme.example) mails "We need a mutual NDA with Initech on our paper, no due date", with no file
 then:
   - once Ken confirms, RQ-2208 is raised and the create run drafts the NDA from our template, as for a Slack request; a person presses Send
   - read back: RQ-2208's Documents tab shows the draft NDA, and its Activity shows the draft made by Clavia
@@ -389,15 +400,16 @@ proof: none
 
 ```example
 id: legal-request.raise-from-mail.x.lena-sends-no-file
-rules: [legal-request.raise-from-mail.r.something-missing-still-raises]
+rules: [legal-request.raise-from-mail.r.what-is-missing-is-asked-before-the-confirm]
 case: empty-input
 states: []
 given:
   - Lena is in the company
-when: Lena mails "Can legal review the reseller agreement?" with no file and no counterparty named
+when: Lena mails "Can legal review the reseller agreement?" with no file and no counterparty named, replies "Northwind Traders, their paper, no due date" to Clavia's ask, and replies "yes" to Clavia's reading
 then:
-  - RQ-2203 is raised as Get a contract drafted or reviewed, with no documents and no counterparty
-  - read back: the Intake list shows RQ-2203, and the "request created" mail in Lena's thread asks for the file and the counterparty's name
+  - Clavia's first reply asks in one message who it is with, whether it is our paper or theirs, and whether there is a due date, and nothing is raised
+  - after her "yes", RQ-2203 is raised as Get a contract drafted or reviewed, with the counterparty Northwind Traders, no documents and no due date
+  - read back: the Intake list shows no RQ-2203 before her "yes", and the "request created" mail in Lena's thread asks for nothing
 proof: none
 ```
 
@@ -408,7 +420,7 @@ case: outside
 states: []
 given:
   - Omar is in the company
-when: Omar mails "Please review the Northwind supply deal" with three files, the agreement, its schedule and a price list
+when: Omar mails "Please review the Northwind supply deal, their paper, no due date" with three files, the agreement, its schedule and a price list
 then:
   - one request, RQ-2204, is raised, holding all three files as documents
   - read back: RQ-2204's page lists three documents, and no other request was raised from the mail
@@ -422,7 +434,7 @@ case: outside
 states: []
 given:
   - Omar is in the company
-when: Omar mails "Please review the attached Globex NDA. Also, can we use the Initech logo in our sales deck?" with Globex-NDA.pdf
+when: Omar mails "Please review the attached Globex NDA, their paper, no due date. Also, can we use the Initech logo in our sales deck?" with Globex-NDA.pdf
 then:
   - RQ-2205, Get a contract drafted or reviewed, holds Globex-NDA.pdf and the NDA ask
   - RQ-2206, Ask legal a question, holds the logo question and no file
@@ -448,7 +460,8 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-request.raise-from-mail~legal-request.l.submitter | legal-request.l.submitter | keep | a sender matched to a platform user is pointed at and never written; a forwarded mail names its original sender | legal-request.match-channel-sender.r.a-forward-is-the-original-senders-ask | decided | see legal-request.match-channel-sender.r.a-forward-is-the-original-senders-ask |
-| legal-request.raise-from-mail~legal-document.l.request | legal-document.l.request | keep | each new document points at the new request, a self-serve NDA draft included (dec.2026-11-24.a-self-serve-nda-by-mail-is-drafted-as-in-slack); no other document is touched | legal-request.raise-from-mail.r.only-the-mails-files-become-documents | decided | see legal-request.raise-from-mail.r.only-the-mails-files-become-documents |
+| legal-request.raise-from-mail~legal-document.l.request | legal-document.l.request | keep | each new document points at the new request, a first draft from the template picked on a mail ask on our template and a self-serve NDA draft included (dec.2026-11-27.a-mail-ask-on-our-template-is-drafted-from-the-template-picked, dec.2026-11-24.a-self-serve-nda-by-mail-is-drafted-as-in-slack); no other document is touched | legal-request.raise-from-mail.r.only-the-mails-files-become-documents | decided | see legal-request.raise-from-mail.r.only-the-mails-files-become-documents |
+| legal-request.raise-from-mail~legal-request.l.templates | legal-request.l.templates | keep | on a mail ask on our template, the Published template that fits the ask by type, side, jurisdiction and language (legal-request.ask-for-missing-details.r.which-template), or the one the sender named when several fit or none did (legal-request.ask-for-missing-details.r.no-template-or-several-match), is pointed at and never written (dec.2026-11-27.a-typed-thread-picks-its-template-the-templates-books-way); its copy becomes the first draft (dec.2026-11-27.a-mail-ask-on-our-template-is-drafted-from-the-template-picked), and a self-serve NDA's template is read the same way (dec.2026-11-24.a-self-serve-nda-by-mail-is-drafted-as-in-slack) | legal-request.raise-from-mail.r.only-the-mails-files-become-documents | decided | see legal-request.raise-from-mail.r.only-the-mails-files-become-documents |
 
 ## 5. People part way through
 None: a request is made here, so nobody is yet part way through it.
@@ -462,7 +475,7 @@ None: a request is made here, so nobody is yet part way through it.
 | legal-request.raise-from-mail.k.who-may | who-may | legal-request.match-channel-sender.r.the-asker-is-matched-by-address |
 | legal-request.raise-from-mail.k.server-check | server-check | legal-request.match-channel-sender.r.a-forged-sender-is-not-matched |
 | legal-request.raise-from-mail.k.time | time | legal-request.raise-from-mail.r.a-mail-with-no-due-date |
-| legal-request.raise-from-mail.k.empty-input | empty-input | legal-request.raise-from-mail.r.something-missing-still-raises |
+| legal-request.raise-from-mail.k.empty-input | empty-input | legal-request.raise-from-mail.r.what-is-missing-is-asked-before-the-confirm |
 | legal-request.raise-from-mail.k.deleted-link | deleted-link | legal-request.join-channel-ask.r.how-short-the-window-is |
 | legal-request.raise-from-mail.k.read-cap | read-cap | n/a: it reads the one mail and the one settings row, never a list |
 | legal-request.raise-from-mail.k.outside-value | outside-value | legal-request.raise-from-mail.r.goes-through-the-one-create-run |

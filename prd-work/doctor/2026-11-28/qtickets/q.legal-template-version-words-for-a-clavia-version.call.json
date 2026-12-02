@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What Versions says for a version Clavia saved",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe PM answers this. Clavia saves a new version each time it changes a template. People must tell those apart from versions a person published.\n\n**Question for the PM**\nVersions \u25b8 lists a version saved by Clavia, marked as made by Clavia. What do Versions \u25b8 and the band over a version on show say for one?\nA. \"v6 \u00b7 27 Nov 2026 \u00b7 by Clavia\"; \"in use\" marks the one in use. Band until published: \"Viewing v6 \u00b7 27 Nov 2026 \u00b7 saved by Clavia, not published\".\nB. A small Clavia mark before \"v6 \u00b7 27 Nov 2026\". The band is as for a published version, naming Clavia.\nC. \"v6 \u00b7 draft by Clavia\" with no date, and the band \"Viewing v6, saved by Clavia\".\n\n**Done when**\n- The PM picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: \"v6 \u00b7 27 Nov 2026 \u00b7 by Clavia\" in the list. The band says \"saved by Clavia, not published\" until a Publish puts it in use.\n\n**For the developer**\n- Book question q.legal-template-version-words-for-a-clavia-version, a two-way door\n- Answered by product\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-version-words-for-a-clavia-version`\n\nBook text version: 07e393436b9c\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "medium",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-version-words-for-a-clavia-version"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-version-words-for-a-clavia-version"
+      }
+    ]
+  }
+}

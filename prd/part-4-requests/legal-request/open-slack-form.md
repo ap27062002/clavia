@@ -26,7 +26,7 @@ old_ids: []
 
 ## 1. What it does
 Not built yet (`ours: no-code-yet`). A person in Slack opens Clavia's request form, from Slack's
-create shortcut or from the Fill in the request form option Clavia offers
+create shortcut or from the form link Clavia gives in its sentence
 (legal-request.offer-two-ways-to-ask). The form is drawn by Slack. It first asks what the person
 needs, with two choices, Ask legal a question and Get a contract drafted or reviewed, and then shows
 that kind's fields. Opening it writes nothing. Submitting it is legal-request.submit-slack-form.
@@ -34,7 +34,7 @@ that kind's fields. Opening it writes nothing. Submitting it is legal-request.su
 ## 2. Rules
 
 #### legal-request.open-slack-form.r.opens-from-the-shortcut-or-the-option · The form opens from Slack's create shortcut or from Clavia's option
-**When** a person picks Clavia's request form from Slack's create shortcut, or presses Fill in the request form under Clavia's two options, **the system shall** open the Slack request form for that person.
+**When** a person picks Clavia's request form from Slack's create shortcut, or follows the form link in Clavia's two options or in its ask for what is missing, **the system shall** open the Slack request form for that person.
 
 ```rule
 id: legal-request.open-slack-form.r.opens-from-the-shortcut-or-the-option
@@ -53,9 +53,33 @@ sources:
 ```
 
 How it looks: Slack's shortcut menu lists the form as Create request, and the form opens as a Slack
-pop-up titled the same, with Cancel and Submit at its foot (proto:slack-v2/slack.html "Create request"). The button under
-Clavia's two options reads Fill in the request form, her words; the prototype's shorter label is
-not taken.
+pop-up titled the same, with Cancel and Submit at its foot (proto:slack-v2/slack.html "Create request"). Since
+2026-11-28 Clavia offers the form as a link in its sentence, not a button
+(dec.2026-11-28.four-slack-messages-are-plain); how a link opens a Slack pop-up is
+legal-request.open-slack-form.r.how-a-form-link-opens-the-form.
+
+#### legal-request.open-slack-form.r.how-a-form-link-opens-the-form · How the form link in Clavia's sentence opens the Slack form
+**When** a person follows the form link in one of Clavia's plain Slack messages, **the system shall** open the Slack request form for them, carrying the thread the message is in, as the open question decides.
+
+```rule
+id: legal-request.open-slack-form.r.how-a-form-link-opens-the-form
+ears: event
+uses: [legal-request.f.source]
+cases: [outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-slack-how-a-form-link-opens-the-form]
+level: edge
+feature: feat.intake-channels.scope.the-slack-form
+examples: [legal-request.open-slack-form.x.priya-follows-the-form-link]
+proofs: []
+sources:
+  - pm:request-2026-11-28-slack-message-formats.md "just give the hyperlink in the text for the from."
+```
+
+Slack opens a pop-up form from a button or a shortcut, not from a link in a message's text, so the
+link needs a way in that engineering names.
 
 #### legal-request.open-slack-form.r.it-first-asks-what-the-person-needs · The form first asks what the person needs, with two choices
 **When** the form opens, **the system shall** first ask what the person needs, with two choices: Ask legal a question, and Get a contract drafted or reviewed.
@@ -172,13 +196,17 @@ sources:
 How it looks: each missing field says Please complete this required field. under it, and a missing
 template says Choose the template to start from.
 
-#### legal-request.open-slack-form.r.which-templates-are-offered · The templates offered are the ones the New Request form offers
-**When** the form shows Start from our template, **the system shall** offer the same templates the New Request form in the app lists, all of them, one to be chosen, with a search box when there are more than Slack shows at once.
+The same list, minus the title, is what Clavia asks a typed agreement ask for before its confirm, in
+Slack and Teams, with whether there is a due date
+(legal-request.ask-for-missing-details.r.what-a-contract-request-needs).
+
+#### legal-request.open-slack-form.r.which-templates-are-offered · The templates offered are the ones the New Request form offers: every Published template
+**When** the form shows Start from our template, **the system shall** offer the same templates the New Request form in the app lists (legal-request.r.the-request-form-counts-the-templates-it-holds), so every template that is offered (legal-template.c.is-offered), all of them, one to be chosen, with a search box when there are more than Slack shows at once.
 
 ```rule
 id: legal-request.open-slack-form.r.which-templates-are-offered
 ears: event
-uses: [legal-request.f.template-ids]
+uses: [legal-request.f.template-ids, legal-template.c.is-offered, legal-template-version.c.is-the-last-published]
 cases: [scope]
 states: []
 status: decided
@@ -190,6 +218,8 @@ proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "start from our template (choose one) or their paper (upload it);"
   - pm:answers.md "the same templates the New Request form in the app lists, all of them, with a search box when there are more than Slack shows at once"
+  - pm:request-2026-11-26-templates.md "is offered in Intake: the New Request form's"
+  - pm:request-2026-11-26-templates.md "the Slack and Teams forms, and Submit with AI. Intake always uses the published version."
 ```
 
 #### legal-request.open-slack-form.r.who-may-use-the-form · Anybody in the connected workspace may open the form
@@ -247,10 +277,10 @@ rules: [legal-request.open-slack-form.r.the-contract-kind-asks-the-new-request-f
 case: outside
 states: []
 given:
-  - the form is open for Priya; the workspace has the templates Mutual NDA and MSA
+  - the form is open for Priya; the workspace has the Published templates Mutual NDA and MSA, and the Draft template DPA
 when: she picks Get a contract drafted or reviewed
 then:
-  - the form shows Title, Start from our template (Mutual NDA, MSA) or Their paper (upload), Counterparty name, and optional Due date, Counterparty address and Details
+  - the form shows Title, Start from our template (Mutual NDA, MSA, and not the Draft DPA) or Their paper (upload), Counterparty name, and optional Due date, Counterparty address and Details
   - read back: with Title, Mutual NDA and Acme filled in, the form submits
 proof: none
 ```
@@ -266,6 +296,20 @@ when: she presses Submit with no counterparty name
 then:
   - the form stays open, with Counterparty name marked as required
   - read back: the Intake list shows no new request
+proof: none
+```
+
+```example
+id: legal-request.open-slack-form.x.priya-follows-the-form-link
+rules: [legal-request.open-slack-form.r.how-a-form-link-opens-the-form]
+case: outside
+states: []
+given:
+  - Clavia asked Priya in #deal-acme for what her NDA request is missing, with the form as a link in its sentence
+when: Priya follows the link
+then:
+  - the Slack request form opens for Priya, and the request it makes answers in the #deal-acme thread
+  - read back: the request-created message is in the #deal-acme thread
 proof: none
 ```
 
@@ -337,4 +381,18 @@ level: main
 who: the PM, Nishtha Sharma
 status: answered
 answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "anybody in the connected workspace, matched to a user by address as on every doorway, and kept as a name and an address when no user has it". Carried by dec.2026-11-21.anybody-in-the-workspace-may-use-the-form
+```
+
+```question
+id: q.legal-request-slack-how-a-form-link-opens-the-form
+blocks: [legal-request.open-slack-form.r.how-a-form-link-opens-the-form]
+ask: Since 2026-11-28 Clavia offers the Slack form as a link in its sentence. Slack opens its pop-up forms from a button or a shortcut, not from a link in text. How does the link open the form?
+options: [a Slack link that starts Clavia's Create request shortcut in that conversation, carrying the thread | a link to Clavia's New Request page in the browser, for a person who can sign in | a link that makes Clavia post a one-off message with an Open form button]
+recommended: a Slack link that starts Clavia's Create request shortcut in that conversation, carrying the thread
+default_if_no_answer: a Slack link that starts Clavia's Create request shortcut in that conversation, carrying the thread
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
 ```

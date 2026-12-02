@@ -1,0 +1,3213 @@
+{
+ "feature": "feat.repository-details",
+ "part": "part-6-vault",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.repository-list",
+   "state": "normal",
+   "reason": "this feature only uses the list's row-open control to reach the details page; the list's own states are owned by feat.repository-list and covered in prd-work/qa/cases/part-6-vault/repository-list.json"
+  },
+  {
+   "screen": "screen.repository-list",
+   "state": "empty",
+   "reason": "this feature only uses the list's row-open control to reach the details page; the list's own states are owned by feat.repository-list and covered in prd-work/qa/cases/part-6-vault/repository-list.json"
+  },
+  {
+   "screen": "screen.repository-list",
+   "state": "loading",
+   "reason": "this feature only uses the list's row-open control to reach the details page; the list's own states are owned by feat.repository-list and covered in prd-work/qa/cases/part-6-vault/repository-list.json"
+  },
+  {
+   "screen": "screen.repository-list",
+   "state": "error",
+   "reason": "this feature only uses the list's row-open control to reach the details page; the list's own states are owned by feat.repository-list and covered in prd-work/qa/cases/part-6-vault/repository-list.json"
+  },
+  {
+   "screen": "screen.repository-list",
+   "state": "deleted-item",
+   "reason": "this feature only uses the list's row-open control to reach the details page; the list's own states are owned by feat.repository-list and covered in prd-work/qa/cases/part-6-vault/repository-list.json"
+  },
+  {
+   "screen": "screen.repository-list",
+   "state": "long-content",
+   "reason": "this feature only uses the list's row-open control to reach the details page; the list's own states are owned by feat.repository-list and covered in prd-work/qa/cases/part-6-vault/repository-list.json"
+  },
+  {
+   "screen": "screen.repository-list",
+   "state": "narrow",
+   "reason": "this feature only uses the list's row-open control to reach the details page; the list's own states are owned by feat.repository-list and covered in prd-work/qa/cases/part-6-vault/repository-list.json"
+  },
+  {
+   "screen": "screen.repository-list",
+   "state": "transition",
+   "reason": "this feature only uses the list's row-open control to reach the details page; the list's own states are owned by feat.repository-list and covered in prd-work/qa/cases/part-6-vault/repository-list.json"
+  },
+  {
+   "screen": "screen.repository-list",
+   "state": "keyboard",
+   "reason": "this feature only uses the list's row-open control to reach the details page; the list's own states are owned by feat.repository-list and covered in prd-work/qa/cases/part-6-vault/repository-list.json"
+  },
+  {
+   "screen": "screen.repository-list",
+   "state": "words",
+   "reason": "this feature only uses the list's row-open control to reach the details page; the list's own states are owned by feat.repository-list and covered in prd-work/qa/cases/part-6-vault/repository-list.json"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.repository-details.normal-document-fields-order-and-subtitle",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "normal",
+   "title": "The details page shows the seven Document Fields in their fixed order, the subtitle and both section headings",
+   "description": "The details page is where a Legal user checks what the AI read. A missing, doubled or reordered field, or a Renewal line that the PM removed, means people correct the wrong thing or look for a field that no longer exists.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who owns a test document with one counterparty name, a Type, an End date, a Signed date and at least one custom field"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 1'",
+    "wait for the page to settle"
+   ],
+   "expected": [
+    "screen: the rail is still drawn and no list row is on view; the details pane reads, top to bottom, '← Repository', the document name as the title, then a subtitle '<Counterparty> · <Status>'",
+    "screen: under the heading 'Document Fields' the labels read, in order, exactly 'Counterparty', 'Type', 'Status', 'End date', 'Signed date', 'Last updated', 'Source' (7 lines; 'Request' only on a Clavia document, directly above 'Source')",
+    "screen: no line labelled 'Renewal' or 'Last renewal' is under Document Fields, and a heading 'Custom Fields' follows the Document Fields section",
+    "fail if: a label is missing, doubled or out of order (for example Source before Last updated, or no Signed date line), a Renewal or Last renewal line shows, or the subtitle is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.nine-document-fields-in-order",
+     "quote": "Counterparty, Type, Status, End date, Signed date, Last updated, Source"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-details.renewal",
+     "quote": "the control is gone. Renewal is only a custom field now"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/repository.js",
+     "quote": "Document Fields"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-details-shows-nine-fields-in-order"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 1 (a signed PDF added with Upload Files)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.normal-terminated-reads-without-a-date",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "normal",
+   "title": "A terminated document's Status reads only 'Terminated', with no date, in the field and in the subtitle",
+   "description": "The PM asked for no date after Terminated (the prototype still draws one). A date on screen would contradict that answer and look like a second, editable fact.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document whose Status was set to Terminated"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 2'",
+    "read the Status line and the subtitle"
+   ],
+   "expected": [
+    "screen: the Status line's text is exactly 'Terminated' with its status mark and nothing after it",
+    "screen: the subtitle ends in '· Terminated' with no date",
+    "fail if: any date (d MMM yyyy) follows Terminated in the Status line or the subtitle"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.nine-document-fields-in-order",
+     "quote": "a terminated document's Status shall read only \"Terminated\", with no date"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-details.status",
+     "quote": "a terminated document reads only Terminated, with no date"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-details-terminated-and-undone"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 2, Status set to Terminated",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs proof.repository-details-shows-nine-fields-in-order with nothing added: that row already reads, as actor.lawyer on a terminated document, Status 'Terminated' with no date and the subtitle '<Counterparty> · Terminated'"
+  },
+  {
+   "id": "qa.ui.repository-details.empty-counterparty-set-matches-end-date-set",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "empty",
+   "title": "An empty Counterparty reads the greyed 'Set' in the same colour, size and width as an empty End date's 'Set'",
+   "description": "The PM asked for the empty Counterparty to look exactly like the other empty fields. A different colour or a shorter word makes it read as a different control.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with no counterparty name and no End date"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 3'",
+    "read the computed style of the 'Set' in Counterparty and of the 'Set' in End date"
+   ],
+   "expected": [
+    "screen: Counterparty shows the full word 'Set' and End date shows the full word 'Set'",
+    "screen: the two 'Set' texts have the same computed color, font-size and font-weight, and their buttons the same rendered width to within 1 px",
+    "screen: no 'Add counterparty' control is anywhere on the page",
+    "fail if: the colours, sizes or widths differ, the word is cut, or Add counterparty shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set",
+     "quote": "in the same light text and at the same width as an empty End date"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-counterparty.t.set-link",
+     "quote": "opens an empty box; nothing is saved until Enter or Save"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-details-empty-counterparty-reads-set-and-sets-one-name"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 3",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.empty-switcher-search-no-match",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "empty",
+   "title": "The switcher's search with no match says 'No documents match.' instead of a blank list",
+   "description": "A blank popover after typing reads as broken. The book gives the exact line for this empty state.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer with any document open on the details page"
+   ],
+   "steps": [
+    "open /repository and click any row",
+    "click the document's name with its chevron in the document pane's header",
+    "type 'zz-no-such-document-qa' into Search documents and wait 1 second"
+   ],
+   "expected": [
+    "screen: the switcher lists 0 rows and shows the line exactly 'No documents match.'",
+    "screen: the search box still holds the typed words and keeps focus",
+    "fail if: the list is blank with no line, a spinner stays, or other words show"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-switcher-opens-another-document-in-place",
+     "quote": "says \"No documents match.\" when nothing does"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/repository.js",
+     "quote": "No documents match."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.empty-no-custom-fields-section",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "empty",
+   "title": "A document with no custom field shows no 'Custom Fields' heading over a blank box",
+   "description": "The book calls a document with no custom fields an extraction-time case and does not say what the page draws. The code hides the section; the PM should confirm that is the wanted empty state. Reviewer: the code oracle was dropped because it decided behaviour, not where a thing is drawn; old ref code app/src/clavia/repository/RepositoryDocumentPage.tsx \"visibleFields.length > 0\".",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document whose extractor found no custom field (for example a one-line notice)"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 4'"
+   ],
+   "expected": [
+    "screen: Document Fields is drawn in full, and either no 'Custom Fields' heading shows or it shows with a line that says there are none; there is never a heading over an empty box",
+    "fail if: a 'Custom Fields' heading is drawn over a blank area with no words"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 4 (a file with no key-value pairs)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.loading-page-open",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "loading",
+   "title": "Opening a document shows one loading state while the read is out, and does not flash it for a fast read",
+   "description": "The book names no loading state for the details page. The code draws 'Loading…'; a flash on every open, or a blank pane, is a craft finding for the PM.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer; the browser driver can throttle the network"
+   ],
+   "steps": [
+    "open /repository",
+    "set the network to slow 3G",
+    "click any row",
+    "record what the details area shows until the fields appear",
+    "set the network back to normal, go back, and open the row again"
+   ],
+   "expected": [
+    "screen: on slow 3G the main area shows one loading state (the code draws 'Loading…') with the rail kept, never a blank white area and never the list underneath",
+    "screen: on a normal network, when the read answers in under 300 ms, no loading text is drawn at all",
+    "console: no error is logged while loading",
+    "fail if: the area is blank, the list shows through, or 'Loading…' flashes for a read under 300 ms"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryDocumentPage.tsx",
+     "quote": "Loading…"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.loading-switcher-first-read",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "loading",
+   "title": "The switcher's first read shows a line while it is out, not an empty list that then fills",
+   "description": "The switcher reads 25 documents at a time from the server. Between the click and the answer the book says nothing; the code shows 'Loading…'.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer with any document open on the details page"
+   ],
+   "steps": [
+    "set the network to slow 3G",
+    "click the document's name in the document pane's header"
+   ],
+   "expected": [
+    "screen: while the first read is out the switcher shows exactly one loading line and not 'No documents match.'",
+    "screen: when the read answers, up to 25 rows show and the open document's row ends in a tick",
+    "fail if: 'No documents match.' shows before the first answer, or the popover stays empty with no line"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.what-the-switcher-lists",
+     "quote": "the open document among them with a tick at the end of its row"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.error-document-read-fails",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "error",
+   "title": "A failed read of the document shows a reason and a way to try again, not a blank page",
+   "description": "The book names no error state for the details page's own read. The code draws 'This document could not be read' with Try again; the PM should confirm the words and the button.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer; the driver can make the Get call for one document fail with a 500"
+   ],
+   "steps": [
+    "make the document read call fail",
+    "open /repository/<the test document's id>"
+   ],
+   "expected": [
+    "screen: the main area shows a heading 'This document could not be read' (today's code words; the book has none), a line with the reason, and exactly one 'Try again' button; the rail is kept",
+    "screen: pressing Try again after the call is allowed again draws the document's fields",
+    "fail if: a blank page, a raw error, or an endless spinner shows, or Try again does nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryDocumentPage.tsx",
+     "quote": "This document could not be read"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 5",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.error-save-fails-old-value-and-reason",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "error",
+   "title": "A field save that fails leaves the old value on screen and shows the reason in the message area",
+   "description": "If a failed save leaves the new text on screen, the person believes it was kept. The book says the old value stays, with the reason.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with the custom text field it was read with",
+    "the driver can make the Update call fail"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 6'",
+    "make the next Update call fail with a 500",
+    "click a custom text value, change it, press Enter"
+   ],
+   "expected": [
+    "screen: the value shown is the one before the edit, letter for letter",
+    "screen: one message shows in the app's message area with the failure's reason, and no '<Field> set to' or '<Field> updated.' message shows",
+    "screen: Last updated still reads the date it read before the edit",
+    "fail if: the new value stays on screen, no reason is shown, or a success message shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-field.edit.r.the-value-and-last-updated-save-together",
+     "quote": "a write that fails leaves the old value on screen with the reason"
+    },
+    {
+     "kind": "conv",
+     "ref": "conv.messages.r.every-message-uses-the-one-message-area",
+     "quote": "every short message after an action through the app's one message area"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-details-custom-field-write-fails-together"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 6",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.deleted-item-address-of-a-deleted-document",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "deleted-item",
+   "title": "The address of a document deleted since reads as deleted, with the way back, not an error",
+   "description": "People share document addresses. A link opened after the document was deleted must say so plainly, never a blank page or a raw id.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer; a test document was made, its address noted, then deleted (Undo window passed)"
+   ],
+   "steps": [
+    "open /repository/<the noted id>"
+   ],
+   "expected": [
+    "screen: the main area says the document was deleted (the words 'This document was deleted'), with the rail kept",
+    "screen: no field, no file and no editable control is drawn",
+    "fail if: a blank page, 'Document not found', a raw id or an error stack shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-document-has-its-own-address",
+     "quote": "the address of a document since deleted or erased opens to say it is deleted"
+    },
+    {
+     "kind": "conv",
+     "ref": "conv.deleted-link.r.a-deleted-link-reads-as-deleted",
+     "quote": "it shall never show a blank, a raw id, or an error that stops the screen"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 7, then deletes it",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.long-content-switcher-long-names",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "long-content",
+   "title": "In the switcher, a very long document name and counterparty are cut with an ellipsis, with the full words on hover",
+   "description": "The long-content proof reads the details pane; the switcher's rows are a second place a long name can spill or push the tick off its row.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document whose name and counterparty name are each 120 characters"
+   ],
+   "steps": [
+    "open the details page of any document",
+    "click the document's name in the header",
+    "type the long document's first word into Search documents"
+   ],
+   "expected": [
+    "screen: the long document's row is one row; its name and its '<Counterparty> · <Type>' line each end in … when cut, and the full text shows on hover",
+    "screen: the row's tick (when it is the open document) stays inside the row, and the popover has no horizontal scrollbar",
+    "fail if: text spills out of the popover, the tick is pushed out or hidden, or there is no hover text for a cut name"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.repository-details.switcher-item",
+     "quote": "a document's name, then its counterparty · type"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 8 with a 120-character name and counterparty",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.narrow-768-and-1024",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "narrow",
+   "title": "At 1024 and 768 px wide both panes fit, the divider keeps 25% to 75%, and no control is clipped",
+   "description": "Lawyers read contracts on laptops and tablets. A clipped × or a page that scrolls sideways makes the fields unusable.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with at least 3 custom fields"
+   ],
+   "steps": [
+    "resize the window to 1024 by 768",
+    "open /repository and click the row of 'QA test only - repository-details - 1'",
+    "drag the divider fully left, then fully right",
+    "resize to 768 by 1024 and repeat"
+   ],
+   "expected": [
+    "screen: at both widths the page has no horizontal scrollbar (document.documentElement.scrollWidth equals clientWidth)",
+    "screen: at both widths the details pane's width stays between 25% and 75% of the two panes' width at either end of the drag",
+    "screen: '← Repository', the header's Download and × and every counterparty × are fully inside the viewport",
+    "fail if: the page scrolls sideways, a pane goes under 25% or over 75%, or a control is clipped"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-divider-keeps-25-to-75-percent",
+     "quote": "keeping the details pane between 25% and 75% of the width"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.transition-only-one-editor-and-no-redraw",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "transition",
+   "title": "Opening a second editor closes the first without saving, and a save redraws only its own value",
+   "description": "Two open boxes, or a whole-page reload after each save, make the page jump and lose the person's place in a long contract.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with two custom text fields and a custom date field"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 6'",
+    "scroll the details pane down a little; note its scrollTop",
+    "click the first custom text value and type over it",
+    "without saving, click the custom date value",
+    "press Escape, then click the second custom text value, change it and press Enter"
+   ],
+   "expected": [
+    "screen: when the calendar opens the first text box is gone and its value reads as before (not the typed words); only one editor is open at any time",
+    "screen: after the save the box closes in place, the new value shows, the details pane's scrollTop is within 2 px of the noted value, and no loading text is drawn",
+    "fail if: two editors are open at once, the unsaved text was kept, or the pane jumps or redraws with a loading state"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-field.r.only-one-editor-is-open",
+     "quote": "close the first one without saving it, so only one editor is ever open"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-details-custom-fields-shown-in-order-one-editor"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 6",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.keyboard-dropdowns-and-calendar",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "keyboard",
+   "title": "The Type and Status dropdowns and the End date calendar work from the keyboard and give focus back on Escape",
+   "description": "The PM answered 'Standard keys'. A Legal user who works by keyboard must be able to correct a field without a mouse.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with an End date"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 1'",
+    "Tab to the Type value and press Enter",
+    "press the down arrow twice, then Escape",
+    "Tab to the End date value, press Enter, press the right arrow once, then Escape",
+    "Tab to the Status value, press Enter, then Escape"
+   ],
+   "expected": [
+    "screen: Enter on Type opens its list and the arrow keys move the focused option; Escape closes it with no message and Type unchanged",
+    "screen: after each Escape, document.activeElement is the control that opened the dropdown or calendar",
+    "screen: in the calendar the right arrow moves focus one day; Escape closes it and End date is unchanged",
+    "screen: the first Escape never leaves the details page",
+    "fail if: a dropdown or calendar cannot be opened or moved by keys, Escape saves, focus is lost to the page body, or Escape leaves the page while a menu is open"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+     "quote": "the arrow keys move between items (days, in a calendar), Enter picks the focused one"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+     "quote": "focus goes back to the control that opened it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.words-labels-and-controls",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "words",
+   "title": "The fixed words of the details page match the book and the prototype letter for letter",
+   "description": "A tester and a PM read these words against the book. A drift in a label is a drift in what people are told.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of any test document"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 1'",
+    "hover the × in the document pane's header",
+    "open the switcher"
+   ],
+   "expected": [
+    "screen: the back link reads exactly '← Repository' (an arrow then 'Repository')",
+    "screen: the section headings read exactly 'Document Fields' and 'Custom Fields'",
+    "screen: the × in the document pane header shows the tooltip 'Close' and has an accessible name naming close",
+    "screen: the switcher's search box placeholder is exactly 'Search documents'",
+    "fail if: any of these words differ"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.repository-details.back",
+     "quote": "← Repository"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-details.switcher-search",
+     "quote": "Search documents"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/repository.js",
+     "quote": "Custom Fields"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/repository.js",
+     "quote": "'data-tip': 'Close'"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.words-save-messages",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "words",
+   "title": "Each field save shows the book's message words: Counterparty set to, Counterparty cleared, Status set to, <Field> cleared",
+   "description": "The message is the only confirmation a save landed. Wrong words, or a person's name where the PM dropped it, contradict the PM's answers.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with two counterparty names read on arrival, a custom text field and a future End date"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 9'",
+    "click the second counterparty name, change it to 'QA Beta Two', press Enter",
+    "press × beside the first name",
+    "pick Terminated in Status",
+    "empty a custom text value's box and press Save"
+   ],
+   "expected": [
+    "screen: after the edit the message reads exactly 'Counterparty set to <first name>, QA Beta Two.'",
+    "screen: after the × it reads exactly 'Counterparty set to QA Beta Two.'",
+    "screen: after Terminated it reads exactly 'Status set to Terminated.' with no person's name",
+    "screen: after the emptied save it reads exactly '<that field's key> cleared.'",
+    "fail if: any message differs, names a person, or no message shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-counterparty.t.set-to",
+     "quote": "Counterparty set to <names>."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-terminated.t.set-to-terminated",
+     "quote": "Status set to Terminated."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-field.edit.r.save-is-off-only-when-unchanged",
+     "quote": "saving it shall clear the custom field, show \"<Field> cleared.\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 9 (a file read with two counterparty names)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.repository-details.words-type-and-end-date-messages-name-a-person",
+   "category": "ui",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "state": "words",
+   "title": "Type, End date and custom text save messages: the book disagrees with itself on the words",
+   "description": "The thing page, set-type and set-end-date say '<Field> set to <value> by <person>.' and the agreed proofs expect the person; set-counterparty says one pattern with no person since LB-874; the PM dropped the name for Status 'to match the other messages on this page'; and custom text says '<Field> updated.'. The PM must pick one; this case records what the screen says today.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with Type Other, an End date and a custom text field"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 1'",
+    "pick DPA in Type",
+    "pick a new day in End date",
+    "change a custom text value and press Enter"
+   ],
+   "expected": [
+    "screen: the Type message is exactly 'Type set to DPA by <your full name>.' as the book's rule and proof say, or exactly 'Type set to DPA.' if the PM confirms LB-874's one pattern",
+    "screen: the End date message is exactly 'End date set to <d MMM yyyy> by <your full name>.' per the book, or 'End date set to <d MMM yyyy>.' per LB-874",
+    "screen: the custom text message is '<Field> updated.' per legal-repository-field.edit, or '<Field> set to <value>.' per LB-874",
+    "fail if: the words match neither form, or the three messages follow different patterns"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-type.t.set-to",
+     "quote": "Type set to <value> by <person>."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-field-dropdown-saves-at-once",
+     "quote": "show \"<Field> set to <value> by <person>.\""
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-field.edit.r.a-text-value-saves-on-enter-or-save",
+     "quote": "show \"<Field> updated.\""
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-counterparty",
+     "quote": "one message pattern for every field save since Atlas LB-874"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-details-type-dropdown-offers-eight-and-saves"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.after-corrections-read-back-on-the-list",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-type",
+   "state": "after",
+   "title": "After correcting Counterparty, Type and End date, the list row, its chips and its groups show the new values",
+   "description": "The job of the details page is to make the list's filters and groups trustworthy. A save that the list does not read back defeats the point.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document 'QA test only - repository-details - 10' read as Counterparty 'QA Acme Corp', Type Other, no End date"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 10'",
+    "click 'QA Acme Corp', change it to 'QA Acme GmbH', press Enter",
+    "pick DPA in Type",
+    "pick yesterday in End date",
+    "press ← Repository",
+    "open the Counterparty chip, then group by Type"
+   ],
+   "expected": [
+    "screen: the row shows Counterparty 'QA Acme GmbH', Type 'DPA', End date yesterday as d MMM yyyy and Status 'Expired'",
+    "screen: the Counterparty chip lists 'QA Acme GmbH' and no 'QA Acme Corp' (for this run's documents); grouped by Type the row sits under DPA",
+    "stored: the document row holds counterparties ['QA Acme GmbH'], type DPA and the End date as YYYY-MM-DD",
+    "fail if: any of the three values is old on the list, in the chip, in the group or in the store"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-type.x.other-becomes-dpa",
+     "quote": "the row shows Type DPA, the Type chip counts it under DPA"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-counterparty.x.acme-corp-becomes-acme-gmbh",
+     "quote": "grouped by Counterparty, both documents sit under Acme GmbH"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-end-date.r.a-picked-day-is-the-end-date",
+     "quote": "so a passed End date reads Expired, whatever Renewal says, and a future one reads Active"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 10",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.counterparty-second-of-two-names-keeps-order",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-counterparty",
+   "state": "happy",
+   "title": "Editing the second of two counterparty names replaces only it and keeps the first name and the order",
+   "description": "Documents read on arrival can hold several names. An edit that reorders or drops the other name silently changes who the contract is with.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document read with two counterparty names, 'QA First Ltd' then 'QA Second Ltd'"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 11'",
+    "click 'QA Second Ltd', change it to '  QA Second GmbH ', press Save"
+   ],
+   "expected": [
+    "screen: Counterparty shows 'QA First Ltd' on the first line and 'QA Second GmbH' on the second, each with its ×, and no 'Add counterparty'",
+    "screen: the message reads exactly 'Counterparty set to QA First Ltd, QA Second GmbH.'",
+    "stored: counterparties is ['QA First Ltd', 'QA Second GmbH'] with no spaces at either end, and Last updated moved",
+    "fail if: the order changes, the first name changes, spaces are kept, or a name is added"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-counterparty.r.a-saved-name-replaces-that-name",
+     "quote": "keep the document's other names and their order"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-counterparty.r.a-saved-name-replaces-that-name",
+     "quote": "every name the document now holds joined by \", \""
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-details-counterparty-name-replaced-on-enter-or-save"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 11 (a file read with two counterparty names)",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs proof.repository-details-counterparty-name-replaced-on-enter-or-save with nothing added: that row replaces a later name of a multi-name document with Save, checks the other names and their order, the message joining every name, and the trimmed store; trimming on Save instead of Enter is the same rule sentence"
+  },
+  {
+   "id": "qa.flow.repository-details.counterparty-emptied-box-saves-nothing",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-counterparty",
+   "state": "empty-input",
+   "title": "An emptied counterparty box keeps Save off and Enter saves nothing; the name stays",
+   "description": "A blank name would read as a counterparty with no name. The book says the × is the only way to take a name off.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with one counterparty name 'QA Orbit Ltd'"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 12'",
+    "click 'QA Orbit Ltd', clear the box, press Enter",
+    "type three spaces, read Save",
+    "press Escape"
+   ],
+   "expected": [
+    "screen: with the box empty, and again with only spaces, Save is disabled and Enter closes nothing and saves nothing",
+    "screen: after Escape Counterparty still reads 'QA Orbit Ltd' and no message showed",
+    "stored: counterparties is still ['QA Orbit Ltd'] and Last updated did not move",
+    "fail if: Save is on for an empty or spaces-only box, a blank name is stored, or the name is taken off"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-blank-counterparty-is-not-a-name",
+     "quote": "keep Save off, and save nothing on Enter, until the box holds a name again"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 12",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.counterparty-save-fails-half-way",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-counterparty",
+   "state": "half-way",
+   "title": "A counterparty save whose write fails leaves the old name and Last updated as they were",
+   "description": "The book routes a failed counterparty write to the custom field's failed-write rule. Half a save, a name changed with no Last updated move or the other way round, must never happen.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with counterparty 'QA Birch Labs'; the driver can fail the Update call"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 13'",
+    "make the next Update call fail",
+    "click 'QA Birch Labs', change it to 'QA Birch Labs AG', press Enter"
+   ],
+   "expected": [
+    "screen: Counterparty still reads 'QA Birch Labs' and a message gives the reason",
+    "stored: counterparties is ['QA Birch Labs'] and Last updated is the value before the edit",
+    "fail if: the new name shows or is stored, or Last updated moved"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-counterparty.k.call-fails",
+     "quote": "legal-repository-field.edit.x.the-write-fails"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-field.edit.r.the-value-and-last-updated-save-together",
+     "quote": "a write that fails leaves the old value on screen with the reason"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 13",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.type-same-value-changes-nothing",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-type",
+   "state": "happy",
+   "title": "Picking the Type a document already has closes the list with no save, no message and no Last updated move",
+   "description": "A 'save' of the same value moves Last updated and tells the team something changed when nothing did.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with Type MSA; note its Last updated"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 1'",
+    "open Type, read the options, pick MSA"
+   ],
+   "expected": [
+    "screen: the list offers exactly Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal, Other, with MSA ticked",
+    "screen: after picking MSA the list closes and no message shows",
+    "stored: Last updated equals the noted value and no Update call is made",
+    "fail if: a message shows, an Update call is made, or Last updated moves"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-field-dropdown-saves-at-once",
+     "quote": "picking the current value, Escape or a click outside shall close it with no change"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.end-date-clear-on-blank-and-no-clear-on-blank-custom-date",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-end-date",
+   "state": "empty-input",
+   "title": "Clear on a blank End date does nothing, and a blank custom date's calendar has no Clear",
+   "description": "A Clear that 'saves' a blank over a blank moves Last updated for nothing; a Clear on a blank custom date is a control with nothing to do.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with no End date and a custom date field cleared earlier; note Last updated"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 14'",
+    "open the End date calendar and press Clear if it shows",
+    "open the cleared custom date's calendar"
+   ],
+   "expected": [
+    "screen: the End date calendar either shows no Clear or its Clear closes the calendar with no message",
+    "screen: the cleared custom date's calendar shows Today and no Clear",
+    "stored: Last updated equals the noted value",
+    "fail if: a message shows, Last updated moves, or the blank custom date's calendar offers Clear"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-end-date.r.clear-empties-the-end-date",
+     "quote": "Clear on a blank End date does nothing."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-field.edit.r.a-date-clears-like-end-date",
+     "quote": "While the value is already blank, no Clear shows."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 14",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.end-date-before-signed-date-refused",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-end-date",
+   "state": "bad-input",
+   "title": "An End date before the Signed date is refused in the calendar, with nothing saved",
+   "description": "The code refuses this and cites a rule (set-end-date.r.refuses-a-day-before-the-signed-date) that is not in the book. The PM should confirm the rule and its words. Reviewer: the code oracle was dropped because it decided behaviour, not where a thing is drawn; old ref code app/src/clavia/repository/RepositoryDocumentPage.tsx \"End date can't be before the signed date\".",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with Signed date 1 Mar 2026 and End date 1 Mar 2028; note Last updated"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 15'",
+    "open the End date calendar, go back to February 2026 and pick 10 Feb 2026"
+   ],
+   "expected": [
+    "screen: the calendar stays open and shows a refusal naming the signed date (the code's words: 'End date can't be before the signed date (1 Mar 2026).')",
+    "stored: End date is still 2028-03-01, Last updated equals the noted value, and no Update call was made",
+    "fail if: 10 Feb 2026 is saved, or the refusal is silent"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 15",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.end-date-status-warning-from-today-and-clear",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-end-date",
+   "state": "half-way",
+   "title": "On a hand-set status, Today and Clear in the End date calendar warn first, and Cancel saves nothing",
+   "description": "The agreed proof drives the warning from a picked day; the screens page says Today and Clear open the same warning. A Clear that skips it would silently drop the hand-set status.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with End date in the past and Status set to Active by hand"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 16'",
+    "open the End date calendar and press Today",
+    "in the warning press Cancel",
+    "open it again and press Clear",
+    "in the warning press Cancel"
+   ],
+   "expected": [
+    "screen: each time a warning opens that names Status as the field the change can affect, with Cancel",
+    "screen: after each Cancel the End date and Status ('Active') read as before and no save message shows",
+    "stored: End date, status-by-hand 'active' and Last updated are unchanged",
+    "fail if: Today or Clear saves without a warning, or Cancel changes anything"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status",
+     "quote": "Cancel saves nothing and keeps the hand-set status"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.repository-status-warning.save",
+     "quote": "screen.repository-details.end-date-today or screen.repository-details.end-date-clear"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-status-warning-on-an-end-date-or-renewal-edit"
+   ],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 16",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.status-hand-set-expired-on-a-future-document",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-terminated",
+   "state": "happy",
+   "title": "Expired picked by hand on a document with a future End date is stored and shows everywhere, with no Undo link",
+   "description": "PM: 'manual update always wins'. A hand-set Expired that the list or a reload turns back to Active is the bug the PM answered.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with End date one year ahead, reading Active"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 17'",
+    "open Status, read the options, pick Expired",
+    "reload the page",
+    "press ← Repository"
+   ],
+   "expected": [
+    "screen: the Status dropdown offers exactly Active, Expired, Terminated; after the pick the message reads 'Status set to Expired.' and no Undo link shows next to Status",
+    "screen: after reload Status reads Expired, and on the list the row's Status reads Expired",
+    "stored: status-by-hand is expired and the End date is unchanged",
+    "fail if: an Undo link shows, Status reads Active after reload or on the list, or the End date changed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-terminated.r.the-dropdown-has-three-choices",
+     "quote": "all three statuses, Active, Expired and Terminated"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-terminated.r.hand-set-active-or-expired-storage",
+     "quote": "show the picked status wherever the document shows, whatever its End date says"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-status-set-by-hand-is-stored-and-wins",
+    "proof.repository-status-dropdown-offers-three-and-no-undo"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 17",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs proof.repository-status-set-by-hand-is-stored-and-wins (Expired picked by hand before the End date, message 'Status set to Expired.', list cell, reload) and proof.repository-status-dropdown-offers-three-and-no-undo (exactly three choices, no Undo) with nothing added: same actor, same state, same reads"
+  },
+  {
+   "id": "qa.flow.repository-details.custom-date-calendar-opens-on-its-month",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-field.edit",
+   "state": "happy",
+   "title": "A custom date's calendar opens on the month of its value, and month arrows do not save",
+   "description": "Opening on today's month makes the person scroll back years to check a 2019 date; an arrow that saves would change the value by accident.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with a custom date field holding 15 Mar 2019; note Last updated"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 18'",
+    "click the custom date value",
+    "press Previous month, then Next month twice",
+    "press Escape"
+   ],
+   "expected": [
+    "screen: the calendar opens titled March 2019 with 15 marked as the current value; the arrows show February 2019, then April 2019",
+    "screen: after Escape the value still reads 15 Mar 2019 and no message showed",
+    "stored: the value is 2019-03-15 and Last updated equals the noted value",
+    "fail if: the calendar opens on another month, or an arrow or Escape saves"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-field.edit.r.a-date-saves-when-a-day-is-picked",
+     "quote": "show a small calendar on the month of the current value"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-details-custom-date-picked-same-day-and-today"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 18",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.same-time-two-editors-type",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-type",
+   "state": "same-time",
+   "title": "Two Editors change one document at once: the first save wins, the second is refused with its reason and re-read",
+   "description": "Without the stale-page check the second person overwrites the first without knowing it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "two browsers: actor.lawyer Ana, the owner, and actor.legal-admin Meera both have the test document open; Type is Other"
+   ],
+   "steps": [
+    "in Ana's browser open /repository and click the row of 'QA test only - repository-details - 19'",
+    "in Meera's browser open the same document",
+    "Ana picks MSA in Type",
+    "without reloading, Meera picks DPA in Type"
+   ],
+   "expected": [
+    "screen: Ana's page shows one message whose text begins exactly 'Type set to MSA' and Type reads MSA",
+    "screen: Meera's pick is refused with a reason, and her page then reads Type MSA",
+    "stored: type is MSA",
+    "fail if: DPA is stored, Meera's page keeps DPA, or her refusal shows no reason"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.two-people-change-one-document",
+     "quote": "save the first, refuse the second save with its reason"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.two-people-change-one-document",
+     "quote": "read the document again on the second person's page"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 19",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.same-time-custom-text-and-end-date",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-field.edit",
+   "state": "same-time",
+   "title": "A custom text save from a page made stale by another person's End date change is refused, not merged",
+   "description": "The stale-page rule covers every field on the document row, not only the same field: a save on an out-of-date page is refused.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "two browsers: actor.lawyer Ana (owner) and actor.legal-admin Meera have the same test document open"
+   ],
+   "steps": [
+    "in both browsers open /repository and click the row of 'QA test only - repository-details - 20'",
+    "Meera picks a new End date",
+    "without reloading, Ana changes a custom text value and presses Enter"
+   ],
+   "expected": [
+    "screen: Ana's save is refused with a reason, and her page then shows Meera's End date and the custom value as stored",
+    "stored: the End date is Meera's and the custom value is the one before Ana's edit",
+    "fail if: Ana's save goes through on the stale page, or her page keeps the old End date"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.two-people-change-one-document",
+     "quote": "save the first, refuse the second save with its reason"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 20",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.linked-gone-end-date-during-undo-hold",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-end-date",
+   "state": "linked-gone",
+   "title": "An End date pick on a document another person deleted, still inside its Undo window, is refused as deleted",
+   "description": "The delete proof covers a custom text save and a Type pick; the End date also writes erase timers, so a save that lands during the hold must be refused too.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "two browsers: actor.lawyer Ana (owner) has the test document open; actor.legal-admin Meera is on the list"
+   ],
+   "steps": [
+    "in Ana's browser open /repository and click the row of 'QA test only - repository-details - 21'",
+    "Meera deletes it from its row menu and leaves the Undo message on screen",
+    "Ana, without reloading, picks a new day in End date"
+   ],
+   "expected": [
+    "screen: Ana's pick is refused with the words 'This document was deleted.', and her page then shows the document as deleted with '← Repository' to go back",
+    "stored: the row is still there, held for delete, with its End date and Last updated unchanged",
+    "fail if: the End date is saved, or Ana's page keeps its fields as if nothing happened"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-field.edit.r.a-save-on-a-document-that-is-gone",
+     "quote": "is held for delete inside the Undo window"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "refuse it with \"This document was deleted.\", change nothing"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-details-custom-field-save-while-deleted"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 21, then deletes it",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.not-found-made-up-address",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-type",
+   "state": "not-found",
+   "title": "An address with an id that never existed says the document is not found",
+   "description": "The book names the deleted address and the no-access address, not an id that never existed. The code draws 'Document not found'; the PM should confirm.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer"
+   ],
+   "steps": [
+    "open /repository/e_000000000000000000000000"
+   ],
+   "expected": [
+    "screen: the main area shows a not-found message with a way back to the Repository and the rail kept (the code's words: 'Document not found')",
+    "fail if: a blank page, an error stack, an endless spinner, or the first document of the list shows"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/repository/RepositoryDocumentPage.tsx",
+     "quote": "Document not found"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.history-no-row-only-last-updated",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-field.edit",
+   "state": "history",
+   "title": "A field save writes no history or activity row; Last updated is the only trace",
+   "description": "Change history is out of scope for now. A stray activity row would be personal data kept with no rule for it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document; note Last updated and count the activity rows that name the document"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 22'",
+    "pick a new Type",
+    "change a custom text value"
+   ],
+   "expected": [
+    "stored: Last updated moved to the time of the last save",
+    "stored: no history, audit, log or activity row naming the document was added",
+    "screen: the page offers no history or activity panel for the document",
+    "fail if: any history row is written, or Last updated did not move"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.history.none",
+     "quote": "no write leaves a history, audit, log or activity row"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.last-updated-moves-on-every-change",
+     "quote": "move Last updated to the time of that change"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 22",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.repository-details.too-many-very-long-counterparty-name",
+   "category": "flow",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-counterparty",
+   "state": "too-many",
+   "title": "A 500-character counterparty name is saved whole or refused with a reason, never cut silently",
+   "description": "The book sets no length limit for a counterparty name. Silent cutting would change who the contract is with.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with one counterparty name"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 12'",
+    "click the name, paste a 500-character name starting 'QA Long Name', press Enter"
+   ],
+   "expected": [
+    "screen: either the message 'Counterparty set to <the 500 characters>.' shows and the name reads cut with … and full on hover, or a refusal with a reason shows and the old name stays",
+    "stored: counterparties holds either the full 500 characters or the old name, never a shortened one",
+    "fail if: a shortened name is stored, or the save fails with no reason"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-counterparty.r.a-saved-name-replaces-that-name",
+     "quote": "store the new text, with the spaces at each end dropped"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 12",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.who-may-owner-edits-every-field",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-type",
+   "state": "who-may",
+   "title": "The owner, a lawyer, gets every edit control: names with ×, Type and Status chevrons, the calendars and custom values",
+   "description": "The owner is an Editor. A missing control means the person who added the document cannot correct it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (not a Legal Admin) who added the test document"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 1'"
+   ],
+   "expected": [
+    "screen: each counterparty name is a button with a × beside it; Type and Status each open a dropdown; End date opens a calendar; each custom text value opens a box with Save and Cancel",
+    "fail if: any of these shows as plain words for the owner"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.viewer-and-editor",
+     "quote": "treat its owner and every Legal Admin as Editors"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.who-may-legal-admin-not-owner-sets-status",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-terminated",
+   "state": "who-may",
+   "title": "A Legal Admin who is not the owner may set Status and correct a counterparty",
+   "description": "Legal Admins clean up documents they did not add. The book makes them Editors of every document.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin; the test document 'QA test only - repository-details - 23' was added by another lawyer and was read with the one counterparty name 'QA Pine Ltd'"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 23'",
+    "pick Terminated in Status",
+    "pick Active in Status",
+    "click 'QA Pine Ltd', change it to 'QA Pine GmbH', press Enter"
+   ],
+   "expected": [
+    "screen: Status opens a dropdown; after Terminated the message reads exactly 'Status set to Terminated.' and Status reads 'Terminated'; after Active the message reads exactly 'Status set to Active.' and Status reads 'Active'",
+    "screen: 'QA Pine Ltd' opens a box with Cancel and Save; after Enter the message reads exactly 'Counterparty set to QA Pine GmbH.'",
+    "stored: terminatedOn is today after Terminated and blank after Active; counterparties is ['QA Pine GmbH']",
+    "fail if: the Legal Admin sees Status or the counterparty name as plain words, or any of the three saves is refused"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-terminated.r.only-the-owner-or-a-legal-admin-sets-it",
+     "quote": "anyone but those two who sees the document sees Status as plain words with no dropdown"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.viewer-and-editor",
+     "quote": "treat its owner and every Legal Admin as Editors"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-counterparty.t.set-to",
+     "quote": "Counterparty set to <names>."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 23 (added by another lawyer)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.who-may-viewer-sees-plain-words-everywhere",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-counterparty",
+   "state": "who-may",
+   "title": "A lawyer shared the document as a Viewer sees every field as plain words: no ×, no Set, no chevrons, no calendars, no boxes",
+   "description": "The Status proof checks the Status field only. Every other field has the same rule; one editable control left for a Viewer is a permission hole.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the owner shared a test document with an empty custom date and one counterparty name with a second lawyer as a Viewer; signed in as that second lawyer"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 24'",
+    "click each Document Field value and each custom field value"
+   ],
+   "expected": [
+    "screen: no counterparty × and no 'Set' button show; Type, Status and End date show as plain words with no chevron; no calendar, dropdown or text box opens on any click",
+    "screen: a click on a custom field still highlights its passage",
+    "stored: Last updated is unchanged",
+    "fail if: any edit control shows or opens for the Viewer"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.repository-details.type",
+     "quote": "a Viewer sees a value as plain words and no Delete"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.viewer-and-editor",
+     "quote": "who may open, read and download it and is not offered Share"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 24, shared with a second lawyer as Viewer",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.who-may-viewer-server-refuses-direct-save",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-field.edit",
+   "state": "who-may",
+   "title": "A Viewer's save sent straight to the server, bypassing the page, is refused and changes nothing",
+   "description": "Hiding controls is not enough; the server must check every write.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the test document is shared with a second lawyer as Viewer; the driver can send a request with that lawyer's session"
+   ],
+   "steps": [
+    "as the Viewer, send the Repository Update call with op 'type' value 'MSA' for the test document",
+    "send one with op 'field' for a custom field",
+    "send one with op 'counterparties'"
+   ],
+   "expected": [
+    "api: each of the three calls is refused with a reason",
+    "stored: type, the custom field, counterparties and Last updated are unchanged",
+    "fail if: any call changes the document"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "and not only by hiding the Repository from the rail or a control from the page"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 24",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.part-way-past-retention-cleared-end-date",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-end-date",
+   "state": "part-way",
+   "title": "A document waiting for the retention erase whose End date is cleared stops waiting and is not erased",
+   "description": "The proof covers a later End date. The book says a cleared End date also stops the wait; if it does not, the next run erases a document the person meant to keep.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin; the test document 'QA test only - repository-details - 25' has End date 31 Mar 2018, no termination and no status set by hand, written straight to the store as old data, so it is past its 7 years and waits for the erase (erase-not-before is set)"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 25'",
+    "open the End date calendar and press Clear, confirming any warning",
+    "run the retention timer by hand at least 25 hours later (or on the test clock)"
+   ],
+   "expected": [
+    "screen: End date reads 'Set' (blank) and Status reads Active",
+    "stored: erase-not-before is empty and the document row still exists after the run",
+    "fail if: the document is erased by the run, or Status reads Expired"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-end-date~legal-repository-document.s.past-retention",
+     "quote": "or whose End date is cleared, stops waiting"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-end-date.r.clear-empties-the-end-date",
+     "quote": "the document reads Active unless it is Terminated, never Expired"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Law",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 25 with a 2018 End date",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.reload-keeps-the-saved-value",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-field.edit",
+   "state": "reload",
+   "title": "A reload on the document's address reopens the same document with the value just saved",
+   "description": "A save that only lives in the page's memory is lost on reload, and the person thinks it stuck.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 1'",
+    "change a custom text value to 'QA reloaded value' and press Enter",
+    "reload the browser"
+   ],
+   "expected": [
+    "screen: the address is still /repository/<the document's id> and the same document opens",
+    "screen: the custom field reads 'QA reloaded value'",
+    "fail if: the list opens instead, another document opens, or the old value shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-document-has-its-own-address",
+     "quote": "which can be shared and opened later by anyone who may see that document"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-field.edit.r.a-text-value-saves-on-enter-or-save",
+     "quote": "save the new value on the custom field"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.deep-link-opened-by-someone-who-may-not-see-it",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-type",
+   "state": "deep-link",
+   "title": "A document address opened by a lawyer who may not see the document says so and shows nothing of it",
+   "description": "Addresses get pasted into chats. A lawyer outside the share list must be told they have no access, and must not see the name, fields or file.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the owner has a private test document (General access off, shared with nobody); a second lawyer is signed in on another browser"
+   ],
+   "steps": [
+    "as the owner copy the address /repository/<id>",
+    "as the second lawyer open that address"
+   ],
+   "expected": [
+    "screen: the main area shows one message telling the person they have no access to this document (today's words: 'You don't have access to this document'; the book gives no words, so a different wording is a PM finding, not a fail), and no document name, field, custom field or file is drawn",
+    "api: the read for that document id returns no fields to the second lawyer's browser",
+    "fail if: any of the document's data shows or is in a network answer, or the page is blank with no words"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-document-has-its-own-address",
+     "quote": "a Legal user who may not see it being told so"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 26 (private)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.back-button-between-switched-documents",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-field.edit",
+   "state": "back",
+   "title": "After switching documents in place, the browser's Back opens the previous document and clears the highlight",
+   "description": "People move through a deal's documents with the switcher, then press Back. The book names Back as a way the open document changes, and the highlight must not stay on the wrong file.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of two test documents, each with a custom field read from a passage"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 27'",
+    "click its custom field so its passage is highlighted",
+    "open the switcher and pick 'QA test only - repository-details - 28'",
+    "press the browser's Back button"
+   ],
+   "expected": [
+    "screen: after the switch the title reads '... - 28' and no passage is highlighted",
+    "screen: after Back the title reads '... - 27', its own fields show, and no passage is highlighted",
+    "fail if: Back leaves the details page, shows the wrong document's fields, or a highlight stays across documents"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-field.r.a-click-highlights-the-source-passage",
+     "quote": "the browser's Back or Forward buttons"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.the-switcher-opens-another-document-in-place",
+     "quote": "open that document's details page in place; the switcher lists documents by name"
+    }
+   ],
+   "covers_proof": [
+    "proof.repository-details-highlight-clears-on-document-change"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 27 and QA test only - repository-details - 28",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.second-tab-stale-save-refused",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-end-date",
+   "state": "second-tab",
+   "title": "The same person with the document open in two tabs: a save from the stale tab is refused and re-read",
+   "description": "One person, two tabs, is the most common stale page. The rule protects a person from overwriting their own newer change.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with Type Other, open in two tabs"
+   ],
+   "steps": [
+    "in tab A open /repository and click the row of 'QA test only - repository-details - 29'",
+    "open the same address in tab B",
+    "in tab A pick MSA in Type",
+    "in tab B, without reloading, pick a new End date"
+   ],
+   "expected": [
+    "screen: tab B's save is refused with a reason and tab B then reads Type MSA",
+    "stored: type is MSA and the End date is the one before tab B's pick",
+    "fail if: tab B's End date is saved on the stale page, or tab B still shows Type Other"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.two-people-change-one-document",
+     "quote": "read the document again on the second person's page"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 29",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.slow-network-double-click-saves-once",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-terminated",
+   "state": "slow-network",
+   "title": "On a slow network the controls hold while a save is out, so a second click does not send a second save",
+   "description": "The book does not say what the page does while a save is out. The code disables the controls; two saves would move Last updated twice and could trip the stale-page check on the person's own save. Reviewer: the code oracle was dropped because it decided behaviour, not where a thing is drawn; old ref code app/src/clavia/repository/RepositoryDocumentPage.tsx \"disabled={saving}\".",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document; the driver can throttle to slow 3G"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 30'",
+    "set slow 3G",
+    "pick Terminated in Status, then immediately click Status again and pick Active"
+   ],
+   "expected": [
+    "screen: while the first save is out the Status control (and the other field controls) are disabled",
+    "api: exactly one Update call is sent before the first answers",
+    "screen: the final Status matches the one save that was sent",
+    "fail if: two Update calls are in flight at once, or the page shows a value that was never saved"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 30",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.offline-custom-text-save",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-field.edit",
+   "state": "offline",
+   "title": "A custom text save made while offline fails with a reason and the old value stays on screen",
+   "description": "A save that seems to land offline and then vanishes on reload is the worst kind of lost edit.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with a custom text field"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 31'",
+    "switch the browser offline",
+    "change a custom text value and press Enter",
+    "switch back online and reload"
+   ],
+   "expected": [
+    "screen: while offline the old value stays and a message gives a reason",
+    "screen: after reload the old value shows",
+    "stored: the value and Last updated are as before",
+    "fail if: the new value shows while offline as if saved, or no reason is given"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-field.edit.r.the-value-and-last-updated-save-together",
+     "quote": "a write that fails leaves the old value on screen with the reason"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 31",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.large-input-long-custom-text-value",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-field.edit",
+   "state": "large-input",
+   "title": "A 2,000-character custom text value saves whole and reads cut with an ellipsis and full text on hover",
+   "description": "Contract clauses pasted as a value are long. The book sets no limit; silent cutting changes the contract's terms on screen.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the owner of a test document with a custom text field"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 32'",
+    "click the value, paste 2,000 characters starting 'QA long value', press Enter"
+   ],
+   "expected": [
+    "screen: the value line ends in … within the pane, with the full text on hover; the pane has no horizontal scrollbar",
+    "stored: the value holds all 2,000 characters, trimmed at the ends only",
+    "fail if: the stored value is shorter, the text spills out of its box, or the save fails with no reason"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-field.edit.r.spaces-around-a-value",
+     "quote": "trim them before it compares and saves"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 32",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.who-may-legal-admin-not-owner-edits-fields-r",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "action": "legal-repository-document.set-end-date",
+   "state": "who-may",
+   "title": "A Legal Admin who is not the owner may change Type, End date and a custom text value",
+   "description": "who_may for set-type, set-end-date and legal-repository-field.edit names actor.legal-admin, and the book makes every Legal Admin an Editor of every document. No other case saves these fields as a Legal Admin who did not add the document.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin; the test document 'QA test only - repository-details - 33' was added by another lawyer, has Type Other, no End date, no status set by hand, and a custom text field; note Last updated"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 33'",
+    "open Type and pick DPA",
+    "open the End date calendar and pick the 15th of next month",
+    "click the custom text value, change it to 'QA admin value', press Enter"
+   ],
+   "expected": [
+    "screen: Type opens a dropdown, End date opens a calendar, and the custom text value opens a box with Cancel and Save; none shows as plain words",
+    "screen: after each save a message starting 'Type set to DPA', 'End date set to' and the field's key shows, and no refusal shows",
+    "stored: type is DPA, the End date is the 15th of next month as YYYY-MM-DD, the custom field reads 'QA admin value', and Last updated is later than the noted value",
+    "fail if: any of the three controls shows as plain words for the Legal Admin, or any save is refused or stores nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.viewer-and-editor",
+     "quote": "treat its owner and every Legal Admin as Editors, who may edit its fields"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-end-date.r.a-picked-day-is-the-end-date",
+     "quote": "A day picked in the calendar becomes the End date"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 33 (added by another lawyer)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.repository-details.part-way-past-retention-termination-undone-r",
+   "category": "access",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "screen": "screen.repository-details",
+   "action": "legal-repository-document.set-terminated",
+   "state": "part-way",
+   "title": "A document waiting for the retention erase whose termination is undone to Active stops waiting and is not erased",
+   "description": "The people-part-way row legal-repository-document.set-terminated~legal-repository-document.s.past-retention says a terminated document past its 7 years that is set back to Active stops waiting for the erase. If it is wrong, a document a lawyer put back in force is erased for good.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the lawyer who owns the test document 'QA test only - repository-details - 34'; it has no End date and a termination date of 1 Jun 2018, written straight to the store as old data, so it is past its 7 years and waits for the erase"
+   ],
+   "steps": [
+    "open /repository and click the row of 'QA test only - repository-details - 34'",
+    "open Status and pick Active, confirming any warning",
+    "run the retention timer by hand at least 25 hours later (or on the test clock)"
+   ],
+   "expected": [
+    "screen: after the pick the message reads exactly 'Status set to Active.' and Status reads 'Active'",
+    "stored: terminatedOn is blank, and the document row still exists after the timer run",
+    "fail if: the document is erased by the run, terminatedOn is kept, or Status reads Terminated or Expired"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-terminated~legal-repository-document.s.past-retention",
+     "quote": "whose termination is undone so it reads Active stops waiting"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased",
+     "quote": "keep it, however long ago it once expired"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.set-terminated.t.set-back",
+     "quote": "Status set to Active. (or Status set to Expired.)"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Law",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - repository-details - 34 (old data written to the store)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.requester-may-not-set-type",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-type",
+   "state": "not-allowed",
+   "title": "A requester's Type save sent straight to the server is refused for not being on the Legal side",
+   "description": "A Non-legal person never sees the Repository, but hiding it is not the guard: the server must refuse a Type save it is sent. The id names no document, so the refusal can only come from the side check that runs before the document is looked up, and no real document is put at risk.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "repository.update-type",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28",
+      "value": "msa"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.document",
+       "$.changed"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.update-type as actor.requester answers ok:false with forbidden:true and no document",
+    "fail if: a call is accepted, answers a document, or is refused for any reason but the side check (deleted, stale, not found)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.requester-may-not-set-counterparty",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-counterparty",
+   "state": "not-allowed",
+   "title": "A requester's Counterparty save sent straight to the server is refused for not being on the Legal side",
+   "description": "A Non-legal person never sees the Repository, but hiding it is not the guard: the server must refuse a Counterparty save it is sent. The id names no document, so the refusal can only come from the side check that runs before the document is looked up, and no real document is put at risk.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "repository.update-counterparties",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28",
+      "names": [
+       "QA test only - repository-details - ${run}"
+      ]
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.document",
+       "$.changed"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.update-counterparties as actor.requester answers ok:false with forbidden:true and no document",
+    "fail if: a call is accepted, answers a document, or is refused for any reason but the side check (deleted, stale, not found)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.requester-may-not-set-end-date",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-end-date",
+   "state": "not-allowed",
+   "title": "A requester's End date save sent straight to the server is refused for not being on the Legal side",
+   "description": "A Non-legal person never sees the Repository, but hiding it is not the guard: the server must refuse a End date save it is sent. The id names no document, so the refusal can only come from the side check that runs before the document is looked up, and no real document is put at risk.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "repository.update-end-date",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28",
+      "value": "2030-01-31"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.document",
+       "$.changed"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.update-end-date as actor.requester answers ok:false with forbidden:true and no document",
+    "fail if: a call is accepted, answers a document, or is refused for any reason but the side check (deleted, stale, not found)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.requester-may-not-set-status",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-terminated",
+   "state": "not-allowed",
+   "title": "A requester's Status save sent straight to the server is refused for not being on the Legal side",
+   "description": "A Non-legal person never sees the Repository, but hiding it is not the guard: the server must refuse a Status save it is sent. The id names no document, so the refusal can only come from the side check that runs before the document is looked up, and no real document is put at risk.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "repository.update-terminated",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.document",
+       "$.changed"
+      ]
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "repository.update-status",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28",
+      "value": "expired"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.document",
+       "$.changed"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.update-terminated and repository.update-status as actor.requester answers ok:false with forbidden:true and no document",
+    "fail if: a call is accepted, answers a document, or is refused for any reason but the side check (deleted, stale, not found)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.requester-may-not-edit-a-custom-field",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-field.edit",
+   "state": "not-allowed",
+   "title": "A requester's custom field save sent straight to the server is refused for not being on the Legal side",
+   "description": "A Non-legal person never sees the Repository, but hiding it is not the guard: the server must refuse a custom field save it is sent. The id names no document, so the refusal can only come from the side check that runs before the document is looked up, and no real document is put at risk.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "repository.update-field",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28",
+      "key": "notice_period",
+      "value": "QA test only - repository-details - ${run}"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.document",
+       "$.changed"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.update-field as actor.requester answers ok:false with forbidden:true and no document",
+    "fail if: a call is accepted, answers a document, or is refused for any reason but the side check (deleted, stale, not found)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "that the caller is on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.requester-may-not-read-a-document",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "state": "not-allowed",
+   "title": "A requester's read of a real Repository document sent straight to the server is refused and returns no document",
+   "description": "The Repository holds signed contracts. A Non-legal person who learns a document id must get nothing back from the server, whatever the page shows. The read is of an existing document, so a leak would show its fields.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test",
+    "actor.requester has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[0].id",
+      "docname": "$.rows[0].name"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "repository.get",
+     "params": {
+      "documentId": "${doc}",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.document",
+       "$.fields"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.get as actor.requester for the first document of the lawyer's list answers ok:false, forbidden:true",
+    "api: the answer holds no document and no fields",
+    "fail if: the answer holds the document's name, fields or file, or is accepted"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "on every read and write of a document"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads the newest document of the lawyer's list; changes nothing)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.second-requester-may-not-search-the-switcher",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "state": "not-allowed",
+   "title": "A second requester's document switcher search sent straight to the server is refused and lists no document",
+   "description": "The switcher lists every document the caller may see. Sent by a Non-legal person it must list nothing, or the names of signed contracts leak.",
+   "actor": "actor.requester-2",
+   "preconditions": [
+    "actor.requester-2 has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester-2",
+     "read": "repository.switcher-search",
+     "params": {
+      "today": "2026-11-28",
+      "search": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.forbidden": true
+      },
+      "absent": [
+       "$.rows",
+       "$.total"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.switcher-search as actor.requester-2 answers ok:false, forbidden:true",
+    "api: the answer holds no rows and no total",
+    "fail if: the call is accepted or any document row comes back"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.every-call-is-checked-at-the-server",
+     "quote": "on every read and write of a document"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.a-set-type-save-on-a-document-that-is-not-there-is-refused-as-deleted",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-type",
+   "state": "not-found",
+   "title": "A lawyer's Type save for a document that is not there is refused as deleted and changes nothing",
+   "description": "A page left open on a document that has since gone still sends its saves. The server must refuse them with the deleted words, not save onto nothing or fail silently. No call here can make and delete a document, so an id that names no document stands in for the gone one; the server answers both the same way.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "repository.update-type",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28",
+      "value": "msa"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true,
+       "$.error": "This document was deleted.",
+       "$.changed": false
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.update-type as actor.lawyer answers ok:false, deleted:true, changed:false and error 'This document was deleted.'",
+    "fail if: a call answers ok:true or changed:true, or is refused with other words (forbidden, stale, a generic failure)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "This document was deleted."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.a-set-counterparty-save-on-a-document-that-is-not-there-is-refused-as-deleted",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-counterparty",
+   "state": "not-found",
+   "title": "A lawyer's Counterparty save for a document that is not there is refused as deleted and changes nothing",
+   "description": "A page left open on a document that has since gone still sends its saves. The server must refuse them with the deleted words, not save onto nothing or fail silently. No call here can make and delete a document, so an id that names no document stands in for the gone one; the server answers both the same way.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "repository.update-counterparties",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28",
+      "names": [
+       "QA test only - repository-details - ${run}"
+      ]
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true,
+       "$.error": "This document was deleted.",
+       "$.changed": false
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.update-counterparties as actor.lawyer answers ok:false, deleted:true, changed:false and error 'This document was deleted.'",
+    "fail if: a call answers ok:true or changed:true, or is refused with other words (forbidden, stale, a generic failure)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "This document was deleted."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.a-set-end-date-save-on-a-document-that-is-not-there-is-refused-as-deleted",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-end-date",
+   "state": "not-found",
+   "title": "A lawyer's End date save for a document that is not there is refused as deleted and changes nothing",
+   "description": "A page left open on a document that has since gone still sends its saves. The server must refuse them with the deleted words, not save onto nothing or fail silently. No call here can make and delete a document, so an id that names no document stands in for the gone one; the server answers both the same way.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "repository.update-end-date",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28",
+      "value": "2030-01-31"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true,
+       "$.error": "This document was deleted.",
+       "$.changed": false
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.update-end-date as actor.lawyer answers ok:false, deleted:true, changed:false and error 'This document was deleted.'",
+    "fail if: a call answers ok:true or changed:true, or is refused with other words (forbidden, stale, a generic failure)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "This document was deleted."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.a-set-status-save-on-a-document-that-is-not-there-is-refused-as-deleted",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-document.set-terminated",
+   "state": "not-found",
+   "title": "A lawyer's Status save for a document that is not there is refused as deleted and changes nothing",
+   "description": "A page left open on a document that has since gone still sends its saves. The server must refuse them with the deleted words, not save onto nothing or fail silently. No call here can make and delete a document, so an id that names no document stands in for the gone one; the server answers both the same way.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "repository.update-terminated",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true,
+       "$.error": "This document was deleted.",
+       "$.changed": false
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "repository.update-status",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28",
+      "value": "expired"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true,
+       "$.error": "This document was deleted.",
+       "$.changed": false
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.update-terminated and repository.update-status as actor.lawyer answers ok:false, deleted:true, changed:false and error 'This document was deleted.'",
+    "fail if: a call answers ok:true or changed:true, or is refused with other words (forbidden, stale, a generic failure)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "This document was deleted."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.a-custom-field-save-on-a-document-that-is-not-there-is-refused-as-deleted",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "action": "legal-repository-field.edit",
+   "state": "not-found",
+   "title": "A lawyer's custom field save for a document that is not there is refused as deleted and changes nothing",
+   "description": "A page left open on a document that has since gone still sends its saves. The server must refuse them with the deleted words, not save onto nothing or fail silently. No call here can make and delete a document, so an id that names no document stands in for the gone one; the server answers both the same way.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "call": "repository.update-field",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28",
+      "key": "notice_period",
+      "value": "QA test only - repository-details - ${run}"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true,
+       "$.error": "This document was deleted.",
+       "$.changed": false
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.update-field as actor.lawyer answers ok:false, deleted:true, changed:false and error 'This document was deleted.'",
+    "fail if: a call answers ok:true or changed:true, or is refused with other words (forbidden, stale, a generic failure)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+     "quote": "This document was deleted."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-repository-field.edit.r.a-save-on-a-document-that-is-gone",
+     "quote": "refuse the save, keep nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.reading-a-document-that-is-not-there-says-deleted",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "state": "not-found",
+   "title": "A lawyer's read of a document id that names no document answers deleted, with no fields",
+   "description": "The details page reads its document by the id in its address. A deleted document's address must open to say it is deleted, not show an empty page or someone else's document. This is the server half of the made-up-address browser case.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.get",
+     "params": {
+      "documentId": "e_000000000000000000000000",
+      "today": "2026-11-28"
+     },
+     "expect": {
+      "ok": false,
+      "equals": {
+       "$.deleted": true,
+       "$.error": "This document was deleted."
+      },
+      "length": {
+       "$.fields": 0
+      },
+      "absent": [
+       "$.document.name"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.get as actor.lawyer for an id that names no document answers ok:false, deleted:true and error 'This document was deleted.'",
+    "api: the answer holds 0 fields and no document name",
+    "fail if: the read answers ok:true, a document name or any field, or other words"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-repository-document.r.a-document-has-its-own-address",
+     "quote": "the address of a document since deleted or erased opens to say it is deleted"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (no record is made; a document id that names no document is used)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.repository-details.switcher-search-finds-a-document-by-name-and-nothing-for-no-match",
+   "category": "api",
+   "part": "part-6-vault",
+   "feature": "feat.repository-details",
+   "state": "happy",
+   "title": "The switcher's server search finds a document by its name and returns no row for a search that matches nothing",
+   "description": "The switcher searches on the server, 25 at a time. A search that finds nothing must say so with 0 rows, and a search for a real name must bring that document back, or the switcher is useless for moving between documents.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer has an entry in ~/.lb-qa/actors.json for the tenant under test"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "repository.list",
+     "params": {
+      "today": "2026-11-28",
+      "filters": {
+       "counterparty": [],
+       "type": [],
+       "status": [],
+       "source": [],
+       "endDate": {
+        "windows": [],
+        "from": "",
+        "to": ""
+       }
+      },
+      "search": "",
+      "sort": {
+       "field": "createdOn",
+       "dir": "desc"
+      },
+      "groupBy": "",
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "doc": "$.rows[0].id",
+      "docname": "$.rows[0].name"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.switcher-search",
+     "params": {
+      "today": "2026-11-28",
+      "search": "${docname}",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "contains": {
+       "$.rows": "${doc}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "repository.switcher-search",
+     "params": {
+      "today": "2026-11-28",
+      "search": "QA test only - repository-details - ${run} - no such document",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: repository.switcher-search for the newest document's name answers ok:true and its rows hold that document's id",
+    "api: repository.switcher-search for a name no document has answers ok:true with 0 rows",
+    "fail if: the named document is missing, the no-match search returns any row, or either search is refused"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.repository-details",
+     "quote": "lists every added document, 25 at a time, with a search"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads the newest document of the lawyer's list; changes nothing)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "20a196fa0",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

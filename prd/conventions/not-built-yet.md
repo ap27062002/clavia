@@ -75,7 +75,7 @@ verbatim and because the repetitions are themselves a finding:
 |---|---|---|
 | Retry comes with a live model. | screen.bot-turn.retry | fe:clavia/chat/ThreadScreen.tsx "Retry comes with a live model." |
 | Editing a sent message comes with a live model. | screen.user-turn.edit | fe:clavia/chat/ThreadScreen.tsx "Editing a sent message comes with a live model." |
-| File upload comes with the Vault, in a later phase. | screen.composer.upload-file | fe:clavia/chat/Composer.tsx "File upload comes with the Vault, in a later phase." |
+| File upload comes with the Vault, in a later phase. | the + menu's other branch, where no agent answers (the Projects ask box's own first row, `Upload file`; the box where an agent answers draws Upload files instead, screen.composer.upload-file) | fe:clavia/chat/Composer.tsx "toast('File upload comes with the Vault, in a later phase.')" |
 | No files in this conversation yet. | screen.thread-screen.more-view-files, and only while the conversation has carded nothing | fe:clavia/chat/ThreadScreen.tsx "No files in this conversation yet." |
 | Marked unread. | screen.title.mark-unread | fe:clavia/chat/ThreadScreen.tsx "run: () => toast('Marked unread.')" |
 | Moving chats into projects comes with the project page. | screen.thread-screen.more-move-to-project, and again from screen.bot-turn.more-move-to-project | fe:clavia/chat/ThreadScreen.tsx "Moving chats into projects comes with the project page." · fe:clavia/chat/ThreadScreen.tsx "Moving chats into projects comes with the project page." |
@@ -119,12 +119,12 @@ questions: []
 examples: [conv.not-built-yet.x.a-control-that-changes-only-what-is-on-screen]
 proofs: []
 sources:
-  - fe:clavia/chat/Composer.tsx "setModel(m.id)"
   - fe:clavia/chat/Composer.tsx "const submit = () => {"
-  - fe:clavia/chat/Composer.tsx "onClick={() => setApps((xs) => xs.map"
+  - pm:answers.md "the model picker and the Apps menu both come out with it"
 ```
 
-Two controls of the master chat are this shape. The first two confirm a choice in words that make a
+Two controls of the master chat were this shape until 2026-11-28, when both came out with the old
+composer, by dec.2026-11-28.the-new-composer-replaces-the-old-one; what follows is the record of them. The first two confirm a choice in words that make a
 claim about the workspace rather than about the box. **Both went to the developers on 2026-10-29**, so this
 rule is the record of what they do and not of what they should do: whether the model picker stays,
 carries the choice onto the record, or comes out is theirs
@@ -135,13 +135,13 @@ Both were put as product choices about what a person reads, and both were left w
 knowingly.
 
 - **screen.composer.model-pick.** Six models are offered, the chosen one is ticked, and the button
-  keeps its name on screen (fe:clavia/chat/Composer.tsx "{MODELS.find((m) => m.id === model)!.n}").
+  kept its name on screen.
   The function that sends the message never reads the choice, so every message is answered the same
   way whichever model is showing (chat-thread.ask.r.the-model-choice-never-reaches-the-turn). What
   should happen instead is q.chat-model-picker-does-nothing.
 - **screen.composer.app-toggle.** Five apps are toggled and the menu above them counts them:
   `<n> connected` (fe:clavia/chat/Composer.tsx "connected"). Four of the five arrive ticked, with
-  only Google Drive off (fe:clavia/chat/Composer.tsx "id: 'drive', name: 'Google Drive', on: false"),
+  only Google Drive off,
   so a box that has never been touched already claims four connections. Nothing outside that menu
   reads the toggles and the whole set is forgotten when the box is next drawn
   (chat-thread.ask.r.the-apps-menu-connects-nothing). **Connected is a claim about the workspace**,

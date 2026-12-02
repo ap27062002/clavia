@@ -15,6 +15,8 @@ import {
   checkFiles,
   defaultToolsOf,
   folderNote,
+  landCopies,
+  pendingChip,
   planFolders,
   sendHeld,
   skippedNote,
@@ -27,10 +29,10 @@ const MB = 1024 * 1024
 const f = (name: string, size = 10, type = 'application/pdf') => ({ name, size, type })
 
 describe('which picked files may go up', () => {
-  it('takes the accepted types and refuses the rest in the enterprise chat words', () => {
-    const { take, refused } = checkFiles([f('a.pdf'), f('b.exe')], 0)
-    expect(take.map((x) => x.name)).toEqual(['a.pdf'])
-    expect(refused[0]!.reason).toMatch(/^Selected file type not allowed/)
+  it('takes a file of any type (dec.2026-11-28.an-upload-takes-any-type-under-a-size-ceiling)', () => {
+    const { take, refused } = checkFiles([f('a.pdf'), f('b.exe', 10, 'application/octet-stream'), f('c')], 0)
+    expect(take.map((x) => x.name)).toEqual(['a.pdf', 'b.exe', 'c'])
+    expect(refused).toEqual([])
   })
   it('holds a file to 50 MB and an image to 7 MB', () => {
     const { take, refused } = checkFiles([f('big.pdf', 51 * MB), f('ok.pdf', 49 * MB), f('p.png', 8 * MB, 'image/png')], 0)
@@ -52,21 +54,40 @@ describe('which picked files may go up', () => {
 
 describe('a folder', () => {
   const file = (rel: string, size = 10) => ({ name: rel.split('/').pop()!, size, webkitRelativePath: rel })
-  it('becomes one plan per top-level folder, system files dropped and other types skipped', () => {
-    const [p] = planFolders([file('deals/a.pdf'), file('deals/sub/b.docx'), file('deals/.DS_Store'), file('deals/run.exe')])
-    expect(p!.folder).toBe('deals')
-    expect(p!.files.map((x) => x.path)).toEqual(['a.pdf', 'sub/b.docx'])
-    expect(p!.skipped).toEqual(['run.exe'])
+  it('becomes one plan per top-level folder, system files dropped and every other type kept', () => {
+    const { folders, loose } = planFolders([file('deals/a.pdf'), file('deals/sub/b.docx'), file('deals/.DS_Store'), file('deals/._a.pdf'), file('deals/run.exe')])
+    expect(loose).toEqual([])
+    expect(folders).toHaveLength(1)
+    expect(folders[0]!.folder).toBe('deals')
+    expect(folders[0]!.skipped).toEqual([])
+  })
+  it('keeps each path whole, the folder name first, as the enterprise chat zips it', () => {
+    const { folders } = planFolders([file('deals/a.pdf'), file('deals/sub/b.docx'), { name: 'c.txt', size: 1, webkitRelativePath: '', relativePath: '/deals/c.txt' }])
+    expect(folders[0]!.files.map((x) => x.path)).toEqual(['deals/a.pdf', 'deals/sub/b.docx', 'deals/c.txt'])
+  })
+  it('sends a file with no folder path as itself', () => {
+    const lone = { name: 'x.pdf', size: 1, webkitRelativePath: '' }
+    const { folders, loose } = planFolders([lone, file('d/a.pdf')])
+    expect(loose).toEqual([lone])
+    expect(folders.map((p) => p.folder)).toEqual(['d'])
+  })
+  it('makes one plan for each top-level folder dropped together', () => {
+    expect(planFolders([file('a/1.txt'), file('b/2.txt'), file('a/3.txt')]).folders.map((p) => [p.folder, p.files.length])).toEqual([
+      ['a', 2],
+      ['b', 1],
+    ])
   })
   it('is left out when nothing in it is kept, or it is over 50 MB together', () => {
-    expect(planFolders([file('x/run.exe')])).toEqual([])
-    expect(planFolders([file('y/a.pdf', 30 * MB), file('y/b.pdf', 30 * MB)])).toEqual([])
+    expect(planFolders([file('x/.DS_Store')]).folders).toEqual([])
+    expect(planFolders([file('y/a.pdf', 30 * MB), file('y/b.pdf', 30 * MB)]).folders).toEqual([])
   })
   it('notes what it holds and names what it left out', () => {
     expect(folderNote(1, 0)).toBe('1 file')
     expect(folderNote(12, 2)).toBe('12 files · 2 skipped')
     expect(skippedNote([])).toBeUndefined()
     expect(skippedNote(['a.exe'])).toBe('Not added (unsupported type): a.exe')
+    const many = Array.from({ length: 12 }, (_, i) => `f${i}.exe`)
+    expect(skippedNote(many)).toBe(`Not added (unsupported type): ${many.slice(0, 10).join(', ')}, +2`)
   })
 })
 
@@ -84,13 +105,16 @@ describe('sending', () => {
   it('sends defaultTools only while a tool is on, with web search off', () => {
     expect(defaultToolsOf(new Set())).toBeUndefined()
     expect(defaultToolsOf(new Set(['deepResearch']))).toEqual({ webSearch: false, deepResearch: true, documentVision: false, enableKnowledge: false, generateImageTool: false })
+    expect(defaultToolsOf(new Set(['webSearch']))).toEqual({ webSearch: true, deepResearch: false, documentVision: false, enableKnowledge: false, generateImageTool: false })
   })
 })
 
 describe('which tools the menu offers', () => {
   it('offers Deep Research unless the agent turns it off, and nothing else', () => {
     expect(toolsOffered(undefined)).toEqual([])
-    expect(toolsOffered({ webSearch: true, generateImageTool: true })).toEqual(['deepResearch'])
+    expect(toolsOffered({ webSearch: true, generateImageTool: true })).toEqual(['webSearch', 'deepResearch'])
+    expect(toolsOffered({ webSearch: false })).toEqual(['deepResearch'])
+    expect(toolsOffered({})).toEqual(['deepResearch'])
     expect(toolsOffered({ deepResearch: false })).toEqual([])
   })
 })
@@ -171,5 +195,23 @@ describe("a sent message's files", () => {
     expect(previewKindOf(f('a.pptx'))).toBe('pptx')
     expect(previewKindOf(f('a.json'))).toBe('code')
     for (const n of ['a.xlsx', 'a.doc', 'a.md', 'a.html', 'a.xml', 'a.zip', 'a.heic', 'a.mp3']) expect(previewKindOf(f(n))).toBeUndefined()
+  })
+})
+
+// chat-thread.attach-context.r.every-attachment-is-the-same-chip: a cloud copy is held under the
+// count while it runs, and read against the size rule when it lands, in the disk upload's words
+describe('a stored copy landing in its held chip', () => {
+  const held = [pendingChip('a', 'Acme.pdf'), pendingChip('b', 'Photo.png'), pendingChip('c', 'Gone.pdf')]
+  it('lands a copy under the size rule and refuses one over it, from its real size and type', () => {
+    const { land, refused } = landCopies(held.slice(0, 2), [
+      { id: 'a', name: 'Acme.pdf', file: { link: '/l/a', name: 'Acme.pdf', mimeType: 'application/pdf', size: 40 * MB } },
+      { id: 'b', name: 'Photo.png', file: { link: '/l/b', name: 'Photo.png', mimeType: 'image/png', size: 8 * MB } },
+      { id: 'c', name: 'Gone.pdf', file: { link: '/l/c', mimeType: 'application/pdf', size: 1 } },
+    ])
+    expect(land.map((x) => [x.id, x.status])).toEqual([['a', 'success']])
+    expect(refused).toEqual([{ id: 'b', name: 'Photo.png', reason: 'File size exceeds the maximum allowed size i.e 7 MB' }])
+  })
+  it('a held chip holds Send until it lands', () => {
+    expect(sendHeld(held)).toBe('uploading')
   })
 })

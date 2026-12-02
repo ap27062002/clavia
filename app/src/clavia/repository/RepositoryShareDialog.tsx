@@ -8,6 +8,7 @@
 // `openRepositoryShare`, and drawn once by `<RepositoryShareHost />`, so the list hands no prop down
 // through its groups.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { RingNote } from '@/clavia/shared/Ring'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 
@@ -96,7 +97,7 @@ export function RepositoryShareDialog({ documentId, name, onClose }: { documentI
   const workspace = session.workspace
 
   const [read, setRead] = useState<Read>({ state: 'loading' })
-  // read once on open: "Loading…" until it answers, "Couldn’t load who has access" if it fails
+  // read once on open: a ring until it answers, "Couldn’t load who has access" if it fails
   useEffect(() => {
     let live = true
     void run({ documentId, op: 'read' }).then((res) => {
@@ -111,7 +112,7 @@ export function RepositoryShareDialog({ documentId, name, onClose }: { documentI
   }, [documentId])
 
   const data = read.state === 'ready' ? read.data : undefined
-  const { emails, lookup } = useUserNames([data?.owner, ...(data?.viewers ?? [])])
+  const { emails, lookup, loading: namesLoading } = useUserNames([data?.owner, ...(data?.viewers ?? [])])
 
   const [query, setQuery] = useState('')
   const [staged, setStaged] = useState<SharePerson[]>([])
@@ -325,10 +326,9 @@ export function RepositoryShareDialog({ documentId, name, onClose }: { documentI
             <div className="sh-body">
               {!available ? (
                 <p className="sh-pick-state">Share is not connected yet.</p>
-              ) : read.state === 'loading' ? (
-                <p className="sh-pick-state" role="status">
-                  Loading…
-                </p>
+              ) : read.state === 'loading' || namesLoading ? (
+                // who has access, then their names (LB-571: never a row with a blank name)
+                <RingNote label="Loading…" />
               ) : read.state === 'failed' || !data ? (
                 <p className="sh-pick-state">Couldn’t load who has access</p>
               ) : (

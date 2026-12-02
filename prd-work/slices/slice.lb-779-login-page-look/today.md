@@ -86,7 +86,7 @@ Seeds given to find_touched.py: every screen and control row the book change add
 | t.08 | Forgot password? is a link to /forgot-password. | screen.login.forgot-password | fe:routes/Login.tsx "<Link to=" | yes |
 | t.09 | Continue reads Signing in… and is off while the sign-in runs; the boxes stay open. | screen.login.continue | fe:routes/Login.tsx "<AuthButton pending={pending} disabled={pending}>" | yes |
 | t.10 | Each single sign-on provider has one button; the first is dark and the others are outlined. | screen.login.sso | fe:routes/Login.tsx "alt={index > 0}" | yes |
-| t.11 | Login via Username, outlined, turns the card to the password view, or the one-time code view when there is no password provider. | screen.login.via-username | fe:routes/Login.tsx "onUsernameLogin={() => setMode(passwordIdp" | yes |
+| t.11 | Login via Username, outlined, turns the card to the password view, or the one-time code view when there is no password provider. | screen.login.via-username | fe:routes/Login.tsx "setMode(passwordIdp ? \"password\" : \"otp\")" | yes |
 | t.12 | ← Back to login turns the card back to the single sign-on view, and shows only when there are single sign-on providers. | screen.login.back-to-login | fe:routes/Login.tsx "function BackToLogin({ onBack, disabled }" | yes |
 | t.13 | The help line New to Clavia? Ask your legal operations admin for access. sits at the foot of the card and opens nothing. | screen.login.help | fe:routes/Login.tsx "Ask your legal operations admin" | yes |
 | t.14 | Which ways in the page offers still comes from the app's active identity providers, and the Word pane still draws its own sign-in screen. | screen.login | fe:routes/Login.tsx "if (wordScreen && !isLoading) {" | yes |
@@ -128,3 +128,9 @@ Answer: no
 ## 8. Open points for decide-cases
 | id | point | one-way door | claims |
 |---|---|---|---|
+
+### Follow-up (2026-11-28, LB-1369, short path)
+- Asked by Atlas ticket LB-1369 (case qa.ui.part-1-chat-screens.login-loading-providers-held): a person using a screen reader opens /login while the ways in are being read and the spinning circle is not named Loading, as screen.login.k.before-first-answer says.
+- Code error, the book is right: `fe:clavia/shared/Ring.tsx` draws the wait as `<span role="status">` with no aria-label, so the sign-in spinner's accessible name is not the one the row asks for; the visible words "Loading…" are what sits beside the ring. `fe:routes/AuthLayout.tsx` `AuthLoading` now passes `ariaLabel="Loading"` through `RingWords`' new optional prop, with the visible "Loading…" left exactly as it was, so nothing moves on screen. Every other `RingWords`/`RingNote` wait keeps today's behaviour (the prop is optional).
+- No book row changes: the book already says the right half is one spinning circle labelled Loading. Still the same slice and short path: the same three gap rows, no door word, no stored field.
+- Covered by a happy-dom test, `app/src/routes/__tests__/authLoading.dom.test.ts`: it renders Login while the sign-in ways are being read, and asserts the right half holds exactly one `role="status"`, that its `aria-label` is Loading, that its visible words are still "Loading…", and that no input and no Continue are present. It fails on the code before the fix (`expected null to be 'Loading'`) and passes after.

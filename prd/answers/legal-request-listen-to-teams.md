@@ -36,8 +36,8 @@ Not built yet (`ours: no-code-yet`). Teams' listener, set up once Teams is conne
 - Status: unknown; open: q.legal-request-channel-a-second-delivery.
 - Example legal-request.listen-to-teams.x.sent-twice: Given Priya's message on Teams was handed on. When Teams delivers the same message again. Then it is not handed on again; read back: Priya's thread holds one reply from Clavia.
 
-#### legal-request.listen-to-teams.r.hears-what-the-other-ways-in-need · It also hears the 1:1 chat, presses on Clavia's card, the Teams form, a Reply in a 1:1 chat, and an edit of a post
-**When** a person writes in their 1:1 chat with Clavia, presses Raise request or Not now, submits the Teams form, uses Teams' Reply on one of Clavia's messages in a 1:1 chat, or edits a post or message, **the system shall** hand the message to legal-request.notice-channel-ask, the press to legal-request.raise-from-channel, the form to legal-request.submit-slack-form, the Reply to legal-request.route-teams-chat-reply, and the edit of a post that raised a request to legal-request.answer-an-edited-post.
+#### legal-request.listen-to-teams.r.hears-what-the-other-ways-in-need · It also hears the 1:1 chat, a typed yes or no to Clavia's confirm, the Teams form, a Reply in a 1:1 chat, and an edit of a post
+**When** a person writes in their 1:1 chat with Clavia, answers Clavia's confirm with a typed yes or no, submits the Teams form, uses Teams' Reply on one of Clavia's messages in a 1:1 chat, or edits a post or message, **the system shall** hand the message to legal-request.notice-channel-ask, the yes or no to legal-request.raise-from-channel, the form to legal-request.submit-slack-form, the Reply to legal-request.route-teams-chat-reply, and the edit of a post that raised a request to legal-request.answer-an-edited-post.
 - Status: decided.
 - Example legal-request.listen-to-teams.x.an-edit-is-heard: Given RQ-2302 was raised from Priya's post in Sales deals. When Priya edits that post. Then the edit is handed to legal-request.answer-an-edited-post, not to the doorway test; read back: RQ-2302 is unchanged, and no second request is made from the edited words.
 

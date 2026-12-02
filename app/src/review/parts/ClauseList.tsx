@@ -1,4 +1,3 @@
-import { Loader2 } from 'lucide-react'
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 
 import { toClauseSections } from '../logic/clauseSections'
@@ -6,6 +5,7 @@ import { playbookLinkPlace } from '../logic/rowPlaybookLink'
 import type { ClausePosition, ReviewedClause } from '../types'
 import ClauseRow from './ClauseRow'
 import Placeholder from './Placeholder'
+import RunProgressCard from './RunProgressCard'
 
 // where each review's list was scrolled to, so coming back to the tab lands in the same place
 const scrollMemory = new Map<string, number>()
@@ -44,6 +44,7 @@ export default function ClauseList({
   renderDetail,
   viewPlaybookClause,
   layoutKey,
+  runLabel = '',
 }: {
   clauses: ReviewedClause[]
   /** Names this review, for remembering the scroll position. */
@@ -61,6 +62,8 @@ export default function ClauseList({
   viewPlaybookClause?: (clauseId: string) => (() => void) | undefined
   /** Changes when the open clause's card changes size, so it is kept in view. */
   layoutKey: string
+  /** The loading card's bold line, "<document> with the <playbook>", for a run with no rows yet. */
+  runLabel?: string
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null)
   const openedIds = useRef(new Set<string>())
@@ -87,15 +90,13 @@ export default function ClauseList({
     }
   }, [openClauseId, layoutKey])
 
+  // a run with no rows yet waits on the prototype's loading card (LB-571, 2026-11-17)
+  if (clauses.length === 0 && isRunning && !isFiltered) return <RunProgressCard label={runLabel} />
+
   if (clauses.length === 0) {
     return (
       <div className="word-rv-list" data-empty="true">
-        {isRunning && !isFiltered ? (
-          <div className="word-rv-analyzing" role="status">
-            <Loader2 aria-hidden className="animate-spin" />
-            Analyzing
-          </div>
-        ) : isFiltered ? (
+        {isFiltered ? (
           <Placeholder
             action={{ label: 'Show all clauses', press: onShowAll }}
             description="Nothing in this document fits the filter. Show all clauses to see the rest."

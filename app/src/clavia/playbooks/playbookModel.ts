@@ -364,6 +364,37 @@ export function viewedVersionIndex(args: { requested: number | null; owner: bool
 }
 
 /**
+ * The version number a Playbooks list row's Version cell names: the published version for a live
+ * playbook, else the playbook's own version number (obj-lb-playbook.r.the-list-figures).
+ */
+export function listedVersionNumber(row: Pick<PlaybookRow, 'status' | 'published_version' | 'version'>): number {
+  return row.status === 'live' && row.published_version != null ? row.published_version : (row.version ?? 1)
+}
+
+/**
+ * The number a read-only canvas marks in its header: the number of the version on screen, from the
+ * index `viewedVersionIndex` gave — or, for a version row that states no number of its own, the
+ * same number the Playbooks list's Version cell shows (`listedVersionNumber`), so the open playbook
+ * and its row can never name two different versions (LB-1277,
+ * dec.2026-11-29.a-read-only-playbook-shows-its-version).
+ */
+export function viewedVersionNumber(args: { fallback: number; index: number | null; versions: PlaybookVersion[] }): number {
+  const at = args.index ?? args.versions.length - 1
+  return args.versions[at]?.number ?? args.fallback
+}
+
+/**
+ * How many clauses a version's saved text holds, or `undefined` when there is no count to trust: a
+ * version row with no saved text of its own, or one whose text cannot be read, says nothing about
+ * how many clauses it held (LB-1277).
+ */
+export function snapshotClauseCount(row: PlaybookVersionRow): number | undefined {
+  if (!row.snapshot?.trim()) return undefined
+  const snap = parseSnapshot(row, '')
+  return snap.unreadable ? undefined : snap.clauses.length
+}
+
+/**
  * Is PlaybookView showing the live draft (`vi === null`), but to someone who may not edit it
  * (`readOnly`)? True only for that combination — never a real, numbered version (`vi` a
  * number), and never the owner's own editable draft (`vi === null && !readOnly`). Decides the
@@ -492,6 +523,12 @@ export function clauseDeleteQuestion(topic: string): { title: string; lead: stri
  *  by key (obj-lb-playbook-version.lb-playbook-publish.r.the-refusal-names-clauses-by-title). */
 export function refusedClauseNames(problems: readonly { clause_title?: string }[]): string[] {
   return problems.map((p) => (p.clause_title ?? '').trim() || 'Untitled clause')
+}
+
+/** A refused publish's own sentence, as the dialog shows it: the automation's "Refused:" tag off
+ *  (obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes). */
+export function refusalWords(message: string): string {
+  return message.replace(/^\s*Refused:\s*/i, '').trim()
 }
 
 /**

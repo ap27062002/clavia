@@ -119,6 +119,29 @@ landing as the next numbered change is chat-thread.redline-against-a-playbook.r.
 That a follow-up is sent as the person's own message is true of every reply, and stays on the turn
 page (chat-turn.draw-a-reply.r.every-reply-has-the-same-five-parts).
 
+#### chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs · A redline whose playbook is gone says so and runs nothing until another is picked
+**If** the playbook named for a redline is deleted, or is not the person's to open, before Send, **then the system shall** say in the reply which input is gone or is not theirs to open, and **shall** run nothing until the person picks another playbook.
+
+```rule
+id: chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs
+ears: unwanted
+uses: []
+cases: [deleted-link]
+states: []
+status: decided
+decision: dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs
+questions: []
+examples: [chat-thread.redline-against-a-playbook.x.the-playbook-was-put-away-before-send]
+proofs: [proof.a-redline-whose-playbook-was-put-away-before-send-says-so-and-runs-nothing]
+sources:
+  - pm:engineering-2026-11-30-lb-1187.md "the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another"
+```
+
+**Nothing runs on what is left.** The person picked the playbook before pressing Send, so a press
+that quietly dropped it would review the contract against a question nobody asked. Naming the input
+that is gone costs one press — pick another — and the same answer serves every chat job whose chip
+names a thing that can be deleted or is not theirs to open (dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs).
+
 ## 3. Examples
 
 ```example
@@ -182,6 +205,22 @@ then:
 proof: none
 ```
 
+```example
+id: chat-thread.redline-against-a-playbook.x.the-playbook-was-put-away-before-send
+rules: [chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs]
+case: deleted-link
+states: []
+given:
+  - a lawyer adds the NDA playbook as a chip in the composer and drags a contract in beside it
+  - before she presses Send the playbook is put away, so the chip names a playbook that is gone
+when: she presses Send
+then:
+  - the reply says the playbook the chip names is gone, or is not hers to open, and names it
+  - nothing is reviewed: no redline is drafted and no editor opens
+  - read back: once she picks another playbook and presses Send once more, the review runs against that one
+proof: none
+```
+
 ## 4. Ripple
 None: the job sets no link row of this book. What it makes is shown in a panel, and no stored thing
 of this book holds its id.
@@ -200,7 +239,7 @@ of this book holds its id.
 | chat-thread.redline-against-a-playbook.k.who-may | who-may | q.chat-thread-who-may-run-a-job |
 | chat-thread.redline-against-a-playbook.k.time | time | n/a: nothing in the job turns on a date or a timer; it reviews the contract as it was sent |
 | chat-thread.redline-against-a-playbook.k.empty-input | empty-input | chat-thread.redline-against-a-playbook.r.a-file-with-no-playbook-is-asked-about |
-| chat-thread.redline-against-a-playbook.k.deleted-link | deleted-link | q.chat-thread-a-job-input-is-gone |
+| chat-thread.redline-against-a-playbook.k.deleted-link | deleted-link | chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs |
 | chat-thread.redline-against-a-playbook.k.read-cap | read-cap | q.chat-thread-redline-against-a-playbook-how-many-playbooks |
 | chat-thread.redline-against-a-playbook.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
 

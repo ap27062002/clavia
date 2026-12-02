@@ -54,7 +54,7 @@ Every document already in the store: its newest version is the one this decides:
 The PM team is the reference. The answer row: pm:answers.md "it keeps that live doc as its own editable doc, so it stays editable with the words typed into it, and the new version gets an editable doc of its own" (Sujal Aggarwal, 2026-11-11). Apoorva Ankit's earlier 1B pulls the other way in general words: pm:answers.md "only versions added from now on are editable; versions stored today stay read only and get no editable copy". The 1B answer is about versions with no live doc; it never says what happens to the one version that already holds the live doc. The 2026-11-11 answer states the rule for that version, and the 1B rule holds for every other version stored before.
 
 ### 4. What our code does today
-On an upload after typing, the add takes a "v<n> with edits" snapshot and the new version replaces the live doc's text: be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "someone typed in place since the newest version was made". The book's today rule is legal-document.edit-in-place.r.typed-text-stays-on-its-version.
+On an upload after typing, the add takes a "v<n> with edits" snapshot and the new version replaces the live doc's text: be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json "someone typed in place since the newest version was made". The book's today rule is legal-document.edit-in-place.r.typed-text-stays-on-its-version.
 
 ### 5. Options
 1. The version keeps the live doc as its own editable doc and stays editable; the new version gets its own doc (chosen).

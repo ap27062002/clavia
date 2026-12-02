@@ -1,0 +1,408 @@
+[
+  {
+    "kind": "automation",
+    "name": "LB | Tag Source Search",
+    "id": "6b0d2be59e14ed1e16e3a1f8",
+    "version": 5,
+    "deployedVersion": 2,
+    "definitionVersion": 5,
+    "linkedToSolution": true,
+    "solutionLinkRecord": "e_6b0d2e44267ecd78b9b2553c",
+    "solution": "e_6af4bf612d067e7ff85c719f",
+    "bestPracticeScore": 92,
+    "code": "backend/docs/features/chat-input/automations/tag-source-search.ts",
+    "calls": [
+      "6b0c847ea101da58106e0558 Legal Template | Read (op list, view published, sort {field: lastUpdated, order: desc})"
+    ],
+    "reads": [
+      "legal_intake_settings",
+      "OBJ_lb_playbook",
+      "service_hub_case",
+      "e_artifact_detail"
+    ],
+    "writes": [],
+    "tests": [
+      {
+        "case": "empty query, all kinds",
+        "input": {},
+        "result": "playbook total 79, 2 items; template total 6, 2 items; review_table total 0, 0 items; artifact total 0, 0 items; web total 1, 1 items",
+        "runId": "6b0d2dc79e14ed1e16e41fe5",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "query \"nda\" (case aside)",
+        "input": {
+          "query": "nda"
+        },
+        "result": "playbook total 8, 2 items; template total 2, 2 items; review_table total 0, 0 items; artifact total 0, 0 items; web total 0, 0 items",
+        "runId": "6b0d2dcd9e14ed1e16e42273",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "playbook page 1, perKind 50",
+        "input": {
+          "kinds": [
+            "playbook"
+          ],
+          "perKind": 50
+        },
+        "result": "playbook total 79, 50 items; cursor cGxheWJvb2s6NTA",
+        "runId": "6b0d2dd09077941300e06184",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "playbook page 2 via cursor",
+        "input": {
+          "kinds": [
+            "playbook"
+          ],
+          "perKind": 50,
+          "cursor": "cGxheWJvb2s6NTA"
+        },
+        "result": "playbook total 79, 29 items",
+        "runId": "6b0d2e039e14ed1e16e61ad2",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "someone else's draft playbook is not listed",
+        "input": {
+          "kinds": [
+            "playbook"
+          ],
+          "query": "Untitled playbook copy",
+          "perKind": 50
+        },
+        "result": "playbook total 0, 0 items",
+        "runId": "6b0d2dd49e14ed1e16e46911",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "someone else's live restricted playbook (not shared with caller) is not listed",
+        "input": {
+          "kinds": [
+            "playbook"
+          ],
+          "query": "testing copy",
+          "perKind": 50
+        },
+        "result": "playbook total 0, 0 items",
+        "runId": "6b0d2dd79077941300e08156",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "perKind 0",
+        "input": {
+          "perKind": 0
+        },
+        "result": "BAD_INPUT: perKind must be from 1 to 50.",
+        "runId": "6b0d2dd99077941300e08c98",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "perKind 51",
+        "input": {
+          "perKind": 51
+        },
+        "result": "BAD_INPUT: perKind must be from 1 to 50.",
+        "runId": "6b0d2ddb9077941300e09502",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "perKind \"abc\"",
+        "input": {
+          "perKind": "abc"
+        },
+        "result": "BAD_INPUT: perKind must be a whole number from 1 to 50.",
+        "runId": "6b0d2ddd9077941300e09c6a",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "unknown kind",
+        "input": {
+          "kinds": [
+            "foo"
+          ]
+        },
+        "result": "BAD_INPUT: Unknown kind: foo. Use: playbook, template, review_table, artifact, web.",
+        "runId": "6b0d2ddf9e14ed1e16e4db66",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "cursor with several kinds",
+        "input": {
+          "cursor": "cGxheWJvb2s6NTA"
+        },
+        "result": "BAD_INPUT: cursor works only when kinds names exactly one kind.",
+        "runId": "6b0d2de19e14ed1e16e4efb7",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "artifacts of a chat the caller cannot open -> failedKinds, web still answers",
+        "input": {
+          "kinds": [
+            "artifact",
+            "web"
+          ],
+          "chatId": "e_6b0c1ffcd0f84f08c89f7ad8"
+        },
+        "result": "web total 1, 1 items; failedKinds [{\"kind\": \"artifact\", \"message\": \"You cannot open this chat, so its artifacts are not listed.\"}]",
+        "runId": "6b0d2de39077941300e0bdb3",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "artifacts of the caller's own chat",
+        "input": {
+          "kinds": [
+            "artifact"
+          ],
+          "chatId": "e_6b05f93f135ee81e8bce21c9"
+        },
+        "result": "artifact total 0, 0 items",
+        "runId": "6b0d2de69077941300e0cdff",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "caller's own artifacts (no chatId)",
+        "input": {
+          "kinds": [
+            "artifact"
+          ],
+          "perKind": 5
+        },
+        "result": "artifact total 0, 0 items",
+        "runId": "6b0d2dea9e14ed1e16e54716",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "chat id that does not exist",
+        "input": {
+          "kinds": [
+            "artifact"
+          ],
+          "chatId": "e_000000000000000000000000"
+        },
+        "result": "; failedKinds [{\"kind\": \"artifact\", \"message\": \"No chat could be read with this id, so its artifacts are not listed.\"}]",
+        "runId": "6b0d2dee9077941300e0ed23",
+        "status": "COMPLETED_WITH_FAILURE",
+        "version": 4
+      },
+      {
+        "case": "templates page 1, perKind 4",
+        "input": {
+          "kinds": [
+            "template"
+          ],
+          "perKind": 4
+        },
+        "result": "template total 6, 4 items; cursor dGVtcGxhdGU6NA",
+        "runId": "6b0d2df29e14ed1e16e59246",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "templates page 2 via cursor",
+        "input": {
+          "kinds": [
+            "template"
+          ],
+          "perKind": 4,
+          "cursor": "dGVtcGxhdGU6NA"
+        },
+        "result": "template total 6, 2 items",
+        "runId": "6b0d2e059077941300e1542e",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "web with query \"web\"",
+        "input": {
+          "kinds": [
+            "web"
+          ],
+          "query": "web"
+        },
+        "result": "web total 1, 1 items",
+        "runId": "6b0d2dfd9077941300e12ef6",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "review tables",
+        "input": {
+          "kinds": [
+            "review_table"
+          ]
+        },
+        "result": "review_table total 0, 0 items",
+        "runId": "6b0d2e019e14ed1e16e6171f",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "deployed lane run (runType workflow)",
+        "input": {
+          "query": "nda",
+          "kinds": [
+            "playbook",
+            "template",
+            "web"
+          ]
+        },
+        "result": "COMPLETED, all 21 nodes ran to Respond to automation",
+        "runId": "6b0d2e179e14ed1e16e694f1",
+        "status": "COMPLETED",
+        "version": 4
+      },
+      {
+        "case": "v5 empty query, all kinds",
+        "input": {},
+        "result": "playbook total 79, 2 items; template total 7: MSA short form(vinay), MSA short form; review_table 0; artifact 0; web 1",
+        "runId": "6b0d738a1a6d272700cc8c3b",
+        "status": "COMPLETED",
+        "version": 5,
+        "lane": "workflow_test"
+      },
+      {
+        "case": "v5 template tab only, perKind 50",
+        "input": {
+          "kinds": [
+            "template"
+          ],
+          "perKind": 50
+        },
+        "result": "template total 7 in order: MSA short form(vinay) 2026-11-30 10:28:29Z > MSA short form 07:31:34.111Z > Mutual NDA 07:31:33.588Z > One-way NDA 07:31:32.909Z > Data Processing Addendum 07:31:32.341Z > Notice of Non-renewal 07:31:31.926Z > Order Form 07:31:31.437Z (lastUpdated)",
+        "runId": "6b0d738f1a6d272700cc8fc4",
+        "status": "COMPLETED",
+        "version": 5,
+        "lane": "workflow_test"
+      },
+      {
+        "case": "v5 template tab, query nda",
+        "input": {
+          "kinds": [
+            "template"
+          ],
+          "query": "nda",
+          "perKind": 50
+        },
+        "result": "template total 2: Mutual NDA (07:31:33.588Z), One-way NDA (07:31:32.909Z)",
+        "runId": "6b0d73911a6d272700cc9091",
+        "status": "COMPLETED",
+        "version": 5,
+        "lane": "workflow_test"
+      },
+      {
+        "case": "v5 template page 1, perKind 3",
+        "input": {
+          "kinds": [
+            "template"
+          ],
+          "perKind": 3
+        },
+        "result": "template total 7: MSA short form(vinay), MSA short form, Mutual NDA; cursor dGVtcGxhdGU6Mw",
+        "runId": "6b0d73931a6d272700cc9185",
+        "status": "COMPLETED",
+        "version": 5,
+        "lane": "workflow_test"
+      },
+      {
+        "case": "v5 template page 2 via cursor",
+        "input": {
+          "kinds": [
+            "template"
+          ],
+          "perKind": 3,
+          "cursor": "dGVtcGxhdGU6Mw"
+        },
+        "result": "template total 7: One-way NDA, Data Processing Addendum, Notice of Non-renewal; cursor dGVtcGxhdGU6Ng; child call params had sort lastUpdated desc, offset 3",
+        "runId": "6b0d73981a6d272700cc937c",
+        "status": "COMPLETED",
+        "version": 5,
+        "lane": "workflow_test"
+      },
+      {
+        "case": "v5 template page 3 via cursor",
+        "input": {
+          "kinds": [
+            "template"
+          ],
+          "perKind": 3,
+          "cursor": "dGVtcGxhdGU6Ng"
+        },
+        "result": "template total 7: Order Form; no cursor",
+        "runId": "6b0d739a1a6d272700cc9431",
+        "status": "COMPLETED",
+        "version": 5,
+        "lane": "workflow_test"
+      },
+      {
+        "case": "v5 playbook unchanged",
+        "input": {
+          "kinds": [
+            "playbook"
+          ],
+          "perKind": 3
+        },
+        "result": "playbook total 79, 3 items, cursor cGxheWJvb2s6Mw (same as before)",
+        "runId": "6b0d739c1a6d272700cc99d4",
+        "status": "COMPLETED",
+        "version": 5,
+        "lane": "workflow_test"
+      },
+      {
+        "case": "v5 artifact unchanged",
+        "input": {
+          "kinds": [
+            "artifact"
+          ],
+          "perKind": 3
+        },
+        "result": "artifact total 0",
+        "runId": "6b0d739d1a6d272700cc9a69",
+        "status": "COMPLETED",
+        "version": 5,
+        "lane": "workflow_test"
+      },
+      {
+        "case": "v5 deployed lane, template tab",
+        "input": {
+          "kinds": [
+            "template"
+          ],
+          "perKind": 50
+        },
+        "result": "template total 7, same newest-first order; child params sort lastUpdated desc",
+        "runId": "6b0d73b51a6d272700cca2d7",
+        "status": "COMPLETED",
+        "version": 5,
+        "lane": "workflow"
+      }
+    ],
+    "deployedWorkflowId": "6b0d73af1a6d272700cca0be",
+    "changes": [
+      {
+        "version": 5,
+        "date": "2026-11-30",
+        "deployedVersion": 2,
+        "why": "PM 2026-11-30 (Harshal): \"all tabs items sorted by newest first\"",
+        "change": "The template read now passes sort {field: lastUpdated, order: desc} to Legal Template | Read. That automation sorts every visible published row by lastUpdated (its default is also lastUpdated desc, ties on key) before it applies search, offset and limit, so paging stays correct. Legal Template | Read itself is unchanged.",
+        "templateReadFacts": "rows carry lastUpdated (epoch ms) and no created time; accepts sort {field, order} with field lastUpdated|version|fields|status|owner|type|name..., order desc|asc; default lastUpdated desc. Run 6b0d73451a6d272700cc7676 (deployed v18 of 6b0c847e, op list view published limit 100): 7 rows already newest first.",
+        "solutionLinkCheck": "find_entity_solutions 2026-11-30: direct link to Legal Brain e_6af4bf612d067e7ff85c719f"
+      }
+    ]
+  }
+]

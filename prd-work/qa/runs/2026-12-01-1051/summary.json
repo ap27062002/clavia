@@ -1,0 +1,107 @@
+{
+ "run": "2026-12-01-1051",
+ "made_at": "2026-12-01 08:18 UTC",
+ "app": "http://localhost:5333",
+ "commit": "20aa2ef04",
+ "tenant": "qa (local dev server, proxied to qa.unifyapps.com)",
+ "runner": "vinay",
+ "planned": 489,
+ "by_status": {
+  "blocked": 72,
+  "fail": 88,
+  "not-run": 134,
+  "pass": 195
+ },
+ "by_category": {
+  "flow": {
+   "blocked": 19,
+   "fail": 36,
+   "not-run": 26,
+   "pass": 30
+  },
+  "access": {
+   "blocked": 25,
+   "pass": 39,
+   "not-run": 32,
+   "fail": 19
+  },
+  "ui": {
+   "blocked": 28,
+   "fail": 31,
+   "pass": 74,
+   "not-run": 31
+  },
+  "api": {
+   "pass": 52,
+   "not-run": 45,
+   "fail": 2
+  }
+ },
+ "by_feature": {
+  "feat.template-review": {
+   "blocked": 48,
+   "fail": 1,
+   "not-run": 9
+  },
+  "feat.use-template": {
+   "not-run": 3,
+   "fail": 4,
+   "pass": 22
+  },
+  "feat.part-3-templates-screens": {
+   "pass": 6,
+   "fail": 1
+  },
+  "feat.templates-list": {
+   "pass": 35,
+   "not-run": 24,
+   "fail": 1
+  },
+  "feat.template-word-and-download": {
+   "not-run": 42,
+   "pass": 9
+  },
+  "feat.template-page": {
+   "not-run": 12,
+   "fail": 12,
+   "pass": 33,
+   "blocked": 4
+  },
+  "feat.templates-library": {
+   "pass": 46,
+   "fail": 5,
+   "not-run": 9
+  },
+  "feat.template-extract": {
+   "fail": 20,
+   "not-run": 3,
+   "blocked": 6,
+   "pass": 13
+  },
+  "feat.template-describe": {
+   "pass": 12,
+   "fail": 18,
+   "blocked": 7
+  },
+  "feat.template-upload": {
+   "fail": 26,
+   "pass": 18,
+   "blocked": 3,
+   "not-run": 1
+  },
+  "feat.template-edit-with-chat": {
+   "blocked": 4,
+   "not-run": 31,
+   "pass": 1
+  }
+ },
+ "by_status_api": {
+  "pass": 52,
+  "not-run": 45,
+  "fail": 2
+ },
+ "bugs": 74,
+ "pm_findings": 14,
+ "not_run": 206,
+ "unplanned_results": 0
+}

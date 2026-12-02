@@ -46,7 +46,7 @@ examples: [skill.delete-skill.x.ana-deletes-hers, skill.delete-skill.x.ben-canno
 proofs: []
 sources:
   - pm:answers.md "each person changes and deletes only the skills they added"
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Only the person who added a skill can change or delete it."
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_10.json "Only the person who added a skill can change or delete it."
 ```
 
 #### skill.delete-skill.r.asks-first · A delete asks first, and Cancel changes nothing
@@ -82,8 +82,8 @@ questions: []
 examples: [skill.delete-skill.x.twice]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "That skill is gone. It may have been deleted."
-  - fe:clavia/settings/SkillsTab.tsx "setFailed(failureMessage(e, 'The skill was not deleted. Try again.'))"
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_10.json "That skill is gone. It may have been deleted."
+  - fe:clavia/settings/SkillsTab.tsx "setFailed(skillFailure(e, 'The skill was not deleted. Try again.'))"
 ```
 
 ## 3. Examples
@@ -127,6 +127,7 @@ when: she deletes nda-term-check in the first, then confirms its delete in the s
 then:
   - the second says That skill is gone. It may have been deleted. Nothing was deleted.
 proof: none
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_10.json "outputs._hasPermission"
 ```
 
 ## 4. Ripple

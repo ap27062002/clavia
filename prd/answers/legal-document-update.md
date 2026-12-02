@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Rename (the document's title)" on Request page (**gone from the code** (LB-348): QA's answer is that there is no option to rename the document's name, so the one Rename in the ⋯ menu is screen.request-page.rename-version. The title is still set when the document is made, and `Legal Document | Update` still takes `op: 'rename', title` from a caller that reaches it directly); "Rename, which opens Rename v<n> with a Version name field holding the name, then Cancel and Rename" on Request page (the document row's ⋯ menu (`menu?.kind === 'docdots'`), the only Rename in it (LB-348). It renames the version the row shows: the one on screen for the open document, the newest for any other. Rename is off while the name is empty; the same name writes nothing).
-- **Where the code starts it:** `screen.request-page.rename-document`, `screen.request-page.rename-version`.
+- **Where the code starts it:** `screen.request-page.rename-version`.
 - **Its own rules:** 5 (5 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 

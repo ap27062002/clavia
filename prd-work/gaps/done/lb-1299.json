@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact.lb-1299",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact",
+  "part": "part-2-playbooks",
+  "target_says": "the book row obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact: a taken link name refuses the publish and writes no link name; of two people who pick one name at once only one gets it",
+  "code_does": "The Publish dialog publishes first and sends set_link_name only after, so the loser of a link name race is made live with a version and no link name (Atlas LB-1299)",
+  "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"if (!linkSet) await edit(setLinkNameInput(pb.id, name_))\"",
+  "severity": "one-way-door",
+  "slice": "slice.lb-1299-link-name-rides-on-publish",
+  "feature": "feat.playbooks-publish.scope.set-link-name",
+  "level": "",
+  "status": "confirmed",
+  "reason": "cannot undo: a playbook made live writes a version row and reviews start on it; LB-1299, read on origin/main 243a842a5, a code error found by the QA run 2026-11-28 (case qa.flow.playbooks-publish.two-pick-one-name). Backend half deployed on QA (LB | playbook.publish takes link_name).",
+  "found_by": "build-loop LB-1299",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view.lb-1356",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view",
+  "part": "part-2-playbooks",
+  "target_says": "the book row obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view: only the owner sets who can view a playbook and its link name; a Legal Admin who does not own it is refused the same as anybody else",
+  "code_does": "A Legal Admin publishing someone else's never-linked playbook still sends set_link_name, which the server now refuses, so the Admin sees a refusal toast after a publish that landed (Atlas LB-1356, LB-1294)",
+  "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"if (!linkSet) await edit(setLinkNameInput(pb.id, name_))\"",
+  "severity": "privacy",
+  "slice": "slice.lb-1299-link-name-rides-on-publish",
+  "feature": "feat.playbooks-publish.scope.set-link-name",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1356 and LB-1294: read on origin/main 243a842a5; a code error found by the QA run 2026-11-28 (cases qa.access.playbooks-publish.admin-cannot-set-link-name-r, admin-cannot-set-audience-r). LB | playbook.edit now refuses set_link_name and set_audience for every non-owner, so the dialog must stop sending them.",
+  "found_by": "build-loop LB-1299",
+  "hint": "",
+  "keep_near": ""
+ }
+]

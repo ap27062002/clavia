@@ -1,0 +1,13 @@
+{
+  "slice": "slice.google-docs-add-on-sidebar",
+  "decision": "full",
+  "reasons": [
+    "0 confirmed gap rows for slice.google-docs-add-on-sidebar in prd-work/gaps/gaps.json (expected 1 to 3)",
+    "severity is normal",
+    "no changed automation has more than 1 caller",
+    "chg.md hits door word(s): [('stored data', 'rewrites'), ('law or privacy', 'personal'), ('permissions', 'who may')]",
+    "chg.md's change block adds, changes or removes stored shape: ['google-docs-add-on', 'google-docs-add-on.f.scopes', 'google-docs-add-on.f.menu-entry']"
+  ],
+  "gap_row_ids": [],
+  "gap_row_count": 0
+}

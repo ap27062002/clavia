@@ -1,0 +1,30 @@
+{
+ "kind": "question",
+ "title": "How busy and how costly may Edit with Chat be",
+ "why": "Engineering answers this. The build needs a number for how much Edit with Chat is used at once and each day. It also needs what one turn may cost, to set limits.",
+ "question": "How many Edit with Chat turns run at once, how many a day, and what may one turn cost? The request gives no number.",
+ "options": [
+  "10 turns at once, 300 a day, a one-step turn under 10 cents and a change of scope under 1 dollar",
+  "50 turns at once, 3000 a day, a one-step turn under 30 cents and a change of scope under 3 dollars"
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: 10 turns at once, 300 a day, a one-step turn under 10 cents and a change of scope under 1 dollar.",
+ "details": [
+  "Book question q.feat-template-edit-with-chat-load-and-cost, a two-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.feat-template-edit-with-chat-load-and-cost"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.feat-template-edit-with-chat-load-and-cost",
+ "feature": "feat.template-edit-with-chat",
+ "key": "question:q.feat-template-edit-with-chat-load-and-cost",
+ "priority": "medium"
+}

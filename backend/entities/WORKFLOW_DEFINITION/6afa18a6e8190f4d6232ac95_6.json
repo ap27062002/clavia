@@ -1,0 +1,1334 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6afa18a6e8190f4d6232ac95",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6afa18a6e8190f4d6232ac95",
+  "version": 6,
+  "cachedAt": "2026-11-29T09:07:24.847Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6afa18a6e8190f4d6232ac95",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794845277077,
+    "deleted": false,
+    "deployedVersion": 4,
+    "deploymentState": {
+      "deployedAt": 1795873052746,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b0ad91c89298a61b6008c65",
+      "deploymentNotes": "legal-brain #886: also saves digestTime, digestOff, assignmentMessageOff",
+      "status": "DEPLOYED",
+      "version": 4,
+      "workflowVersion": 5
+    },
+    "description": "Saves one field from Settings › General (LB-629). company: the app's settings row (legal_intake_settings, key default), legal admins only (Legal access side role AND Admin level role, from legal_intake_settings.legalAccess). fullName, alias, instructions: the signed-in person's own profile (ai_agent_user_setting, the enterprise chat's record, id = their user id), anyone signed in, made on the first save; nobody can write another person's. More settings fields are added here as Settings gains them.",
+    "edges": [
+      {
+        "fromNodeId": "n_6ft0x",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m7svz",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_m7svz",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_av6f3",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_m7svz",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_b0q7k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_av6f3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_b0q7k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_b0q7k",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_57twv",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_b0q7k",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cqvta",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_57twv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cqvta",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cqvta",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_k8m0k",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_cqvta",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yxu5g",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_k8m0k",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nbIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cdsxz",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_w5jen",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_cdsxz",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pmojo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_w5jen",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pmojo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pmojo",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bxvg2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bxvg2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yxu5g",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_yxu5g",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ca3bg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ca3bg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qx2u4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qx2u4",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ucsaa",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ucsaa",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2pii8",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ucsaa",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_brik1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2pii8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_brik1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_brik1",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9zy7r",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_brik1",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5bxyt",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9zy7r",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5bxyt",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5bxyt",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_thmxw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_thmxw",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vfgic",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_thmxw",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_e77nv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vfgic",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_e77nv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_e77nv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mr1bd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_nbIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nbStop",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_nbStop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cdsxz",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_nbIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cdsxz",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6afa18a6e8190f4d6232ac95",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 195542,
+    "lastPlatformUpdateOn": 1795849697726,
+    "lcName": "legal intake | save settings",
+    "modifiedTime": 1795873055061,
+    "name": "Legal Intake | Save Settings",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3vsu-1",
+        "id": "n_6ft0x",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "type": "boolean"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "success",
+              "message",
+              "field",
+              "value"
+            ],
+            "type": "object"
+          },
+          "setup": {
+            "properties": {
+              "field": {
+                "enum": [
+                  "company",
+                  "fullName",
+                  "alias",
+                  "instructions",
+                  "digestTime",
+                  "digestOff",
+                  "assignmentMessageOff"
+                ],
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "field",
+              "value"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3vsu-1",
+        "id": "n_m7svz",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": true
+              },
+              "property": "{{ __RUN__.outputs.isAnonymousUser }}"
+            },
+            {
+              "filter": {
+                "operator": "MISSING"
+              },
+              "property": "{{ __RUN__.outputs.userId }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": 0
+              },
+              "property": "{{ __RUN__.outputs.userId }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": -1
+              },
+              "property": "{{ __RUN__.outputs.userId }}"
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse a guest or a run with no real signed-in user",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m7svz@u3vsu-1@y",
+        "id": "n_av6f3",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "field": "=\"\"",
+            "message": "Not signed in. Nothing was saved.",
+            "success": false,
+            "value": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3vsu-1",
+        "id": "n_b0q7k",
+        "index": 4,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "company"
+              },
+              "property": "{{ n_6ft0x.outputs.field }}"
+            },
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "fullName"
+              },
+              "property": "{{ n_6ft0x.outputs.field }}"
+            },
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "alias"
+              },
+              "property": "{{ n_6ft0x.outputs.field }}"
+            },
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "instructions"
+              },
+              "property": "{{ n_6ft0x.outputs.field }}"
+            },
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "digestTime"
+              },
+              "property": "{{ n_6ft0x.outputs.field }}"
+            },
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "digestOff"
+              },
+              "property": "{{ n_6ft0x.outputs.field }}"
+            },
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "assignmentMessageOff"
+              },
+              "property": "{{ n_6ft0x.outputs.field }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse a field this automation does not save",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_b0q7k@u3vsu-1@y",
+        "id": "n_57twv",
+        "index": 5,
+        "inputs": {
+          "result": {
+            "field": "=\"\"",
+            "message": "That setting cannot be saved here. Nothing was saved.",
+            "success": false,
+            "value": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3vsu-1",
+        "id": "n_cqvta",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "fullName"
+              },
+              "property": "{{ n_6ft0x.outputs.field }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "alias"
+              },
+              "property": "{{ n_6ft0x.outputs.field }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "instructions"
+              },
+              "property": "{{ n_6ft0x.outputs.field }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "digestTime"
+              },
+              "property": "{{ n_6ft0x.outputs.field }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "digestOff"
+              },
+              "property": "{{ n_6ft0x.outputs.field }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "assignmentMessageOff"
+              },
+              "property": "{{ n_6ft0x.outputs.field }}"
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "A profile field: the signed-in person's own ai_agent_user_setting row (the enterprise chat's record, id = their user id). Anyone signed in may save their own.",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cqvta@u3vsu-1@y",
+        "id": "n_k8m0k",
+        "index": 7,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "invalid": {
+                "type": "string"
+              },
+              "tooLong": {
+                "type": "string"
+              },
+              "typed": {},
+              "userId": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\nString field = value('field') == null ? '' : value('field').toString()\nString raw = value('raw') == null ? '' : value('raw').toString()\nString v = field == 'instructions' ? raw : raw.trim()\nint limit = field == 'instructions' ? 8000 : 120\n// legal-brain #886: the person's own notification choices, a time of day (empty for 9:00) and two switches stored as true/false\nObject typed = v\nString invalid = 'no'\nif (field == 'digestTime') {\n    def m = v =~ /^(\\d{1,2}):(\\d{2})$/\n    if (m.matches() && (m.group(1) as int) < 24 && (m.group(2) as int) < 60) { v = String.format('%02d:%02d', m.group(1) as int, m.group(2) as int); typed = v }\n    else if (v != '') invalid = 'yes'\n} else if (field in ['digestOff', 'assignmentMessageOff']) {\n    String b = v.toLowerCase()\n    if (b in ['true', 'false']) { v = b; typed = b == 'true' } else invalid = 'yes'\n}\nreturn [value: v, typed: typed, invalid: invalid, tooLong: v.length() > limit ? 'yes' : 'no', userId: value('userId') == null ? '' : value('userId').toString()]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "field": "{{ n_6ft0x.outputs.field }}",
+            "raw": "{{ n_6ft0x.outputs.value }}",
+            "userId": "{{ __RUN__.outputs.userId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Names are trimmed; instructions are kept as written. Each has a size limit.",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cqvta@u3vsu-1@y",
+        "id": "n_cdsxz",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              },
+              "property": "{{ n_k8m0k.outputs.result.tooLong }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Profile value too long?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cdsxz@n_cqvta@u3vsu-1@y@y",
+        "id": "n_w5jen",
+        "index": 9,
+        "inputs": {
+          "result": {
+            "field": "{{ n_6ft0x.outputs.field }}",
+            "message": "That is too long: a name can be at most 120 characters, the instructions at most 8000. Nothing was saved.",
+            "success": false,
+            "value": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_upsert_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cqvta@u3vsu-1@y",
+        "id": "n_pmojo",
+        "index": 10,
+        "inputs": {
+          "writeThroughSessionVariables": false,
+          "object_type": "ai_agent_user_setting",
+          "skipIfBlank": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.{{ n_6ft0x.outputs.field }}",
+              "setValue": "{{ n_k8m0k.outputs.result.typed }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.userId",
+              "setValue": "{{ n_k8m0k.outputs.result.userId }}"
+            }
+          ],
+          "id": "{{ n_k8m0k.outputs.result.userId }}",
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Make or update the person's own profile row",
+        "title": "Upsert Record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cqvta@u3vsu-1@y",
+        "id": "n_bxvg2",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "field": "{{ n_6ft0x.outputs.field }}",
+            "message": "Saved.",
+            "success": true,
+            "value": "{{ n_k8m0k.outputs.result.value }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "u3vsu-1",
+        "id": "n_yxu5g",
+        "index": 12,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "u3vsu-1",
+        "id": "n_ca3bg",
+        "index": 13,
+        "inputs": {
+          "applicationId": "app-7d0745e1e831",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "The run user's app roles, for the legal admin test; a failed read counts as not an admin",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3vsu-1",
+        "id": "n_qx2u4",
+        "index": 14,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "admin": {
+                "type": "string"
+              },
+              "tooLong": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// A legal admin holds the Legal access side role AND the Admin level role (dec.2026-11-19.side-and-level-roles-given-by-six-teams).\n// A failed roles read counts as not one; an empty or unreadable legalAccess makes nobody one.\n// who is on which side and at which level: the role ids in legal_intake_settings.legalAccess, with no id in code and no fallback (legal-request.r.a-person-is-one-team-and-one-role, dec.2026-11-19.side-and-level-roles-given-by-six-teams)\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nROLE_IDS_T = { Object o -> (o instanceof Collection || o instanceof Object[]) ? o.collect { it == null ? '' : it.toString().trim() }.findAll { it } : [] }\nLEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.legalSideRoleIds); NON_LEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.nonLegalSideRoleIds)\nADMIN_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.adminRoleIds); SENIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.seniorRoleIds); JUNIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.juniorRoleIds)\n// an empty or unreadable setting refuses: nobody gets in by default\nACCESS_SET_T = !LEGAL_SIDE_T.isEmpty() && !NON_LEGAL_SIDE_T.isEmpty() && !ADMIN_LEVEL_T.isEmpty() && !SENIOR_LEVEL_T.isEmpty() && !JUNIOR_LEVEL_T.isEmpty()\nACCESS_UNSET_T = 'Who counts as Legal is not set up on this tenant (Settings, legalAccess), so nothing was done.'\n// the caller's app roles (standard_entities_fetch_users_roles) as text: userRoles may not arrive as a Groovy List, so ids are matched against its text; a failed read holds no role\nROLE_TEXT_T = { Object r -> try { if (r == null) return ''; if (r instanceof Collection || r instanceof Object[]) return String.valueOf(r as List); Object ur = (r instanceof Map) ? ((Map) r).get('userRoles') : r.userRoles; return ur == null ? '' : String.valueOf(ur) } catch (Exception e) { return '' } }\nHOLDS_T = { String t, List ids -> t != '' && ids.any { t.contains(it) } }\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef asList = { Object v -> (v instanceof Collection || v instanceof Object[]) ? v.collect { it == null ? '' : it.toString() } : [] }\nString roleText = ROLE_TEXT_T(value('roles'))\nboolean admin = ACCESS_SET_T && HOLDS_T(roleText, LEGAL_SIDE_T) && HOLDS_T(roleText, ADMIN_LEVEL_T)\nString v = value('raw') == null ? '' : value('raw').toString().trim()\nreturn [admin: admin ? 'yes' : 'no', value: v, tooLong: v.length() > 120 ? 'yes' : 'no']",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "legalAccess": "{{ n_yxu5g.outputs.objects[0].properties.legalAccess }}",
+            "raw": "{{ n_6ft0x.outputs.value }}",
+            "roles": {
+              "items": "{{ n_ca3bg.outputs.userRoles[0] }}",
+              "source": "{{ n_ca3bg.outputs.userRoles }}",
+              "ua:type": "mappedArray"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Is the run user a legal admin, and the value trimmed and within 120 characters?",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3vsu-1",
+        "id": "n_ucsaa",
+        "index": 15,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "yes"
+              },
+              "property": "{{ n_qx2u4.outputs.result.admin }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not a legal admin?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ucsaa@u3vsu-1@y",
+        "id": "n_2pii8",
+        "index": 16,
+        "inputs": {
+          "result": {
+            "field": "{{ n_6ft0x.outputs.field }}",
+            "message": "Only a legal admin can change the company name. Nothing was saved.",
+            "success": false,
+            "value": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3vsu-1",
+        "id": "n_brik1",
+        "index": 17,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              },
+              "property": "{{ n_qx2u4.outputs.result.tooLong }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Too long?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_brik1@u3vsu-1@y",
+        "id": "n_9zy7r",
+        "index": 18,
+        "inputs": {
+          "result": {
+            "field": "{{ n_6ft0x.outputs.field }}",
+            "message": "The company name can be at most 120 characters. Nothing was saved.",
+            "success": false,
+            "value": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3vsu-1",
+        "id": "n_5bxyt",
+        "index": 19,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the settings row",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3vsu-1",
+        "id": "n_thmxw",
+        "index": 20,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": 0
+              },
+              "property": "=LEN({{ n_5bxyt.outputs.objects }})"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "No settings row?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_thmxw@u3vsu-1@y",
+        "id": "n_vfgic",
+        "index": 21,
+        "inputs": {
+          "result": {
+            "field": "{{ n_6ft0x.outputs.field }}",
+            "message": "This environment has no settings row yet. Nothing was saved.",
+            "success": false,
+            "value": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3vsu-1",
+        "id": "n_e77nv",
+        "index": 22,
+        "inputs": {
+          "recordId": "{{ n_5bxyt.outputs.objects[0].id }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_intake_settings",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.company",
+              "setValue": "{{ n_qx2u4.outputs.result.value }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Set the company name",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3vsu-1",
+        "id": "n_mr1bd",
+        "index": 23,
+        "inputs": {
+          "result": {
+            "field": "{{ n_6ft0x.outputs.field }}",
+            "message": "Saved.",
+            "success": true,
+            "value": "{{ n_qx2u4.outputs.result.value }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cqvta@u3vsu-1@y",
+        "id": "n_nbIf",
+        "index": 24,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              },
+              "property": "{{ n_k8m0k.outputs.result.invalid }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Profile value too long?",
+        "title": "Not a time or a switch?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_nbIf@n_cqvta@u3vsu-1@y@y",
+        "id": "n_nbStop",
+        "index": 25,
+        "inputs": {
+          "result": {
+            "field": "{{ n_6ft0x.outputs.field }}",
+            "message": "A digest time is a time of day from 00:00 to 23:59, and a notification switch is true or false. Nothing was saved.",
+            "success": false,
+            "value": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 19752,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless",
+      "Clavia-legal"
+    ],
+    "version": 6,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

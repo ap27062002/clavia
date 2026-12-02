@@ -1,0 +1,49 @@
+{
+ "slice": "slice.lb-1329-name-menu-second-press",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-30T14:53:51Z",
+ "seeds": [
+  "screen.title.menu",
+  "chat-thread.r.the-name-menu-closes-on-a-second-press",
+  "screen.playbook-artifact.name",
+  "chat-thread.r.the-name-menu-closes-on-a-second-press",
+  "screen.title.menu"
+ ],
+ "rows": [
+  {
+   "id": "chat-thread",
+   "kind": "thing",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "thing of chat-thread.r.the-name-menu-closes-on-a-second-press"
+   ]
+  },
+  {
+   "id": "chat-thread.r.the-name-menu-closes-on-a-second-press",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.playbook-artifact.name",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.title.menu",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

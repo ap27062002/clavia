@@ -1,0 +1,32 @@
+{
+ "slice": "slice.lb-1711-extract-context-hint",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-01T08:26:44Z",
+ "seeds": [
+  "screen.extract-contracts-dialog.context",
+  "feat.template-extract.scope.playbook-wording-option",
+  "feat.template-extract.scope.playbook-wording-option",
+  "screen.extract-contracts-dialog.context"
+ ],
+ "rows": [
+  {
+   "id": "feat.template-extract.scope.playbook-wording-option",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-template-extract.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.extract-contracts-dialog.context",
+   "kind": "control",
+   "page": "screens/part-3-templates.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

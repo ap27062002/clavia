@@ -46,6 +46,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
 import { ArrowLeft, ChevronDown, FileText } from 'lucide-react'
+import { RingNote, RingWords } from '@/clavia/shared/Ring'
 
 const FLAG_STYLE: Record<string, string> = {
   walkaway: 'border-[var(--destructive-border)] bg-[var(--destructive-subtle)] text-[var(--destructive-subtle-foreground)]',
@@ -72,7 +73,7 @@ export default function RequestDetailPage() {
       </PageNote>
     )
   }
-  if (loading && !contract) return <PageNote>Loading the contract…</PageNote>
+  if (loading && !contract) return <PageWait label="Loading the contract…" />
   if (!contract) {
     return (
       <PageNote>
@@ -91,6 +92,15 @@ function PageNote({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-full items-center justify-center p-10 text-center">
       <p className="text-sm text-[var(--cv-text-soft)]">{children}</p>
+    </div>
+  )
+}
+
+/** The page still being read: the ring and its words where a PageNote would sit (LB-571). */
+function PageWait({ label }: { label: string }) {
+  return (
+    <div className="flex h-full items-center justify-center p-10">
+      <RingWords size="md" label={label} />
     </div>
   )
 }
@@ -232,7 +242,7 @@ function ContractPage({ contract }: { contract: ContractRow }) {
         <section className="mb-6">
           <h3 className="mb-2 text-sm font-semibold text-[var(--cv-text)]">Files</h3>
           {filesLoading && files.length === 0 ? (
-            <p className="text-sm text-[var(--cv-text-soft)]">Loading files…</p>
+            <RingNote label="Loading files…" />
           ) : docs.error || requestDocs.error ? (
             <p className="text-sm text-[var(--cv-text-soft)]">The files could not be loaded.</p>
           ) : files.length === 0 ? (
@@ -288,7 +298,7 @@ function ContractPage({ contract }: { contract: ContractRow }) {
           {activityError ? (
             <p className="text-sm text-[var(--cv-text-soft)]">The activity could not be loaded.</p>
           ) : activityLoading && activity.length === 0 ? (
-            <p className="text-sm text-[var(--cv-text-soft)]">Loading activity…</p>
+            <RingNote label="Loading activity…" />
           ) : activity.length === 0 ? (
             <p className="text-sm text-[var(--cv-text-soft)]">Nothing has happened on this contract yet.</p>
           ) : (
@@ -374,7 +384,7 @@ function ContractPage({ contract }: { contract: ContractRow }) {
                     {linked.request.request_key}
                   </Link>
                 ) : linked.loading ? (
-                  'Loading…'
+                  <RingWords label="Loading…" />
                 ) : (
                   'Not found — it may have been removed'
                 )

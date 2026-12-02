@@ -19,6 +19,7 @@ import {
   type PickedItem,
 } from '@/data/sharePoint'
 import { checkFiles } from '@/data/composerAttachments'
+import { RingWords } from '@/clavia/shared/Ring'
 
 type PickerMessage = {
   type: string
@@ -198,8 +199,7 @@ export function SharePointPicker({
         <iframe className="sp-frame" name={PICKER_FRAME_NAME} ref={setFrame} title={SHAREPOINT_TEXT.add} />
         {(!loaded || importing) && (
           <div className="sp-loader">
-            <span className="cpa-spin" aria-hidden="true" />
-            {importing && <span>{SHAREPOINT_TEXT.importing}</span>}
+            <RingWords size="md" label={importing ? SHAREPOINT_TEXT.importing : "Opening SharePoint…"} />
           </div>
         )}
       </div>

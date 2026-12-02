@@ -5,7 +5,7 @@ thing: legal-document
 verb: domain
 title: Download a version as a Word file with the comments the person may read
 feature: feat.intake-documents.scope.open-in-word
-who_may: [actor.lawyer, actor.legal-admin, actor.requester, actor.stakeholder]
+who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.request-page.download]
 started_by: []
 touches: [legal-document.l.request]
@@ -103,7 +103,7 @@ states: []
 given:
   - v1 of a document has three threads: an internal one written by a lawyer that mentions nobody, one that mentions Zoe, and one Zoe wrote
   - the request is assigned to Zoe, who is on the Non-Legal side (no Legal access role)
-when: Zoe presses Download on v1
+when: Zoe, who holds no Legal access role, sends a Download for v1 by hand, since the page she is shown draws no Download (dec.2026-11-23.a-shared-document-posts-no-update)
 then:
   - the Word file holds the thread that mentions her and the one she wrote, and not the internal one
   - read back: a lawyer pressing Download on v1 gets all three
@@ -230,7 +230,7 @@ given:
 when: a lawyer, who holds the Legal access role, presses Download on v1
 then:
   - the Word file holds both threads with their replies
-  - read back: the person who asked, pressing Download on v1, gets a file with only the thread that mentions them
+  - read back: the person who asked holds no Legal access role, so their page draws no Download and the same call sent by hand answers a file holding only the thread that mentions them
 proof: none
 ```
 
@@ -241,7 +241,7 @@ case: who-may
 states: []
 given:
   - v1 of Lumen-Acme-Mutual-NDA-TEST has one thread, written by a lawyer and mentioning nobody
-when: a signed-in user who holds no Legal access role, does not have the request and is not named in it presses Download on v1
+when: a signed-in user who holds no Legal access role, does not have the request and is not named in it sends a Download for v1 by hand
 then:
   - the Word file holds the document and no comment
 proof: none

@@ -1,0 +1,4992 @@
+{
+  "feature": "feat.template-page",
+  "part": "part-3-templates",
+  "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+  },
+  "not_applicable": [
+    {
+      "screen": "screen.templates-list",
+      "state": "normal",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "empty",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "loading",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "error",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "deleted-item",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "long-content",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "narrow",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "transition",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "keyboard",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "words",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "normal",
+      "reason": "owned by feat.template-edit-with-chat and the part-1-chat features; this feature only presses the card's Open (flow card-frame-matches-the-own-page)"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "empty",
+      "reason": "owned by feat.template-edit-with-chat and the part-1-chat features; this feature only presses the card's Open (flow card-frame-matches-the-own-page)"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "loading",
+      "reason": "owned by feat.template-edit-with-chat and the part-1-chat features; this feature only presses the card's Open (flow card-frame-matches-the-own-page)"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "error",
+      "reason": "owned by feat.template-edit-with-chat and the part-1-chat features; this feature only presses the card's Open (flow card-frame-matches-the-own-page)"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "long-content",
+      "reason": "owned by feat.template-edit-with-chat and the part-1-chat features; this feature only presses the card's Open (flow card-frame-matches-the-own-page)"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "narrow",
+      "reason": "owned by feat.template-edit-with-chat and the part-1-chat features; this feature only presses the card's Open (flow card-frame-matches-the-own-page)"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "transition",
+      "reason": "owned by feat.template-edit-with-chat and the part-1-chat features; this feature only presses the card's Open (flow card-frame-matches-the-own-page)"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "keyboard",
+      "reason": "owned by feat.template-edit-with-chat and the part-1-chat features; this feature only presses the card's Open (flow card-frame-matches-the-own-page)"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "words",
+      "reason": "the card's words 'Template · Draft' and Open are checked by proof.tp-a-card-opens-the-template-beside-the-chat-on-its-draft-and-a-second-card-replaces-it; nothing to add"
+    },
+    {
+      "screen": "screen.template-page",
+      "state": "transition",
+      "reason": "the one transition the book names (Comments folds the side panel and closing brings it back) is proof.template-page-side-panel-tabs-and-one-side-open; the book says nothing on what must not jump, so a further case would be judgement only (book hole in the note)"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "deleted-item",
+      "reason": "covered by proof.tp-a-card-for-a-deleted-template-keeps-the-frame-open-and-says-so; nothing to add"
+    },
+    {
+      "category": "flow",
+      "state": "too-many",
+      "reason": "the page has no list or cap of its own; the versions read cap is legal-template-version's (restore-a-version .k.read-cap is n/a), and 40 fields is the ui long-content case"
+    },
+    {
+      "category": "flow",
+      "state": "not-found",
+      "reason": "the book names two ways a link cannot open: a deleted template (qa.ui.template-page.a-deleted-templates-link-says-so) and a hidden draft (qa.api.template-page.no-share-read-of-a-draft-sends-nothing, proof.template-page-has-its-own-address-a-hidden-draft-says-ask-the-owner); no rule for a key that never existed"
+    },
+    {
+      "category": "access",
+      "state": "part-way",
+      "reason": "the only part-way rows are ~legal-template.s.open-in-word on update, restore-a-version and set-placeholder-style; they need a live Word session the browser driver cannot hold, and proof.tp-a-restore-while-someone-is-in-word-syncs-into-the-open-file and proof.tp-in-word-mode-a-rename-or-style-asked-of-clavia-reaches-an-open-word-file-at-once prove them"
+    },
+    {
+      "category": "access",
+      "state": "who-may",
+      "actor": "actor.clavia",
+      "reason": "feat.template-page.work.opens-beside-the-chat has no screen control; proof.tp-a-card-opens-the-template-beside-the-chat-on-its-draft-and-a-second-card-replaces-it and the tec- proofs cover it"
+    },
+    {
+      "category": "access",
+      "state": "ripple",
+      "reason": "update~suggestion, update~comment and legal-template-field.delete~suggestion are proved by proof.template-suggestion-survives-a-change-to-its-text, proof.template-comment-a-thread-outlives-its-words and proof.tpl-a-suggestion-and-a-thread-outlive-their-words-changing-or-going with nothing to add; restore~version by qa.api.template-page.restore-version-publishes-nothing"
+    }
+  ],
+  "cases": [
+    {
+      "id": "qa.ui.template-page.header-left-to-right-for-the-owner",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "normal",
+      "title": "The owner's header in Clavia mode reads ‹, the name ▾, Edit with Chat, Share, Comments, Publish and × in that order, with no Open in Word",
+      "description": "Every job on one template starts from its header. A missing or reordered control sends the owner hunting, and a control in the wrong place is easy to press by mistake.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer, the owner"
+      ],
+      "steps": [
+        "open /templates, search 'QA test only - template-page - 1' and open its row",
+        "wait for the page to settle",
+        "read the header's controls left to right"
+      ],
+      "expected": [
+        "screen: the header's controls, left to right, are ‹ (Back to Templates), the name with ▾, Edit with Chat, Share, Comments with a number, Publish or Published, and × (Close)",
+        "screen: Comments' number equals the open threads the Comments pane lists",
+        "screen: no control in the header reads 'Open in Word', enabled or greyed",
+        "fail if: a control is missing, the order differs, or Open in Word shows in Clavia mode (a Download between Comments and Publish is not checked: it waits on q.legal-template-a-download-on-the-template-page-in-clavia-mode)"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.template-page.scope.header",
+          "quote": "left to right: ‹ Back to Templates, Name ▾ (Rename, Versions ▸, Archive or Restore, Delete), Edit with Chat, then Share, Comments with its count of open threads, Open in Word, Publish or Published, and × Close, each only for who may"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-page.open-in-word",
+          "quote": "in Clavia mode there is no Open in Word button at all"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "43a8d2efa",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-page.loads-in-pieces-and-never-flashes",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "loading",
+      "title": "While its reads are out the page draws the frame and wording first, with still placeholders, and a fast read flashes nothing",
+      "description": "People open templates many times a day. A page that blanks until every read answers, or flickers a placeholder for a read that took 100 ms, reads as broken and slow.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer"
+      ],
+      "steps": [
+        "with the network layer holding the Versions and Comments reads for 3 seconds, open 'QA test only - template-page - 1' from the list",
+        "read the page at 500 ms",
+        "release the held reads and read the page again",
+        "reopen the page with no read held, recording every frame for the first 2 seconds"
+      ],
+      "expected": [
+        "screen: at 500 ms the frame and the wording show, and the side panel, the Comments count and the Versions list each show a still placeholder",
+        "screen: once the reads answer, each placeholder is replaced by its content, in its own place, with the wording not moving",
+        "screen: on the unheld reopen no placeholder or ring shows for any read that answered in under 300 ms",
+        "fail if: the whole page waits on one ring until every read answers, a placeholder spins or moves, or a sub-300 ms read draws a placeholder"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-template-page-loads-in-pieces",
+          "quote": "draw the frame and the wording first, with a still placeholder in the side panel, the Comments count and the Versions list until each of their reads answers"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-page-loads-in-pieces-and-a-failed-read-tries-again"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-page.comments-count-read-fails-in-its-own-place",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "error",
+      "title": "A failed Comments count read shows Couldn't load with Try again in its own place, and the rest of the page stays",
+      "description": "The proof fails the Versions read; the Comments count is a second piece. If its failure took the whole page down, a passing outage would lock everyone out of the wording.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer"
+      ],
+      "steps": [
+        "fail the read behind the Comments count once in the network layer (HTTP 500)",
+        "open 'QA test only - template-page - 1'",
+        "read the header and the wording",
+        "press Try again where the count was"
+      ],
+      "expected": [
+        "screen: the wording, the side panel and the other header controls show",
+        "screen: in the Comments count's place 'Couldn't load' and Try again show",
+        "screen: after Try again the count shows a number",
+        "fail if: the whole page shows an error, the wording waits on the count, or Try again does nothing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-template-page-loads-in-pieces",
+          "quote": "a read that fails shows \"Couldn't load\" in its own place with Try again, and the rest of the page stays"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-page-loads-in-pieces-and-a-failed-read-tries-again"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-page.the-template-read-itself-fails",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "error",
+      "title": "When the read of the template itself fails, the page says so with a way to try again, never a blank",
+      "description": "The book names what a failed piece shows, but not what the page shows when its main read (the template and its rights) fails. A blank or a raw error here strands the person.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer"
+      ],
+      "steps": [
+        "fail the template read (template.get) once in the network layer (HTTP 500)",
+        "open /templates/<key of 'QA test only - template-page - 1'>",
+        "read the page",
+        "press Try again"
+      ],
+      "expected": [
+        "screen: the page holds the words 'Couldn't load' and a Try again control, with the navigation still shown",
+        "screen: after Try again the page draws the template's name in the header and its wording",
+        "console: no uncaught error",
+        "fail if: the page is blank, shows a raw error, a code or an id, or Try again does nothing"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement",
+          "ref": "",
+          "quote": ""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-page.a-deleted-templates-link-says-so",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "deleted-item",
+      "title": "A link to a deleted template opens a page that says This template has been deleted., with the way back",
+      "description": "Links to templates travel in chats and emails. When the template is gone the link must say so plainly, not show a blank, an id or 'not found'.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)",
+        "the case notes its address /templates/<key>, then deletes it with Name ▾ → Delete and lets Undo run out"
+      ],
+      "steps": [
+        "paste the noted address into a new tab",
+        "read the page",
+        "press the way back"
+      ],
+      "expected": [
+        "screen: the page reads exactly 'This template has been deleted.' with the navigation shown",
+        "screen: a control back to the Templates list shows, and pressing it opens /templates",
+        "fail if: the page is blank, shows the raw key, says 'not found', or shows any wording of the template"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-deleted-templates-link-says-so",
+          "quote": "show \"This template has been deleted.\""
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.deleted-link.r.a-deleted-link-reads-as-deleted",
+          "quote": "it shall never show a blank, a raw id, or an error that stops the screen"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n> (deleted by the case)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-page.forty-fields-list-whole-in-order",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "long-content",
+      "title": "A template with 40 fields lists all 40 in Fields, in the order they first appear, with Fields (40) on the tab",
+      "description": "Long contracts carry many blanks. A list that cuts off rows, or a tab count that stops early, hides blanks that will go out unfilled.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' whose wording uses 40 fields, F01 to F40, each first used in that order"
+      ],
+      "steps": [
+        "open the template",
+        "open Fields",
+        "scroll the Fields list to its end, reading every row"
+      ],
+      "expected": [
+        "screen: the tab reads 'Fields (40)'",
+        "screen: the list holds exactly 40 rows, F01 first and F40 last, each with its count ('Used once' or 'Used in N places')",
+        "screen: every row is reachable by scrolling inside the side panel, and the page does not scroll sideways",
+        "fail if: a row is missing, out of order, cut off, or the tab count differs from 40"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-field.r.fields-list-in-the-order-they-first-appear",
+          "quote": "one row per field, in the order each first appears in the wording"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-side-panel",
+          "quote": "Fields (N), Details and Activity (N)"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-page.narrow-1024-and-768",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the header, side panel and wording fit with no clipped control and no sideways scroll",
+      "description": "Lawyers work on laptops and split screens. A header whose Publish or × is cut off at 1024 or 768 wide cannot be used.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer, the owner"
+      ],
+      "steps": [
+        "open 'QA test only - template-page - 1' at 1024 px wide",
+        "measure every header control, the side panel and the wording's page",
+        "repeat at 768 px wide"
+      ],
+      "expected": [
+        "screen: at 1024 and at 768 px every header control's box lies inside the window and none overlaps another",
+        "screen: document.scrollingElement.scrollWidth equals the window's width at both sizes",
+        "fail if: a control is cut, overlaps another, or the page scrolls sideways"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement",
+          "ref": "",
+          "quote": ""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-page.name-menu-by-keys-and-focus-back",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "keyboard",
+      "title": "Name ▾ opens with Enter, ↑ ↓ move through its items, and Escape closes it with focus back on Name ▾",
+      "description": "Keyboard users reach Rename, Versions and Delete only through this menu. If Escape drops focus to the page top they lose their place.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer, the owner"
+      ],
+      "steps": [
+        "open 'QA test only - template-page - 1'",
+        "Tab to the name with ▾ and press Enter",
+        "press ↓ twice and read the focused item",
+        "press Escape and read document.activeElement"
+      ],
+      "expected": [
+        "screen: Enter opens the menu with Rename, Versions ▸, Archive and Delete",
+        "screen: ↓ moves focus one item at a time",
+        "screen: Escape closes the menu only (the page stays open) and focus is on the name ▾ control",
+        "fail if: a step needs the mouse, Escape leaves the page, or focus lands anywhere but the name ▾ control"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-keys-follow-the-intake-list",
+          "quote": "Escape closes it, with focus going back to the control that opened it"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.r.escape-closes-the-innermost-first",
+          "quote": "close that one first, or unselect the field, and leave the page only when nothing else is open"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-page.side-panel-and-hint-words",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "words",
+      "title": "The side panel's tabs, knob and hint read the book's words letter for letter",
+      "description": "These are the words people learn the page by. A tab or hint worded differently from the book makes the help pages and training wrong.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer, the owner, who has never closed the hint"
+      ],
+      "steps": [
+        "open 'QA test only - template-page - 1'",
+        "read the three tabs",
+        "point at the side panel's knob and read its words",
+        "press it and read them again",
+        "read the hint above the wording"
+      ],
+      "expected": [
+        "screen: the tabs read 'Fields (2)', 'Details' and 'Activity (N)', N the lines the Activity tab lists",
+        "screen: the knob reads 'Hide Side Panel', and after the press 'Show Side Panel'",
+        "screen: the hint reads 'Type [Field name] anywhere to add a placeholder.'",
+        "fail if: any word, capital or stop differs"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-side-panel",
+          "quote": "(\"Hide Side Panel\" / \"Show Side Panel\")"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-field.add",
+          "quote": "Type [Field name] anywhere to add a placeholder."
+        }
+      ],
+      "covers_proof": [
+        "proof.template-page-side-panel-tabs-and-one-side-open"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-page.placeholder-style-option-words",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.set-placeholder-style",
+      "state": "words",
+      "title": "Placeholder Style offers the five styles in the book's words, each with how it looks",
+      "description": "The style list is where a company sets its house style. Wrong labels or samples lead to a template styled the wrong way for every draft.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer, the owner"
+      ],
+      "steps": [
+        "open 'QA test only - template-page - 1'",
+        "open Fields and press Placeholder Style under the list",
+        "read each option"
+      ],
+      "expected": [
+        "screen: exactly five options, in this order: 'Square brackets (default)' [Counterparty], 'Parentheses' (Counterparty), 'Curly braces' {Counterparty}, 'Double braces' {{Counterparty}}, 'Merge fields' «Counterparty»",
+        "screen: Square brackets is marked as in use",
+        "fail if: an option is missing, extra, reordered, or its words or sample differ"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.set-placeholder-style",
+          "quote": "Square brackets (default) [Counterparty] · Parentheses (Counterparty) · Curly braces {Counterparty} · Double braces {{Counterparty}} · Merge fields «Counterparty»"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-page.details-rows-and-dates",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "words",
+      "title": "Details lists Type, Jurisdiction, Language, Owner, Status, Version, Created and Last updated, dates as D Mon YYYY",
+      "description": "Details decides which deals a template fits. A row missing or a date in another format (11/30/2026) is misread across countries.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer, the owner"
+      ],
+      "steps": [
+        "open 'QA test only - template-page - 1'",
+        "open Details",
+        "read every row's label and value"
+      ],
+      "expected": [
+        "screen: the rows read Type, Jurisdiction, Language, Owner, Status, Version, Created and Last updated",
+        "screen: Created and Last updated each match the pattern ^\\d{1,2} [A-Z][a-z]{2} \\d{4}$",
+        "screen: no Practice area, Used with, Approver or Review by row shows",
+        "fail if: a row is missing or extra, or a date is in another format"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.template-page.scope.details",
+          "quote": "Type, Jurisdiction and Language, which the owner, Legal Admins and Editors change, in Word mode too; Owner, read only; Status, the allowed changes; Version, Created and Last updated"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.r.dates-on-the-template-page",
+          "quote": "show every date on the template page as \"D Mon YYYY\""
+        },
+        {
+          "kind": "book",
+          "ref": "feat.template-page.scope.hidden-details-rows",
+          "quote": "the prototype's hidden Details rows (Practice area, Used with, Approver, Review by)"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-page.never-published-lists-only-the-draft",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "empty",
+      "title": "A template never published lists only the draft under Versions ▸, and Details' Version reads v1",
+      "description": "A new template has no published version yet. A Versions list that is blank, or a Version row reading v0 or blank, makes people think something was lost.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 3' exists: a Draft owned by actor.legal-admin, on nobody's share list",
+        "signed in as actor.legal-admin, the owner; Clavia saved no version of it"
+      ],
+      "steps": [
+        "open 'QA test only - template-page - 3'",
+        "open Name ▾ → Versions ▸ and read the list",
+        "open Details and read Version"
+      ],
+      "expected": [
+        "screen: Versions ▸ lists one entry, the draft, marked as on show",
+        "screen: Details' Version reads 'v1'",
+        "fail if: the list is blank, shows a spinner that stays, lists a version, or Version reads anything but v1"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-version-detail",
+          "quote": "for a template never published, \"v1\""
+        },
+        {
+          "kind": "book",
+          "ref": "feat.template-page.scope.versions",
+          "quote": "Name ▾ → Versions ▸ lists the draft and every version"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-page.a-clavia-version-band-words",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "words",
+      "title": "A version Clavia saved shows in Versions ▸ as by Clavia, and its band says saved by Clavia, not published",
+      "description": "People must never mistake a version Clavia saved for one a person published. The words are the only thing that tells them apart.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' to which Clavia, on her ask in Edit with Chat, saved v2, and nobody has published it"
+      ],
+      "steps": [
+        "open the template",
+        "open Name ▾ → Versions ▸ and read v2's entry",
+        "pick v2 and read the band"
+      ],
+      "expected": [
+        "screen: v2's entry reads 'v2 · <D Mon YYYY> · by Clavia'",
+        "screen: the band reads 'Viewing v2 · <D Mon YYYY> · saved by Clavia, not published' with Back to latest and Restore this version",
+        "fail if: v2 names a person, reads as published, or the band's words differ"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-version.r.the-words-for-a-clavia-version",
+          "quote": "\"Viewing v6 · 27 Nov 2026 · saved by Clavia, not published\""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.open-from-row-menu-open",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.templates-list",
+      "state": "happy",
+      "title": "⋯ → Open on a list row opens the template page full page at its own address",
+      "description": "⋯ → Open is the third way in. If it opens a canvas, a dialog or nothing, people who use the row menu cannot reach the template.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer"
+      ],
+      "steps": [
+        "open /templates and search 'QA test only - template-page - 1'",
+        "press the row's ⋯ and pick Open",
+        "read the address and the page"
+      ],
+      "expected": [
+        "screen: the template page shows full page over the list, with the navigation shown",
+        "screen: the address is /templates/<key> for this template, and pasting it in a new tab opens the same page",
+        "fail if: the template opens in a canvas beside a chat, the address stays /templates, or nothing opens"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-template-page-has-its-own-address",
+          "quote": "with ⋯ → Open, **the system shall** show the template page full page over the list, with the navigation still shown, at an address of its own"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-page-has-its-own-address-a-hidden-draft-says-ask-the-owner"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.typing-saves-and-moves-last-updated",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.update",
+      "state": "happy",
+      "title": "Typing in the wording sends one draft save after it stops and moves Details' Last updated to today",
+      "description": "The page has no Save button. If the save never leaves the browser, or Last updated does not move, people lose work and cannot tell a template was changed.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)"
+      ],
+      "steps": [
+        "open the template and note Details' Last updated",
+        "type ' QA typed.' at the end of clause 1 and stop",
+        "watch the network for 10 seconds",
+        "reload and read clause 1 and Last updated"
+      ],
+      "expected": [
+        "screen: no Save button shows on the page",
+        "screen: within 10 seconds of the last key one wording save (template-doc.write) is sent and answered ok",
+        "screen: after the reload clause 1 ends ' QA typed.' and Last updated reads today's date as D Mon YYYY",
+        "fail if: no save is sent, clause 1 loses the words after the reload, or Last updated keeps its old date"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.update.r.typing-saves-a-moment-after-it-stops",
+          "quote": "save what was typed, with no Save button, move the template's Last updated to that moment"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-typing-saves-a-moment-after-it-stops-into-the-draft-and-the-published-version-stays"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.rename-from-name-menu",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.update",
+      "state": "after",
+      "title": "Name ▾ → Rename with Enter keeps the new name, says Renamed, and the list row shows it with no reload",
+      "description": "Rename is how a template gets found. If the header shows the new name but the list keeps the old one, people open the wrong template.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)"
+      ],
+      "steps": [
+        "open the template",
+        "pick Name ▾ → Rename, type 'QA test only - template-page - ${run} - renamed' and press Enter",
+        "press ‹ Back to Templates, no reload, and search the new name"
+      ],
+      "expected": [
+        "screen: 'Renamed' shows in the message area and the header reads the new name",
+        "screen: the list holds one row with the new name and none with the old one",
+        "fail if: no 'Renamed' shows, the header keeps the old name, or the list shows the old name"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.update.r.typing-in-the-title-renames",
+          "quote": "keep the new name on Enter and put the old one back on Escape, and show \"Renamed\""
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-a-drafts-name-is-kept-and-checked-at-publish-escape-and-a-blank-put-the-old-one-back"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.create-from-field-list",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template-field.add",
+      "state": "happy",
+      "title": "Create “<words>” in the field list makes the field, adds 1 to Fields (N), and writes 'You added a field'",
+      "description": "The field list is how a blank is made while writing. If Create makes the placeholder but no field, or no Activity line, the template's form and record drift apart.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)"
+      ],
+      "steps": [
+        "open the template and read the Fields tab's count",
+        "at the end of clause 3 type ' [QA Start date' and pick Create “QA Start date”",
+        "wait 10 seconds",
+        "read Fields and Activity"
+      ],
+      "expected": [
+        "screen: [QA Start date] shows as a placeholder in clause 3",
+        "screen: the tab reads 'Fields (3)', and the new row reads QA Start date 'Used once'",
+        "screen: Activity's top line reads 'You added a field'",
+        "fail if: no field is made, the count stays 2, or no Activity line is written"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-field.add.r.a-closing-bracket-makes-the-placeholder",
+          "quote": "write the Activity line \"added a field\" for a new one, and move Last updated"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-field.add",
+          "quote": "Create “<words>”"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-the-field-list-opens-on-a-bracket-tab-places-create-makes-escape-keeps-with-keys-only"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.delete-placeholder-keeps-the-field",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template-field.delete-placeholder",
+      "state": "happy",
+      "title": "Delete Placeholder on one of Customer's 2 places removes that place only and says Placeholder deleted",
+      "description": "One blank in the wrong place must go without losing the field everywhere else.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)"
+      ],
+      "steps": [
+        "open the template",
+        "click the first [Customer] in the wording and press Delete Placeholder",
+        "read the message and Fields"
+      ],
+      "expected": [
+        "screen: 'Placeholder deleted' with Undo shows",
+        "screen: Fields still lists Customer, now 'Used once'; the tab still reads 'Fields (2)'",
+        "fail if: Customer leaves Fields, both places go, or no message shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-field.delete-placeholder.r.removes-that-one-place",
+          "quote": "remove that one placeholder from the wording, keep the field and its other places, show \"Placeholder deleted\" with Undo for 10 seconds"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-delete-placeholder-takes-one-place-and-the-last-place-takes-the-field"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.rename-field-with-the-pencil",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template-field.rename",
+      "state": "happy",
+      "title": "The pencil on a field renames every placeholder of it and writes 'You renamed a field'",
+      "description": "Renaming a blank must change it everywhere at once, or the template ends up with two names for one thing.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)"
+      ],
+      "steps": [
+        "open the template and Fields",
+        "press the pencil on Customer, type 'QA Client' and press Enter",
+        "read the wording, Fields and Activity"
+      ],
+      "expected": [
+        "screen: both Customer places read [QA Client] and Fields lists QA Client 'Used in 2 places' and no Customer",
+        "screen: Activity's top line reads 'You renamed a field'",
+        "fail if: a place keeps [Customer], two rows show, or no Activity line is written"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-field.rename.r.renames-every-placeholder",
+          "quote": "change its name in the Fields list and in every placeholder of it in the wording, at once, keep its key and its example, write the Activity line \"renamed a field\""
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-a-rename-renames-every-placeholder-keeps-key-and-example-and-refuses-a-taken-or-empty-name"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.delete-field-from-its-menu",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template-field.delete",
+      "state": "happy",
+      "title": "⋯ → Delete on Fee drops it from Fields, turns its place into the word Fee, with no dialog",
+      "description": "Delete must not ask twice and must not leave a broken bracket in the wording.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)"
+      ],
+      "steps": [
+        "open the template and Fields",
+        "hover Fee, press ⋯ → Delete",
+        "read the wording, the tab and Activity"
+      ],
+      "expected": [
+        "screen: no dialog shows; 'Field deleted' with Undo shows",
+        "screen: the tab reads 'Fields (1)', and Fee's place reads 'Fee' as plain words with no brackets",
+        "screen: Activity's top line reads 'You deleted a field'",
+        "fail if: a dialog asks first, a bracket stays, or the count stays 2"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-field.delete.r.placeholders-turn-back-into-words",
+          "quote": "turn each of its placeholders into the field's name as plain words, with no dialog, show \"Field deleted\" with Undo for 10 seconds, write the Activity line \"deleted a field\""
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-deleting-a-field-turns-its-placeholders-into-words-with-no-dialog-and-undo-brings-it-back"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.pick-merge-fields-style",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.set-placeholder-style",
+      "state": "happy",
+      "title": "Picking Merge fields restyles every placeholder at once and writes 'You changed placeholders to Merge fields'",
+      "description": "One template must never mix styles. A pick that restyles only some places, or saves only after a reload, sends mixed paper out.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)"
+      ],
+      "steps": [
+        "open the template and Fields",
+        "press Placeholder Style and pick Merge fields",
+        "read the wording with no reload, then Activity"
+      ],
+      "expected": [
+        "screen: every placeholder reads «Customer» or «Fee», with no [ ] left",
+        "screen: Placeholder Style reads Merge fields; Activity's top line reads 'You changed placeholders to Merge fields'",
+        "fail if: any placeholder keeps another style or the Activity line is missing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.set-placeholder-style.r.the-style-restyles-every-placeholder",
+          "quote": "write the Activity line \"changed placeholders to <style>\", move Last updated"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-a-style-pick-restyles-every-placeholder-in-the-wording-and-the-downloaded-docx"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.change-type-in-details",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.set-detail",
+      "state": "happy",
+      "title": "Picking DPA for Type saves at once, writes 'You changed Type to DPA', and leaves Owner and Status as they were",
+      "description": "Type decides which requests a template is offered to. A pick that needs a Save, or that changes the owner, breaks Intake's choice of template.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)"
+      ],
+      "steps": [
+        "open the template, open Details and note Owner and Status",
+        "press Type and pick DPA",
+        "read Details and Activity with no reload, then reload and read Type"
+      ],
+      "expected": [
+        "screen: Type reads DPA at once, with no Save button; Owner and Status read as before",
+        "screen: Activity's top line reads 'You changed Type to DPA'",
+        "screen: after the reload Type still reads DPA",
+        "fail if: a Save is needed, Type reverts on reload, Owner or Status change, or no Activity line is written"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.set-detail.r.a-detail-saves-at-once-and-writes-activity",
+          "quote": "save it at once, with no Save button, write the Activity line \"changed <detail> to <value>\", move Last updated, and leave the owner, the status, the share list and the conversation as they were"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-type-offers-the-contract-types-and-language-the-languages-searchable"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.activity-count-grows-without-reload",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.set-detail",
+      "state": "after",
+      "title": "After a detail change the Activity (N) count grows by 1 and the new line is first, with no reload",
+      "description": "Activity is the template's record. A count that lags the lines, or a new line that lands at the bottom, misleads anyone reading what happened.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)"
+      ],
+      "steps": [
+        "open the template and note the Activity tab's N",
+        "in Details pick German for Language",
+        "open Activity with no reload"
+      ],
+      "expected": [
+        "screen: the tab reads 'Activity (N+1)'",
+        "screen: the first line reads 'You changed Language to German' with her face and a time, and the lines below keep their order",
+        "fail if: the count stays N, the new line is not first, or the reader is named instead of 'You'"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.activity-lines-newest-first",
+          "quote": "one line per event of the template, newest first, each with the person's face, who (\"You\" for the person reading)"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.restore-a-version-moves-last-updated",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.restore-a-version",
+      "state": "happy",
+      "title": "Restore this version on v1 says v1 is restored into the draft., leaves Published as it was, and moves Last updated",
+      "description": "A restore must undo a bad change without publishing it. If it publishes, or leaves Last updated old, people think nothing changed or that it is already live.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer, the owner of 'QA test only - template-page - 1', she makes this case's own template: ⋯ → Clone on it, named 'QA test only - template-page - ${run} - restore' (her own clone copies the draft, so it holds Customer, 2 places, and Fee, 1 place), then on its page presses Publish and confirms, so it is Published v1; with Track changes off she types ' QA after v1.' at the end of clause 1 and waits 10 seconds"
+      ],
+      "steps": [
+        "open 'QA test only - template-page - ${run} - restore' and note Details' Status and Last updated",
+        "open Name ▾ → Versions ▸, pick v1 and press Restore this version",
+        "read the message, clause 1, Status and Last updated",
+        "open the case's own template and delete it with Name ▾ → Delete, letting Undo run out (the case's own data; no fixture is changed)"
+      ],
+      "expected": [
+        "screen: the message reads 'v1 is restored into the draft.' and the page shows the draft",
+        "screen: clause 1 no longer ends ' QA after v1.'; Status still reads Published; Last updated reads today",
+        "fail if: a version is published, Status changes, the message differs, or the draft keeps the later words"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.restore-a-version.r.writes-the-version-into-the-draft",
+          "quote": "say \"vN is restored into the draft.\", write the Activity line \"restored vN into the draft\", move Last updated, publish nothing"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-restore-this-version-writes-it-into-the-draft-and-publishes-nothing"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - restore, a clone of QA test only - template-page - 1, deleted in its last step",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.card-frame-matches-the-own-page",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.bot-turn",
+      "action": "canvas.open-template",
+      "state": "happy",
+      "title": "A template card's Open puts the template beside the chat with the same Fields (N) and wording its own page shows",
+      "description": "The frame must be the same work as the page. A frame that shows other fields or an old wording leads someone to edit the wrong thing.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin has a conversation in which Clavia made 'QA test only - template-page - <n>' and replied with its card"
+      ],
+      "steps": [
+        "open that conversation",
+        "press Open on the template's card",
+        "read the canvas's Fields tab and clause 1",
+        "open the template's own page from the list and read the same"
+      ],
+      "expected": [
+        "screen: the conversation stays on screen and the template shows beside it",
+        "screen: the frame's Fields tab reads the same 'Fields (N)' and clause 1 reads the same as on its own page",
+        "fail if: the press leaves the conversation, or the frame and the page differ"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "canvas.open-template.r.the-frame-draws-the-template-page",
+          "quote": "so working on a template beside a conversation is the same work as on its own page"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-a-card-opens-the-template-beside-the-chat-on-its-draft-and-a-second-card-replaces-it"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.back-and-close-bring-the-list-back",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.templates-list",
+      "state": "after",
+      "title": "‹ Back to Templates and × Close both bring back the list with its view, filter, search, grouping and sort",
+      "description": "People open many templates from one filtered list. If ‹ or × resets the list, they redo the filter each time.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer"
+      ],
+      "steps": [
+        "open /templates, pick the Published view, filter Type: MSA, search 'QA test only - template-page', group by Type and sort by Name",
+        "open 'QA test only - template-page - 1' and press ‹",
+        "read the list",
+        "open 'QA test only - template-page - 1' again and press ×",
+        "read the list"
+      ],
+      "expected": [
+        "screen: after ‹ and after × the list shows Published, 'Type: MSA', the search 'QA test only - template-page', grouped by Type, sorted by Name",
+        "fail if: either way back loses the view, filter, search, grouping or sort"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-list-comes-back-as-it-was",
+          "quote": "show the list as it was: its status view, filters, search, grouping and sort"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-page-escape-closes-the-innermost-first-with-keys-only"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-page.a-detail-change-after-the-template-is-deleted",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.set-detail",
+      "state": "linked-gone",
+      "title": "Picking a Type on a page still open after the template was deleted says This template has been deleted.",
+      "description": "Two people work on one template. If the second one's change on a deleted template seems to save, they lose it without knowing.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)",
+        "the template is open in tab 1; in tab 2 she deletes it with Name ▾ → Delete and lets Undo run out"
+      ],
+      "steps": [
+        "in tab 1, with no reload, open Details and pick DPA for Type",
+        "read tab 1"
+      ],
+      "expected": [
+        "screen: tab 1 reads 'This template has been deleted.' with the way back to the list",
+        "fail if: Type shows DPA as saved, a raw error shows, or the page stays as it was with no word"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends",
+          "quote": "refuse it, change nothing, and the page that sent it shall show \"This template has been deleted.\" with the way back to the list"
+        }
+      ],
+      "covers_proof": [
+        "proof.delete-a-deleted-template-refuses-what-a-page-still-open-sends"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n> (deleted by the case)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-page.editors-header-and-controls",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.update",
+      "state": "who-may",
+      "title": "An Editor sees Rename, the field controls and the Details lists, and no Publish, Archive, Delete or Restore this version",
+      "description": "Editors change the draft directly but never publish or manage it. A Publish or Delete shown to them is a permission leak the server must catch every time.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 2' exists: Published v1 with a draft, owned by actor.lawyer, shared with actor.requester as Editor, fields Customer (2 places) and Fee (1 place)",
+        "signed in as actor.requester, an Editor of it"
+      ],
+      "steps": [
+        "open 'QA test only - template-page - 2'",
+        "open Name ▾ and read its items",
+        "read the header",
+        "open Fields and hover Customer",
+        "open Details and press Type",
+        "open Versions ▸ and pick v1, then read the band"
+      ],
+      "expected": [
+        "screen: Name ▾ offers Rename and Versions ▸, and no Archive, Restore or Delete",
+        "screen: the header shows Edit with Chat, Share and Comments, and no Publish",
+        "screen: Customer's row shows the pencil and ⋯; Type opens its list",
+        "screen: v1's band shows Back to latest and no Restore this version",
+        "fail if: Publish, Archive, Delete or Restore this version shows, or a change control the Editor may use is missing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-page",
+          "quote": "actor.lawyer, actor.legal-admin, as the owner or a Legal Admin only (legal-template.c.may-manage)"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.restore-a-version.r.who-may",
+          "quote": "show Restore this version on the band of an older version only to the template's owner and Legal Admins"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-an-editor-changes-the-draft-directly-everywhere-with-no-suggestion"
+      ],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-page.published-only-reader-sees-no-activity",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.update",
+      "state": "who-may",
+      "title": "A person not on the share list of a Published template sees the published version, with no Activity tab and no draft",
+      "description": "Only those who may see the draft see its Activity. Showing it to everyone leaks who changed what and unpublished wording.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - <n>' is Published v1, owned by actor.lawyer, not shared with actor.requester; its draft holds ' QA unpublished.' at the end of clause 1"
+      ],
+      "steps": [
+        "sign in as actor.requester and open the template from the list",
+        "read the side panel's tabs and clause 1",
+        "read Details' Version"
+      ],
+      "expected": [
+        "screen: the tabs show Fields and Details and no Activity tab",
+        "screen: clause 1 holds no ' QA unpublished.'; Version reads 'v1'",
+        "fail if: an Activity tab or line shows, the draft's words show, or Version reads a draft number"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.who-sees-activity",
+          "quote": "a person who sees only the published version gets no Activity tab"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-non-legal-person-sees-published-and-shared-drafts",
+          "quote": "a draft is seen only by its owner, Legal Admins and the people on its share list"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-page.legal-admin-not-shared-gets-restore",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.restore-a-version",
+      "state": "who-may",
+      "title": "A Legal Admin not on the share list of someone else's template sees Restore this version on an older version",
+      "description": "Legal Admins look after every template. If Restore hides for them on another person's template, a bad change cannot be undone when the owner is away.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.legal-admin, not its owner and not on its share list"
+      ],
+      "steps": [
+        "open 'QA test only - template-page - 1'",
+        "open Name ▾ → Versions ▸ and pick v1",
+        "read the band"
+      ],
+      "expected": [
+        "screen: the band shows Back to latest and Restore this version",
+        "fail if: Restore this version is missing for the Legal Admin"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.restore-a-version.r.who-may",
+          "quote": "only to the template's owner and Legal Admins, and accept a restore only from them"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-page.rename-field-keeps-a-waiting-suggestion",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template-field.rename",
+      "state": "ripple",
+      "title": "Renaming a field keeps a waiting tracked change that holds its placeholder, on the renamed field, and it still applies",
+      "description": "Tracked changes wait for the owner's yes. If a field rename drops or breaks them, a colleague's change is lost without a word.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 2' exists: Published v1 with a draft, owned by actor.lawyer, shared with actor.requester as Editor, fields Customer (2 places) and Fee (1 place)",
+        "signed in as actor.lawyer, the owner of 'QA test only - template-page - 2', she makes this case's own template: ⋯ → Clone on it, named 'QA test only - template-page - ${run} - rename-sugg' (her own clone copies the draft, so it holds Customer, 2 places, and Fee, 1 place), and shares it with actor.requester as Editor with Share; actor.requester, with Track changes on, inserts ' for [Customer]' at the end of clause 4, so it waits as a tracked change"
+      ],
+      "steps": [
+        "open 'QA test only - template-page - ${run} - rename-sugg'",
+        "rename Customer to 'QA Client' with the pencil and Enter",
+        "reload and point at the waiting change",
+        "press Accept on it",
+        "open the case's own template and delete it with Name ▾ → Delete, letting Undo run out (the case's own data; no fixture is changed)"
+      ],
+      "expected": [
+        "screen: after the reload the change still waits, its inserted words read ' for [QA Client]', with no 'This suggestion is no longer valid.' mark",
+        "screen: after Accept clause 4 ends ' for [QA Client]' with no mark",
+        "fail if: the change is dropped, still reads [Customer], is marked no longer valid, or cannot be accepted"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-field.rename",
+          "quote": "names the field by its key, so it stays on the renamed field and still applies"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Part-way",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - rename-sugg, a clone of QA test only - template-page - 2, deleted in its last step",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-page.last-place-delete-marks-a-suggestion-invalid",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template-field.delete-placeholder",
+      "state": "ripple",
+      "title": "Deleting a field's last place takes the field, and a waiting tracked change that holds it reads This suggestion is no longer valid.",
+      "description": "A suggestion that names a field which no longer exists must not be accepted into the wording as a broken blank.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 2' exists: Published v1 with a draft, owned by actor.lawyer, shared with actor.requester as Editor, fields Customer (2 places) and Fee (1 place)",
+        "signed in as actor.lawyer, the owner of 'QA test only - template-page - 2', she makes this case's own template: ⋯ → Clone on it, named 'QA test only - template-page - ${run} - lastplace-sugg' (her own clone copies the draft, so it holds Customer, 2 places, and Fee, 1 place), and shares it with actor.requester as Editor with Share; actor.requester, with Track changes on, inserts ' plus [Fee]' at the end of clause 5, so it waits as a tracked change"
+      ],
+      "steps": [
+        "open 'QA test only - template-page - ${run} - lastplace-sugg'",
+        "click [Fee] in its one place and press Delete Placeholder",
+        "reload and point at the waiting change",
+        "open the case's own template and delete it with Name ▾ → Delete, letting Undo run out (the case's own data; no fixture is changed)"
+      ],
+      "expected": [
+        "screen: 'Placeholder and its field deleted' showed, and Fields lists no Fee",
+        "screen: the waiting change still shows, marked 'This suggestion is no longer valid.'",
+        "fail if: the change is dropped, carries no mark, or Fee stays in Fields"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-field.delete-placeholder",
+          "quote": "when the last place takes the field with it, a waiting suggestion whose tracked words hold that field keeps waiting, marked \"This suggestion is no longer valid.\""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Part-way",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - lastplace-sugg, a clone of QA test only - template-page - 2, deleted in its last step",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-page.restore-keeps-a-thread-with-nothing-lit",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.restore-a-version",
+      "state": "ripple",
+      "title": "A restore that takes away a thread's words keeps the thread, and clicking it lights nothing",
+      "description": "Comments are the record of a review. A restore must never delete the conversation about the words it removes.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer, the owner of 'QA test only - template-page - 1', she makes this case's own template: ⋯ → Clone on it, named 'QA test only - template-page - ${run} - thread' (her own clone copies the draft, so it holds Customer, 2 places, and Fee, 1 place), then on its page presses Publish and confirms, so it is Published v1; with Track changes off she types ' QA after v1.' at the end of clause 1 and waits 10 seconds; she shares it with actor.requester as Commenter with Share, and actor.requester opens a thread on the words 'QA after v1.' with the comment 'QA thread ${run}'"
+      ],
+      "steps": [
+        "as actor.lawyer open 'QA test only - template-page - ${run} - thread'",
+        "open Versions ▸, pick v1 and press Restore this version",
+        "press Comments and click the thread 'QA thread ${run}'",
+        "open the case's own template and delete it with Name ▾ → Delete, letting Undo run out (the case's own data; no fixture is changed)"
+      ],
+      "expected": [
+        "screen: the Comments pane lists the thread 'QA thread ${run}', Open, with its comment",
+        "screen: clicking it lights no words in the wording (0 highlighted ranges)",
+        "fail if: the thread is gone, or a click lights any words"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.restore-a-version",
+          "quote": "a thread whose words the restore took away stays, with nothing highlighted"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Part-way",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - thread, a clone of QA test only - template-page - 1, deleted in its last step",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-page.restore-leaves-a-gone-suggestion-waiting-no-longer-valid",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.restore-a-version",
+      "state": "ripple",
+      "title": "A restore that takes away the words a waiting tracked change is on keeps it waiting, marked This suggestion is no longer valid.",
+      "description": "An Editor's waiting suggestion is their only voice in the draft. A restore that removes its words must not drop it silently; the owner must still see it and reject it.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer, the owner of 'QA test only - template-page - 1', she makes this case's own template: ⋯ → Clone on it, named 'QA test only - template-page - ${run} - gone-sugg' (her own clone copies the draft, so it holds Customer, 2 places, and Fee, 1 place), then on its page presses Publish and confirms, so it is Published v1; with Track changes off she types ' QA after v1.' at the end of clause 1 and waits 10 seconds; she shares it with actor.requester as Editor with Share, and actor.requester, with Track changes on, selects 'after v1' in clause 1 and types 'since v1' over it, so it waits as a tracked change"
+      ],
+      "steps": [
+        "as actor.lawyer open 'QA test only - template-page - ${run} - gone-sugg'",
+        "open Versions ▸, pick v1 and press Restore this version",
+        "reload and read clause 1 and every suggestion mark",
+        "open the case's own template and delete it with Name ▾ → Delete, letting Undo run out (the case's own data; no fixture is changed)"
+      ],
+      "expected": [
+        "screen: clause 1 no longer holds 'QA after v1.'",
+        "screen: actor.requester's change still shows as waiting, marked exactly 'This suggestion is no longer valid.'",
+        "fail if: the suggestion is dropped, shows no mark, or shows 'The text changed since this was suggested' instead"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.restore-a-version",
+          "quote": "one whose text or field is gone is legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone",
+          "quote": "keep it waiting and mark it \"This suggestion is no longer valid.\""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Part-way",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - gone-sugg, a clone of QA test only - template-page - 1, deleted in its last step",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-page.reload-on-the-deep-address",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "reload",
+      "title": "Reloading /templates/<key> opens the same template page again, not the list or a blank",
+      "description": "People reload when something looks stuck. If a reload drops them on the list, they lose their place in the template.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer"
+      ],
+      "steps": [
+        "open 'QA test only - template-page - 1' and note the address",
+        "reload the page",
+        "read the address and the header's name"
+      ],
+      "expected": [
+        "screen: the address is unchanged and the header reads the template's name with its wording",
+        "fail if: the reload lands on /templates, a blank, or another template"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-template-page-has-its-own-address",
+          "quote": "at an address of its own, so a link opens it directly"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-page.browser-back-from-the-page",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "back",
+      "title": "The browser's Back from the template page returns to the list as it was",
+      "description": "The book names ‹, × and Escape, not the browser's Back. People press Back anyway; if it skips the list or resets it, they lose their filter.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer"
+      ],
+      "steps": [
+        "open /templates, search 'QA test only - template-page' and group by Type",
+        "open 'QA test only - template-page - 1'",
+        "press the browser's Back",
+        "read the list"
+      ],
+      "expected": [
+        "screen: the address is /templates and the list shows the same search and grouping",
+        "fail if: Back leaves the app, lands on another page, or the list loses its search or grouping"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement",
+          "ref": "",
+          "quote": ""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-page.second-tab-sees-typing",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.update",
+      "state": "second-tab",
+      "title": "The same person's second tab on one template shows typing from the first tab without a reload",
+      "description": "People open a template twice by accident. If the second tab keeps the old wording and later saves over it, the first tab's words are lost.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)",
+        "the template is open in tab A and tab B"
+      ],
+      "steps": [
+        "in tab A type ' QA tab A.' at the end of clause 2 and stop",
+        "read tab B every second for 15 seconds, no reload",
+        "in tab B type ' QA tab B.' at the end of clause 3 and stop; reload both"
+      ],
+      "expected": [
+        "screen: tab B shows ' QA tab A.' in clause 2 within 15 seconds with no reload",
+        "screen: after the reloads clause 2 ends ' QA tab A.' and clause 3 ends ' QA tab B.' in both tabs",
+        "fail if: tab B never shows tab A's words before the reload, or one tab's save erases the other's"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.update.r.two-people-in-one-paragraph",
+          "quote": "keep each paragraph's own last save, show it to the other at once, and save the other paragraphs of each person as they are"
+        },
+        {
+          "kind": "judgement",
+          "ref": "",
+          "quote": ""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-page.slow-3g-open",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "state": "slow-network",
+      "title": "On slow 3G the page draws its frame first and each piece fills in, with no blank and no error",
+      "description": "Lawyers open templates on hotel wifi. A page that stays white for ten seconds, or times out into an error, is unusable there.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "signed in as actor.lawyer; the driver throttles to slow 3g"
+      ],
+      "steps": [
+        "open 'QA test only - template-page - 1'",
+        "read the page every second until the wording shows, up to 60 seconds"
+      ],
+      "expected": [
+        "screen: at every reading the page shows the frame or more, never a white page",
+        "screen: the wording, then the side panel, then the Comments count each fill in within 60 seconds, with no error",
+        "fail if: the page is blank at a reading, an error shows, or the wording never shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-template-page-loads-in-pieces",
+          "quote": "draw the frame and the wording first"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-page.offline-typing-is-not-lost-silently",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template.update",
+      "state": "offline",
+      "title": "Typing while offline says the change was not saved, and nothing pretends it saved",
+      "description": "A lawyer edits on a train. If the page shows the words as saved while the save never landed, the wording is lost on the next reload.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)"
+      ],
+      "steps": [
+        "open the template",
+        "set the driver offline",
+        "type ' QA offline.' at the end of clause 4 and stop; wait 15 seconds",
+        "read the message area",
+        "set the driver online and reload"
+      ],
+      "expected": [
+        "screen: within 15 seconds of the last key, with the driver offline, the message area holds a line containing 'not saved'",
+        "screen: while offline, no saved state shows for that change",
+        "fail if: no line containing 'not saved' shows, or after going online and reloading clause 4 lacks ' QA offline.' while no 'not saved' line was shown"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.update.r.a-save-and-its-suggestion-marks-land-together",
+          "quote": "leave the draft and every suggestion as they were before that save and say the change was not saved"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-a-save-that-fails-leaves-the-draft-and-suggestions-as-they-were"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-page.a-500-character-field-name",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "screen": "screen.template-page",
+      "action": "legal-template-field.add",
+      "state": "large-input",
+      "title": "A 500-character name typed in brackets is either kept whole or refused with words, never cut",
+      "description": "The book gives no longest field name. A name silently cut makes two blanks that look the same, or a blank whose name no longer says what it is.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "actor.legal-admin owns a Draft 'QA test only - template-page - <n>' made for this case with ⋯ → Clone on 'QA test only - template-page - 1' (so it holds Customer, 2 places, and Fee, 1 place)"
+      ],
+      "steps": [
+        "open the template",
+        "at the end of clause 6 type ' [' then 500 characters 'QA' repeated, then ']'",
+        "wait 10 seconds and reload",
+        "read Fields and the placeholder"
+      ],
+      "expected": [
+        "screen: either Fields holds a row whose name is all 500 characters and the placeholder shows them, inside its box, or a message says the name is too long and no field is made",
+        "screen: the page does not scroll sideways",
+        "fail if: a field is made with fewer than 500 characters, or nothing is said and nothing is made"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement",
+          "ref": "",
+          "quote": ""
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-a-fast-typed-64-character-field-name-is-kept-whole"
+      ],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - <n>",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.set-detail-stores-the-type",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.set-detail",
+      "state": "happy",
+      "title": "A Legal Admin's Type change is stored on the template and nothing else of it moves",
+      "description": "The detail is what Intake reads to pick a template. A set-detail that answers ok but stores nothing, or changes the owner, breaks every request that relies on it.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone the fixture as actor.legal-admin",
+        "set Type to DPA",
+        "read the template"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - detail"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated",
+            "status0": "$.data.template.status",
+            "owner0": "$.data.template.owner"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.set-detail",
+          "params": {
+            "templateId": "${id}",
+            "detail": "type",
+            "value": "DPA"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.type": "DPA",
+              "$.data.template.status": "${status0}",
+              "$.data.template.owner": "${owner0}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        }
+      ],
+      "expected": [
+        "api: template.set-detail answers ok",
+        "stored: template.type is DPA; status and owner are as the clone answered",
+        "fail if: the call is refused, type is not DPA, or status or owner change"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.set-detail.r.a-detail-saves-at-once-and-writes-activity",
+          "quote": "leave the owner, the status, the share list and the conversation as they were"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - <slug>, a clone of QA test only - template-page - 1, deleted in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.type-cannot-be-cleared",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.set-detail",
+      "state": "empty-input",
+      "title": "A Type sent as blank is not stored: Type keeps its value",
+      "description": "Type can only be changed, never cleared. A blank Type drops the template out of every Intake pick for its kind.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone the fixture",
+        "send Type ''",
+        "read the template"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - type-blank"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.set-detail",
+          "params": {
+            "templateId": "${id}",
+            "detail": "type",
+            "value": ""
+          },
+          "expect": {}
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.type": "MSA"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        }
+      ],
+      "expected": [
+        "stored: after the blank Type call, whatever it answers, template.type is exactly 'MSA'",
+        "fail if: template.type is blank or anything but 'MSA'"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.set-detail.r.two-changes-at-once-and-a-cleared-detail",
+          "quote": "Type can never be cleared, only changed"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - <slug>, a clone of QA test only - template-page - 1, deleted in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.jurisdiction-cleared-to-blank",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.set-detail",
+      "state": "empty-input",
+      "title": "Jurisdiction sent as blank is stored blank",
+      "description": "A person may clear Jurisdiction or Language. If a clear is refused or ignored, a template stays tied to a jurisdiction that no longer fits it.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone the fixture",
+        "send Jurisdiction ''",
+        "read the template"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - juris-blank"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.set-detail",
+          "params": {
+            "templateId": "${id}",
+            "detail": "jurisdiction",
+            "value": ""
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.data.template.jurisdiction": "^$"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the clear answers ok",
+        "stored: template.jurisdiction is blank",
+        "fail if: the call is refused or the old jurisdiction stays"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.set-detail.r.two-changes-at-once-and-a-cleared-detail",
+          "quote": "a person may clear Jurisdiction or Language back to blank"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - <slug>, a clone of QA test only - template-page - 1, deleted in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.commenter-changes-nothing",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.update",
+      "state": "who-may",
+      "title": "Every change call a Commenter sends is refused on the server and the template stays as it was",
+      "description": "The screen hides controls from a Commenter, but a forged call must be refused too. This runs all seven change calls in seconds, with no browser.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English",
+        "actor.requester is a Commenter on it"
+      ],
+      "steps": [
+        "as actor.requester, send set-detail, set-style, field-add, field-rename, field-delete, rename and restore-version",
+        "read the template as its owner"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "template.get",
+          "params": {
+            "templateId": "${src}"
+          },
+          "save": {
+            "name0": "$.data.template.name",
+            "fkey": "$.data.template.fields[0].key",
+            "lu0": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "template.set-detail",
+          "params": {
+            "templateId": "${src}",
+            "detail": "type",
+            "value": "DPA"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "template.set-style",
+          "params": {
+            "templateId": "${src}",
+            "style": "curly"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "template-field.add",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA Region ${run}"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "template-field.rename",
+          "params": {
+            "templateId": "${src}",
+            "key": "${fkey}",
+            "name": "QA Client ${run}"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "template-field.delete",
+          "params": {
+            "templateId": "${src}",
+            "key": "${fkey}"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "template.rename",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA renamed ${run}"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "template.restore-version",
+          "params": {
+            "templateId": "${src}",
+            "n": 1
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "template.get",
+          "params": {
+            "templateId": "${src}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.type": "MSA",
+              "$.data.template.placeholderStyle": "square",
+              "$.data.template.name": "${name0}",
+              "$.data.template.lastUpdated": "${lu0}"
+            },
+            "length": {
+              "$.data.template.fields": 2
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.lawyer",
+          "call": "template.set-detail",
+          "params": {
+            "templateId": "${src}",
+            "detail": "type",
+            "value": "MSA"
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "template.set-style",
+          "params": {
+            "templateId": "${src}",
+            "style": "square"
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "template.rename",
+          "params": {
+            "templateId": "${src}",
+            "name": "${name0}"
+          }
+        }
+      ],
+      "expected": [
+        "api: all seven calls are refused",
+        "stored: type MSA, placeholderStyle square, the name and fields Customer and Fee unchanged",
+        "fail if: any call answers ok, or any stored value changes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-server-checks-every-action",
+          "quote": "refuse it on the server and change nothing, whatever the screen showed"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.update.r.who-may",
+          "quote": "let a Commenter and everyone else read only, changing nothing"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-a-commenter-and-someone-with-no-share-change-nothing-and-the-server-refuses"
+      ],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "none when the server refuses; if a refusal fails, cleanup sets QA test only - template-page - 1's type, style and name back as its owner",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.no-share-read-of-a-draft-sends-nothing",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.update",
+      "state": "who-may",
+      "title": "A person not on a draft's share list gets a refusal from the template read, with no name, wording or field in it",
+      "description": "The page hides a draft the person may not see; the server must also send nothing of it, its name included, or the browser leaks it.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 3' exists: a Draft owned by actor.legal-admin, on nobody's share list"
+      ],
+      "steps": [
+        "as actor.legal-admin find the draft's key",
+        "as actor.requester read it by key"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "draft",
+            "search": "QA test only - template-page - 3",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "hk": "$.data.rows[0].key"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "template.get",
+          "params": {
+            "key": "${hk}"
+          },
+          "expect": {
+            "ok": false,
+            "absent": [
+              "$.data.template.name",
+              "$.data.template.fields",
+              "$.data.published"
+            ]
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: actor.requester's template.get is refused",
+        "api: the answer holds no template name, fields or details",
+        "fail if: the read answers ok, or the answer holds the name or any field"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-draft-you-may-not-see-says-ask-the-owner",
+          "quote": "show nothing of the template, its name included"
+        }
+      ],
+      "covers_proof": [
+        "proof.template-page-has-its-own-address-a-hidden-draft-says-ask-the-owner"
+      ],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.legal-admin-changes-someone-elses-template",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.set-detail",
+      "state": "who-may",
+      "title": "A Legal Admin not on its share list changes another person's template's Language, and it is stored",
+      "description": "Legal Admins look after every template. If the server refuses them on a template they do not own, no one can fix it while the owner is away.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 2' exists: Published v1 with a draft, owned by actor.lawyer, shared with actor.requester as Editor, fields Customer (2 places) and Fee (1 place)",
+        "actor.legal-admin is not on its share list"
+      ],
+      "steps": [
+        "as actor.legal-admin set Language to German on the fixture",
+        "read it",
+        "set Language back to what it was"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 2",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "f2": "$.data.rows[0].id",
+            "lang0": "$.data.rows[0].language"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.set-detail",
+          "params": {
+            "templateId": "${f2}",
+            "detail": "language",
+            "value": "German"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${f2}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.language": "German"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.set-detail",
+          "params": {
+            "templateId": "${f2}",
+            "detail": "language",
+            "value": "${lang0}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the call answers ok",
+        "stored: template.language is German",
+        "fail if: the Legal Admin's call is refused or nothing is stored"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.set-detail.r.who-may",
+          "quote": "let the owner, Legal Admins and Editors change Type, Jurisdiction and Language directly"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "changes: Language on QA test only - template-page - 2 (a QA fixture), set back in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.editor-rename-goes-into-the-draft",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.update",
+      "state": "who-may",
+      "title": "An Editor's rename of a draft is stored on it straight away",
+      "description": "Editors change the draft directly since 27 Nov. If the server still treats an Editor's rename as a suggestion or refuses it, the Editor's work goes nowhere.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 2' exists: Published v1 with a draft, owned by actor.lawyer, shared with actor.requester as Editor, fields Customer (2 places) and Fee (1 place)",
+        "actor.requester is an Editor of it"
+      ],
+      "steps": [
+        "as actor.requester rename the fixture",
+        "read it",
+        "rename it back"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.requester",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 2",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "f2": "$.data.rows[0].id",
+            "n2": "$.data.rows[0].name"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "template.rename",
+          "params": {
+            "templateId": "${f2}",
+            "name": "QA test only - template-page - 2 - ${run}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "template.get",
+          "params": {
+            "templateId": "${f2}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.name": "QA test only - template-page - 2 - ${run}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.requester",
+          "call": "template.rename",
+          "params": {
+            "templateId": "${f2}",
+            "name": "${n2}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the rename answers ok",
+        "stored: template.name is the new name",
+        "fail if: the rename is refused or the stored name is unchanged"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.update.r.an-editors-rename-goes-into-the-draft",
+          "quote": "rename the template in the draft, as an owner's rename does"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-an-editor-changes-the-draft-directly-everywhere-with-no-suggestion"
+      ],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "changes: the name of QA test only - template-page - 2 (a QA fixture), set back in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.editor-may-not-restore-a-version",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.restore-a-version",
+      "state": "not-allowed",
+      "title": "An Editor's restore-version call is refused and the draft is as it was",
+      "description": "Restore writes over the draft; only the owner and Legal Admins may do it. A forged call from an Editor must change nothing.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 2' exists: Published v1 with a draft, owned by actor.lawyer, shared with actor.requester as Editor, fields Customer (2 places) and Fee (1 place)",
+        "actor.requester is an Editor of it"
+      ],
+      "steps": [
+        "as actor.requester send restore-version v1",
+        "read the template as its owner"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 2",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "f2": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "template.get",
+          "params": {
+            "templateId": "${f2}"
+          },
+          "save": {
+            "lu0": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.requester",
+          "call": "template.restore-version",
+          "params": {
+            "templateId": "${f2}",
+            "n": 1
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "template.get",
+          "params": {
+            "templateId": "${f2}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.lastUpdated": "${lu0}"
+            }
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: the restore is refused",
+        "stored: lastUpdated is as before the call",
+        "fail if: the restore answers ok or lastUpdated moves"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.restore-a-version.r.who-may",
+          "quote": "accept a restore only from them"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-an-editor-sees-no-restore-this-version-and-the-server-refuses"
+      ],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "none: the call is refused; reads QA test only - template-page - 2",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.restore-version-publishes-nothing",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.restore-a-version",
+      "state": "happy",
+      "title": "Restoring v1 into a template published as v1 keeps it Published at v1 and adds no version",
+      "description": "Restore must never publish. If it puts a version in use, every new request drafts from wording nobody approved.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone the fixture",
+        "publish the clone (v1)",
+        "change its Language",
+        "restore v1",
+        "read the template and its versions"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - restore"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.publish",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.set-detail",
+          "params": {
+            "templateId": "${id}",
+            "detail": "language",
+            "value": "German"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.restore-version",
+          "params": {
+            "templateId": "${id}",
+            "n": 1
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.status": "published",
+              "$.data.template.publishedVersion": 1
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.versions",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": 1
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        }
+      ],
+      "expected": [
+        "api: publish and restore-version answer ok",
+        "stored: status published, publishedVersion 1, and the versions list holds exactly 1 version",
+        "fail if: the restore publishes, adds a version, or changes the status"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.restore-a-version.r.writes-the-version-into-the-draft",
+          "quote": "save no new version, show the draft again"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.restore-a-version.r.writes-the-version-into-the-draft",
+          "quote": "publish nothing, and leave the owner, the status, the share list and the conversation as they were"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-restore-this-version-writes-it-into-the-draft-and-publishes-nothing"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - <slug>, a clone of QA test only - template-page - 1, deleted in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.no-restore-into-an-archived-template",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.restore-a-version",
+      "state": "not-allowed",
+      "title": "A restore-version on an Archived template is refused",
+      "description": "An Archived template is read only. A restore that slips through rewrites a draft nobody may see change.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone, publish and archive the clone",
+        "restore v1",
+        "read it"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - archived"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.publish",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.archive",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "save": {
+            "lua": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.restore-version",
+          "params": {
+            "templateId": "${id}",
+            "n": 1
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.set-style",
+          "params": {
+            "templateId": "${id}",
+            "style": "curly"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.status": "archived",
+              "$.data.template.lastUpdated": "${lua}",
+              "$.data.template.placeholderStyle": "square"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        }
+      ],
+      "expected": [
+        "api: restore-version is refused and set-style 'curly' is refused",
+        "stored: status 'archived', placeholderStyle 'square', and lastUpdated equal to the value read just after the archive",
+        "fail if: either call answers ok, or status, placeholderStyle or lastUpdated changes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.restore-a-version.r.not-on-an-archived-template",
+          "quote": "refuse a Restore this version that arrives anyway, since its draft is read only"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-an-archived-template-takes-no-change-of-any-kind-and-the-server-refuses"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - <slug>, a clone of QA test only - template-page - 1, deleted in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.one-field-per-name-ignoring-case-and-ends",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template-field.add",
+      "state": "bad-input",
+      "title": "Adding ' qa fee ' after 'QA Fee' makes no second field",
+      "description": "Two fields with one name fill differently in a draft. Names that differ only in case or end spaces must be one field.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone the fixture",
+        "add field 'QA Fee'",
+        "add field ' qa fee '",
+        "read the fields"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - one-name"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template-field.add",
+          "params": {
+            "templateId": "${id}",
+            "name": "QA Fee"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template-field.add",
+          "params": {
+            "templateId": "${id}",
+            "name": " qa fee "
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.existed": true
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.template.fields": 3
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        }
+      ],
+      "expected": [
+        "api: both adds answer ok; the second answers existed true",
+        "stored: the template holds exactly 3 fields (Customer, Fee, QA Fee)",
+        "fail if: a fourth field is stored"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-field.r.one-field-per-name",
+          "quote": "a field is made only when no field has the name"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-field.r.how-field-names-are-compared",
+          "quote": "treat names that differ only in upper and lower case or in spaces at the ends as the same name"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - <slug>, a clone of QA test only - template-page - 1, deleted in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.two-adds-of-one-name-at-once",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template-field.add",
+      "state": "same-time",
+      "title": "Two adds of 'QA Fee' sent at the same moment leave one field",
+      "description": "Two people bracket the same name at once. The template must get one field, not two that look the same.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone the fixture",
+        "send two adds of 'QA Fee' at once, one as the owner and one as actor.legal-admin",
+        "read the fields"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - same-time"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "parallel": [
+            {
+              "as": "actor.legal-admin",
+              "call": "template-field.add",
+              "params": {
+                "templateId": "${id}",
+                "name": "QA Fee"
+              },
+              "expect": {
+                "ok": true
+              }
+            },
+            {
+              "as": "actor.legal-admin",
+              "call": "template-field.add",
+              "params": {
+                "templateId": "${id}",
+                "name": "QA Fee"
+              },
+              "expect": {
+                "ok": true
+              }
+            }
+          ]
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.template.fields": 3
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        }
+      ],
+      "expected": [
+        "api: both adds of 'QA Fee', sent at the same moment, answer ok",
+        "stored: the template holds exactly 3 fields: Customer, Fee and one 'QA Fee'",
+        "fail if: 4 fields are stored or two are named 'QA Fee'"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-field.add.r.empty-brackets-and-two-at-once",
+          "quote": "when two people make a field of the same name at once, the template gets one field of that name"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-one-name-typed-by-two-people-at-once-makes-one-field"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - <slug>, a clone of QA test only - template-page - 1, deleted in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.field-rename-keeps-the-key",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template-field.rename",
+      "state": "happy",
+      "title": "Renaming a field keeps its key and stores the new name",
+      "description": "Waiting suggestions and documents name a field by its key. A rename that makes a new key orphans them.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone the fixture",
+        "rename the first field to 'QA Client'",
+        "read the fields"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - rename-key"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated",
+            "k0": "$.data.template.fields[0].key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template-field.rename",
+          "params": {
+            "templateId": "${id}",
+            "key": "${k0}",
+            "name": "QA Client"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.fields[0].key": "${k0}",
+              "$.data.template.fields[0].name": "QA Client"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the rename answers ok",
+        "stored: the field with the same key is named 'QA Client'",
+        "fail if: the key changes or the name is not stored"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-field.rename.r.renames-every-placeholder",
+          "quote": "keep its key and its example"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - <slug>, a clone of QA test only - template-page - 1, deleted in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.field-rename-to-a-taken-or-empty-name",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template-field.rename",
+      "state": "bad-input",
+      "title": "A field rename to another field's name, in other case, or to an empty name is refused and both names stay",
+      "description": "Two fields with one name break drafting. An empty name leaves a blank no one can identify.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone the fixture",
+        "rename Customer to ' fee'",
+        "rename Customer to ''",
+        "read the fields"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - rename-taken"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated",
+            "k0": "$.data.template.fields[0].key",
+            "n0": "$.data.template.fields[0].name",
+            "n1": "$.data.template.fields[1].name"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template-field.rename",
+          "params": {
+            "templateId": "${id}",
+            "key": "${k0}",
+            "name": " ${n1}"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template-field.rename",
+          "params": {
+            "templateId": "${id}",
+            "key": "${k0}",
+            "name": ""
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.fields[0].name": "${n0}"
+            },
+            "length": {
+              "$.data.template.fields": 2
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        }
+      ],
+      "expected": [
+        "api: both renames are refused",
+        "stored: the first field's name is unchanged and the template holds 2 fields",
+        "fail if: either rename answers ok or a name changes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-field.rename.r.a-taken-or-empty-name",
+          "quote": "refuse the rename and put the old name back, so two fields never share a name"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-a-rename-renames-every-placeholder-keeps-key-and-example-and-refuses-a-taken-or-empty-name"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - <slug>, a clone of QA test only - template-page - 1, deleted in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.field-delete-and-undo",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template-field.delete",
+      "state": "happy",
+      "title": "Deleting a field removes it, and sending its undo within 10 seconds brings it back with the same key",
+      "description": "Undo is the only safety on a delete with no dialog. If the undo answers ok but the field stays gone, a slip loses the blank.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone the fixture",
+        "delete the second field",
+        "read",
+        "send its undo at once",
+        "read"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - delete-undo"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated",
+            "k1": "$.data.template.fields[1].key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template-field.delete",
+          "params": {
+            "templateId": "${id}",
+            "key": "${k1}"
+          },
+          "save": {
+            "undo": "$.data.undo"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.template.fields": 1
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template-field.delete-undo",
+          "params": {
+            "templateId": "${id}",
+            "undo": "${undo}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.template.fields": 2
+            },
+            "contains": {
+              "$.data.template.fields": "${k1}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the delete and the undo answer ok",
+        "stored: after the delete 1 field; after the undo 2 fields, the second with its old key",
+        "fail if: the delete leaves 2 fields or the undo leaves 1"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template-field.delete.r.placeholders-turn-back-into-words",
+          "quote": "remove it from the Fields list"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template-field.delete",
+          "quote": "Undo (screen.template-toast.undo) for 10 seconds puts it back"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-deleting-a-field-turns-its-placeholders-into-words-with-no-dialog-and-undo-brings-it-back"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - <slug>, a clone of QA test only - template-page - 1, deleted in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.set-style-stores-and-refuses-an-unknown-style",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.set-placeholder-style",
+      "state": "bad-input",
+      "title": "A style pick of curly is stored; a style outside the five is refused and curly stays",
+      "description": "The style is one of five. A sixth value stored would draw placeholders no one can read.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone the fixture",
+        "set style curly",
+        "set style 'angle'",
+        "read"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - style"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.set-style",
+          "params": {
+            "templateId": "${id}",
+            "style": "curly"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.set-style",
+          "params": {
+            "templateId": "${id}",
+            "style": "angle"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.placeholderStyle": "curly"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        }
+      ],
+      "expected": [
+        "api: curly answers ok; angle is refused",
+        "stored: placeholderStyle is curly",
+        "fail if: angle answers ok or placeholderStyle is not curly"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.set-placeholder-style.r.the-style-restyles-every-placeholder",
+          "quote": "save it at once, show every placeholder of the template in that style"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.set-placeholder-style",
+          "quote": "the style is one of five choices, one always picked"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - <slug>, a clone of QA test only - template-page - 1, deleted in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.a-drafts-rename-to-a-published-name-is-kept",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.update",
+      "state": "bad-input",
+      "title": "A draft renamed to the name of a Published template is kept until Publish",
+      "description": "A draft may hold any name; the check comes at Publish. Refusing it here would stop people working on a replacement under its final name.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone the fixture twice (B, then A)",
+        "publish A",
+        "rename draft B to A's published name",
+        "read B"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - draft-name"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - pub-a"
+          },
+          "save": {
+            "keya": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${keya}"
+          },
+          "save": {
+            "ida": "$.data.template.id"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.publish",
+          "params": {
+            "templateId": "${ida}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.rename",
+          "params": {
+            "templateId": "${id}",
+            "name": "QA test only - template-page - ${run} - pub-a"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.name": "QA test only - template-page - ${run} - pub-a",
+              "$.data.template.status": "draft"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${ida}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the rename of draft B answers ok",
+        "stored: B's name is 'QA test only - template-page - ${run} - pub-a' and its status is draft",
+        "fail if: the rename is refused or B's name is not stored"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.update.r.when-a-new-name-is-checked",
+          "quote": "keep the new name, whatever other templates are called, and check it against the other Published templates' names at Publish"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - draft-name and - pub-a, clones of QA test only - template-page - 1, both deleted in cleanup (no record ever takes the fixture's own name)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.a-published-rename-to-a-taken-name-is-refused",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.update",
+      "state": "bad-input",
+      "title": "A Published template renamed to another Published name, in other case with end spaces, is refused and keeps its name",
+      "description": "Two Published templates must never share a name, or Intake offers two that look the same.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone and publish the clone",
+        "rename it to ' qa test only - template-page - 1 '",
+        "read"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - pub-name"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated",
+            "nm": "$.data.template.name"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.publish",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.rename",
+          "params": {
+            "templateId": "${id}",
+            "name": " qa test only - template-page - 1 "
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.name": "${nm}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        }
+      ],
+      "expected": [
+        "api: the rename is refused",
+        "stored: the clone's name is as before",
+        "fail if: the rename answers ok or the name changes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.update.r.renaming-a-published-template",
+          "quote": "compared ignoring case and spaces at the ends, **then the system shall** refuse the rename at once"
+        }
+      ],
+      "covers_proof": [
+        "proof.tp-a-published-template-is-never-renamed-to-another-published-name"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - <slug>, a clone of QA test only - template-page - 1, deleted in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.a-blank-name-saves-nothing",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.update",
+      "state": "empty-input",
+      "title": "A rename to spaces only stores nothing: the name stays",
+      "description": "An empty name makes a template impossible to find. The old name must stay.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone the fixture",
+        "rename it to '   '",
+        "read"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - blank-name"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated",
+            "nm": "$.data.template.name"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.rename",
+          "params": {
+            "templateId": "${id}",
+            "name": "   "
+          },
+          "expect": {}
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.name": "${nm}",
+              "$.data.template.lastUpdated": "${lu}"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          }
+        }
+      ],
+      "expected": [
+        "stored: after the blank-name call, whatever it answers, template.name equals the clone's name read before the call and lastUpdated is unchanged",
+        "fail if: the stored name is blank, changes, or lastUpdated moves"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.update.r.a-blank-name-puts-the-old-one-back",
+          "quote": "put the old name back and save nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - <slug>, a clone of QA test only - template-page - 1, deleted in cleanup",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.a-change-to-a-deleted-template-is-refused",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.set-detail",
+      "state": "linked-gone",
+      "title": "set-detail, set-style and field-add on a deleted template are refused",
+      "description": "A page left open on a deleted template still sends calls. Each must be refused, so nothing is written to a template that is gone.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "clone the fixture and delete the clone",
+        "send set-detail, set-style and field-add on it"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.clone",
+          "params": {
+            "templateId": "${src}",
+            "name": "QA test only - template-page - ${run} - gone"
+          },
+          "save": {
+            "key": "$.data.key"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "key": "${key}"
+          },
+          "save": {
+            "id": "$.data.template.id",
+            "lu": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.delete",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.set-detail",
+          "params": {
+            "templateId": "${id}",
+            "detail": "type",
+            "value": "DPA"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template.set-style",
+          "params": {
+            "templateId": "${id}",
+            "style": "curly"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "call": "template-field.add",
+          "params": {
+            "templateId": "${id}",
+            "name": "QA Late"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${id}"
+          },
+          "expect": {
+            "ok": false
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: the delete answers ok and the three calls are refused",
+        "stored: template.get by the clone's id is refused as not found",
+        "fail if: any of the three answers ok, or the template reads back"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends",
+          "quote": "refuse it, change nothing"
+        }
+      ],
+      "covers_proof": [
+        "proof.delete-a-deleted-template-refuses-what-a-page-still-open-sends"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - template-page - ${run} - gone, deleted by the case",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.template-page.opening-does-not-move-last-updated",
+      "category": "api",
+      "part": "part-3-templates",
+      "feature": "feat.template-page",
+      "action": "legal-template.update",
+      "state": "after",
+      "title": "Reading a template twice leaves its lastUpdated as it was",
+      "description": "Last updated moves on a change, never on an open. If opening moved it, the list's 'recently changed' would be full of templates nobody changed.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "the company edits templates in Clavia (Settings › Templates shows Edit in Clavia)",
+        "'QA test only - template-page - 1' exists: Published v1, owned by actor.lawyer, shared with actor.requester as Commenter, fields Customer (2 places) and Fee (1 place), Placeholder Style Square brackets, Type MSA, Jurisdiction England and Wales, Language English"
+      ],
+      "steps": [
+        "read the fixture as actor.legal-admin and note lastUpdated",
+        "read it again as actor.lawyer"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.legal-admin",
+          "read": "template.list",
+          "params": {
+            "view": "all",
+            "search": "QA test only - template-page - 1",
+            "sort": {
+              "field": "name",
+              "order": "asc"
+            },
+            "offset": 0,
+            "limit": 5
+          },
+          "save": {
+            "src": "$.data.rows[0].id"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.data.rows": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "template.get",
+          "params": {
+            "templateId": "${src}"
+          },
+          "save": {
+            "lu0": "$.data.template.lastUpdated"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "template.get",
+          "params": {
+            "templateId": "${src}"
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.data.template.lastUpdated": "${lu0}"
+            }
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: both reads answer ok",
+        "stored: lastUpdated is the same in both reads",
+        "fail if: lastUpdated differs"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.last-updated-moves-on-every-change-and-never-on-use",
+          "quote": "shall never move it when the template is used (Use Template, Create Draft, Intake), opened, shared, commented on, or downloaded"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    }
+  ]
+}

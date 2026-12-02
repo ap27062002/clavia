@@ -57,7 +57,7 @@ questions: []
 examples: [legal-document.delete.x.no-such-document]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "if (!d.id) return [ok: false, error: 'no such document']"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "if (!d.id) return [ok: false, error: 'no such document']"
 ```
 
 #### legal-document.delete.r.only-legal-may-delete · Only someone with a Legal role may delete a document
@@ -75,7 +75,7 @@ questions: [q.legal-document-delete-who-may]
 examples: [legal-document.delete.x.a-requester-cannot-delete]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "Only legal can delete a document."
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "Only legal can delete a document."
   - pm:answers.md "only legal: a document's Delete is for whoever holds a Legal role"
 ```
 
@@ -98,7 +98,7 @@ questions: [q.legal-document-delete-already-hidden]
 examples: [legal-document.delete.x.already-deleted]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "if (d.removed == true) return [ok: false, error: 'already deleted']"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "if (d.removed == true) return [ok: false, error: 'already deleted']"
   - pm:answers.md "Leave them: documents hidden by the old flag before 2026-11-03 stay as they are"
 ```
 
@@ -117,14 +117,14 @@ questions: []
 examples: [legal-document.delete.x.delete-takes-the-row]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "Delete its comment threads"
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "Delete the document"
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "properties.mainDocumentId"
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "what: 'deleted ' + str(d.title)"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "Delete its comment threads"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "Delete the document"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "properties.mainDocumentId"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "what: 'deleted ' + str(d.title)"
 ```
 
 #### legal-document.delete.r.a-delete-erases-every-versions-editable-doc · A delete erases every version's editable doc too
-**When** someone who may delete it (legal-document.delete.r.only-legal-may-delete) deletes a document, **the system shall** erase every version's own editable doc with it, the newest version's live doc among them, in the same run and before the document row goes, so a run that stops part way can be run again and finishes the rest, as legal-document.delete.r.a-delete-takes-the-threads-and-the-row does. The erase runs once the platform supports a doc delete (o.06: today `DELETE /api/doc` answers 405); until then the delete goes ahead and leaves each copy in the platform, as legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased says. Not built yet: today the live doc stays in the platform's store after the row is gone.
+**When** someone who may delete it (legal-document.delete.r.only-legal-may-delete) deletes a document, **the system shall** erase every version's own editable doc with it, the newest version's live doc among them, in the same run and before the document row goes, so a run that stops part way can be run again and finishes the rest, as legal-document.delete.r.a-delete-takes-the-threads-and-the-row does. The platform still has no doc delete call (o.06: `DELETE /api/doc` answers 405), so the run deletes each version's doc record (`e_artifact_doc`, found by the version's handle); once it is gone, a read or a write of that handle answers 404 for everyone. Built on QA on 2026-11-30 (dec.2026-11-30.a-delete-erases-each-versions-doc-record): Legal Document | Change (`6add049ef14ba609d4f9200e`) v34, deployment 24. Evidence: test run 6b0c92bda101da58109db6cf erased both copies, and the Doc API reads after it (6b0c92d791f33f70ab7e2695, 6b0c92d8a101da58109dbfcf, 6b0c92daa101da58109dbffd, 6b0c92dba101da58109dc04e) each answered 404. A document deleted before that deploy keeps its copies (F-2026-11-30-861134).
 
 ```rule
 id: legal-document.delete.r.a-delete-erases-every-versions-editable-doc
@@ -133,17 +133,19 @@ uses: [legal-document.f.versions, legal-document.f.artifact-id]
 cases: [part-done]
 states: [legal-document.s.live]
 level: edge
-status: decided
+status: today
 decision: dec.2026-11-10.older-version-edits-are-logged-and-delete-erases-every-copy
 questions: [q.every-version-editable-history-and-delete]
 examples: [legal-document.delete.x.every-versions-doc-goes]
 proofs: []
 sources:
   - pm:answers.md "deleting a document erases every version's copy"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "LB-1322: every version's editable doc, before the row goes"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "LB-1322: this version's editable doc"
 ```
 
 #### legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased · A delete goes ahead while the platform cannot erase a version's copy
-**If** someone who may delete it (legal-document.delete.r.only-legal-may-delete) deletes a document and the platform cannot erase one of its versions' editable copies, **then the system shall** still delete the document as legal-document.delete.r.a-delete-takes-the-threads-and-the-row says, so it leaves the app and nobody can open its copies from the app, and **shall** leave each copy with its saved history inside the platform until the platform supports a doc delete, when it is purged. Today the platform has no supported doc delete (o.06: `DELETE /api/doc` answers 405), so every version's copy stays. Built on QA on 2026-11-14: Legal Document | Change (`6add049ef14ba609d4f9200e`) deployed v9 (saved v10) no longer refuses such a delete, and still refuses while a version is out for signature. Evidence: test run 6af75d4bebff035f1a4f96a9 (a three-version document deleted), live run 6af75e11ebff035f1a500b35, and the envelope-out refusal 6af75d32ebff035f1a4f7af8. The delete is permanent: a restore answers "A deleted document cannot be brought back.". Each version's working Word file still stays in the request's SharePoint folder (legal-document.delete.r.each-versions-word-file-on-delete is not built: f.2026-11-14-the-platform-has-no-doc-delete).
+**If** someone who may delete it (legal-document.delete.r.only-legal-may-delete) deletes a document and the platform cannot erase one of its versions' editable copies, **then the system shall** still delete the document as legal-document.delete.r.a-delete-takes-the-threads-and-the-row says, so it leaves the app and nobody can open its copies from the app, and **shall** leave each copy with its saved history inside the platform until the platform supports a doc delete, when it is purged. The platform has no supported doc delete call (o.06: `DELETE /api/doc` answers 405); since 2026-11-30 the delete erases each version's doc record instead (legal-document.delete.r.a-delete-erases-every-versions-editable-doc). When that erase itself fails, the run on QA now stops before the document row goes, which is not what this rule says; that difference waits on a person (F-2026-11-30-927783). Built on QA on 2026-11-14: Legal Document | Change (`6add049ef14ba609d4f9200e`) deployed v9 (saved v10) no longer refuses such a delete, and still refuses while a version is out for signature. Evidence: test run 6af75d4bebff035f1a4f96a9 (a three-version document deleted), live run 6af75e11ebff035f1a500b35, and the envelope-out refusal 6af75d32ebff035f1a4f7af8. The delete is permanent: a restore answers "A deleted document cannot be brought back.". Each version's working Word file still stays in the request's SharePoint folder (legal-document.delete.r.each-versions-word-file-on-delete is not built: f.2026-11-14-the-platform-has-no-doc-delete).
 
 ```rule
 id: legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased
@@ -174,7 +176,7 @@ states: [legal-document.s.live]
 level: edge
 status: removed
 decision: dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge
-questions: [q.legal-document-delete-when-a-copy-cannot-be-erased]
+questions: []
 examples: []
 proofs: []
 sources:
@@ -218,7 +220,7 @@ questions: [q.legal-document-delete-no-restore-after-the-toast]
 examples: [legal-document.delete.x.undo-on-the-toast-fails]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "A deleted document cannot be brought back."
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "A deleted document cannot be brought back."
 ```
 
 #### legal-document.delete.r.the-decided-rule-is-permanent-not-this · A document's own delete is decided to be permanent, confirmed before it runs, not undone after
@@ -408,7 +410,7 @@ proof: none
 | legal-document.delete~legal-comment.l.document | legal-comment.l.document | cascade | every comment thread on the document is deleted in the same run, before the document row | legal-document.delete.r.a-delete-takes-the-threads-and-the-row | today | see legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
 | legal-document.delete~legal-request.l.main-document | legal-request.l.main-document | clear | when the request's `mainDocumentId` named the deleted document it is cleared, so the request never points at a document that has gone | legal-document.delete.r.a-delete-takes-the-threads-and-the-row | today | see legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
 | legal-document.delete~legal-email.l.document | legal-email.l.document | keep | an email already sent or drafted from this document keeps naming it by id; the email is the record of what already left the mailbox, not a live view of the document, so deleting the document does not unsend or change it | legal-email.r.an-email-outlives-its-document | decided | see legal-email.r.an-email-outlives-its-document |
-| legal-document.delete~legal-document.l.artifact | legal-document.l.artifact | cascade | the app's handle to every version's editable doc goes with the row, so nobody can open a copy from the app; each doc is erased in the same run, before the row, once the platform supports a doc delete, and until then stays inside the platform to be purged (dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge) | legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased | decided | see legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased |
+| legal-document.delete~legal-document.l.artifact | legal-document.l.artifact | cascade | the app's handle to every version's editable doc goes with the row, so nobody can open a copy from the app; each version's doc record is erased in the same run, before the row (dec.2026-11-30.a-delete-erases-each-versions-doc-record); a copy that cannot be erased stays inside the platform to be purged (dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge) | legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased | decided | see legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased |
 | legal-document.delete~legal-email.l.attachment-document | legal-email.l.attachment-document | keep | an email's attachment list keeps naming the deleted document and the version it actually sent, for the same reason | legal-email.r.an-email-outlives-its-document | decided | see legal-email.r.an-email-outlives-its-document |
 
 ## 5. People part way through
@@ -546,16 +548,16 @@ answer: the recommended option — pm:answers.md "yes: each version's working Wo
 
 ```question
 id: q.legal-document-delete-when-a-copy-cannot-be-erased
-blocks: [legal-document.delete.r.refused-until-every-copy-can-be-erased]
-ask: Once every version is editable, deleting a document must erase every version's own editable doc, and whether the platform can erase a doc at all is not proven (o.06). If a version's editable copy cannot be fully erased, what does the delete do?
-options: [blank its words: the delete overwrites the copy with nothing and then takes the row; refuse the delete: the document is not deleted, and the person is told why, until a full erase is possible; leave the copy unreachable: the row goes and the copy stays on the platform with nothing naming it]
-recommended: refuse the delete: the document is not deleted, and the person is told why, until a full erase is possible
+blocks: [legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased]
+ask: Since LB-1322 (Legal Document | Change v34 on QA, 2026-11-30) a document's delete erases each version's own editable doc (legal-document.delete.r.a-delete-erases-every-versions-editable-doc) in a step that stops the run on failure, before the document row goes. legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased says the delete goes ahead while a copy cannot be erased, so when that erase itself fails the code and the rule differ (F-2026-11-30-927783). When a version's doc record cannot be erased, does the delete still go ahead, or stop and say so?
+options: [keep the rule: the delete goes ahead, leaving the copy inside the platform to be purged; change the rule: the delete stops before the row and says a copy could not be erased]
+recommended: keep the rule: the delete goes ahead, leaving the copy inside the platform to be purged
 default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: answered
-answer: refuse the delete — pm:answers.md "if the platform cannot fully erase a version's editable copy, deleting the document is refused until a full erase is possible". Apoorva Ankit, Atlas LB-561, 2026-11-11 ("9B"). Overruled by him on 2026-11-14: q.legal-document-delete-with-no-platform-doc-delete holds now, and legal-document.delete.r.refused-until-every-copy-can-be-erased is removed
+status: open
+answer: none
 ```
 
 ```question

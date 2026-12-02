@@ -1,0 +1,127 @@
+{
+  "feature": "feat.playbooks-list",
+  "part": "part-2-playbooks",
+  "generated": {"at": "2026-11-28", "commit": "1742aa1bb", "model": "claude-opus-5-5", "by": "hand: the smoke cases that prove the api lane (qa_api.mjs)"},
+  "not_applicable": [],
+  "cases": [
+    {
+      "id": "qa.api.playbooks-list.lawyer-reads-rows",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "screen": "screen.playbooks-list-screen",
+      "state": "happy",
+      "title": "A lawyer's playbook list read answers rows",
+      "description": "The Playbooks list is the lawyer's way in to every playbook. If the read the list screen sends answers no rows or an error, the screen is empty for everyone and no playbook can be opened.",
+      "actor": "actor.lawyer",
+      "preconditions": ["the QA tenant holds at least one playbook"],
+      "steps": ["as the lawyer, send the Playbooks list read (playbook.list) for the first 5 rows"],
+      "api_steps": [
+        {"as": "actor.lawyer", "read": "playbook.list", "params": {"limit": 5, "offset": 0},
+         "save": {"first": "$.rows[0].playbook_key", "total": "$.total"},
+         "expect": {"ok": true, "status": 200, "length": {"$.rows": ">=1"}, "matches": {"$.rows[0].playbook_key": "^\\S+$"}}}
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: the playbook.list read answers HTTP 200 with no refusal",
+        "api: the answer holds at least one row, and the first row has a playbook_key",
+        "fail if: the read is refused, errors, or answers no rows"
+      ],
+      "oracle": [
+        {"kind": "book", "ref": "feat.playbooks-list.scope.paging", "quote": "The read stays whole, every playbook page by page"}
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active"
+    },
+    {
+      "id": "qa.api.playbooks-list.lawyer-creates-names-and-reads-back",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "action": "obj-lb-playbook.create",
+      "state": "happy",
+      "title": "A lawyer's blank playbook, once named, reads back as a draft with that name",
+      "description": "A lawyer who builds a playbook by hand gets a blank draft and names it. If the create or the rename does not land, or the list read does not see the new row, the lawyer's work is lost or invisible.",
+      "actor": "actor.lawyer",
+      "preconditions": ["the lawyer holds the Legal access side role"],
+      "steps": [
+        "as the lawyer, create a blank playbook (playbook.create) with key playbook-qa<run>b",
+        "as the lawyer, rename it (playbook.rename) to 'QA test only - api-smoke - <run>'",
+        "as the lawyer, read it back by its key (playbook.get)",
+        "cleanup: as the legal admin, archive it (playbook.archive)"
+      ],
+      "api_steps": [
+        {"as": "actor.lawyer", "call": "playbook.create", "params": {"playbook_key": "playbook-qa${run}b"},
+         "save": {"pb": "$.playbook_key"},
+         "expect": {"ok": true, "equals": {"$.success": true, "$.playbook_key": "playbook-qa${run}b"}}},
+        {"as": "actor.lawyer", "call": "playbook.rename", "params": {"playbook_key": "${pb}", "name": "QA test only - api-smoke - ${run}"},
+         "expect": {"ok": true, "equals": {"$.success": true}}},
+        {"as": "actor.lawyer", "read": "playbook.get", "params": {"where": {"playbook_key": "${pb}"}, "limit": 1},
+         "save": {"pb_id": "$.rows[0].id"},
+         "expect": {"ok": true, "length": {"$.rows": 1}, "equals": {"$.rows[0].name": "QA test only - api-smoke - ${run}", "$.rows[0].status": "draft", "$.rows[0].version": 1}}}
+      ],
+      "cleanup": [
+        {"as": "actor.legal-admin", "call": "playbook.archive", "params": {"playbook_key": "${pb}"}}
+      ],
+      "expected": [
+        "api: playbook.create answers success with the key that was asked for",
+        "api: playbook.rename answers success",
+        "stored: the playbook row with that key reads name 'QA test only - api-smoke - <run>', status draft, version 1",
+        "fail if: the create or rename is refused, or the row is missing, unnamed, or not a version 1 draft"
+      ],
+      "oracle": [
+        {"kind": "book", "ref": "obj-lb-playbook.create.r.build-manually-makes-a-blank-draft", "quote": "make a draft at version 1 with a new key"},
+        {"kind": "book", "ref": "obj-lb-playbook.rename.r.rename-writes-the-name", "quote": "write the new name, with spaces at the ends taken off"}
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - api-smoke - <run> (archived by the cleanup)",
+      "status": "active"
+    },
+    {
+      "id": "qa.api.playbooks-list.requester-may-not-create",
+      "category": "api",
+      "part": "part-2-playbooks",
+      "feature": "feat.playbooks-list",
+      "action": "obj-lb-playbook.create",
+      "state": "not-allowed",
+      "title": "A requester's call to create a playbook is refused and writes nothing",
+      "description": "Only the Legal side may make playbooks. If a Non-Legal person can create one by calling the server, they can put a playbook in front of lawyers that legal never wrote.",
+      "actor": "actor.requester",
+      "preconditions": ["the requester holds a Non-Legal role only"],
+      "steps": [
+        "as the requester, call playbook.create with key playbook-qa<run>c",
+        "as the lawyer, read playbook.get for that key"
+      ],
+      "api_steps": [
+        {"as": "actor.requester", "call": "playbook.create", "params": {"playbook_key": "playbook-qa${run}c"},
+         "expect": {"ok": false, "status": 200, "equals": {"$.success": false}}},
+        {"as": "actor.lawyer", "read": "playbook.get", "params": {"where": {"playbook_key": "playbook-qa${run}c"}, "limit": 1},
+         "expect": {"ok": true, "length": {"$.rows": 0}}}
+      ],
+      "cleanup": [
+        {"as": "actor.legal-admin", "call": "playbook.archive", "params": {"playbook_key": "playbook-qa${run}c"}}
+      ],
+      "expected": [
+        "api: the requester's playbook.create answers success false (a refusal), not a playbook key",
+        "stored: no playbook row has the key playbook-qa<run>c",
+        "fail if: the create succeeds or a row with that key exists"
+      ],
+      "oracle": [
+        {"kind": "book", "ref": "obj-lb-playbook.create.r.only-the-legal-team-creates", "quote": "does not hold the Legal access side role, at any level (Admin, Senior or Junior), **then the system shall** refuse and write nothing"}
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (the cleanup archives the key only if the create wrongly made it)",
+      "status": "active"
+    }
+  ]
+}

@@ -24,7 +24,7 @@ LB-920. The rows are in the book (chg.2026-11-19.lb-920-chat-boxes-grow); the co
 ```change
 id: chg.2026-11-19.lb-920-chat-boxes-grow-build
 why: every chat box grows with each line to 168 pixels, then scrolls, and the Comments tab's document list stays on screen
-decisions: []
+decisions: [dec.2026-11-29.new-chat-box-holds-one-line]
 added: []
 changed: [screen.composer.box, screen.request-page.ask-clavia, screen.request-page.tab-comments]
 removed: []

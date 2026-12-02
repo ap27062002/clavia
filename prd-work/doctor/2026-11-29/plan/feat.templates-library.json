@@ -1,0 +1,421 @@
+[
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Templates library",
+          "description": "**12 tickets, 27 gaps.** 12 ready to build, 0 wait for a PM answer first.\n\n**Ready to build**\n- A Legal Admin picks whether every template is edited in Word or Clavia\n- Switching where templates are edited keeps work in progress safe\n- The owner or a Legal Admin can archive a template, with Undo\n- A change sent to a template after it is archived is refused\n- The owner or a Legal Admin can delete a template, with Undo\n- A delete that stops part way is tried again, or the template returns\n- An archived template can be restored, and always comes back a draft\n- A restore of a template that is not archived changes nothing\n- The Publish button shows the template's state and what Publish will do\n- The Publish box words fit a restored draft and one waiting suggestion\n- Publish puts a template's latest version in use for new drafts\n- Publish refuses a taken name or Word in use, and never half lands\n\n**Targets**\n- `target.templates-library-load`: Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load (feat.templates-library, dec.2026-11-29.templates-library-load-and-cost): 5 people at once; 50 calls a day\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 254c2d3c9657\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "feat.templates-library"
+            }
+          ],
+          "priority": "low",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:feat.templates-library"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Templates library | Archive | Templates list \u203a Archive | The owner or a Legal Admin can archive a template, with Undo",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). There is no archive: a template is only live or draft, the row menu has no Archive and nothing sets an Archived status or offers Undo.\n\n**What it should do**\n- Archive a template, with Undo. The owner of a template, or a Legal Admin, archives it from the row \u22ef on the list, from Name \u25be on the template page, or by picking Archived in the list's Status cell or the Status row of Details. There is no dialog: the template becomes Archived at once and the message \"<name> is archived.\" offers Undo for 10 seconds. An Archived template is the way to take a template out of use, since there is no Unpublish (legal-template.r.there-is-no-unpublish): it is read only, offered nowhere, and keeps its versions, comments, activity, fields and waiting suggestions. Documents already drafted from it are not touched. Restore brings it back as a Draft (legal-template.restore). Clavia never archives a template (conv.template-drafting.r.never-publishes-or-manages-a-template). Nothing of it is built (`ours: no-code-yet`). Started from: screen.templates-list.row-archive, screen.template-page.archive, screen.templates-list.status-cell-option, screen.template-page.detail-status-option.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load (feat.templates-library, dec.2026-11-29.templates-library-load-and-cost): 5 people at once; 50 calls a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-archive` \u00b7 `part-3-templates/legal-template/archive.md`\nRules: `legal-template.archive`\nTargets: `target.templates-library-load`\n\nBook text version: 2854bc4ea4fc\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-archive"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-archive",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Archive | Templates list \u203a Archive | A change sent to a template after it is archived is refused",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). There is no archive: a template is only live or draft, the row menu has no Archive and nothing sets an Archived status or offers Undo. With no archive, nothing refuses a change to an archived template.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). There is no archive: a template is only live or draft, the row menu has no Archive and nothing sets an Archived status or offers Undo. With no archive and no Word session, nothing brings Word changes in before an archive.\n\n**What it should do**\n- A change that arrives after the archive is refused: If a change to an Archived template arrives from a page still open on it (typing, a field change, a detail, a suggestion, an accept), then the system shall refuse it, keep nothing of it, and the page shall show the template Archived and read only.\n- A Word session open at the archive comes into the draft first: While someone has the template open in Word, when the owner or a Legal Admin archives it, the system shall bring the session's changes into the draft, the owner's, a Legal Admin's and an Editor's alike, a change Word tracked coming in as a waiting suggestion (legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion), and only then make it read only.\n\n**How to check it**\n1. Given \"Old MSA\" is Archived; Roger is a Legal Admin. When Roger opens it and tries to type in clause 3, rename a field and change its Jurisdiction:\n   - nothing he types goes in, Fields offers no Rename or Delete, and Details offers no choices except Restore in Status\n   - read back: Roger reloads \"Old MSA\"; clause 3, its fields and its Jurisdiction are as before\n2. Given the company edits templates in Clavia; Matt Rivera, an Editor, is typing in clause 3 of \"SaaS MSA\" when Roger archives it in another tab, and the message goes. When Matt's typing is saved a moment later:\n   - the save is refused and nothing of it goes into the draft\n   - Matt's page shows \"SaaS MSA\" Archived and read only\n3. Given the company edits templates in Word; Grace owns \"Mutual NDA\" and has it open in Word, with a changed clause 5 not yet back; Matt Rivera, an Editor, has it open in Word too, with a changed clause 8 and, with Track changes on, a tracked change to clause 11. When Roger archives it:\n   - Grace's clause 5 and Matt's clause 8 are brought into the draft, Matt's tracked change to clause 11 comes in as a waiting suggestion, and then the template is Archived and read only\n   - read back: Roger opens the Archived \"Mutual NDA\"; clauses 5 and 8 read as Grace and Matt left them in Word, and Matt's suggestion on clause 11 is still marked\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load (feat.templates-library, dec.2026-11-29.templates-library-load-and-cost): 5 people at once; 50 calls a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-archive-edge` \u00b7 `part-3-templates/legal-template/archive.md`\nRules: `legal-template.archive.r.a-change-that-arrives-after-the-archive-is-refused`, `legal-template.archive.r.an-open-word-session-goes-into-the-draft-first`\nTargets: `target.templates-library-load`\n\nBook text version: 6d906145cf63\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-archive-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-archive-edge",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Delete | Delete dialog \u203a Delete | The owner or a Legal Admin can delete a template, with Undo",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). The row menu Delete drops the template from the browser list at once, with no ask, no stored delete and no clean-up of versions, threads or a Word file; a reload brings it back from the seed.\n\n**What it should do**\n- Delete a template, after a dialog, with Undo. The owner of a template, or a Legal Admin, picks Delete in its row \u22ef or in Name \u25be, in any status. A dialog asks first. On Delete the template leaves Templates for everyone and the message \"<name> deleted.\" offers Undo while it is on screen; Undo puts it back where it was, highlighted. Documents already drafted from it are not changed. A link to it then reads \"This template has been deleted.\" (legal-template.r.a-deleted-templates-link-says-so), and it is offered nowhere. Clavia never deletes a template (conv.template-drafting.r.never-publishes-or-manages-a-template). Unlike a playbook, a template's delete has Undo and its owner may delete it. Nothing of it is built (`ours: no-code-yet`). Started from: screen.template-delete-dialog.delete.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load (feat.templates-library, dec.2026-11-29.templates-library-load-and-cost): 5 people at once; 50 calls a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-delete` \u00b7 `part-3-templates/legal-template/delete.md`\nRules: `legal-template.delete`\nTargets: `target.templates-library-load`\n\nBook text version: 6a0837c67ad7\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-delete"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-delete",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Delete | Delete dialog \u203a Delete | A delete that stops part way is tried again, or the template returns",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). The row menu Delete drops the template from the browser list at once, with no ask, no stored delete and no clean-up of versions, threads or a Word file; a reload brings it back from the seed. Nothing stored is deleted, so there is no retry and no bring-back message.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). The row menu Delete drops the template from the browser list at once, with no ask, no stored delete and no clean-up of versions, threads or a Word file; a reload brings it back from the seed. A page on a removed template just redirects to /templates; no server refuses anything and the words This template has been deleted are never shown.\n\n**What it should do**\n- A delete that stops part way finishes on retry: If a delete stops part way (the template is gone but a version, a suggestion, a thread or its Word file is not), then the system shall retry the rest by itself, keep the template off every list and read it as deleted meanwhile, and, when it still cannot finish, bring it back with a message that it could not be fully deleted, so Delete can be pressed again. It retries up to 3 times over 10 minutes; then the template comes back, and the person who deleted it is told by a message on the Templates list the next time they open it (a notice wherever they are waits for notifications, later).\n- A gone template refuses what a page still showing it sends: If a change, a publish, an archive, a share, a download, a Use Template or a second delete arrives for a template that is already deleted, then the system shall refuse it, change nothing, and the page that sent it shall show \"This template has been deleted.\" with the way back to the list.\n\n**How to check it**\n1. Given Roger's delete of \"Old MSA\" removes the template, its versions and its threads, and SharePoint does not answer for its Word file. When Grace searches Templates for \"Old MSA\" a minute later:\n   - the list does not show it, and the Word file is removed on a later retry with nothing for anyone to do\n2. Given Matt Rivera has \"DPA (EU)\" open; Roger deletes it and the message goes. When Matt types in clause 2 and the page saves:\n   - the save is refused and no suggestion is made\n   - Matt's page reads \"This template has been deleted.\" with \u2039 Back to Templates\n3. Given Grace and Roger both have the list open on \"SoW (US)\", which Grace owns. When both delete it, and Grace's message goes first:\n   - Grace's delete takes it; Roger's, when his message goes, is refused as deleted and changes nothing\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load (feat.templates-library, dec.2026-11-29.templates-library-load-and-cost): 5 people at once; 50 calls a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-delete-edge` \u00b7 `part-3-templates/legal-template/delete.md`\nRules: `legal-template.delete.r.a-delete-that-stops-part-way`, `legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends`\nTargets: `target.templates-library-load`\n\nBook text version: be2c63ef28d5\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-delete-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-delete-edge",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Edit in word or in clavia | Settings | A Legal Admin picks whether every template is edited in Word or Clavia",
+          "description": "**What is wrong today**\n- No Settings \u203a Templates tab and no template edit mode exist: the Settings window has only General, Connectors, Skills and Get the app, the settings object has no template-edit-mode field, and the one settings save (Legal Intake | Save Settings v3) saves only the company name and the person's own profile.\n\n**What it should do**\n- Choose in Settings \u203a Templates whether templates are edited in Word or in Clavia. A Legal Admin opens Settings \u203a Templates and picks where the company's templates are edited: **Edit in Word** or **Edit in Clavia**. It is one setting for every template, kept on the company's one settings row (legal-intake-settings.f.template-edit-mode, kind.template-edit-mode), and both can never be on at once. In Word mode Clavia shows a template's wording, fields, placeholders and suggestions without any control that changes them; they change in Word, or when someone asks Clavia in the chat, and the rest of the template page works as ever (dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia). In Clavia mode the template is edited in a .docx editor of Clavia's own with Word's main features, or through the chat, and Open in Word becomes Download. In both modes the owner, Legal Admins and Editors change the draft directly (dec.2026-11-27.editors-edit-the-draft-directly), and in both, the changes Clavia makes on an ask still land, with live sync into an open Word file. Hitansh Chandra decided it on 2026-11-27 (dec.2026-11-27.templates-are-edited-in-word-or-in-clavia), and then that Clavia mode holds until a Legal Admin picks Word, that Word mode needs the company's SharePoint connection, and that a switch lets open Word sessions finish into the draft while new edits follow the new mode. Nothing of it is built (`ours: no-code-yet`). Started from: screen.settings.templates-edit-mode.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load (feat.templates-library, dec.2026-11-29.templates-library-load-and-cost): 5 people at once; 50 calls a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-intake-settings-set-template-edit-mode` \u00b7 `part-9-settings/legal-intake-settings/set-template-edit-mode.md`\nRules: `legal-intake-settings.set-template-edit-mode`\nTargets: `target.templates-library-load`\n\nBook text version: 8e08cd960937\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-intake-settings-set-template-edit-mode"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Settings"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-intake-settings-set-template-edit-mode",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Edit in word or in clavia | Settings | Switching where templates are edited keeps work in progress safe",
+          "description": "**What is wrong today**\n- The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses.\n- With no mode stored anywhere, the template page types the wording in Clavia (as Clavia mode wants) but still labels its button Open in Word, not Download, and no Settings \u203a Templates screen shows Edit in Clavia picked.\n- No save exists for the edit mode, so there is no later-pick-wins write and no failed-save line under the choice; the only settings save handles the company name and profile fields.\n- No Edit in Word choice exists to grey with Connect SharePoint first, no server check refuses Word mode without the SharePoint connection, and the template page never falls back by connection state: Open in Word is a local .doc download either way.\n\n**What it should do**\n- Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph).\n- The mode before a Legal Admin sets one: While no Legal Admin has set the mode (the column is empty), the system shall treat every template as Clavia mode, the wording typed in Clavia and Open in Word shown as Download, and show Edit in Clavia picked in Settings \u203a Templates.\n- Two Legal Admins at once, and a save that fails: When two Legal Admins pick different modes at the same moment, the system shall keep the later pick; if the save fails, then the system shall keep the mode that was set, show it picked again, and say \"The setting was not saved.\" under the choice, as General does.\n- Word mode needs the SharePoint connection: While the company has no SharePoint connection (legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection), the system shall show Edit in Word greyed and not pickable, with \"Connect SharePoint first\", and refuse on the server a pick of Word mode; if the connection drops while the mode is Edit in Word, then the system shall keep the setting as Edit in Word but treat every template as Clavia mode until the connection is back (legal-template.c.wording-is-edited-in-word), so the wording is typed in Clavia and the header offers Download, and turn Word mode on again when the connection is back.\n\n**How to check it**\n1. Given the mode is Edit in Word; Roger has \"Mutual NDA (UK)\" open in Word. When Ana switches the mode to Edit in Clavia, and Roger types one more sentence in Word and closes it:\n   - his session goes on, and his sentence comes back into the draft when Word closes\n   - the template page's header then offers Download in place of Open in Word\n   - read back: Roger reloads the page after Word closes; the draft holds his sentence\n2. Given no Legal Admin has ever opened Settings \u203a Templates. When Roger opens \"Mutual NDA (UK)\", which he owns:\n   - he types in the wording, and the header offers Download in place of Open in Word\n   - read back: Ana, a Legal Admin, opens Settings \u203a Templates; Edit in Clavia shows picked\n3. Given Ana is a Legal Admin; the mode is Edit in Clavia. When Ana picks Edit in Word and the save does not go through:\n   - Edit in Clavia shows picked again, with \"The setting was not saved.\" under the choice\n   - read back: Ana reloads Settings; Edit in Clavia is still picked\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load (feat.templates-library, dec.2026-11-29.templates-library-load-and-cost): 5 people at once; 50 calls a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-intake-settings-set-template-edit-mode-edge` \u00b7 `part-9-settings/legal-intake-settings/set-template-edit-mode.md`\nRules: `legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched`, `legal-intake-settings.set-template-edit-mode.r.the-mode-before-anyone-sets-it`, `legal-intake-settings.set-template-edit-mode.r.two-admins-and-a-failed-save`, `legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint`\nTargets: `target.templates-library-load`\n\nBook text version: 3c79b1067611\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "medium",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-intake-settings-set-template-edit-mode-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Part-way"
+            },
+            {
+              "field": "Area",
+              "value": "Settings"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-intake-settings-set-template-edit-mode-edge",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Publish | One template's page \u203a Publish | The Publish button shows the template's state and what Publish will do",
+          "description": "**What is wrong today**\n- There is no Publish box. The template page draws a Publish button only while the in-memory template is a draft, with no Published state and no hover words; a press sets the status to live and shows a toast at once, with no box, no version named and no waiting-suggestions warning. The Templates section is also hidden this phase (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Open the Publish box, which says what publishing will do. The Publish button above the template shows the template's state: Publish when it was never published, Published when nothing changed since its last Publish, and Publish when it has changes since, each with its own hover words. Only the owner of a template and Legal Admins see it (legal-template-version.publish.r.who-may). Pressing it never publishes: it opens a small box under it that says what publishing will do, names the version it would put in use and the one it replaces, and warns when suggestions are still waiting. Publish vN in that box is legal-template-version.publish; Cancel closes the box and changes nothing. Opening the box makes no call of its own: it shows the template, its versions and its waiting suggestions as the page read them, and writes nothing. Nothing of it is built (`ours: no-code-yet`). Started from: screen.template-page.publish.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load (feat.templates-library, dec.2026-11-29.templates-library-load-and-cost): 5 people at once; 50 calls a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-version-open-publish-box` \u00b7 `part-3-templates/legal-template-version/open-publish-box.md`\nRules: `legal-template-version.open-publish-box`\nTargets: `target.templates-library-load`\n\nBook text version: c490b6f1c933\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-version-open-publish-box"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-version-open-publish-box",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Publish | One template's page \u203a Publish | The Publish box words fit a restored draft and one waiting suggestion",
+          "description": "**What is wrong today**\n- There is no Publish box and no restore-aware button: the button shows for any draft and a press publishes at once, offering no Publish vN. The Templates section is also hidden this phase (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- There is no Publish box, so no line about a waiting suggestion is ever shown; the code counts no waiting suggestions before Publish. The Templates section is also hidden this phase (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- The Publish button has no hover words and opens no box, so neither the never-published hover nor the first-time box with the next number shows for a restored Draft. The Templates section is also hidden this phase (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- A Draft brought back from the archive is published with Publish: While a template is a Draft brought back from the archive, when the owner or a Legal Admin presses the button above it, the system shall show the button as Publish and offer Publish vN in the box, even when nothing has changed since its last published version, because a Draft is in use nowhere and becomes Published only through Publish.\n- The warning when one suggestion is waiting: While exactly one suggestion is waiting on the template, when the owner or a Legal Admin opens the Publish box, the system shall add \"1 suggested change is still waiting. It won't be in the published version.\".\n- The hover and box words for a Draft brought back from the archive: When the owner or a Legal Admin points at or presses Publish on a Draft that was published before it was archived, the system shall show the never-published hover \"Publish this template so people can create documents from it\" and the first-time box with the next number, \"Publish v4\" with \"Once v4 is published, everyone can use it in Intake and Use Template.\".\n\n**How to check it**\n1. Given \"Old MSA\" had v1 to v3 published, was archived, and Roger restored it; nobody has changed it since. When Roger, a Legal Admin, opens it, points at the button above it, presses it and presses Publish v4:\n   - the button reads Publish, not Published, and the box has a Publish v4 button\n   - under the recommended words, the hover reads \"Publish this template so people can create documents from it\" and the box \"Once v4 is published, everyone can use it in Intake and Use Template.\"\n   - \"v4 is published.\" shows, and \"Old MSA\" is Published at v4\n   - read back: Roger reloads the list on Published; \"Old MSA\" is in it, and Versions \u25b8 lists v1 to v4\n2. Given \"Mutual NDA\" is Published at v1, with changes since and one suggestion of Nora's waiting. When Ana, its owner, presses Publish:\n   - the box adds \"1 suggested change is still waiting. It won't be in the published version.\"\n   - read back: Ana presses Cancel, reloads the page and presses Publish again; the box reads the same\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load (feat.templates-library, dec.2026-11-29.templates-library-load-and-cost): 5 people at once; 50 calls a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-version-open-publish-box-edge` \u00b7 `part-3-templates/legal-template-version/open-publish-box.md`\nRules: `legal-template-version.open-publish-box.r.a-restored-draft-is-published-with-publish`, `legal-template-version.open-publish-box.r.one-suggestion-waiting-words`, `legal-template-version.open-publish-box.r.the-words-for-a-restored-draft`\nTargets: `target.templates-library-load`\n\nBook text version: dd895e651015\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-version-open-publish-box-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-version-open-publish-box-edge",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Publish | Publish box \u203a Publish v1 | Publish puts a template's latest version in use for new drafts",
+          "description": "**What is wrong today**\n- Nothing makes or saves a template version, no Publish vN box, no published vN Activity line. The only code is the hidden template page's Publish button, which sets the in-memory template's status to live and shows a toast; it makes no version, keeps the version number, saves nothing on a server and is lost on reload. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Publish a template, putting its latest version in use. The owner of a template, or a Legal Admin, presses **Publish** above the template; a small box says what publishing will do, and **Publish vN** in it puts the template's latest version in use and sets the template Published: from then on Intake and Use Template draft from it (legal-template.r.drafts-come-from-the-published-version). The latest version may be one Clavia saved when it changed the draft (legal-template-version.r.each-clavia-change-saves-a-version); when the draft holds no change since it, Publish makes no new number. When the draft holds changes no version has, typed by hand or made in Word, Publish makes the next number from it. Earlier versions stay in the history, read only (legal-template-version.r.every-published-version-is-kept-and-opens-read-only). Only accepted wording goes in; suggestions still waiting stay waiting and are named in the box. Since 27 Nov the only suggestions are the changes Word tracked, because someone turned on Word's own Track changes, whoever made them; nobody's change is a suggestion because they are an Editor (dec.2026-11-27.editors-edit-the-draft-directly). Whichever edit mode the company has set, Publish is offered: in Word mode, where the template's content is read only in Clavia, Publish still works in Clavia (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia), though not while someone has the template open in Word (legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft). A name another Published template already has is refused. An Archived template is never published. There is no approval in this version and no Unpublish (legal-template.r.there-is-no-unpublish). Nothing of it is built (`ours: no-code-yet`): today Publish sets a status in browser memory (legal-template.conflict.screens-read-another-store). Started from: screen.template-publish-box.publish.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load (feat.templates-library, dec.2026-11-29.templates-library-load-and-cost): 5 people at once; 50 calls a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-version-publish` \u00b7 `part-3-templates/legal-template-version/publish.md`\nRules: `legal-template-version.publish`\nTargets: `target.templates-library-load`\n\nBook text version: 1fa8b6a5a8f6\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-version-publish"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-version-publish",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Publish | Publish box \u203a Publish v1 | Publish refuses a taken name or Word in use, and never half lands",
+          "description": "**What is wrong today**\n- There is no publish call, so a lost answer is never looked for again; the toast says published at once. The only code is the hidden template page's Publish button, which sets the in-memory template's status to live and shows a toast; it makes no version, keeps the version number, saves nothing on a server and is lost on reload. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- Publish checks no name: two templates of one name can both be published. The only code is the hidden template page's Publish button, which sets the in-memory template's status to live and shows a toast; it makes no version, keeps the version number, saves nothing on a server and is lost on reload. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- A template has only live and draft states; there is no Archived state, so nothing refuses a publish of one. The only code is the hidden template page's Publish button, which sets the in-memory template's status to live and shows a toast; it makes no version, keeps the version number, saves nothing on a server and is lost on reload. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- There are no Clavia-saved versions, so changes typed by hand after one are never told apart. The only code is the hidden template page's Publish button, which sets the in-memory template's status to live and shows a toast; it makes no version, keeps the version number, saves nothing on a server and is lost on reload. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- No version is written from the draft at the press; only the status flips. The only code is the hidden template page's Publish button, which sets the in-memory template's status to live and shows a toast; it makes no version, keeps the version number, saves nothing on a server and is lost on reload. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- Publish makes no version and writes nothing stored: it sets only the in-memory status to live, so there is no two-part write to undo and no failure is ever said. The Templates section is also hidden this phase (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- There is no server write, so nothing makes one version of two publishes at once. The only code is the hidden template page's Publish button, which sets the in-memory template's status to live and shows a toast; it makes no version, keeps the version number, saves nothing on a server and is lost on reload. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- There is no server name check, so two same-name publishes at once are both let through. The only code is the hidden template page's Publish button, which sets the in-memory template's status to live and shows a toast; it makes no version, keeps the version number, saves nothing on a server and is lost on reload. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- There is no Word sync, so Word changes not yet back are never kept out of a version. The only code is the hidden template page's Publish button, which sets the in-memory template's status to live and shows a toast; it makes no version, keeps the version number, saves nothing on a server and is lost on reload. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- A lost answer looks again before it says nothing was made: If the answer to Publish vN is lost (a timeout, a 502 or a 504), then the system shall show that it is still publishing and read the template again for up to 30 seconds; when the version is there it shall show \"vN is published.\" as for an answer, and only when it is still not there shall it say the publish did not go through and leave the box open to try again.\n- A name another published template has is refused: If another Published template has the same name as this one, compared ignoring upper and lower case and spaces at the ends, then the system shall refuse the publish, change nothing, and say \"Another published template is called <name>. Rename this one before publishing.\"\n- An archived template is not published: If a publish arrives for a template that is Archived, then the system shall refuse it and change nothing; the template page of an Archived template shows no Publish button, and it is published again only after Restore brings it back as a Draft.\n- Changes by hand after the newest version Clavia saved: While the draft holds changes typed by hand, made in Word, accepted from a suggestion or written by Restore this version after the newest version Clavia saved, when the owner or a Legal Admin publishes, the system shall make the next number from the draft as it stands at the press, made by Publish, and put it in use, so the version Clavia saved stays in Versions \u25b8 and is never in use; the box reads \"Publish v7\" over Clavia's v6.\n- Publish takes the draft as it stands at the press: When the draft changes while the Publish box is open (someone types, Clavia changes it, a suggestion is accepted), the system shall publish the draft as it stands when Publish vN is pressed, the change included, and the box's version number and count of waiting suggestions shall be worked out again at the press.\n- The version and the status land together: If writing the version or setting the status fails part way, then the system shall undo the other, so the template never stands Published with no new version, nor holds a new version while still a Draft, and shall say the publish did not go through.\n- Two publishes pressed at once make one version: If two people press Publish on one template at the same moment, then the system shall make one version from the first, and the second shall find nothing changed since and make none.\n- Two templates with one name published at once: If two different templates with the same name are published at the same moment, so that neither is Published when the other's name check runs, then the system shall let only the first to land become Published and refuse the second with \"Another published template is called <name>. Rename this one before publishing.\", the name check and the status change landing as one step.\n- Publish is stopped while someone has the template open in Word: If the owner or a Legal Admin presses Publish while someone has the template open in Word, then the system shall stop the publish, make no version, and tell them that Word editing is still going on, as Intake stops a send for signature while a Word session is open (legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open); once the session closes and its changes are in the draft, Publish works.\n\n**How to check it**\n1. Given Grace presses Publish v1 on \"Mutual NDA\", and the answer times out while the write still runs. When the write lands 4 seconds later:\n   - the screen shows it is still publishing, finds v1 on its next read, and says \"v1 is published.\"\n   - read back: Versions \u25b8 lists one v1, not two\n2. Given \"Mutual NDA\" is Published; Nora's Draft is named \" mutual nda \". When Nora publishes her Draft:\n   - the message says \"Another published template is called Mutual NDA. Rename this one before publishing.\"\n   - her Draft stays a Draft at v1, with no version made and no Activity line\n3. Given \"Mutual NDA\" is Published, and Nora has renamed her Draft \"Mutual NDA (UK)\"; an Archived template is also called \"Mutual NDA (UK)\". When Nora publishes it:\n   - it is published as v1: the Archived template's name does not count\n   - read back: the Templates list shows \"Mutual NDA (UK)\" Published at v1\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load (feat.templates-library, dec.2026-11-29.templates-library-load-and-cost): 5 people at once; 50 calls a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-version-publish-edge` \u00b7 `part-3-templates/legal-template-version/publish.md`\nRules: `legal-template-version.publish.r.a-lost-answer-looks-again`, `legal-template-version.publish.r.a-taken-name-is-refused`, `legal-template-version.publish.r.an-archived-template-is-not-published`, `legal-template-version.publish.r.changes-by-hand-after-a-clavia-version`, `legal-template-version.publish.r.the-draft-as-it-stands-at-the-press`, `legal-template-version.publish.r.the-version-and-the-status-land-together`, `legal-template-version.publish.r.two-publishes-at-once-make-one-version`, `legal-template-version.publish.r.two-same-name-publishes-at-once`, `legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft`\nTargets: `target.templates-library-load`\n\nBook text version: 6441632b5e75\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-version-publish-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-version-publish-edge",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Templates library | Restore | Templates list \u203a Restore | An archived template can be restored, and always comes back a draft",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). There is no Archived status, so there is nothing to restore and no Restore control.\n\n**What it should do**\n- Restore an archived template as a draft. The owner of an Archived template, or a Legal Admin, restores it from the row \u22ef, from Name \u25be, or by picking Draft in the Status cell or the Status row of Details. It always comes back as a **Draft**, whatever it was before it was archived, and the message says \"<name> is restored as a draft.\" A restored template is offered nowhere until it is published again (legal-template-version.publish). Its versions, fields, comments, Activity and waiting suggestions are as the archive kept them (legal-template.archive.r.archive-keeps-versions-comments-and-activity). The message has no Undo. Clavia never restores a template (conv.template-drafting.r.never-publishes-or-manages-a-template). Nothing of it is built (`ours: no-code-yet`). Started from: screen.templates-list.row-restore, screen.template-page.restore, screen.templates-list.status-cell-option, screen.template-page.detail-status-option.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load (feat.templates-library, dec.2026-11-29.templates-library-load-and-cost): 5 people at once; 50 calls a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-restore` \u00b7 `part-3-templates/legal-template/restore.md`\nRules: `legal-template.restore`\nTargets: `target.templates-library-load`\n\nBook text version: 3ef382008d43\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-restore"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-restore",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates library | Restore | Templates list \u203a Restore | A restore of a template that is not archived changes nothing",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). There is no Archived status, so there is nothing to restore and no Restore control. There is no restore to refuse.\n\n**What it should do**\n- Only an Archived template is restored: If a restore arrives for a template that is not Archived (two people restored it at once, or a page still showed it Archived), then the system shall change nothing and write no Activity line, and the page shall show the template as it is now.\n\n**How to check it**\n1. Given \"Old MSA\" is Archived; Grace owns it and Roger is a Legal Admin. When both press Restore at once:\n   - \"Old MSA\" is a Draft, with one \"restored\" line in Activity\n   - the second restore changes nothing\n   - read back: Grace reopens Activity; it has one \"restored\" line, not two\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load (feat.templates-library, dec.2026-11-29.templates-library-load-and-cost): 5 people at once; 50 calls a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-restore-edge` \u00b7 `part-3-templates/legal-template/restore.md`\nRules: `legal-template.restore.r.only-an-archived-template-is-restored`\nTargets: `target.templates-library-load`\n\nBook text version: 7d43d959898f\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-restore-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-library:slice.legal-template-restore-edge",
+          "parent": "{{key:feature:feat.templates-library:feat.templates-library}}"
+        }
+      ]
+    }
+  }
+]

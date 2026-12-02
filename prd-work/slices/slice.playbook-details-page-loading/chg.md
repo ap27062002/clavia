@@ -21,7 +21,7 @@ page's circular loader. No backend change.
 | screen.playbook-details-page.k.before-first-answer | changed | screens/part-2-playbooks.md | says Opening the playbook…; why: d.01, t.01 |
 | obj-lb-playbook.r.a-link-opens-one-playbook | changed | part-2-playbooks/obj-lb-playbook/00-about.md | the wait's words, and gone waits for the reads; why: d.02, t.02 |
 | screen.playbook-chat-gate.k.before-first-answer | changed | screens/part-2-playbooks.md | one circular loader; why: d.03, t.03 |
-| screen.home-screen.k.before-first-answer | changed | screens/part-1-chat.md | one circular loader; why: d.04, t.04 |
+| screen.home-screen.k.before-first-answer | changed | screens/part-1-chat.md | one circular loader, and the app frame's loader says the same words on New Chat; why: d.04, t.04, LB-1363 |
 | screen.thread-screen.k.before-first-answer | changed | screens/part-1-chat.md | one circular loader; why: d.05, t.05 |
 | screen.request-page.ask-clavia | changed | screens/part-4-requests.md | the ask screen's wait; why: d.06, t.06 |
 | screen.playbook-details-page.k.loads-in-pieces | changed | screens/part-2-playbooks.md | says Opening the playbook…; why: d.01, t.01 |
@@ -65,3 +65,39 @@ sources:
 | screen.request-page.ask-clavia | Ask about <request key> (the placeholder) | the chat box at the bottom of the page | no action: since LB-81 it navigates to this request's own ask screen on Enter, carrying the typed words in the address, and starts no conversation on the master chat (chat-thread.start.r.a-request-page-ask-leaves-this-surface). While that screen's code loads it draws one circular loader in its middle. Then the typed words stand where the reply's thread will be, under the way back to the request, until the chat has started. The loader under the way back is for the address with no question and no conversation in it, while the request is read | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx "placeholder={`Ask about ${r.request_key}`}" · fe:clavia/intake/RequestPage.tsx "/ask?q=${encodeURIComponent(t)}" · fe:clavia/assistant/AskAboutRequest.tsx "<PageLoader label=" · fe:App.tsx "<Suspense fallback={<PageLoader label=" |
 
 The other rows are on their pages in this PR.
+
+## Round 2 (PR #789, 2026-11-20): one loading look, and the 5 PM answers of 17 Nov
+
+- word.ring: a page, a list, a table, a menu or Settings shows the ring with its words beside it
+  (q.loading-pages-and-tables, answer C); a busy button or an upload's thumbnail shows the ring alone.
+- The rows that said "the ring, read aloud as X" now say "the ring with the words X beside it"
+  (chat-thread History paging, the Intake list, the requester's request page, web review).
+- legal-request: five answered questions added (q.loading-upload-slow-line,
+  q.loading-cards-for-flows-not-built, q.loading-reading-card-close,
+  q.loading-words-while-a-file-opens, q.loading-pages-and-tables).
+- No row changed for LB-342 (Upload v<n> keeps its dialog open) or screen.login.continue (the pen):
+  the code keeps what the book says.
+
+## Round 3 (PR #789, 2026-11-28): every remaining wait, checked against the book
+
+- word.ring: a person's name that waits for the people list shows the ring with "Loading…", never —,
+  No owner or Unassigned (under q.loading-pages-and-tables, answer C: a table or page waits with words).
+  A count before its first answer shows the ring alone, except the Intake list's faint 0.
+- legal-request.r.the-intake-list-counts-what-the-server-counts is unchanged: the code had turned
+  Intake's first count into a ring, against the rule, and was put back to the faint 0.
+- legal-request: three open two-way questions, each recommending what is built:
+  q.loading-counts-before-their-answer, q.loading-download-toast, q.loading-share-title-before-the-name.
+  They run on their defaults until the PM answers.
+- The book missed these: round 3 was built from a code sweep before the rows were written. Written
+  here after a book-vs-code check found the Intake conflict.
+
+## Round 4 (LB-1363, 2026-11-29): the app frame's loader says the chat's words on New Chat
+
+- LB-1363 "New Chat shows two loading marks and the menu while it opens": the app frame draws first and its
+  own loader said Opening Clavia… on every route, so New Chat showed that name and then the chat's own
+  Opening the chat… on the same load. Engineering decided option A on 2026-11-29, no PM needed: the frame
+  keeps drawing first as the app frame, and its loader says Opening the chat… on New Chat's addresses (/ and
+  /chat) and Opening Clavia… elsewhere (dec.2026-11-29.new-chat-frame-loader-says-opening-the-chat).
+- screen.home-screen.k.before-first-answer now says the frame's loader says the same words on New Chat, so one
+  loader name shows throughout. The logged getSnapshot warning the ticket also names comes from the platform's
+  chat helper in a local build only, and is not this app's code.

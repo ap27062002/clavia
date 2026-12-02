@@ -18,8 +18,9 @@ export const samePicks = (a: { docId: string; v: number }[], b: { docId: string;
 export const WAIT = {
   // proto:src/modules-work.js compareInto: beat 1100, "Long contracts can take up to a minute."
   compare: { beatMs: 1100, slow: 'Long contracts can take up to a minute.' },
-  // the prototype's upload says "Scanned PDFs take longer to read."; a request takes only a
-  // .docx (dec.2026-10-30.documents-are-docx-only), so the upload says Compare's line instead
+  // proto:src/modules-work.js takeFile: beat 950. A request takes only a .docx
+  // (dec.2026-10-30.documents-are-docx-only), so the slow line is Compare's, which is true for a
+  // Word file (PM, LB-571 question 1, answer A)
   upload: { beatMs: 950, slow: 'Long contracts can take up to a minute.' },
   sign: { beatMs: 1000, slow: 'The e-sign provider is taking longer than usual.' },
   read: { beatMs: 900, slow: 'Attachments take longer to read.' },
@@ -40,14 +41,25 @@ export function pickedFor<F extends { size: number }>(files: readonly F[], rows:
   })
 }
 
+/** The uploaded rows, each named as the person named its picked file: the uploader's name has
+ *  "_" for each space, and Legal Document | Add titles a document from the name it is sent
+ *  (LB-1305). Only the name changes; the id, url and stored key stay the uploader's. */
+export function namedAsPicked<R extends { size: number; name: string }>(rows: readonly R[], files: readonly { size: number; name: string }[]): R[] {
+  const picks = pickedFor(files, rows)
+  return rows.map((row, i) => (picks[i] ? { ...row, name: picks[i].name } : row))
+}
+
 /** Why an upload failed, for the card's red step: the uploader's reason when it is a sentence;
  *  a bare error name ("SaveError") says nothing to a person. */
 export const uploadWhy = (error: string | undefined) => (error && /\s/.test(error.trim()) ? error : 'The upload did not finish. Try again.')
 
 /** A file put on the request as a new document: "Reading <side>’s <file>", the file and its
  *  size, then Uploading, Reading the document and Finding the parties, dates and governing law
- *  (proto:src/modules-work.js takeFile). `side` is the counterparty's first name, for their paper. */
-export function uploadDocWork(f: { name: string; size: number }, side: string | null, counterparty: string | null): Work {
+ *  (proto:src/modules-work.js takeFile). `side` is the counterparty's first name, for their paper.
+ *  The last step's result is the governing law, else the counterparty, as the prototype's
+ *  `law || r.counterparty`. Reading the document says the file's type: the prototype counts
+ *  paragraphs only once the file is read, and the app has not read it when the step ticks. */
+export function uploadDocWork(f: { name: string; size: number }, side: string | null, counterparty: string | null, law: string | null = null): Work {
   const kb = sizeSaid(f.size)
   return {
     title: `Reading ${side ? `${side}’s ` : ''}${bare(f.name)}`,
@@ -55,7 +67,7 @@ export function uploadDocWork(f: { name: string; size: number }, side: string | 
     steps: [
       { label: 'Uploading', meta: kb },
       { label: 'Reading the document', meta: (f.name.split('.').pop() ?? '').toUpperCase() || undefined },
-      { label: 'Finding the parties, dates and governing law', meta: counterparty || undefined },
+      { label: 'Finding the parties, dates and governing law', meta: law || counterparty || undefined },
     ],
   }
 }
@@ -144,6 +156,17 @@ export function readWork(r: {
   }
 }
 
+/** What legal needs, said for a request type (proto:src/intake-ai.js RQB_WHAT). */
+const WHAT: Record<string, string> = {
+  NDA: 'an NDA',
+  'Contract review': 'a contract reviewed',
+  Drafting: 'an agreement drafted',
+  Advice: 'an answer to a question',
+  Termination: 'an agreement ended',
+  Privacy: 'privacy terms agreed',
+  Signature: 'an agreement signed',
+}
+
 /** Submit with AI, while Clavia reads the first message and before the request has a type:
  *  Building your request (proto:src/intake-ai.js requestTurn). */
 export function buildWork(type: string | null): Work {
@@ -154,10 +177,15 @@ export function buildWork(type: string | null): Work {
       { label: 'Reading what you need' },
       // no placeholder word before the type is known (LB-610)
       { label: 'Working out the request type', meta: type || undefined },
-      { label: 'Checking what legal needs' },
+      { label: `Checking what legal needs${type && WHAT[type] ? ` for ${WHAT[type]}` : ''}` },
     ],
   }
 }
+
+/** The line under Submit's title: "<number> · from <person>", as the prototype's rqSubmit says
+ *  it. The number is known only once Create Request answers, so until then it is "from <person>". */
+export const submitSub = (number: string | null, from: string | null) =>
+  [number, from ? `from ${from}` : null].filter(Boolean).join(' · ') || undefined
 
 /** Submit with AI's Submit: "Sending <title> to legal", then Creating the request (with its
  *  number once given), Drafting from the <template> template when the request starts from one,
@@ -168,7 +196,7 @@ export function submitWork(r: { title: string | null; number: string | null; fro
   steps.push({ label: 'Telling you where to follow it' })
   return {
     title: `Sending ${r.title || 'your request'} to legal`,
-    sub: [r.number, r.from ? `from ${r.from}` : null].filter(Boolean).join(' · ') || undefined,
+    sub: submitSub(r.number, r.from),
     steps,
   }
 }

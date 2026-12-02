@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:skill.create-skill.r.upload-a-md-file.front-matter-with-no-description-fills-it",
+  "kind": "rule-differs",
+  "book_id": "skill.create-skill.r.upload-a-md-file",
+  "part": "part-9-settings",
+  "target_says": "take the name and the description from its front matter, or, with none, the name from the file name and the description from its first line of text; and if the file gives no name or no description, then the system shall open \"Create a skill\" filled with what it has instead",
+  "code_does": "skillFromFile falls back to the body's first line for the description and to the file name for the name even when the file HAS front matter, so a file whose front matter gives a name and no description is added at once instead of opening Create a skill with the name filled and the description empty (Atlas LB-1316, QA run 2026-11-28)",
+  "source": "fe:data/skills.ts \"description: parsed.description || firstLine.slice(0, 1024)\"",
+  "severity": "normal",
+  "slice": "slice.lb-1316-upload-md-no-description",
+  "feature": "feat.settings-app.scope.skills",
+  "level": "",
+  "status": "confirmed",
+  "reason": "read on main f4982109f 2026-11-29: skills.ts:126 takes the description from the body's first line whenever the front matter holds no description, and skills.ts:125 takes the name from the file name whenever the front matter holds no name; only parseSkillMarkdown's no-front-matter case (skills.ts:103) should fall back, as its own comment says",
+  "found_by": "lb-qa-run 2026-11-28 (qa.flow.settings-app.upload-md-with-a-name-and-no-description-opens-the-dialog)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

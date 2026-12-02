@@ -9,8 +9,9 @@ import { internals, unwrap } from './callable'
 import { SAVE_SETTINGS } from './callables'
 import { ENTITY } from './bindings'
 
-/** The settings fields the automation saves. */
-export type SettingsField = 'company' | 'fullName' | 'alias' | 'instructions'
+/** The settings fields the automation saves. `templateEditMode` (`word` or `clavia`) is the company's, a legal
+ *  admin's alone, and Word only while SharePoint is connected (LB-1545, legal-intake-settings.set-template-edit-mode). */
+export type SettingsField = 'company' | 'fullName' | 'alias' | 'instructions' | 'templateEditMode'
 
 const isSettingsRead = (key: readonly unknown[]) =>
   JSON.stringify(key).includes(`"object_type":"${ENTITY.legalIntakeSettings}"`)

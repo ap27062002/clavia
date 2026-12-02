@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.split-line-not-counted",
+  "kind": "rule-differs",
+  "book_id": "canvas.set-width.r.neither-side-may-be-squeezed-away",
+  "part": "part-1-chat",
+  "target_says": "keeping the canvas at least 380 pixels wide and leaving the conversation at least 360 pixels",
+  "code_does": "the limit leaves 360 for the conversation and the 7px split line together, so a drag far left (and the default width at 1024) leaves the conversation 353px (Atlas LB-1410, QA run 2026-11-28)",
+  "source": "fe:clavia/shared/splitDrag.ts \"Math.max(PANE_MIN, Math.min(right - x, hostWidth - PAGE_MIN))\"",
+  "severity": "normal",
+  "slice": "slice.chat-canvas-narrow-widths",
+  "feature": "feat.chat-canvas.scope.width",
+  "level": "",
+  "status": "confirmed",
+  "reason": "read on origin/main 2026-11-28: the pane is capped at the host width minus 360, and the host also holds the 7px split column; the default --artifact-w is min(70%, calc(100% - 360px)) with the same gap",
+  "found_by": "lb-qa-run 2026-11-28 (qa.access.chat-canvas.wide-window-limits-hold)",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:canvas.r.on-a-narrow-window-it-covers-the-conversation.two-tracks-for-three-columns",
+  "kind": "rule-differs",
+  "book_id": "canvas.r.on-a-narrow-window-it-covers-the-conversation",
+  "part": "part-1-chat",
+  "target_says": "give the canvas the whole main area and the conversation no width at all",
+  "code_does": "at 768 the grid gets two tracks while the panel sits in column 3, so an empty 227px implicit column shows and the panel is 485px (Atlas LB-1170, QA run 2026-11-28)",
+  "source": "fe:clavia/clavia.css \".main > .artifact-panel { grid-column: 3; }\"",
+  "severity": "normal",
+  "slice": "slice.chat-canvas-narrow-widths",
+  "feature": "feat.chat-canvas.scope.width",
+  "level": "",
+  "status": "confirmed",
+  "reason": "read on origin/main 2026-11-28: the max-width 1000px rule sets two tracks (0, 1fr) but .split is grid-column 2 and .artifact-panel grid-column 3, so the panel lands in an implicit auto column",
+  "found_by": "lb-qa-run 2026-11-28 (qa.ui.chat-canvas.canvas-narrow-1024-and-768)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

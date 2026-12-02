@@ -30,6 +30,8 @@ import PlannedPage from '@/clavia/shared/PlannedPage'
 import PageLoader from '@/clavia/shared/PageLoader'
 import WordPane from '@/word/WordPane'
 import SignedInPage from '@/word/SignedInPage'
+import GoogleDocsPane from '@/gdocs/GoogleDocsPane'
+import GoogleSignedInPage from '@/gdocs/signIn/GoogleSignedInPage'
 import OpeningPage from '@/routes/OpeningPage'
 import { WAITING_FOR } from '@/lib/waitingTab'
 import '@/clavia/theme.css'
@@ -64,6 +66,9 @@ const CompleteOAuthRoute = lazyWithReload(() =>
 // pane in a plain browser tab. Dev server only: in a build DEV is false, so the import and the
 // fake Word go away with it.
 const WordDevPage = import.meta.env.DEV ? lazyWithReload(() => import('@/word/dev/WordDevPage')) : null
+// The Google Docs test page (src/gdocs/dev, LB-1077): the sidebar beside an in-memory Google Doc.
+// Dev server only, as the Word one.
+const GoogleDocsDevPage = import.meta.env.DEV ? lazyWithReload(() => import('@/gdocs/dev/GoogleDocsDevPage')) : null
 
 // LB-462: one reload when a chunk named by an older build is gone (src/lib/lazyWithReload.ts).
 installStaleChunkReload()
@@ -144,6 +149,22 @@ export default function App() {
             />
           )}
           <Route path="/word/*" element={<WordPane />} />
+          {/* The Clavia sidebar in Google Docs (src/gdocs/README.md, LB-1077). Outside <Shell>, as
+              the Word pane: Google's sidebar frames these pages, and nothing there may link to the
+              rest of the app. GoogleDocsPane sends any /gdocs url it does not know back to /gdocs.
+              /gdocs/signed-in is the sign-in pop-up's last page, not the sidebar's. */}
+          <Route path="/gdocs/signed-in" element={<GoogleSignedInPage />} />
+          {GoogleDocsDevPage && (
+            <Route
+              path="/gdocs/dev"
+              element={
+                <Suspense fallback={null}>
+                  <GoogleDocsDevPage />
+                </Suspense>
+              }
+            />
+          )}
+          <Route path="/gdocs/*" element={<GoogleDocsPane />} />
           <Route
             element={
               <ThisPhaseOnly>
@@ -164,7 +185,7 @@ export default function App() {
             <Route
               path="/assistant"
               element={
-                <Suspense fallback={<div className="flex h-full items-center justify-center p-8">Opening the assistant…</div>}>
+                <Suspense fallback={<PageLoader label="Opening the assistant…" />}>
                   <AssistantScreen />
                 </Suspense>
               }

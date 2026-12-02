@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.settings.skills-search.escape-empties-the-box",
+  "kind": "rule-differs",
+  "book_id": "screen.settings.skills-search",
+  "part": "part-9-settings",
+  "target_says": "the search box filters the list as the person types; Escape empties the box",
+  "code_does": "the Settings modal takes Escape on the window before the box sees it, so Escape with words in the box closes all of Settings instead of emptying the box (Atlas LB-1407, QA run 2026-11-28)",
+  "source": "fe:clavia/settings/SkillsTab.tsx \"if (e.key === 'Escape' && query) {\"",
+  "severity": "normal",
+  "slice": "slice.settings-skills-search-escape",
+  "feature": "feat.settings-app.scope.skills",
+  "level": "",
+  "status": "confirmed",
+  "reason": "reproduced on the local dev server against QA, 2026-11-28: 'zzqx' in Search skills, Escape closed the Settings modal",
+  "found_by": "lb-qa-run 2026-11-28 (qa.ui.settings-app.keyboard-escape-empties-the-search)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

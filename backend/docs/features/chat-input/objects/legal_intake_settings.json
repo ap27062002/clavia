@@ -1,0 +1,950 @@
+{
+  "id": "legal_intake_settings",
+  "name": "Legal | Intake settings",
+  "version": 36,
+  "fields": [
+    "ack",
+    "ackText",
+    "ask",
+    "automationIds",
+    "channels",
+    "company",
+    "currency",
+    "cutoff",
+    "defaultDueIn",
+    "design",
+    "detailsByType",
+    "features",
+    "holidays",
+    "ignore",
+    "key",
+    "legalAccess",
+    "nextNumber",
+    "outlook",
+    "playbookSharing",
+    "portalBaseUrl",
+    "repository",
+    "sharepoint",
+    "signing",
+    "split",
+    "summaryModelId",
+    "timezone",
+    "updates",
+    "whoMayAsk",
+    "workingDays",
+    "templateEditMode",
+    "googleDrive",
+    "oneDrive",
+    "dropbox"
+  ],
+  "required": [],
+  "unmirroredFields": [],
+  "fieldDefinitions": {
+    "ack": {
+      "input": {
+        "filterable": true,
+        "sortable": true,
+        "title": "Acknowledge",
+        "type": "boolean"
+      },
+      "schema": {
+        "filterable": true,
+        "sortable": true,
+        "title": "Acknowledge",
+        "type": "boolean"
+      }
+    },
+    "ackText": {
+      "input": {
+        "format": "textarea",
+        "searchable": true,
+        "title": "Acknowledgement text",
+        "type": "string"
+      },
+      "schema": {
+        "format": "textarea",
+        "searchable": true,
+        "title": "Acknowledgement text",
+        "type": "string"
+      }
+    },
+    "ask": {
+      "input": {
+        "filterable": true,
+        "sortable": true,
+        "title": "Ask for missing details",
+        "type": "boolean"
+      },
+      "schema": {
+        "filterable": true,
+        "sortable": true,
+        "title": "Ask for missing details",
+        "type": "boolean"
+      }
+    },
+    "automationIds": {
+      "input": {
+        "additionalProperties": true,
+        "title": "Automation ids",
+        "type": "object"
+      },
+      "schema": {
+        "additionalProperties": true,
+        "title": "Automation ids",
+        "type": "object"
+      }
+    },
+    "channels": {
+      "input": {
+        "additionalProperties": true,
+        "description": "Where people raise requests outside the app, per channel",
+        "properties": {
+          "slack": {
+            "additionalProperties": true,
+            "description": "Clavia's Slack app: which channel is legal's own, and whether Clavia answers only when tagged",
+            "properties": {
+              "legalChannelId": {
+                "description": "Slack channel id (C...) of legal's own channel. Without onlyMentions, an untagged top-level message there is asked about (\"Was this for legal?\")",
+                "title": "Legal's own channel",
+                "type": "string"
+              },
+              "onlyMentions": {
+                "description": "On: Clavia answers only a message that tags it (and DMs), in every channel, legal's own too. Off or unset: an untagged top-level message in legal's own channel is answered too. An untagged thread reply never starts a turn; it is read as context when Clavia is next tagged",
+                "title": "Answer only when tagged",
+                "type": "boolean"
+              },
+              "appId": {
+                "type": "string",
+                "title": "Clavia's Slack app",
+                "description": "Slack app id (A...) of Clavia's own app, as Connect Slack saved it. With several Slack deployments of Clavia, its assignment messages and digests go out on the one that is this app"
+              },
+              "assignmentMessage": {
+                "type": "boolean",
+                "title": "Assignment message for everyone",
+                "description": "Rollout switch: false sends nobody the assignment message; on when unset. Goes once each person can turn theirs off on Clavia's Settings"
+              },
+              "dailyDigest": {
+                "type": "boolean",
+                "title": "Daily digest for everyone",
+                "description": "Rollout switch: false sends nobody the daily digest; on when unset. Goes once each person can turn theirs off on Clavia's Settings"
+              },
+              "notifyOnly": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Only these people",
+                "description": "Pilot: when set, only these user ids get the assignment message and the daily digest"
+              }
+            },
+            "title": "Slack",
+            "type": "object"
+          }
+        },
+        "title": "Channels",
+        "type": "object"
+      },
+      "schema": {
+        "additionalProperties": true,
+        "description": "Where people raise requests outside the app, per channel",
+        "properties": {
+          "slack": {
+            "additionalProperties": true,
+            "description": "Clavia's Slack app: which channel is legal's own, and whether Clavia answers only when tagged",
+            "properties": {
+              "legalChannelId": {
+                "description": "Slack channel id (C...) of legal's own channel. Without onlyMentions, an untagged top-level message there is asked about (\"Was this for legal?\")",
+                "title": "Legal's own channel",
+                "type": "string"
+              },
+              "onlyMentions": {
+                "description": "On: Clavia answers only a message that tags it (and DMs), in every channel, legal's own too. Off or unset: an untagged top-level message in legal's own channel is answered too. An untagged thread reply never starts a turn; it is read as context when Clavia is next tagged",
+                "title": "Answer only when tagged",
+                "type": "boolean"
+              },
+              "appId": {
+                "type": "string",
+                "title": "Clavia's Slack app",
+                "description": "Slack app id (A...) of Clavia's own app, as Connect Slack saved it. With several Slack deployments of Clavia, its assignment messages and digests go out on the one that is this app"
+              },
+              "assignmentMessage": {
+                "type": "boolean",
+                "title": "Assignment message for everyone",
+                "description": "Rollout switch: false sends nobody the assignment message; on when unset. Goes once each person can turn theirs off on Clavia's Settings"
+              },
+              "dailyDigest": {
+                "type": "boolean",
+                "title": "Daily digest for everyone",
+                "description": "Rollout switch: false sends nobody the daily digest; on when unset. Goes once each person can turn theirs off on Clavia's Settings"
+              },
+              "notifyOnly": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Only these people",
+                "description": "Pilot: when set, only these user ids get the assignment message and the daily digest"
+              }
+            },
+            "title": "Slack",
+            "type": "object"
+          }
+        },
+        "title": "Channels",
+        "type": "object"
+      }
+    },
+    "company": {
+      "input": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Company name",
+        "type": "string"
+      },
+      "schema": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Company name",
+        "type": "string"
+      }
+    },
+    "currency": {
+      "input": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Currency",
+        "type": "string"
+      },
+      "schema": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Currency",
+        "type": "string"
+      }
+    },
+    "cutoff": {
+      "input": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Cutoff (HH:MM)",
+        "type": "string"
+      },
+      "schema": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Cutoff (HH:MM)",
+        "type": "string"
+      }
+    },
+    "defaultDueIn": {
+      "input": {
+        "filterable": true,
+        "sortable": true,
+        "title": "Default due in working days",
+        "type": "integer"
+      },
+      "schema": {
+        "filterable": true,
+        "sortable": true,
+        "title": "Default due in working days",
+        "type": "integer"
+      }
+    },
+    "design": {
+      "input": {
+        "additionalProperties": true,
+        "title": "Settings window",
+        "type": "object"
+      },
+      "schema": {
+        "additionalProperties": true,
+        "title": "Settings window",
+        "type": "object"
+      }
+    },
+    "detailsByType": {
+      "input": {
+        "items": {
+          "additionalProperties": true,
+          "properties": {
+            "fields": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "title": "Type details",
+          "type": "object"
+        },
+        "title": "Details per type",
+        "type": "array"
+      },
+      "schema": {
+        "items": {
+          "additionalProperties": true,
+          "properties": {
+            "fields": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "title": "Type details",
+          "type": "object"
+        },
+        "title": "Details per type",
+        "type": "array"
+      }
+    },
+    "features": {
+      "input": {
+        "description": "Per-tenant switches for parts of the app that are not released everywhere yet. deployments: true shows Deployments in the account menu (LB-1048).",
+        "properties": {
+          "deployments": {
+            "title": "Deployments",
+            "type": "boolean"
+          }
+        },
+        "title": "Features",
+        "type": "object"
+      },
+      "schema": {
+        "description": "Per-tenant switches for parts of the app that are not released everywhere yet. deployments: true shows Deployments in the account menu (LB-1048).",
+        "properties": {
+          "deployments": {
+            "title": "Deployments",
+            "type": "boolean"
+          }
+        },
+        "title": "Features",
+        "type": "object"
+      }
+    },
+    "holidays": {
+      "input": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Holidays",
+        "type": "array"
+      },
+      "schema": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Holidays",
+        "type": "array"
+      }
+    },
+    "ignore": {
+      "input": {
+        "filterable": true,
+        "sortable": true,
+        "title": "Ignore non-asks",
+        "type": "boolean"
+      },
+      "schema": {
+        "filterable": true,
+        "sortable": true,
+        "title": "Ignore non-asks",
+        "type": "boolean"
+      }
+    },
+    "key": {
+      "input": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Key",
+        "type": "string",
+        "uniqueKey": true
+      },
+      "schema": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Key",
+        "type": "string",
+        "uniqueKey": true
+      }
+    },
+    "legalAccess": {
+      "input": {
+        "additionalProperties": true,
+        "description": "Who counts as legal on this tenant. Unset fields fall back to Orbit's ids.",
+        "properties": {
+          "adminRoleIds": {
+            "description": "App roles that count as a legal admin",
+            "items": {
+              "type": "string"
+            },
+            "title": "Admin roles",
+            "type": "array"
+          },
+          "applicationId": {
+            "description": "The Clavia app the roles below belong to",
+            "title": "Clavia app",
+            "type": "string"
+          },
+          "legalRoleIds": {
+            "description": "App roles that count as legal (the Legal role and the Admin roles)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Legal roles",
+            "type": "array"
+          },
+          "legalTeamId": {
+            "description": "The team whose members are the legal team",
+            "title": "Legal team",
+            "type": "string"
+          },
+          "teamAdminRoleId": {
+            "description": "The app role that, with the Legal team, makes someone a legal admin (assign, delete)",
+            "title": "Team admin role",
+            "type": "string"
+          }
+        },
+        "title": "Legal access",
+        "type": "object"
+      },
+      "schema": {
+        "additionalProperties": true,
+        "description": "Who counts as legal on this tenant. Unset fields fall back to Orbit's ids.",
+        "properties": {
+          "adminRoleIds": {
+            "description": "App roles that count as a legal admin",
+            "items": {
+              "type": "string"
+            },
+            "title": "Admin roles",
+            "type": "array"
+          },
+          "applicationId": {
+            "description": "The Clavia app the roles below belong to",
+            "title": "Clavia app",
+            "type": "string"
+          },
+          "legalRoleIds": {
+            "description": "App roles that count as legal (the Legal role and the Admin roles)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Legal roles",
+            "type": "array"
+          },
+          "legalTeamId": {
+            "description": "The team whose members are the legal team",
+            "title": "Legal team",
+            "type": "string"
+          },
+          "teamAdminRoleId": {
+            "description": "The app role that, with the Legal team, makes someone a legal admin (assign, delete)",
+            "title": "Team admin role",
+            "type": "string"
+          }
+        },
+        "title": "Legal access",
+        "type": "object"
+      }
+    },
+    "nextNumber": {
+      "input": {
+        "filterable": true,
+        "sortable": true,
+        "title": "Next request number",
+        "type": "integer"
+      },
+      "schema": {
+        "filterable": true,
+        "sortable": true,
+        "title": "Next request number",
+        "type": "integer"
+      }
+    },
+    "outlook": {
+      "input": {
+        "additionalProperties": true,
+        "description": "Email with Outlook: mode org (default) drafts in the one mailbox connectionId signs in to (mailbox, name); mode person drafts in each person's own mailbox, on their own Outlook connection",
+        "properties": {
+          "connectionId": {
+            "description": "org mode: the Outlook connection every draft is made on",
+            "title": "Connection",
+            "type": "string"
+          },
+          "mailbox": {
+            "description": "org mode: the address that connection signs in as",
+            "title": "Mailbox",
+            "type": "string"
+          },
+          "mode": {
+            "description": "org: the one connection below for everyone; person: each person connects their own Outlook",
+            "title": "Mode",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "title": "Outlook",
+        "type": "object"
+      },
+      "schema": {
+        "additionalProperties": true,
+        "description": "Email with Outlook: mode org (default) drafts in the one mailbox connectionId signs in to (mailbox, name); mode person drafts in each person's own mailbox, on their own Outlook connection",
+        "properties": {
+          "connectionId": {
+            "description": "org mode: the Outlook connection every draft is made on",
+            "title": "Connection",
+            "type": "string"
+          },
+          "mailbox": {
+            "description": "org mode: the address that connection signs in as",
+            "title": "Mailbox",
+            "type": "string"
+          },
+          "mode": {
+            "description": "org: the one connection below for everyone; person: each person connects their own Outlook",
+            "title": "Mode",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "title": "Outlook",
+        "type": "object"
+      }
+    },
+    "playbookSharing": {
+      "input": {
+        "additionalProperties": true,
+        "description": "The app's playbook sharing setting, the keys of sharingConfig.ts SharingConfig. The agent's playbook tools (Clavia | Read playbooks, Ask Clavia | Get playbook by name) read enableArtifactSharing: only false turns sharing off, and a missing field means on (LB-768).",
+        "properties": {
+          "enableArtifactSharing": {
+            "type": "boolean"
+          },
+          "publishDefaultScope": {
+            "type": "string"
+          },
+          "workspaceUserGroupId": {
+            "type": "string"
+          }
+        },
+        "title": "Playbook sharing",
+        "type": "object"
+      },
+      "schema": {
+        "additionalProperties": true,
+        "description": "The app's playbook sharing setting, the keys of sharingConfig.ts SharingConfig. The agent's playbook tools (Clavia | Read playbooks, Ask Clavia | Get playbook by name) read enableArtifactSharing: only false turns sharing off, and a missing field means on (LB-768).",
+        "properties": {
+          "enableArtifactSharing": {
+            "type": "boolean"
+          },
+          "publishDefaultScope": {
+            "type": "string"
+          },
+          "workspaceUserGroupId": {
+            "type": "string"
+          }
+        },
+        "title": "Playbook sharing",
+        "type": "object"
+      }
+    },
+    "portalBaseUrl": {
+      "input": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Portal base URL",
+        "type": "string"
+      },
+      "schema": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Portal base URL",
+        "type": "string"
+      }
+    },
+    "repository": {
+      "input": {
+        "additionalProperties": true,
+        "description": "The Repository's company connections, the ones its Upload menu offers: connections.sharepoint and connections.googleDrive, each a connection id",
+        "properties": {
+          "connections": {
+            "additionalProperties": true,
+            "properties": {
+              "googleDrive": {
+                "type": "string"
+              },
+              "sharepoint": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "title": "Repository",
+        "type": "object"
+      },
+      "schema": {
+        "additionalProperties": true,
+        "description": "The Repository's company connections, the ones its Upload menu offers: connections.sharepoint and connections.googleDrive, each a connection id",
+        "properties": {
+          "connections": {
+            "additionalProperties": true,
+            "properties": {
+              "googleDrive": {
+                "type": "string"
+              },
+              "sharepoint": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "title": "Repository",
+        "type": "object"
+      }
+    },
+    "sharepoint": {
+      "input": {
+        "additionalProperties": true,
+        "description": "Where Open in Word keeps a request's documents: {host, site, library}, and connectionId, the SharePoint connection its steps run on (else the one Legal Document | SharePoint was built with)",
+        "properties": {
+          "connectionId": {
+            "description": "The SharePoint connection Legal Document | SharePoint's steps run on (else the one it was built with)",
+            "title": "Connection",
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "library": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          }
+        },
+        "title": "SharePoint",
+        "type": "object"
+      },
+      "schema": {
+        "additionalProperties": true,
+        "description": "Where Open in Word keeps a request's documents: {host, site, library}, and connectionId, the SharePoint connection its steps run on (else the one Legal Document | SharePoint was built with)",
+        "properties": {
+          "connectionId": {
+            "description": "The SharePoint connection Legal Document | SharePoint's steps run on (else the one it was built with)",
+            "title": "Connection",
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "library": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          }
+        },
+        "title": "SharePoint",
+        "type": "object"
+      }
+    },
+    "signing": {
+      "input": {
+        "additionalProperties": true,
+        "description": "Signing: provider, levels, order, and docusign.connectionId, the DocuSign connection every DocuSign call runs on (else the tenant's only active one)",
+        "properties": {
+          "docusign": {
+            "additionalProperties": true,
+            "properties": {
+              "connectionId": {
+                "description": "The DocuSign connection Legal Intake | DocuSign runs every DocuSign call on (else the tenant's only active DocuSign connection)",
+                "title": "Connection",
+                "type": "string"
+              }
+            },
+            "title": "DocuSign",
+            "type": "object"
+          }
+        },
+        "title": "Signing",
+        "type": "object"
+      },
+      "schema": {
+        "additionalProperties": true,
+        "description": "Signing: provider, levels, order, and docusign.connectionId, the DocuSign connection every DocuSign call runs on (else the tenant's only active one)",
+        "properties": {
+          "docusign": {
+            "additionalProperties": true,
+            "properties": {
+              "connectionId": {
+                "description": "The DocuSign connection Legal Intake | DocuSign runs every DocuSign call on (else the tenant's only active DocuSign connection)",
+                "title": "Connection",
+                "type": "string"
+              }
+            },
+            "title": "DocuSign",
+            "type": "object"
+          }
+        },
+        "title": "Signing",
+        "type": "object"
+      }
+    },
+    "split": {
+      "input": {
+        "filterable": true,
+        "sortable": true,
+        "title": "Split asks",
+        "type": "boolean"
+      },
+      "schema": {
+        "filterable": true,
+        "sortable": true,
+        "title": "Split asks",
+        "type": "boolean"
+      }
+    },
+    "summaryModelId": {
+      "input": {
+        "description": "The model id Legal Intake | Refresh Summary calls for the request gist: a small, fast model row on this tenant.",
+        "title": "Summary model",
+        "type": "string"
+      },
+      "schema": {
+        "description": "The model id Legal Intake | Refresh Summary calls for the request gist: a small, fast model row on this tenant.",
+        "title": "Summary model",
+        "type": "string"
+      }
+    },
+    "timezone": {
+      "input": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Timezone",
+        "type": "string"
+      },
+      "schema": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Timezone",
+        "type": "string"
+      }
+    },
+    "updates": {
+      "input": {
+        "additionalProperties": true,
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "picked": {
+            "type": "boolean"
+          },
+          "waiting": {
+            "type": "boolean"
+          }
+        },
+        "title": "Status updates",
+        "type": "object"
+      },
+      "schema": {
+        "additionalProperties": true,
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "picked": {
+            "type": "boolean"
+          },
+          "waiting": {
+            "type": "boolean"
+          }
+        },
+        "title": "Status updates",
+        "type": "object"
+      }
+    },
+    "whoMayAsk": {
+      "input": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Who may ask",
+        "type": "string"
+      },
+      "schema": {
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "title": "Who may ask",
+        "type": "string"
+      }
+    },
+    "workingDays": {
+      "input": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Working days",
+        "type": "array"
+      },
+      "schema": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Working days",
+        "type": "array"
+      }
+    },
+    "templateEditMode": {
+      "input": {
+        "type": "string",
+        "title": "Where templates are edited",
+        "format": "single-select",
+        "oneOf": [
+          {
+            "const": "word",
+            "title": "Edit in Word"
+          },
+          {
+            "const": "clavia",
+            "title": "Edit in Clavia"
+          }
+        ],
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "description": "Settings > Templates: word or clavia for every template; empty reads as clavia. Word needs the SharePoint connection (sharepoint.connectionId)."
+      },
+      "schema": {
+        "type": "string",
+        "title": "Where templates are edited",
+        "format": "single-select",
+        "oneOf": [
+          {
+            "const": "word",
+            "title": "Edit in Word"
+          },
+          {
+            "const": "clavia",
+            "title": "Edit in Clavia"
+          }
+        ],
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "description": "Settings > Templates: word or clavia for every template; empty reads as clavia. Word needs the SharePoint connection (sharepoint.connectionId)."
+      }
+    },
+    "googleDrive": {
+      "input": {
+        "type": "object",
+        "title": "Google Drive",
+        "additionalProperties": true,
+        "description": "The organization's one Google Drive connection for the whole app (LB-1562, dec.2026-12-01.the-drives-are-the-organizations-connections): connectionId, set by an admin by hand. New Chat's + menu lists, browses and copies Google Drive files through it for every signed-in person.",
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "title": "Connection",
+            "description": "The Google Drive connection id the app reads through"
+          }
+        }
+      },
+      "schema": {
+        "type": "object",
+        "title": "Google Drive",
+        "additionalProperties": true,
+        "description": "The organization's one Google Drive connection for the whole app (LB-1562, dec.2026-12-01.the-drives-are-the-organizations-connections): connectionId, set by an admin by hand. New Chat's + menu lists, browses and copies Google Drive files through it for every signed-in person.",
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "title": "Connection",
+            "description": "The Google Drive connection id the app reads through"
+          }
+        }
+      }
+    },
+    "oneDrive": {
+      "input": {
+        "type": "object",
+        "title": "OneDrive",
+        "additionalProperties": true,
+        "description": "The organization's one OneDrive connection for the whole app (LB-1562, dec.2026-12-01.the-drives-are-the-organizations-connections): connectionId, set by an admin by hand. New Chat's + menu lists, browses and copies OneDrive files through it for every signed-in person.",
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "title": "Connection",
+            "description": "The OneDrive connection id the app reads through"
+          }
+        }
+      },
+      "schema": {
+        "type": "object",
+        "title": "OneDrive",
+        "additionalProperties": true,
+        "description": "The organization's one OneDrive connection for the whole app (LB-1562, dec.2026-12-01.the-drives-are-the-organizations-connections): connectionId, set by an admin by hand. New Chat's + menu lists, browses and copies OneDrive files through it for every signed-in person.",
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "title": "Connection",
+            "description": "The OneDrive connection id the app reads through"
+          }
+        }
+      }
+    },
+    "dropbox": {
+      "input": {
+        "type": "object",
+        "title": "Dropbox",
+        "additionalProperties": true,
+        "description": "The organization's one Dropbox connection for the whole app (LB-1562, dec.2026-12-01.the-drives-are-the-organizations-connections): connectionId, set by an admin by hand. New Chat's + menu lists, browses and copies Dropbox files through it for every signed-in person.",
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "title": "Connection",
+            "description": "The Dropbox connection id the app reads through"
+          }
+        }
+      },
+      "schema": {
+        "type": "object",
+        "title": "Dropbox",
+        "additionalProperties": true,
+        "description": "The organization's one Dropbox connection for the whole app (LB-1562, dec.2026-12-01.the-drives-are-the-organizations-connections): connectionId, set by an admin by hand. New Chat's + menu lists, browses and copies Dropbox files through it for every signed-in person.",
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "title": "Connection",
+            "description": "The Dropbox connection id the app reads through"
+          }
+        }
+      }
+    }
+  }
+}

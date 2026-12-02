@@ -14,13 +14,16 @@ import { lazyWithReload } from '@/lib/lazyWithReload'
 import { DocumentHostProvider } from '@/documentHost/context'
 import { useWordHost } from '@/word/useWordHost'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { LoaderCircle } from 'lucide-react'
 
-import { ClaviaQuill } from '@/clavia/Quill'
-import { BookOpenSolidIcon } from '@/ask/icons'
 import { useWordLiveSync } from '@/word/live/useWordLiveSync'
 
+import { WordTabBar } from './WordTabBar'
+
 import './word.css'
+import { RingWords } from '@/clavia/shared/Ring'
+
+// the tab bar has its own file, so the Google Docs sidebar takes it without the Word pane's Office code
+export { WordTabBar }
 
 // lazy: the copilot brings the platform's whole block runtime (see App.tsx)
 const AskScreen = lazyWithReload(() => import('@/ask/AskScreen'))
@@ -57,8 +60,8 @@ export function WordPaneScreen({ isPlaybook, onSwitch }: { isPlaybook: boolean; 
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         <Suspense
           fallback={
-            <div className="flex h-full items-center justify-center text-muted-foreground">
-              <LoaderCircle className="size-5 animate-spin" aria-label="Loading" />
+            <div className="flex h-full items-center justify-center">
+              <RingWords size="md" label="Loading…" />
             </div>
           }
         >
@@ -67,24 +70,5 @@ export function WordPaneScreen({ isPlaybook, onSwitch }: { isPlaybook: boolean; 
       </div>
       <WordTabBar isPlaybook={isPlaybook} onSwitch={onSwitch} />
     </DocumentHostProvider>
-  )
-}
-
-/**
- * The tab bar at the foot of the pane, as the UnifyApps add-in draws it (LB-245): a solid grey
- * open book for Playbook, the full green Clavia quill for Ask Clavia, each over its label.
- */
-export function WordTabBar({ isPlaybook, onSwitch }: { isPlaybook: boolean; onSwitch: (playbook: boolean) => void }) {
-  return (
-    <nav className="word-tabs" aria-label="Word pane">
-      <button type="button" className="word-tab" aria-current={isPlaybook ? 'page' : undefined} onClick={() => onSwitch(true)}>
-        <BookOpenSolidIcon className="word-tab-icon word-tab-book" />
-        <span>Playbook</span>
-      </button>
-      <button type="button" className="word-tab" aria-current={isPlaybook ? undefined : 'page'} onClick={() => onSwitch(false)}>
-        <ClaviaQuill tone="paper" className="word-tab-icon word-tab-quill" />
-        <span>Ask Clavia</span>
-      </button>
-    </nav>
   )
 }

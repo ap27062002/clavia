@@ -8,14 +8,13 @@
 // when it was taken, "Latest" on the newest. On the full page the owner reaches them from
 // the name menu; the header switcher is beside the chat, and for anyone who is not the owner,
 // and only once there are two versions to switch between. An older version is read-only; the
-// enterprise chat's says nothing more, as there. Here the owner is also told which version is on
-// screen, with Back to latest (PB-16).
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+// enterprise chat's says nothing more, as there; the latest is picked from the same list.
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { usePlaybookChatAccess } from '@/clavia/playbooks/usePlaybookChatAccess'
 import { canEdit, canSee, ENTITY, failureMessage, isLegalAdmin, isOwner, mayArchiveOrDeletePlaybook, mayPublishPlaybook, mayRestorePlaybook, sharingOn, useArchivePlaybook, useRefresh, useRestorePlaybookVersion, useSharingConfig, useSignedInUser } from '@/data'
-import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { useArtifactStore, type OpenArtifact } from '@/clavia/artifact/artifactStore'
 import { leadButton } from '@/clavia/artifact/viewers/leadButton'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
 import { BUBBLE, CLOSE_D, CONTRACT_D, EXPAND_D, Ic, PLAY, PlaybookMark } from '@/clavia/artifact/components/icons'
@@ -27,12 +26,13 @@ import { onVersion, openCount, PlaybookCommentButton, PlaybookCommentsPane, Sele
 import { usePlaybookComments } from '@/data/playbookComments'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
 import { deletePlaybook } from '@/clavia/playbooks/deletePlaybook'
-import { commentsBeside, playbookIsGone, snapshotClauseKeys, versionTimestamp, viewedVersionIndex } from '@/clavia/playbooks/playbookModel'
+import { commentsBeside, listedVersionNumber, playbookIsGone, snapshotClauseKeys, versionTimestamp, viewedVersionIndex, viewedVersionNumber } from '@/clavia/playbooks/playbookModel'
 import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
 import { VIEWING_COPY } from '@/clavia/playbooks/useClonePlaybook'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
 import PlaybookOpening, { openingShown } from '@/clavia/playbooks/PlaybookOpening'
+import { saveCanBeRetried } from '@/clavia/playbooks/saveFailureWords'
 import { archiveWords, NOT_CHANGED, oneAtATime, restoredVersionWords, titleMenuItems, unarchiveWords, type TitleMenuItem } from '@/clavia/playbooks/playbookTitleMenu'
 
 const PLACEHOLDER = 'Untitled playbook'
@@ -122,9 +122,9 @@ function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename
 /**
  * The versions, newest first (the enterprise chat's VersionMenu and VersionMenuRow): the
  * number; the version's own title; the day it was taken and the time, or "Latest" on the
- * newest. The one on screen is marked.
+ * newest, and who wrote it (obj-lb-playbook-version.f.author). The one on screen is marked.
  */
-function VersionRows({ versions, current, onPick, role }: { versions: PlaybookVersion[]; current: number; onPick: (i: number) => void; role?: 'menuitem' }) {
+export function VersionRows({ versions, current, onPick, role }: { versions: PlaybookVersion[]; current: number; onPick: (i: number) => void; role?: 'menuitem' }) {
   const last = versions.length - 1
   return (
     <>
@@ -140,6 +140,8 @@ function VersionRows({ versions, current, onPick, role }: { versions: PlaybookVe
                   {at?.date}
                   {at ? ' • ' : null}
                   {i === last ? <span className="ver-row-latest">Latest</span> : at?.time}
+                  {(at || i === last) && v.by ? ' • ' : null}
+                  {v.by}
                 </span>
               </span>
             </button>
@@ -261,6 +263,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const viewingDraft = current == null
   // only the owner, on the newest, edits; an older version is read-only
   const latest = owner && current === last
+  // the number a read-only canvas marks in its header: the version on screen, falling back to the
+  // same number the Playbooks list's Version cell shows, so the open playbook and its row agree
+  // (canvas.open-playbook.r.always-starts-at-the-latest-version, dec.2026-11-29.a-read-only-playbook-shows-its-version)
+  const readOnlyVersion = latest ? null : viewedVersionNumber({ index: current, versions, fallback: row ? listedVersionNumber(row) : 1 })
   // an archived playbook reads only, and Restore is the way back to work on it (PB-10)
   const archived = row?.status === 'archived'
   useEffect(() => {
@@ -309,9 +315,11 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const jumpTo = (key: string) =>
     document.querySelector(`.pbv-cl[data-id="${CSS.escape(key)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   // Send to Clavia: the owner's chat on this playbook, started with the thread as its brief —
-  // opening the chat, never a bare Legal Admin (`canOpenChat`)
+  // opening the chat, never a bare Legal Admin (`canOpenChat`). An archived playbook's chat takes
+  // no message at all (chat-thread.playbook-thread.r.an-archived-playbooks-chat-takes-no-message,
+  // LB-1359), so there is nothing to send a thread into and the control is not offered.
   const sendToClavia = (brief: string) => {
-    if (!canOpenChat) return
+    if (!canOpenChat || archived) return
     const route = `/chat/${playbookThread(pb)}`
     navigate(route, { state: { brief } })
     openArtifact(playbookArtifact(pb.id), { route })
@@ -330,25 +338,42 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   }
 
   // Rename saves once, and says so if it did not, with Retry (the enterprise chat's
-  // useRenameArtifact). An older version is never renamed.
+  // useRenameArtifact). An older version is never renamed. The header keeps the STORED name
+  // until the new one is saved, and Retry marks the name changed again so a rename is sent
+  // (obj-lb-playbook.rename.r.a-failed-rename-says-so, LB-1373).
+  const renameAttempt = useRef<{ typed: string; back: string } | null>(null)
   const saveRename = async () => {
     const failed = await saveNow()
-    if (!failed) return
+    if (!failed) {
+      renameAttempt.current = null
+      return
+    }
+    // a failed rename keeps the STORED name: the draft goes back to the name it had, so the
+    // header shows that one; what was typed is kept for Retry. Putting it back leaves nothing
+    // for the save to send, so the debounced pass that follows writes nothing.
+    const attempt = renameAttempt.current
+    if (attempt) change((p) => void (p.name = attempt.back))
     // this toast is the failure's one notice, not the save banner as well
     clearSaveError()
-    toast(RENAME_FAILED, { action: { label: 'Retry', onClick: () => void saveRename() } })
+    toast(RENAME_FAILED, { action: { label: 'Retry', onClick: () => retryRename() } })
+  }
+  // Retry puts the typed name back in the draft — which is what marks it changed, so the save
+  // sends the rename op — and saves again
+  const retryRename = () => {
+    const attempt = renameAttempt.current
+    if (!attempt) return
+    change((p) => void (p.name = attempt.typed))
+    void saveRename()
   }
   // only the newest is renamed: the name field is drawn for it alone
   const rename = (v: string) => {
+    renameAttempt.current = { typed: v, back: pb.name }
     change((p) => void (p.name = v))
     void saveRename()
   }
 
   const doClose = () => {
-    close()
-    // the link page's Back returns to the list that opened it; its Home to the start
-    if (open.page) navigate(open.fromList ? '/playbooks' : '/')
-    else if (open.fromList) navigate('/playbooks')
+    closeTo(open, close, navigate)
   }
   // the conversation it is edited in, with the playbook docked beside it — the
   // editor goes along, because the turn writes through this panel's save path. Opening the
@@ -541,8 +566,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const switcher = versions.length >= 2 && !open.published && (!full || !owner)
 
   const lead = leadButton(open)
-  // the line or lines under the header: a failed save, the version on screen, an archive
-  const banner = !!saveError || viewingOld || archived
+  // the line or lines under the header: a failed save, an archive. An older version shows no
+  // banner, no way back and no restore beside it (canvas.set-version.r.an-older-version-is-read-only),
+  // so an archived playbook's band shows on its latest only, as before
+  const banner = !!saveError || (archived && !viewingOld)
 
   return (
     <div className="deck-view" data-kind="playbook" data-banner={String(banner)} data-in={afterOpening ? 'none' : undefined}>
@@ -551,15 +578,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
           {/* Home or Back on the link page, Back to Playbooks over the list (`leadButton`) */}
           {lead && (
             <button className="pbv-back" type="button" aria-label={lead.label} title={lead.label} onClick={doClose}>
-              {lead.icon === 'home' ? (
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M2.5 7.2 8 2.8l5.5 4.4V13a.8.8 0 0 1-.8.8H9.6V10H6.4v3.8H3.3a.8.8 0 0 1-.8-.8z" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M10 3.5 5.5 8l4.5 4.5" />
-                </svg>
-              )}
+              <LeadIcon icon={lead.icon} />
             </button>
           )}
           {/* the artifact's mark beside its name, on the link page and beside a chat */}
@@ -579,7 +598,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
                 aria-haspopup="menu"
                 onClick={(e) => {
                   e.stopPropagation()
-                  setPop({ kind: 'title', anchor: e.currentTarget })
+                  // the press that opened the title menu is the press that closes it
+                  // (chat-thread.r.the-name-menu-closes-on-a-second-press)
+                  const el = e.currentTarget
+                  setPop((p) => (p?.kind === 'title' && p.anchor === el ? null : { kind: 'title', anchor: el }))
                 }}
               >
                 <span className="deck-title-name">{pb.name || PLACEHOLDER}</span>
@@ -598,7 +620,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
           {full && canOpenChat && !renaming && (
             // an archived playbook is restored before it is worked on (PB-10)
             !archived && (
-            <button className="xp-btn xp-edit" type="button" onClick={editWithChat}>
+            // its hint, as the book has it (chat-thread.playbook-thread.t.edit-with-chat)
+            <button className="xp-btn xp-edit" type="button" title="Open the conversation and change this" onClick={editWithChat}>
               <span className="xp-lock" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: BUBBLE }} />
               </span>
@@ -627,6 +650,15 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               <span className="ver-tag">v{versions[current ?? last]?.number ?? (current ?? last) + 1}</span>
               <span className="caret" aria-hidden="true" />
             </button>
+          )}
+          {/* a read-only canvas marks the version it is reading, the number the Playbooks list's
+              Version cell shows for this playbook; the owner's own canvas shows none, since the
+              newest is what they edit (canvas.open-playbook.r.always-starts-at-the-latest-version,
+              dec.2026-11-29.a-read-only-playbook-shows-its-version) */}
+          {!switcher && readOnlyVersion != null && (
+            <span className="ver-mark" data-version-mark="">
+              <span className="ver-tag">v{readOnlyVersion}</span>
+            </span>
           )}
           {/* the document bar's Comment button; anyone who can see it comments (LB-267) */}
           {row && (
@@ -681,19 +713,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         <div className="deck-banners">
           {saveError && (
             <div className="ver-banner" role="alert">
-              <span className="ver-banner-t">{saveError} Your changes are still on screen — edit again to retry.</span>
-            </div>
-          )}
-          {/* an older version says which one it is, with the way back to the playbook (PB-16) */}
-          {viewingOld && (
-            <div className="ver-banner" role="status">
               <span className="ver-banner-t">
-                <b>Viewing v{versions[current ?? last]?.number ?? (current ?? last) + 1}</b> · read-only
-              </span>
-              <span className="ver-banner-a">
-                <button className="btn" type="button" onClick={() => setVersion(null)}>
-                  Back to latest
-                </button>
+                {saveError}
+                {saveCanBeRetried(saveError) ? ' Your changes are still on screen — edit again to retry.' : ''}
               </span>
             </div>
           )}
@@ -732,8 +754,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
             version={viewVersion}
             newest={viewNewest}
             // gates Send to Clavia, which opens the playbook's own chat — never a bare Legal
-            // Admin (`canOpenChat`)
-            isOwner={canOpenChat}
+            // Admin (`canOpenChat`), and never on an archived playbook, whose chat takes no
+            // message (LB-1359)
+            isOwner={canOpenChat && !archived}
             editing={editable}
             draft={commentDraft}
             onDraft={setCommentDraft}
@@ -781,7 +804,7 @@ export default function PlaybookArtifactLive({ entityId: playbookKey }: { entity
   const chat = usePlaybookChatAccess(row, playbookKey, me.userId)
 
   if (error) {
-    return <div className="pbv-gone">This playbook could not be loaded. Check your connection and try again.</div>
+    return <PlaybookGone>This playbook could not be loaded. Check your connection and try again.</PlaybookGone>
   }
   // a playbook this person may not see is not shown, however they got here (the app's
   // rule: see `@/data/playbookAccess`); a Legal Admin sees every playbook
@@ -789,19 +812,75 @@ export default function PlaybookArtifactLive({ entityId: playbookKey }: { entity
   // nothing of the playbook shows until it is known whether this person may see it: drawn
   // while their chat rights load, a playbook they may not see flashed before the block
   if (playbook && (me.loading || (row && chat.loading))) {
-    return <PlaybookOpening>Opening the playbook…</PlaybookOpening>
+    return <PlaybookOpening closable>Opening the playbook…</PlaybookOpening>
   }
   if (playbook && row && !canSee(row, { userId: me.userId, admin: isLegalAdmin(me), chat: chat.rights })) {
     return <ArtifactBlocked kind="access" />
   }
   if (playbook && me.loading) {
-    return <PlaybookOpening>Opening the playbook…</PlaybookOpening>
+    return <PlaybookOpening closable>Opening the playbook…</PlaybookOpening>
   }
   if (playbook) {
     return <PlaybookArtifact key={playbookKey} pb={playbook} editor={editor} />
   }
   if (!playbookIsGone({ loading, row })) {
-    return <PlaybookOpening>Opening the playbook…</PlaybookOpening>
+    return <PlaybookOpening closable>Opening the playbook…</PlaybookOpening>
   }
-  return <div className="pbv-gone">This playbook no longer exists.</div>
+  return <PlaybookGone>This playbook no longer exists.</PlaybookGone>
+}
+
+/** Close the canvas, and leave the page it was opened on: a playbook opened full screen — from a
+ *  list or from its link — goes back to the Playbooks list, and so does the canvas over the list;
+ *  one beside a chat goes nowhere (canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list). */
+export function closeTo(open: Pick<OpenArtifact, 'page' | 'fromList'>, close: () => void, navigate: (to: string) => void) {
+  close()
+  if (open.page || open.fromList) navigate('/playbooks')
+}
+
+function LeadIcon({ icon }: { icon: 'home' | 'back' }) {
+  return icon === 'home' ? (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2.5 7.2 8 2.8l5.5 4.4V13a.8.8 0 0 1-.8.8H9.6V10H6.4v3.8H3.3a.8.8 0 0 1-.8-.8z" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+/**
+ * The words for a playbook that is gone or could not be read, inside the canvas's own header, so
+ * the page always has its way out: Back to Playbooks (Back or Home on the link page) and Close,
+ * as on any open playbook (canvas.close, LB-1151). The canvas still stays open on its handle until
+ * the person leaves (canvas.r.the-frame-never-checks-what-it-points-at).
+ */
+function PlaybookGone({ children }: { children: ReactNode }) {
+  const open = useArtifactStore((s) => s.open)
+  const navigate = useNavigate()
+  if (!open) return <div className="pbv-gone">{children}</div>
+  const lead = leadButton(open)
+  const doClose = () => closeTo(open, useArtifactStore.getState().close, navigate)
+  return (
+    <div className="deck-view" data-kind="playbook">
+      <header className="deck-top">
+        <div className="deck-top-lead">
+          {lead && (
+            <button className="pbv-back" type="button" aria-label={lead.label} title={lead.label} onClick={doClose}>
+              <LeadIcon icon={lead.icon} />
+            </button>
+          )}
+        </div>
+        <div className="deck-top-l" />
+        <div className="deck-top-actions">
+          {!open.page && (
+            <button className="icon-btn icon-btn-canvas" type="button" aria-label="Close" title="Close" onClick={doClose}>
+              <Ic d={CLOSE_D} />
+            </button>
+          )}
+        </div>
+      </header>
+      <div className="pbv-gone">{children}</div>
+    </div>
+  )
 }

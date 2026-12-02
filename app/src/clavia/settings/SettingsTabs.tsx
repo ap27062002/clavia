@@ -1,12 +1,14 @@
 // Three of the four tabs of the settings modal (LB-780, feat.settings-app), drawn as the enterprise
 // chat app draws them; Skills is in SkillsTab.tsx. General saves (LB-629): the profile on the
 // person's own row, the company name for a legal admin. Connectors shows each connection's real
-// state: SharePoint and DocuSign are the organization's, Outlook each person's own, whose Connect
-// opens the platform's connect page (dec.2026-11-16.connector-levels). Download, on the Add-In card,
+// state: SharePoint, Google Drive, OneDrive, Dropbox and DocuSign are the organization's, Outlook each
+// person's own, whose Connect opens the platform's connect page (dec.2026-11-16.connector-levels,
+// dec.2026-12-01.the-drives-are-the-organizations-connections). Download, on the Add-In card,
 // saves the Word add-in's manifest for this app's address (addInDownload.ts), with no backend.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { RingNote, RingWords } from '@/clavia/shared/Ring'
 import { ADD_IN_TEXT, canMakeAddInFile, downloadAddInFile } from './addInDownload'
-import { useCompanyName } from '@/data/intakeRecords'
+import { useCompanyName, useIntakeSettings } from '@/data/intakeRecords'
 import { useSaveProfileField, useUserProfile } from '@/data/userProfile'
 import { useSaveSettingsField } from '@/data/saveSettings'
 import { isLegalAdmin } from '@/data/members'
@@ -17,6 +19,7 @@ import { useOrganizationConnections } from '@/data/organizationConnections'
 import { OUTLOOK_APP_NAME } from '@/data/ownConnection'
 import { useOwnConnection } from '@/clavia/shared/useOwnConnection'
 import { useSettingsModal } from '@/clavia/settings/settingsStore'
+import TemplateEditModeSection from '@/clavia/templates/settings/TemplateEditModeSection'
 
 const CDN = 'https://assets.unifyapps.com/images'
 
@@ -102,6 +105,7 @@ function useSavedBox<F extends string>(field: F, stored: string, save: (field: F
 
 export function GeneralTab({ name }: { name: string }) {
   const company = useCompanyName()
+  const companyLoading = useIntakeSettings().loading
   const { profile, loading } = useUserProfile()
   const save = useSaveProfileField()
   const fullName = useSavedBox('fullName', profile.fullName, save)
@@ -118,6 +122,12 @@ export function GeneralTab({ name }: { name: string }) {
     <div className="sm-general">
       <section className="sm-sec">
         <h2 className="sm-sec-t">Profile</h2>
+        {/* the profile still on its first read: the ring and its words, not empty boxes (LB-571) */}
+        {loading ? (
+          <div className="sm-sec-b">
+            <RingNote label="Loading your profile…" />
+          </div>
+        ) : (
         <div className="sm-sec-b">
           <div className="sm-row">
             <span className="sm-row-l">Avatar</span>
@@ -161,6 +171,7 @@ export function GeneralTab({ name }: { name: string }) {
             </p>
           )}
         </div>
+        )}
       </section>
 
       {/* the company name, saved by Legal Intake | Save Settings (LB-629) */}
@@ -168,7 +179,7 @@ export function GeneralTab({ name }: { name: string }) {
         <h2 className="sm-sec-t is-strong">Workspace</h2>
         <div className="sm-rows">
           <Row label="Company name" htmlFor="sm-company">
-            <TextBox id="sm-company" placeholder="Enter company name" disabled={!admin} {...companyBox} />
+            {companyLoading ? <RingWords label="Loading…" /> : <TextBox id="sm-company" placeholder="Enter company name" disabled={!admin} {...companyBox} />}
           </Row>
           {companyBox.failed && (
             <p className="sm-error" role="alert">
@@ -177,11 +188,14 @@ export function GeneralTab({ name }: { name: string }) {
           )}
         </div>
       </section>
+
+      {/* where templates are edited (legal-intake-settings.set-template-edit-mode) */}
+      <TemplateEditModeSection />
     </div>
   )
 }
 
-// SharePoint and DocuSign are the organization's connections, Outlook each person's own
+// SharePoint, the three drives and DocuSign are the organization's connections, Outlook each person's own
 // (feat.settings-app.scope.connectors, dec.2026-11-16.connector-levels); the rules are in
 // data/connectors.ts
 function ConnectorStatus({ state, onConnect }: { state: ConnectorState; onConnect?: () => void }) {
@@ -198,7 +212,7 @@ function ConnectorStatus({ state, onConnect }: { state: ConnectorState; onConnec
       </button>
     )
   if (state === 'ask-admin') return <span className="sm-conn-state">{CONNECTOR_TEXT.notConnected}</span>
-  if (state === 'loading') return <span className="sm-conn-spin" role="status" aria-label={CONNECTOR_TEXT.checking} />
+  if (state === 'loading') return <RingWords label={CONNECTOR_TEXT.checking} />
   return null
 }
 
@@ -211,7 +225,7 @@ export function ConnectorsTab() {
   const organization = useOrganizationConnections(true)
   const outlook = useOwnConnection(OUTLOOK_APP_NAME, true)
   const stateOf = (key: ConnectorKey): ConnectorState => (key === 'outlook' ? personState(outlook.own) : organizationState(key, organization))
-  // Connect SharePoint elsewhere in the app opens this tab on SharePoint's row
+  // Connect SharePoint, or Connect <drive> in the + menu, opens this tab on that row
   const pointAt = useSettingsModal((s) => s.row)
   const pointed = useRef<HTMLLIElement>(null)
   useEffect(() => {

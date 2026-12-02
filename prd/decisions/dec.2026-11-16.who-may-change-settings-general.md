@@ -49,7 +49,7 @@ name box should not even be editable, and should be disabled (prd-work/pm/reques
 This brings back the PM's answer of 2026-11-03, that legal admins edit the name in Settings › General,
 and ends the 2026-11-14 decision that no screen edits it for now. The server checks the same Legal team
 and Admin role as the other legal-admin saves
-(be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Only a legal admin can change the company name. Nothing was saved.").
+(be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "Only a legal admin can change the company name. Nothing was saved.").
 Each person's profile is their own, as in the enterprise chat app: the row id is taken from the
 signed-in session on the server
-(be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Refuse a guest or a run with no real signed-in user").
+(be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "Refuse a guest or a run with no real signed-in user").

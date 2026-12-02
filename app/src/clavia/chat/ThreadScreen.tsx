@@ -2,6 +2,7 @@
 // with its menu, what the chat has cost, Share, then the turns — the person's
 // bubbles, and the assistant's trace, answer, cites, card, actions and
 // suggestions — with the composer docked under them.
+import { RingWords } from '@/clavia/shared/Ring'
 import { downloadSentFile, fileGlyph, fileTypeName, isShownImage, previewKindOf, sentFilesLayout, type ComposerExtra, type PreviewKind, type SentFile } from '@/data/composerAttachments'
 import '@/clavia/chat/sent-files.css'
 import { Fragment, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -33,6 +34,8 @@ import word from '@/clavia/icons/brand/word.svg'
 // A playbook's chat is the Clavia agent, lazy for the same reason as /assistant.
 const PlaybookAgentThread = lazyWithReload(() => import('@/clavia/playbooks/PlaybookAgentThread'))
 const PlaybookChatGate = lazyWithReload(() => import('@/clavia/playbooks/PlaybookChatGate'))
+const TemplateChatThread = lazyWithReload(() => import('@/clavia/templates/chat/TemplateChatThread'))
+const TemplateServerThread = lazyWithReload(() => import('@/clavia/templates/chat/TemplateServerThread'))
 
 /** The cost dial: a ring filled toward the $5 a chat gets, coloured by band. */
 /* an artifact a viewer can show opens beside the conversation; anything else goes to its page */
@@ -104,13 +107,14 @@ function BotTurn({ m, onAsk, openMenu, agent }: { m: BotMessage; onAsk: (t: stri
     <div className="msg msg-bot">
       {m.steps.length > 0 && (
         <div className="trace-host">
-          <Trace steps={m.steps} open={open} busy={!!m.thinking} onToggle={setTraceOpen} seenCount={seen.current} />
+          <Trace steps={m.steps} open={open} busy={!!m.thinking} onToggle={setTraceOpen} seenCount={seen.current} kind={m.trace} />
         </div>
       )}
       {m.text && (
         <>
           <Prose text={m.text} cites={m.cites} onCite={onCite} />
           {m.artifact && <ArtifactCard a={m.artifact} />}
+          {m.more?.map((a) => <ArtifactCard key={a.href} a={a} />)}
           {/* not while the reply is still coming, as the block holds its footer back */}
           {!m.thinking && <div className="msg-acts">
             <button className="cost-chip" type="button" data-band={costBand(costOf(m))} title="What this turn cost">
@@ -221,7 +225,14 @@ function SentFiles({ files }: { files: NonNullable<UserMessage['files']> }) {
         })}
       </div>
       {open && (
-        <Suspense fallback={null}>
+        // the viewer's code is still loading: the ring and words over the page (LB-571)
+        <Suspense
+          fallback={
+            <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'grid', placeItems: 'center' }}>
+              <RingWords size="md" label="Opening the file…" />
+            </div>
+          }
+        >
           <MediaViewer file={open.file} kind={open.kind} onClose={() => setOpen(undefined)} />
         </Suspense>
       )}
@@ -313,7 +324,7 @@ function Turn({ m, onAsk, openMenu, agent }: { m: Message; onAsk: (t: string) =>
   return m.role === 'user' ? <UserTurn m={m} agent={agent} /> : <BotTurn m={m} onAsk={onAsk} openMenu={openMenu} agent={agent} />
 }
 
-function Title({ thread, openMenu, chatCase }: { thread: Thread; openMenu: (a: HTMLElement, items: MenuEntry[]) => void; chatCase?: CaseControls }) {
+function Title({ thread, toggleMenu, chatCase }: { thread: Thread; toggleMenu: (a: HTMLElement, items: MenuEntry[]) => void; chatCase?: CaseControls }) {
   const rename = useChatStore((s) => s.rename)
   const remove = useChatStore((s) => s.remove)
   const navigate = useNavigate()
@@ -329,7 +340,9 @@ function Title({ thread, openMenu, chatCase }: { thread: Thread; openMenu: (a: H
         aria-haspopup="menu"
         onClick={(e) => {
           e.stopPropagation()
-          openMenu(e.currentTarget, [
+          // the press that opened the name menu is the press that closes it
+          // (chat-thread.r.the-name-menu-closes-on-a-second-press)
+          toggleMenu(e.currentTarget, [
             chatCase
               ? { label: chatCase.pinned ? 'Unpin' : 'Pin', icon: 'pin', keyHint: 'P', run: chatCase.togglePin }
               : // a chat with no messages is not saved anywhere yet: there is nothing to pin
@@ -406,6 +419,21 @@ export default function ThreadScreen() {
         </PlaybookChatGate>
       </Suspense>
     )
+  // a Templates flow's chat with Clavia on the server (Upload, Extract, Describe, Edit with Chat on a server template,
+  // LB-1556): the copilot answers it, area F draws its cards
+  if (threadId?.startsWith('tpl-ses-'))
+    return (
+      <Suspense fallback={<PageLoader label="Opening this chat…" />}>
+        <TemplateServerThread key={threadId} threadId={threadId} />
+      </Suspense>
+    )
+  // a Templates flow's chat the app answers itself (Edit with Chat on a template only the in-memory store holds)
+  if (threadId?.startsWith('tpl-chat-'))
+    return (
+      <Suspense fallback={<PageLoader label="Opening this chat…" />}>
+        <TemplateChatThread key={threadId} threadId={threadId} />
+      </Suspense>
+    )
   return <StoreThread key={threadId} threadId={threadId} />
 }
 
@@ -480,6 +508,10 @@ export function ThreadView({
   const top = useRef<HTMLDivElement>(null)
   const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuEntry[] } | null>(null)
   const openMenu = (anchor: HTMLElement, items: MenuEntry[]) => setMenu({ anchor, items })
+  // the name's own press closes the menu it opened, while openMenu still opens the More menu and
+  // a reply's menu unconditionally (chat-thread.r.the-name-menu-closes-on-a-second-press)
+  const toggleMenu = (anchor: HTMLElement, items: MenuEntry[]) =>
+    setMenu((m) => (m?.anchor === anchor ? null : { anchor, items }))
   const closeMenu = useCallback(() => setMenu(null), [])
   // follow the conversation only while the reader is at its foot
   const atFoot = useRef(true)
@@ -545,7 +577,7 @@ export function ThreadView({
   return (
     <div className="thread">
       <header className="thread-head">
-        <Title key={thread.id} thread={thread} openMenu={openMenu} chatCase={chatCase} />
+        <Title key={thread.id} thread={thread} toggleMenu={toggleMenu} chatCase={chatCase} />
         <div className="presence" />
         <div className="thread-cost">
           <CostButton total={total} />
@@ -623,11 +655,14 @@ export function ThreadView({
             <Composer
               key={thread.id}
               mini
+              surface="thread"
               ariaLabel="Write a message"
               placeholder="Write a message…"
               generating={agent?.generating}
               onStop={agent?.onStop}
               copilot={agent?.agentId ? { agentId: agent.agentId } : undefined}
+              // the conversation's people head the @ menu (chat-thread.tag-in-an-ask)
+              caseId={chatCase?.caseId}
               onSend={(t, extra) => {
                 if (busy) {
                   toast('Clavia is still answering — send that once it lands.')
