@@ -1,0 +1,30 @@
+{
+ "slice": "slice.lb-1779-new-upload-line-no-word-files",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-02T06:38:26Z",
+ "seeds": [
+  "screen.templates-list.new-upload",
+  "feat.template-upload.scope.dialog"
+ ],
+ "rows": [
+  {
+   "id": "feat.template-upload.scope.dialog",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-template-upload.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.templates-list.new-upload",
+   "kind": "control",
+   "page": "screens/part-3-templates.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
