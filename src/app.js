@@ -56,12 +56,14 @@ const USER = {
 
 /* Skills is off for now (15 Oct): out of the rail, and #skills goes home. Set true to bring it back. */
 const SHOW_SKILLS = false;
+/* Agents is off for now (2 Dec): out of the rail; the view and #agents still work. Set true to bring it back. */
+const SHOW_AGENTS = false;
 const NAV = [
   { id: 'home',      label: 'New Chat', icon: 'plus', primary: true },
   { id: 'playbooks', label: 'Playbooks',   icon: 'playbooks' },
   { id: 'templates', label: 'Templates',   icon: 'templates' },
   { id: 'intake',    label: typeof INTAKE_NAME !== 'undefined' ? INTAKE_NAME : 'Requests',    icon: 'intake' },     // what the business asks legal for; to be defined
-  { id: 'agents',    label: 'Agents',      icon: 'agents' },     // to be defined (15 Oct): the nav item and an empty page for now
+  ...(SHOW_AGENTS ? [{ id: 'agents',    label: 'Agents',      icon: 'agents' }] : []),     // to be defined (15 Oct); off for now (2 Dec)
   { id: 'vault',     label: 'Repository',  icon: 'repository' },   // the Repository prototype took Vault's place (22 Oct); repository.js
   { id: 'tables',    label: 'Review Tables', icon: 'tables' },  // the Review Tables design, in a frame (29 Nov); review-tables.js
   ...(SHOW_SKILLS ? [{ id: 'skills',    label: 'Skills',      icon: 'skills' }] : []),      // how we do a piece of work, written down once (skills.js); off for now
