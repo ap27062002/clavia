@@ -7,7 +7,7 @@ GOAL: Fix the review findings.
 READ: each finding's file and line; the prd/ rows of the ticket.
 DO:
 1. Sandbox rules 7 and 8.
-2. No findings: change nothing and answer {"summary":"no findings to fix","fixed":[],"notFixed":[],"stop":false}.
+2. IF there are no findings: change nothing and answer {"summary":"no findings to fix","fixed":[],"notFixed":[],"stop":false}.
 3. Fix every blocker and every major.
    Fix a minor too, unless it is outside the ticket. Then put it in notFixed with why.
 4. Build only what the book says. Keep the diff to the ask.

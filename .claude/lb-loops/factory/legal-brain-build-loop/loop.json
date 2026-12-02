@@ -311,7 +311,7 @@
               "evidence"
             ]
           },
-          "with": "Loop legal-brain-build-loop, step \"decide\". Open .claude/lb-loops/steps/build/decide.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: key {{input.key}}, kind {{input.kind}}, change {{input.change}}. Task: {{task}}\nParent plan: {{steps.parent_plan.output}}",
+          "with": "Loop legal-brain-build-loop, step \"decide\". Open .claude/lb-loops/steps/build/decide.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: key {{input.key}}, kind {{input.kind}}, change {{input.change}}. Task: {{task}}\nParent plan: {{steps.parent_plan.output}}\nEarlier PRs for this ticket: {{steps.prior_prs.output.prs}}",
           "tools": {
             "mode": "read-only"
           },

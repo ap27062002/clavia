@@ -15,11 +15,11 @@ THE CHECKOUT (Rebuild from FACTS gives base, baseSha, kind, conflicts):
 - `.loop/checks.sh` runs them again.
 
 DO, in this order:
-0. Sign in first (kind "ui" only).
+0. Sign in first (kind "ui" only, and only when step 3 will open the browser: read step 3's skip rule first).
    a. Pick the user by the `pick` rule of `.claude/lb-loops/qa-users.json`.
       Read who_may of the ticket's action quickly (`grep -rn "<book id>" prd | head`).
       No who_may: qaUser from FACTS.
-   b. Never use `hk` / `lb-qa-lawyer` (locked). For a lawyer use `lb-qa-lawyer-2`.
+   b. A user marked "locked" in qa-users.json: use its "fallback" instead.
    c. Before any command that can run past 120 s or in the background, run ONE Bash command with secrets `["<secret>"]`:
       `. .loop/env.sh; node .claude/lb-loops/scripts/pw-login.mjs <secret>` (sandbox rule 12a). Once, not per check.
 1. Understand. Read:
@@ -47,6 +47,13 @@ DO, in this order:
       Poll `tail -3 .loop/checks-agent.log` once a minute until `exit=`. Then read `.loop/checks.json`.
    conflictsResolved: true only when committed, one commit, no marker. No conflicts: null.
 3. Screen. Kind "ui" only. Book-only and backend PRs: no browser.
+   SKIP the browser when ALL three hold (the build loop already checked this PR on screen):
+   - the PR head from FACTS starts with `chore/loop-`;
+   - Rebuild conflicts lists no file under app/;
+   - this prints nothing (the base did not change the PR's app files since the PR was made):
+     `git diff --name-only "$(git merge-base origin/<base> origin/<head>)" origin/<base> -- $(grep '^app/' .loop/pr-files.txt)`
+   Then put in checked: "screen: skipped, checked on screen by the build loop; base did not touch its app files".
+   Any one does not hold, or the grep finds no app/ file: do the screen check below.
    a. Start the dev server: `bash .loop/dev.sh <route>`.
    b. Check the ticket's expected result end to end on the changed screen(s), with
       `node .claude/lb-loops/scripts/pw-check.mjs <secret> <route> <name> [--wait "<text>"] [--steps .loop/steps/<name>.mjs]`.
