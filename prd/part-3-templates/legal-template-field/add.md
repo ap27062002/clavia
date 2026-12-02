@@ -372,7 +372,7 @@ None: adding a field reaches no wait state, and nobody has a template open in Wo
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template-field.add.t.create-row | screen.template-page.field-list-create | Create “<words>” | makes a field of those words and its placeholder at the cursor, for the owner, a Legal Admin or an Editor alike | legal-template-field.add.r.the-field-list-opens-on-a-bracket | n/a: no code yet |
-| legal-template-field.add.t.hint | screen.template-page.hint | Type [Field name] anywhere to add a placeholder. | typing a name in any of the design's bracket styles makes the placeholder and the field | legal-template-field.add.r.a-closing-bracket-makes-the-placeholder | n/a: no code yet |
+| legal-template-field.add.t.hint | screen.template-page.hint | Type [Field name] anywhere to add a placeholder. | removed on 2026-12-03 (dec.2026-12-03.template-page-has-no-typing-hint): never shown; typing a name in any of the design's bracket styles still makes the placeholder and the field | legal-template-field.add.r.a-closing-bracket-makes-the-placeholder | n/a: no code yet |
 
 ## 8. Open questions
 

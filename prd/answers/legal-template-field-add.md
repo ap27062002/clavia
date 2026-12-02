@@ -131,7 +131,7 @@ History types it writes, and the triggers that listen to them:
 ## 8. Where the screen says something else
 
 - screen.template-page.field-list-create shows: Create “<words>”. What really happens: makes a field of those words and its placeholder at the cursor, for the owner, a Legal Admin or an Editor alike (rule [legal-template-field.add.r.the-field-list-opens-on-a-bracket](../part-3-templates/legal-template-field/add.md)).
-- screen.template-page.hint shows: Type [Field name] anywhere to add a placeholder.. What really happens: typing a name in any of the design's bracket styles makes the placeholder and the field (rule [legal-template-field.add.r.a-closing-bracket-makes-the-placeholder](../part-3-templates/legal-template-field/add.md)).
+- screen.template-page.hint shows: Type [Field name] anywhere to add a placeholder.. What really happens: removed on 2026-12-03 (dec.2026-12-03.template-page-has-no-typing-hint): never shown; typing a name in any of the design's bracket styles still makes the placeholder and the field (rule [legal-template-field.add.r.a-closing-bracket-makes-the-placeholder](../part-3-templates/legal-template-field/add.md)).
 
 ## 9. Rules on other pages that decide part of this
 

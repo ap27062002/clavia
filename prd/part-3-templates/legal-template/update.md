@@ -174,7 +174,7 @@ below, removed). Until 2026-12-03 a suggested change could still come from Word'
 mode; templates have no Open in Word since then (dec.2026-12-03.templates-have-no-open-in-word), so nothing
 makes one, and whether suggestions leave Templates is q.legal-template-suggestions-with-no-source.
 
-#### legal-template.update.r.tracked-changes-in-the-clavia-editor · Tracked changes in Clavia's editor
+#### legal-template.update.r.tracked-changes-in-the-clavia-editor · (removed) Tracked changes in Clavia's editor
 **While** the company edits templates in Clavia and a person who may change the draft has turned on Track changes in Clavia's editor, **when** they change the wording, **the system shall** keep each change as a waiting suggestion of theirs (legal-template-suggestion.create), shown as Word shows a tracked change, for the owner or a Legal Admin to accept or reject in Clavia.
 
 ```rule

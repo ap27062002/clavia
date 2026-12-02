@@ -464,7 +464,7 @@ proof: none
 ```
 
 #### legal-template-field.r.a-selected-field-lights-every-place · A selected field lights every place it is used
-**When** a person clicks a field's row in the Fields tab, **the system shall** select the field, light every place it is used, make the hint read "[Name] is used in N places" with "k of N" and ↑ ↓ to step through the places, and unselect it on × "Done (Esc)" or Escape.
+**When** a person clicks a field's row in the Fields tab, **the system shall** select the field, light every place it is used, show the strip above the wording, which is hidden while no field is selected (no typing hint since dec.2026-12-03.template-page-has-no-typing-hint), reading "[Name] is used in N places" with "k of N" and ↑ ↓ to step through the places, and unselect it on × "Done (Esc)" or Escape.
 
 ```rule
 id: legal-template-field.r.a-selected-field-lights-every-place
@@ -491,8 +491,8 @@ given:
   - [Customer] is used in 4 places
 when: Roger clicks Customer in Fields, presses ↓ twice, then Escape
 then:
-  - all four places light, the hint reads "[Customer] is used in 4 places" and "1 of 4", then "3 of 4"
-  - Escape unselects it and the hint goes back to its first words
+  - all four places light, the strip above the wording reads "[Customer] is used in 4 places" and "1 of 4", then "3 of 4"
+  - Escape unselects it and the strip above the wording hides again
 proof: none
 ```
 

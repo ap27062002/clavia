@@ -1290,7 +1290,7 @@
 - proof.tp-a-restore-while-someone-is-in-word-syncs-into-the-open-file · stale · not run · screen not run, run not run, stored not run
 - proof.tp-a-restore-while-someone-types-in-clavia-shows-the-restored-draft-to-everyone · stale · not run · screen not run
 - proof.tp-a-save-that-fails-leaves-the-draft-and-suggestions-as-they-were · agreed · not run · screen not run, stored not run
-- proof.tp-a-selected-field-lights-every-place-and-steps-k-of-n · agreed · not run · screen not run
+- proof.tp-a-selected-field-lights-every-place-and-steps-k-of-n · stale · not run · screen not run
 - proof.tp-a-style-pick-restyles-every-placeholder-in-the-wording-and-the-downloaded-docx · agreed · not run · screen not run, run not run, stored not run
 - proof.tp-an-archived-template-takes-no-change-of-any-kind-and-the-server-refuses · agreed · not run · screen not run, api not run, stored not run
 - proof.tp-an-editor-adds-a-field-straight-in-the-draft-and-a-commenters-bracket-goes-nowhere · agreed · not run · screen not run, api not run, stored not run
@@ -1541,7 +1541,7 @@
 - proof.template-page-has-its-own-address-a-hidden-draft-says-ask-the-owner · agreed · not run · screen not run
 - proof.template-page-loads-in-pieces-and-a-failed-read-tries-again · draft · not run · screen not run
 - proof.template-page-side-panel-tabs-and-one-side-open · stale · not run · screen not run
-- proof.template-page-the-hint-hides-for-good-for-that-person · agreed · not run · screen not run, stored not run
+- proof.template-page-the-hint-hides-for-good-for-that-person · stale · not run · screen not run, stored not run
 - proof.template-page-the-owner-never-changes · agreed · not run · screen not run, stored not run
 - proof.template-page-the-type-is-one-of-the-contract-types · agreed · not run · screen not run
 - proof.template-share-on-a-template-deleted-while-the-dialog-is-open · agreed · not run · api not run, screen not run, stored not run

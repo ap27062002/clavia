@@ -1362,6 +1362,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The column menu has Verify all in this column](decisions/dec.2026-12-02.verify-all-in-this-column.md) | dec.2026-12-02.verify-all-in-this-column | decision | agreed | 0 | 0 | 0 |
 | [Web search and Deep research reach the agent, and the tick stays on after a send](decisions/dec.2026-12-02.web-search-and-deep-research-reach-the-agent.md) | dec.2026-12-02.web-search-and-deep-research-reach-the-agent | decision | agreed | 0 | 0 | 0 |
 | [Any template chat can make several templates; changes go to the template open beside the chat](decisions/dec.2026-12-03.several-templates-in-any-template-chat.md) | dec.2026-12-03.several-templates-in-any-template-chat | decision | agreed | 0 | 0 | 0 |
+| [The template page shows no typing hint; the strip above the wording shows only for a selected field](decisions/dec.2026-12-03.template-page-has-no-typing-hint.md) | dec.2026-12-03.template-page-has-no-typing-hint | decision | agreed | 0 | 0 | 0 |
 | [Templates have no Open in Word; a template is edited only in Clavia](decisions/dec.2026-12-03.templates-have-no-open-in-word.md) | dec.2026-12-03.templates-have-no-open-in-word | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

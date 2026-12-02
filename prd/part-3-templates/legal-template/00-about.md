@@ -2758,8 +2758,8 @@ then:
 proof: none
 ```
 
-#### legal-template.r.the-hint-hides-for-good-for-that-person · The hint hides for good, for that person
-**When** a person presses × on the hint "Type [Field name] anywhere to add a placeholder." above the wording, **the system shall** hide it for good for that person, on every template and on any device, keeping the choice on the server, and keep showing it to everyone else.
+#### legal-template.r.the-hint-hides-for-good-for-that-person · (removed) The hint hides for good, for that person
+Removed on 2026-12-03 by dec.2026-12-03.template-page-has-no-typing-hint: the template page shows no typing hint, so there is nothing to hide. As it was: **When** a person presses × on the hint "Type [Field name] anywhere to add a placeholder." above the wording, **the system shall** hide it for good for that person, on every template and on any device, keeping the choice on the server, and keep showing it to everyone else.
 
 ```rule
 id: legal-template.r.the-hint-hides-for-good-for-that-person
@@ -2767,8 +2767,8 @@ ears: event
 uses: []
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.template-page-has-no-typing-hint
 questions: []
 examples: [legal-template.x.roger-hides-the-hint]
 sources:
