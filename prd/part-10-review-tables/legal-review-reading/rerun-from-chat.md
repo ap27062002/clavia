@@ -119,7 +119,7 @@ sources:
 ```
 
 An answer edited by hand is verified by that edit (legal-review-answer.edit), so while it stays verified it is
-replaced too. The tick in Edit column is legal-review-column.edit.r.reread-the-verified-answers-too.
+replaced too. The tick in Edit question is legal-review-column.edit.r.reread-the-verified-answers-too.
 
 #### legal-review-reading.rerun-from-chat.r.who-may-rerun-from-chat · Who may re-run from the chat
 **If** a person who may not re-run asks for it (a Review person beyond one answer of their own rows, or anyone while the table is archived), **then the system shall** have Clavia read nothing and say who can, in the words of conv.review-table-chat for that role; the server refuses the call.

@@ -25,8 +25,11 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Every way of New Review Table ends on the Create page: an ask box with chips above its text for what was chosen (a
-template, documents from the Repository, files added). Send is on once there is text or a chip. Send opens a new chat
+New review table › Start from a template ends on the Create page, titled New review table: an ask box with chips
+above its text for what was chosen (the template, documents from the Repository, files added), its + menu and Send
+(dec.2026-12-02.new-review-table-has-two-ways). Start in chat no longer comes here: it opens the question-first Start in
+chat page (legal-review-chat.send-from-the-question-page), and Start from the Repository is no longer a way to start.
+Send is on once there is text or a chip. Send opens a new chat
 with the person's words as its first message, or words made for them when there are chips only, and starts the table
 start that fits: documents sent (legal-review-table.start-from-sent-documents), a search when there are words only
 (legal-review-table.search-for-documents), or a template (legal-review-table.start-from-a-template). Leaving the page
@@ -115,7 +118,7 @@ sources:
 ```
 
 #### legal-review-chat.send-from-the-create-page.r.send-opens-a-new-chat · Which table start the send begins
-**When** the new chat's first message is sent, **the system shall** start the table start that fits what was sent: documents added, in the words or as chips, start legal-review-table.start-from-sent-documents (Start in chat with documents, and Start from the Repository, whose chosen documents become the rows); words only start legal-review-table.search-for-documents, which searches the Repository and asks with its card; a template chip, or a template named in the words ("use my NDA renewal template"), starts legal-review-table.start-from-a-template, whose columns come first; a template with documents does both, the template's columns first; **if** that start is refused or fails, the chat stays with the first message, Clavia says I couldn't set up the table. with Try again, and the draft is cleared, since the message was sent.
+**When** the new chat's first message is sent, **the system shall** start the table start that fits what was sent: documents added on the Create page, in the words or as chips (files, or N documents from the Repository from its + menu), start legal-review-table.start-from-sent-documents; words only start legal-review-table.search-for-documents, which searches the Repository and asks with its card; a template chip, or a template named in the words ("use my NDA renewal template"), starts legal-review-table.start-from-a-template, whose columns come first; a template with documents does both, the template's columns first; **if** that start is refused or fails, the chat stays with the first message, Clavia says I couldn't set up the table. with Try again, and the draft is cleared, since the message was sent.
 
 ```rule
 id: legal-review-chat.send-from-the-create-page.r.send-opens-a-new-chat
@@ -124,10 +127,12 @@ uses: [chat-turn.f.files, chat-turn.f.text]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.new-review-table-has-two-ways
 questions: []
 examples: [legal-review-chat.send-from-the-create-page.x.chips-only, legal-review-chat.send-from-the-create-page.x.words-and-files, legal-review-chat.send-from-the-create-page.x.words-only]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "Start from a template keeps the Create page ("
+  - pm:request-2026-12-02-review-tables-new-design.md "Start from the Repository goes too, because Start in chat already searches every source."
   - pm:request-2026-11-30-review-tables.md "- Send opens a new chat (A9.2):"
   - pm:request-2026-11-30-review-tables.md "- A template named in the words ("
   - pm:request-2026-11-30-review-tables.md "- P11 A Create review table page (design coming): ask box "
@@ -183,7 +188,7 @@ rules: [legal-review-chat.send-from-the-create-page.r.send-opens-new-chat-person
 case: happy path
 states: []
 given:
-  - Matt Rivera added 6 PDFs from his computer on the Create page
+  - Matt Rivera picked Start from a template, took the template's chip off, and added 6 PDFs from his computer on the Create page
 when: Matt types "find the notice period and governing law" and presses Send
 then:
   - a new chat opens with his words and the 6 files as its first message; a 6-row table opens beside it with Notice period and Governing law
@@ -197,7 +202,7 @@ rules: [legal-review-chat.send-from-the-create-page.r.send-opens-a-new-chat]
 case: happy path
 states: []
 given:
-  - no chip is on the Create page
+  - Grace took the template's chip off the Create page, so no chip is on it
 when: Grace types "all our DPAs" and presses Send
 then:
   - Clavia searches the Repository and asks Put these documents in a review table? before any table is made (legal-review-table.search-for-documents)

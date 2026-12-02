@@ -21,8 +21,9 @@ Each line names where its words come from. The action's own page is [part-10-rev
 ## 1. What it does
 
 Since chg.2026-11-30.split-start-from-a-search, this page holds the half of legal-review-table.start-from-a-search that runs when a
-Legal person's words are sent with no documents attached: on Home, in a chat, or from the Create page's Start in
-chat with words only (legal-review-chat.send-from-the-create-page starts it). Clavia reads the words as a search
+Legal person's words are sent with no documents attached: on Home, in a chat, or from the Create page with words only
+and no chip (legal-review-chat.send-from-the-create-page starts it). A question asked on the Start in chat page is read
+the same way, over every source, by legal-review-table.start-from-a-question. Clavia reads the words as a search
 (a type, counterparties, a date window, clause topics), searches the Repository, which holds signed documents
 only, names the chat from the search, and says what it found, or that it found nothing, or too many. The question
 card that then asks whether to put the found documents in a review table, its two answers, the table made, and a

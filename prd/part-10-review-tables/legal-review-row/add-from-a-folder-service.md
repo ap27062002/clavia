@@ -3,10 +3,10 @@ id: legal-review-row.add-from-a-folder-service
 kind: action
 thing: legal-review-row
 verb: create
-title: Add files or a folder to a review table from SharePoint or Google Drive
+title: Add files or a folder to a review table from SharePoint, Google Drive, OneDrive or Dropbox
 feature: feat.review-table-documents.scope.pickers
 who_may: [actor.legal-admin, actor.lawyer]
-started_from: [screen.review-add-files-menu.sharepoint, screen.review-add-files-menu.google-drive]
+started_from: [screen.review-add-files-menu.sharepoint, screen.review-add-files-menu.google-drive, screen.review-add-files-menu.onedrive, screen.review-add-files-menu.dropbox]
 started_by: []
 touches: [legal-review-row.l.table, legal-review-row.l.watched-folder, legal-review-watched-folder.l.table, legal-review-reading.l.rows]
 writes_fields: [legal-review-row.f.table, legal-review-row.f.name, legal-review-row.f.file, legal-review-row.f.file-kind, legal-review-row.f.source, legal-review-row.f.watched-folder, legal-review-row.f.folder-item, legal-review-row.f.file-version, legal-review-row.f.position, legal-review-watched-folder.f.table, legal-review-watched-folder.f.provider, legal-review-watched-folder.f.folder, legal-review-watched-folder.f.watching]
@@ -18,36 +18,40 @@ status: draft
 old_ids: [legal-review-row.add-from-a-folder-service.r.only-what-the-connection-may-read -> legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read]
 ---
 
-# Add files or a folder to a review table from SharePoint or Google Drive
+# Add files or a folder to a review table from SharePoint, Google Drive, OneDrive or Dropbox
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-review-row-add-from-a-folder-service.md](../../answers/legal-review-row-add-from-a-folder-service.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
 <!-- made by build.py: end -->
 
 ## 1. What it does
-The owner, an Edit person or a Legal Admin picks SharePoint or Google Drive under Add files. The
-provider's own picker opens (actor.sharepoint-picker, actor.google-drive-picker), through the
-company's one connection (dec.2026-11-12.one-company-connection). Picked files become rows at the end
+The owner, an Edit person or a Legal Admin picks SharePoint, Google Drive, OneDrive or Dropbox under Add files
+(OneDrive and Dropbox since dec.2026-12-02.add-files-has-seven-ways). Each opens the provider's own picker
+(actor.sharepoint-picker, actor.google-drive-picker, actor.onedrive-picker, actor.dropbox-picker), through the
+company's one connection (dec.2026-11-12.one-company-connection; for OneDrive and Dropbox,
+dec.2026-12-01.the-drives-are-the-organizations-connections). Picked files become rows at the end
 of the table, as any add does (legal-review-row.add-as-rows). A picked folder adds every PDF, DOC and DOCX in
-it, and the table then watches that folder (legal-review-watched-folder). With no company connection
-the item shows, off. Nothing of it is built (`ours: no-code-yet`).
+it, and the table then watches the folder, from any of the four (legal-review-watched-folder; OneDrive and Dropbox
+since dec.2026-12-02.onedrive-and-dropbox-folders-are-watched). With no company connection each of the four items shows, off, reading Connect … in Settings, and
+each picker shows only what the person may read themselves, signed in to the provider's picker (dec.2026-12-02.onedrive-and-dropbox-show-only-what-the-person-may-read). Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
-#### legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker · SharePoint and Google Drive open their own picker
-**When** a person who may add documents picks SharePoint or Google Drive under Add files, **the system shall** open that provider's own picker through the company's connection, where files, a folder, or both may be picked, and make a row of each picked PDF, DOC and DOCX at the end of the table, after which the add goes on as legal-review-row.add-as-rows.r.every-existing-column-read-new-rows says.
+#### legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker · SharePoint, Google Drive, OneDrive and Dropbox each open their own picker
+**When** a person who may add documents picks SharePoint, Google Drive, OneDrive or Dropbox under Add files, **the system shall** open that provider's own picker through the company's connection, where files, a folder, or both may be picked, and make a row of each picked PDF, DOC and DOCX at the end of the table, after which the add goes on as legal-review-row.add-as-rows.r.every-existing-column-read-new-rows says.
 
 ```rule
 id: legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker
 ears: event
-uses: [legal-review-table.c.may-change-documents, legal-review-row.f.name, legal-review-row.f.source, legal-review-row.f.folder-item, legal-review-row.f.file-version, legal-review-row.f.position, legal-review-row.f.assignee, legal-review-row.f.unreadable, actor.sharepoint-picker, actor.google-drive-picker]
+uses: [legal-review-table.c.may-change-documents, legal-review-row.f.name, legal-review-row.f.source, legal-review-row.f.folder-item, legal-review-row.f.file-version, legal-review-row.f.position, legal-review-row.f.assignee, legal-review-row.f.unreadable, actor.sharepoint-picker, actor.google-drive-picker, actor.onedrive-picker, actor.dropbox-picker]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.add-files-has-seven-ways
 questions: []
-examples: [legal-review-row.add-from-a-folder-service.x.matt-picks-two-files]
+examples: [legal-review-row.add-from-a-folder-service.x.matt-picks-two-files, legal-review-row.add-from-a-folder-service.x.priya-picks-from-dropbox]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "**Add files** has Upload files, Upload folder, Add from Repository, SharePoint, Google Drive, OneDrive and Dropbox. Each of the last four opens its own picker."
   - pm:request-2026-11-30-review-tables.md "each in its own native picker, through the company's connection."
 ```
 
@@ -56,8 +60,8 @@ Each new row starts with no assignee and not marked Unreadable
 (legal-review-row.add-as-rows.r.only-pdf-doc-and-docx); the add says legal-review-row.add-as-rows.t.added-n-documents
 and then legal-review-row.add-as-rows.t.rows-added-and-read.
 
-#### legal-review-row.add-from-a-folder-service.r.only-the-owner-edit-and-legal-admins-pick · Only the owner, Edit and Legal Admins pick from SharePoint or Google Drive
-**If** someone who is not the table's owner, a Legal Admin or an Edit person tries to add from SharePoint or Google Drive, or the table is archived, **then the system shall** offer them no SharePoint or Google Drive item and refuse the call on the server.
+#### legal-review-row.add-from-a-folder-service.r.only-the-owner-edit-and-legal-admins-pick · Only the owner, Edit and Legal Admins pick from SharePoint, Google Drive, OneDrive or Dropbox
+**If** someone who is not the table's owner, a Legal Admin or an Edit person tries to add from SharePoint, Google Drive, OneDrive or Dropbox, or the table is archived, **then the system shall** offer them no such item and refuse the call on the server.
 
 ```rule
 id: legal-review-row.add-from-a-folder-service.r.only-the-owner-edit-and-legal-admins-pick
@@ -71,10 +75,11 @@ questions: []
 examples: [legal-review-row.add-from-a-folder-service.x.nina-sees-no-menu, legal-review-row.add-from-a-folder-service.x.matt-picks-two-files]
 sources:
   - pm:request-2026-11-30-review-tables.md "Owner, Edit and Legal Admin. **Add files** opens a menu: **Upload files**, **Repository**, **SharePoint**, **Google Drive**."
+  - pm:request-2026-12-02-review-tables-new-design.md "**Add files** has Upload files, Upload folder, Add from Repository, SharePoint, Google Drive, OneDrive and Dropbox. Each of the last four opens its own picker."
 ```
 
 #### legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched · A picked folder adds every PDF, DOC and DOCX in it, and is watched
-**When** a person picks a folder in the SharePoint or Google Drive picker, **the system shall** add every PDF, DOC and DOCX file in it as a row, and save the folder as one of the table's watched folders (legal-review-watched-folder.r.the-table-remembers-the-folders), watching while the table is Active.
+**When** a person picks a folder in the SharePoint, Google Drive, OneDrive or Dropbox picker, **the system shall** add every PDF, DOC and DOCX file in it as a row, and save the folder as one of the table's watched folders (legal-review-watched-folder.r.the-table-remembers-the-folders), watching while the table is Active.
 
 ```rule
 id: legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched
@@ -83,15 +88,16 @@ uses: [legal-review-row.f.watched-folder, legal-review-row.f.folder-item, legal-
 cases: [outside]
 states: [legal-review-watched-folder.s.watching]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.onedrive-and-dropbox-folders-are-watched
 questions: []
 examples: [legal-review-row.add-from-a-folder-service.x.grace-picks-the-renewals-folder]
 sources:
   - pm:request-2026-11-30-review-tables.md "A **folder** can be picked as well as files; picking a folder adds every PDF, DOC and DOCX in it and **watches** it (13.5)."
-  - pm:request-2026-11-30-review-tables.md "N1 Watched: SharePoint and Google Drive folders only."
+  - pm:request-2026-12-02-review-tables-new-design.md "yes. A picked OneDrive or Dropbox folder is watched like a SharePoint or Google Drive one."
 ```
 
-Files picked one by one are not watched (legal-review-watched-folder.r.hand-picked-files-uploads-computer-documents).
+Files picked one by one are not watched (legal-review-watched-folder.r.hand-picked-files-uploads-computer-documents). A folder
+picked in OneDrive or Dropbox adds its files the same way and is watched too (legal-review-watched-folder.r.onedrive-and-dropbox-folders).
 
 #### legal-review-row.add-from-a-folder-service.r.a-folders-other-files-are-left-out · A folder's other files are left out, and the person is told
 **When** a picked folder also holds files that are not PDF, DOC or DOCX, **the system shall** leave them out and say how many were left out, as on Home; and when the folder holds no PDF, DOC or DOCX file at all, say No PDF, DOC or DOCX files in this folder. and add and watch nothing.
@@ -113,7 +119,7 @@ sources:
 ```
 
 #### legal-review-row.add-from-a-folder-service.r.what-a-folder-holds · Which files of a folder are its files
-**When** a folder is picked, **the system shall** take as its files only the files directly in it, not those in its subfolders.
+**When** a folder is picked in any of the four pickers, **the system shall** take as its files only the files directly in it, not those in its subfolders.
 
 ```rule
 id: legal-review-row.add-from-a-folder-service.r.what-a-folder-holds
@@ -129,6 +135,7 @@ examples: [legal-review-row.add-from-a-folder-service.x.grace-picks-the-renewals
 sources:
   - pm:request-2026-11-30-review-tables.md "picking a folder adds every PDF, DOC and DOCX in it"
   - pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)"
+  - pm:request-2026-12-02-review-tables-new-design.md "yes. A picked OneDrive or Dropbox folder is watched like a SharePoint or Google Drive one."
 ```
 
 #### legal-review-row.add-from-a-folder-service.r.without-a-company-connection-the-item-is-off · With no company connection, the item shows off
@@ -196,6 +203,44 @@ questions: [q.legal-review-row-folder-fetch-fails-part-way]
 examples: [legal-review-row.add-from-a-folder-service.x.drive-times-out]
 sources:
   - pm:request-2026-11-30-review-tables.md "each in its own native picker, through the company's connection."
+```
+
+#### legal-review-row.add-from-a-folder-service.r.onedrive-and-dropbox-without-a-connection · OneDrive or Dropbox with no company connection
+**While** the company has no OneDrive (or Dropbox) connection, **the system shall** show that item under Add files off, reading Connect OneDrive in Settings (or Connect Dropbox in Settings), as SharePoint and Google Drive do (legal-review-row.add-from-a-folder-service.r.without-a-company-connection-the-item-is-off), and refuse such an add on the server.
+
+```rule
+id: legal-review-row.add-from-a-folder-service.r.onedrive-and-dropbox-without-a-connection
+ears: state
+uses: [dec.2026-12-01.the-drives-are-the-organizations-connections]
+cases: [outside, server-check]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-row.add-from-a-folder-service.x.no-dropbox-yet]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "**Add files** has Upload files, Upload folder, Add from Repository, SharePoint, Google Drive, OneDrive and Dropbox. Each of the last four opens its own picker."
+  - pm:request-2026-12-02-review-tables-new-design.md "shown off, reading Connect … in Settings."
+```
+
+#### legal-review-row.add-from-a-folder-service.r.onedrive-and-dropbox-show-whose-files · The OneDrive and Dropbox pickers show only what the person may read
+**The system shall** offer in the OneDrive and Dropbox pickers only the files and folders the person may read themselves, signed in to the provider's own picker, as the SharePoint and Google Drive pickers do (dec.2026-11-30.the-picker-shows-only-the-persons-own-files), and send the provider only the ids of what was picked.
+
+```rule
+id: legal-review-row.add-from-a-folder-service.r.onedrive-and-dropbox-show-whose-files
+ears: ubiquitous
+uses: [legal-review-row.f.folder-item, dec.2026-11-30.the-picker-shows-only-the-persons-own-files]
+cases: [outside-value, outside-must-not-hold]
+states: []
+level: main
+status: decided
+decision: dec.2026-12-02.onedrive-and-dropbox-show-only-what-the-person-may-read
+questions: []
+examples: [legal-review-row.add-from-a-folder-service.x.priya-picks-from-dropbox]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "**Add files** has Upload files, Upload folder, Add from Repository, SharePoint, Google Drive, OneDrive and Dropbox. Each of the last four opens its own picker."
+  - pm:request-2026-12-02-review-tables-new-design.md "only what the person may read themselves, signed in to the provider's picker, as SharePoint and Google Drive."
 ```
 
 ## 3. Examples
@@ -274,12 +319,41 @@ then:
 proof: none
 ```
 
+```example
+id: legal-review-row.add-from-a-folder-service.x.priya-picks-from-dropbox
+rules: [legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker, legal-review-row.add-from-a-folder-service.r.onedrive-and-dropbox-show-whose-files]
+case: outside
+states: []
+given:
+  - the company has a Dropbox connection; Priya has Edit on "Supplier renewals", 22 rows
+when: Priya picks Add files › Dropbox and, in Dropbox's own picker, picks "Vale NDA.pdf"
+then:
+  - row 23 is made with no assignee, and every column is read for it only
+  - read back: Grace opens the list and the table's Source column now names Dropbox after the ways used before it
+proof: none
+```
+
+```example
+id: legal-review-row.add-from-a-folder-service.x.no-dropbox-yet
+rules: [legal-review-row.add-from-a-folder-service.r.onedrive-and-dropbox-without-a-connection]
+case: outside
+states: []
+given:
+  - the company has no Dropbox connection
+when: Matt opens Add files
+then:
+  - Dropbox shows, off, reading Connect Dropbox in Settings
+  - a Dropbox add sent in his name is refused on the server
+  - read back: the table has no new row when Matt reopens it
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-review-row.add-from-a-folder-service~legal-review-row.l.table | legal-review-row.l.table | keep | the table gains rows at its end; its other rows, columns and people stay | legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker | decided | see legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker |
 | legal-review-row.add-from-a-folder-service~legal-review-row.l.watched-folder | legal-review-row.l.watched-folder | keep | each row from a picked folder points at that folder's watched-folder record, made with it | legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched | decided | see legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched |
-| legal-review-row.add-from-a-folder-service~legal-review-watched-folder.l.table | legal-review-watched-folder.l.table | keep | the table gains a watched folder; what is in SharePoint or Google Drive is not changed | legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched | decided | see legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched |
+| legal-review-row.add-from-a-folder-service~legal-review-watched-folder.l.table | legal-review-watched-folder.l.table | keep | the table gains a watched folder; what is in SharePoint, Google Drive, OneDrive or Dropbox is not changed | legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched | decided | see legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched |
 | legal-review-row.add-from-a-folder-service~legal-review-reading.l.rows | legal-review-reading.l.rows | keep | a reading already running or waiting keeps its own rows; the new rows get a reading of their own, which waits behind it | legal-review-row.add-as-rows.r.every-existing-column-read-new-rows | decided | see legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
 
 ## 5. People part way through
@@ -372,4 +446,46 @@ level: edge
 who: [engineering]
 status: open
 answer: none
+```
+
+```question
+id: q.legal-review-row-onedrive-and-dropbox-folders-watched
+blocks: [legal-review-watched-folder.r.onedrive-and-dropbox-folders, legal-review-watched-folder.f.provider]
+ask: Add files now offers OneDrive and Dropbox, each with its own picker, and a folder can be picked there as in SharePoint and Google Drive. The 30 Nov request watched SharePoint and Google Drive folders only. Is a OneDrive or Dropbox folder watched the same way, so Sync brings in its new and changed files?
+options: [yes: a picked OneDrive or Dropbox folder is watched like a SharePoint or Google Drive one, the provider joins the stored choice, and the folder watcher listens to both services | no: OneDrive and Dropbox files and folders are added once and never watched]
+recommended: yes: a picked OneDrive or Dropbox folder is watched like a SharePoint or Google Drive one, the provider joins the stored choice, and the folder watcher listens to both services
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product, engineering]
+status: answered
+answer: pm:request-2026-12-02-review-tables-new-design.md "yes. A picked OneDrive or Dropbox folder is watched like a SharePoint or Google Drive one.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, a one-way door decided as dec.2026-12-02.onedrive-and-dropbox-folders-are-watched, carried into legal-review-watched-folder.r.onedrive-and-dropbox-folders, legal-review-watched-folder.r.only-outside-service-folders-are-watched and legal-review-watched-folder.f.provider
+```
+
+```question
+id: q.legal-review-row-onedrive-and-dropbox-without-a-connection
+blocks: [legal-review-row.add-from-a-folder-service.r.onedrive-and-dropbox-without-a-connection]
+ask: OneDrive and Dropbox are the organization's connections (dec.2026-12-01.the-drives-are-the-organizations-connections). When the company has none for one of them, what does Add files show for it?
+options: [as SharePoint and Google Drive: the item shows, off, reading Connect OneDrive in Settings (or Connect Dropbox in Settings), with the hover that the platform team connects it | the item is not shown at all until connected]
+recommended: as SharePoint and Google Drive: the item shows, off, reading Connect OneDrive in Settings (or Connect Dropbox in Settings), with the hover that the platform team connects it
+default_if_no_answer: as SharePoint and Google Drive: the item shows, off, reading Connect OneDrive in Settings (or Connect Dropbox in Settings), with the hover that the platform team connects it
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: pm:request-2026-12-02-review-tables-new-design.md "shown off, reading Connect … in Settings.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, carried into legal-review-row.add-from-a-folder-service.r.onedrive-and-dropbox-without-a-connection
+```
+
+```question
+id: q.legal-review-row-onedrive-and-dropbox-whose-files
+blocks: [legal-review-row.add-from-a-folder-service.r.onedrive-and-dropbox-show-whose-files]
+ask: In SharePoint and Google Drive the picker shows only what the person may read themselves (dec.2026-11-30.the-picker-shows-only-the-persons-own-files). The chat's OneDrive and Dropbox go through the organization's account (dec.2026-12-01.the-drives-are-the-organizations-connections). Whose files do the OneDrive and Dropbox pickers of Add files show?
+options: [only what the person may read themselves, signed in to the provider's picker, as SharePoint and Google Drive | everything the organization's account may read, as in the chat]
+recommended: only what the person may read themselves, signed in to the provider's picker, as SharePoint and Google Drive
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product, engineering]
+status: answered
+answer: pm:request-2026-12-02-review-tables-new-design.md "only what the person may read themselves, signed in to the provider's picker, as SharePoint and Google Drive.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, a one-way door decided as dec.2026-12-02.onedrive-and-dropbox-show-only-what-the-person-may-read, carried into legal-review-row.add-from-a-folder-service.r.onedrive-and-dropbox-show-whose-files
 ```

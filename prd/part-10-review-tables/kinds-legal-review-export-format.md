@@ -2,7 +2,7 @@
 id: kind.legal-review-export-format
 kind: kinds
 title: Export formats of a review table
-of: nothing stored; the format picked on the Export tab of the Share box, or on the selection bar
+of: nothing stored; the format picked on the Export tab of the Share box
 closed: yes
 status: draft
 ---
@@ -10,10 +10,10 @@ status: draft
 # Export formats of a review table
 
 ## 1. What the list is
-The three formats a review table can be exported in, picked on the Export tab of the Share box or on the
-selection bar's Export for ticked rows (legal-review-table.export). The format is not stored: it shapes one
+The three formats a review table can be exported in, picked on the Export tab of the Share box (Share › Export), which exports the
+whole table; the selection bar has no Export (legal-review-table.export, dec.2026-12-02.export-is-for-the-whole-table). The format is not stored: it shapes one
 file. Every format takes the same rows and columns: which rows is
-legal-review-table.export.r.rows-ticked-rows-exports-selected-rows, which columns is
+legal-review-table.export.r.which-rows-go-in-the-file, which columns is
 legal-review-table.export.r.columns-shown-columns-shown-order, and what no file holds is
 legal-review-table.export.r.what-the-file-never-holds. Each answer goes with its status, one of
 kind.legal-review-cell-status.

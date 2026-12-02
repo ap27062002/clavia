@@ -3,11 +3,11 @@ id: legal-review-chat.open-a-table
 kind: action
 thing: legal-review-chat
 verb: update
-title: Open a review table beside its chat, from the list, a link, History, the card or the switcher
+title: Open a review table beside its chat, from the list, a link, History or its card
 feature: feat.review-table-screen.scope.opening
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.bot-turn.artifact-card, screen.review-tables-list.row-open, screen.review-tables-list.row-open-item, screen.review-tables-list.row-edit-with-chat, screen.review-tables-list.row-mark-new, screen.review-tables-list.row-mark-changed, screen.review-table.switcher-item, screen.question-card.option, screen.review-toast.open]
-started_by: [legal-review-table.start-from-sent-documents, legal-review-table.start-from-found-documents, legal-review-table.start-from-a-template, legal-review-table.duplicate]
+started_from: [screen.bot-turn.artifact-card, screen.review-tables-list.row-open, screen.review-tables-list.row-open-item, screen.review-tables-list.row-edit-with-chat, screen.review-tables-list.row-mark-new, screen.question-card.option, screen.review-toast.open]
+started_by: [legal-review-table.start-from-sent-documents, legal-review-table.start-from-found-documents, legal-review-table.start-from-a-question, legal-review-table.start-from-a-template, legal-review-table.duplicate]
 touches: [legal-review-chat.l.open-table, canvas.l.review-table]
 writes_fields: [legal-review-chat.f.open-table]
 writes_history: []
@@ -15,10 +15,10 @@ edits_kinds: []
 reads: [legal-review-table]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-review-chat.open-a-table.r.a-new-or-changed-mark-opens-at-the-folder-bar -> legal-review-chat.open-a-table.r.a-new-mark-opens-the-table-at-sync]
 ---
 
-# Open a review table beside its chat, from the list, a link, History, the card or the switcher
+# Open a review table beside its chat, from the list, a link, History or its card
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-review-chat-open-a-table.md](../../answers/legal-review-chat-open-a-table.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -26,8 +26,9 @@ old_ids: []
 
 ## 1. What it does
 A person opens a review table: from the list (a row, Open, Edit with Chat, a "new" or "changed" mark), from the table
-card in the chat, from History, from a link, or by picking another of the chat's tables in the switcher above it, or
-by naming it in a message. A table start and Duplicate open the new table too. The table opens on the right of the
+card in the chat, from History, from a link, or by naming it in a message. A chat may hold several tables; each opens
+from its own card in the chat, and there is no table switcher (dec.2026-12-02.no-table-switcher). A table start and
+Duplicate open the new table too. The table opens on the right of the
 canvas with its chat on the left, or with the chat hidden from the list's Open, or full width with no chat for View.
 The table Clavia acts on is the one open beside the chat (legal-review-chat.f.open-table). An archived, deleted or
 unshared table shows one line instead. Nothing of it is built (`ours: no-code-yet`).
@@ -68,21 +69,24 @@ sources:
   - pm:request-2026-11-30-review-tables.md " mark) or Enter on a focused row opens the table **with its chat hidden** (the table takes the room; Show chat brings it back). **Edit with Chat** on the row's ⋯ opens it with the chat showing."
 ```
 
-#### legal-review-chat.open-a-table.r.a-new-or-changed-mark-opens-at-the-folder-bar · A new or changed mark opens the table at its watched-folder bar
-**When** a person presses a row's 3 new or 1 changed mark on the list, **the system shall** open the table with its watched-folder bar in view (legal-review-watched-folder).
+#### legal-review-chat.open-a-table.r.a-new-mark-opens-the-table-at-sync · A new mark opens the table with its Sync in view
+**When** a person presses a row's 3 new mark on the list, **the system shall** open the table with the toolbar's Sync in view, reading Sync N new documents (screen.review-table.sync). The list shows no changed mark (legal-review-table.r.the-changed-mark-on-the-list).
 
 ```rule
-id: legal-review-chat.open-a-table.r.a-new-or-changed-mark-opens-at-the-folder-bar
+id: legal-review-chat.open-a-table.r.a-new-mark-opens-the-table-at-sync
 ears: event
 uses: [legal-review-chat.f.open-table]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.sync-replaces-the-watched-folder-bar
 questions: []
 examples: [legal-review-chat.open-a-table.x.three-new-files]
 sources:
   - pm:request-2026-11-30-review-tables.md " opens the table with its watched-folder bar in view (13.5)."
+  - pm:request-2026-12-02-review-tables-new-design.md "The list keeps the "
+  - pm:request-2026-12-02-review-tables-new-design.md "**Sync replaces the watched-folder bar.**"
+  - pm:request-2026-12-02-review-tables-new-design.md "q.legal-review-table-changed-mark-on-the-list: N new only."
 ```
 
 #### legal-review-chat.open-a-table.r.view-opens-table-without-chat-full · View opens the table full width, with no chat
@@ -142,7 +146,7 @@ sources:
 ```
 
 #### legal-review-chat.open-a-table.r.a-deleted-tables-link-says-so · A deleted table's link and chat say it was deleted
-**If** the table a link, the card, the switcher or History opens has been deleted, **then the system shall** show legal-review-chat.open-a-table.t.deleted in its place, open nothing of it, and leave no table open beside the chat.
+**If** the table a link, the card or History opens has been deleted, **then the system shall** show legal-review-chat.open-a-table.t.deleted in its place, open nothing of it, and leave no table open beside the chat.
 
 ```rule
 id: legal-review-chat.open-a-table.r.a-deleted-tables-link-says-so
@@ -158,6 +162,7 @@ examples: [legal-review-chat.open-a-table.x.a-deleted-table-link, legal-review-c
 sources:
   - pm:request-2026-11-30-review-tables.md "- A deleted table's link and chat show "
   - pm:request-2026-11-30-review-tables.md "This review table was deleted."
+  - pm:request-2026-12-02-review-tables-new-design.md "the table switcher (a chat's tables open from their cards in the chat);"
 ```
 
 #### legal-review-chat.open-a-table.r.no-access-says-ask-the-owner · Someone with no access who opens a link is told to ask the owner
@@ -179,8 +184,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "You don't have access to this review table. Ask its owner to share it."
 ```
 
-#### legal-review-chat.open-a-table.r.chat-can-hold-several-tables-made · A chat holds each table made in it, and the switcher shows one in place of another
-**While** a chat holds several tables (each made in it), **the system shall** list them by name in the table switcher above the table (screen.review-table.switcher), and **when** a person picks one, **the system shall** show it in place of the current one and make it the table open beside the chat.
+#### legal-review-chat.open-a-table.r.chat-can-hold-several-tables-made · A chat holds each table made in it, and each opens from its card
+**While** a chat holds several tables (each made in it), **the system shall** show each table's card in the chat (screen.bot-turn.artifact-card), and **when** a person opens a card, **the system shall** show that table in place of the current one and make it the table open beside the chat; there is no table switcher above the table.
 
 ```rule
 id: legal-review-chat.open-a-table.r.chat-can-hold-several-tables-made
@@ -189,15 +194,16 @@ uses: [legal-review-chat.f.tables, legal-review-chat.f.open-table]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.no-table-switcher
 questions: []
 examples: [legal-review-chat.open-a-table.x.switch-to-dpa-review]
 sources:
   - pm:request-2026-11-30-review-tables.md "- One chat can hold several tables (each made in it). A **table switcher** above the table lists the chat's tables by name; picking one shows it in place of the current one."
+  - pm:request-2026-12-02-review-tables-new-design.md "the table switcher (a chat's tables open from their cards in the chat);"
 ```
 
 #### legal-review-chat.open-a-table.r.one-chat-holds-several-tables · Start a new table makes it in the same chat and opens it
-**When** a person answers Start a new table on the card Add these to <table>, or start a new table? (kind.review-table-card.add-these-or-start-a-new-table), **the system shall** make the new table in the same chat (its legal-review-table.f.chat is this chat), add it to the switcher and open it beside the chat.
+**When** a person answers Start a new table on the card Add these to <table>, or start a new table? (kind.review-table-card.add-these-or-start-a-new-table), **the system shall** make the new table in the same chat (its legal-review-table.f.chat is this chat), show its card in the chat and open it beside the chat.
 
 ```rule
 id: legal-review-chat.open-a-table.r.one-chat-holds-several-tables
@@ -212,6 +218,7 @@ examples: [legal-review-chat.open-a-table.x.start-a-new-table-in-the-chat]
 sources:
   - pm:request-2026-11-30-review-tables.md "Start a new table makes it in the same chat and opens it."
   - pm:request-2026-11-30-review-tables.md "- G8 Several tables in one chat (R2, R3)."
+  - pm:request-2026-12-02-review-tables-new-design.md "the table switcher (a chat's tables open from their cards in the chat);"
 ```
 
 #### legal-review-chat.open-a-table.r.chat-can-hold-several-tables-clavia · With several tables, a message is answered on the open one only
@@ -250,7 +257,7 @@ sources:
 ```
 
 #### legal-review-chat.open-a-table.r.a-switch-mid-answer · A switch while Clavia answers is for the next message
-**When** a person switches tables in the switcher while Clavia is still answering their message, **the system shall** finish the answer on the table that was open when the message was sent, and act on the newly open table from their next message.
+**When** a person opens another of the chat's tables from its card while Clavia is still answering their message, **the system shall** finish the answer on the table that was open when the message was sent, and act on the newly open table from their next message.
 
 ```rule
 id: legal-review-chat.open-a-table.r.a-switch-mid-answer
@@ -266,6 +273,7 @@ examples: [legal-review-chat.open-a-table.x.switch-while-clavia-answers]
 sources:
   - pm:request-2026-11-30-review-tables.md "- Clavia always acts on the table that is open beside the chat; naming another table in a message switches to it first (B5.3)."
   - pm:request-2026-11-30-review-tables.md "If the agent is confused then it should ask, otherwise it should do it according to the latest message and context"
+  - pm:request-2026-12-02-review-tables-new-design.md "the table switcher (a chat's tables open from their cards in the chat);"
 ```
 
 Group 12's answer settles it to q.legal-review-chat-switch-mid-answer:
@@ -289,8 +297,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md " then the answer. When the name fits several: the card "
 ```
 
-#### legal-review-chat.open-a-table.r.naming-another-table-switches-to-it · A switch by name is the asker's open table, as the switcher's
-**When** Clavia switches to a table by name, **the system shall** make it the table open beside the chat for the asker, as a pick in the switcher does, so the switcher, the canvas and the asker's next message all show and act on it.
+#### legal-review-chat.open-a-table.r.naming-another-table-switches-to-it · A switch by name is the asker's open table, as opening its card is
+**When** Clavia switches to a table by name, **the system shall** make it the table open beside the chat for the asker, as opening its card does, so the canvas and the asker's next message both show and act on it.
 
 ```rule
 id: legal-review-chat.open-a-table.r.naming-another-table-switches-to-it
@@ -305,6 +313,7 @@ examples: [legal-review-chat.open-a-table.x.switch-to-dpa-review]
 sources:
   - pm:request-2026-11-30-review-tables.md "- R3 Clavia acts on the table open beside the chat; a switcher above the canvas lists the chat's tables; naming another table switches to it; a new review request asks "
   - pm:request-2026-11-30-review-tables.md "If the agent is confused then it should ask, otherwise it should do it according to the latest message and context"
+  - pm:request-2026-12-02-review-tables-new-design.md "the table switcher (a chat's tables open from their cards in the chat);"
 ```
 
 #### legal-review-chat.open-a-table.r.clavia-acts-on-the-table-open-beside-the-chat · With no table open, Clavia asks which, or acts on the last one open
@@ -327,7 +336,7 @@ sources:
 ```
 
 #### legal-review-chat.open-a-table.r.a-table-you-are-not-on-shows-one-line · A table of the chat the person is not on shows as one line
-**While** a person is in a chat but not on one of its tables, **the system shall** show that table, in the switcher and in the chat, as legal-review-chat.open-a-table.t.a-review-table-you-dont-have-access-to; messages about it stay, their citations do not open, and picking it in the switcher opens nothing.
+**While** a person is in a chat but not on one of its tables, **the system shall** show that table's card in the chat as legal-review-chat.open-a-table.t.a-review-table-you-dont-have-access-to; messages about it stay, their citations do not open, and opening its card opens nothing.
 
 ```rule
 id: legal-review-chat.open-a-table.r.a-table-you-are-not-on-shows-one-line
@@ -344,6 +353,7 @@ sources:
   - pm:request-2026-11-30-review-tables.md "A review table you don't have access to"
   - pm:request-2026-11-30-review-tables.md "**. Messages about it stay, and their citations don't open."
   - pm:request-2026-11-30-review-tables.md "; messages about it stay; its citations don't open (as N6)."
+  - pm:request-2026-12-02-review-tables-new-design.md "the table switcher (a chat's tables open from their cards in the chat);"
 ```
 
 ## 3. Examples
@@ -373,20 +383,20 @@ when: Matt clicks its row on the list; later he picks Edit with Chat in the row'
 then:
   - the row opens the table with the chat hidden, and Show chat brings it back
   - Edit with Chat opens it with the chat showing
-  - read back: the switcher above the canvas names Supplier renewals as the table open
+  - read back: the canvas shows Supplier renewals as the table open
 proof: none
 ```
 
 ```example
 id: legal-review-chat.open-a-table.x.three-new-files
-rules: [legal-review-chat.open-a-table.r.a-new-or-changed-mark-opens-at-the-folder-bar]
+rules: [legal-review-chat.open-a-table.r.a-new-mark-opens-the-table-at-sync]
 case: happy path
 states: []
 given:
   - Supplier renewals watches a SharePoint folder with 3 new files
 when: Matt presses 3 new on its row
 then:
-  - the table opens with the watched-folder bar in view, its Add button reachable
+  - the table opens with Sync 3 new documents in view on its toolbar
   - read back: reopening the table later from History shows it beside its chat at the top
 proof: none
 ```
@@ -414,7 +424,7 @@ given:
   - Grace had DPA review open beside her chat, then closed it with × Close table, then left for Intake
 when: Grace opens the chat from History the next day
 then:
-  - the chat shows alone, full width; the switcher still lists DPA review
+  - the chat shows alone, full width; DPA review's card is still in the chat
   - read back: had she not closed it, DPA review would be beside the chat again
 proof: none
 ```
@@ -471,7 +481,7 @@ when: Grace asks "which renew in March?", then "in the DPA table, which ones all
 then:
   - the first is answered on Supplier renewals only
   - the second asks Which table do you mean? with DPA review, DPA review 2026 and Something else; after the pick Clavia says Switched to DPA review. and answers on it
-  - read back: the switcher shows DPA review open, and the third message is answered on DPA review
+  - read back: the canvas shows DPA review open, and the third message is answered on DPA review
 proof: none
 ```
 
@@ -484,7 +494,7 @@ given:
   - Grace's chat holds Supplier renewals; she sends 8 DPAs and the card asks Add these to Supplier renewals, or start a new table?
 when: Grace picks Start a new table
 then:
-  - DPA review is made in the same chat and opens beside it; the switcher lists Supplier renewals and DPA review
+  - DPA review is made in the same chat and opens beside it; the chat holds the cards of Supplier renewals and DPA review
   - read back: the list shows DPA review, and its Edit with Chat opens it beside this same chat
 proof: none
 ```
@@ -510,11 +520,11 @@ case: changed-while-open
 states: []
 given:
   - Grace asks "what are the notice periods?" with Supplier renewals open
-when: while Clavia is answering, Grace picks DPA review in the switcher
+when: while Clavia is answering, Grace opens DPA review from its card in the chat
 then:
   - DPA review shows in the canvas
   - the answer under way is about Supplier renewals, and Grace's next message is answered on DPA review
-  - read back: Grace reloads the chat; the switcher shows DPA review open, and the finished answer's chips open cells of Supplier renewals
+  - read back: Grace reloads the chat; the canvas shows DPA review open, and the finished answer's chips open cells of Supplier renewals
 proof: none
 ```
 
@@ -528,7 +538,7 @@ given:
 when: Grace asks "which renew in March?"
 then:
   - the answer is on Supplier renewals, the table last open for her, and it opens beside the chat again
-  - read back: the switcher shows Supplier renewals open
+  - read back: the canvas shows Supplier renewals open
 proof: none
 ```
 
@@ -553,9 +563,9 @@ case: who-may
 states: []
 given:
   - Lena Ortiz is on Supplier renewals but not on DPA review, both in Grace's chat
-when: Lena opens the chat and the switcher
+when: Lena opens the chat and its two table cards
 then:
-  - the switcher lists Supplier renewals and A review table you don't have access to; picking the second opens nothing
+  - the cards read Supplier renewals and A review table you don't have access to; opening the second opens nothing
   - Grace's messages about DPA review stay, and their chips do not open for Lena
 proof: none
 ```
@@ -588,10 +598,10 @@ None: the chat holds no part-way state (legal-review-chat, sections 4 and 5).
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-review-chat.open-a-table.t.archived | screen.review-table.archived-note | This review table is archived. | shown in the table's place to everyone but its owner and Legal Admins, from a link and in the chat; the owner or a Legal Admin can bring it back with Restore (screen.review-table.archived-restore) | legal-review-chat.open-a-table.r.an-archived-table-opens-read-only-for-owner-and-admins | n/a: no code yet |
-| legal-review-chat.open-a-table.t.deleted | screen.review-table | This review table was deleted. | shown in the table's place from a link, the card, the switcher and History; nothing of it opens and the chat stays | legal-review-chat.open-a-table.r.a-deleted-tables-link-says-so | n/a: no code yet |
+| legal-review-chat.open-a-table.t.deleted | screen.review-table | This review table was deleted. | shown in the table's place from a link, the card and History; nothing of it opens and the chat stays | legal-review-chat.open-a-table.r.a-deleted-tables-link-says-so | n/a: no code yet |
 | legal-review-chat.open-a-table.t.no-access | screen.review-table | You don't have access to this review table. Ask its owner to share it. | nothing of the table shows; the owner adds people with Share (screen.review-table.share), which this person cannot reach | legal-review-chat.open-a-table.r.no-access-says-ask-the-owner | n/a: no code yet |
 | legal-review-chat.open-a-table.t.only-the-legal-team-can-open-it | screen.bot-turn.artifact-card | A review table is here. Only the Legal team can open it. | replaces each table and its card for a Non-legal person the chat was shared with; Clavia's replies stay as written and their citations do not open | legal-review-chat.r.a-table-in-a-chat-shared-with-non-legal-shows-one-line | n/a: no code yet |
-| legal-review-chat.open-a-table.t.a-review-table-you-dont-have-access-to | screen.review-table.switcher-item | A review table you don't have access to | the name shown, in the switcher and the chat, for a table of the chat the person is not on; picking it opens nothing | legal-review-chat.open-a-table.r.a-table-you-are-not-on-shows-one-line | n/a: no code yet |
+| legal-review-chat.open-a-table.t.a-review-table-you-dont-have-access-to | screen.bot-turn.artifact-card | A review table you don't have access to | the name shown on the card in the chat for a table of the chat the person is not on; opening it opens nothing | legal-review-chat.open-a-table.r.a-table-you-are-not-on-shows-one-line | n/a: no code yet |
 | legal-review-chat.open-a-table.t.switched-to | screen.bot-turn | Switched to <table>. | the named table is now open beside the chat for the asker, and the answer that follows is on it | legal-review-chat.open-a-table.r.message-names-another-chat-tables-dpa | n/a: no code yet |
 
 ## 8. Open questions

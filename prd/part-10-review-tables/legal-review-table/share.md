@@ -54,6 +54,8 @@ examples: [legal-review-table.share.x.omar-has-no-share-tab, legal-review-table.
 sources:
   - pm:request-2026-11-30-review-tables.md "F1 Owner, Edit and Legal Admins share; Legal people only; add, change role, remove (never the owner)."
   - pm:request-2026-11-30-review-tables.md "The owner, Edit and Legal Admins."
+  - pm:request-2026-12-02-review-tables-new-design.md "**Share roles.** Keep Edit, Review and View."
+  - pm:request-2026-12-02-review-tables-new-design.md "the Review role stays, because assigning rows needs it."
 ```
 
 The server refuses a share from anyone else (legal-review-table.r.the-server-checks-every-action), and
@@ -96,6 +98,7 @@ examples: [legal-review-table.share.x.grace-shares-with-nina-and-omar]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Add people and teams**, with a role for the new people. The default role is **View**."
   - pm:request-2026-11-30-review-tables.md "No teams concept for now"
+  - pm:request-2026-12-02-review-tables-new-design.md "with the role, People with access, General access, Copy link and Done."
 ```
 
 #### legal-review-table.share.r.while-typing-legal-people-whose · While typing, matching Legal people not listed yet
@@ -171,6 +174,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "Only the people above can open it"
   - pm:request-2026-11-30-review-tables.md "Every Legal person can view it"
   - pm:request-2026-11-30-review-tables.md "(as View)."
+  - pm:request-2026-12-02-review-tables-new-design.md "Keep Restricted, or Everyone in Legal."
+  - pm:request-2026-12-02-review-tables-new-design.md "Review tables stay Legal-only; there is no "
 ```
 
 A person on the table with a role keeps that role under Everyone in Legal; General access never

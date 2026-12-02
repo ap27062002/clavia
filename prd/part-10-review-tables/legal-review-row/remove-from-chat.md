@@ -29,7 +29,9 @@ Someone who may change a table's documents (its owner, an Edit person, a Legal A
 in the table's chat, to take documents out ("remove the Kestrel documents", "take out the expired ones"). Clavia finds the rows meant, by
 their names or by their answers, and asks first with the confirm card "Remove N documents from the
 table?", listing them. On **Remove** the rows go as legal-review-row.remove takes them, and "Removed N
-documents." follows with Undo. Nothing of it is built (`ours: no-code-yet`).
+documents." follows with Undo. Since dec.2026-12-02.rows-and-columns-go-at-once-with-undo, Remove from table on the
+row ⋯ and the selection bar acts at once with no dialog; a remove asked for in the chat still shows the confirm card
+first, as every chat change that removes does (conv.review-table-chat.r.every-choice-uses-the-existing-question-card). Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
@@ -43,20 +45,21 @@ uses: [legal-review-table.c.may-change-documents, legal-review-chat.f.open-table
 cases: [confirm-first]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.removing-by-chat-still-asks-first
 questions: []
 examples: [legal-review-row.remove-from-chat.x.grace-takes-out-the-expired-ones]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Removing documents:**"
   - pm:request-2026-11-30-review-tables.md "Remove N documents from the table?"
   - pm:request-2026-11-30-review-tables.md "B12. Confirm first, or Undo after: Removes · A column, rows · **Confirm card first**, then Undo"
+  - pm:request-2026-12-02-review-tables-new-design.md "asking Clavia in chat to remove rows or delete a column still shows a confirm card first. Only the on-screen Remove from table and Delete column act at once with Undo."
 ```
 
 Rows found by their answers ("the expired ones") are found from the answers already in the table, as
 every chat answer is (conv.review-table-chat.r.every-answer-cell-chat-comes-table).
 
 #### legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo · Remove on the card takes the rows out, with Undo
-**When** the person picks Remove on the card, **the system shall** take the listed rows and their answers out of the table, leaving the documents where they came from (legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from), and say legal-review-row.remove-from-chat.t.removed-n-documents with Undo, which puts them back (legal-review-row.remove.r.undo-puts-the-rows-back).
+**When** the person picks Remove on the card, **the system shall** take the listed rows and their answers out of the table, leaving the documents where they came from (legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from), and say legal-review-row.remove-from-chat.t.removed-n-documents with Undo, which puts them back (legal-review-row.remove.r.undo-puts-the-rows-back).
 
 ```rule
 id: legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo
@@ -160,7 +163,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-review-row.remove-from-chat~legal-review-answer.l.row | legal-review-answer.l.row | cascade | every answer of each removed row goes with it, with its comments and history; Undo puts them back | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
+| legal-review-row.remove-from-chat~legal-review-answer.l.row | legal-review-answer.l.row | cascade | every answer of each removed row goes with it, with its comments and history; Undo puts them back | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from |
 | legal-review-row.remove-from-chat~legal-review-reading.l.rows | legal-review-reading.l.rows | clear | a reading running or waiting over the removed rows leaves their cells out, its total drops, and it goes on with the rest | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | decided | pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)" |
 | legal-review-row.remove-from-chat~legal-review-row.l.table | legal-review-row.l.table | keep | the table stays, with its other rows and columns | legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo | decided | see legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |
 | legal-review-row.remove-from-chat~legal-review-row.l.repository-document | legal-review-row.l.repository-document | keep | the Repository documents stay in the Repository, untouched | legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo | decided | see legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |

@@ -202,7 +202,7 @@ then:
   - Pylon's cell reads 90 days, Not yet verified, with reasoning citing [1] clause 14.2; History reads Clavia found 90 days in clause 14.2, then Column added to the table
   - Brightline's cell reads 60 days or 90 days with the Needs review mark; History reads Clavia marked it Needs review
   - Kestrel's cell reads Not applicable, with reasoning saying it doesn't renew by itself and citing the term clause; History reads Clavia marked it Not applicable
-  - read back: Matt reloads the table; the three cells show the same, none is Verified, and the progress line reads 0 of 3 answers verified · 1 need review
+  - read back: Matt reloads the table; the three cells show the same, none is Verified, and the footer reads 0 of 3 answers verified · 1 need review
 proof: none
 ```
 

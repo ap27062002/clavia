@@ -97,7 +97,7 @@ q.legal-review-chat-share-or-save-words-for-review. A Review person
 sees neither Share nor Save (the Share box shows them the Export tab only), so the pointer words would send them to
 a control they cannot reach; B14's role words name only the column, document and instruction jobs.
 
-#### legal-review-chat.point-to-the-control.r.export-use-share-export-top-table · Export asked: use Share › Export, or tick rows and Export
+#### legal-review-chat.point-to-the-control.r.export-use-share-export-top-table · Export asked: use Share › Export
 **When** a person asks Clavia to export the table, **the system shall** reply with legal-review-chat.point-to-the-control.t.use-export; nothing is exported.
 
 ```rule
@@ -107,11 +107,12 @@ uses: [legal-review-table.c.may-export]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.export-is-for-the-whole-table
 questions: []
 examples: [legal-review-chat.point-to-the-control.x.share-export-and-save]
 sources:
-  - pm:request-2026-11-30-review-tables.md "Use Share › Export at the top of the table, or tick rows and use Export."
+  - pm:request-2026-11-30-review-tables.md "Use Share › Export at the top of the table"
+  - pm:request-2026-12-02-review-tables-new-design.md "Export from the selection bar (export is for the whole table, from Share › Export)."
 ```
 
 #### legal-review-chat.point-to-the-control.r.save-template-use-save-save-template · Save as template asked: use Save › Save as template
@@ -255,7 +256,7 @@ given:
   - Grace Coleman owns Supplier renewals
 when: Grace sends "share this with Priya as Review", "export table excel", then "save this as a template"
 then:
-  - the replies are Use Share at the top of the table to add Priya as Review., Use Share › Export at the top of the table, or tick rows and use Export. and Use Save › Save as template at the top of the table.
+  - the replies are Use Share at the top of the table to add Priya as Review., Use Share › Export at the top of the table. and Use Save › Save as template at the top of the table.
   - Priya is not added, nothing is exported or saved, and no Export table excel column appears
 proof: none
 ```
@@ -359,7 +360,7 @@ None: the chat holds no part-way state (legal-review-chat, sections 4 and 5).
 | legal-review-chat.point-to-the-control.t.verifying-is-for-you | screen.bot-turn | Verifying is for you to do, so I don’t verify answers. Open an answer and use Verify, or Verify all in the document view. | nothing is verified; Verify is on the cell card (screen.review-cell-card.verify) and Verify all in the document view (screen.review-document-view.verify-all) | legal-review-chat.point-to-the-control.r.verify-unverify-flag-remove-flag-verify | n/a: no code yet |
 | legal-review-chat.point-to-the-control.t.use-flag | screen.bot-turn | …use Flag on the answer. | nothing is flagged; Flag is on the cell card (screen.review-cell-card.flag); the request gives only the end of the sentence, which follows Verifying's first words | legal-review-chat.point-to-the-control.r.verify-unverify-flag-remove-flag-verify | n/a: no code yet |
 | legal-review-chat.point-to-the-control.t.use-share | screen.bot-turn | Use Share at the top of the table to add <name>. | nobody is added; Share is in the table header (screen.review-table.share), shown to those who may share | legal-review-chat.point-to-the-control.r.share-use-share-top-table-add | n/a: no code yet |
-| legal-review-chat.point-to-the-control.t.use-export | screen.bot-turn | Use Share › Export at the top of the table, or tick rows and use Export. | nothing is exported; the Export tab is screen.review-share-box.tab-export, and the ticked rows' Export is screen.review-selection-bar.export | legal-review-chat.point-to-the-control.r.export-use-share-export-top-table | n/a: no code yet |
+| legal-review-chat.point-to-the-control.t.use-export | screen.bot-turn | Use Share › Export at the top of the table. | nothing is exported; the Export tab is screen.review-share-box.tab-export; the selection bar has no Export | legal-review-chat.point-to-the-control.r.export-use-share-export-top-table | n/a: no code yet |
 | legal-review-chat.point-to-the-control.t.use-save-as-template | screen.bot-turn | Use Save › Save as template at the top of the table. | no template is saved; the control is screen.review-table.save-as-template | legal-review-chat.point-to-the-control.r.save-template-use-save-save-template | n/a: no code yet |
 | legal-review-chat.point-to-the-control.t.use-the-list-row | screen.bot-turn | Use ⋯ on this table’s row in the Review Tables list: Archive or Delete. | nothing changes; the row's ⋯ is screen.review-tables-list.row-more, with Archive (screen.review-tables-list.row-archive) and Delete (screen.review-tables-list.row-delete) | legal-review-chat.point-to-the-control.r.archive-restore-delete-use-table-row | n/a: no code yet |
 | legal-review-chat.point-to-the-control.t.only-owner-or-admin | screen.bot-turn | Only <owner> or a Legal Admin can archive or delete this table. | said to anyone else who asks; nothing changes | legal-review-chat.point-to-the-control.r.archive-restore-delete-use-table-row | n/a: no code yet |

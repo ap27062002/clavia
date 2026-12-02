@@ -6,7 +6,7 @@ verb: delete
 title: Remove documents from a review table
 feature: feat.review-table-documents.scope.remove-rows
 who_may: [actor.legal-admin, actor.lawyer]
-started_from: [screen.review-remove-rows-dialog.remove]
+started_from: [screen.review-table.row-remove, screen.review-selection-bar.remove]
 started_by: []
 touches: [legal-review-answer.l.row, legal-review-reading.l.rows, legal-review-row.l.table, legal-review-row.l.repository-document, legal-review-row.l.watched-folder, legal-review-row.l.assignee]
 writes_fields: []
@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [legal-review-table]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from -> legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from, legal-review-row.remove.r.several-rows-ask-first -> legal-review-row.remove.r.several-rows-go-at-once]
 ---
 
 # Remove documents from a review table
@@ -26,52 +26,52 @@ old_ids: []
 
 ## 1. What it does
 The owner, an Edit person or a Legal Admin removes one row from its ⋯ (Remove from table), or the
-ticked rows from the selection bar. The screen asks first. On **Remove** the rows leave the table
-with their answers, and those answers' comments and history; the documents themselves stay where they
-came from (the Repository, SharePoint, Google Drive or the person's computer). A message with Undo
+ticked rows from the selection bar. The rows leave the table at once, with no dialog
+(dec.2026-12-02.rows-and-columns-go-at-once-with-undo), with their answers, and those answers' comments and history; the documents themselves stay where they
+came from (the Repository, SharePoint, Google Drive, OneDrive, Dropbox or the person's computer). A message with Undo
 follows for 10 seconds. The same remove is asked for in the chat by legal-review-row.remove-from-chat.
 Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
-#### legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from · Remove from table asks first; the row and its answers leave, the document stays
-**When** a person who may remove documents picks Remove from table on a row's ⋯, **the system shall** ask legal-review-row.remove.t.remove-this-document with Cancel and Remove, and on Remove take the row and its answers (with their comments and history) out of the table for everyone, leave the document where it came from, and say legal-review-row.remove.t.removed-from-the-table with Undo.
+#### legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from · The on-screen Remove from table acts at once; the row and its answers leave, the document stays
+**When** a person who may remove documents picks Remove from table on a row's ⋯, **the system shall** at once, with no dialog, take the row and its answers (with their comments and history) out of the table for everyone, leave the document where it came from, and say legal-review-row.remove.t.removed-from-the-table with Undo for 10 seconds.
 
 ```rule
-id: legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from
+id: legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from
 ears: event
-uses: [legal-review-table.c.may-change-documents, legal-review-answer.f.row, legal-review-row.f.repository-document, legal-review-row.f.watched-folder]
+uses: [legal-review-table.c.may-change-documents, legal-review-answer.f.row, legal-review-row.f.repository-document, legal-review-row.f.watched-folder, legal-review-table.r.undo-stays-10-seconds]
 cases: [confirm-first]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.rows-and-columns-go-at-once-with-undo
 questions: []
 examples: [legal-review-row.remove.x.grace-removes-the-gale-nda, legal-review-row.remove.x.nina-loses-a-row]
 sources:
-  - pm:request-2026-11-30-review-tables.md "Remove this document from the table?"
+  - pm:request-2026-12-02-review-tables-new-design.md "Remove from table (one row or the ticked rows) and Delete column happen at once, with an Undo message that stays 10 seconds. They no longer ask first."
   - pm:request-2026-11-30-review-tables.md "and its N answers leave this table. The document stays where it came from."
   - pm:request-2026-11-30-review-tables.md "Removed from the table."
 ```
 
-Cancel leaves the row as it was. The row's assignee loses it with the rest; their counts go down.
+There is no Cancel: Undo within the 10 seconds is how a remove is taken back
+(legal-review-row.remove.r.undo-puts-the-rows-back). The row's assignee loses it with the rest; their counts go down.
 An unreadable row is removed the same way (legal-review-row.r.an-unreadable-row-is-never-dropped).
 
-#### legal-review-row.remove.r.several-rows-ask-first · Removing ticked rows asks first, with the count
-**When** a person who may remove documents picks Remove from table on the selection bar, **the system shall** ask legal-review-row.remove.t.remove-n-documents with Remove, and on Remove take every ticked row and its answers out, leave the documents where they came from, clear the selection, and say legal-review-row.remove.t.n-documents-removed with Undo.
+#### legal-review-row.remove.r.several-rows-go-at-once · Removing ticked rows acts at once, with the count
+**When** a person who may remove documents picks Remove from table on the selection bar, **the system shall** at once, with no dialog, take every ticked row and its answers out, leave the documents where they came from, clear the selection, and say legal-review-row.remove.t.n-documents-removed with Undo for 10 seconds.
 
 ```rule
-id: legal-review-row.remove.r.several-rows-ask-first
+id: legal-review-row.remove.r.several-rows-go-at-once
 ears: event
-uses: [legal-review-table.c.may-change-documents, legal-review-answer.f.row]
+uses: [legal-review-table.c.may-change-documents, legal-review-answer.f.row, legal-review-table.r.undo-stays-10-seconds]
 cases: [confirm-first]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.rows-and-columns-go-at-once-with-undo
 questions: []
 examples: [legal-review-row.remove.x.matt-removes-four]
 sources:
-  - pm:request-2026-11-30-review-tables.md "Remove N documents from the table?"
-  - pm:request-2026-11-30-review-tables.md "Their answers leave this table. The documents stay where they came from."
+  - pm:request-2026-12-02-review-tables-new-design.md "Remove from table (one row or the ticked rows) and Delete column happen at once, with an Undo message that stays 10 seconds. They no longer ask first."
   - pm:request-2026-11-30-review-tables.md "N documents removed."
 ```
 
@@ -156,31 +156,31 @@ sources:
 
 ```example
 id: legal-review-row.remove.x.grace-removes-the-gale-nda
-rules: [legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from, legal-review-row.remove.r.only-the-owner-edit-and-legal-admins-remove]
+rules: [legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from, legal-review-row.remove.r.only-the-owner-edit-and-legal-admins-remove]
 case: happy path
 states: []
 given:
   - "Supplier renewals" has a row "Gale NDA.pdf" from the Repository, with 7 answers and one comment thread
-when: Grace picks ⋯ › Remove from table on it, reads "Remove this document from the table?" and "Gale NDA.pdf and its 7 answers leave this table. The document stays where it came from.", and picks Remove
+when: Grace picks ⋯ › Remove from table on it
 then:
-  - the row, its 7 answers and the thread are gone from the table; "Removed from the table." shows with Undo
+  - no dialog asks; at once the row, its 7 answers and the thread are gone from the table, and "Removed from the table." shows with Undo for 10 seconds
   - read back: Matt reopens the table and there is no Gale NDA.pdf row; the Repository still holds Gale NDA.pdf
 proof: none
 ```
 
 ```example
 id: legal-review-row.remove.x.matt-removes-four
-rules: [legal-review-row.remove.r.several-rows-ask-first, legal-review-row.remove.r.undo-puts-the-rows-back]
+rules: [legal-review-row.remove.r.several-rows-go-at-once, legal-review-row.remove.r.undo-puts-the-rows-back]
 case: time
 states: [legal-review-row.s.assigned]
 given:
   - Matt has Edit; he ticks 4 rows, one of them assigned to Nina with 2 Verified answers
-when: he picks Remove from table on the selection bar and Remove, then presses Undo within 10 seconds
+when: he picks Remove from table on the selection bar, then presses Undo within 10 seconds
 then:
-  - the dialog read "Remove 4 documents from the table?" and "Their answers leave this table. The documents stay where they came from."
-  - "4 documents removed." showed with Undo; after Undo the 4 rows are back in their places
+  - no dialog asked; the 4 rows left at once and "4 documents removed." showed with Undo
+  - after Undo the 4 rows are back in their places
   - Nina's row is hers again, with its 2 Verified answers
-  - read back: Grace reopens the table and has every row, and Nina's progress line still counts that row
+  - read back: Grace reopens the table and has every row, and a filter on Assigned to: Nina Shah shows that row again
 proof: none
 ```
 
@@ -201,14 +201,14 @@ proof: none
 
 ```example
 id: legal-review-row.remove.x.nina-loses-a-row
-rules: [legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from]
+rules: [legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from]
 case: in-progress
 states: [legal-review-row.s.assigned]
 given:
   - rows 2 and 5 are assigned to Nina
 when: Grace removes row 5 and lets the 10 seconds pass
 then:
-  - Nina's grid has no row 5, live, and N assigned to you reads 1
+  - Nina's grid has no row 5, live, and her review counts go down by its answers
   - read back: Nina reopens the table and has only row 2 to review
 proof: none
 ```
@@ -244,12 +244,12 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-review-row.remove~legal-review-answer.l.row | legal-review-answer.l.row | cascade | every answer of the row goes with it, with its comments and history; Undo within 10 seconds puts them back | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
+| legal-review-row.remove~legal-review-answer.l.row | legal-review-answer.l.row | cascade | every answer of the row goes with it, with its comments and history; Undo within 10 seconds puts them back | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from |
 | legal-review-row.remove~legal-review-reading.l.rows | legal-review-reading.l.rows | clear | a reading running or waiting over the row leaves its cells out, its total drops, and it goes on with the rest | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | decided | pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)" |
-| legal-review-row.remove~legal-review-row.l.table | legal-review-row.l.table | keep | the table stays, with its other rows and its columns; its Last updated moves | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
-| legal-review-row.remove~legal-review-row.l.repository-document | legal-review-row.l.repository-document | keep | the Repository document stays in the Repository, untouched | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
-| legal-review-row.remove~legal-review-row.l.watched-folder | legal-review-row.l.watched-folder | keep | the watched folder and its file stay; the folder is still watched; the file does not count as new again, only a new version of it counts, as M changed (legal-review-row.remove.r.a-removed-watched-file-is-not-new-again) | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
-| legal-review-row.remove~legal-review-row.l.assignee | legal-review-row.l.assignee | keep | the assignee's user record is not touched; they no longer have the row to review | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
+| legal-review-row.remove~legal-review-row.l.table | legal-review-row.l.table | keep | the table stays, with its other rows and its columns; its Last updated moves | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from |
+| legal-review-row.remove~legal-review-row.l.repository-document | legal-review-row.l.repository-document | keep | the Repository document stays in the Repository, untouched | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from |
+| legal-review-row.remove~legal-review-row.l.watched-folder | legal-review-row.l.watched-folder | keep | the watched folder and its file stay; the folder is still watched; the file does not count as new again, only a new version of it counts, as M changed (legal-review-row.remove.r.a-removed-watched-file-is-not-new-again) | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from |
+| legal-review-row.remove~legal-review-row.l.assignee | legal-review-row.l.assignee | keep | the assignee's user record is not touched; they no longer have the row to review | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
@@ -266,19 +266,17 @@ proof: none
 | legal-review-row.remove.k.server-check | server-check | legal-review-row.remove.r.only-the-owner-edit-and-legal-admins-remove |
 | legal-review-row.remove.k.time | time | legal-review-row.remove.r.undo-puts-the-rows-back |
 | legal-review-row.remove.k.changed-while-open | changed-while-open | legal-review-row.remove.r.a-row-removed-while-someone-works-on-it |
-| legal-review-row.remove.k.input-while-busy | input-while-busy | n/a: the remove sends nothing out (its outside case is n/a), and the dialog closes on Remove |
+| legal-review-row.remove.k.input-while-busy | input-while-busy | n/a: the remove sends nothing out (its outside case is n/a), and it acts at once on the press, with no dialog |
 | legal-review-row.remove.k.empty-input | empty-input | n/a: Remove from table acts on its row or on the ticked rows; the selection bar shows only while a row is ticked |
 | legal-review-row.remove.k.deleted-link | deleted-link | legal-review-row.remove.r.a-row-removed-while-someone-works-on-it |
 | legal-review-row.remove.k.read-cap | read-cap | n/a: it reads only the table the rows are in, to check who may remove them |
-| legal-review-row.remove.k.confirm-first | confirm-first | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
+| legal-review-row.remove.k.confirm-first | confirm-first | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-review-row.remove.t.remove-this-document | screen.review-remove-rows-dialog.remove | Remove this document from the table? <name> and its N answers leave this table. The document stays where it came from. Cancel · Remove | the row, its N answers and their comments and history leave the table for everyone; the document is not touched in the Repository, SharePoint, Google Drive or on the computer | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | n/a: no code yet |
-| legal-review-row.remove.t.removed-from-the-table | screen.review-remove-rows-dialog.remove | Removed from the table. Undo | the row is gone; Undo (screen.review-toast.undo) within 10 seconds puts it back with its answers | legal-review-row.remove.r.undo-puts-the-rows-back | n/a: no code yet |
-| legal-review-row.remove.t.remove-n-documents | screen.review-remove-rows-dialog.remove | Remove N documents from the table? Their answers leave this table. The documents stay where they came from. Remove | every ticked row and its answers leave the table; the documents are not touched | legal-review-row.remove.r.several-rows-ask-first | n/a: no code yet |
-| legal-review-row.remove.t.n-documents-removed | screen.review-remove-rows-dialog.remove | N documents removed. Undo | the ticked rows are gone and the selection is cleared; Undo (screen.review-toast.undo) within 10 seconds puts them back | legal-review-row.remove.r.undo-puts-the-rows-back | n/a: no code yet |
+| legal-review-row.remove.t.removed-from-the-table | screen.review-table.row-remove | Removed from the table. Undo | the row and its N answers, with their comments and history, left the table for everyone at once; the document is not touched where it came from; Undo (screen.review-toast.undo) within 10 seconds puts it back with its answers | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | n/a: no code yet |
+| legal-review-row.remove.t.n-documents-removed | screen.review-selection-bar.remove | N documents removed. Undo | every ticked row and its answers left the table at once and the selection is cleared; the documents are not touched; Undo (screen.review-toast.undo) within 10 seconds puts them back | legal-review-row.remove.r.several-rows-go-at-once | n/a: no code yet |
 
 ## 8. Open questions
 

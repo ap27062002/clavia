@@ -3,10 +3,10 @@ id: legal-review-reading.update-changed-files
 kind: action
 thing: legal-review-reading
 verb: create
-title: Update a review table with the new versions of changed files in its watched folders
-feature: feat.review-table-documents.scope.watched-folders
+title: Read again the changed files of a review table's watched folders, on Sync
+feature: feat.review-table-documents.scope.sync
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.review-table.watched-bar-update]
+started_from: [screen.review-table.sync]
 started_by: []
 touches: [legal-review-reading.l.table, legal-review-reading.l.columns, legal-review-reading.l.rows, legal-review-reading.l.started-by]
 writes_fields: [legal-review-reading.f.table, legal-review-reading.f.kind, legal-review-reading.f.columns, legal-review-reading.f.rows, legal-review-reading.f.state, legal-review-reading.f.started-by, legal-review-reading.f.read, legal-review-reading.f.total, legal-review-reading.f.changed, legal-review-reading.f.to-choose, legal-review-reading.f.reread-verified, legal-review-row.f.file, legal-review-row.f.file-version, legal-review-watched-folder.f.changed-files]
@@ -15,30 +15,32 @@ edits_kinds: []
 reads: [legal-review-table, legal-review-watched-folder, legal-review-row, legal-review-column, legal-review-answer]
 ours: no-code-yet
 status: draft
-old_ids: [legal-review-reading.update-changed-files.r.a-kept-answer-cites-the-version-it-was-read-from -> legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version]
+old_ids: [legal-review-reading.update-changed-files.r.a-kept-answer-cites-the-version-it-was-read-from -> legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version, legal-review-reading.update-changed-files.x.lena-has-no-bar -> legal-review-reading.update-changed-files.x.lena-has-no-sync, legal-review-reading.update-changed-files.t.update -> legal-review-reading.update-changed-files.t.sync-reads-changed-files]
 ---
 
-# Update a review table with the new versions of changed files in its watched folders
+# Read again the changed files of a review table's watched folders, on Sync
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-review-reading-update-changed-files.md](../../answers/legal-review-reading-update-changed-files.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
 <!-- made by build.py: end -->
 
 ## 1. What it does
-A table that took documents from a SharePoint or Google Drive folder watches it while it is Active
+A table that took documents from a SharePoint, Google Drive, OneDrive or Dropbox folder watches it while it is Active
 (legal-review-watched-folder.r.while-table-active-sharepoint-google-drive). When a file already in the table has a
-new version there, the bar above the grid says so, for the owner, Edit people and Legal Admins
-(legal-review-watched-folder.r.the-bar-words), and nothing changes until one of them presses Update
-(legal-review-watched-folder.r.nothing-enters-by-itself). Update takes the new version of each changed file and
+new version there, it counts as changed (legal-review-watched-folder.notice-changes), and nothing changes until
+the owner, an Edit person or a Legal Admin presses **Sync** on the toolbar (legal-review-watched-folder.r.nothing-enters-by-itself).
+Sync replaced the watched-folder bar and its Update (dec.2026-12-02.sync-replaces-the-watched-folder-bar); one press
+runs this page and legal-review-row.add-from-watched-folders together. Sync takes the new version of each changed file and
 reads every column of those rows again, as a re-run (legal-review-reading.start, kind update-changed-files), each
-answer ending with its re-run outcome (legal-review-answer.reread), and ends with the re-run box. New files are
-added with Add and read them (legal-review-row.add-from-watched-folders). Nothing of it is built
+answer ending with its re-run outcome (legal-review-answer.reread), and ends with the re-run box. Verified answers
+are kept: a verified answer that reads differently is never overwritten, and waits for Accept ✓ or Reject ✕. New files
+are added by the same press (legal-review-row.add-from-watched-folders). Nothing of it is built
 (`ours: no-code-yet`).
 
 ## 2. Rules
 
-#### legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun · Update reads the changed files again for every column, as a re-run
-**When** a person who may change documents presses Update on the bar, **the system shall** take the folder's newer version of each changed file as that row's file, start one re-run reading of every column for those rows, and empty the folder's changed files, leaving each row's assignee as it was.
+#### legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun · Sync reads the changed files again for every column, as a re-run, keeping verified answers
+**When** a person who may change documents presses Sync on the toolbar, **the system shall** take the folder's newer version of each changed file as that row's file, start one re-run reading of every column for those rows, keeping every verified answer (one that reads differently waits for Accept or Reject), and empty the folder's changed files, leaving each row's assignee as it was.
 
 ```rule
 id: legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun
@@ -47,10 +49,12 @@ uses: [legal-review-table.c.may-change-documents, legal-review-watched-folder.f.
 cases: [outside]
 states: [legal-review-reading.s.waiting, legal-review-reading.s.running]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.sync-replaces-the-watched-folder-bar
 questions: []
 examples: [legal-review-reading.update-changed-files.x.grace-updates-one-changed-file]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "adds the new files from the folders the table uses, and reads the changed ones again. Verified answers are kept."
+  - pm:request-2026-12-02-review-tables-new-design.md "a re-run that differs from a verified answer still offers Accept ✓ / Reject ✕"
   - pm:request-2026-11-30-review-tables.md "**Update** reads the changed files again for every column, as a re-run (15.6): an answer that reads the same is kept; one that was not verified takes the new reading; a verified or hand-edited one that reads differently waits for Accept or Reject."
   - pm:request-2026-11-30-review-tables.md "P1/Q1 No list of watched folders. The table remembers the folders it fetched from."
 ```
@@ -58,9 +62,10 @@ sources:
 The row keeps its assignee, its comments and its answers' History; the reading of the new version sets the row
 Unreadable only if that version gives no text (conv.review-reading.r.scanned-pdfs-read-text-recognition-file).
 Where the table's copy of the new version is kept is q.legal-review-row-file-store. The decisions log's P1 had
-Update keep verified answers; the description, the later word, has them read and wait for Accept or Reject.
+Update keep verified answers; the description has them read and wait for Accept or Reject. The 2 Dec 2026 request
+says both: Sync keeps verified answers, and a re-run that differs from one still offers Accept or Reject.
 
-#### legal-review-reading.update-changed-files.r.ends-with-the-updated-box · Update ends with the re-run box
+#### legal-review-reading.update-changed-files.r.ends-with-the-updated-box · The changed files' reading ends with the re-run box
 **When** the reading of the changed files is Done, **the system shall** show the re-run box Updated N files · N changed · N to choose, with Show changed and Dismiss, in the toolbar and as the message.
 
 ```rule
@@ -80,8 +85,8 @@ sources:
 
 Show changed and Dismiss work as for any re-run (legal-review-reading.rerun.r.show-changed-shows-only-the-changed-rows).
 
-#### legal-review-reading.update-changed-files.r.only-who-may-change-documents · Only the owner, Edit people and Legal Admins update
-**If** a Review or View person, or anyone while the table is archived, tries to update changed files, **then the system shall** show them no bar and no Update, and refuse the call on the server, reading nothing.
+#### legal-review-reading.update-changed-files.r.only-who-may-change-documents · Only the owner, Edit people and Legal Admins sync changed files
+**If** a Review or View person, or anyone while the table is archived, tries to update changed files, **then the system shall** show them no Sync, and refuse the call on the server, reading nothing.
 
 ```rule
 id: legal-review-reading.update-changed-files.r.only-who-may-change-documents
@@ -92,16 +97,17 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-review-reading.update-changed-files.x.lena-has-no-bar, legal-review-reading.update-changed-files.x.grace-updates-one-changed-file]
+examples: [legal-review-reading.update-changed-files.x.lena-has-no-sync, legal-review-reading.update-changed-files.x.grace-updates-one-changed-file]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "adds the new files from the folders the table uses, and reads the changed ones again. Verified answers are kept."
   - pm:request-2026-11-30-review-tables.md "The marks show on the list beside the name (7.1), and in the table as a bar above the grid, for the owner, Edit and Legal Admins only:"
   - pm:request-2026-11-30-review-tables.md "Every control is shown only to the people who may use it, and the server checks every action."
 ```
 
-An archived table stops watching (legal-review-watched-folder.r.archived-tables-stop-watching), so it has no bar.
+An archived table stops watching (legal-review-watched-folder.r.archived-tables-stop-watching), so it has no Sync.
 
-#### legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update · A changed file removed from the folder before Update
-**If** a changed file is removed from its folder, or the folder cannot be reached, by the time Update reads it, **then the system shall** leave that row on the version it was last read from, with its answers, and read the other changed files.
+#### legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update · A changed file removed from the folder before Sync
+**If** a changed file is removed from its folder, or the folder cannot be reached, by the time Sync reads it, **then the system shall** leave that row on the version it was last read from, with its answers, and read the other changed files.
 
 ```rule
 id: legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update
@@ -119,11 +125,11 @@ sources:
   - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
 ```
 
-The request says what a removed file gives (No longer in the folder, answers kept), not what an Update that
+The request says what a removed file gives (No longer in the folder, answers kept), not what a Sync that
 reaches one does.
 
-#### legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version · Update reads a kept answer's citations again against the newest version
-**When** Update takes a newer version of a row's file, **the system shall** keep only that newest version with the row, and read every citation of each answer that keeps its old reasoning and citations (it read the same and was kept, or its new reading was rejected) again against it, so that each citation opens the newest version where its quote now is; a cited quote that is no longer in the newest version leaves the answer's value and state as they were, keeps the citation marked Not found in the latest version, and makes the answer count as Needs review again.
+#### legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version · Sync reads a kept answer's citations again against the newest version
+**When** Sync takes a newer version of a row's file, **the system shall** keep only that newest version with the row, and read every citation of each answer that keeps its old reasoning and citations (it read the same and was kept, or its new reading was rejected) again against it, so that each citation opens the newest version where its quote now is; a cited quote that is no longer in the newest version leaves the answer's value and state as they were, keeps the citation marked Not found in the latest version, and makes the answer count as Needs review again.
 
 ```rule
 id: legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version
@@ -156,29 +162,29 @@ rules: [legal-review-reading.update-changed-files.r.reads-the-changed-files-agai
 case: outside
 states: [legal-review-reading.s.running, legal-review-reading.s.done]
 given:
-  - Supplier renewals took 20 files from a Google Drive folder; a new version of the Kestrel MSA was saved there, and the bar reads 1 file has changed. with Update
+  - Supplier renewals took 20 files from a Google Drive folder; a new version of the Kestrel MSA was saved there, and Sync shows on the toolbar
   - Kestrel's row is assigned to Lena; its Liability cap is verified, and its Notice period is Not yet verified
   - in the new version the cap is higher and the notice period is the same
-when: Grace, the owner, presses Update
+when: Grace, the owner, presses Sync
 then:
   - Kestrel's row now reads the new version; one reading of kind update-changed-files reads its 7 columns
   - its Notice period is kept as it was; its verified Liability cap stays and shows Re-run found a different answer with Accept and Reject
-  - the box reads Updated 1 files · 1 changed · 1 to choose; the bar no longer says a file has changed; the row is still assigned to Lena
-  - read back: Grace reloads the table next day; the bar shows no changed file, and Kestrel's document view opens the new version
+  - the box reads Updated 1 files · 1 changed · 1 to choose; the file no longer counts as changed; the row is still assigned to Lena
+  - read back: Grace reloads the table next day; nothing counts as changed, and Kestrel's document view opens the new version
 proof: none
 ```
 
 ```example
-id: legal-review-reading.update-changed-files.x.lena-has-no-bar
+id: legal-review-reading.update-changed-files.x.lena-has-no-sync
 rules: [legal-review-reading.update-changed-files.r.only-who-may-change-documents]
 case: who-may
 states: []
 given:
   - Supplier renewals has 1 changed file; Lena has Review and Sam has View
-when: Lena and Sam open the table, and an Update call is sent to the server in Lena's name
+when: Lena and Sam open the table, and an update call is sent to the server in Lena's name
 then:
-  - neither sees the bar or Update; the call is refused and nothing is read
-  - read back: Grace opens the table; the bar still says 1 file has changed
+  - neither sees Sync; the call is refused and nothing is read
+  - read back: Grace opens the table; the Kestrel MSA still counts as changed
 proof: none
 ```
 
@@ -188,11 +194,11 @@ rules: [legal-review-reading.update-changed-files.r.a-changed-file-gone-before-u
 case: deleted-link
 states: [legal-review-reading.s.running]
 given:
-  - the bar says 2 files have changed: the Kestrel MSA and the Orbit MSA; the Orbit MSA is then deleted from the folder
-when: Matt presses Update
+  - 2 files count as changed: the Kestrel MSA and the Orbit MSA; the Orbit MSA is then deleted from the folder
+when: Matt presses Sync
 then:
   - Kestrel's new version is read; Orbit's row stays on the version it was read from, with its answers, and shows No longer in the folder
-  - read back: Matt reopens Orbit's card; its answers and History are as they were before Update
+  - read back: Matt reopens Orbit's card; its answers and History are as they were before Sync
 proof: none
 ```
 
@@ -203,11 +209,11 @@ case: deleted-link
 states: []
 given:
   - the row Pylon MSA came from a watched folder; its Renewal date, 1 Mar 2027, is Verified and cites clause 14.2 on page 6 of v1
-  - Pylon MSA v2 replaces v1 in the folder, and Grace presses Update; v2 reads 1 Apr 2027, so the answer waits, and Grace rejects it
+  - Pylon MSA v2 replaces v1 in the folder, and Grace presses Sync; v2 reads 1 Apr 2027, so the answer waits, and Grace rejects it
 when: Grace clicks citation [1] of the kept answer
 then:
   - the answer still reads 1 Mar 2027, Verified
-  - Update read the answer's citations again against v2: v1 is not kept, and citation [1] opens v2 where the quote of clause 14.2 now is, page 7, with the quote marked
+  - Sync read the answer's citations again against v2: v1 is not kept, and citation [1] opens v2 where the quote of clause 14.2 now is, page 7, with the quote marked
   - read back: Grace reloads the table; the answer still reads 1 Mar 2027, Verified, with its two citations
 proof: none
 ```
@@ -231,24 +237,24 @@ None: legal-review-reading has no reach row (its section 5).
 | legal-review-reading.update-changed-files.k.outside | outside | legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun |
 | legal-review-reading.update-changed-files.k.who-may | who-may | legal-review-reading.update-changed-files.r.only-who-may-change-documents |
 | legal-review-reading.update-changed-files.k.server-check | server-check | legal-review-reading.update-changed-files.r.only-who-may-change-documents |
-| legal-review-reading.update-changed-files.k.time | time | n/a: Update reads the versions in the folder when it is pressed; a version saved after that counts as changed again |
+| legal-review-reading.update-changed-files.k.time | time | n/a: Sync reads the versions in the folder when it is pressed; a version saved after that counts as changed again |
 | legal-review-reading.update-changed-files.k.part-done | part-done | legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update |
 | legal-review-reading.update-changed-files.k.call-fails | call-fails | legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update |
-| legal-review-reading.update-changed-files.k.empty-input | empty-input | n/a: the bar and Update show only while the folder holds a changed file (legal-review-watched-folder.r.the-bar-words) |
+| legal-review-reading.update-changed-files.k.empty-input | empty-input | n/a: with no changed file there is nothing for this page to read again; Sync is then not shown at all (legal-review-row.add-from-watched-folders.r.sync-with-nothing-new) |
 | legal-review-reading.update-changed-files.k.deleted-link | deleted-link | legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update |
 | legal-review-reading.update-changed-files.k.read-cap | read-cap | n/a: it reads every changed file of the table's folders, each a row already in a table of at most 10,000 documents (feat.review-table-documents.scope.limits) |
 | legal-review-reading.update-changed-files.k.outside-value | outside-value | n/a: it sends nothing out; it reads each new version from SharePoint or Google Drive through the company connection (dec.2026-11-12.one-company-connection), and the model gets what conv.review-reading.r.follows-column-prompt-answer-type-options says |
 | legal-review-reading.update-changed-files.k.outside-must-not-hold | outside-must-not-hold | conv.review-reading.r.reads-only-that-file |
-| legal-review-reading.update-changed-files.k.numeric-range | numeric-range | n/a: N files is at least 1, as the bar shows only with a changed file, and at most the table's 10,000 documents |
-| legal-review-reading.update-changed-files.k.lands-where | lands-where | n/a: the reading is filed on the table whose bar was pressed; nobody picks another |
+| legal-review-reading.update-changed-files.k.numeric-range | numeric-range | n/a: N files is at least 1, as this page reads only when a file counts as changed, and at most the table's 10,000 documents |
+| legal-review-reading.update-changed-files.k.lands-where | lands-where | n/a: the reading is filed on the table whose Sync was pressed; nobody picks another |
 | legal-review-reading.update-changed-files.k.lost-answer | lost-answer | n/a: the reading row and then the box show live for everyone on the table (legal-review-reading.start.r.everyone-on-the-table-sees-a-reading); a second press finds no changed file left and does nothing |
 | legal-review-reading.update-changed-files.k.input-while-busy | input-while-busy | legal-review-reading.start.r.one-reading-at-a-time-per-table |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-review-reading.update-changed-files.t.updated | screen.review-table.rerun-box-show-changed | Updated N files · N changed · N to choose | how many changed files were read again, how many of their answers read differently, and how many of those are verified or edited by hand and wait for Accept or Reject | legal-review-reading.update-changed-files.r.ends-with-the-updated-box | n/a: no code yet |
-| legal-review-reading.update-changed-files.t.update | screen.review-table.watched-bar-update | Update | takes the new version of each changed file and reads every column of those rows again; verified and edited answers that read differently wait for Accept or Reject | legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun | n/a: no code yet |
+| legal-review-reading.update-changed-files.t.sync-reads-changed-filesd | screen.review-table.rerun-box-show-changed | Updated N files · N changed · N to choose | how many changed files were read again, how many of their answers read differently, and how many of those are verified or edited by hand and wait for Accept or Reject | legal-review-reading.update-changed-files.r.ends-with-the-updated-box | n/a: no code yet |
+| legal-review-reading.update-changed-files.t.sync-reads-changed-files | screen.review-table.sync | Sync, with Sync N new documents | in the same press as the new files, takes the new version of each changed file and reads every column of those rows again; verified and edited answers that read differently wait for Accept or Reject | legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun | n/a: no code yet |
 
 ## 8. Open questions
 

@@ -42,10 +42,11 @@ uses: [legal-review-answer.f.waiting-reading, legal-review-answer.f.rerun-outcom
 cases: []
 states: [legal-review-answer.s.verified]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-answer.reject-rerun.x.grace-keeps-1-mar]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "a re-run that differs from a verified answer still offers Accept ✓ / Reject ✕"
   - pm:request-2026-11-30-review-tables.md " with Undo follows. **Reject**: the answer stays; the new reading is dropped."
   - pm:request-2026-11-30-review-tables.md "- 20.3 History: Re-run outcomes"
 ```

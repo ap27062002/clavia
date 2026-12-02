@@ -9,7 +9,7 @@ parent: none
 held_by: []
 runs: no
 status: draft
-old_ids: []
+old_ids: [legal-review-comment.r.the-recent-comment-on-the-card -> legal-review-comment.r.every-thread-shows-in-the-card]
 ---
 
 # Review table comment thread
@@ -169,11 +169,11 @@ then:
   - Roger, a Legal Admin, may delete it
 proof: none
 ```
-#### legal-review-comment.r.the-recent-comment-on-the-card · The recent comment on the card
-**While** a cell's card is open, **the system shall** show its Recent comment: the newest thread with face, name (You for the reader), time (Today, 14:17), · Resolved when resolved, its text with @names, and N replies or Hide replies; then View comments, with the count when there is more than one, which opens the panel's Comments tab; and the comment box at the foot.
+#### legal-review-comment.r.every-thread-shows-in-the-card · Every thread shows in the card
+**While** a cell's card is open, **the system shall** show, after the reasoning, every thread on the answer, newest first, each with face, name (You for the reader), time (Today, 14:17), · Resolved when resolved, its text with @names, and its replies folded as N replies (Hide replies once open); then the comment box Add a comment at the foot. The card has no View comments.
 
 ```rule
-id: legal-review-comment.r.the-recent-comment-on-the-card
+id: legal-review-comment.r.every-thread-shows-in-the-card
 ears: state
 uses: [legal-review-comment.f.made-on, legal-review-comment.f.state, legal-review-comment.f.replies]
 cases: [where-items-show]
@@ -183,12 +183,12 @@ decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [legal-review-comment.x.three-threads]
 sources:
-  - pm:request-2026-11-30-review-tables.md "**Recent comment**: the newest thread with face, name ("
+  - pm:request-2026-12-02-review-tables-new-design.md "Cell card: the column name with its mark, then Verify, Flag, History, Re-run and Close as icons; Answer; Reasoning with citation numbers; the comments, and Add a comment."
   - pm:request-2026-11-30-review-tables.md "its text with @names, and "
-  - pm:request-2026-11-30-review-tables.md "**View comments** (with the count when more than one) opens the panel's Comments tab (20.2)."
+  - pm:request-2026-12-02-review-tables-new-design.md "every thread in the card, newest first, with replies folded, then Add a comment; no View comments."
 ```
 #### legal-review-comment.r.the-document-view-has-no-comments · Where comments are shown
-**The system shall** show comments in two places only, the cell card (its latest thread and the comment box) and the side panel opened by View comments or History (Comments | History), and never in the document view.
+**The system shall** show comments in two places only, the cell card (every thread and the comment box) and the side panel opened by History (Comments | History), and never in the document view.
 
 ```rule
 id: legal-review-comment.r.the-document-view-has-no-comments
@@ -201,10 +201,10 @@ decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [legal-review-comment.x.three-threads]
 sources:
-  - pm:request-2026-11-30-review-tables.md "E7 As designed today: card shows latest comment + comment box; View comments and History open the side panel (Comments | History); no comments in the document view."
+  - pm:request-2026-12-02-review-tables-new-design.md "every thread in the card, newest first, with replies folded, then Add a comment; no View comments."
 ```
 #### legal-review-comment.r.opens-right-table-place-card-view · The panel opens at the right, in place of the card
-**When** a person presses View comments or History on a card, **the system shall** open the Comments and History panel at the right of the table, in place of the card.
+**When** a person presses History on a card, **the system shall** open the Comments and History panel at the right of the table, in place of the card.
 
 ```rule
 id: legal-review-comment.r.opens-right-table-place-card-view
@@ -217,7 +217,8 @@ decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [legal-review-comment.x.three-threads]
 sources:
-  - pm:request-2026-11-30-review-tables.md "Opens at the right of the table, in place of the card, from **View comments** or **History** on a card."
+  - pm:request-2026-11-30-review-tables.md "Opens at the right of the table, in place of the card, from"
+  - pm:request-2026-12-02-review-tables-new-design.md "every thread in the card, newest first, with replies folded, then Add a comment; no View comments."
 ```
 #### legal-review-comment.r.top-document-name-close-column-type · The top of the panel
 **While** the panel is open, **the system shall** show at its top the document's name and × Close; the column's type and name; Answer with its state (Verified, Flagged or Needs review) and the answer, a long one with Read more and Show less; then the tabs Comments, with the count, and History.
@@ -361,15 +362,15 @@ sources:
 ```
 ```example
 id: legal-review-comment.x.three-threads
-rules: [legal-review-comment.r.the-recent-comment-on-the-card, legal-review-comment.r.the-document-view-has-no-comments, legal-review-comment.r.opens-right-table-place-card-view, legal-review-comment.r.top-document-name-close-column-type, legal-review-comment.r.the-comments-tab-counts-open-threads, legal-review-comment.r.can-resized-dragging-edge, legal-review-comment.r.while-open-clicking-another-cell-shows, legal-review-comment.r.document-view-no-comments, legal-review-comment.r.the-all-open-resolved-filter, legal-review-comment.r.every-thread-newest-first, legal-review-comment.r.no-comments-yet]
+rules: [legal-review-comment.r.every-thread-shows-in-the-card, legal-review-comment.r.the-document-view-has-no-comments, legal-review-comment.r.opens-right-table-place-card-view, legal-review-comment.r.top-document-name-close-column-type, legal-review-comment.r.the-comments-tab-counts-open-threads, legal-review-comment.r.can-resized-dragging-edge, legal-review-comment.r.while-open-clicking-another-cell-shows, legal-review-comment.r.document-view-no-comments, legal-review-comment.r.the-all-open-resolved-filter, legal-review-comment.r.every-thread-newest-first, legal-review-comment.r.no-comments-yet]
 case: figures
 states: [legal-review-comment.s.open, legal-review-comment.s.resolved]
 given:
   - Brightline's Liability cap has 3 threads: Matt's (today, 14:17, open, 2 replies), Sam's (yesterday, open) and Grace's (last week, resolved)
   - Pylon's Liability cap has none
-when: Grace opens Brightline's card, presses View comments, picks Resolved, presses → twice, clicks Pylon's Liability cap, then opens the document view
+when: Grace opens Brightline's card, presses History, picks the Comments tab and Resolved, presses → twice, clicks Pylon's Liability cap, then opens the document view
 then:
-  - the card's Recent comment is Matt's, with 2 replies, and View comments 3
+  - the card shows the 3 threads, newest first: Matt's with 2 replies folded, Sam's, then Grace's, and no View comments
   - the panel opens at the right in place of the card: Brightline, × Close, the Currency type and Liability cap, Answer with Flagged and the answer, then Comments 2 and History
   - All lists Matt's, Sam's, then Grace's faded; Resolved shows only Grace's, and Open would show 2
   - → makes the panel wider
@@ -451,4 +452,18 @@ level: edge
 who: [product]
 status: answered
 answer: pm:request-2026-11-30-review-tables.md "the count is the open threads only": Hitansh Chandra, 2026-11-30, answering this question in chat; with his words pm:request-2026-11-30-review-tables.md "How does google docs or words solve it, replicate that" and the coordinator's reading told to him: as Google Docs, the Comments tab counts open threads only, and resolved threads are seen under the Resolved filter (the recommended option), carried into legal-review-comment.r.the-comments-tab-counts-open-threads
+```
+
+```question
+id: q.legal-review-comment-what-the-card-shows
+blocks: [legal-review-comment.r.every-thread-shows-in-the-card]
+ask: The request of 2 Dec lists the cell card as ending with the comments, and Add a comment, and names no View comments. The request of 30 Nov showed only the newest thread, then View comments (N), which opens the panel's Comments tab. Which does the card show now?
+options: [every thread on the answer, newest first, with replies folded (N replies), then Add a comment; no View comments, and the panel's Comments tab is reached from History's panel (recommended) | the newest thread only, then View comments (N) and Add a comment, as on 30 Nov]
+recommended: every thread on the answer, newest first, with replies folded (N replies), then Add a comment; no View comments, and the panel's Comments tab is reached from History's panel
+default_if_no_answer: every thread on the answer, newest first, with replies folded (N replies), then Add a comment; no View comments, and the panel's Comments tab is reached from History's panel
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: pm:request-2026-12-02-review-tables-new-design.md "every thread in the card, newest first, with replies folded, then Add a comment; no View comments.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, carried into legal-review-comment.r.every-thread-shows-in-the-card
 ```

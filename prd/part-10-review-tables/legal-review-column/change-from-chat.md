@@ -85,13 +85,14 @@ uses: [kind.review-table-card.confirm-card, kind.review-chat-change.removes, leg
 cases: [confirm-first, time]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.removing-by-chat-still-asks-first
 questions: []
 examples: [legal-review-column.change-from-chat.x.matt-removes-audit-rights]
 sources:
   - pm:request-2026-11-30-review-tables.md "→ the confirm card "
   - pm:request-2026-11-30-review-tables.md "This removes the column and its N answers from this table, verified ones included."
   - pm:request-2026-11-30-review-tables.md "(Fixes the prototype, which removed without asking.)"
+  - pm:request-2026-12-02-review-tables-new-design.md "asking Clavia in chat to remove rows or delete a column still shows a confirm card first. Only the on-screen Remove from table and Delete column act at once with Undo."
 ```
 
 #### legal-review-column.change-from-chat.r.move-move-column-after-other-start · Move by chat
@@ -290,7 +291,7 @@ when: Grace writes "change the notice period column to a number" and presses Sav
 then:
   - the card read "Change Notice period?" with the new prompt and Answer type: Number, and "Verified answers that read differently will wait for you. Say “and re-read the verified ones” to replace them."
   - Notice period is saved as Number and re-run; a verified answer that reads differently waits for Accept or Reject
-  - read back: Grace opens Edit column on Notice period; its type is Number
+  - read back: Grace opens Edit question on Notice period; its type is Number
 proof: none
 ```
 
@@ -304,7 +305,7 @@ given:
 when: Grace writes "work the deadline out from the end date instead"
 then:
   - the confirm card "Change Notice deadline?" shows the prompt rewritten with @End date in place of @Renewal date
-  - read back: after Save and re-run, Grace opens Edit column on Notice deadline; its prompt mentions @End date and no longer @Renewal date
+  - read back: after Save and re-run, Grace opens Edit question on Notice deadline; its prompt mentions @End date and no longer @Renewal date
 proof: none
 ```
 

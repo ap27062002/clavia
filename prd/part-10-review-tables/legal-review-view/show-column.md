@@ -28,7 +28,8 @@ old_ids: []
 While some columns are hidden for a person, their toolbar shows **N hidden columns** (one hidden
 column: N hidden column), a menu with one row per hidden column; clicking one shows it, and **Show all**,
 when more than one is hidden, shows them all. A column's menu offers **Show hidden columns (N)** too, which opens
-the same list.
+the same list. Both are kept, shown once a column is hidden, though the new design does not draw them yet
+(dec.2026-12-02.review-tables-follow-the-new-design).
 The Undo of a hide is the same call. Showing by chat is legal-review-view.change-from-chat. Nothing of
 it is built (`ours: no-code-yet`).
 
@@ -44,10 +45,11 @@ uses: [legal-review-view.f.hidden-columns, legal-review-column.f.position]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-view.show-column.x.grace-shows-governing-law]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "Show hidden columns, and the toolbar's"
   - pm:request-2026-11-30-review-tables.md "A menu with one row per hidden column; clicking one shows it; **Show all** when more than one"
   - pm:request-2026-11-30-review-tables.md "Everyone, only when some columns are hidden for them"
 ```

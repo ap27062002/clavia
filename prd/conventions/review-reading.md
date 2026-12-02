@@ -207,8 +207,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "12 months of fees"
 ```
 
-#### conv.review-reading.r.how-a-pick-list-answer-is-written · A Pick list answer
-**When** Clavia writes the answer of a Pick list column, **the system shall** pick exactly one option for a Pick list (one), or every option that applies for a Pick list (many), and never a value outside the column's options; and **if** no option fits, **then the system shall** write the answer as Not applicable, with the reasoning saying why.
+#### conv.review-reading.r.how-a-pick-list-answer-is-written · A Single select or Multi-select answer
+**When** Clavia writes the answer of a Single select or Multi-select column, **the system shall** pick exactly one option for a Single select, or every option that applies for a Multi-select, and never a value outside the column's options; and **if** no option fits, **then the system shall** write the answer as Not applicable, with the reasoning saying why.
 
 ```rule
 id: conv.review-reading.r.how-a-pick-list-answer-is-written
@@ -217,28 +217,47 @@ uses: [legal-review-column.f.answer-type, legal-review-column.f.options, legal-r
 cases: []
 states: [legal-review-reading.s.running]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.seven-answer-types-with-yes-no
 questions: []
 examples: [conv.review-reading.x.one-answer-of-each-type]
 sources:
   - pm:request-2026-11-30-review-tables.md "Exactly one option (one), or every option that applies (many); never a value outside the options. When none fits: Not applicable, with why"
+  - pm:request-2026-12-02-review-tables-new-design.md "Single select and Multi-select replace Pick list (one) and Pick list (many)."
 ```
 
-#### conv.review-reading.r.how-a-clause-text-answer-is-written · A Clause text answer
-**When** Clavia writes the answer of a Clause text column, **the system shall** write the clause's words exactly as the document has them, with the clause's number.
+#### conv.review-reading.r.how-a-yes-no-answer-is-written · A Yes / No answer
+**When** Clavia writes the answer of a Yes / No column, **the system shall** write Yes or No, and never another value; a document that does not say is Not found, and one the question does not fit is Not applicable, as for every type.
+
+```rule
+id: conv.review-reading.r.how-a-yes-no-answer-is-written
+ears: event
+uses: [legal-review-column.f.answer-type, legal-review-answer.f.value]
+cases: []
+states: [legal-review-reading.s.running]
+status: decided
+decision: dec.2026-12-02.seven-answer-types-with-yes-no
+questions: []
+examples: [conv.review-reading.x.one-answer-of-each-type]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "Yes / No is added; this reverses the earlier"
+  - pm:request-2026-12-02-review-tables-new-design.md "It shows as a Yes or No chip, is edited by picking, is filtered with Is / Is not, sorts Yes before No with empty answers last, and can still be Not found or Not applicable."
+```
+
+#### conv.review-reading.r.how-a-clause-text-answer-is-written · (removed) A Clause text answer
+Removed on 2026-12-02 by dec.2026-12-02.seven-answer-types-with-yes-no: Clause text is no longer an answer type.
 
 ```rule
 id: conv.review-reading.r.how-a-clause-text-answer-is-written
 ears: event
 uses: [legal-review-column.f.answer-type, legal-review-answer.f.value]
 cases: []
-states: [legal-review-reading.s.running]
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+states: []
+status: removed
+decision: dec.2026-12-02.seven-answer-types-with-yes-no
 questions: []
-examples: [conv.review-reading.x.one-answer-of-each-type]
+examples: []
 sources:
-  - pm:request-2026-11-30-review-tables.md "B8.2 The answer: Clause text · The clause's words exactly as written, with its number"
+  - pm:request-2026-12-02-review-tables-new-design.md "Clause text goes."
 ```
 
 ### Reasoning and citations
@@ -760,12 +779,12 @@ proof: none
 
 ```example
 id: conv.review-reading.x.one-answer-of-each-type
-rules: [conv.review-reading.r.how-a-free-text-answer-is-written, conv.review-reading.r.how-a-date-answer-is-written, conv.review-reading.r.how-a-number-answer-is-written, conv.review-reading.r.how-a-currency-answer-is-written, conv.review-reading.r.how-a-pick-list-answer-is-written, conv.review-reading.r.how-a-clause-text-answer-is-written, conv.review-reading.r.answer-like-none-doesnt-renew-written, conv.review-reading.r.clavia-never-states-figure-didnt-read]
+rules: [conv.review-reading.r.how-a-free-text-answer-is-written, conv.review-reading.r.how-a-date-answer-is-written, conv.review-reading.r.how-a-number-answer-is-written, conv.review-reading.r.how-a-currency-answer-is-written, conv.review-reading.r.how-a-pick-list-answer-is-written, conv.review-reading.r.how-a-yes-no-answer-is-written, conv.review-reading.r.answer-like-none-doesnt-renew-written, conv.review-reading.r.clavia-never-states-figure-didnt-read]
 case: happy path
 states: [legal-review-reading.s.running]
 given:
   - the Brightline MSA row of Supplier renewals, whose clause 12.2 caps liability at the fees paid in the 12 months before the claim, with death, personal injury and fraud outside the cap, and whose fees run at about $627,000 a year
-  - the columns Liability cap (Free text), Cap amount (Currency), Notice period (Number), Renewal type (Pick list (one), options Automatic, Manual, None), Data regions (Pick list (many), options EU, UK, US) and Cap clause (Clause text)
+  - the columns Liability cap (Free text), Cap amount (Currency), Notice period (Number), Renewal type (Single select, options Automatic, Manual, None), Data regions (Multi-select, options EU, UK, US) and Signed by both (Yes / No)
   - the Kestrel MSA row, whose cap clause gives no figure, only 12 months of fees, and which does not renew by itself
 when: a reading reads both rows
 then:
@@ -773,7 +792,7 @@ then:
   - Brightline's Cap amount is USD 627,000; Kestrel's is 12 months of fees, in words, as no figure is given
   - Brightline's Notice period is 90 days, the unit as clause 14.2 puts it
   - Brightline's Renewal type is Automatic, one option; its Data regions are EU and UK, every option that applies, and nothing outside the options
-  - Brightline's Cap clause is clause 12.2's words exactly, with 12.2
+  - Brightline's Signed by both is Yes, and never another value
   - Kestrel's Renewal type is Not applicable, with the reasoning saying it does not renew by itself; no None is written as a value
 proof: none
 ```

@@ -297,7 +297,7 @@ then:
   - 4 rows become Nina's; Matt's row stays his
   - "4 rows assigned to Nina Shah." shows with "One row already assigned to someone else was left as it was." and Undo
   - every answer of the 4 rows has a History line "assigned the row to Nina Shah"
-  - read back: Nina opens the table and her progress line reads 4 assigned to you
+  - read back: Nina opens the table, filters on Assigned to: Nina Shah, and has those 4 rows
 proof: none
 ```
 
@@ -327,7 +327,7 @@ when: Matt opens row 2's ⋯ › Assign, picks Priya under Will get Review, read
 then:
   - Priya now has Review and row 2 is hers; "1 rows assigned to Priya Rao, who now has Review." shows with Undo
   - Nina no longer has row 2; her 3 verifications stay on its answers
-  - read back: Priya reopens the table and may verify row 2's answers; Nina's progress line no longer counts it
+  - read back: Priya reopens the table and may verify row 2's answers; a filter on Assigned to: Nina Shah no longer shows it
 proof: none
 ```
 

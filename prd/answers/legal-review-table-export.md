@@ -13,18 +13,19 @@ Each line names where its words come from. The action's own page is [part-10-rev
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
-- **Started from:** "Export" on Selection bar (ours: the selection bar, after Re-run); "Export" on Share and Export box (ours: the Export tab's foot); the CSV — the same columns as Excel: a Document column, then for each answer column the answer, its Status and its Citation; no links kind on Export formats of a review table; the Excel — a Document column, then for each answer column the answer, its Status and its Citation (the clause heading, page and quote); each citation links to that clause in Clavia, which opens for people with access kind on Export formats of a review table; the PDF report — each document, then each answer with its status and its clause quoted kind on Export formats of a review table.
-- **Where the code starts it:** `screen.review-share-box.export`, `screen.review-selection-bar.export`.
-- **Its own rules:** 11 (11 decided).
+- **Started from:** "Export" on Share and Export box (ours: the Export tab's foot); the CSV — the same columns as Excel: a Document column, then for each answer column the answer, its Status and its Citation; no links kind on Export formats of a review table; the Excel — a Document column, then for each answer column the answer, its Status and its Citation (the clause heading, page and quote); each citation links to that clause in Clavia, which opens for people with access kind on Export formats of a review table; the PDF report — each document, then each answer with its status and its clause quoted kind on Export formats of a review table.
+- **Where the code starts it:** `screen.review-share-box.export`.
+- **Its own rules:** 11 (10 decided, 1 removed).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
 - **At a glance:** people in legal-review-row.s.assigned → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
 The owner, an Edit person or a Legal Admin exports the whole table; a Review person exports their own rows;
-View has no export. Export is a tab in the Share box (pick Excel, CSV or PDF report, then Export), and a
-button on the selection bar for ticked rows. The file holds the ticked rows, or else the rows in view
-after the person's own filters, in the shown order, and the shown columns in the shown order. Excel and
+View has no export. Export is a tab in the Share box (pick Excel, CSV or PDF report, then Export); export is for
+the whole table, and the selection bar has no Export (dec.2026-12-02.export-is-for-the-whole-table). Ticked rows no
+longer narrow the file; the person's own filters still do.
+The file holds the shown columns in the shown order. Excel and
 CSV give a Document column, then for each answer column the answer, its Status and its Citation; a PDF
 report gives each document, then each answer with its status and its clause quoted. Up to 10,000 cells
 the file is handed over at once; over that it is emailed (legal-review-table.email-export). Nothing is
@@ -43,22 +44,22 @@ stored, and nothing of it is built (`ours: no-code-yet`).
 - Example legal-review-table.export.x.grace-exports-to-excel: Given Grace has Edit on "Supplier renewals": 40 rows, the columns Renewal date, Notice period and Governing law; she has hidden Governing law and filtered to Counterparty contains "Bright", which shows 3 rows; 2 of the 6 answers in view are not verified; the table has 12 comments. When Grace opens Share ▾ › Export, picks Excel and presses Export. Then the file has 3 rows and the columns Document, Renewal date, Status, Citation, Notice period, Status, Citation, in that order; no Governing law, no comments, no source; a Citation reads like "Renewal, p. 4: “This Agreement renews automatically…”", and in Excel it links to that clause in Clavia; "Exported 3 rows to Excel, with a Status and Citation column after each answer. 2 answers aren’t verified yet." shows; read back: Grace opens the downloaded file; it holds those 3 rows and 7 columns.
 
 #### legal-review-table.export.r.owner-edit-legal-admins-export-whole · The whole table, or a Review person's own rows
-**When** a person exports with no row ticked, **the system shall** put in the file every row in their view, for the owner, Edit and Legal Admins, and only the rows in their view assigned to them, for a Review person.
+**When** a person exports, **the system shall** put in the file every row in their view, for the owner, Edit and Legal Admins, and only the rows in their view assigned to them, for a Review person.
 - Status: decided.
 - Uses the test [legal-review-table.c.may-export](../part-10-review-tables/legal-review-table/00-about.md) (may export): the owner, a Legal Admin or Edit export the whole table; a Review person exports their own rows only; View never. An archived table can still be exported by the owner and Legal Admins
 - Example legal-review-table.export.x.omar-exports-his-rows: Given Omar has Review on "Supplier renewals", with 10 of its 40 rows assigned to him. When Omar exports to CSV with no filter and nothing ticked. Then the file holds his 10 rows only, and none of the other 30; read back: Omar opens the file; it has 10 rows.
 - Example legal-review-table.export.x.grace-exports-to-excel: Given Grace has Edit on "Supplier renewals": 40 rows, the columns Renewal date, Notice period and Governing law; she has hidden Governing law and filtered to Counterparty contains "Bright", which shows 3 rows; 2 of the 6 answers in view are not verified; the table has 12 comments. When Grace opens Share ▾ › Export, picks Excel and presses Export. Then the file has 3 rows and the columns Document, Renewal date, Status, Citation, Notice period, Status, Citation, in that order; no Governing law, no comments, no source; a Citation reads like "Renewal, p. 4: “This Agreement renews automatically…”", and in Excel it links to that clause in Clavia; "Exported 3 rows to Excel, with a Status and Citation column after each answer. 2 answers aren’t verified yet." shows; read back: Grace opens the downloaded file; it holds those 3 rows and 7 columns.
 
-#### legal-review-table.export.r.export-tab-share-box-selection-bar · Export lives in the Share box and on the selection bar
-**The system shall** offer Export as a tab of the Share box, with its format and an Export button, and as a button on the selection bar while rows are ticked, to the people who may export.
+#### legal-review-table.export.r.export-is-a-tab-of-the-share-box · Export is a tab of the Share box, for the whole table
+**The system shall** offer Export as a tab of the Share box (Share › Export), with its format and an Export button, to the people who may export, and shall offer no Export on the selection bar.
 - Status: decided.
 - Example legal-review-table.export.x.grace-exports-to-excel: Given Grace has Edit on "Supplier renewals": 40 rows, the columns Renewal date, Notice period and Governing law; she has hidden Governing law and filtered to Counterparty contains "Bright", which shows 3 rows; 2 of the 6 answers in view are not verified; the table has 12 comments. When Grace opens Share ▾ › Export, picks Excel and presses Export. Then the file has 3 rows and the columns Document, Renewal date, Status, Citation, Notice period, Status, Citation, in that order; no Governing law, no comments, no source; a Citation reads like "Renewal, p. 4: “This Agreement renews automatically…”", and in Excel it links to that clause in Clavia; "Exported 3 rows to Excel, with a Status and Citation column after each answer. 2 answers aren’t verified yet." shows; read back: Grace opens the downloaded file; it holds those 3 rows and 7 columns.
+- Example legal-review-table.export.x.grace-ticks-three-rows-and-exports: Given Grace ticks 3 of the 40 rows of "Supplier renewals", with no filter on. When she looks at the selection bar, then opens Share › Export, picks CSV and presses Export. Then the selection bar has no Export; the file is not narrowed to the 3 ticked rows; read back: the CSV holds the 40 rows, in the order the table shows them.
 
 #### legal-review-table.export.r.the-selection-bar-exports-the-ticked-rows · The selection bar's Export exports the ticked rows
 **When** a person presses Export on the selection bar, **the system shall** export the ticked rows, of those they may export, and the bar's Export shows to the owner, Edit and Legal Admins, and to a Review person for their own rows.
-- Status: decided.
+- Status: removed.
 - Uses the test [legal-review-table.c.may-export](../part-10-review-tables/legal-review-table/00-about.md) (may export): the owner, a Legal Admin or Edit export the whole table; a Review person exports their own rows only; View never. An archived table can still be exported by the owner and Legal Admins
-- Example legal-review-table.export.x.three-ticked-rows: Given Grace ticks 3 rows of "Supplier renewals". When she presses Export on the selection bar, picking CSV. Then the box says "Exports the 3 selected rows."; read back: the CSV holds those 3 rows, in the order the table shows them.
 
 #### legal-review-table.export.r.archived-table-can-still-exported-owner · An Archived table still exports for the owner and Legal Admins
 **While** a table is Archived, **the system shall** still let its owner and Legal Admins export it, as it stood when it was archived.
@@ -67,10 +68,10 @@ stored, and nothing of it is built (`ours: no-code-yet`).
 - Uses the test [legal-review-table.c.is-read-only](../part-10-review-tables/legal-review-table/00-about.md) (is read only): the table is Archived (legal-review-table.s.archived). Then nothing in it changes, for the owner and Legal Admins too, until it is restored; reading, opening and exporting still work for them
 - Example legal-review-table.export.x.matt-exports-an-archived-table: Given "Old NDAs" is Archived; Matt owns it. When Matt opens it and exports it to a PDF report with legal-review-table.export. Then the PDF report is made, though nothing else in the table can be changed; read back: Matt opens the file; it holds every row of "Old NDAs".
 
-#### legal-review-table.export.r.rows-ticked-rows-exports-selected-rows · Which rows: the ticked ones, or those in view, in the shown order
-**When** a person exports, **the system shall** put in the file the ticked rows, saying legal-review-table.export.t.exports-the-selected-rows, or, with none ticked, the rows in view after the person's own filters, in the order shown; with no row in view and none ticked, Export is off, with a hover saying there are no rows to export.
+#### legal-review-table.export.r.which-rows-go-in-the-file · Which rows go in the file: ticked rows no longer narrow it
+**When** a person exports from Share › Export, **the system shall** put in the file the rows the person's own filters leave in view, in the order shown, whatever rows are ticked; with no row to export, Export is off, with a hover saying there are no rows to export.
 - Status: decided.
-- Example legal-review-table.export.x.three-ticked-rows: Given Grace ticks 3 rows of "Supplier renewals". When she presses Export on the selection bar, picking CSV. Then the box says "Exports the 3 selected rows."; read back: the CSV holds those 3 rows, in the order the table shows them.
+- Example legal-review-table.export.x.grace-ticks-three-rows-and-exports: Given Grace ticks 3 of the 40 rows of "Supplier renewals", with no filter on. When she looks at the selection bar, then opens Share › Export, picks CSV and presses Export. Then the selection bar has no Export; the file is not narrowed to the 3 ticked rows; read back: the CSV holds the 40 rows, in the order the table shows them.
 - Example legal-review-table.export.x.grace-exports-to-excel: Given Grace has Edit on "Supplier renewals": 40 rows, the columns Renewal date, Notice period and Governing law; she has hidden Governing law and filtered to Counterparty contains "Bright", which shows 3 rows; 2 of the 6 answers in view are not verified; the table has 12 comments. When Grace opens Share ▾ › Export, picks Excel and presses Export. Then the file has 3 rows and the columns Document, Renewal date, Status, Citation, Notice period, Status, Citation, in that order; no Governing law, no comments, no source; a Citation reads like "Renewal, p. 4: “This Agreement renews automatically…”", and in Excel it links to that clause in Clavia; "Exported 3 rows to Excel, with a Status and Citation column after each answer. 2 answers aren’t verified yet." shows; read back: Grace opens the downloaded file; it holds those 3 rows and 7 columns.
 
 #### legal-review-table.export.r.columns-shown-columns-shown-order · Which columns: those shown, in the shown order
@@ -129,7 +130,7 @@ None: no history rule names this action.
 - **changed-while-open**: [legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over](../part-10-review-tables/legal-review-table/export.md) · Up to 10,000 cells, the file is handed over at once (decided).
 - **copy**: n/a, an export is a file handed over; the table itself is not copied.
 - **deleted-link**: n/a, the file is made from the table as it stands when Export is pressed; a row or column removed before that is simply not in it.
-- **empty-input**: [legal-review-table.export.r.rows-ticked-rows-exports-selected-rows](../part-10-review-tables/legal-review-table/export.md) · Which rows: the ticked ones, or those in view, in the shown order (decided).
+- **empty-input**: [legal-review-table.export.r.which-rows-go-in-the-file](../part-10-review-tables/legal-review-table/export.md) · Which rows go in the file: ticked rows no longer narrow it (decided).
 - **input-while-busy**: [legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over](../part-10-review-tables/legal-review-table/export.md) · Up to 10,000 cells, the file is handed over at once (decided).
 - **numeric-range**: [legal-review-table.export.x.exactly-10000-cells](../part-10-review-tables/legal-review-table/export.md). Given a table shows 1,000 rows and 10 columns to Matt, 10,000 cells; another shows 1,001 rows and 10 columns. When Matt exports each to Excel. Then the first file is handed over at once; the second is emailed, with "Exporting 1,001 rows. We’ll email you the file when it’s ready, usually within 10 minutes. You can keep working."; read back: Matt opens the first file; it holds 1,000 rows.
 - **outside**: [legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over](../part-10-review-tables/legal-review-table/export.md) · Up to 10,000 cells, the file is handed over at once (decided).
@@ -143,10 +144,9 @@ None: no history rule names this action.
 
 ## 8. Where the screen says something else
 
-- screen.review-share-box.export shows: Exported N rows to Excel, with a Status and Citation column after each answer. (or "to CSV"). What really happens: the file is handed over at once: N counts its rows (ticked, or in view after the person's filters, of those they may export); each shown answer column is followed by its Status and Citation (rule [legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over](../part-10-review-tables/legal-review-table/export.md)).
+- screen.review-share-box.export shows: Exported N rows to Excel, with a Status and Citation column after each answer. (or "to CSV"). What really happens: the file is handed over at once: N counts its rows (those legal-review-table.export.r.which-rows-go-in-the-file puts in, of those they may export); each shown answer column is followed by its Status and Citation (rule [legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over](../part-10-review-tables/legal-review-table/export.md)).
 - screen.review-share-box.export shows: Exported N rows to a PDF report, with each answer's clause.. What really happens: the PDF report is handed over at once: each of the N documents, then each answer with its status and its clause quoted (rule [legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over](../part-10-review-tables/legal-review-table/export.md)).
 - screen.review-share-box.export shows: . N answers aren’t verified yet.. What really happens: added to either message when N of the exported answers are not Verified at the moment of export, Needs review and Flagged ones included (rule [legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over](../part-10-review-tables/legal-review-table/export.md)).
-- screen.review-selection-bar.export shows: Exports the N selected rows.. What really happens: said in the Export tab when rows are ticked: N counts the ticked rows the person may export, and only they go in the file (rule [legal-review-table.export.r.rows-ticked-rows-exports-selected-rows](../part-10-review-tables/legal-review-table/export.md)).
 
 ## 9. Rules on other pages that decide part of this
 
@@ -156,6 +156,7 @@ None.
 ## 10. Open questions on the way
 
 - [q.legal-review-table-export-while-reading](../part-10-review-tables/legal-review-table/export.md) (two-way door, answered): A person exports while a reading is still filling cells, or while someone else is changing answers, or presses Export again before the first file is ready. What goes in the file? If no answer: each answer as it stands when Export is pressed; a cell still being read is exported empty with Status Not yet verified, and each press makes its own file.
+- [q.legal-review-table-export-whole-table-rows](../part-10-review-tables/legal-review-table/export.md) (two-way door, answered): Export is now for the whole table, from Share › Export, and the selection bar has no Export. Ticked rows no longer narrow the file. Do the person's own filters still narrow it, as the 30 Nov request said for an export with nothing ticked? If no answer: yes: the rows in view after the person's own filters, in the shown order, as before; only ticks no longer count.
 - [q.legal-review-table-export-with-no-rows](../part-10-review-tables/legal-review-table/export.md) (two-way door, answered): A person's filters leave no row in view (or a Review person has no rows assigned) and nothing is ticked. What does Export do? If no answer: Export is off, with a hover saying there are no rows to export.
 
 See also: [the legal-review-table page](../part-10-review-tables/legal-review-table/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

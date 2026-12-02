@@ -144,7 +144,7 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
 
 Step kinds, content kinds and filters that store a link it reaches (section 3 says what happens to each link):
 
-- legal-review-row.l.repository-document: Repository — picked in Add from Repository, found by a search, or named in the chat; only what the person may open there. The document is read where it is (kind.legal-review-source.repository).
+- legal-review-row.l.repository-document: Repository — picked in Add from Repository, found by a search, or named in the chat; only what the person may open there. The document is read where it is. Source column: Repository (kind.legal-review-source.repository).
 
 ## 6. History rows it writes
 

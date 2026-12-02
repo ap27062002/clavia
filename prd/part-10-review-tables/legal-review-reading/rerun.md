@@ -36,8 +36,8 @@ it is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
-#### legal-review-reading.rerun.r.rerun-column-reads-every-answer-of-the-column · Re-run column reads the column again for every document
-**When** a person who may change columns presses Re-run column in a column's menu, **the system shall** start a re-run reading of that column for every row of the table, verified and hand-edited answers included, each answer ending with its outcome.
+#### legal-review-reading.rerun.r.rerun-column-reads-every-answer-of-the-column · Run again reads the column again for every document
+**When** a person who may change columns presses Run again in a column's menu, **the system shall** start a re-run reading of that column for every row of the table, verified and hand-edited answers included, each answer ending with its outcome.
 
 ```rule
 id: legal-review-reading.rerun.r.rerun-column-reads-every-answer-of-the-column
@@ -46,17 +46,18 @@ uses: [legal-review-table.c.may-change-columns, legal-review-reading.f.kind, leg
 cases: []
 states: [legal-review-reading.s.waiting, legal-review-reading.s.running]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-reading.rerun.x.grace-reruns-liability-cap]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "Column menu: Edit question, Run again, Verify all in this column"
   - pm:request-2026-11-30-review-tables.md "A new reading only ever comes from a re-run: a changed prompt, type or options, **Re-run column**, **Re-run row** (16.2), **Re-run** on the selection bar, **Re-run** on one answer (18.1), **Update** on changed files (13.5), or a re-run accepted after an instruction changes (B9.2)."
   - pm:request-2026-11-30-review-tables.md "S7 Re-runs follow the design: verified and hand-edited answers are read too"
 ```
 
 A verified answer whose new reading differs is kept until someone picks one of the two
 (legal-review-answer.reread.r.a-changed-verified-or-edited-answer-waits); the decisions log's older D4, which
-skipped verified answers, is replaced by round 7's S7. Replacing them outright is only from Edit column's tick
+skipped verified answers, is replaced by round 7's S7. Replacing them outright is only from Edit question's tick
 or the chat (legal-review-column.edit.r.reread-the-verified-answers-too,
 legal-review-reading.rerun-from-chat.r.re-read-verified-ones-too-said).
 
@@ -142,7 +143,7 @@ Both are screen moves for the person who presses them (plan §3: the re-run box 
 state).
 
 #### legal-review-reading.rerun.r.only-owner-edit-and-legal-admin · Only the owner, Edit people and Legal Admins re-run a column or rows
-**If** a Review or View person, or anyone while the table is archived, tries to re-run a column, a row or ticked rows, **then the system shall** show them no Re-run column, Re-run row or Re-run on the selection bar, and refuse the call on the server, reading nothing.
+**If** a Review or View person, or anyone while the table is archived, tries to re-run a column, a row or ticked rows, **then the system shall** show them no Run again, Re-run row or Re-run on the selection bar, and refuse the call on the server, reading nothing.
 
 ```rule
 id: legal-review-reading.rerun.r.only-owner-edit-and-legal-admin
@@ -193,7 +194,7 @@ states: [legal-review-reading.s.running, legal-review-reading.s.done]
 given:
   - Supplier renewals has 54 agreements; Liability cap has 40 answers Not yet verified, 12 verified and 2 edited by hand
   - Grace, the owner, has changed nothing; the re-run reads 3 unverified answers differently and 1 verified one differently
-when: Grace opens Liability cap's menu and presses Re-run column
+when: Grace opens Liability cap's menu and presses Run again
 then:
   - one reading of kind rerun-column reads Liability cap for all 54, verified and edited answers included
   - the 3 unverified answers take the new reading, marked Needs review; the verified one stays as it is and waits for Accept or Reject
@@ -242,7 +243,7 @@ given:
   - Lena has Review on Supplier renewals, with the Pylon rows assigned to her; Sam has View
 when: Lena opens Liability cap's menu, and a re-run call for the column is sent to the server in her name; Sam ticks no row, as View can't tick
 then:
-  - Lena's column menu has no Re-run column and her row ⋯ has no Re-run row; the call is refused and nothing is read
+  - Lena's column menu has no Run again and her row ⋯ has no Re-run row; the call is refused and nothing is read
   - Sam sees no Re-run anywhere
   - read back: Grace opens the table; no re-run box is in the toolbar and no reading ran
 proof: none
@@ -286,7 +287,7 @@ None: legal-review-reading has no reach row (its section 5).
 | legal-review-reading.rerun.t.re-ran | screen.review-table.rerun-box-show-changed | Re-ran <column, document or N rows> · N changed · N to choose | how many answers of this re-run read differently, and how many of those are verified or edited by hand and wait for Accept or Reject; the rest of the answers are as they were | legal-review-reading.rerun.r.column-row-or-rows-end-with-one-box | n/a: no code yet |
 | legal-review-reading.rerun.t.no-changes | screen.review-table.rerun-box-dismiss | Re-ran <column, document or N rows> · no changes | every answer of the re-run read the same and kept its state | legal-review-reading.rerun.r.column-row-or-rows-end-with-one-box | n/a: no code yet |
 | legal-review-reading.rerun.t.showing-rerun-rows | screen.review-table.show-all-rerun-rows | Showing N re-run rows | the grid shows only the rows with an answer that read differently; nothing is filtered for anyone else | legal-review-reading.rerun.r.show-changed-shows-only-the-changed-rows | n/a: no code yet |
-| legal-review-reading.rerun.t.rerun-column | screen.review-column-menu.rerun-column | Re-run column | reads this column again for every document, verified and edited answers too; those that read differently wait for Accept or Reject | legal-review-reading.rerun.r.rerun-column-reads-every-answer-of-the-column | n/a: no code yet |
+| legal-review-reading.rerun.t.rerun-column | screen.review-column-menu.rerun-column | Run again | reads this column again for every document, verified and edited answers too; those that read differently wait for Accept or Reject | legal-review-reading.rerun.r.rerun-column-reads-every-answer-of-the-column | n/a: no code yet |
 | legal-review-reading.rerun.t.rerun-row | screen.review-table.row-rerun | Re-run row | reads every column of this document again | legal-review-reading.rerun.r.rerun-row-reads-every-column-for-the-row | n/a: no code yet |
 
 ## 8. Open questions

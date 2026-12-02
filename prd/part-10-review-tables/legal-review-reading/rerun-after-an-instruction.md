@@ -213,7 +213,7 @@ rules: [legal-review-reading.rerun-after-an-instruction.r.no-column-is-affected]
 case: empty-input
 states: []
 given:
-  - Customer DPAs has only Free text and Pick list columns
+  - Customer DPAs has only Free text and Single select columns
 when: Matt writes from now on, write dates as 30 Jun 2027
 then:
   - Clavia says the instruction is saved and shows no re-run card; nothing is read

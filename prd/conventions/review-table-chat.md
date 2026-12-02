@@ -9,9 +9,10 @@ old_ids: []
 # What every review-table chat flow shares, on Home and beside a table
 
 ## 1. What it covers
-Every Clavia reply about review tables shares these rules: on Home and the Create page (legal-review-chat.home-small-talk,
+Every Clavia reply about review tables shares these rules: on Home, the Create page and the Start in chat page (legal-review-chat.home-small-talk,
 legal-review-chat.ask-for-documents, legal-review-chat.answer-on-home, legal-review-chat.answer-a-non-legal-person,
-legal-review-chat.send-from-the-create-page, and the three table starts on legal-review-table), and in a table's chat
+legal-review-chat.send-from-the-create-page, legal-review-chat.send-from-the-question-page, and the four table starts on
+legal-review-table), and in a table's chat
 (every other legal-review-chat page, and the chat flows that write a table thing: legal-review-view.change-from-chat,
 legal-review-row.add-from-chat, legal-review-row.assign-from-chat, legal-review-answer.change-from-chat,
 legal-review-column.add-from-chat, legal-review-column.change-from-chat, legal-review-column.offer-from-a-question,
@@ -497,7 +498,7 @@ sources:
 ```
 
 #### conv.review-table-chat.r.can-ask-whole-table-clavia-may · A Review person may ask about the whole table, and the counts use every answer
-**While** the asker has Review on the table, **the system shall** let them ask about the whole table, and let Clavia use every answer of the table for its counts and summaries of what the documents say; its review counts (how many are verified, need review or are flagged) cover only their own rows, as their progress line does (legal-review-answer.r.same-counts-used-chat-export-message).
+**While** the asker has Review on the table, **the system shall** let them ask about the whole table, and let Clavia use every answer of the table for its counts and summaries of what the documents say; its review counts (how many are verified, need review or are flagged) cover only their own rows, as the table's footer does for them (legal-review-answer.r.same-counts-used-chat-export-message).
 
 ```rule
 id: conv.review-table-chat.r.can-ask-whole-table-clavia-may
@@ -515,7 +516,7 @@ sources:
   - pm:request-2026-11-30-review-tables.md "for a Review person, the progress line and Clavia both count only their own rows"
 ```
 
-Hitansh Chandra's answer of 30 Nov (Both own rows) is about review counts: the progress line's and B6.7's. A count of
+Hitansh Chandra's answer of 30 Nov (Both own rows) is about review counts: the progress line's (now the table's footer) and B6.7's. A count of
 what the documents say, such as 14 of the 59 renew before June, still uses every answer, as B5.4 says.
 
 #### conv.review-table-chat.r.a-review-person-cites-only-their-rows · A Review person's answers cite and quote only their rows

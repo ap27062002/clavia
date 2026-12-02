@@ -6,7 +6,7 @@ verb: update
 title: Move a column to another place in the table
 feature: feat.review-table-columns.scope.reorder
 who_may: [actor.legal-admin, actor.lawyer]
-started_from: [screen.review-table.column-drag, screen.review-column-menu.move-left, screen.review-column-menu.move-right]
+started_from: [screen.review-table.column-drag]
 started_by: [legal-review-column.change-from-chat]
 touches: [legal-review-reading.l.columns]
 writes_fields: [legal-review-column.f.position, legal-review-table.f.last-updated]
@@ -25,8 +25,9 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-The owner, an Edit person or a Legal Admin drags a column's header to another place, or uses **Move
-left** and **Move right** on the column's menu, the keyboard way. Asked in the chat ("move Notice
+The owner, an Edit person or a Legal Admin drags a column's header to another place. Columns move only
+by dragging their header: the column menu has no **Move left** or **Move right**
+(dec.2026-12-02.columns-move-only-by-dragging). Asked in the chat ("move Notice
 deadline after Renewal date"), Clavia moves it too (legal-review-column.change-from-chat). The order of
 the columns is the table's, the same for everyone on it; widths, hidden columns and sort stay each
 person's own (legal-review-view). The Name column stays first. Nothing of it is built
@@ -76,28 +77,24 @@ sources:
 
 It answers q.legal-review-table-two-people-change-columns (group 13), as rename and Share already had it (legal-review-table.rename.r.two-saves-at-once-the-later-wins).
 
-#### legal-review-column.move.r.move-left-and-right-from-the-menu · Move left and Move right, the keyboard way
-**When** a person picks **Move left** or **Move right** on a column's menu, **the system shall** swap the column with the one beside it on that side; Move left is off on the first column after Name, and Move right on the last.
+#### legal-review-column.move.r.move-left-and-right-from-the-menu · (removed) Move left and Move right on the column's menu
+Removed on 2026-12-02 by dec.2026-12-02.columns-move-only-by-dragging: the column menu has no Move left or Move right; a
+column moves by dragging its header (legal-review-column.move.r.the-order-is-the-same-for-everyone) or by asking in the chat.
 
 ```rule
 id: legal-review-column.move.r.move-left-and-right-from-the-menu
 ears: event
-uses: [legal-review-column.f.position, legal-review-column.r.the-column-menu-keys]
-cases: [keyboard, numeric-range]
+uses: [legal-review-column.f.position]
+cases: []
 states: []
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-02.columns-move-only-by-dragging
 questions: []
-examples: [legal-review-column.move.x.matt-moves-left-twice]
+examples: []
 sources:
-  - pm:request-2026-11-30-review-tables.md "Moving it with the keyboard: the column menu's **Move left** / **Move right**."
-  - pm:request-2026-11-30-review-tables.md "6. **Move left**, **Move right** — owner, Edit, Legal Admin."
+  - pm:request-2026-12-02-review-tables-new-design.md "Move left and Move right (columns move by dragging their header);"
 ```
-
-That the ends are off is the plain reading of a swap with the column beside it; the Name column is not
-a question column and never moves (legal-review-column.move.r.the-order-is-the-same-for-everyone keeps it
-first).
 
 ## 3. Examples
 
@@ -139,22 +136,7 @@ given:
   - Lena has Review on Supplier renewals
 when: Lena tries to drag a header, opens its menu, and sends a move straight to the server
 then:
-  - the header does not move, the menu has no Move left or Move right, and the move is refused
-proof: none
-```
-
-```example
-id: legal-review-column.move.x.matt-moves-left-twice
-rules: [legal-review-column.move.r.move-left-and-right-from-the-menu]
-case: keyboard
-states: []
-given:
-  - the columns read Renewal date, Notice period, Governing law
-when: Matt opens Governing law's menu with the keyboard, picks Move left, then opens it again and picks Move left
-then:
-  - the columns read Governing law, Renewal date, Notice period
-  - on the third opening Move left is off
-  - read back: Matt reloads the table; the order is the new one
+  - the header does not move, and the move is refused
 proof: none
 ```
 
@@ -174,17 +156,17 @@ None: a column holds nobody part way through anything, and a reading that waits 
 | legal-review-column.move.k.outside | outside | n/a: a move saves inside the app and sends nothing out |
 | legal-review-column.move.k.who-may | who-may | legal-review-column.move.r.the-order-is-the-same-for-everyone |
 | legal-review-column.move.k.server-check | server-check | legal-review-column.move.r.the-order-is-the-same-for-everyone |
-| legal-review-column.move.k.time | time | n/a: a move takes effect when the header is dropped or the menu item picked |
+| legal-review-column.move.k.time | time | n/a: a move takes effect when the header is dropped |
 | legal-review-column.move.k.empty-input | empty-input | n/a: a move takes no typed input; a drop back on the column's own place changes nothing |
 | legal-review-column.move.k.deleted-link | deleted-link | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.move.k.changed-while-open | changed-while-open | legal-review-table.r.changes-by-others-show-live |
 | legal-review-column.move.k.read-cap | read-cap | n/a: a move reads one table's columns, at most 100 (legal-review-table.r.at-most-100-columns) |
-| legal-review-column.move.k.numeric-range | numeric-range | legal-review-column.move.r.move-left-and-right-from-the-menu |
+| legal-review-column.move.k.numeric-range | numeric-range | n/a: a header dropped past the last column lands last, and the Name column stays first (legal-review-column.move.r.the-order-is-the-same-for-everyone); the menu's Move left and Move right are gone (dec.2026-12-02.columns-move-only-by-dragging) |
 | legal-review-column.move.k.part-done | part-done | q.legal-review-column-a-lost-or-half-saved-change |
 | legal-review-column.move.k.call-fails | call-fails | q.legal-review-column-a-lost-or-half-saved-change |
 
 ## 7. Screen text that must match
-None: a move from the header or the menu shows no message; a move asked in the chat says
+None: a move by dragging a header shows no message; a move asked in the chat says
 legal-review-column.change-from-chat.t.moved.
 
 ## 8. Open questions

@@ -18,6 +18,8 @@ every Legal person view the table without being an item of the list (legal-revie
 What each role may do, control by control, is legal-review-table.r.what-each-role-can-do, and the server
 checks every action; these roles are a one-way door, decided by the request
 (dec.2026-11-30.review-table-roles).
+The 2 Dec design shows only Owner, Editor and Viewer; the roles stay Edit, Review and View, because assigning
+rows needs Review (dec.2026-12-02.review-tables-follow-the-new-design; pm:request-2026-12-02-review-tables-new-design.md "the Review role stays, because assigning rows needs it.").
 
 A role is given on the Share tab, where the default for new people is View (legal-review-table.share); Edit
 people can give any role, Edit included, and nobody can change or remove the owner. Assigning a row to a

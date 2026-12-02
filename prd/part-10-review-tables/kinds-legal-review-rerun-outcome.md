@@ -15,7 +15,7 @@ What the last re-run of an answer found, stored on the answer in `answer_rerun_o
 review mode (legal-review-answer.reread.r.the-outcome-shows-under-the-answer), until the card is next opened
 on another answer (legal-review-answer.reread.r.the-outcome-line-stays-until-another-answer-is-opened).
 legal-review-answer.reread writes it for every answer a re-run reads, whatever started the re-run (a column,
-a row, ticked rows, one answer, Update on changed files, or the re-run an instruction offers). Verified and
+a row, ticked rows, one answer, Sync on changed files, or the re-run an instruction offers). Verified and
 hand-edited answers are read too (S7). The column and row re-runs count `updated` and `different` answers in
 their box: N changed, N to choose.
 

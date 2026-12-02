@@ -104,6 +104,7 @@ Thing page: [part-10-review-tables/legal-review-answer/00-about.md](../part-10-r
 - [Take the verification off an answer](legal-review-answer-unverify.md) (`legal-review-answer.unverify`)
 - [Verify an answer](legal-review-answer-verify.md) (`legal-review-answer.verify`)
 - [Verify every answer left in a document](legal-review-answer-verify-all.md) (`legal-review-answer.verify-all`)
+- [Verify every answer left in a column](legal-review-answer-verify-all-in-a-column.md) (`legal-review-answer.verify-all-in-a-column`)
 
 ## legal-review-chat
 
@@ -121,10 +122,11 @@ Thing page: [part-10-review-tables/legal-review-chat/00-about.md](../part-10-rev
 - [Reply to a greeting, an open ask, thanks or anything else on Home](legal-review-chat-home-small-talk.md) (`legal-review-chat.home-small-talk`)
 - [List a table's instructions, numbered](legal-review-chat-list-instructions.md) (`legal-review-chat.list-instructions`)
 - [Offer up to three suggestions under Clavia's latest reply](legal-review-chat-offer-suggestions.md) (`legal-review-chat.offer-suggestions`)
-- [Open a review table beside its chat, from the list, a link, History, the card or the switcher](legal-review-chat-open-a-table.md) (`legal-review-chat.open-a-table`)
+- [Open a review table beside its chat, from the list, a link, History or its card](legal-review-chat-open-a-table.md) (`legal-review-chat.open-a-table`)
 - [Say where the control is, for what Clavia does not do (verify, flag, share, export, save, archive, delete)](legal-review-chat-point-to-the-control.md) (`legal-review-chat.point-to-the-control`)
 - [Say a counterparty is not in the table, and offer its Repository documents](legal-review-chat-say-who-is-not-in-the-table.md) (`legal-review-chat.say-who-is-not-in-the-table`)
 - [Send from the Create page, which opens a new chat for the table](legal-review-chat-send-from-the-create-page.md) (`legal-review-chat.send-from-the-create-page`)
+- [Ask a question on the Start in chat page, which starts a table from it](legal-review-chat-send-from-the-question-page.md) (`legal-review-chat.send-from-the-question-page`)
 - [Reply to small talk and off-topic messages beside a review table](legal-review-chat-small-talk.md) (`legal-review-chat.small-talk`)
 - [Sum up what stands out after the first columns, or a large reading, are read](legal-review-chat-sum-up-after-reading.md) (`legal-review-chat.sum-up-after-reading`)
 - [Summarise a document or compare documents beside a table](legal-review-chat-summarise-and-compare.md) (`legal-review-chat.summarise-and-compare`)
@@ -138,17 +140,17 @@ Thing page: [part-10-review-tables/legal-review-column/00-about.md](../part-10-r
 - [Ask for a new table's first columns with the question card](legal-review-column-add-first-columns-from-the-card.md) (`legal-review-column.add-first-columns-from-the-card`)
 - [Add a new table's first columns when the request says what to find](legal-review-column-add-first-columns-from-the-request.md) (`legal-review-column.add-first-columns-from-the-request`)
 - [Add columns asked for by name in the table's chat](legal-review-column-add-from-chat.md) (`legal-review-column.add-from-chat`)
-- [Add a review-table template's columns to a table](legal-review-column-add-from-templates.md) (`legal-review-column.add-from-templates`)
+- [Add the fields picked from a review-table template to a table](legal-review-column-add-from-templates.md) (`legal-review-column.add-from-templates`)
 - [Add several columns at once from the Add columns dialog](legal-review-column-add-several.md) (`legal-review-column.add-several`)
 - [Rename, move, remove or change a column by asking the chat](legal-review-column-change-from-chat.md) (`legal-review-column.change-from-chat`)
 - [Discard a preview column, or every preview column](legal-review-column-discard-preview.md) (`legal-review-column.discard-preview`)
 - [Edit a column's prompt, type or options, and re-run it](legal-review-column-edit.md) (`legal-review-column.edit`)
-- [Draft columns from a description with Generate with Clavia](legal-review-column-generate-drafts.md) (`legal-review-column.generate-drafts`)
+- [Draft columns from a description with Add columns › With AI](legal-review-column-generate-drafts.md) (`legal-review-column.generate-drafts`)
 - [Move a column to another place in the table](legal-review-column-move.md) (`legal-review-column.move`)
 - [Offer a column for a typed question, and add it on Add column](legal-review-column-offer-from-a-question.md) (`legal-review-column.offer-from-a-question`)
 - [Preview a new column on the first 5 documents](legal-review-column-preview.md) (`legal-review-column.preview`)
 - [Change a preview column and read the same 5 documents again](legal-review-column-preview-again.md) (`legal-review-column.preview-again`)
-- [Remove a column and its answers, after asking](legal-review-column-remove.md) (`legal-review-column.remove`)
+- [Delete a column and its answers, with Undo](legal-review-column-remove.md) (`legal-review-column.remove`)
 - [Rename a column, and every mention of it](legal-review-column-rename.md) (`legal-review-column.rename`)
 - [Run a preview column on the rest of the documents](legal-review-column-run-preview.md) (`legal-review-column.run-preview`)
 
@@ -182,7 +184,7 @@ Thing page: [part-10-review-tables/legal-review-reading/00-about.md](../part-10-
 - [Ask Clavia in the table's chat to re-run a column, a row or one answer](legal-review-reading-rerun-from-chat.md) (`legal-review-reading.rerun-from-chat`)
 - [A reading of a review table starts, waits its turn, shows its progress and ends](legal-review-reading-start.md) (`legal-review-reading.start`)
 - [Stop a reading of a review table, keeping what was read](legal-review-reading-stop.md) (`legal-review-reading.stop`)
-- [Update a review table with the new versions of changed files in its watched folders](legal-review-reading-update-changed-files.md) (`legal-review-reading.update-changed-files`)
+- [Read again the changed files of a review table's watched folders, on Sync](legal-review-reading-update-changed-files.md) (`legal-review-reading.update-changed-files`)
 
 ## legal-review-row
 
@@ -190,9 +192,9 @@ Thing page: [part-10-review-tables/legal-review-row/00-about.md](../part-10-revi
 
 - [Add documents to a review table from the computer or the Repository](legal-review-row-add.md) (`legal-review-row.add`)
 - [Make rows of the documents added to a review table, and read them](legal-review-row-add-as-rows.md) (`legal-review-row.add-as-rows`)
-- [Add files or a folder to a review table from SharePoint or Google Drive](legal-review-row-add-from-a-folder-service.md) (`legal-review-row.add-from-a-folder-service`)
+- [Add files or a folder to a review table from SharePoint, Google Drive, OneDrive or Dropbox](legal-review-row-add-from-a-folder-service.md) (`legal-review-row.add-from-a-folder-service`)
 - [Add documents to a review table by asking Clavia in its chat](legal-review-row-add-from-chat.md) (`legal-review-row.add-from-chat`)
-- [Pick or drop files from the computer to add to a review table](legal-review-row-add-from-the-computer.md) (`legal-review-row.add-from-the-computer`)
+- [Pick or drop files, or a folder, from the computer to add to a review table](legal-review-row-add-from-the-computer.md) (`legal-review-row.add-from-the-computer`)
 - [Tick signed documents in Add from Repository to add to a review table](legal-review-row-add-from-the-repository.md) (`legal-review-row.add-from-the-repository`)
 - [Add the new files of a table's watched folders, and read them](legal-review-row-add-from-watched-folders.md) (`legal-review-row.add-from-watched-folders`)
 - [Assign review table rows to a person to review](legal-review-row-assign.md) (`legal-review-row.assign`)
@@ -216,6 +218,7 @@ Thing page: [part-10-review-tables/legal-review-table/00-about.md](../part-10-re
 - [Restore an archived review table](legal-review-table-restore.md) (`legal-review-table.restore`)
 - [Read words as a Repository search and say what is found](legal-review-table-search-for-documents.md) (`legal-review-table.search-for-documents`)
 - [Share a review table and set who may do what](legal-review-table-share.md) (`legal-review-table.share`)
+- [Make a review table from a question, from the Start in chat page](legal-review-table-start-from-a-question.md) (`legal-review-table.start-from-a-question`)
 - [Search the Repository and put what is found in a review table](legal-review-table-start-from-a-search.md) (`legal-review-table.start-from-a-search`)
 - [Start a review table from one or more templates](legal-review-table-start-from-a-template.md) (`legal-review-table.start-from-a-template`)
 - [Put the documents a search found in a review table, from the question card](legal-review-table-start-from-found-documents.md) (`legal-review-table.start-from-found-documents`)

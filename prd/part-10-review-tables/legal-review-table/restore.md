@@ -50,6 +50,8 @@ questions: []
 examples: [legal-review-table.restore.x.matt-restores-old-ndas, legal-review-table.restore.x.only-the-owner-and-admins-see-it]
 sources:
   - pm:request-2026-11-30-review-tables.md "From the list's row ⋯, or the archived note's **Restore** in the table. Owner and Legal Admins only."
+  - pm:request-2026-12-02-review-tables-new-design.md "Archive and Restore are in the list's row ⋯ menu, for the owner and Legal Admins."
+  - pm:request-2026-12-02-review-tables-new-design.md "the Archived · read only band with Restore;"
 ```
 
 Only the owner and Legal Admins see an Archived table at all
@@ -104,7 +106,7 @@ given:
 when: Matt, its owner, presses Restore on the archived note
 then:
   - "Old NDAs is restored." shows, with no Undo, and the archived note is gone
-  - the table shows "3 new files in the folders this table uses." with Add and read them
+  - the table's toolbar shows Sync 3 new documents
   - read back: Grace and Omar reload their lists; "Old NDAs" reads Active, Grace has Edit, and Omar's 10 rows are his
 proof: none
 ```

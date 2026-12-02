@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
-- **Started from:** "Wrap text" on The review table (ours: the toolbar, after the boxes).
+- **Started from:** "Wrap text" on The review table (ours: the View options menu).
 - **Where the code starts it:** `screen.review-table.wrap-text`.
 - **Its own rules:** 2 (2 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
@@ -21,7 +21,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 
 ## 1. What it does
 
-**Wrap text** on the toolbar turns wrapping of answers on or off in the person's own grid: on, every
+**Wrap text**, in the toolbar's **View options** menu, turns wrapping of answers on or off in the person's own grid: on, every
 answer shows in full; off, a long answer is cut at its last whole word with "…" and shows in full on
 hover. It is kept per person per table. Before the first press it is off
 (legal-review-view.r.the-plain-view-before-any-change). Nothing of it is built (`ours: no-code-yet`).
@@ -31,15 +31,15 @@ hover. It is kept per person per table. Before the first press it is off
 ## 2. Rules it follows
 
 #### legal-review-view.set-wrap.r.on-shows-answers-in-full-off-cuts-them · On shows answers in full; off cuts them at a whole word
-**When** a person presses Wrap text, **the system shall** turn wrapping the other way in their grid: on, every answer shows in full; off, an answer too long for its cell is cut at its last whole word with … and shows in full on hover.
+**When** a person presses Wrap text in the toolbar's View options menu, **the system shall** turn wrapping the other way in their grid: on, every answer shows in full; off, an answer too long for its cell is cut at its last whole word with … and shows in full on hover.
 - Status: decided.
-- Example legal-review-view.set-wrap.x.grace-wraps: Given Liability cap reads "Capped at the fees paid in the 12 months before the claim, except for breach of confidentiality" on row 4; Grace's wrap is off and her grid shows "Capped at the fees paid in the 12…". When Grace presses Wrap text. Then row 4 shows the whole answer over several lines in her grid; Matt's grid still cuts it; pressing Wrap text again cuts it again at its last whole word, with the whole answer on hover; read back: Grace turns it on, opens the table the next day, and answers still show in full.
+- Example legal-review-view.set-wrap.x.grace-wraps: Given Liability cap reads "Capped at the fees paid in the 12 months before the claim, except for breach of confidentiality" on row 4; Grace's wrap is off and her grid shows "Capped at the fees paid in the 12…". When Grace opens View options and presses Wrap text. Then row 4 shows the whole answer over several lines in her grid; Matt's grid still cuts it; pressing Wrap text again cuts it again at its last whole word, with the whole answer on hover; read back: Grace turns it on, opens the table the next day, and answers still show in full.
 
 #### legal-review-view.set-wrap.r.wrap-is-each-persons-own · Wrap text changes only the person's own grid
 **If** Wrap text is changed in the name of someone who may not see the table, **then the system shall** refuse it; anyone on the table turns wrapping on or off in their own grid only, kept in their view, every role alike.
 - Status: decided.
 - Uses the test [legal-review-table.c.may-change-their-own-view](../part-10-review-tables/legal-review-table/00-about.md) (may sort, filter, search, hide columns and wrap text for themselves): the person may see the table, whatever their role. It changes only their own view (legal-review-view.r.settings-kept-per-person-per-table). It holds on an archived table too, for the owner and Legal Admins who see it (legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table)
-- Example legal-review-view.set-wrap.x.grace-wraps: Given Liability cap reads "Capped at the fees paid in the 12 months before the claim, except for breach of confidentiality" on row 4; Grace's wrap is off and her grid shows "Capped at the fees paid in the 12…". When Grace presses Wrap text. Then row 4 shows the whole answer over several lines in her grid; Matt's grid still cuts it; pressing Wrap text again cuts it again at its last whole word, with the whole answer on hover; read back: Grace turns it on, opens the table the next day, and answers still show in full.
+- Example legal-review-view.set-wrap.x.grace-wraps: Given Liability cap reads "Capped at the fees paid in the 12 months before the claim, except for breach of confidentiality" on row 4; Grace's wrap is off and her grid shows "Capped at the fees paid in the 12…". When Grace opens View options and presses Wrap text. Then row 4 shows the whole answer over several lines in her grid; Matt's grid still cuts it; pressing Wrap text again cuts it again at its last whole word, with the whole answer on hover; read back: Grace turns it on, opens the table the next day, and answers still show in full.
 - Example legal-review-view.set-wrap.x.a-call-for-priya: Given Priya, a Legal Junior, is not on "Supplier renewals". When a wrap change is sent in her name. Then the call is refused and no view is written; read back: Grace's view is as it was.
 
 ## 3. What happens to linked things

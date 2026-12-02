@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
-- **Started from:** "Clear sort" on Column menu (ours: the column menu, after Sort descending, when the grid is sorted by this column); "Sort ascending" on Column menu (ours: the column menu, after the divider); "Sort descending" on Column menu (ours: the column menu, after Sort ascending).
+- **Started from:** "Clear sort" on Column menu (ours: the column menu, after Sort Z to A, when the grid is sorted by this column); "Sort A to Z" on Column menu (ours: the column menu, after Verify all in this column); "Sort Z to A" on Column menu (ours: the column menu, after Sort A to Z).
 - **Where the code starts it:** `screen.review-column-menu.sort-ascending`, `screen.review-column-menu.sort-descending`, `screen.review-column-menu.clear-sort`.
 - **Its own rules:** 3 (3 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
@@ -21,8 +21,8 @@ Each line names where its words come from. The action's own page is [part-10-rev
 
 ## 1. What it does
 
-Anyone who may see a table sorts it from a column's menu: **Sort ascending**, **Sort descending**, and
-**Clear sort** when it is sorted by that column. One sort at a time; clicking a header never sorts.
+Anyone who may see a table sorts it from a column's menu: **Sort A to Z**, **Sort Z to A**, and
+**Clear sort** when it is sorted by that column (Clear sort is kept, though the new design does not draw it yet). One sort at a time; clicking a header never sorts.
 Each person sorts for themselves alone, and their sort comes back each time they open the table
 (legal-review-view.r.settings-kept-per-person-per-table). A sort asked for in the chat is
 legal-review-view.change-from-chat. Nothing of it is built (`ours: no-code-yet`).
@@ -32,14 +32,14 @@ legal-review-view.change-from-chat. Nothing of it is built (`ours: no-code-yet`)
 ## 2. Rules it follows
 
 #### legal-review-view.sort.r.one-sort-at-a-time-only-from-the-menu · One sort at a time, only from the column menu
-**When** a person picks Sort ascending or Sort descending in a column's menu, **the system shall** sort their grid by that column in that direction, in place of any sort they had, mark the direction in that column's header, and offer Clear sort in that column's menu, which puts back the table's own order; clicking a header never sorts.
+**When** a person picks Sort A to Z or Sort Z to A in a column's menu, **the system shall** sort their grid by that column in that direction, in place of any sort they had, mark the direction in that column's header, and offer Clear sort in that column's menu, which puts back the table's own order; clicking a header never sorts.
 - Status: decided.
-- Example legal-review-view.sort.x.grace-sorts-by-renewal-date: Given Grace's grid of "Supplier renewals" is sorted by Notice period; Renewal date reads 31 Jan 2027 for Kestrel, 30 Jun 2026 for Ridge and Not found for Gale. When Grace opens Renewal date's menu and picks Sort ascending. Then the grid reads Ridge, Kestrel, Gale; the Notice period sort is gone; Renewal date's header shows the ascending mark and its menu now offers Clear sort; clicking the Renewal date header opens its menu and does not sort; read back: Grace opens the table again the next day and it is still sorted by Renewal date, soonest first.
+- Example legal-review-view.sort.x.grace-sorts-by-renewal-date: Given Grace's grid of "Supplier renewals" is sorted by Notice period; Renewal date reads 31 Jan 2027 for Kestrel, 30 Jun 2026 for Ridge and Not found for Gale. When Grace opens Renewal date's menu and picks Sort A to Z. Then the grid reads Ridge, Kestrel, Gale; the Notice period sort is gone; Renewal date's header shows the ascending mark and its menu now offers Clear sort; clicking the Renewal date header opens its menu and does not sort; read back: Grace opens the table again the next day and it is still sorted by Renewal date, soonest first.
 
 #### legal-review-view.sort.r.empty-answers-go-last-and-how-each-type-compares · Empty answers go last; each type compares its own way
-**While** a person's grid is sorted by a column, **the system shall** put empty answers last in either direction, and compare dates as dates, Number as amounts with periods in days, Currency as amounts within one currency, grouped by currency with the most common currency first, each group sorted by amount, then rules in words, then empty answers, text A to Z ignoring case, and pick lists in the order of their options.
+**While** a person's grid is sorted by a column, **the system shall** put empty answers last in either direction, and compare dates as dates, Number as amounts with periods in days, Currency as amounts within one currency, grouped by currency with the most common currency first, each group sorted by amount, then rules in words, then empty answers, text A to Z ignoring case, Single select and Multi-select in the order of their options, and Yes / No as Yes, then No.
 - Status: decided.
-- Example legal-review-view.sort.x.grace-sorts-by-renewal-date: Given Grace's grid of "Supplier renewals" is sorted by Notice period; Renewal date reads 31 Jan 2027 for Kestrel, 30 Jun 2026 for Ridge and Not found for Gale. When Grace opens Renewal date's menu and picks Sort ascending. Then the grid reads Ridge, Kestrel, Gale; the Notice period sort is gone; Renewal date's header shows the ascending mark and its menu now offers Clear sort; clicking the Renewal date header opens its menu and does not sort; read back: Grace opens the table again the next day and it is still sorted by Renewal date, soonest first.
+- Example legal-review-view.sort.x.grace-sorts-by-renewal-date: Given Grace's grid of "Supplier renewals" is sorted by Notice period; Renewal date reads 31 Jan 2027 for Kestrel, 30 Jun 2026 for Ridge and Not found for Gale. When Grace opens Renewal date's menu and picks Sort A to Z. Then the grid reads Ridge, Kestrel, Gale; the Notice period sort is gone; Renewal date's header shows the ascending mark and its menu now offers Clear sort; clicking the Renewal date header opens its menu and does not sort; read back: Grace opens the table again the next day and it is still sorted by Renewal date, soonest first.
 - Example legal-review-view.sort.x.caps-in-two-currencies: Given Cap amount reads USD 250,000, USD 1,000,000, 12 months of fees and Not applicable on four rows. When Matt sorts Cap amount descending. Then USD 1,000,000, then USD 250,000, then 12 months of fees, then Not applicable; read back: Matt reloads the table and the order is the same.
 
 #### legal-review-view.sort.r.a-sort-is-the-persons-own · A sort changes only the sorter's grid
@@ -47,7 +47,7 @@ legal-review-view.change-from-chat. Nothing of it is built (`ours: no-code-yet`)
 - Status: decided.
 - Uses the test [legal-review-table.c.may-change-their-own-view](../part-10-review-tables/legal-review-table/00-about.md) (may sort, filter, search, hide columns and wrap text for themselves): the person may see the table, whatever their role. It changes only their own view (legal-review-view.r.settings-kept-per-person-per-table). It holds on an archived table too, for the owner and Legal Admins who see it (legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table)
 - Example legal-review-view.sort.x.tom-sorts-nina-does-not-see-it: Given Tom has View and Nina has Review on "Supplier renewals"; Priya, a Legal Junior, is not on it. When Tom sorts by Notice period descending, and a sort call is sent in Priya's name. Then Tom's grid is sorted; Nina's is not; Priya's call is refused; read back: Nina reopens the table and it is in the table's own order.
-- Example legal-review-view.sort.x.grace-sorts-by-renewal-date: Given Grace's grid of "Supplier renewals" is sorted by Notice period; Renewal date reads 31 Jan 2027 for Kestrel, 30 Jun 2026 for Ridge and Not found for Gale. When Grace opens Renewal date's menu and picks Sort ascending. Then the grid reads Ridge, Kestrel, Gale; the Notice period sort is gone; Renewal date's header shows the ascending mark and its menu now offers Clear sort; clicking the Renewal date header opens its menu and does not sort; read back: Grace opens the table again the next day and it is still sorted by Renewal date, soonest first.
+- Example legal-review-view.sort.x.grace-sorts-by-renewal-date: Given Grace's grid of "Supplier renewals" is sorted by Notice period; Renewal date reads 31 Jan 2027 for Kestrel, 30 Jun 2026 for Ridge and Not found for Gale. When Grace opens Renewal date's menu and picks Sort A to Z. Then the grid reads Ridge, Kestrel, Gale; the Notice period sort is gone; Renewal date's header shows the ascending mark and its menu now offers Clear sort; clicking the Renewal date header opens its menu and does not sort; read back: Grace opens the table again the next day and it is still sorted by Renewal date, soonest first.
 
 ## 3. What happens to linked things
 
@@ -85,8 +85,8 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 8. Where the screen says something else
 
-- screen.review-column-menu.sort-ascending shows: Sort ascending. What really happens: sorts this person's grid by the column, lowest, earliest or A first, empty answers last; nobody else's grid changes (rule [legal-review-view.sort.r.one-sort-at-a-time-only-from-the-menu](../part-10-review-tables/legal-review-view/sort.md)).
-- screen.review-column-menu.sort-descending shows: Sort descending. What really happens: sorts this person's grid by the column, highest, latest or Z first, empty answers still last (rule [legal-review-view.sort.r.empty-answers-go-last-and-how-each-type-compares](../part-10-review-tables/legal-review-view/sort.md)).
+- screen.review-column-menu.sort-ascending shows: Sort A to Z. What really happens: sorts this person's grid by the column, lowest, earliest or A first, empty answers last; nobody else's grid changes (rule [legal-review-view.sort.r.one-sort-at-a-time-only-from-the-menu](../part-10-review-tables/legal-review-view/sort.md)).
+- screen.review-column-menu.sort-descending shows: Sort Z to A. What really happens: sorts this person's grid by the column, highest, latest or Z first, empty answers still last (rule [legal-review-view.sort.r.empty-answers-go-last-and-how-each-type-compares](../part-10-review-tables/legal-review-view/sort.md)).
 - screen.review-column-menu.clear-sort shows: Clear sort. What really happens: puts this person's grid back in the table's own order; shown only on the column the grid is sorted by (rule [legal-review-view.sort.r.one-sort-at-a-time-only-from-the-menu](../part-10-review-tables/legal-review-view/sort.md)).
 
 ## 9. Rules on other pages that decide part of this

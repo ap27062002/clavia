@@ -137,25 +137,25 @@ sources:
 ```
 
 #### legal-review-answer.verify.r.in-review-mode-verify-moves-on · In review mode, Verify moves on
-**While** a person is in review mode, **when** they verify an answer, **the system shall** take it out of the queue and move them on to the next answer in the queue, moving to the next document as needed; when the document they leave has nothing left to review, **the system shall** say legal-review-answer.verify.t.nothing-left-to-review, and when the queue is empty, say legal-review-answer.verify.t.everything-has-been-reviewed and turn Previous and Next off.
+**While** a person is in review mode, **when** they verify an answer, **the system shall** take it out of the queue and move them on to the next answer in the queue, moving to the next document as needed; when the document they leave has nothing left to review, **the system shall** say legal-review-answer.verify.t.nothing-left-to-review, and when the queue is empty, say legal-review-answer.verify.t.everything-has-been-reviewed; there is no Previous, Next or Done (legal-review-answer.r.review-mode-moves-by-the-documents-list).
 
 ```rule
 id: legal-review-answer.verify.r.in-review-mode-verify-moves-on
 ears: complex
-uses: [legal-review-answer.c.is-in-the-queue, legal-review-answer.r.previous-and-next-step-through-the-queue]
+uses: [legal-review-answer.c.is-in-the-queue, legal-review-answer.r.review-mode-moves-by-the-documents-list]
 cases: [where-items-show]
 states: [legal-review-answer.s.verified]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.the-document-view-has-no-previous-next-or-done
 questions: []
 examples: [legal-review-answer.verify.x.lena-clears-her-queue]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Verify** — verified (a flag is cleared); moves on to the next answer in the queue."
   - pm:request-2026-11-30-review-tables.md "- Moving to the next document: "
-  - pm:request-2026-11-30-review-tables.md " Previous and Next turn off."
+  - pm:request-2026-12-02-review-tables-new-design.md "the document view's Previous, Next and Done"
 ```
 
-The same two messages show when an edit or Next moves the person on (legal-review-answer.edit.r.in-review-mode-a-saved-edit-moves-on, legal-review-answer.r.previous-and-next-step-through-the-queue).
+The same two messages show when a saved edit moves the person on (legal-review-answer.edit.r.in-review-mode-a-saved-edit-moves-on). The request of 2026-11-30 also turned Previous and Next off here; the request of 2026-12-02 took them out (dec.2026-12-02.the-document-view-has-no-previous-next-or-done).
 
 ## 3. Examples
 
@@ -171,7 +171,7 @@ then:
   - the card shows Verified (hover Verified · click to unverify); the Needs review mark is gone; the answer still reads 1 Mar 2027 with its reasoning and citations
   - the message Verified shows with Undo
   - History's newest line, under Monday 26 October, reads You verified it
-  - read back: Grace closes the card and reopens it; it shows Verified, and the progress line under the grid counts one more answer verified and one fewer needing review
+  - read back: Grace closes the card and reopens it; it shows Verified, and the footer under the grid counts one more answer verified and one fewer needing review
 proof: none
 ```
 
@@ -243,8 +243,8 @@ given:
 when: Lena opens review mode, verifies Pylon's Notice period, then verifies Quill's Renewal date
 then:
   - after the first, the message reads Pylon MSA has nothing left to review. Moved on to Quill. and Quill opens at its Renewal date
-  - after the second, the message reads Everything has been reviewed. and Previous and Next are off
-  - read back: Lena presses Done; the toolbar's Review mode hover reads Review your 0, and the progress line shows no need review for her rows
+  - after the second, the message reads Everything has been reviewed.; the view shows no Previous, Next or Done
+  - read back: Lena presses ‹ to go back to the table; the toolbar's Review mode hover reads Review your 0, and the footer shows no need review for her rows
 proof: none
 ```
 
@@ -282,7 +282,7 @@ row whose file had no text, and a cell holding two readings.
 | legal-review-answer.verify.t.history-verified-and-removed-the-flag | screen.review-side-panel.tab-history | verified it and removed the flag | History's line for a verify of a Flagged answer: the flag is gone and the answer is Verified | legal-review-answer.verify.r.verify-clears-a-flag | n/a: no code yet |
 | legal-review-answer.verify.t.pick-one-of-the-two-first | screen.review-cell-card.verify | Pick one of the two answers first. | Verify is off while the answer holds two readings; Use on one of them picks it and verifies it | legal-review-answer.verify.r.off-on-two-possible-answers | n/a: no code yet |
 | legal-review-answer.verify.t.nothing-left-to-review | screen.review-document-view.entry-verify | <document> has nothing left to review. Moved on to <next>. | the document just left has no answer left in this person's queue, and the next document in table order with one is open | legal-review-answer.verify.r.in-review-mode-verify-moves-on | n/a: no code yet |
-| legal-review-answer.verify.t.everything-has-been-reviewed | screen.review-document-view.entry-verify | Everything has been reviewed. | no answer is left in this person's queue (legal-review-answer.c.is-in-the-queue), so Previous and Next turn off; Done goes back to the table | legal-review-answer.verify.r.in-review-mode-verify-moves-on | n/a: no code yet |
+| legal-review-answer.verify.t.everything-has-been-reviewed | screen.review-document-view.entry-verify | Everything has been reviewed. | no answer is left in this person's queue (legal-review-answer.c.is-in-the-queue); ‹ or Escape goes back to the table | legal-review-answer.verify.r.in-review-mode-verify-moves-on | n/a: no code yet |
 
 ## 8. Open questions
 None on this page. Two acts at once, an act on a removed answer and what an Undo writes in History are rules on

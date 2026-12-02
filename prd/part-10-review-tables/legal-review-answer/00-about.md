@@ -9,7 +9,7 @@ parent: none
 held_by: []
 runs: no
 status: draft
-old_ids: []
+old_ids: [legal-review-answer.r.pick-list-answer-tag-option-colour -> legal-review-answer.r.a-select-answer-is-a-chip-in-its-colour]
 ---
 
 # Review table answer
@@ -22,11 +22,13 @@ unverifies, flags, edits, restores or picks between two readings, one answer at 
 it (legal-review-comment). Needs review is a mark Clavia puts on a Not yet verified answer, never a state
 of its own (legal-review-answer.r.needs-review-is-not-a-fourth-state).
 
-This page is also the home of what a cell, the cell card, the document view, review mode and the progress
-line show of an answer: none of them writes anything, so their rules live here (plan §4.2). How Clavia
+This page is also the home of what a cell, the cell card, the document view, review mode and the table's
+footer show of an answer: none of them writes anything, so their rules live here (plan §4.2). How Clavia
 reads and words an answer is the conventions page conv.review-reading. Nothing of it is built: every
 action on it is `ours: no-code-yet`, and every rule is decided from Hitansh Chandra's request of
-2026-11-30 (dec.2026-10-27.pm-is-the-reference) or open with a question.
+2026-11-30 (dec.2026-10-27.pm-is-the-reference), as his request of 2026-12-02 changed it to the new design
+(dec.2026-12-02.review-tables-follow-the-new-design and the decisions of that day named on each rule), or open with a question.
+The footer under the grid was called the progress line before 2026-12-02.
 
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
@@ -42,7 +44,7 @@ action on it is `ours: no-code-yet`, and every rule is decided from Hitansh Chan
 | legal-review-answer.f.reasoning | reasoning | planned `answer_reasoning` | text | yes | no | n/a: words, not an id | Clavia's few sentences on what the document says, where, and what it isn't sure of, each fact ending with a citation number (conv.review-reading.r.reasoning-few-sentences-document-says-clavia). Written by Clavia's readings only; it stays as written after a person's edit, and comes back with Clavia's reading on a restore | pm:request-2026-11-30-review-tables.md "Clavia's explanation in a few sentences of what it found, where, and what it isn't sure of (B8.3). Each fact ends with a citation number." |
 | legal-review-answer.f.citations | citations | planned `answer_citations` | json | yes | no | n/a: keys are number, clause, heading, page and quote, for each citation of the row's own file, none an id | the numbered places the reasoning cites, in order. An empty answer still has citations to where Clavia looked. Written with the reasoning | pm:request-2026-11-30-review-tables.md "Each number keeps the clause, its heading, the page, and the exact quote." |
 | legal-review-answer.f.edited-by-hand | edited by hand | planned `answer_edited_by_hand` | bool | yes | no | n/a: true or false, not an id | true once a person's edit replaced Clavia's reading (legal-review-answer.edit, legal-review-answer.change-from-chat); false again when legal-review-answer.restore brings back one of Clavia's readings. Use on one of two answers does not set it: Use keeps one of Clavia's readings (legal-review-answer.choose-an-answer.r.a-chosen-answer-and-edited-by-hand). legal-review-answer.reread reads it: a hand-edited answer that reads differently waits. The card never shows it (legal-review-answer.r.an-edited-answer-looks-like-any-other) | pm:request-2026-11-30-review-tables.md "A different answer, and the answer was **verified or edited by hand**" |
-| legal-review-answer.f.verified-by | verified by | planned `answer_verified_by` | id | no | yes | legal-review-answer.l.verified-by | who verified it: by Verify, Verify all, Use, an answer edit or a chat bulk edit they confirmed. Empty unless Verified. Marked personal: it names a person. Who sees it is legal-review-answer.r.who-acted-is-seen-by-everyone-on-the-table | pm:request-2026-11-30-review-tables.md "Sets **Verified**, by the person, today. Clears a flag if there was one." |
+| legal-review-answer.f.verified-by | verified by | planned `answer_verified_by` | id | no | yes | legal-review-answer.l.verified-by | who verified it: by Verify, Verify all, Verify all in this column, Use, an answer edit or a chat bulk edit they confirmed. Empty unless Verified. Marked personal: it names a person. Who sees it is legal-review-answer.r.who-acted-is-seen-by-everyone-on-the-table | pm:request-2026-11-30-review-tables.md "Sets **Verified**, by the person, today. Clears a flag if there was one." |
 | legal-review-answer.f.verified-on | verified on | planned `answer_verified_on` | date | no | no | n/a: a date, not an id | when it was verified, written with legal-review-answer.f.verified-by and emptied with it | pm:request-2026-11-30-review-tables.md "Sets **Verified**, by the person, today. Clears a flag if there was one." |
 | legal-review-answer.f.flagged-by | flagged by | planned `answer_flagged_by` | id | no | yes | legal-review-answer.l.flagged-by | who flagged it. Empty unless Flagged. Written by legal-review-answer.flag, emptied by legal-review-answer.remove-flag and by every action that clears a flag. Marked personal: it names a person. Who sees it is legal-review-answer.r.who-acted-is-seen-by-everyone-on-the-table | pm:request-2026-11-30-review-tables.md "A person thinks it is wrong or risky and wants it looked at. Flagging a verified answer removes its verification" |
 | legal-review-answer.f.waiting-reading | waiting re-run reading | planned `answer_waiting_reading` | json | no | no | n/a: keys are value, empty kind, reasoning and citations, none an id | the new reading a re-run found for a verified or hand-edited answer that reads differently; the answer stays as it is until someone chooses. Written by legal-review-answer.reread; emptied by legal-review-answer.accept-rerun and legal-review-answer.reject-rerun | pm:request-2026-11-30-review-tables.md "**Stays as it is** until someone chooses" |
@@ -52,8 +54,8 @@ action on it is `ours: no-code-yet`, and every rule is decided from Hitansh Chan
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| legal-review-answer.s.not-yet-verified | Not yet verified | Clavia read it and no one has checked it. It may carry the Needs review mark | `review state = not-yet-verified` | legal-review-answer.read; legal-review-answer.reread, when it takes the new reading; legal-review-answer.accept-rerun; legal-review-answer.restore; legal-review-answer.unverify, from Verified; legal-review-answer.remove-flag, from Flagged | legal-review-answer.verify; legal-review-answer.edit; legal-review-answer.choose-an-answer; legal-review-answer.verify-all; legal-review-answer.change-from-chat; legal-review-answer.flag | no | pm:request-2026-11-30-review-tables.md "Clavia read it; no one has checked it" |
-| legal-review-answer.s.verified | Verified | a person has checked it against the document | `review state = verified` | legal-review-answer.verify; legal-review-answer.edit; legal-review-answer.choose-an-answer; legal-review-answer.verify-all; legal-review-answer.change-from-chat | legal-review-answer.unverify; legal-review-answer.flag; legal-review-answer.restore; legal-review-answer.accept-rerun | no | pm:request-2026-11-30-review-tables.md "A person has checked it against the document" |
+| legal-review-answer.s.not-yet-verified | Not yet verified | Clavia read it and no one has checked it. It may carry the Needs review mark | `review state = not-yet-verified` | legal-review-answer.read; legal-review-answer.reread, when it takes the new reading; legal-review-answer.accept-rerun; legal-review-answer.restore; legal-review-answer.unverify, from Verified; legal-review-answer.remove-flag, from Flagged | legal-review-answer.verify; legal-review-answer.edit; legal-review-answer.choose-an-answer; legal-review-answer.verify-all; legal-review-answer.verify-all-in-a-column; legal-review-answer.change-from-chat; legal-review-answer.flag | no | pm:request-2026-11-30-review-tables.md "Clavia read it; no one has checked it" |
+| legal-review-answer.s.verified | Verified | a person has checked it against the document | `review state = verified` | legal-review-answer.verify; legal-review-answer.edit; legal-review-answer.choose-an-answer; legal-review-answer.verify-all; legal-review-answer.verify-all-in-a-column; legal-review-answer.change-from-chat | legal-review-answer.unverify; legal-review-answer.flag; legal-review-answer.restore; legal-review-answer.accept-rerun | no | pm:request-2026-11-30-review-tables.md "A person has checked it against the document" |
 | legal-review-answer.s.flagged | Flagged | a person thinks it is wrong or risky and wants it looked at. A re-run keeps the flag (legal-review-answer.reread.r.a-flag-survives-a-rerun) | `review state = flagged` | legal-review-answer.flag, from Not yet verified or from Verified | legal-review-answer.remove-flag; legal-review-answer.verify; legal-review-answer.edit; legal-review-answer.change-from-chat; legal-review-answer.restore | no | pm:request-2026-11-30-review-tables.md "A person thinks it is wrong or risky and wants it looked at. Flagging a verified answer removes its verification" |
 
 ## 4. Part-way states
@@ -65,8 +67,8 @@ None: this thing has no part-way state.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legal-review-answer.l.row | legal-review-row | planned row id on the answer | one | nothing | id only | cascade legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | n/a: a row has no archive of its own; archiving the table keeps its answers (legal-review-table.archive.r.keeps-answers-comments-history-sharing) | n/a: rows are never merged; several files are never joined into one row | n/a: an answer is never copied; a duplicated table reads its answers again (legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments) | pm:request-2026-11-30-review-tables.md "and its N answers leave this table. The document stays where it came from." |
-| legal-review-answer.l.column | legal-review-column | planned column id on the answer | one | nothing | id only | cascade legal-review-column.remove.r.asks-first-and-says-what-goes | n/a: a column has no archive of its own; archiving the table keeps its answers (legal-review-table.archive.r.keeps-answers-comments-history-sharing) | n/a: columns are never merged | n/a: an answer is never copied; a duplicated table reads its answers again (legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments) | pm:request-2026-11-30-review-tables.md "This removes the column and its N answers from this table, verified ones included." |
+| legal-review-answer.l.row | legal-review-row | planned row id on the answer | one | nothing | id only | cascade legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | n/a: a row has no archive of its own; archiving the table keeps its answers (legal-review-table.archive.r.keeps-answers-comments-history-sharing) | n/a: rows are never merged; several files are never joined into one row | n/a: an answer is never copied; a duplicated table reads its answers again (legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments) | pm:request-2026-11-30-review-tables.md "and its N answers leave this table. The document stays where it came from." |
+| legal-review-answer.l.column | legal-review-column | planned column id on the answer | one | nothing | id only | cascade legal-review-column.remove.r.goes-at-once-with-undo | n/a: a column has no archive of its own; archiving the table keeps its answers (legal-review-table.archive.r.keeps-answers-comments-history-sharing) | n/a: columns are never merged | n/a: an answer is never copied; a duplicated table reads its answers again (legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments) | pm:request-2026-11-30-review-tables.md "This removes the column and its N answers from this table, verified ones included." |
 | legal-review-answer.l.verified-by | n/a: a platform user of the tenant, which is not a record of this app and has no page (dec.2026-11-02.no-member-records) | planned verifier's user id on the answer | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; the id stays and History shows the deleted state for the name | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: an answer is never copied; a duplicate copies no verifications | pm:request-2026-11-30-review-tables.md "Sets **Verified**, by the person, today. Clears a flag if there was one." |
 | legal-review-answer.l.flagged-by | n/a: a platform user of the tenant, which is not a record of this app and has no page (dec.2026-11-02.no-member-records) | planned flagger's user id on the answer | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; the id stays and History shows the deleted state for the name | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: an answer is never copied; a duplicate copies no flags | pm:request-2026-11-30-review-tables.md "A person thinks it is wrong or risky and wants it looked at. Flagging a verified answer removes its verification" |
 
@@ -76,7 +78,7 @@ Every JSON field of an answer was read for ids: legal-review-answer.f.two-answer
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Accept a re-run's different answer](../../answers/legal-review-answer-accept-rerun.md), [Change many answers by chat (bulk edit)](../../answers/legal-review-answer-change-from-chat.md), [Choose one of two possible answers](../../answers/legal-review-answer-choose-an-answer.md), [Edit an answer by hand](../../answers/legal-review-answer-edit.md), [Flag an answer](../../answers/legal-review-answer-flag.md), [Mark an answer Needs review when an answer it mentions changes](../../answers/legal-review-answer-mark-a-mentioning-answer.md), [Read a document and write its answer](../../answers/legal-review-answer-read.md), [Reject a re-run's different answer](../../answers/legal-review-answer-reject-rerun.md), [Remove the flag from an answer](../../answers/legal-review-answer-remove-flag.md), [Read an answer again in a re-run](../../answers/legal-review-answer-reread.md), [Re-run one answer](../../answers/legal-review-answer-rerun-one.md), [Restore an earlier answer from History](../../answers/legal-review-answer-restore.md), [Take the verification off an answer](../../answers/legal-review-answer-unverify.md), [Verify an answer](../../answers/legal-review-answer-verify.md), [Verify every answer left in a document](../../answers/legal-review-answer-verify-all.md).
+**What happens when someone acts on it:** [Accept a re-run's different answer](../../answers/legal-review-answer-accept-rerun.md), [Change many answers by chat (bulk edit)](../../answers/legal-review-answer-change-from-chat.md), [Choose one of two possible answers](../../answers/legal-review-answer-choose-an-answer.md), [Edit an answer by hand](../../answers/legal-review-answer-edit.md), [Flag an answer](../../answers/legal-review-answer-flag.md), [Mark an answer Needs review when an answer it mentions changes](../../answers/legal-review-answer-mark-a-mentioning-answer.md), [Read a document and write its answer](../../answers/legal-review-answer-read.md), [Reject a re-run's different answer](../../answers/legal-review-answer-reject-rerun.md), [Remove the flag from an answer](../../answers/legal-review-answer-remove-flag.md), [Read an answer again in a re-run](../../answers/legal-review-answer-reread.md), [Re-run one answer](../../answers/legal-review-answer-rerun-one.md), [Restore an earlier answer from History](../../answers/legal-review-answer-restore.md), [Take the verification off an answer](../../answers/legal-review-answer-unverify.md), [Verify an answer](../../answers/legal-review-answer-verify.md), [Verify every answer left in a document](../../answers/legal-review-answer-verify-all.md), [Verify every answer left in a column](../../answers/legal-review-answer-verify-all-in-a-column.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
@@ -88,20 +90,20 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
-| legal-review-column.discard-preview (Discard a preview column, or every preview column) | legal-review-answer.l.column | cascade | Remove asks first and says what goes | legal-review-column.remove.r.asks-first-and-says-what-goes | [open](../../answers/legal-review-column-discard-preview.md) |
-| legal-review-column.remove (Remove a column and its answers, after asking) | legal-review-answer.l.column | cascade | Remove asks first and says what goes | legal-review-column.remove.r.asks-first-and-says-what-goes | [open](../../answers/legal-review-column-remove.md) |
-| legal-review-row.remove (Remove documents from a review table) | legal-review-answer.l.row | cascade | Remove from table asks first; the row and its answers leave, the document stays | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | [open](../../answers/legal-review-row-remove.md) |
-| legal-review-row.remove-from-chat (Remove documents from a review table by asking Clavia in its chat) | legal-review-answer.l.row | cascade | Remove from table asks first; the row and its answers leave, the document stays | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | [open](../../answers/legal-review-row-remove-from-chat.md) |
-| legal-review-column.discard-preview (Discard a preview column, or every preview column) | legal-review-answer.l.column | cascade | the 5 answers of each preview column go with it, with their history and comments, as a remove takes a column's answers | legal-review-column.remove.r.asks-first-and-says-what-goes | [open](../../answers/legal-review-column-discard-preview.md) |
-| legal-review-column.remove (Remove a column and its answers, after asking) | legal-review-answer.l.column | cascade | every answer of the column goes with it, verified ones included, with their comments and history; Undo puts them back | legal-review-column.remove.r.asks-first-and-says-what-goes | [open](../../answers/legal-review-column-remove.md) |
+| legal-review-column.discard-preview (Discard a preview column, or every preview column) | legal-review-answer.l.column | cascade | Delete column on the column menu takes the column out at once, with Undo | legal-review-column.remove.r.goes-at-once-with-undo | [open](../../answers/legal-review-column-discard-preview.md) |
+| legal-review-column.remove (Delete a column and its answers, with Undo) | legal-review-answer.l.column | cascade | Delete column on the column menu takes the column out at once, with Undo | legal-review-column.remove.r.goes-at-once-with-undo | [open](../../answers/legal-review-column-remove.md) |
+| legal-review-row.remove (Remove documents from a review table) | legal-review-answer.l.row | cascade | The on-screen Remove from table acts at once; the row and its answers leave, the document stays | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | [open](../../answers/legal-review-row-remove.md) |
+| legal-review-row.remove-from-chat (Remove documents from a review table by asking Clavia in its chat) | legal-review-answer.l.row | cascade | The on-screen Remove from table acts at once; the row and its answers leave, the document stays | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | [open](../../answers/legal-review-row-remove-from-chat.md) |
+| legal-review-column.discard-preview (Discard a preview column, or every preview column) | legal-review-answer.l.column | cascade | the 5 answers of each preview column go with it, with their history and comments, as a remove takes a column's answers | legal-review-column.discard-preview.r.discard-removes-every-preview-column | [open](../../answers/legal-review-column-discard-preview.md) |
+| legal-review-column.remove (Delete a column and its answers, with Undo) | legal-review-answer.l.column | cascade | every answer of the column goes with it, verified ones included, with their comments and history; Undo puts them back | legal-review-column.remove.r.goes-at-once-with-undo | [open](../../answers/legal-review-column-remove.md) |
 | legal-review-comment.add (Comment on an answer of a review table, and @mention people) | legal-review-comment.l.answer | keep | the answer's value and review state stay as they were; only its comment mark, its thread list and its History move | legal-review-comment.add.r.a-comment-starts-an-open-thread | [open](../../answers/legal-review-comment-add.md) |
 | legal-review-comment.delete (Delete a comment on a review-table answer) | legal-review-comment.l.answer | keep | the answer's value and review state stay as they were; only its thread list and its History change | legal-review-comment.delete.r.asks-first-and-the-thread-goes-with-it | [open](../../answers/legal-review-comment-delete.md) |
 | legal-review-comment.edit (Edit your own comment on a review-table answer) | legal-review-comment.l.answer | keep | the answer's value, review state and History stay as they were | legal-review-comment.edit.r.saving-an-edit-changes-the-words | [open](../../answers/legal-review-comment-edit.md) |
 | legal-review-comment.reopen (Reopen a resolved comment thread on a review-table answer) | legal-review-comment.l.answer | keep | the answer's value and review state stay as they were; its comment mark counts one more open thread | legal-review-comment.reopen.r.reopening-opens-the-thread-again | [open](../../answers/legal-review-comment-reopen.md) |
 | legal-review-comment.reply (Reply to a comment thread on a review-table answer) | legal-review-comment.l.answer | keep | the answer's value and review state stay as they were; only its thread and History move | legal-review-comment.reply.r.a-reply-joins-the-thread | [open](../../answers/legal-review-comment-reply.md) |
 | legal-review-comment.resolve (Resolve a comment thread on a review-table answer) | legal-review-comment.l.answer | keep | the answer's value and review state stay as they were; its comment mark counts one fewer open thread | legal-review-comment.resolve.r.resolving-settles-the-thread | [open](../../answers/legal-review-comment-resolve.md) |
-| legal-review-row.remove-from-chat (Remove documents from a review table by asking Clavia in its chat) | legal-review-answer.l.row | cascade | every answer of each removed row goes with it, with its comments and history; Undo puts them back | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | [open](../../answers/legal-review-row-remove-from-chat.md) |
-| legal-review-row.remove (Remove documents from a review table) | legal-review-answer.l.row | cascade | every answer of the row goes with it, with its comments and history; Undo within 10 seconds puts them back | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | [open](../../answers/legal-review-row-remove.md) |
+| legal-review-row.remove-from-chat (Remove documents from a review table by asking Clavia in its chat) | legal-review-answer.l.row | cascade | every answer of each removed row goes with it, with its comments and history; Undo puts them back | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | [open](../../answers/legal-review-row-remove-from-chat.md) |
+| legal-review-row.remove (Remove documents from a review table) | legal-review-answer.l.row | cascade | every answer of the row goes with it, with its comments and history; Undo within 10 seconds puts them back | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | [open](../../answers/legal-review-row-remove.md) |
 
 **Its own actions that other things start:**
 
@@ -142,6 +144,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Needs review — Not yet verified, with Clavia's low-confidence mark (two possible answers included) kind on Statuses of a review-table cell (`kind.legal-review-cell-status.needs-review`) | legal-review-answer.read | [open](../../answers/legal-review-answer-read.md) |
 | the Not applicable — the answer is empty because the question doesn't apply to this document; once a person verifies or flags it, it has that state too, and a filter matches it for both (legal-review-view.filter.r.cell-status-matches-row-shown-cell) kind on Statuses of a review-table cell (`kind.legal-review-cell-status.not-applicable`) | legal-review-answer.read | [open](../../answers/legal-review-answer-read.md) |
 | the Not found — the answer is empty because the document doesn't say; once a person verifies or flags it, it has that state too, and a filter matches it for both (legal-review-view.filter.r.cell-status-matches-row-shown-cell) kind on Statuses of a review-table cell (`kind.legal-review-cell-status.not-found`) | legal-review-answer.read | [open](../../answers/legal-review-answer-read.md) |
+| the Not run — Clavia has not read that document for that column, so the cell holds no answer and is not reviewed (legal-review-answer.r.a-cell-clavia-has-not-read-is-not-run); whether a column condition can leave cells Not run is dec.2026-12-02.no-column-conditions-in-this-version kind on Statuses of a review-table cell (`kind.legal-review-cell-status.not-run`) | legal-review-answer.read | [open](../../answers/legal-review-answer-read.md) |
 | the Not yet verified — Clavia read it and no one has checked it kind on Statuses of a review-table cell (`kind.legal-review-cell-status.not-yet-verified`) | legal-review-answer.read | [open](../../answers/legal-review-answer-read.md) |
 | the Unreadable — the row's file gave no text Clavia could read; every cell of the row is Unreadable and none is reviewed kind on Statuses of a review-table cell (`kind.legal-review-cell-status.unreadable`) | legal-review-answer.read | [open](../../answers/legal-review-answer-read.md) |
 | the action A reading of a review table starts, waits its turn, shows its progress and ends (`legal-review-reading.start`) | legal-review-answer.read | [open](../../answers/legal-review-answer-read.md) |
@@ -172,20 +175,22 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Verified — a person has checked it against the document kind on Statuses of a review-table cell (`kind.legal-review-cell-status.verified`) | legal-review-answer.verify | [open](../../answers/legal-review-answer-verify.md) |
 | the verified it kind on Answer history events (`kind.legal-review-answer-event.verified`) | legal-review-answer.verify-all | [open](../../answers/legal-review-answer-verify-all.md) |
 | the Verified — a person has checked it against the document kind on Statuses of a review-table cell (`kind.legal-review-cell-status.verified`) | legal-review-answer.verify-all | [open](../../answers/legal-review-answer-verify-all.md) |
+| the verified it kind on Answer history events (`kind.legal-review-answer-event.verified`) | legal-review-answer.verify-all-in-a-column | [open](../../answers/legal-review-answer-verify-all-in-a-column.md) |
+| the Verified — a person has checked it against the document kind on Statuses of a review-table cell (`kind.legal-review-cell-status.verified`) | legal-review-answer.verify-all-in-a-column | [open](../../answers/legal-review-answer-verify-all-in-a-column.md) |
 
 <!-- made by build.py: end -->
 
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| legal-review-answer.c.is-counted | counted in the progress line | the answer is in a column shown to this person, and its cell is not Unreadable; for the owner, Edit, Legal Admins and View it may be on any row of the table, and for a Review person only on a row assigned to them (legal-review-row.c.is-assigned-to-them); the progress line's V and T count such answers, and so do Clavia's review counts. The answer of 30 Nov narrows §23 for a Review person | pm:request-2026-11-30-review-tables.md "T counts every answer in the columns shown to that person, except unreadable cells, so these counts and review mode's queue (22.2) always agree." · pm:request-2026-11-30-review-tables.md "Both own rows (Recommended)" · pm:request-2026-11-30-review-tables.md "for a Review person, the progress line and Clavia both count only their own rows" |
+| legal-review-answer.c.is-counted | counted in the footer | the answer is in a column shown to this person, and its cell is not Unreadable and not Not run (legal-review-answer.r.a-cell-clavia-has-not-read-is-not-run); for the owner, Edit, Legal Admins and View it may be on any row of the table, and for a Review person only on a row assigned to them (legal-review-row.c.is-assigned-to-them); the footer's X and N (X of N answers verified) count such answers, and so do Clavia's review counts. The answer of 30 Nov narrows §23 for a Review person | pm:request-2026-11-30-review-tables.md "T counts every answer in the columns shown to that person, except unreadable cells, so these counts and review mode's queue (22.2) always agree." · pm:request-2026-11-30-review-tables.md "Both own rows (Recommended)" · pm:request-2026-11-30-review-tables.md "for a Review person, the progress line and Clavia both count only their own rows" |
 | legal-review-answer.c.is-in-the-queue | in the review queue | the answer is counted (legal-review-answer.c.is-counted), and it is Needs review and not verified, or it is Flagged; for a Review person, it is also on a row assigned to them (legal-review-table.c.may-review-the-row) | pm:request-2026-11-30-review-tables.md "Every answer in a shown column that is **Needs review** and not verified, and every **Flagged** answer. For a Review person, only their own rows." |
 | legal-review-answer.c.verify-all-takes-it | taken by Verify all | the answer is Not yet verified, has no two possible answers, is not empty (Not found, Not applicable), and its cell is not Unreadable | pm:request-2026-11-30-review-tables.md "**Verify all** verifies every answer left in the row, except those with two possible answers, empty answers (Not found, Not applicable), flagged answers and unreadable cells" |
 
 ## 9. Always-true rules
 
 #### legal-review-answer.r.a-table-is-done-when-its-answers-are-verified · A table is done when its answers are verified
-**The system shall** offer every answer of a review table to people for review (verify the right ones, edit the wrong ones, flag the doubtful ones, comment), and shall count a table as done when its answers are verified; no status marks it done, the progress line shows how far it is (legal-review-answer.r.under-grid-everyone-least-column-shown).
+**The system shall** offer every answer of a review table to people for review (verify the right ones, edit the wrong ones, flag the doubtful ones, comment), and shall count a table as done when its answers are verified; no status marks it done, the footer shows how far it is (legal-review-answer.r.under-grid-everyone-least-column-shown).
 
 ```rule
 id: legal-review-answer.r.a-table-is-done-when-its-answers-are-verified
@@ -247,7 +252,7 @@ when: Grace verifies the Pylon answer, then verifies the flagged Ridge answer
 then:
   - the Pylon answer is Verified and its Needs review mark is gone
   - the Ridge answer is Verified and no longer Flagged
-  - the progress line reads 6 of 6 answers verified; nothing else marks the table done
+  - the footer reads 6 of 6 answers verified; nothing else marks the table done
 proof: none
 ```
 #### legal-review-answer.r.not-found-means-the-document-doesnt-say · Not found means the document doesn't say
@@ -464,7 +469,7 @@ sources:
   - pm:request-2026-11-30-review-tables.md "E5 Everyone on the table sees every answer with its review state."
 ```
 #### legal-review-answer.r.what-a-cell-shows · What a cell shows
-**The system shall** show in each cell one of: that it is being read; ··· for a preview column outside the first 5; the answer; the answer with its Needs review, Verified or Flagged mark; Not found; Not applicable; Unreadable; and, on top of any of them, a comment mark when it has open comments; the rules below give each.
+**The system shall** show in each cell one of: that it is being read; ··· for a preview column outside the first 5; Not run; the answer; the answer with its Needs review, Verified or Flagged mark; Not found; Not applicable; Unreadable; and, on top of any of them, a comment mark when it has open comments; the rules below give each.
 
 ```rule
 id: legal-review-answer.r.what-a-cell-shows
@@ -473,11 +478,12 @@ uses: []
 cases: [where-items-show]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.a-cell-can-be-not-run
 questions: []
 examples: [legal-review-answer.x.a-row-of-cells]
 sources:
   - pm:request-2026-11-30-review-tables.md "### 17.1 What a cell shows"
+  - pm:request-2026-12-02-review-tables-new-design.md "A cell can be **Not run**"
 ```
 #### legal-review-answer.r.being-read-being-read-click-says · A cell being read
 **When** a person clicks a cell while Clavia reads it, **the system shall** show that it is being read and say Still reading this document. (legal-review-reading.start.t.still-reading).
@@ -512,6 +518,38 @@ examples: [legal-review-answer.x.a-row-of-cells]
 sources:
   - pm:request-2026-11-30-review-tables.md "Preview, outside the first 5"
   - pm:request-2026-11-30-review-tables.md "Not run yet"
+```
+#### legal-review-answer.r.a-cell-clavia-has-not-read-is-not-run · A cell Clavia has not read is Not run
+**While** Clavia has not read a row's document for a column and is not reading it, **the system shall** show the cell as Not run, keep no answer there, leave it out of the review queue, of Verify all and of the footer's counts, and read it only when a reading reaches it. Such a cell is one a stopped reading did not reach in a new column (legal-review-reading.stop), and a preview column's cell outside the first 5, which keeps its ··· and hover Not run yet (legal-review-answer.r.preview-outside-first-5-hover-not) until the preview design of 2026-12-03. A column carries no condition in this version, so no cell is Not run for any other reason (dec.2026-12-02.no-column-conditions-in-this-version).
+
+```rule
+id: legal-review-answer.r.a-cell-clavia-has-not-read-is-not-run
+ears: state
+uses: [legal-review-answer.c.is-counted, legal-review-answer.c.is-in-the-queue, legal-review-answer.c.verify-all-takes-it]
+cases: []
+states: []
+status: decided
+decision: dec.2026-12-02.a-cell-can-be-not-run
+questions: []
+examples: [legal-review-answer.x.a-stopped-column-is-not-run]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "A cell can be **Not run**: Clavia has not read that document for that column (for example, a column whose condition is not met)."
+  - pm:request-2026-11-30-review-tables.md "Not run yet"
+  - pm:request-2026-12-02-review-tables-new-design.md "no column conditions in this version (@ mentions only). A cell is Not run only where Clavia has not read it yet, for example a stopped reading or the rows outside a preview."
+```
+```example
+id: legal-review-answer.x.a-stopped-column-is-not-run
+rules: [legal-review-answer.r.a-cell-clavia-has-not-read-is-not-run]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Grace added the column Insurance minimum to Supplier renewals (10 documents) and stopped its reading after 4
+when: she looks at the column and its footer
+then:
+  - the 4 read cells show their answers; the other 6 show Not run and hold no answer
+  - the footer's X of N and the review queue leave the 6 out; Verify all on a row takes nothing from them
+  - read back: Grace presses Read the other 6 in the chat; the 6 cells are read and Not run goes
+proof: none
 ```
 #### legal-review-answer.r.not-yet-verified-answer · A Not yet verified answer
 **The system shall** show a Not yet verified answer as the answer alone, with no mark.
@@ -658,21 +696,22 @@ examples: [legal-review-answer.x.a-row-of-cells]
 sources:
   - pm:request-2026-11-30-review-tables.md "- 17.1 What a cell shows: Two possible answers · "
 ```
-#### legal-review-answer.r.pick-list-answer-tag-option-colour · A pick-list answer is a tag
-**The system shall** show a pick-list answer as a tag in its option's colour (kinds-legal-review-option-colour), one tag per option picked.
+#### legal-review-answer.r.a-select-answer-is-a-chip-in-its-colour · A Single select or Multi-select answer is a chip in its colour
+**The system shall** show a Single select or Multi-select answer as a chip in its option's colour, one of the 12 of kinds-legal-review-option-colour, one chip per option picked.
 
 ```rule
-id: legal-review-answer.r.pick-list-answer-tag-option-colour
+id: legal-review-answer.r.a-select-answer-is-a-chip-in-its-colour
 ears: ubiquitous
 uses: [legal-review-answer.f.value]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.twelve-option-colours
 questions: []
 examples: [legal-review-answer.x.a-row-of-cells]
 sources:
-  - pm:request-2026-11-30-review-tables.md "A tag in its option's colour (15.3)"
+  - pm:request-2026-12-02-review-tables-new-design.md "The answer shows as a chip in its colour."
+  - pm:request-2026-12-02-review-tables-new-design.md "Single select and Multi-select replace Pick list (one) and Pick list (many)."
 ```
 #### legal-review-answer.r.re-run-found-different-answer-waiting · A re-run reading that waits
 **The system shall** show an answer whose re-run found a different answer that waits for Accept or Reject as the answer as it was, and show the choice only in its card, the document view and review mode.
@@ -709,18 +748,18 @@ sources:
 ```
 ```example
 id: legal-review-answer.x.a-row-of-cells
-rules: [legal-review-answer.r.what-a-cell-shows, legal-review-answer.r.being-read-being-read-click-says, legal-review-answer.r.preview-outside-first-5-hover-not, legal-review-answer.r.not-yet-verified-answer, legal-review-answer.r.needs-review-answer-needs-review-mark, legal-review-answer.r.verified-answer-verified-mark-hover-verified, legal-review-answer.r.flagged-answer-flagged-mark-hover-flagged, legal-review-answer.r.not-found-not-found, legal-review-answer.r.not-applicable-not-applicable, legal-review-answer.r.unreadable-unreadable, legal-review-answer.r.open-comments-comment-mark-corner-hover, legal-review-answer.r.possible-answers-needs-review-mark, legal-review-answer.r.pick-list-answer-tag-option-colour, legal-review-answer.r.re-run-found-different-answer-waiting, legal-review-answer.r.an-edited-answer-looks-like-any-other]
+rules: [legal-review-answer.r.what-a-cell-shows, legal-review-answer.r.being-read-being-read-click-says, legal-review-answer.r.preview-outside-first-5-hover-not, legal-review-answer.r.not-yet-verified-answer, legal-review-answer.r.needs-review-answer-needs-review-mark, legal-review-answer.r.verified-answer-verified-mark-hover-verified, legal-review-answer.r.flagged-answer-flagged-mark-hover-flagged, legal-review-answer.r.not-found-not-found, legal-review-answer.r.not-applicable-not-applicable, legal-review-answer.r.unreadable-unreadable, legal-review-answer.r.open-comments-comment-mark-corner-hover, legal-review-answer.r.possible-answers-needs-review-mark, legal-review-answer.r.a-select-answer-is-a-chip-in-its-colour, legal-review-answer.r.re-run-found-different-answer-waiting, legal-review-answer.r.an-edited-answer-looks-like-any-other]
 case: figures
 states: [legal-review-answer.s.not-yet-verified, legal-review-answer.s.verified, legal-review-answer.s.flagged]
 given:
-  - Supplier renewals: Pylon MSA's Renewal date is 1 Mar 2027, verified; its Notice period, edited by Grace to 90 days, is verified; its Governing law, a Pick list, is England in green
+  - Supplier renewals: Pylon MSA's Renewal date is 1 Mar 2027, verified; its Notice period, edited by Grace to 90 days, is verified; its Governing law, a Single select, is England in green
   - Brightline's Notice period is 60 days or 90 days, with Needs review; its Liability cap is flagged, with 2 open threads
   - Kestrel's Fees is Not found; Ridge's Notice period is Not applicable; every Orion cell is Unreadable
   - a preview column Change of control has read only the first 5 rows; Quill's Renewal date is being read; a re-run found 15 Apr 2027 for Pylon's verified Renewal date
 when: Matt looks at the grid, hovers the marks, and clicks Quill's Renewal date
 then:
   - Pylon's Renewal date shows 1 Mar 2027 with the Verified mark (hover Verified), not the re-run's 15 Apr 2027, which only its card shows
-  - Pylon's Notice period shows 90 days with the Verified mark and nothing saying it was edited; Governing law shows a green England tag
+  - Pylon's Notice period shows 90 days with the Verified mark and nothing saying it was edited; Governing law shows a green England chip
   - Brightline's Notice period shows 60 days or 90 days with the Needs review mark; its Liability cap shows the Flagged mark in place of Needs review, and a comment mark (hover 2 comments)
   - Kestrel's cell reads Not found, Ridge's Not applicable, Orion's Unreadable; rows 6 and on of Change of control show ··· (hover Not run yet)
   - the click on Quill's cell says Still reading this document.
@@ -806,7 +845,7 @@ then:
 proof: none
 ```
 #### legal-review-answer.r.each-card-tool-shows-only-to-who-may · Each card tool shows only to who may use it
-**While** a card is open, **the system shall** show its header as the column's type icon and name, then the tools, each only to who may use it: Verify or Verified, Flag or Flagged and Re-run to the owner, Edit and Legal Admins on every row and to a Review person on their own rows (legal-review-table.c.may-review-the-row); History to everyone; Close to everyone; and no Re-run on an unreadable row.
+**While** a card is open, **the system shall** show its header as the column's name with its mark, then the tools as icons, in this order, each only to who may use it: Verify or Verified, Flag or Flagged, History and Re-run, then Close; Verify, Flag and Re-run to the owner, Edit and Legal Admins on every row and to a Review person on their own rows (legal-review-table.c.may-review-the-row); History to everyone; Close to everyone; and no Re-run on an unreadable row.
 
 ```rule
 id: legal-review-answer.r.each-card-tool-shows-only-to-who-may
@@ -820,12 +859,13 @@ decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [legal-review-answer.x.lena-reviews-her-rows]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "Cell card: the column name with its mark, then Verify, Flag, History, Re-run and Close as icons; Answer; Reasoning with citation numbers; the comments, and Add a comment."
   - pm:request-2026-11-30-review-tables.md "The column's type icon and name, then the tools. Each tool shows only to who may use it (owner, Edit, Legal Admin on every row; Review on own rows):"
   - pm:request-2026-11-30-review-tables.md "**History** — for everyone; opens the panel's History tab (20.3)."
   - pm:request-2026-11-30-review-tables.md "**Re-run** — this answer only (15.6); not on an unreadable row."
 ```
 #### legal-review-answer.r.the-answer-head · The answer head on the card
-**While** a card is open, **the system shall** show Answer, with the Needs review mark beside it when it applies, and Edit on the right for who may edit the answer.
+**While** a card is open, **the system shall** show Answer, with the Needs review mark beside it when it applies, and, for who may edit the answer, a pencil on the answer (Edit answer) that turns it into its field (legal-review-answer.edit.r.edit-turns-the-answer-into-its-field).
 
 ```rule
 id: legal-review-answer.r.the-answer-head
@@ -834,10 +874,11 @@ uses: [legal-review-answer.f.needs-review, legal-review-table.c.may-review-the-r
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.an-answer-is-edited-from-its-pencil-or-a-double-click
 questions: []
 examples: [legal-review-answer.x.lena-reviews-her-rows]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "a pencil on the answer in the cell card (Edit answer), or a double-click on the cell."
   - pm:request-2026-11-30-review-tables.md "with the **Needs review** mark beside it when it applies, and **Edit** on the right (who may edit)."
 ```
 #### legal-review-answer.r.the-answer-or-its-empty-word · The answer or its empty word
@@ -1013,7 +1054,7 @@ given:
   - both rows' Notice period answers are Not yet verified with Needs review
 when: Lena opens the card of Pylon's Notice period, hovers [1], then opens the card of Brightline's Notice period and hovers [1]
 then:
-  - Pylon's card: the Date-type icon and Notice period, Verify, Flag, History, Re-run and Close; Answer with Needs review and Edit; 90 days; the reasoning with numbers
+  - Pylon's card: Notice period with its mark, then the icons Verify, Flag, History, Re-run and Close; Answer with Needs review and a pencil on the answer (Edit answer); 90 days; the reasoning with numbers
   - hovering [1] on Pylon shows the preview with the file name, Page 7 · clause 14.2, the paragraph highlighted and Open in the document; clicking it opens the document at clause 14.2
   - Brightline's card shows 60 days or 90 days, Not yet verified, Needs review and the reasoning, with no Verify, Flag, Edit or Re-run; [1] neither previews nor opens
   - on Brightline Lena can still read History and the comments, and can comment
@@ -1126,16 +1167,17 @@ uses: [legal-review-answer.c.verify-all-takes-it, legal-review-table.c.may-assig
 cases: [where-items-show]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-answer.x.grace-opens-the-document]
 remembers: the answer picked in Answers N ▾, kept in the open document view until the person picks another or leaves the view
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "The answers panel: Answers N ▾, Assign, and Verify all."
   - pm:request-2026-11-30-review-tables.md "**Head:** **Answers N ▾** on the left (a list of every shown column with its mark; picking one opens that answer and keeps it open when the document changes; a kept answer wins over the switcher's "
   - pm:request-2026-11-30-review-tables.md "**Assign** (owner, Edit, Legal Admin) showing the assignee, and **Verify all** while any answer here can be verified, or the words **All verified** when none is left (a state, not a button. Fixes the prototype, where clicking it unverified the whole row) on the right."
 ```
 #### legal-review-answer.r.one-entry-per-shown-column · One entry per shown column
-**While** the answers panel is open, **the system shall** show one entry per shown column: closed, its type icon, name, mark and the whole answer, with Verify and Flag on hover for who may; open (several may be open), Verify or Verified, Flag or Flagged, Fold, Answer with Needs review and Edit, the answer (pick lists as tags), the re-run outcome line and the reasoning with numbers.
+**While** the answers panel is open, **the system shall** show one entry per shown column: closed, its type icon, name, mark and the whole answer, with Verify and Flag on hover for who may; open (several may be open), Verify or Verified, Flag or Flagged, Fold, Answer with Needs review and Edit, the answer (Single select and Multi-select as chips), the re-run outcome line and the reasoning with numbers.
 
 ```rule
 id: legal-review-answer.r.one-entry-per-shown-column
@@ -1167,7 +1209,7 @@ sources:
   - pm:request-2026-11-30-review-tables.md "Opening an answer moves the document to its first citation. Clicking a number moves to that clause and highlights it."
 ```
 #### legal-review-answer.r.the-document-switcher · The document switcher
-**When** a person opens the document name ▾ outside review mode, **the system shall** show Search documents, the chips All N, Needs review N and Flagged N, and the documents in table order with their marks and the current one marked (a Review person, only their rows), No documents match. when none fits, and open a picked one at its first answer that needs review; outside review mode there is no Previous or Next.
+**When** a person opens the document name ▾ outside review mode, **the system shall** show Search documents, the chips All N, Needs review N and Flagged N, and the documents in table order with their marks and the current one marked (a Review person, only their rows), No documents match. when none fits, and open a picked one at its first answer that needs review; the document view has no Previous or Next, in or out of review mode (legal-review-answer.r.review-mode-moves-by-the-documents-list).
 
 ```rule
 id: legal-review-answer.r.the-document-switcher
@@ -1176,18 +1218,19 @@ uses: [legal-review-table.c.may-review-the-row, legal-review-answer.f.needs-revi
 cases: [figures]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.the-document-view-has-no-previous-next-or-done
 questions: []
 examples: [legal-review-answer.x.grace-opens-the-document]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "the back arrow, and the document name ▾ to pick another document, stay"
   - pm:request-2026-11-30-review-tables.md "chips **All N**, **Needs review N**, **Flagged N**; the documents in table order, each with its marks, the current one marked. A Review person sees only their rows. "
   - pm:request-2026-11-30-review-tables.md "Picking one opens it at its first answer that needs review."
   - pm:request-2026-11-30-review-tables.md "S9 ‹ › only in review mode (previous/next answer to review); the normal document view switches documents with the name ▾."
 ```
 
-The decisions log's E10/Q5 put ‹ › in the normal document view; round 7's S9 replaced it, so the normal view switches documents only with the name ▾.
+The decisions log's E10/Q5 put ‹ › in the normal document view; round 7's S9 replaced it, so the normal view switches documents only with the name ▾. The request of 2026-12-02 took Previous and Next out of review mode too (dec.2026-12-02.the-document-view-has-no-previous-next-or-done).
 #### legal-review-answer.r.back-escape-returns-table-brings-back · Back returns to the cell you came from
-**When** a person presses Back or Escape in the document view, **the system shall** return to the table and bring back the cell they came from.
+**When** a person presses the back arrow ‹ or Escape in the document view, **the system shall** return to the table and bring back the cell they came from.
 
 ```rule
 id: legal-review-answer.r.back-escape-returns-table-brings-back
@@ -1196,12 +1239,30 @@ uses: []
 cases: [keyboard]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.the-document-view-has-no-previous-next-or-done
 questions: []
 examples: [legal-review-answer.x.grace-opens-the-document]
 remembers: the cell the person came from, kept while the document view is open
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "the back arrow, and the document name ▾ to pick another document, stay"
   - pm:request-2026-11-30-review-tables.md "**Back** or Escape returns to the table and brings back the cell you came from."
+```
+#### legal-review-answer.r.the-document-views-top-line · The document view's top line
+**While** the document view is open, **the system shall** show on its top line ‹ (back to the table), then the table's name / the document's name with its file kind ▾ (the document switcher, legal-review-answer.r.the-document-switcher), then Show chat, Download and Full screen; and no Previous, Next or Done.
+
+```rule
+id: legal-review-answer.r.the-document-views-top-line
+ears: state
+uses: [legal-review-table.c.may-open-the-document]
+cases: [where-items-show]
+states: []
+status: decided
+decision: dec.2026-12-02.review-tables-follow-the-new-design
+questions: []
+examples: [legal-review-answer.x.grace-opens-the-document]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "the table's name / the document's name with its kind ▾, then Show chat, Download and Full screen."
+  - pm:request-2026-12-02-review-tables-new-design.md "the document view's Previous, Next and Done"
 ```
 #### legal-review-answer.r.unreadable-file-shows-no-text-could · An unreadable file in the document view
 **The system shall** show an unreadable file in the document view as No text could be read from this file.
@@ -1222,7 +1283,7 @@ sources:
 ```
 ```example
 id: legal-review-answer.x.grace-opens-the-document
-rules: [legal-review-answer.r.owner-edit-legal-admin-row-review, legal-review-answer.r.citation-number-preview-open-document-opens, legal-review-answer.r.the-name-opens-the-document-view-at-the-top, legal-review-answer.r.normally-panes-document-answers-panel-beside, legal-review-answer.r.no-zoom-no-page-picker-document, legal-review-answer.r.the-answers-panel-head, legal-review-answer.r.one-entry-per-shown-column, legal-review-answer.r.opening-answer-moves-document-first-citation, legal-review-answer.r.the-document-switcher, legal-review-answer.r.back-escape-returns-table-brings-back, legal-review-answer.r.unreadable-file-shows-no-text-could]
+rules: [legal-review-answer.r.owner-edit-legal-admin-row-review, legal-review-answer.r.citation-number-preview-open-document-opens, legal-review-answer.r.the-name-opens-the-document-view-at-the-top, legal-review-answer.r.normally-panes-document-answers-panel-beside, legal-review-answer.r.no-zoom-no-page-picker-document, legal-review-answer.r.the-answers-panel-head, legal-review-answer.r.one-entry-per-shown-column, legal-review-answer.r.opening-answer-moves-document-first-citation, legal-review-answer.r.the-document-switcher, legal-review-answer.r.back-escape-returns-table-brings-back, legal-review-answer.r.the-document-views-top-line, legal-review-answer.r.unreadable-file-shows-no-text-could]
 case: who-may
 states: []
 given:
@@ -1231,14 +1292,15 @@ given:
 when: Grace clicks the name Pylon MSA, opens its Notice period, uses the name ▾ to pick Orion lease, then presses Escape; Sam clicks the name Pylon MSA
 then:
   - Pylon opens at the top of the document with every answer closed: the document, which scrolls with page numbers at each foot and no zoom, the answers panel beside it and the chat beside both
+  - the top line reads ‹, Supplier renewals / Pylon MSA PDF ▾, then Show chat, Download and Full screen; there is no Previous, Next or Done
   - the panel's head shows Answers 2 ▾, Assign with Lena's face and Verify all; each shown column has one entry; opening Notice period moves the document to clause 14.2
   - the name ▾ lists Search documents, All 5, Needs review 2, Flagged 1 and the documents in table order; picking Orion shows No text could be read from this file.
-  - Escape returns Grace to the table with Brightline's Liability cap cell brought back
+  - Escape (or ‹) returns Grace to the table with Brightline's Liability cap cell brought back
   - for Sam the name opens nothing: View never opens the document view
 proof: none
 ```
 #### legal-review-answer.r.review-mode-toolbar-hover-review-answers · Review mode on the toolbar
-**While** a person may use review mode (legal-review-table.c.may-use-review-mode), **the system shall** show Review mode on the toolbar, with the hover Review N answers, or Review your N for a Review person, N being the answers in their queue (legal-review-answer.c.is-in-the-queue).
+**While** a person may use review mode (legal-review-table.c.may-use-review-mode), **the system shall** show Review mode N on the toolbar, with the hover Review N answers, or Review your N for a Review person, N being the answers in their queue (legal-review-answer.c.is-in-the-queue).
 
 ```rule
 id: legal-review-answer.r.review-mode-toolbar-hover-review-answers
@@ -1247,10 +1309,11 @@ uses: [legal-review-table.c.may-use-review-mode, legal-review-answer.c.is-in-the
 cases: [figures]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-answer.x.lena-in-review-mode]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "Toolbar: Filter, Add files, Add columns (a menu: With AI · Manually · From a template), Assign, Sync, View options (holding Wrap text), Review mode N."
   - pm:request-2026-11-30-review-tables.md "**Review mode** on the toolbar (hover "
   - pm:request-2026-11-30-review-tables.md "Review N answers"
   - pm:request-2026-11-30-review-tables.md "Review your N"
@@ -1369,8 +1432,8 @@ examples: [legal-review-answer.x.lena-in-review-mode]
 sources:
   - pm:request-2026-11-30-review-tables.md "The document in the middle, the answers on the right (21.3)."
 ```
-#### legal-review-answer.r.previous-and-next-step-through-the-queue · Previous and Next step through the queue
-**When** a person presses ‹ Previous or Next › in review mode, **the system shall** move to the previous or next answer in the queue, moving document as needed, Next leaving the skipped answer as it is; both are off at the ends, and Done ends review mode and goes back to the table.
+#### legal-review-answer.r.previous-and-next-step-through-the-queue · Previous and Next step through the queue (removed)
+Removed on 2026-12-02: the document view has no Previous, Next or Done (dec.2026-12-02.the-document-view-has-no-previous-next-or-done). How review mode moves on and ends now is legal-review-answer.r.review-mode-moves-by-the-documents-list. What it said: **When** a person presses ‹ Previous or Next › in review mode, **the system shall** move to the previous or next answer in the queue, moving document as needed, Next leaving the skipped answer as it is; both are off at the ends, and Done ends review mode and goes back to the table.
 
 ```rule
 id: legal-review-answer.r.previous-and-next-step-through-the-queue
@@ -1378,18 +1441,35 @@ ears: event
 uses: [legal-review-answer.c.is-in-the-queue]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-02.the-document-view-has-no-previous-next-or-done
 questions: []
-examples: [legal-review-answer.x.lena-in-review-mode]
+examples: []
 sources:
   - pm:request-2026-11-30-review-tables.md "In the bar over the document: **‹ Previous** and **Next ›** step through the queue, moving document as needed (Next skips an answer and leaves it as it is); **Done** ends review mode and goes back to the table. Off at the ends."
   - pm:request-2026-11-30-review-tables.md "S9 ‹ › only in review mode (previous/next answer to review); the normal document view switches documents with the name ▾."
 ```
 
-The decisions log's E10/Q5 made ‹ › step through documents in the current filter and sort in the normal view; S9 replaced it: they step through the queue, in review mode only.
-#### legal-review-answer.r.escape-leaves-review-mode · Escape leaves review mode
-**When** a person presses Escape in review mode, **the system shall** leave review mode.
+The decisions log's E10/Q5 made ‹ › step through documents in the current filter and sort in the normal view; S9 replaced it: they step through the queue, in review mode only. The request of 2026-12-02 then took them out.
+#### legal-review-answer.r.review-mode-moves-by-the-documents-list · Review mode moves on by its acts and its documents list
+**While** review mode is on, **the system shall** move the person on only when Verify or a saved edit moves them on (legal-review-answer.verify.r.in-review-mode-verify-moves-on, legal-review-answer.edit.r.in-review-mode-a-saved-edit-moves-on), or when they pick a document in the documents list or in the document name ▾, which opens it at its first answer in the queue; it shows no Previous, Next or Done.
+
+```rule
+id: legal-review-answer.r.review-mode-moves-by-the-documents-list
+ears: state
+uses: [legal-review-answer.c.is-in-the-queue]
+cases: []
+states: []
+status: decided
+decision: dec.2026-12-02.the-document-view-has-no-previous-next-or-done
+questions: []
+examples: [legal-review-answer.x.lena-in-review-mode]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "the document view's Previous, Next and Done"
+  - pm:request-2026-12-02-review-tables-new-design.md "the back arrow, and the document name ▾ to pick another document, stay"
+```
+#### legal-review-answer.r.escape-leaves-review-mode · Escape or ‹ leaves review mode
+**When** a person presses Escape or the back arrow ‹ in review mode, **the system shall** leave review mode and go back to the table.
 
 ```rule
 id: legal-review-answer.r.escape-leaves-review-mode
@@ -1398,33 +1478,34 @@ uses: []
 cases: [keyboard]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.the-document-view-has-no-previous-next-or-done
 questions: []
 examples: [legal-review-answer.x.lena-in-review-mode]
 sources:
   - pm:request-2026-11-30-review-tables.md "Escape leaves review mode."
+  - pm:request-2026-12-02-review-tables-new-design.md "the back arrow, and the document name ▾ to pick another document, stay"
 ```
 ```example
 id: legal-review-answer.x.lena-in-review-mode
-rules: [legal-review-answer.r.review-mode-three-panes-documents-list, legal-review-answer.r.review-mode-toolbar-hover-review-answers, legal-review-answer.r.opens-three-pane-document-view-first, legal-review-answer.r.the-review-queue, legal-review-answer.r.every-answer-shown-column-needs-review, legal-review-answer.r.toolbar-hover-documents-list-count-same, legal-review-answer.r.flagged-answer-shown-flag-comment, legal-review-answer.r.the-documents-list-in-review-mode, legal-review-answer.r.document-middle-answers-right, legal-review-answer.r.previous-and-next-step-through-the-queue, legal-review-answer.r.escape-leaves-review-mode]
+rules: [legal-review-answer.r.review-mode-three-panes-documents-list, legal-review-answer.r.review-mode-toolbar-hover-review-answers, legal-review-answer.r.opens-three-pane-document-view-first, legal-review-answer.r.the-review-queue, legal-review-answer.r.every-answer-shown-column-needs-review, legal-review-answer.r.toolbar-hover-documents-list-count-same, legal-review-answer.r.flagged-answer-shown-flag-comment, legal-review-answer.r.the-documents-list-in-review-mode, legal-review-answer.r.document-middle-answers-right, legal-review-answer.r.review-mode-moves-by-the-documents-list, legal-review-answer.r.escape-leaves-review-mode]
 case: figures
 states: [legal-review-answer.s.flagged, legal-review-answer.s.not-yet-verified]
 given:
   - Lena has Review; rows 2 (Pylon) and 4 (Ridge) are hers
   - Pylon has one Needs review answer; Ridge has a Flagged answer with Matt's flag comment the cap looks wrong, and a Needs review answer in a hidden column
   - Brightline, not hers, has 3 Needs review answers
-when: Lena hovers Review mode, starts it, presses Next twice, then Escape
+when: Lena hovers Review mode, starts it, picks Ridge in the documents list, then presses ‹
 then:
   - the hover reads Review your 2, and the documents list counts the same 2 (the hidden column's answer is not counted)
   - the three panes open at Pylon, the first of her documents in table order with an answer in the queue, every answer closed, the document at the top; Documents 2 lists only Pylon and Ridge
-  - Next moves to Ridge's flagged answer, shown with Matt's flag comment; Next is then off at the end
-  - Escape leaves review mode; Brightline was never in her queue
+  - there is no Previous, Next or Done; picking Ridge opens it at its flagged answer, shown with Matt's flag comment
+  - ‹ leaves review mode and goes back to the table; Brightline was never in her queue
 proof: none
 ```
 
 ### What every review act on an answer shares
 These rules hold for every act that changes an answer from a screen or the chat: Verify, Unverify, Flag, Remove
-the flag, Edit, Use, Restore, Accept, Reject, Re-run on one answer and Verify all. Each act's page names them in
+the flag, Edit, Use, Restore, Accept, Reject, Re-run on one answer, Verify all and Verify all in this column. Each act's page names them in
 its Other cases.
 
 #### legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer · Only who may review the row acts on its answers
@@ -1572,8 +1653,8 @@ then:
   - read back: Matt opens the answer's History and reads both lines
 proof: none
 ```
-#### legal-review-answer.r.under-grid-everyone-least-column-shown · The progress line under the grid
-**While** at least one column is shown, **the system shall** show everyone, under the grid, a thin bar and V of T answers verified, then · N need review, · N flagged and · N assigned to you, only the parts that are not zero, V and T counting the answers of legal-review-answer.c.is-counted, in the columns shown to that person, over the whole table for the owner, Edit, Legal Admins and View and over only the rows assigned to them for a Review person, and N need review and N flagged counting the answers of legal-review-answer.c.is-in-the-queue, so every part of a Review person's line covers their own rows and agrees with their queue and with Clavia. When T is 0, what the line shows is legal-review-answer.r.when-no-answer-is-counted.
+#### legal-review-answer.r.under-grid-everyone-least-column-shown · The table's footer under the grid
+**While** at least one column is shown, **the system shall** show everyone, in the table's footer under the grid, a progress bar and X of N answers verified, then N documents · N columns (legal-review-answer.r.the-footer-documents-columns-and-comments), then the counts N need review, N verified, N flagged and N comments, each a button that filters the rows (legal-review-view.filter.r.the-footer-counts-filter), only the counts that are not zero. X and N count the answers of legal-review-answer.c.is-counted, in the columns shown to that person, over the whole table for the owner, Edit, Legal Admins and View and over only the rows assigned to them for a Review person; N verified is X; N need review and N flagged count the answers of legal-review-answer.c.is-in-the-queue; so every count of a Review person's footer covers their own rows and agrees with their queue and with Clavia. The footer has no N assigned to you; the filter field Assigned to stays (legal-review-view.filter.r.the-fields). When N is 0, what the footer shows is legal-review-answer.r.when-no-answer-is-counted.
 
 ```rule
 id: legal-review-answer.r.under-grid-everyone-least-column-shown
@@ -1582,10 +1663,13 @@ uses: [legal-review-answer.c.is-counted, legal-review-answer.c.is-in-the-queue, 
 cases: [figures]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.the-footer-shows-progress-and-count-filters
 questions: []
 examples: [legal-review-answer.x.the-counts-agree, legal-review-answer.x.ninas-counts-are-her-rows]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "a progress bar and"
+  - pm:request-2026-12-02-review-tables-new-design.md "clickable counts that filter the rows: N need review, N verified, N flagged, N comments."
+  - pm:request-2026-12-02-review-tables-new-design.md "goes from the footer."
   - pm:request-2026-11-30-review-tables.md "T counts every answer in the columns shown to that person, except unreadable cells, so these counts and review mode's queue (22.2) always agree."
   - pm:request-2026-11-30-review-tables.md "Every answer in a shown column that is **Needs review** and not verified, and every **Flagged** answer. For a Review person, only their own rows."
   - pm:request-2026-11-30-review-tables.md "Under the grid, for everyone, when at least one column is shown: a thin bar and "
@@ -1597,11 +1681,31 @@ sources:
 
 The answer of 30 Nov narrows §23 for a Review person. §23's T line puts no row limit on T, while B6.7 has Clavia
 count only a Review person's rows. Hitansh Chandra chose own rows for both:
-pm:request-2026-11-30-review-tables.md "Both own rows (Recommended)". So a Review person's V and T, like their N need review and N flagged, cover only the rows assigned
-to them, and their line, their queue and Clavia's answer always give the same numbers.
+pm:request-2026-11-30-review-tables.md "Both own rows (Recommended)". So a Review person's X and N (V and T before 2026-12-02), like their N need review and N flagged, cover only the rows assigned
+to them, and their footer, their queue and Clavia's answer always give the same numbers.
 
-#### legal-review-answer.r.when-no-answer-is-counted · The progress line when T is 0
-**While** at least one column is shown and no answer is counted for the person (every row Unreadable, no row yet, or for a Review person no row assigned to them), **the system shall** show the line as V of T answers verified with V and T both 0 and an empty bar, and no other part.
+#### legal-review-answer.r.the-footer-documents-columns-and-comments · N documents · N columns, and N comments, in the footer
+**While** the footer shows, **the system shall** show N documents · N columns counting the rows and columns this person sees (their own filters and hidden columns, and for a Review person the rows they may see), and N comments counting the answers with open threads only, as a count that keeps only the rows holding such an answer when pressed.
+
+```rule
+id: legal-review-answer.r.the-footer-documents-columns-and-comments
+ears: state
+uses: [legal-review-answer.c.is-counted]
+cases: [figures]
+states: []
+status: decided
+decision: dec.2026-12-02.the-footer-shows-progress-and-count-filters
+questions: []
+examples: [legal-review-answer.x.the-counts-agree]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "N documents · N columns"
+  - pm:request-2026-12-02-review-tables-new-design.md "clickable counts that filter the rows: N need review, N verified, N flagged, N comments."
+  - pm:request-2026-12-02-review-tables-new-design.md "q.legal-review-answer-footer-documents-and-columns: counts what this person sees."
+  - pm:request-2026-12-02-review-tables-new-design.md "q.legal-review-answer-footer-comments-count: answers with open threads only."
+```
+
+#### legal-review-answer.r.when-no-answer-is-counted · The footer when no answer is counted
+**While** at least one column is shown and no answer is counted for the person (every row Unreadable, no row yet, or for a Review person no row assigned to them), **the system shall** show the footer as X of N answers verified with X and N both 0 and an empty bar, and no count after it.
 
 ```rule
 id: legal-review-answer.r.when-no-answer-is-counted
@@ -1622,9 +1726,9 @@ sources:
 
 Group 5's answer settles it to
 q.legal-review-answer-progress-line-when-t-is-0, which the request supports: it shows the line whenever a column is
-shown and drops only the zero parts after it.
+shown and drops only the zero parts after it. The request of 2026-12-02 renamed the line the footer and V of T X of N.
 #### legal-review-answer.r.counts-every-answer-columns-shown-person · What T counts
-**The system shall** count in T every answer in the columns shown to that person, except unreadable cells (legal-review-answer.c.is-counted): on every row of the table for the owner, Edit, Legal Admins and View, and only on the rows assigned to them for a Review person, so the progress line's counts, review mode's queue (legal-review-answer.c.is-in-the-queue) and Clavia's counts always agree.
+**The system shall** count in T every answer in the columns shown to that person, except unreadable cells (legal-review-answer.c.is-counted): on every row of the table for the owner, Edit, Legal Admins and View, and only on the rows assigned to them for a Review person, so the footer's counts, review mode's queue (legal-review-answer.c.is-in-the-queue) and Clavia's counts always agree.
 
 ```rule
 id: legal-review-answer.r.counts-every-answer-columns-shown-person
@@ -1645,7 +1749,7 @@ sources:
 The answer of 30 Nov narrows §23 for a Review person. §23 puts no row limit on T, while Hitansh Chandra's answer
 (Both own rows) limits a Review person's T to the rows assigned to them.
 #### legal-review-answer.r.same-counts-used-chat-export-message · The chat and the export use the same counts
-**The system shall** use the progress line's counts, by the same conditions, in the chat's answers and in the export message; for a Review person the progress line and the chat's review questions and not-verified notes all count only their own rows, so the numbers always agree (legal-review-chat.answer-review-questions.r.everyone-chat-review-person-answers-cover, legal-review-chat.answer-from-the-table.r.review-person-answers-count-only-rows).
+**The system shall** use the footer's counts, by the same conditions, in the chat's answers and in the export message; for a Review person the footer and the chat's review questions and not-verified notes all count only their own rows, so the numbers always agree (legal-review-chat.answer-review-questions.r.everyone-chat-review-person-answers-cover, legal-review-chat.answer-from-the-table.r.review-person-answers-count-only-rows).
 
 ```rule
 id: legal-review-answer.r.same-counts-used-chat-export-message
@@ -1665,15 +1769,15 @@ sources:
 ```
 ```example
 id: legal-review-answer.x.the-counts-agree
-rules: [legal-review-answer.r.under-grid-everyone-least-column-shown, legal-review-answer.r.counts-every-answer-columns-shown-person, legal-review-answer.r.same-counts-used-chat-export-message]
+rules: [legal-review-answer.r.under-grid-everyone-least-column-shown, legal-review-answer.r.counts-every-answer-columns-shown-person, legal-review-answer.r.same-counts-used-chat-export-message, legal-review-answer.r.the-footer-documents-columns-and-comments]
 case: figures
 states: []
 given:
   - a table of 59 agreements and 7 columns; Matt hides 2 columns for himself; 1 agreement is Unreadable
   - in Matt's 5 shown columns: 120 verified, 65 Needs review and not verified, 4 flagged; 3 rows are assigned to him
-when: Matt reads the progress line, then asks the chat how many answers are verified
+when: Matt reads the footer, then asks the chat how many answers are verified
 then:
-  - the line reads 120 of 290 answers verified · 65 need review · 4 flagged · 3 assigned to you (58 readable rows × 5 shown columns)
+  - the footer reads 120 of 290 answers verified (58 readable rows × 5 shown columns), then its documents and columns, then 65 need review · 120 verified · 4 flagged and the comments count; there is no assigned to you
   - Review mode's hover reads Review 69 answers
   - the chat says 120 of 290 answers are verified, 65 need review and 4 are flagged, the same numbers
 proof: none
@@ -1688,9 +1792,9 @@ given:
   - the same table of 59 agreements, all 7 columns shown to Nina, a Review person; 1 agreement is Unreadable; 3 rows are assigned to her
   - the whole table, in her 7 shown columns, has 406 answers (58 readable rows × 7), 150 verified
   - in her 3 rows: 21 answers, 9 verified, 10 Needs review and not verified, 2 flagged
-when: Nina reads the progress line, hovers Review mode and asks the chat how many answers are verified
+when: Nina reads the footer, hovers Review mode and asks the chat how many answers are verified
 then:
-  - the line reads 9 of 21 answers verified · 10 need review · 2 flagged · 3 assigned to you; the other 385 answers are not in it
+  - the footer reads 9 of 21 answers verified, then 10 need review · 9 verified · 2 flagged; the other 385 answers are not in it
   - Review mode's hover reads Review your 12, and its documents list holds her 3 documents
   - the chat says 9 of 21 answers are verified. 10 need review and 2 are flagged., the same numbers
 proof: none
@@ -1705,7 +1809,7 @@ given:
   - Matt made "Supplier renewals" with 7 columns, and its only 3 documents are scans with no text, so every row is Unreadable
 when: he opens the table
 then:
-  - the progress line reads 0 of 0 answers verified, with an empty bar and no other part
+  - the footer reads 0 of 0 answers verified, with an empty bar and no count after it
 proof: none
 ```
 ## 10. Actions
@@ -1728,6 +1832,7 @@ Two actions have no screen control of their own, only other actions that start t
 | update | legal-review-answer.choose-an-answer | pm:request-2026-11-30-review-tables.md "**Two possible answers:** each is shown with its clause and page, and **Use**" |
 | update | legal-review-answer.restore | pm:request-2026-11-30-review-tables.md "The answer goes back to that value, **Not yet verified**" |
 | update | legal-review-answer.verify-all | pm:request-2026-11-30-review-tables.md "**Verify all** verifies every answer left in the row" |
+| update | legal-review-answer.verify-all-in-a-column | pm:request-2026-12-02-review-tables-new-design.md "The column menu has **Verify all in this column**, which verifies every answer left in that column that can be verified." |
 | update | legal-review-answer.change-from-chat | pm:request-2026-11-30-review-tables.md "The one way the chat changes answers is a **bulk edit the person confirms** (B6.4)" |
 | mark a mentioning answer Needs review | legal-review-answer.mark-a-mentioning-answer | pm:request-2026-11-30-review-tables.md "When a mentioned answer changes (edited, re-run, restored), that row's answer in the mentioning column is marked **Needs review** if it is not verified." |
 | delete | n/a: an answer is never deleted on its own; it goes with its row or its column (section 6) | pm:request-2026-11-30-review-tables.md "This removes the column and its N answers from this table, verified ones included." |
@@ -1740,7 +1845,7 @@ Two actions have no screen control of their own, only other actions that start t
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-review-answer.history.events | legal-review-answer.read, legal-review-answer.reread, legal-review-answer.accept-rerun, legal-review-answer.reject-rerun, legal-review-answer.verify, legal-review-answer.unverify, legal-review-answer.flag, legal-review-answer.remove-flag, legal-review-answer.edit, legal-review-answer.choose-an-answer, legal-review-answer.restore, legal-review-answer.verify-all, legal-review-answer.change-from-chat, legal-review-answer.mark-a-mentioning-answer; and on this answer's History, legal-review-comment.add, legal-review-comment.reply, legal-review-comment.resolve, legal-review-comment.reopen, legal-review-comment.delete, legal-review-row.assign, legal-review-row.unassign | one History line on the answer, of a kind from kinds-legal-review-answer-event, with the acting person's user id or Clavia, the time, and the values the line names in bold. Comment lines name the comment and never copy its words. The values in bold are contract terms read from the document, not personal data. What a line copies and how long it stays is dec.2026-11-30.answer-history-lives-as-long-as-the-answer; where it is stored is the developers' | legal-review-answer.f.value, legal-review-answer.f.clavias-reading, legal-review-answer.f.verified-by, legal-review-answer.f.flagged-by | yes: a line keeps the values it copied; a person's name is shown from their user id when the line is read | as long as the answer, erased with the row, the column or the table (dec.2026-11-30.answer-history-lives-as-long-as-the-answer) | pm:request-2026-11-30-review-tables.md "Clavia read <value>" |
+| legal-review-answer.history.events | legal-review-answer.read, legal-review-answer.reread, legal-review-answer.accept-rerun, legal-review-answer.reject-rerun, legal-review-answer.verify, legal-review-answer.unverify, legal-review-answer.flag, legal-review-answer.remove-flag, legal-review-answer.edit, legal-review-answer.choose-an-answer, legal-review-answer.restore, legal-review-answer.verify-all, legal-review-answer.verify-all-in-a-column, legal-review-answer.change-from-chat, legal-review-answer.mark-a-mentioning-answer; and on this answer's History, legal-review-comment.add, legal-review-comment.reply, legal-review-comment.resolve, legal-review-comment.reopen, legal-review-comment.delete, legal-review-row.assign, legal-review-row.unassign | one History line on the answer, of a kind from kinds-legal-review-answer-event, with the acting person's user id or Clavia, the time, and the values the line names in bold. Comment lines name the comment and never copy its words. The values in bold are contract terms read from the document, not personal data. What a line copies and how long it stays is dec.2026-11-30.answer-history-lives-as-long-as-the-answer; where it is stored is the developers' | legal-review-answer.f.value, legal-review-answer.f.clavias-reading, legal-review-answer.f.verified-by, legal-review-answer.f.flagged-by | yes: a line keeps the values it copied; a person's name is shown from their user id when the line is read | as long as the answer, erased with the row, the column or the table (dec.2026-11-30.answer-history-lives-as-long-as-the-answer) | pm:request-2026-11-30-review-tables.md "Clavia read <value>" |
 
 A line that names a person (Edited by <name>, assigned the row to <name>) keeps the person's user id, as legal-review-answer.f.verified-by and legal-review-answer.f.flagged-by do, and shows the name when it is read. That is a copy of a personal field into history, which the PM allowed in dec.2026-11-30.answer-history-lives-as-long-as-the-answer. The line keeps the id for as long as the answer, and goes with the row, the column or the table; conflict row legal-review-answer.conflict.history-names-people is settled by it. A document download writes no line: the PM's answer to q.legal-review-row-download-is-recorded (Hitansh Chandra, 2026-11-30), pm:request-2026-11-30-review-tables.md "our recommendation, but in case when activity at table level comes, we can show"; a download may show in table-level activity when that comes (feat.review-table-documents.scope.table-activity, later).
 
@@ -1800,10 +1905,54 @@ answer: pm:request-2026-11-30-review-tables.md "our recommendation, but in case 
 ```
 
 The request's History table lists no download event.
+
+```question
+id: q.legal-review-answer-not-run-for-a-column-condition
+blocks: [legal-review-answer.r.a-cell-clavia-has-not-read-is-not-run]
+ask: The request of 2 Dec says a cell can be Not run, for example in a column whose condition is not met. The book has no column condition today. May a column carry a condition (such as: read only where Our side is Buyer), so that Clavia does not read the rows where it is not met and their cells show Not run?
+options: [no column conditions in this version: a cell is Not run only where Clavia has not read it yet (a stopped reading, a preview's other rows) (recommended) | yes: a column may carry one condition on another column's answer, kept on the column; rows where it is not met are not read and show Not run, and are read when it becomes met]
+recommended: no column conditions in this version: a cell is Not run only where Clavia has not read it yet (a stopped reading, a preview's other rows)
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: pm:request-2026-12-02-review-tables-new-design.md "no column conditions in this version (@ mentions only). A cell is Not run only where Clavia has not read it yet, for example a stopped reading or the rows outside a preview.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, a one-way door decided as dec.2026-12-02.no-column-conditions-in-this-version, carried into legal-review-answer.r.a-cell-clavia-has-not-read-is-not-run
+```
+
+One-way: a column condition is a new stored part of a column (stored data shape), and it decides which documents Clavia reads.
+
+```question
+id: q.legal-review-answer-footer-documents-and-columns
+blocks: [legal-review-answer.r.the-footer-documents-columns-and-comments]
+ask: The footer shows N documents · N columns. For a Review person, and for a person who hid columns, which documents and columns does it count?
+options: [the documents and columns this person sees counted the way X of N counts them: a Review person's own rows, and only the columns shown to the person (recommended) | every document and every column of the table, for everyone]
+recommended: the documents and columns this person sees counted the way X of N counts them: a Review person's own rows, and only the columns shown to the person
+default_if_no_answer: the documents and columns this person sees counted the way X of N counts them: a Review person's own rows, and only the columns shown to the person
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: pm:request-2026-12-02-review-tables-new-design.md "q.legal-review-answer-footer-documents-and-columns: counts what this person sees.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, carried into legal-review-answer.r.the-footer-documents-columns-and-comments
+```
+
+```question
+id: q.legal-review-answer-footer-comments-count
+blocks: [legal-review-answer.r.the-footer-documents-columns-and-comments]
+ask: The footer's N comments is a count that filters the rows. What does it count, and which rows does its filter keep?
+options: [the answers with open comment threads in the columns shown to the person (a Review person: their rows), as the cell's comment mark shows; the filter keeps the rows with such an answer (recommended) | every comment thread, open or resolved; the filter keeps the rows with any thread]
+recommended: the answers with open comment threads in the columns shown to the person (a Review person: their rows), as the cell's comment mark shows; the filter keeps the rows with such an answer
+default_if_no_answer: the answers with open comment threads in the columns shown to the person (a Review person: their rows), as the cell's comment mark shows; the filter keeps the rows with such an answer
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: pm:request-2026-12-02-review-tables-new-design.md "q.legal-review-answer-footer-comments-count: answers with open threads only.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, carried into legal-review-answer.r.the-footer-documents-columns-and-comments
+```
 ```question
 id: q.legal-review-answer-a-renamed-option
 blocks: [legal-review-answer.f.value]
-ask: An option of a Pick list column is renamed in Edit column. What happens to the answers that picked it?
+ask: An option of a Pick list column (now Single select or Multi-select) is renamed in Edit column (now Edit question). What happens to the answers that picked it?
 options: [they follow the new name: an answer names its option by a key inside the column's options (recommended) | they keep the old words, and no longer match an option]
 recommended: they follow the new name: an answer names its option by a key inside the column's options
 default_if_no_answer: they follow the new name: an answer names its option by a key inside the column's options
@@ -1814,7 +1963,7 @@ status: answered
 answer: pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 4 of the open-question groups, given for every question of the group (owner rule: the asker's own day in their time zone and calendar quarters; amounts are never converted; names compare without capitals or extra spaces, an option or column is followed by its key, and an empty name keeps the old one); for this question it means the recommended option: they follow the new name: an answer names its option by a key inside the column's options, carried into legal-review-answer.f.value, legal-review-column.edit.r.a-renamed-option-keeps-its-answers
 ```
 
-The request says new options are added from Edit column and a pick-list answer is never a value outside the options; it does not say what a rename does.
+The request says new options are added from Edit column (Edit question since 2026-12-02) and a pick-list answer is never a value outside the options; it does not say what a rename does.
 ```question
 id: q.legal-review-answer-use-counts-as-an-edit
 blocks: [legal-review-answer.f.edited-by-hand]

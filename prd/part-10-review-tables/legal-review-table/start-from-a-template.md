@@ -9,13 +9,13 @@ who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.review-create-page.send]
 started_by: [legal-review-chat.send-from-the-create-page]
 touches: [legal-review-table.l.chat, legal-review-table.l.templates-used]
-writes_fields: [legal-review-table.f.name, legal-review-table.f.owner, legal-review-table.f.status, legal-review-table.f.chat, legal-review-table.f.general-access, legal-review-table.f.people, legal-review-table.f.created-on, legal-review-table.f.last-updated]
+writes_fields: [legal-review-table.f.name, legal-review-table.f.owner, legal-review-table.f.status, legal-review-table.f.chat, legal-review-table.f.general-access, legal-review-table.f.people, legal-review-table.f.created-on, legal-review-table.f.last-updated, legal-review-table.f.sources]
 writes_history: []
 edits_kinds: []
 reads: [legal-review-template]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-review-table.start-from-a-template.r.each-chosen-template-becomes-a-chip -> legal-review-table.start-from-a-template.r.the-picked-fields-become-a-chip]
 ---
 
 # Start a review table from one or more templates
@@ -25,10 +25,13 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-A Legal person picks one or more review-table templates in "Review table templates" (New Review Table ›
-Start from a template), or names one in their words ("use my NDA renewal template"). Each chosen
-template is a chip on the Create page; Send opens a new chat (legal-review-chat.send-from-the-create-page)
-and Clavia makes the table: the templates' columns first (a template holds no instructions, dec.2026-11-30.a-review-template-holds-only-its-columns), read for every document
+A Legal person picks a review-table template's fields in "Review table templates" (New review table ›
+Start from a template), field by field (dec.2026-12-02.templates-are-picked-field-by-field), or names a
+template in their words ("use my NDA renewal template"). The picker shows the templates on the left and the
+open template's fields on the right, each with its answer type and a tick box, with Select all and N of M fields
+selected; its button says Add columns. The template, with the fields picked, is a chip on the Create page, titled
+New review table; Send opens a new chat (legal-review-chat.send-from-the-create-page)
+and Clavia makes the table: the picked fields first, as columns (a template holds no instructions, dec.2026-11-30.a-review-template-holds-only-its-columns), read for every document
 (legal-review-column.add-from-templates), then the request's own topics without repeating a column
 (legal-review-column.add-first-columns-from-the-request). With no documents yet, Clavia asks for them first. The table is
 made, owned and opened as any start makes it
@@ -37,28 +40,52 @@ it is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
-#### legal-review-table.start-from-a-template.r.each-chosen-template-becomes-a-chip · Each chosen template is a chip, and Send uses their columns
-**When** a person presses Use N templates in "Review table templates", **the system shall** open the Create page with one chip per chosen template, and Send shall make the table with every chosen template's columns.
+#### legal-review-table.start-from-a-template.r.the-picked-fields-become-a-chip · The template's picked fields become a chip, and Send adds them as columns
+**When** a person ticks fields of a template in "Review table templates" (each field with its answer type, Select all ticking every field of the open template, and N of M fields selected counting the ticks) and presses Add columns, **the system shall** open the Create page with the template as a chip holding the fields picked, and Send shall make the table with those fields as its first columns; Add columns is off while no field is ticked.
 
 ```rule
-id: legal-review-table.start-from-a-template.r.each-chosen-template-becomes-a-chip
+id: legal-review-table.start-from-a-template.r.the-picked-fields-become-a-chip
 ears: event
 uses: [legal-review-template.f.columns, legal-review-chat.send-from-the-create-page.r.chips-show-what-was-chosen]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.templates-are-picked-field-by-field
 questions: []
 examples: [legal-review-table.start-from-a-template.x.nda-renewals-and-dpas]
 sources:
   - pm:request-2026-11-30-review-tables.md "**At the start:** each chosen template becomes a chip on the Create page (9.1); Send makes the table with their columns."
+  - pm:request-2026-12-02-review-tables-new-design.md "**Templates are picked field by field**, in both places: New review table › Start from a template, and Add columns › From a template."
+  - pm:request-2026-12-02-review-tables-new-design.md "The picker has its templates on the left. The right side shows the open template's fields, each with its answer type and a tick box, plus Select all and "
+  - pm:request-2026-12-02-review-tables-new-design.md "The button says Add columns."
+  - pm:request-2026-12-02-review-tables-new-design.md "Start from a template keeps the Create page ("
 ```
 
 A chip's × takes its template off before Send (legal-review-chat.send-from-the-create-page.r.chips-show-what-was-chosen);
-only the templates still chipped at Send are used.
+only the fields still chipped at Send are used. Add columns off with no field ticked follows the PM's group 7 rule
+(a control with nothing to act on is off), as the old Use N templates was.
+
+#### legal-review-table.start-from-a-template.r.fields-of-several-templates · Fields picked from more than one template
+**When** a person ticks fields of one template, opens another on the left and ticks fields there too, **the system shall** keep the ticks of each template, count N of M for the open template only, and on Add columns put every ticked field on the Create page, template by template, in the order the templates were ticked.
+
+```rule
+id: legal-review-table.start-from-a-template.r.fields-of-several-templates
+ears: event
+uses: [legal-review-template.f.columns]
+cases: []
+states: []
+level: edge
+status: decided
+decision: dec.2026-12-02.templates-are-picked-field-by-field
+questions: []
+examples: [legal-review-table.start-from-a-template.x.fields-of-two-templates]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "The picker has its templates on the left. The right side shows the open template's fields, each with its answer type and a tick box, plus Select all and "
+  - pm:request-2026-12-02-review-tables-new-design.md "yes. Ticks are kept per template; Add columns adds every ticked field, template by template; N of M counts the open template."
+```
 
 #### legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first · The templates' columns come first, then the request's own
-**When** a table is made from a start that names templates, **the system shall** add the templates' columns first, and no instructions (a template holds none), and read them for every document (legal-review-column.add-from-templates), record the templates as used (legal-review-table.f.templates-used), then add the request's own topics after them without repeating a column that is already there (legal-review-column.add-first-columns-from-the-request); the table is owned, Active and restricted as any start makes it (legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens).
+**When** a table is made from a start that names templates, **the system shall** add the templates' picked fields first, as columns, and no instructions (a template holds none), and read them for every document (legal-review-column.add-from-templates), record the templates as used (legal-review-table.f.templates-used), then add the request's own topics after them without repeating a column that is already there (legal-review-column.add-first-columns-from-the-request); the table is owned, Active and restricted as any start makes it (legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens).
 
 ```rule
 id: legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first
@@ -73,13 +100,14 @@ examples: [legal-review-table.start-from-a-template.x.nda-renewals-and-dpas, leg
 sources:
   - pm:request-2026-11-30-review-tables.md "**Start from a template:** the templates' columns are added first and read (A27.3); the request's own topics are added after them, without repeating a column."
   - pm:request-2026-11-30-review-tables.md "Template save only carries the question"
+  - pm:request-2026-12-02-review-tables-new-design.md "**Templates are picked field by field**, in both places: New review table › Start from a template, and Add columns › From a template."
 ```
 
 The request said a template's instructions come with it; the PM took instructions out of templates
 (dec.2026-11-30.a-review-template-holds-only-its-columns). Instructions the person's words ask for are saved on the new table as any instruction is
 (legal-review-instruction.save).
 
-Two chosen templates that hold a column of the same name add it once, as Add template does
+Two chosen templates that hold a column of the same name add it once, as Add columns › From a template does
 (legal-review-column.add-from-templates.r.their-columns-are-added-and-read-not-twice).
 
 #### legal-review-table.start-from-a-template.r.with-no-documents-clavia-asks-for-them · With no documents yet, Clavia asks for them
@@ -124,17 +152,31 @@ sources:
 
 ```example
 id: legal-review-table.start-from-a-template.x.nda-renewals-and-dpas
-rules: [legal-review-table.start-from-a-template.r.each-chosen-template-becomes-a-chip, legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first]
+rules: [legal-review-table.start-from-a-template.r.the-picked-fields-become-a-chip, legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first]
 case: happy path
 states: [legal-review-table.s.active]
 given:
-  - Grace has two templates: "NDA renewals" (Renewal date, Notice period, Governing law) and "DPA basics" (Governing law, Sub-processors)
-when: she ticks both, presses Use 2 templates, adds 6 NDAs from the Repository on the Create page and presses Send
+  - Grace has the template "NDA renewals" with the fields Renewal date (Date), Notice period (Free text) and Governing law (Single select)
+when: she opens NDA renewals in the picker, ticks Renewal date and Notice period, reads 2 of 3 fields selected, presses Add columns, adds 6 NDAs from the Repository on the Create page and presses Send
 then:
-  - the Create page showed a chip for each template and "6 documents from the Repository"
-  - the table has 6 rows and the columns Renewal date, Notice period, Governing law and Sub-processors, Governing law only once, all being read
-  - the table has no instruction: neither template holds one
-  - read back: Grace opens Add template in the table; both templates show "Added" and can't be ticked
+  - the Create page showed the chip NDA renewals and "6 documents from the Repository"
+  - the table has 6 rows and the columns Renewal date and Notice period, both being read; no Governing law
+  - the table has no instruction: the template holds none
+  - read back: Grace opens Add columns › From a template in the table; Renewal date and Notice period say Already in the table, and Governing law can still be ticked
+proof: none
+```
+
+```example
+id: legal-review-table.start-from-a-template.x.fields-of-two-templates
+rules: [legal-review-table.start-from-a-template.r.fields-of-several-templates]
+case: happy path
+states: []
+given:
+  - Grace has "NDA renewals" (Renewal date, Notice period, Governing law) and "DPA basics" (Governing law, Sub-processors)
+when: she ticks Renewal date in NDA renewals, opens DPA basics, ticks Sub-processors and presses Add columns
+then:
+  - the chips hold the ticked fields of both templates, template by template
+  - read back: Grace sends the Create page with 3 NDAs; the new table's first columns are the fields the chips held
 proof: none
 ```
 
@@ -186,7 +228,7 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-review-table.start-from-a-template~legal-review-table.l.chat | legal-review-table.l.chat | keep | the new chat Send opens holds the table and shows its card | legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first | decided | see legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first |
-| legal-review-table.start-from-a-template~legal-review-table.l.templates-used | legal-review-table.l.templates-used | keep | each template used is unchanged; the table records it, so Add template shows it as Added in this table | legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first | decided | see legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first |
+| legal-review-table.start-from-a-template~legal-review-table.l.templates-used | legal-review-table.l.templates-used | keep | each template used is unchanged; the table records it, so Add columns › From a template shows its fields as Already in the table here | legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first | decided | see legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
@@ -231,4 +273,5 @@ who: [product]
 status: answered
 answer: pm:request-2026-11-30-review-tables.md "After documents (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the table is made only once documents are sent: Clavia asks for them, and the next documents sent make the table with the templates' columns, carried into legal-review-table.start-from-a-template.r.with-no-documents-clavia-asks-for-them
 ```
+
 

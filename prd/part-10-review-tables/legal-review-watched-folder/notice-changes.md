@@ -25,19 +25,20 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-The folder watcher (actor.folder-watcher) reports what changes in the SharePoint and Google Drive folders
+The folder watcher (actor.folder-watcher) reports what changes in the SharePoint, Google Drive, OneDrive and Dropbox folders
 of Active tables (legal-review-watched-folder.r.while-table-active-sharepoint-google-drive). A new PDF, DOC or DOCX file
 counts towards "N new"; a file of another type never counts (legal-review-watched-folder.notice-changes.r.a-new-file-of-another-type). A new version of a file already in the table counts towards "M changed". A file
 no longer in the folder keeps its row, which reads "No longer in the folder", with its answers kept. Nothing enters or changes the table by
-itself: the counts wait for Add and read them (legal-review-row.add-from-watched-folders) and Update
-(legal-review-reading.update-changed-files). On Restore, files that arrived while the table was archived
+itself: the counts wait for Sync on the table's toolbar, whose one press runs legal-review-row.add-from-watched-folders and
+legal-review-reading.update-changed-files (dec.2026-12-02.sync-replaces-the-watched-folder-bar). The list keeps the "N new"
+mark beside the table's name, and no changed mark (legal-review-table.r.the-changed-mark-on-the-list). On Restore, files that arrived while the table was archived
 count as new. How the changes are noticed is q.legal-review-watched-folder-how-noticed. Nothing of it is
 built (`ours: no-code-yet`).
 
 ## 2. Rules
 
 #### legal-review-watched-folder.notice-changes.r.a-new-file-counts-towards-n-new · A new file counts towards N new
-**When** a PDF, DOC or DOCX file that is not a row of the table arrives in a watched folder, **the system shall** add it to the folder's new files (legal-review-watched-folder.f.new-files), so it counts towards "N new" on the list and the bar, and make no row of it until someone presses Add and read them.
+**When** a PDF, DOC or DOCX file that is not a row of the table arrives in a watched folder, **the system shall** add it to the folder's new files (legal-review-watched-folder.f.new-files), so it counts towards "N new" on the list and Sync N new documents on the toolbar, and make no row of it until someone presses Sync.
 
 ```rule
 id: legal-review-watched-folder.notice-changes.r.a-new-file-counts-towards-n-new
@@ -58,7 +59,7 @@ Only PDF, DOC and DOCX files become rows (legal-review-row.add-as-rows.r.only-pd
 only them. A new file of another type is legal-review-watched-folder.notice-changes.r.a-new-file-of-another-type.
 
 #### legal-review-watched-folder.notice-changes.r.a-new-file-of-another-type · A new file that is not a PDF, DOC or DOCX
-**When** a file that is not a PDF, DOC or DOCX arrives in a watched folder, **the system shall** leave it out of the folder's new files (legal-review-watched-folder.f.new-files), so it does not count towards "N new" and Add and read them never makes a row of it.
+**When** a file that is not a PDF, DOC or DOCX arrives in a watched folder, **the system shall** leave it out of the folder's new files (legal-review-watched-folder.f.new-files), so it does not count towards "N new" and Sync never makes a row of it.
 
 ```rule
 id: legal-review-watched-folder.notice-changes.r.a-new-file-of-another-type
@@ -80,7 +81,7 @@ Group 14's answer settles it (q.legal-review-watched-folder-a-new-file-of-anothe
 types never count as new in a folder. The plan check's Q3 settles which files become rows.
 
 #### legal-review-watched-folder.notice-changes.r.a-changed-file-counts-towards-m-changed · A new version of a file in the table counts towards M changed
-**When** a new version of a file that is already a row arrives in a watched folder, **the system shall** add it to the folder's changed files (legal-review-watched-folder.f.changed-files), so it counts towards "M changed", and leave the row and its answers as they are until someone presses Update.
+**When** a new version of a file that is already a row arrives in a watched folder, **the system shall** add it to the folder's changed files (legal-review-watched-folder.f.changed-files), so it counts towards "M changed", and leave the row and its answers as they are until someone presses Sync.
 
 ```rule
 id: legal-review-watched-folder.notice-changes.r.a-changed-file-counts-towards-m-changed
@@ -149,7 +150,7 @@ when: someone puts a newer version of Beta NDA.pdf back in Renewals 2027
 then:
   - the row no longer reads No longer in the folder
   - the file counts towards "1 changed", not "1 new"
-  - read back: Grace reloads the table; the row shows no mark and the bar reads "1 file has changed." with Update
+  - read back: Grace reloads the table; the row shows no mark, and the Kestrel row waits to be read again on Sync
 proof: none
 ```
 
@@ -200,7 +201,7 @@ Group 9's answer settles it (q.legal-review-watched-folder-changes-while-paused)
 once on Restore. The request names only new files on Restore.
 
 #### legal-review-watched-folder.notice-changes.r.how-changes-are-noticed · How the changes reach the app
-**When** SharePoint or Google Drive reports a change in a watched folder through the company connection, **the system shall** take it as the change notice, and a daily check of each watched folder shall catch any change a notice missed.
+**When** SharePoint, Google Drive, OneDrive or Dropbox reports a change in a watched folder through the company connection, **the system shall** take it as the change notice, and a daily check of each watched folder shall catch any change a notice missed.
 
 ```rule
 id: legal-review-watched-folder.notice-changes.r.how-changes-are-noticed
@@ -214,6 +215,7 @@ questions: [q.legal-review-watched-folder-how-noticed]
 examples: [legal-review-watched-folder.notice-changes.x.a-missed-notice]
 sources:
   - pm:request-2026-11-30-review-tables.md "New files, changed files and removed files in a watched folder are noticed and shown"
+  - pm:request-2026-12-02-review-tables-new-design.md "yes. A picked OneDrive or Dropbox folder is watched like a SharePoint or Google Drive one."
 ```
 
 The rule's sentence is the recommended answer of q.legal-review-watched-folder-how-noticed; the request
@@ -232,7 +234,7 @@ given:
 when: 3 new PDFs land in the folder
 then:
   - the table still has 12 rows
-  - read back: Grace (Edit) reloads Review Tables; the row shows "3 new"; she opens the table and the bar reads "3 new files in the folders this table uses." with Add and read them
+  - read back: Grace (Edit) reloads Review Tables; the row shows "3 new"; she opens the table and Sync reads Sync 3 new documents
 proof: none
 ```
 
@@ -245,7 +247,7 @@ given:
   - "Supplier renewals" is Active and watches the Google Drive folder Renewals 2027, whose 12 PDFs are its rows
 when: 3 new PDFs and 1 new .png land in the folder
 then:
-  - the row shows "3 new", and Add and read them makes 3 rows; the .png is not counted
+  - the row shows "3 new", and Sync makes 3 rows; the .png is not counted
   - read back: Grace reloads Review Tables and the row shows "3 new"
 proof: none
 ```
@@ -260,7 +262,7 @@ given:
 when: a new version of Brightline MSA.pdf is saved in the folder
 then:
   - the row and its verified answers do not change
-  - read back: Grace reloads the table; the bar reads "1 file has changed." with Update
+  - read back: Grace reloads the table; the changed file waits to be read again on Sync
 proof: none
 ```
 
@@ -303,7 +305,7 @@ given:
 when: Matt restores the table
 then:
   - the table is Active and the folder is watched again
-  - the bar reads "1 file has changed." with Update, and Beta NDA.pdf's name shows No longer in the folder
+  - one file counts as changed and waits for Sync, and Beta NDA.pdf's name shows No longer in the folder
   - read back: Matt reloads Review Tables; "NDA review" is on the list as Active, and both rows are still in it with their answers
 proof: none
 ```
@@ -350,8 +352,8 @@ nothing enters the table until a person presses a button.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-review-watched-folder.notice-changes.t.n-new | screen.review-tables-list.row-mark-new | N new | N counts the files in the table's watched folders that are not rows yet, shown to the owner, Edit and Legal Admins only; pressing it opens the table at the folder bar, whose Add and read them (screen.review-table.watched-bar-add) adds them | legal-review-watched-folder.notice-changes.r.a-new-file-counts-towards-n-new | n/a: no code yet |
-| legal-review-watched-folder.notice-changes.t.m-changed | screen.review-tables-list.row-mark-changed | M changed | M counts the rows whose file has a newer version in its folder; the answers have not changed yet; Update on the bar (screen.review-table.watched-bar-update) reads them again | legal-review-watched-folder.notice-changes.r.a-changed-file-counts-towards-m-changed | n/a: no code yet |
+| legal-review-watched-folder.notice-changes.t.n-new | screen.review-tables-list.row-mark-new | N new | N counts the files in the table's watched folders that are not rows yet, shown to the owner, Edit and Legal Admins only; pressing it opens the table, whose Sync (screen.review-table.sync) adds them | legal-review-watched-folder.notice-changes.r.a-new-file-counts-towards-n-new | n/a: no code yet |
+| legal-review-watched-folder.notice-changes.t.m-changed | screen.review-table.sync | Sync N changed documents, when only changed files wait; M changed is part of what Sync reads otherwise | M counts the rows whose file has a newer version in its folder; the answers have not changed yet; Sync reads them again; the list shows no changed mark (legal-review-table.r.the-changed-mark-on-the-list) | legal-review-watched-folder.notice-changes.r.a-changed-file-counts-towards-m-changed | n/a: no code yet |
 
 ## 8. Open questions
 
@@ -387,7 +389,7 @@ answer: none
 id: q.legal-review-watched-folder-a-new-file-of-another-type
 blocks: [legal-review-watched-folder.notice-changes.r.a-new-file-of-another-type]
 ask: A new file that is not a PDF, DOC or DOCX (an image, a spreadsheet) lands in a watched folder. Does it count towards "N new"?
-options: [no: only PDF, DOC and DOCX count, as only they become rows (recommended) | yes, and Add and read them says how many it left out]
+options: [no: only PDF, DOC and DOCX count, as only they become rows (recommended) | yes, and Add and read them (now Sync) says how many it left out]
 recommended: no: only PDF, DOC and DOCX count, as only they become rows
 default_if_no_answer: no: only PDF, DOC and DOCX count, as only they become rows
 door: two-way
@@ -396,3 +398,4 @@ who: [product]
 status: answered
 answer: pm:request-2026-11-30-review-tables.md "Same as Home (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 14 of the open-question groups, given for every question of the group (owner rule: the PDF, DOC and DOCX files are taken and the rest left out and counted, in the N weren't added words; when none can be a row nothing is made and Clavia asks for PDF, DOC or DOCX; other types never count as new in a folder); for this question it means the recommended option: no: only PDF, DOC and DOCX count, as only they become rows, carried into legal-review-watched-folder.notice-changes.r.a-new-file-of-another-type
 ```
+

@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [legal-review-row, legal-review-column]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-review-answer.edit.r.pick-list-options-ticks-many-new -> legal-review-answer.edit.r.a-select-answer-is-picked-from-its-options, legal-review-answer.edit.r.free-text-clause-text-text -> legal-review-answer.edit.r.free-text-takes-any-text]
 ---
 
 # Edit an answer by hand
@@ -25,8 +25,9 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-A person who may review the row changes an answer by hand: with Edit in the card or on the answer's entry in the
-answers panel, or by a double-click on the cell. The answer turns into the field for its column's answer type
+A person who may review the row changes an answer by hand: with the pencil on the answer in the card (Edit answer)
+or Edit on the answer's entry in the answers panel, or by a double-click on the cell
+(dec.2026-12-02.an-answer-is-edited-from-its-pencil-or-a-double-click). The answer turns into the field for its column's answer type
 (kinds-legal-review-answer-type), which also offers Not found and Not applicable. Saving a changed answer replaces
 it, verifies it by that person, removes any flag, and keeps Clavia's reasoning and citations under it; nothing on
 the card says it was edited, and History says what Clavia had read. "Answer changed" shows with Undo. Answers in
@@ -37,7 +38,7 @@ Nothing of it is built (`ours: no-code-yet`).
 ## 2. Rules
 
 #### legal-review-answer.edit.r.edit-turns-the-answer-into-its-field · Edit turns the answer into its field
-**When** a person who may review the row presses Edit on an answer, **the system shall** turn the answer into the field for its column's answer type, holding the current answer; Enter or clicking away saves it, and Escape cancels and leaves the answer as it was.
+**When** a person who may review the row presses the pencil on the answer in its card (Edit answer), or Edit on its entry in the answers panel, **the system shall** turn the answer into the field for its column's answer type, holding the current answer; Enter or clicking away saves it, and Escape cancels and leaves the answer as it was.
 
 ```rule
 id: legal-review-answer.edit.r.edit-turns-the-answer-into-its-field
@@ -46,10 +47,11 @@ uses: [legal-review-column.f.answer-type, legal-review-answer.f.value, legal-rev
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.an-answer-is-edited-from-its-pencil-or-a-double-click
 questions: []
 examples: [legal-review-answer.edit.x.grace-edits-the-notice-period]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "a pencil on the answer in the cell card (Edit answer), or a double-click on the cell."
   - pm:request-2026-11-30-review-tables.md "- **Edit:** Edit, or a double-click on the answer, turns it into the field for its type (17.4). Enter or clicking away saves; Escape cancels. The field also offers **Not found** and **Not applicable**. Saving follows 19.4."
 ```
 
@@ -82,10 +84,11 @@ cases: [keyboard]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.an-answer-is-edited-from-its-pencil-or-a-double-click
 questions: []
 examples: [legal-review-answer.edit.x.matt-double-clicks-a-date]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "a pencil on the answer in the cell card (Edit answer), or a double-click on the cell."
   - pm:request-2026-11-30-review-tables.md "- **Double-click** edits in place, for those who may edit that answer (19.4). Enter or clicking away saves; Escape cancels."
 ```
 
@@ -166,40 +169,60 @@ sources:
   - pm:request-2026-11-30-review-tables.md ", or a rule in words. A bare number asks for the currency: "
 ```
 
-#### legal-review-answer.edit.r.pick-list-options-ticks-many-new · A Pick list answer is picked from its options
-**When** a person edits a Pick list answer, **the system shall** offer only the column's options, one to pick for a one-choice list or ticks for a many-choice list, and no way to add an option from the cell; new options are added in Edit column (legal-review-column.edit).
+#### legal-review-answer.edit.r.a-select-answer-is-picked-from-its-options · A Single select or Multi-select answer is picked from its options
+**When** a person edits a Single select or Multi-select answer, **the system shall** offer only the column's options, each as a chip in its colour, one to pick for Single select or ticks for Multi-select, and no way to add an option from the cell; new options are added in Edit question (legal-review-column.edit).
 
 ```rule
-id: legal-review-answer.edit.r.pick-list-options-ticks-many-new
+id: legal-review-answer.edit.r.a-select-answer-is-picked-from-its-options
 ears: event
 uses: [legal-review-column.f.options, legal-review-column.f.answer-type, legal-review-answer.f.value]
 cases: [bad-input]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.seven-answer-types-with-yes-no
 questions: []
 examples: [legal-review-answer.edit.x.typed-answers-that-save]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "Single select and Multi-select replace Pick list (one) and Pick list (many)."
   - pm:request-2026-11-30-review-tables.md "- **Pick list:** one of the options (one), or ticks (many). New options are added from Edit column, not from a cell."
 ```
 
-#### legal-review-answer.edit.r.free-text-clause-text-text · Free text and Clause text take any text
-**When** a person edits a Free text or Clause text answer, **the system shall** take any text, as typed.
+#### legal-review-answer.edit.r.free-text-takes-any-text · Free text takes any text
+**When** a person edits a Free text answer, **the system shall** take any text, as typed. There is no Clause text type any more.
 
 ```rule
-id: legal-review-answer.edit.r.free-text-clause-text-text
+id: legal-review-answer.edit.r.free-text-takes-any-text
 ears: event
 uses: [legal-review-column.f.answer-type, legal-review-answer.f.value]
 cases: []
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.seven-answer-types-with-yes-no
 questions: []
 examples: [legal-review-answer.edit.x.typed-answers-that-save]
 sources:
   - pm:request-2026-11-30-review-tables.md "- **Free text, Clause text:** any text."
+  - pm:request-2026-12-02-review-tables-new-design.md "Clause text goes."
+```
+
+#### legal-review-answer.edit.r.a-yes-no-answer-is-yes-or-no · A Yes / No answer is Yes or No
+**When** a person edits a Yes / No answer, **the system shall** offer Yes and No to pick one, and take nothing else.
+
+```rule
+id: legal-review-answer.edit.r.a-yes-no-answer-is-yes-or-no
+ears: event
+uses: [legal-review-column.f.answer-type, legal-review-answer.f.value]
+cases: [bad-input]
+states: []
+level: edge
+status: decided
+decision: dec.2026-12-02.seven-answer-types-with-yes-no
+questions: []
+examples: [legal-review-answer.edit.x.typed-answers-that-save]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "Yes / No is added; this reverses the earlier"
 ```
 
 #### legal-review-answer.edit.r.empty-unchanged-input-changes-nothing · Empty or unchanged input changes nothing
@@ -428,7 +451,7 @@ states: [legal-review-answer.s.flagged, legal-review-answer.s.verified]
 given:
   - Pylon MSA's Notice period, a Number column, reads 60 days and is Flagged by Matt; Clavia's reasoning cites clause 14.2
   - Notice deadline's prompt mentions @Notice period; Pylon's Notice deadline is Not yet verified
-when: Grace presses Edit on the card, types 90 days and presses Enter
+when: Grace presses the pencil on the answer in the card (Edit answer), types 90 days and presses Enter
 then:
   - the card shows 90 days as the answer, Verified, with no flag and with Clavia's reasoning and [1] to clause 14.2 still under it; nothing says it was edited
   - the message Answer changed shows with Undo
@@ -511,15 +534,15 @@ proof: none
 
 ```example
 id: legal-review-answer.edit.x.typed-answers-that-save
-rules: [legal-review-answer.edit.r.currency-amount-currency-usd-rule-words, legal-review-answer.edit.r.pick-list-options-ticks-many-new, legal-review-answer.edit.r.free-text-clause-text-text]
+rules: [legal-review-answer.edit.r.currency-amount-currency-usd-rule-words, legal-review-answer.edit.r.a-select-answer-is-picked-from-its-options, legal-review-answer.edit.r.free-text-takes-any-text, legal-review-answer.edit.r.a-yes-no-answer-is-yes-or-no]
 case: happy path
 states: [legal-review-answer.s.verified]
 given:
-  - Pylon MSA's Liability cap (Currency), Governing law (Pick list, one choice: England, New York) and Summary (Free text)
-when: Grace edits the cap to €1m, picks New York in Governing law, and types a new sentence into Summary
+  - Pylon MSA's Liability cap (Currency), Governing law (Single select: England, New York), Signed by both (Yes / No) and Summary (Free text)
+when: Grace edits the cap to €1m, picks New York in Governing law, picks Yes in Signed by both, and types a new sentence into Summary
 then:
-  - each is saved and Verified by Grace; Governing law offered only England and New York, with no way to add another option
-  - read back: Grace reloads the table; the cells read €1m, a New York tag in its option's colour, and the new sentence
+  - each is saved and Verified by Grace; Governing law offered only England and New York, with no way to add another option, and Signed by both only Yes and No
+  - read back: Grace reloads the table; the cells read €1m, a New York chip in its option's colour, Yes, and the new sentence
 proof: none
 ```
 
@@ -544,7 +567,7 @@ case: n/a: an empty answer set by hand
 states: [legal-review-answer.s.verified]
 given:
   - Kestrel NDA's Notice period reads 30 days; the NDA does not renew
-when: Matt presses Edit and picks Not applicable beside the field
+when: Matt presses the pencil (Edit answer) and picks Not applicable beside the field
 then:
   - the answer reads Not applicable and is Verified by Matt
   - read back: Matt reloads the table; the cell reads Not applicable with the Verified mark, and History reads Edited by Matt Rivera · Clavia read 30 days
@@ -576,7 +599,7 @@ when: Lena presses Edit on the open entry, types 90 days and presses Enter
 then:
   - the panel showed the Number field, as the card does; the answer is 90 days, Verified by Lena
   - she is moved on to the second answer in her queue
-  - read back: Lena presses Done; the toolbar's Review mode hover reads Review your 1
+  - read back: Lena presses ‹ to go back to the table; the toolbar's Review mode hover reads Review your 1
 proof: none
 ```
 

@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
-- **Started from:** "Add N rows, off with nothing ticked or when the table would go over 10,000" on Add from Repository picker (ours: the picker's footer, right; from New Review Table it puts the documents on screen.review-create-page as one chip, N documents from the Repository, and the add runs on Send); the Repository — picked in Add from Repository, found by a search, or named in the chat; only what the person may open there. The document is read where it is kind on Where a review-table document came from; the action Put the documents a search found in a review table, from the question card; the action Add documents to a review table by asking Clavia in its chat.
+- **Started from:** "Add N rows, off with nothing ticked or when the table would go over 10,000" on Add from Repository picker (ours: the picker's footer, right; from the Create page's + › Repository it puts the documents on screen.review-create-page as one chip, N documents from the Repository, and the add runs on Send); the Repository — picked in Add from Repository, found by a search, or named in the chat; only what the person may open there. The document is read where it is. Source column: Repository kind on Where a review-table document came from; the action Put the documents a search found in a review table, from the question card; the action Add documents to a review table by asking Clavia in its chat.
 - **Where the code starts it:** `screen.review-repository-picker.add`.
 - **Its own rules:** 6 (6 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
@@ -22,7 +22,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 ## 1. What it does
 
 Since chg.2026-11-30.split-row-add, this page holds the part of legal-review-row.add for signed documents that
-come from the Repository: Add files › Repository opens Add from Repository, where the documents the person may open
+come from the Repository: Add files › Add from Repository opens the Add from Repository picker (the menu item's words since dec.2026-12-02.add-files-has-seven-ways), where the documents the person may open
 are listed to filter, search and tick, and Add N rows adds them; a table started from a search
 (legal-review-table.start-from-found-documents) and a confirmed chat add (legal-review-row.add-from-chat) add Repository
 documents too. A document gone before the add is left out. The documents become rows at the end of the table and
@@ -37,17 +37,17 @@ legal-review-row.add keeps what the whole page said.
 **When** a person who may add documents picks Repository, **the system shall** open Add from Repository, "Tick the documents to add. Each one becomes a row, read for every column.", with the Type, Counterparty, Status and Created at filters, the list columns Document, Type, Counterparty, Status and Created at, and Add N rows; its filters combine as the Repository list's do (legal-repository-document.r.chips-or-within-and-and-across).
 - Status: decided.
 - Uses the test [legal-review-table.c.may-change-documents](../part-10-review-tables/legal-review-table/00-about.md) (may add or remove documents and re-run a row): the table is not read only, and the person is the owner, a Legal Admin or Edit. Never Review or View. The same people see the watched-folder marks (legal-review-watched-folder.r.the-marks-show-to-who-may-add-documents)
-- Example legal-review-row.add-from-the-repository.x.matt-adds-two-ndas: Given the Repository holds 40 signed NDAs Matt may open, 2 of them with Brightline Hosting, and an NDA shared only with Lena. When Matt opens Add files › Repository, sets Type: NDA, types "Brightline" in Search documents, ticks the header tick box and presses Add 2 rows. Then the list shows the 2 Brightline NDAs; Lena's NDA is never listed; both are ticked and become 2 rows at the end; read back: Grace opens the table and sees the 2 Brightline NDA rows.
+- Example legal-review-row.add-from-the-repository.x.matt-adds-two-ndas: Given the Repository holds 40 signed NDAs Matt may open, 2 of them with Brightline Hosting, and an NDA shared only with Lena. When Matt opens Add files › Add from Repository, sets Type: NDA, types "Brightline" in Search documents, ticks the header tick box and presses Add 2 rows. Then the list shows the 2 Brightline NDAs; Lena's NDA is never listed; both are ticked and become 2 rows at the end; read back: Grace opens the table and sees the 2 Brightline NDA rows.
 
 #### legal-review-row.add-from-the-repository.r.picker-search-matches-name-or-counterparty · The picker's search matches name or counterparty
 **When** a person types in Search documents, **the system shall** list the documents whose name or counterparty holds the words, within the picker's filters.
 - Status: decided.
-- Example legal-review-row.add-from-the-repository.x.matt-adds-two-ndas: Given the Repository holds 40 signed NDAs Matt may open, 2 of them with Brightline Hosting, and an NDA shared only with Lena. When Matt opens Add files › Repository, sets Type: NDA, types "Brightline" in Search documents, ticks the header tick box and presses Add 2 rows. Then the list shows the 2 Brightline NDAs; Lena's NDA is never listed; both are ticked and become 2 rows at the end; read back: Grace opens the table and sees the 2 Brightline NDA rows.
+- Example legal-review-row.add-from-the-repository.x.matt-adds-two-ndas: Given the Repository holds 40 signed NDAs Matt may open, 2 of them with Brightline Hosting, and an NDA shared only with Lena. When Matt opens Add files › Add from Repository, sets Type: NDA, types "Brightline" in Search documents, ticks the header tick box and presses Add 2 rows. Then the list shows the 2 Brightline NDAs; Lena's NDA is never listed; both are ticked and become 2 rows at the end; read back: Grace opens the table and sees the 2 Brightline NDA rows.
 
 #### legal-review-row.add-from-the-repository.r.the-header-tick-selects-every-match · The picker's header tick selects every match
 **When** the picker's header tick box is ticked, **the system shall** tick every document that matches the current filters and search, not only those on screen, and unticking it clears only those.
 - Status: decided.
-- Example legal-review-row.add-from-the-repository.x.matt-adds-two-ndas: Given the Repository holds 40 signed NDAs Matt may open, 2 of them with Brightline Hosting, and an NDA shared only with Lena. When Matt opens Add files › Repository, sets Type: NDA, types "Brightline" in Search documents, ticks the header tick box and presses Add 2 rows. Then the list shows the 2 Brightline NDAs; Lena's NDA is never listed; both are ticked and become 2 rows at the end; read back: Grace opens the table and sees the 2 Brightline NDA rows.
+- Example legal-review-row.add-from-the-repository.x.matt-adds-two-ndas: Given the Repository holds 40 signed NDAs Matt may open, 2 of them with Brightline Hosting, and an NDA shared only with Lena. When Matt opens Add files › Add from Repository, sets Type: NDA, types "Brightline" in Search documents, ticks the header tick box and presses Add 2 rows. Then the list shows the 2 Brightline NDAs; Lena's NDA is never listed; both are ticked and become 2 rows at the end; read back: Grace opens the table and sees the 2 Brightline NDA rows.
 
 #### legal-review-row.add-from-the-repository.r.picker-empty-no-documents-match · The picker says when nothing matches
 **While** no Repository document matches the picker's filters, **the system shall** show "No documents match these filters. Clear a filter to see more." with Add N rows off.
@@ -57,7 +57,7 @@ legal-review-row.add keeps what the whole page said.
 #### legal-review-row.add-from-the-repository.r.the-picker-lists-only-what-the-person-may-open · The picker lists only what the person may open
 **The system shall** list in the Repository picker only the signed documents the person may open in the Repository (legal-repository-document.r.only-legal-roles-use-the-repository, legal-repository-document.r.access-by-source-and-share), and refuse on the server a Repository document they may not open.
 - Status: decided.
-- Example legal-review-row.add-from-the-repository.x.matt-adds-two-ndas: Given the Repository holds 40 signed NDAs Matt may open, 2 of them with Brightline Hosting, and an NDA shared only with Lena. When Matt opens Add files › Repository, sets Type: NDA, types "Brightline" in Search documents, ticks the header tick box and presses Add 2 rows. Then the list shows the 2 Brightline NDAs; Lena's NDA is never listed; both are ticked and become 2 rows at the end; read back: Grace opens the table and sees the 2 Brightline NDA rows.
+- Example legal-review-row.add-from-the-repository.x.matt-adds-two-ndas: Given the Repository holds 40 signed NDAs Matt may open, 2 of them with Brightline Hosting, and an NDA shared only with Lena. When Matt opens Add files › Add from Repository, sets Type: NDA, types "Brightline" in Search documents, ticks the header tick box and presses Add 2 rows. Then the list shows the 2 Brightline NDAs; Lena's NDA is never listed; both are ticked and become 2 rows at the end; read back: Grace opens the table and sees the 2 Brightline NDA rows.
 
 #### legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out · A document gone before the add is left out
 **If** a ticked Repository document is deleted, or the person may no longer open it, by the time Add N rows is pressed, **then the system shall** refuse it on the server, add the others, and say how many were left out.
@@ -80,11 +80,11 @@ None: no part-way state reaches this action.
 
 Kinds that run this action:
 
-- Repository — picked in Add from Repository, found by a search, or named in the chat; only what the person may open there. The document is read where it is (kind.legal-review-source.repository): the Repository — picked in Add from Repository, found by a search, or named in the chat; only what the person may open there. The document is read where it is kind on Where a review-table document came from. Home: [kind.legal-review-source.repository](../part-10-review-tables/kinds-legal-review-source.md).
+- Repository — picked in Add from Repository, found by a search, or named in the chat; only what the person may open there. The document is read where it is. Source column: Repository (kind.legal-review-source.repository): the Repository — picked in Add from Repository, found by a search, or named in the chat; only what the person may open there. The document is read where it is. Source column: Repository kind on Where a review-table document came from. Home: [kind.legal-review-source.repository](../part-10-review-tables/kinds-legal-review-source.md).
 
 Step kinds, content kinds and filters that store a link it reaches (section 3 says what happens to each link):
 
-- legal-review-row.l.repository-document: Repository — picked in Add from Repository, found by a search, or named in the chat; only what the person may open there. The document is read where it is (kind.legal-review-source.repository).
+- legal-review-row.l.repository-document: Repository — picked in Add from Repository, found by a search, or named in the chat; only what the person may open there. The document is read where it is. Source column: Repository (kind.legal-review-source.repository).
 
 ## 6. History rows it writes
 

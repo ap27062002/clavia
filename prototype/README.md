@@ -29,7 +29,7 @@ What is in the folder:
 | Path | What it is |
 |---|---|
 | `src/` | The app: `index.html`, the scripts, styles and `assets/` (icons, logos, photos) |
-| `review-tables/` | The Review Tables screens (30 Nov design) and their `build.py`, shown in the app under Review Tables. See its README |
+| `review-tables/` | The Review Tables screens (2 Dec design, one HTML file) and their `build.py`, shown in the app under Review Tables. See its README |
 | `dist/` | The built, single-file version (`app.html`) |
 | `build.mjs`, `sprite.mjs`, `dev-server.mjs` | Build, icon sprite and local server (Node only) |
 | `handoff/`, `Clavia brand and motion/` | The brand and logo motion files |

@@ -25,7 +25,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-The column's menu › **Edit column** opens the column card titled "Edit column", with the column's name,
+The column's menu › **Edit question** opens the column card titled "Edit column", with the column's name,
 type, options with their colours, and prompt. When the prompt, type or options change, the footer reads
 **Cancel** and **Save and re-run**: the change is saved and the column is read again for every document,
 each answer following the re-run outcomes (legal-review-answer.reread). When only the name or the
@@ -38,7 +38,7 @@ the same way after a confirm card (legal-review-column.change-from-chat). Nothin
 ## 2. Rules
 
 #### legal-review-column.edit.r.owner-edit-legal-admin-column-menu · Who may edit a column
-**The system shall** show **Edit column** on a column's menu only to the owner, Edit people and Legal Admins while the table is not read only (legal-review-table.c.may-change-columns), open the column card titled "Edit column" with the column's name, type, options with their colours and prompt, and refuse on the server a change from anyone else.
+**The system shall** show **Edit question** on a column's menu only to the owner, Edit people and Legal Admins while the table is not read only (legal-review-table.c.may-change-columns), open the column card titled "Edit column" with the column's name, type, options with their colours and prompt, and refuse on the server a change from anyone else.
 
 ```rule
 id: legal-review-column.edit.r.owner-edit-legal-admin-column-menu
@@ -48,16 +48,17 @@ cases: [who-may, server-check, locked]
 states: [legal-review-table.s.active, legal-review-table.s.archived]
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-column.edit.x.lena-has-no-edit-column, legal-review-column.edit.x.grace-asks-for-days]
 sources:
   - pm:request-2026-11-30-review-tables.md "Owner, Edit, Legal Admin. The column's menu › **Edit column** opens the same card as + Add column, titled "
   - pm:request-2026-11-30-review-tables.md "with the column's name, type, options (with their colours) and prompt."
+  - pm:request-2026-12-02-review-tables-new-design.md "Column menu: Edit question, Run again, Verify all in this column, Sort A to Z, Sort Z to A, Clear sort, Filter by this column, Hide column, Delete column."
 ```
 
 #### legal-review-column.edit.r.cancel-save-re-run-prompt-type · Save and re-run, or Save
-**When** the person changes the prompt, the type or the options in Edit column, **the system shall** show **Cancel** and **Save and re-run**, and on Save and re-run save the change and start a re-run of the column for every row; **when** only the name or the colours change, it shall show **Save**, save them without reading again, and show legal-review-column.edit.t.column-saved.
+**When** the person changes the prompt, the type or the options in Edit question, **the system shall** show **Cancel** and **Save and re-run**, and on Save and re-run save the change and start a re-run of the column for every row; **when** only the name or the colours change, it shall show **Save**, save them without reading again, and show legal-review-column.edit.t.column-saved.
 
 ```rule
 id: legal-review-column.edit.r.cancel-save-re-run-prompt-type
@@ -77,7 +78,7 @@ The footer's words follow as the person types. Cancel closes the card and change
 reading only ever comes from a re-run like this one (legal-review-answer.reread.r.a-new-reading-only-comes-from-a-rerun).
 
 #### legal-review-column.edit.r.a-renamed-option-keeps-its-answers · A renamed option keeps the answers that picked it
-**When** an option of a Pick list column is renamed in Edit column, **the system shall** keep every answer that picked it on that option under its new name, since an answer names its option by a key inside the column's options and not by its name; an answer whose option was removed is read again by the column's re-run (legal-review-column.edit.r.cancel-save-re-run-prompt-type).
+**When** an option of a Single select or Multi-select column is renamed in Edit question, **the system shall** keep every answer that picked it on that option under its new name, since an answer names its option by a key inside the column's options and not by its name; an answer whose option was removed is read again by the column's re-run (legal-review-column.edit.r.cancel-save-re-run-prompt-type).
 
 ```rule
 id: legal-review-column.edit.r.a-renamed-option-keeps-its-answers
@@ -117,7 +118,7 @@ sources:
 The decisions log's older D4 ("A re-run skips verified answers") is replaced by S7, the later word.
 
 #### legal-review-column.edit.r.prompt-type-options-change-column-verified · The tick box for the verified answers
-**While** the prompt, type or options have changed in Edit column and the column has verified answers, **the system shall** show the tick box "Re-read the N verified answers too", unticked, N being the column's verified answers.
+**While** the prompt, type or options have changed in Edit question and the column has verified answers, **the system shall** show the tick box "Re-read the N verified answers too", unticked, N being the column's verified answers.
 
 ```rule
 id: legal-review-column.edit.r.prompt-type-options-change-column-verified
@@ -191,8 +192,8 @@ sources:
 When the re-run changes an answer, the mentioning column's answer of that row is marked Needs review
 unless it is verified (legal-review-answer.mark-a-mentioning-answer).
 
-#### legal-review-column.edit.r.empty-prompt-keeps-focus-pick-list · An empty prompt, or a Pick list with no options
-**If** the prompt is emptied, **then the system shall** save nothing and keep the focus in the prompt; **if** a Pick list is left with no options, it shall save nothing and say legal-review-column.edit.t.add-an-option.
+#### legal-review-column.edit.r.empty-prompt-keeps-focus-pick-list · An empty prompt, or a Single select or Multi-select with no options
+**If** the prompt is emptied, **then the system shall** save nothing and keep the focus in the prompt; **if** a Single select or Multi-select is left with no options, it shall save nothing and say legal-review-column.edit.t.add-an-option.
 
 ```rule
 id: legal-review-column.edit.r.empty-prompt-keeps-focus-pick-list
@@ -202,16 +203,17 @@ cases: [empty-input]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.seven-answer-types-with-yes-no
 questions: []
 examples: [legal-review-column.edit.x.matt-clears-the-prompt, legal-review-column.edit.x.matt-changes-a-colour]
 sources:
   - pm:request-2026-11-30-review-tables.md "- An empty prompt keeps focus in it. A Pick list with no options: "
   - pm:request-2026-11-30-review-tables.md "Add at least one option for a pick list."
+  - pm:request-2026-12-02-review-tables-new-design.md "Single select and Multi-select replace Pick list (one) and Pick list (many)."
 ```
 
-The same holds in the Add column card, in Preview again and in the Add columns list
-(legal-review-column.add.r.pick-list-options-start-yes-and-no).
+The same holds in the Add column card, in Preview again and in Add columns › Manually
+(legal-review-column.add.r.a-new-select-starts-with-no-options).
 
 #### legal-review-column.edit.r.a-mention-loop-is-refused-on-save · A changed prompt that would loop is refused
 **If** the changed prompt mentions this column, or a column that mentions it directly or through others (legal-review-column.c.may-mention), **then the system shall** save nothing and show legal-review-column.add.t.mention-loop.
@@ -232,7 +234,7 @@ sources:
 ```
 
 #### legal-review-column.edit.r.column-still-preview-cancel-preview-again · A column still in preview
-**When** Edit column is opened on a column still in preview, **the system shall** offer only **Cancel** and **Preview again**, as legal-review-column.preview-again says, and never Save and re-run.
+**When** Edit question is opened on a column still in preview, **the system shall** offer only **Cancel** and **Preview again**, as legal-review-column.preview-again says, and never Save and re-run.
 
 ```rule
 id: legal-review-column.edit.r.column-still-preview-cancel-preview-again
@@ -256,8 +258,8 @@ rules: [legal-review-column.edit.r.a-renamed-option-keeps-its-answers]
 case: removed-option
 states: []
 given:
-  - Governing law is a Pick list with England and New York; 20 answers picked England
-when: Grace renames the option England to England and Wales in Edit column and saves
+  - Governing law is a Single select with England and New York; 20 answers picked England
+when: Grace renames the option England to England and Wales in Edit question and saves
 then:
   - the 20 answers show England and Wales, with the same colour
   - read back: Matt filters Governing law by England and Wales; the same 20 rows show
@@ -271,11 +273,11 @@ case: happy path
 states: [legal-review-answer.s.verified]
 given:
   - Notice period (Free text, 54 answers) has 6 verified answers, one of them Brightline's "sixty days", and a hand edit on Kestrel; Notice deadline's prompt mentions @Notice period
-when: Grace opens Edit column, changes the type to Number and the prompt to "How many days' notice must be given?", leaves the tick box unticked and presses Save and re-run
+when: Grace opens Edit question, changes the type to Number and the prompt to "How many days' notice must be given?", leaves the tick box unticked and presses Save and re-run
 then:
   - the card showed "Notice deadline uses this column in its prompt." and the tick box "Re-read the 6 verified answers too"
   - all 54 answers are read again; Brightline reads "60 days", differently, so it stays "sixty days", verified, with "Re-run found a different answer" and Accept and Reject under it
-  - read back: Grace reopens Edit column; the type is Number and the prompt is the new one; the toolbar box reads "Re-ran Notice period · N changed · N to choose"
+  - read back: Grace reopens Edit question; the type is Number and the prompt is the new one; the toolbar box reads "Re-ran Notice period · N changed · N to choose"
 proof: none
 ```
 
@@ -299,12 +301,12 @@ rules: [legal-review-column.edit.r.cancel-save-re-run-prompt-type, legal-review-
 case: happy path
 states: [legal-review-column.s.on-every-document]
 given:
-  - Auto-renews is a Pick list with Yes in Green and No in Terracotta
-when: Matt opens Edit column, makes Yes Blue, and presses Save
+  - Auto-renews is a Single select with Yes in Grey and No in Blue
+when: Matt opens Edit question, presses the square beside Yes (Change colour), picks Green, and presses Save
 then:
   - the footer read Save, not Save and re-run; the message reads "Column saved"
   - no answer is read again
-  - read back: Matt reloads the table; the Yes tags are Blue
+  - read back: Matt reloads the table; the Yes chips are Green
 proof: none
 ```
 
@@ -317,7 +319,7 @@ given:
   - Lena has Review on Supplier renewals
 when: Lena opens Notice period's menu, and sends a changed prompt straight to the server
 then:
-  - the menu has no Edit column
+  - the menu has no Edit question
   - the change is refused, and the prompt is as it was
 proof: none
 ```
@@ -328,7 +330,7 @@ rules: [legal-review-column.edit.r.empty-prompt-keeps-focus-pick-list]
 case: empty-input
 states: []
 given:
-  - Auto-renews is a Pick list with the options Yes and No
+  - Auto-renews is a Single select with the options Yes and No
 when: Matt clears the prompt and presses Save and re-run, then types a prompt again, removes Yes and No and presses Save and re-run
 then:
   - the first time nothing is saved and the focus stays in the prompt

@@ -88,6 +88,7 @@ examples: [legal-review-table.delete.x.matt-cancels, legal-review-table.delete.x
 sources:
   - pm:request-2026-11-30-review-tables.md "N9 Delete from either status, owner or Legal Admin, confirm says what goes and that it can't be undone."
   - pm:request-2026-11-30-review-tables.md "S4 Delete: option b) Keep the confirm, and no Undo."
+  - pm:request-2026-12-02-review-tables-new-design.md "Deleting a table still asks first and is for good ("
 ```
 
 #### legal-review-table.delete.r.delete-name-deletes-table-answers-comments · Delete table deletes the table, its answers, comments and history for everyone

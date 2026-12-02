@@ -63,7 +63,7 @@ const NAV = [
   { id: 'intake',    label: typeof INTAKE_NAME !== 'undefined' ? INTAKE_NAME : 'Requests',    icon: 'intake' },     // what the business asks legal for; to be defined
   { id: 'agents',    label: 'Agents',      icon: 'agents' },     // to be defined (15 Oct): the nav item and an empty page for now
   { id: 'repository', label: 'Repository', icon: 'vault' },   // every signed document (repository.js); it took the Vault's place (12 Nov)
-  { id: 'review-tables', label: 'Review Tables', icon: 'review-tables' },   // ask the same questions of many documents (review-tables.js, 30 Nov design)
+  { id: 'review-tables', label: 'Review Tables', icon: 'review-tables' },   // ask the same questions of many documents (review-tables.js, 2 Dec design)
   ...(SHOW_SKILLS ? [{ id: 'skills',    label: 'Skills',      icon: 'skills' }] : []),      // how we do a piece of work, written down once (skills.js); off for now
   { id: 'requests',  label: 'Contracts',   icon: 'requests' },   // the module once called Requests; ids and routes keep the old name
   /* hidden for now (16 Oct); the view and #horizon still work */

@@ -3,10 +3,10 @@ id: legal-review-row.add-from-the-computer
 kind: action
 thing: legal-review-row
 verb: domain
-title: Pick or drop files from the computer to add to a review table
+title: Pick or drop files, or a folder, from the computer to add to a review table
 feature: feat.review-table-documents.scope.pickers
 who_may: [actor.legal-admin, actor.lawyer]
-started_from: [screen.review-add-files-menu.upload-files, screen.review-table.drop-files]
+started_from: [screen.review-add-files-menu.upload-files, screen.review-add-files-menu.upload-folder, screen.review-table.drop-files]
 started_by: [legal-review-table.start-from-sent-documents]
 touches: []
 writes_fields: [legal-review-row.f.file, legal-review-row.f.file-kind, legal-review-row.f.source]
@@ -18,7 +18,7 @@ status: draft
 old_ids: [legal-review-row.add.r.upload-files-computer-own-file-chooser -> legal-review-row.add-from-the-computer.r.upload-files-computer-own-file-chooser, legal-review-row.add.r.pdf-doc-docx-only-anything-else -> legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else, legal-review-row.add.r.a-mixed-pick-adds-the-rest -> legal-review-row.add-from-the-computer.r.a-mixed-pick-adds-the-rest, legal-review-row.add.r.files-added-computer-sharepoint-google-drive -> legal-review-row.add-from-the-computer.r.files-added-computer-sharepoint-google-drive, legal-review-row.add.r.files-stay-in-the-table-only -> legal-review-row.add-from-the-computer.r.files-stay-in-the-table-only, legal-review-row.add.x.a-txt-is-refused -> legal-review-row.add-from-the-computer.x.a-txt-is-refused, legal-review-row.add.x.tom-cannot-open-it -> legal-review-row.add-from-the-computer.x.tom-cannot-open-it, legal-review-row.add.k.bad-input -> legal-review-row.add-from-the-computer.k.bad-input, legal-review-row.add.t.only-pdf-doc-and-docx -> legal-review-row.add-from-the-computer.t.only-pdf-doc-and-docx]
 ---
 
-# Pick or drop files from the computer to add to a review table
+# Pick or drop files, or a folder, from the computer to add to a review table
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-review-row-add-from-the-computer.md](../../answers/legal-review-row-add-from-the-computer.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -26,8 +26,8 @@ old_ids: [legal-review-row.add.r.upload-files-computer-own-file-chooser -> legal
 
 ## 1. What it does
 Since chg.2026-11-30.split-row-add, this page holds the part of legal-review-row.add for files that come from
-the person's computer: Upload files in the Add files menu, which opens the computer's own file chooser, files
-dragged onto the table, and the files sent in the chat that start a table
+the person's computer: Upload files in the Add files menu, which opens the computer's own file chooser, Upload
+folder, which opens its folder chooser (since dec.2026-12-02.add-files-has-seven-ways), files dragged onto the table, and the files sent in the chat that start a table
 (legal-review-table.start-from-sent-documents). Only PDF, DOC and DOCX are taken; another type is refused before
 upload. A file added this way stays in the table only and never goes into the Repository. The files become rows at
 the end of the table and are read for every column as legal-review-row.add-as-rows says. Nothing of it is built (`ours: no-code-yet`). The
@@ -129,6 +129,43 @@ sources:
 Where the table's own copy lives and when it is erased is q.legal-review-row-file-store
 (legal-review-row.keep.until-removed).
 
+#### legal-review-row.add-from-the-computer.r.upload-folder-opens-the-folder-chooser · Upload folder takes a folder from the computer
+**When** a person who may add documents picks Upload folder under Add files, **the system shall** open the computer's own folder chooser and take the picked folder's documents as one add, as Upload files takes files, and watch nothing for them (legal-review-watched-folder.r.hand-picked-files-uploads-computer-documents).
+
+```rule
+id: legal-review-row.add-from-the-computer.r.upload-folder-opens-the-folder-chooser
+ears: event
+uses: [legal-review-table.c.may-change-documents, legal-review-row.f.file, legal-review-row.f.source]
+cases: []
+states: []
+status: decided
+decision: dec.2026-12-02.add-files-has-seven-ways
+questions: []
+examples: [legal-review-row.add-from-the-computer.x.grace-uploads-a-folder]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "**Add files** has Upload files, Upload folder, Add from Repository, SharePoint, Google Drive, OneDrive and Dropbox. Each of the last four opens its own picker."
+  - pm:request-2026-11-30-review-tables.md "Hand-picked files, uploads from the computer and documents from the Repository are not watched."
+```
+
+#### legal-review-row.add-from-the-computer.r.what-an-uploaded-folder-holds · Which files of an uploaded folder become rows
+**When** a folder is picked with Upload folder, **the system shall** make rows of the PDF, DOC and DOCX files directly in the folder, leave out its subfolders and every other file, and say how many it left out.
+
+```rule
+id: legal-review-row.add-from-the-computer.r.what-an-uploaded-folder-holds
+ears: event
+uses: [legal-review-row.f.file-kind]
+cases: [bad-input, empty-input]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-row.add-from-the-computer.x.grace-uploads-a-folder]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "**Add files** has Upload files, Upload folder, Add from Repository, SharePoint, Google Drive, OneDrive and Dropbox. Each of the last four opens its own picker."
+  - pm:request-2026-12-02-review-tables-new-design.md "the PDF, DOC and DOCX files directly in the folder. Others are left out and counted."
+```
+
 ## 3. Examples
 
 ```example
@@ -161,6 +198,21 @@ then:
 proof: none
 ```
 
+```example
+id: legal-review-row.add-from-the-computer.x.grace-uploads-a-folder
+rules: [legal-review-row.add-from-the-computer.r.upload-folder-opens-the-folder-chooser, legal-review-row.add-from-the-computer.r.what-an-uploaded-folder-holds]
+case: happy path
+states: []
+given:
+  - Grace owns "Supplier renewals", 30 rows; her computer's folder "Vendor NDAs" holds 5 PDFs, 1 XLSX and a subfolder "Old" with 2 PDFs
+when: she picks Add files › Upload folder and chooses "Vendor NDAs"
+then:
+  - rows 31 to 35 are made from the 5 PDFs, and she is told 1 file was left out
+  - nothing is watched for the folder
+  - read back: Matt opens the table and has the 5 new rows, and the list's Source column for the table names Uploaded
+proof: none
+```
+
 ## 4. Ripple
 None: picking files writes no link of its own; the row's links are written by legal-review-row.add-as-rows (its ripple rows).
 
@@ -182,7 +234,7 @@ None: people's assigned rows stay theirs, and the new rows are nobody's until as
 | legal-review-row.add-from-the-computer.k.lost-answer | lost-answer | legal-review-row.add-as-rows.r.a-lost-answer-looks-again-once |
 | legal-review-row.add-from-the-computer.k.input-while-busy | input-while-busy | legal-review-row.add-as-rows.x.a-reading-is-running |
 | legal-review-row.add-from-the-computer.k.copy | copy | n/a: a row is copied only by legal-review-table.duplicate, which adds its rows through legal-review-row.add-as-rows |
-| legal-review-row.add-from-the-computer.k.empty-input | empty-input | n/a: with no file picked or dropped there is nothing to add; the chooser is the computer's own (legal-review-row.add-from-the-computer.r.upload-files-computer-own-file-chooser) |
+| legal-review-row.add-from-the-computer.k.empty-input | empty-input | n/a: with no file picked or dropped there is nothing to add; the chooser is the computer's own (legal-review-row.add-from-the-computer.r.upload-files-computer-own-file-chooser); a folder with no PDF, DOC or DOCX is said as legal-review-row.add-from-the-computer.r.what-an-uploaded-folder-holds decides |
 | legal-review-row.add-from-the-computer.k.deleted-link | deleted-link | legal-review-table.r.losing-access-closes-the-table-with-its-message |
 | legal-review-row.add-from-the-computer.k.read-cap | read-cap | n/a: the add reads only the files picked, at most 10,000 (legal-review-table.r.at-most-10000-documents) |
 | legal-review-row.add-from-the-computer.k.changed-while-open | changed-while-open | legal-review-table.r.changes-by-others-show-live |
@@ -206,4 +258,18 @@ level: edge
 who: [product]
 status: answered
 answer: pm:request-2026-11-30-review-tables.md "Same as Home (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 14 of the open-question groups, given for every question of the group (owner rule: the PDF, DOC and DOCX files are taken and the rest left out and counted, in the N weren't added words; when none can be a row nothing is made and Clavia asks for PDF, DOC or DOCX; other types never count as new in a folder); for this question it means the recommended option: yes: they are added, and the others are refused with Only PDF, DOC and DOCX files can be added., carried into legal-review-row.add-from-the-computer.r.a-mixed-pick-adds-the-rest
+```
+
+```question
+id: q.legal-review-row-upload-folder-what-it-takes
+blocks: [legal-review-row.add-from-the-computer.r.what-an-uploaded-folder-holds]
+ask: Upload folder takes a folder from the computer. Which of its files become rows, and what is the person told about the rest?
+options: [as a folder picked in SharePoint or Google Drive: the PDF, DOC and DOCX files directly in it become rows; files of other types and files in subfolders are left out, and the person is told how many were left out; a folder with none says No PDF, DOC or DOCX files in this folder. and adds nothing | every PDF, DOC and DOCX in the folder and all its subfolders becomes a row; other types are left out and counted]
+recommended: as a folder picked in SharePoint or Google Drive: the PDF, DOC and DOCX files directly in it become rows; files of other types and files in subfolders are left out, and the person is told how many were left out; a folder with none says No PDF, DOC or DOCX files in this folder. and adds nothing
+default_if_no_answer: as a folder picked in SharePoint or Google Drive: the PDF, DOC and DOCX files directly in it become rows; files of other types and files in subfolders are left out, and the person is told how many were left out; a folder with none says No PDF, DOC or DOCX files in this folder. and adds nothing
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: pm:request-2026-12-02-review-tables-new-design.md "the PDF, DOC and DOCX files directly in the folder. Others are left out and counted.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, carried into legal-review-row.add-from-the-computer.r.what-an-uploaded-folder-holds
 ```

@@ -68,7 +68,7 @@ History types it writes, and the triggers that listen to them:
 ## 7. Other cases
 
 - **copy**: n/a, a mark is never copied; a duplicated table reads its answers from the start.
-- **deleted-link**: [legal-review-column.remove.r.a-mention-becomes-plain-text](../part-10-review-tables/legal-review-column/remove.md) · A mention of a removed column becomes plain text (decided).
+- **deleted-link**: [legal-review-column.remove.r.a-mention-becomes-plain-text](../part-10-review-tables/legal-review-column/remove.md) · A mention of a deleted column becomes plain text (decided).
 - **empty-input**: n/a, it takes no input; a mentioned answer that changes to Not found or Not applicable marks the mentioning answer like any other change, and its next reading follows conv.review-reading.r.mentioned-answer-empty-answer-not-applicable.
 - **outside**: n/a, it sets a mark in the app; nothing is sent and no one is notified.
 - **read-cap**: n/a, it reads the mentions of the table's columns, at most 100 (legal-review-table.r.at-most-100-columns), and one answer per mentioning column in one row.
@@ -82,7 +82,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-review-column.remove.r.a-mention-becomes-plain-text](../part-10-review-tables/legal-review-column/remove.md) · A mention of a removed column becomes plain text (decided).
+- [legal-review-column.remove.r.a-mention-becomes-plain-text](../part-10-review-tables/legal-review-column/remove.md) · A mention of a deleted column becomes plain text (decided).
 - [conv.review-reading.r.mentioned-answer-empty-answer-not-applicable](../conventions/review-reading.md) · When a mentioned answer is empty, so is the worked-out one (decided).
 - [legal-review-table.r.at-most-100-columns](../part-10-review-tables/legal-review-table/00-about.md) · At most 100 columns in a table (decided).
 - [legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer](../part-10-review-tables/legal-review-answer/00-about.md) · Only who may review the row acts on its answers (decided).

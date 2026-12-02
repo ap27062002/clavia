@@ -27,7 +27,7 @@ old_ids: []
 ## 1. What it does
 After a preview, the column card's footer reads **Preview** and **Run**. Changing the prompt, the answer
 type or the options and pressing **Preview** again saves the change and reads the same 5 documents again
-("Updating the 5 answers…"). **Edit column** on a preview column's menu opens the same card, titled
+("Updating the 5 answers…"). **Edit question** on a preview column's menu opens the same card, titled
 Edit column, with **Cancel** and **Preview again** in place of Save. The column stays a preview until it
 is run (legal-review-column.run-preview) or discarded (legal-review-column.discard-preview). Who may:
 legal-review-table.c.may-change-columns. Nothing
@@ -62,8 +62,8 @@ q.legal-review-column-the-same-5-after-a-sort, group 3).
 The server refuses the change from anyone who may not change columns
 (legal-review-table.r.the-server-checks-every-action).
 
-#### legal-review-column.preview-again.r.edit-on-a-preview-column-offers-preview-again · Edit column on a preview column offers Preview again
-**When** a person opens **Edit column** on a column that is still in preview, **the system shall** open the column card with **Cancel** and **Preview again** in its footer, not Save or Save and re-run.
+#### legal-review-column.preview-again.r.edit-on-a-preview-column-offers-preview-again · Edit question on a preview column offers Preview again
+**When** a person opens **Edit question** on a column that is still in preview, **the system shall** open the column card with **Cancel** and **Preview again** in its footer, not Save or Save and re-run.
 
 ```rule
 id: legal-review-column.preview-again.r.edit-on-a-preview-column-offers-preview-again
@@ -88,11 +88,11 @@ case: happy path
 states: [legal-review-column.s.preview]
 given:
   - Liability cap is a Free text preview column read for Acme, Brightline, Cobalt, Delta and Ember
-when: Grace opens Edit column on its menu, changes the prompt to "What is the liability cap, as an amount?" and the type to Currency, and presses Preview again
+when: Grace opens Edit question on its menu, changes the prompt to "What is the liability cap, as an amount?" and the type to Currency, and presses Preview again
 then:
   - the card showed Cancel and Preview again, not Save
   - the card reads "Updating the 5 answers…", and the same 5 rows are read again as Currency answers
-  - read back: Grace reopens Edit column; the prompt and type are the new ones, the column is still tagged Preview, and the other 49 rows still show "···"
+  - read back: Grace reopens Edit question; the prompt and type are the new ones, the column is still tagged Preview, and the other 49 rows still show "···"
 proof: none
 ```
 
@@ -105,7 +105,7 @@ given:
   - Liability cap is a preview column; Nina has View
 when: Nina opens its menu, and sends a changed prompt straight to the server
 then:
-  - the menu has no Edit column
+  - the menu has no Edit question
   - the change is refused, and the prompt is as it was
 proof: none
 ```

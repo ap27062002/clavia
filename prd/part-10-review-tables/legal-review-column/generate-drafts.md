@@ -3,7 +3,7 @@ id: legal-review-column.generate-drafts
 kind: action
 thing: legal-review-column
 verb: domain
-title: Draft columns from a description with Generate with Clavia
+title: Draft columns from a description with Add columns › With AI
 feature: feat.review-table-columns.scope.generate
 who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.review-add-columns-dialog.generate]
@@ -18,14 +18,15 @@ status: draft
 old_ids: []
 ---
 
-# Draft columns from a description with Generate with Clavia
+# Draft columns from a description with Add columns › With AI
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-review-column-generate-drafts.md](../../answers/legal-review-column-generate-drafts.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
 <!-- made by build.py: end -->
 
 ## 1. What it does
-In the Add columns dialog's **Generate with Clavia** tab, a person describes what they want to find
+In the Add columns dialog, opened from the toolbar's **Add columns › With AI** (the 30 Nov Generate with Clavia
+tab; dec.2026-12-02.review-tables-follow-the-new-design), a person describes what they want to find
 ("renewal terms and liability caps") and presses **Generate**, or Enter. Clavia drafts columns from the
 words and adds them to the dialog's list, each tagged **Clavia**. Nothing is saved to the table: the
 drafts wait in the list, where the person edits or removes them, until **Add N columns**

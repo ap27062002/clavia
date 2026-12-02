@@ -194,7 +194,7 @@ given:
 when: Matt writes "add a most favoured nation column"
 then:
   - a Free text column Most favoured nation is added with the prompt "Does the document include a Most favoured nation clause? If it does, what does it say?"
-  - read back: Grace opens Edit column on Most favoured nation; the type is Free text and the prompt is the one above
+  - read back: Grace opens Edit question on Most favoured nation; the type is Free text and the prompt is the one above
 proof: none
 ```
 
@@ -223,7 +223,7 @@ when: Grace writes "add a notice deadline column"
 then:
   - Renewal date is added first, then Notice deadline with the prompt "The last day we can give notice to stop it renewing: @Renewal date minus @Notice period"
   - Notice deadline is read after Renewal date for every row
-  - read back: Matt opens Edit column on Notice deadline later; its prompt mentions @Renewal date and @Notice period
+  - read back: Matt opens Edit question on Notice deadline later; its prompt mentions @Renewal date and @Notice period
 proof: none
 ```
 

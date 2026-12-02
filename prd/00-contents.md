@@ -448,26 +448,26 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Review table templates](part-10-review-tables/feature-review-table-templates.md) | feat.review-table-templates | feature | draft | 0 | 0 | 1 |
 | [Find a review table](part-10-review-tables/feature-review-tables-list.md) | feat.review-tables-list | feature | draft | 0 | 0 | 1 |
 | [Answer history events](part-10-review-tables/kinds-legal-review-answer-event.md) | kind.legal-review-answer-event | kinds | draft | 0 | 0 | 0 |
-| [Answer types of a review-table column](part-10-review-tables/kinds-legal-review-answer-type.md) | kind.legal-review-answer-type | kinds | draft | 0 | 0 | 0 |
+| [Answer types of a review-table column](part-10-review-tables/kinds-legal-review-answer-type.md) | kind.legal-review-answer-type | kinds | draft | 0 | 0 | 1 |
 | [Statuses of a review-table cell](part-10-review-tables/kinds-legal-review-cell-status.md) | kind.legal-review-cell-status | kinds | draft | 0 | 0 | 1 |
 | [Export formats of a review table](part-10-review-tables/kinds-legal-review-export-format.md) | kind.legal-review-export-format | kinds | draft | 0 | 0 | 0 |
 | [Filter conditions of a review table, by field kind](part-10-review-tables/kinds-legal-review-filter-condition.md) | kind.legal-review-filter-condition | kinds | draft | 0 | 0 | 0 |
-| [Colours of a pick-list option](part-10-review-tables/kinds-legal-review-option-colour.md) | kind.legal-review-option-colour | kinds | draft | 0 | 0 | 1 |
+| [Colours of a Single select or Multi-select option](part-10-review-tables/kinds-legal-review-option-colour.md) | kind.legal-review-option-colour | kinds | draft | 0 | 0 | 2 |
 | [Kinds of reading of a review table](part-10-review-tables/kinds-legal-review-reading.md) | kind.legal-review-reading | kinds | draft | 0 | 0 | 0 |
 | [Outcomes of a re-run of one answer](part-10-review-tables/kinds-legal-review-rerun-outcome.md) | kind.legal-review-rerun-outcome | kinds | draft | 0 | 0 | 0 |
 | [Roles a review table is shared with](part-10-review-tables/kinds-legal-review-share-role.md) | kind.legal-review-share-role | kinds | draft | 0 | 0 | 0 |
 | [Where a review-table document came from](part-10-review-tables/kinds-legal-review-source.md) | kind.legal-review-source | kinds | draft | 0 | 0 | 0 |
 | [How a change by chat is done, at once with Undo or after a confirm card](part-10-review-tables/kinds-review-chat-change.md) | kind.review-chat-change | kinds | draft | 0 | 0 | 0 |
-| [Which columns a topic or question needs](part-10-review-tables/kinds-review-column-topic.md) | kind.review-column-topic | kinds | draft | 0 | 0 | 0 |
+| [Which columns a topic or question needs](part-10-review-tables/kinds-review-column-topic.md) | kind.review-column-topic | kinds | draft | 0 | 0 | 1 |
 | [What Clavia does with each kind of message on Home, for review tables](part-10-review-tables/kinds-review-home-message.md) | kind.review-home-message | kinds | draft | 0 | 0 | 0 |
 | [Every question card Clavia asks with in Review tables](part-10-review-tables/kinds-review-table-card.md) | kind.review-table-card | kinds | draft | 0 | 0 | 0 |
 | [What Clavia does with each kind of message beside a table](part-10-review-tables/kinds-review-table-message.md) | kind.review-table-message | kinds | draft | 0 | 0 | 0 |
 | [The Thoughts steps of a review-table turn, and their wording](part-10-review-tables/kinds-review-thoughts-step.md) | kind.review-thoughts-step | kinds | draft | 0 | 0 | 0 |
-| [Review table answer](part-10-review-tables/legal-review-answer/00-about.md) | legal-review-answer | thing | draft | 73 | 0 | 8 |
+| [Review table answer](part-10-review-tables/legal-review-answer/00-about.md) | legal-review-answer | thing | draft | 77 | 0 | 11 |
 | [Accept a re-run's different answer](part-10-review-tables/legal-review-answer/accept-rerun.md) | legal-review-answer.accept-rerun | action | draft | 2 | 0 | 0 |
 | [Change many answers by chat (bulk edit)](part-10-review-tables/legal-review-answer/change-from-chat.md) | legal-review-answer.change-from-chat | action | draft | 11 | 1 | 1 |
 | [Choose one of two possible answers](part-10-review-tables/legal-review-answer/choose-an-answer.md) | legal-review-answer.choose-an-answer | action | draft | 3 | 0 | 0 |
-| [Edit an answer by hand](part-10-review-tables/legal-review-answer/edit.md) | legal-review-answer.edit | action | draft | 21 | 0 | 1 |
+| [Edit an answer by hand](part-10-review-tables/legal-review-answer/edit.md) | legal-review-answer.edit | action | draft | 22 | 0 | 1 |
 | [Flag an answer](part-10-review-tables/legal-review-answer/flag.md) | legal-review-answer.flag | action | draft | 5 | 0 | 0 |
 | [Mark an answer Needs review when an answer it mentions changes](part-10-review-tables/legal-review-answer/mark-a-mentioning-answer.md) | legal-review-answer.mark-a-mentioning-answer | action | draft | 2 | 0 | 0 |
 | [Read a document and write its answer](part-10-review-tables/legal-review-answer/read.md) | legal-review-answer.read | action | draft | 8 | 0 | 1 |
@@ -477,6 +477,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Re-run one answer](part-10-review-tables/legal-review-answer/rerun-one.md) | legal-review-answer.rerun-one | action | draft | 2 | 0 | 0 |
 | [Restore an earlier answer from History](part-10-review-tables/legal-review-answer/restore.md) | legal-review-answer.restore | action | draft | 4 | 0 | 0 |
 | [Take the verification off an answer](part-10-review-tables/legal-review-answer/unverify.md) | legal-review-answer.unverify | action | draft | 4 | 0 | 1 |
+| [Verify every answer left in a column](part-10-review-tables/legal-review-answer/verify-all-in-a-column.md) | legal-review-answer.verify-all-in-a-column | action | draft | 5 | 1 | 1 |
 | [Verify every answer left in a document](part-10-review-tables/legal-review-answer/verify-all.md) | legal-review-answer.verify-all | action | draft | 5 | 1 | 3 |
 | [Verify an answer](part-10-review-tables/legal-review-answer/verify.md) | legal-review-answer.verify | action | draft | 6 | 0 | 0 |
 | [Review table chat](part-10-review-tables/legal-review-chat/00-about.md) | legal-review-chat | thing | draft | 8 | 0 | 3 |
@@ -492,10 +493,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Reply to a greeting, an open ask, thanks or anything else on Home](part-10-review-tables/legal-review-chat/home-small-talk.md) | legal-review-chat.home-small-talk | action | draft | 7 | 0 | 2 |
 | [List a table's instructions, numbered](part-10-review-tables/legal-review-chat/list-instructions.md) | legal-review-chat.list-instructions | action | draft | 2 | 0 | 1 |
 | [Offer up to three suggestions under Clavia's latest reply](part-10-review-tables/legal-review-chat/offer-suggestions.md) | legal-review-chat.offer-suggestions | action | draft | 6 | 0 | 1 |
-| [Open a review table beside its chat, from the list, a link, History, the card or the switcher](part-10-review-tables/legal-review-chat/open-a-table.md) | legal-review-chat.open-a-table | action | draft | 17 | 0 | 2 |
+| [Open a review table beside its chat, from the list, a link, History or its card](part-10-review-tables/legal-review-chat/open-a-table.md) | legal-review-chat.open-a-table | action | draft | 17 | 0 | 2 |
 | [Say where the control is, for what Clavia does not do (verify, flag, share, export, save, archive, delete)](part-10-review-tables/legal-review-chat/point-to-the-control.md) | legal-review-chat.point-to-the-control | action | draft | 10 | 0 | 2 |
 | [Say a counterparty is not in the table, and offer its Repository documents](part-10-review-tables/legal-review-chat/say-who-is-not-in-the-table.md) | legal-review-chat.say-who-is-not-in-the-table | action | draft | 2 | 0 | 0 |
 | [Send from the Create page, which opens a new chat for the table](part-10-review-tables/legal-review-chat/send-from-the-create-page.md) | legal-review-chat.send-from-the-create-page | action | draft | 6 | 0 | 2 |
+| [Ask a question on the Start in chat page, which starts a table from it](part-10-review-tables/legal-review-chat/send-from-the-question-page.md) | legal-review-chat.send-from-the-question-page | action | draft | 4 | 0 | 2 |
 | [Reply to small talk and off-topic messages beside a review table](part-10-review-tables/legal-review-chat/small-talk.md) | legal-review-chat.small-talk | action | draft | 6 | 0 | 0 |
 | [Sum up what stands out after the first columns, or a large reading, are read](part-10-review-tables/legal-review-chat/sum-up-after-reading.md) | legal-review-chat.sum-up-after-reading | action | draft | 2 | 0 | 1 |
 | [Summarise a document or compare documents beside a table](part-10-review-tables/legal-review-chat/summarise-and-compare.md) | legal-review-chat.summarise-and-compare | action | draft | 3 | 0 | 0 |
@@ -504,21 +506,21 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Add a new table's first columns when the request says what to find](part-10-review-tables/legal-review-column/add-first-columns-from-the-request.md) | legal-review-column.add-first-columns-from-the-request | action | draft | 6 | 0 | 0 |
 | [Add a new table's first columns, from the request or the question card](part-10-review-tables/legal-review-column/add-first-columns.md) | legal-review-column.add-first-columns | action | removed | 0 | 0 | 0 |
 | [Add columns asked for by name in the table's chat](part-10-review-tables/legal-review-column/add-from-chat.md) | legal-review-column.add-from-chat | action | draft | 6 | 0 | 0 |
-| [Add a review-table template's columns to a table](part-10-review-tables/legal-review-column/add-from-templates.md) | legal-review-column.add-from-templates | action | draft | 5 | 0 | 4 |
-| [Add several columns at once from the Add columns dialog](part-10-review-tables/legal-review-column/add-several.md) | legal-review-column.add-several | action | draft | 7 | 0 | 2 |
-| [Add one column with + Add column, and read every document for it](part-10-review-tables/legal-review-column/add.md) | legal-review-column.add | action | draft | 9 | 0 | 3 |
+| [Add the fields picked from a review-table template to a table](part-10-review-tables/legal-review-column/add-from-templates.md) | legal-review-column.add-from-templates | action | draft | 5 | 0 | 6 |
+| [Add several columns at once from the Add columns dialog](part-10-review-tables/legal-review-column/add-several.md) | legal-review-column.add-several | action | draft | 7 | 0 | 3 |
+| [Add one column with + Add column, and read every document for it](part-10-review-tables/legal-review-column/add.md) | legal-review-column.add | action | draft | 9 | 0 | 4 |
 | [Rename, move, remove or change a column by asking the chat](part-10-review-tables/legal-review-column/change-from-chat.md) | legal-review-column.change-from-chat | action | draft | 8 | 0 | 1 |
 | [Discard a preview column, or every preview column](part-10-review-tables/legal-review-column/discard-preview.md) | legal-review-column.discard-preview | action | draft | 2 | 0 | 2 |
 | [Edit a column's prompt, type or options, and re-run it](part-10-review-tables/legal-review-column/edit.md) | legal-review-column.edit | action | draft | 11 | 0 | 2 |
-| [Draft columns from a description with Generate with Clavia](part-10-review-tables/legal-review-column/generate-drafts.md) | legal-review-column.generate-drafts | action | draft | 9 | 0 | 2 |
+| [Draft columns from a description with Add columns › With AI](part-10-review-tables/legal-review-column/generate-drafts.md) | legal-review-column.generate-drafts | action | draft | 9 | 0 | 2 |
 | [Move a column to another place in the table](part-10-review-tables/legal-review-column/move.md) | legal-review-column.move | action | draft | 3 | 0 | 1 |
 | [Offer a column for a typed question, and add it on Add column](part-10-review-tables/legal-review-column/offer-from-a-question.md) | legal-review-column.offer-from-a-question | action | draft | 6 | 0 | 1 |
 | [Change a preview column and read the same 5 documents again](part-10-review-tables/legal-review-column/preview-again.md) | legal-review-column.preview-again | action | draft | 2 | 0 | 1 |
 | [Preview a new column on the first 5 documents](part-10-review-tables/legal-review-column/preview.md) | legal-review-column.preview | action | draft | 6 | 0 | 1 |
-| [Remove a column and its answers, after asking](part-10-review-tables/legal-review-column/remove.md) | legal-review-column.remove | action | draft | 3 | 0 | 1 |
+| [Delete a column and its answers, with Undo](part-10-review-tables/legal-review-column/remove.md) | legal-review-column.remove | action | draft | 3 | 0 | 1 |
 | [Rename a column, and every mention of it](part-10-review-tables/legal-review-column/rename.md) | legal-review-column.rename | action | draft | 2 | 0 | 1 |
 | [Run a preview column on the rest of the documents](part-10-review-tables/legal-review-column/run-preview.md) | legal-review-column.run-preview | action | draft | 3 | 0 | 0 |
-| [Review table comment thread](part-10-review-tables/legal-review-comment/00-about.md) | legal-review-comment | thing | draft | 14 | 0 | 3 |
+| [Review table comment thread](part-10-review-tables/legal-review-comment/00-about.md) | legal-review-comment | thing | draft | 14 | 0 | 4 |
 | [Comment on an answer of a review table, and @mention people](part-10-review-tables/legal-review-comment/add.md) | legal-review-comment.add | action | draft | 10 | 1 | 4 |
 | [Delete a comment on a review-table answer](part-10-review-tables/legal-review-comment/delete.md) | legal-review-comment.delete | action | draft | 5 | 0 | 0 |
 | [Edit your own comment on a review-table answer](part-10-review-tables/legal-review-comment/edit.md) | legal-review-comment.edit | action | draft | 5 | 0 | 1 |
@@ -537,14 +539,14 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Re-run a column, a row or the ticked rows of a review table](part-10-review-tables/legal-review-reading/rerun.md) | legal-review-reading.rerun | action | draft | 7 | 0 | 1 |
 | [A reading of a review table starts, waits its turn, shows its progress and ends](part-10-review-tables/legal-review-reading/start.md) | legal-review-reading.start | action | draft | 13 | 1 | 4 |
 | [Stop a reading of a review table, keeping what was read](part-10-review-tables/legal-review-reading/stop.md) | legal-review-reading.stop | action | draft | 5 | 0 | 2 |
-| [Update a review table with the new versions of changed files in its watched folders](part-10-review-tables/legal-review-reading/update-changed-files.md) | legal-review-reading.update-changed-files | action | draft | 5 | 0 | 3 |
+| [Read again the changed files of a review table's watched folders, on Sync](part-10-review-tables/legal-review-reading/update-changed-files.md) | legal-review-reading.update-changed-files | action | draft | 5 | 0 | 3 |
 | [Review table row (a document)](part-10-review-tables/legal-review-row/00-about.md) | legal-review-row | thing | draft | 15 | 0 | 5 |
-| [Make rows of the documents added to a review table, and read them](part-10-review-tables/legal-review-row/add-as-rows.md) | legal-review-row.add-as-rows | action | draft | 14 | 1 | 1 |
-| [Add files or a folder to a review table from SharePoint or Google Drive](part-10-review-tables/legal-review-row/add-from-a-folder-service.md) | legal-review-row.add-from-a-folder-service | action | draft | 8 | 1 | 4 |
+| [Make rows of the documents added to a review table, and read them](part-10-review-tables/legal-review-row/add-as-rows.md) | legal-review-row.add-as-rows | action | draft | 15 | 1 | 1 |
+| [Add files or a folder to a review table from SharePoint, Google Drive, OneDrive or Dropbox](part-10-review-tables/legal-review-row/add-from-a-folder-service.md) | legal-review-row.add-from-a-folder-service | action | draft | 10 | 1 | 7 |
 | [Add documents to a review table by asking Clavia in its chat](part-10-review-tables/legal-review-row/add-from-chat.md) | legal-review-row.add-from-chat | action | draft | 8 | 0 | 1 |
-| [Pick or drop files from the computer to add to a review table](part-10-review-tables/legal-review-row/add-from-the-computer.md) | legal-review-row.add-from-the-computer | action | draft | 5 | 0 | 1 |
+| [Pick or drop files, or a folder, from the computer to add to a review table](part-10-review-tables/legal-review-row/add-from-the-computer.md) | legal-review-row.add-from-the-computer | action | draft | 7 | 0 | 2 |
 | [Tick signed documents in Add from Repository to add to a review table](part-10-review-tables/legal-review-row/add-from-the-repository.md) | legal-review-row.add-from-the-repository | action | draft | 6 | 0 | 1 |
-| [Add the new files of a table's watched folders, and read them](part-10-review-tables/legal-review-row/add-from-watched-folders.md) | legal-review-row.add-from-watched-folders | action | draft | 4 | 1 | 2 |
+| [Add the new files of a table's watched folders, and read them](part-10-review-tables/legal-review-row/add-from-watched-folders.md) | legal-review-row.add-from-watched-folders | action | draft | 6 | 1 | 3 |
 | [Add documents to a review table from the computer or the Repository](part-10-review-tables/legal-review-row/add.md) | legal-review-row.add | action | removed | 0 | 0 | 0 |
 | [Assign or unassign review table rows by asking Clavia in its chat](part-10-review-tables/legal-review-row/assign-from-chat.md) | legal-review-row.assign-from-chat | action | draft | 6 | 0 | 1 |
 | [Assign review table rows to a person to review](part-10-review-tables/legal-review-row/assign.md) | legal-review-row.assign | action | draft | 13 | 1 | 3 |
@@ -553,18 +555,19 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Tell a person they have been given review table rows](part-10-review-tables/legal-review-row/tell-the-assignee.md) | legal-review-row.tell-the-assignee | action | draft | 6 | 1 | 3 |
 | [Take review table rows back from the person they are assigned to](part-10-review-tables/legal-review-row/unassign.md) | legal-review-row.unassign | action | draft | 5 | 0 | 1 |
 | [Upload a better copy of a review table document Clavia could not read](part-10-review-tables/legal-review-row/upload-a-better-copy.md) | legal-review-row.upload-a-better-copy | action | draft | 6 | 1 | 2 |
-| [Review table](part-10-review-tables/legal-review-table/00-about.md) | legal-review-table | thing | draft | 70 | 0 | 4 |
+| [Review table](part-10-review-tables/legal-review-table/00-about.md) | legal-review-table | thing | draft | 74 | 0 | 6 |
 | [Archive a review table](part-10-review-tables/legal-review-table/archive.md) | legal-review-table.archive | action | draft | 12 | 0 | 1 |
 | [Delete a review table for good](part-10-review-tables/legal-review-table/delete.md) | legal-review-table.delete | action | draft | 8 | 0 | 1 |
 | [Duplicate a review table](part-10-review-tables/legal-review-table/duplicate.md) | legal-review-table.duplicate | action | draft | 10 | 0 | 2 |
 | [Email a large export when it is ready](part-10-review-tables/legal-review-table/email-export.md) | legal-review-table.email-export | action | draft | 3 | 0 | 2 |
-| [Export a review table to Excel, CSV or a PDF report](part-10-review-tables/legal-review-table/export.md) | legal-review-table.export | action | draft | 11 | 0 | 2 |
+| [Export a review table to Excel, CSV or a PDF report](part-10-review-tables/legal-review-table/export.md) | legal-review-table.export | action | draft | 11 | 0 | 3 |
 | [Rename a review table](part-10-review-tables/legal-review-table/rename.md) | legal-review-table.rename | action | draft | 5 | 0 | 2 |
 | [Restore an archived review table](part-10-review-tables/legal-review-table/restore.md) | legal-review-table.restore | action | draft | 3 | 0 | 0 |
 | [Read words as a Repository search and say what is found](part-10-review-tables/legal-review-table/search-for-documents.md) | legal-review-table.search-for-documents | action | draft | 11 | 0 | 1 |
 | [Share a review table and set who may do what](part-10-review-tables/legal-review-table/share.md) | legal-review-table.share | action | draft | 11 | 0 | 4 |
+| [Make a review table from a question, from the Start in chat page](part-10-review-tables/legal-review-table/start-from-a-question.md) | legal-review-table.start-from-a-question | action | draft | 7 | 0 | 4 |
 | [Search the Repository and put what is found in a review table](part-10-review-tables/legal-review-table/start-from-a-search.md) | legal-review-table.start-from-a-search | action | removed | 0 | 0 | 0 |
-| [Start a review table from one or more templates](part-10-review-tables/legal-review-table/start-from-a-template.md) | legal-review-table.start-from-a-template | action | draft | 4 | 0 | 1 |
+| [Start a review table from one or more templates](part-10-review-tables/legal-review-table/start-from-a-template.md) | legal-review-table.start-from-a-template | action | draft | 5 | 0 | 1 |
 | [Put the documents a search found in a review table, from the question card](part-10-review-tables/legal-review-table/start-from-found-documents.md) | legal-review-table.start-from-found-documents | action | draft | 5 | 0 | 1 |
 | [Make a review table from documents sent in the chat](part-10-review-tables/legal-review-table/start-from-sent-documents.md) | legal-review-table.start-from-sent-documents | action | draft | 11 | 0 | 4 |
 | [Tell the people newly added to a review table](part-10-review-tables/legal-review-table/tell-new-people.md) | legal-review-table.tell-new-people | action | draft | 3 | 0 | 2 |
@@ -578,7 +581,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Turn Wrap text on or off for a review table, for yourself](part-10-review-tables/legal-review-view/set-wrap.md) | legal-review-view.set-wrap | action | draft | 2 | 0 | 0 |
 | [Show a hidden column of a review table again](part-10-review-tables/legal-review-view/show-column.md) | legal-review-view.show-column | action | draft | 3 | 0 | 1 |
 | [Sort a review table by a column, for yourself](part-10-review-tables/legal-review-view/sort.md) | legal-review-view.sort | action | draft | 3 | 0 | 1 |
-| [Watched folder](part-10-review-tables/legal-review-watched-folder/00-about.md) | legal-review-watched-folder | thing | draft | 13 | 0 | 3 |
+| [Watched folder](part-10-review-tables/legal-review-watched-folder/00-about.md) | legal-review-watched-folder | thing | draft | 14 | 0 | 3 |
 | [Notice new, changed and removed files in a watched folder](part-10-review-tables/legal-review-watched-folder/notice-changes.md) | legal-review-watched-folder.notice-changes | action | draft | 8 | 1 | 3 |
 
 ## screens
@@ -1240,10 +1243,36 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Two asks from one person about the same thing at the same moment may make two requests, and legal cancels the extra one by hand](decisions/dec.2026-12-01.two-asks-at-once-make-two-requests.md) | dec.2026-12-01.two-asks-at-once-make-two-requests | decision | agreed | 0 | 0 | 0 |
 | [View All Requests ↗ opens the Intake list, showing the requests the person raised](decisions/dec.2026-12-01.view-all-requests-opens-the-intake-list.md) | dec.2026-12-01.view-all-requests-opens-the-intake-list | decision | agreed | 0 | 0 | 0 |
 | [Write with AI in the prompt window shows the Improve Prompt working look](decisions/dec.2026-12-01.write-with-ai-shows-the-improve-prompt-animation.md) | dec.2026-12-01.write-with-ai-shows-the-improve-prompt-animation | decision | agreed | 0 | 0 | 0 |
+| [A cell can be Not run](decisions/dec.2026-12-02.a-cell-can-be-not-run.md) | dec.2026-12-02.a-cell-can-be-not-run | decision | agreed | 0 | 0 | 0 |
+| [Add files has seven ways in](decisions/dec.2026-12-02.add-files-has-seven-ways.md) | dec.2026-12-02.add-files-has-seven-ways | decision | agreed | 0 | 0 | 0 |
+| [An answer is edited from the pencil in its card, or a double-click on the cell](decisions/dec.2026-12-02.an-answer-is-edited-from-its-pencil-or-a-double-click.md) | dec.2026-12-02.an-answer-is-edited-from-its-pencil-or-a-double-click | decision | agreed | 0 | 0 | 0 |
+| [Columns move only by dragging their header](decisions/dec.2026-12-02.columns-move-only-by-dragging.md) | dec.2026-12-02.columns-move-only-by-dragging | decision | agreed | 0 | 0 | 0 |
+| [Export is for the whole table, from Share › Export](decisions/dec.2026-12-02.export-is-for-the-whole-table.md) | dec.2026-12-02.export-is-for-the-whole-table | decision | agreed | 0 | 0 | 0 |
+| [New review table has two ways: Start in chat and Start from a template](decisions/dec.2026-12-02.new-review-table-has-two-ways.md) | dec.2026-12-02.new-review-table-has-two-ways | decision | agreed | 0 | 0 | 0 |
+| [Columns have no conditions in this version](decisions/dec.2026-12-02.no-column-conditions-in-this-version.md) | dec.2026-12-02.no-column-conditions-in-this-version | decision | agreed | 0 | 0 | 0 |
+| [There is no table switcher; a chat's tables open from their cards in the chat](decisions/dec.2026-12-02.no-table-switcher.md) | dec.2026-12-02.no-table-switcher | decision | agreed | 0 | 0 | 0 |
+| [A change to a review table is not saved as a new version](decisions/dec.2026-12-02.no-table-versions.md) | dec.2026-12-02.no-table-versions | decision | agreed | 0 | 0 | 0 |
 | [Clavia's own .docx editor has no Track changes; a suggested change comes only from Word's own tracked changes](decisions/dec.2026-12-02.no-track-changes-in-the-clavia-editor.md) | dec.2026-12-02.no-track-changes-in-the-clavia-editor | decision | agreed | 0 | 0 | 0 |
 | [A Non-legal person's status view hides Draft and Archived unless one is shared with them](decisions/dec.2026-12-02.non-legal-status-view-hides-draft-and-archived.md) | dec.2026-12-02.non-legal-status-view-hides-draft-and-archived | decision | agreed | 0 | 0 | 0 |
+| [A picked OneDrive or Dropbox folder is watched](decisions/dec.2026-12-02.onedrive-and-dropbox-folders-are-watched.md) | dec.2026-12-02.onedrive-and-dropbox-folders-are-watched | decision | agreed | 0 | 0 | 0 |
+| [The OneDrive and Dropbox pickers show only what the person may read](decisions/dec.2026-12-02.onedrive-and-dropbox-show-only-what-the-person-may-read.md) | dec.2026-12-02.onedrive-and-dropbox-show-only-what-the-person-may-read | decision | agreed | 0 | 0 | 0 |
+| [Removing rows or a column by chat still asks first on a confirm card](decisions/dec.2026-12-02.removing-by-chat-still-asks-first.md) | dec.2026-12-02.removing-by-chat-still-asks-first | decision | agreed | 0 | 0 | 0 |
+| [Documents come in from the Repository; nothing is saved to it, and the Vault is later](decisions/dec.2026-12-02.repository-is-import-only-and-the-vault-is-later.md) | dec.2026-12-02.repository-is-import-only-and-the-vault-is-later | decision | agreed | 0 | 0 | 0 |
+| [Review tables take the new design's words where behaviour is unchanged, and keep what the PM kept](decisions/dec.2026-12-02.review-tables-follow-the-new-design.md) | dec.2026-12-02.review-tables-follow-the-new-design | decision | agreed | 0 | 0 | 0 |
+| [Remove from table and Delete column act at once, with Undo for 10 seconds](decisions/dec.2026-12-02.rows-and-columns-go-at-once-with-undo.md) | dec.2026-12-02.rows-and-columns-go-at-once-with-undo | decision | agreed | 0 | 0 | 0 |
+| [Answer types are Free text, Single select, Multi-select, Yes / No, Date, Number and Currency](decisions/dec.2026-12-02.seven-answer-types-with-yes-no.md) | dec.2026-12-02.seven-answer-types-with-yes-no | decision | agreed | 0 | 0 | 0 |
+| [Start in chat opens a question-first page; Clavia searches, lists what it found ticked, and proposes columns](decisions/dec.2026-12-02.start-in-chat-is-question-first.md) | dec.2026-12-02.start-in-chat-is-question-first | decision | agreed | 0 | 0 | 0 |
+| [Start in chat searches the Repository, and an outside folder only when the question names it](decisions/dec.2026-12-02.start-in-chat-searches-the-repository-unless-a-folder-is-named.md) | dec.2026-12-02.start-in-chat-searches-the-repository-unless-a-folder-is-named | decision | agreed | 0 | 0 | 0 |
 | [The Status cell and the Status row in Details offer only the allowed changes; Published is never offered on a draft](decisions/dec.2026-12-02.status-menus-offer-only-allowed-changes.md) | dec.2026-12-02.status-menus-offer-only-allowed-changes | decision | agreed | 0 | 0 | 0 |
+| [A toolbar Sync replaces the watched-folder bar](decisions/dec.2026-12-02.sync-replaces-the-watched-folder-bar.md) | dec.2026-12-02.sync-replaces-the-watched-folder-bar | decision | agreed | 0 | 0 | 0 |
 | [The template page's side tabs read Fields, Details and Activity, with no counts](decisions/dec.2026-12-02.template-side-tabs-show-no-counts.md) | dec.2026-12-02.template-side-tabs-show-no-counts | decision | agreed | 0 | 0 | 0 |
+| [Templates are picked field by field, in both places](decisions/dec.2026-12-02.templates-are-picked-field-by-field.md) | dec.2026-12-02.templates-are-picked-field-by-field | decision | agreed | 0 | 0 | 0 |
+| [The document view has no Previous, Next or Done](decisions/dec.2026-12-02.the-document-view-has-no-previous-next-or-done.md) | dec.2026-12-02.the-document-view-has-no-previous-next-or-done | decision | agreed | 0 | 0 | 0 |
+| [The table footer shows progress and clickable count filters](decisions/dec.2026-12-02.the-footer-shows-progress-and-count-filters.md) | dec.2026-12-02.the-footer-shows-progress-and-count-filters | decision | agreed | 0 | 0 | 0 |
+| [The list has a Source column listing every way documents came in](decisions/dec.2026-12-02.the-source-column-is-back.md) | dec.2026-12-02.the-source-column-is-back | decision | agreed | 0 | 0 | 0 |
+| [The ways documents came in are kept on the table, for the Source column](decisions/dec.2026-12-02.the-ways-in-are-kept-on-the-table.md) | dec.2026-12-02.the-ways-in-are-kept-on-the-table | decision | agreed | 0 | 0 | 0 |
+| [Options take the next of 12 colours in order, and each can be changed](decisions/dec.2026-12-02.twelve-option-colours.md) | dec.2026-12-02.twelve-option-colours | decision | agreed | 0 | 0 | 0 |
+| [The column menu has Verify all in this column](decisions/dec.2026-12-02.verify-all-in-this-column.md) | dec.2026-12-02.verify-all-in-this-column | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 
@@ -1253,7 +1282,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Where a short message after an action appears, and for how long](conventions/messages.md) | conv.messages | conventions | draft | 2 | 0 | 1 |
 | [How a money figure is shown, and what is behind it](conventions/money.md) | conv.money | conventions | draft | 4 | 0 | 0 |
 | [A control that is not built yet, and how to tell the three shapes apart](conventions/not-built-yet.md) | conv.not-built-yet | conventions | draft | 4 | 0 | 2 |
-| [How Clavia reads one answer of a review table, in every reading](conventions/review-reading.md) | conv.review-reading | conventions | draft | 37 | 0 | 0 |
+| [How Clavia reads one answer of a review table, in every reading](conventions/review-reading.md) | conv.review-reading | conventions | draft | 38 | 0 | 0 |
 | [What every review-table chat flow shares, on Home and beside a table](conventions/review-table-chat.md) | conv.review-table-chat | conventions | draft | 44 | 0 | 3 |
 | [How Clavia drafts and changes a template, in every template flow](conventions/template-drafting.md) | conv.template-drafting | conventions | draft | 131 | 0 | 15 |
 
