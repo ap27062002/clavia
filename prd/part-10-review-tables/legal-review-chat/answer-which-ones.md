@@ -26,7 +26,7 @@ old_ids: [legal-review-chat.answer-which-ones.r.5-fewer-listed-chat-these-chips 
 
 ## 1. What it does
 In a table's chat a person asks which documents have an answer: a value, an amount over or under a figure, an option
-of a pick list, whether a clause is there at all, or what a column's answers are across the table. Clavia counts from
+of a Single select or Multi-select column, Yes or No in a Yes / No column, whether a clause is there at all, or what a column's answers are across the table. Clavia counts from
 the cells and lists 5 or fewer in the chat; for more it asks, on a card, to list them here or filter the table, with
 Filter the table recommended. A filter is the asker's view change, done by legal-review-view.change-from-chat with
 Undo. The reply is part-1's message (chat-thread.ask). Nothing of it is built (`ours: no-code-yet`).
@@ -130,8 +130,8 @@ sources:
 Amounts in another currency are never converted; they are left out and said, as answers in words are: the PM's answer
 for group 4 to q.legal-review-chat-amounts-in-another-currency.
 
-#### legal-review-chat.answer-which-ones.r.pick-lists-yes-no-counted-option · Pick lists and yes-or-no are counted by option
-**When** the question is about a pick list or a yes-or-no column, **the system shall** count the answers by option, the option asked about first (legal-review-chat.answer-which-ones.t.counted-by-option).
+#### legal-review-chat.answer-which-ones.r.pick-lists-yes-no-counted-option · Single select, Multi-select and Yes / No are counted by option
+**When** the question is about a Single select, Multi-select or Yes / No column, **the system shall** count the answers by option (Yes and No for a Yes / No column), the option asked about first (legal-review-chat.answer-which-ones.t.counted-by-option).
 
 ```rule
 id: legal-review-chat.answer-which-ones.r.pick-lists-yes-no-counted-option
@@ -140,11 +140,13 @@ uses: [legal-review-answer.f.value, legal-review-column.f.options]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.seven-answer-types-with-yes-no
 questions: []
 examples: [legal-review-chat.answer-which-ones.x.exit-without-cause]
 sources:
   - pm:request-2026-11-30-review-tables.md "- **Pick lists and yes-or-no:** counted by option: "
+  - pm:request-2026-12-02-review-tables-new-design.md "Single select and Multi-select replace Pick list (one) and Pick list (many)."
+  - pm:request-2026-12-02-review-tables-new-design.md "Yes / No is added; this reverses the earlier "
   - pm:request-2026-11-30-review-tables.md "15 of the 59: Us only. Either party: 9. Neither: 35."
 ```
 

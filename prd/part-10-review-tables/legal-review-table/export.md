@@ -6,7 +6,7 @@ verb: domain
 title: Export a review table to Excel, CSV or a PDF report
 feature: feat.review-table-share-and-export.scope.export-who
 who_may: [actor.legal-admin, actor.lawyer]
-started_from: [screen.review-share-box.export, screen.review-selection-bar.export]
+started_from: [screen.review-share-box.export]
 started_by: []
 touches: []
 writes_fields: []
@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [legal-review-row, legal-review-column, legal-review-answer, legal-review-view]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-review-table.export.r.export-tab-share-box-selection-bar -> legal-review-table.export.r.export-is-a-tab-of-the-share-box, legal-review-table.export.r.rows-ticked-rows-exports-selected-rows -> legal-review-table.export.r.which-rows-go-in-the-file, legal-review-table.export.x.three-ticked-rows -> legal-review-table.export.x.grace-ticks-three-rows-and-exports]
 ---
 
 # Export a review table to Excel, CSV or a PDF report
@@ -26,9 +26,10 @@ old_ids: []
 
 ## 1. What it does
 The owner, an Edit person or a Legal Admin exports the whole table; a Review person exports their own rows;
-View has no export. Export is a tab in the Share box (pick Excel, CSV or PDF report, then Export), and a
-button on the selection bar for ticked rows. The file holds the ticked rows, or else the rows in view
-after the person's own filters, in the shown order, and the shown columns in the shown order. Excel and
+View has no export. Export is a tab in the Share box (pick Excel, CSV or PDF report, then Export); export is for
+the whole table, and the selection bar has no Export (dec.2026-12-02.export-is-for-the-whole-table). Ticked rows no
+longer narrow the file; the person's own filters still do.
+The file holds the shown columns in the shown order. Excel and
 CSV give a Document column, then for each answer column the answer, its Status and its Citation; a PDF
 report gives each document, then each answer with its status and its clause quoted. Up to 10,000 cells
 the file is handed over at once; over that it is emailed (legal-review-table.email-export). Nothing is
@@ -57,7 +58,7 @@ sources:
 Clavia never exports (conv.review-table-chat.r.share-change-roles-export-save-template).
 
 #### legal-review-table.export.r.owner-edit-legal-admins-export-whole · The whole table, or a Review person's own rows
-**When** a person exports with no row ticked, **the system shall** put in the file every row in their view, for the owner, Edit and Legal Admins, and only the rows in their view assigned to them, for a Review person.
+**When** a person exports, **the system shall** put in the file every row in their view, for the owner, Edit and Legal Admins, and only the rows in their view assigned to them, for a Review person.
 
 ```rule
 id: legal-review-table.export.r.owner-edit-legal-admins-export-whole
@@ -73,36 +74,38 @@ sources:
   - pm:request-2026-11-30-review-tables.md "The owner, Edit and Legal Admins export the whole table; a Review person exports their own rows; View has no export."
 ```
 
-#### legal-review-table.export.r.export-tab-share-box-selection-bar · Export lives in the Share box and on the selection bar
-**The system shall** offer Export as a tab of the Share box, with its format and an Export button, and as a button on the selection bar while rows are ticked, to the people who may export.
+#### legal-review-table.export.r.export-is-a-tab-of-the-share-box · Export is a tab of the Share box, for the whole table
+**The system shall** offer Export as a tab of the Share box (Share › Export), with its format and an Export button, to the people who may export, and shall offer no Export on the selection bar.
 
 ```rule
-id: legal-review-table.export.r.export-tab-share-box-selection-bar
+id: legal-review-table.export.r.export-is-a-tab-of-the-share-box
 ears: ubiquitous
-uses: [screen.review-share-box.tab-export, screen.review-share-box.export-format, screen.review-selection-bar.export]
+uses: [screen.review-share-box.tab-export, screen.review-share-box.export-format]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.export-is-for-the-whole-table
 questions: []
-examples: [legal-review-table.export.x.grace-exports-to-excel]
+examples: [legal-review-table.export.x.grace-exports-to-excel, legal-review-table.export.x.grace-ticks-three-rows-and-exports]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Export** is a tab in the Share box, and on the selection bar for ticked rows."
+  - pm:request-2026-12-02-review-tables-new-design.md "Export from the selection bar (export is for the whole table, from Share › Export)."
 ```
 
 #### legal-review-table.export.r.the-selection-bar-exports-the-ticked-rows · The selection bar's Export exports the ticked rows
+Removed on 2026-12-02 by dec.2026-12-02.export-is-for-the-whole-table: the selection bar has no Export. What it said:
 **When** a person presses Export on the selection bar, **the system shall** export the ticked rows, of those they may export, and the bar's Export shows to the owner, Edit and Legal Admins, and to a Review person for their own rows.
 
 ```rule
 id: legal-review-table.export.r.the-selection-bar-exports-the-ticked-rows
 ears: event
-uses: [screen.review-selection-bar.export, legal-review-table.c.may-export]
+uses: [legal-review-table.c.may-export]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-02.export-is-for-the-whole-table
 questions: []
-examples: [legal-review-table.export.x.three-ticked-rows]
+examples: []
 sources:
   - pm:request-2026-11-30-review-tables.md "**Export** (owner, Edit, Legal Admin; Review on own rows) — exports the ticked rows (26)"
 ```
@@ -124,11 +127,11 @@ sources:
   - pm:request-2026-11-30-review-tables.md "An archived table can still be exported by the owner and Legal Admins."
 ```
 
-#### legal-review-table.export.r.rows-ticked-rows-exports-selected-rows · Which rows: the ticked ones, or those in view, in the shown order
-**When** a person exports, **the system shall** put in the file the ticked rows, saying legal-review-table.export.t.exports-the-selected-rows, or, with none ticked, the rows in view after the person's own filters, in the order shown; with no row in view and none ticked, Export is off, with a hover saying there are no rows to export.
+#### legal-review-table.export.r.which-rows-go-in-the-file · Which rows go in the file: ticked rows no longer narrow it
+**When** a person exports from Share › Export, **the system shall** put in the file the rows the person's own filters leave in view, in the order shown, whatever rows are ticked; with no row to export, Export is off, with a hover saying there are no rows to export.
 
 ```rule
-id: legal-review-table.export.r.rows-ticked-rows-exports-selected-rows
+id: legal-review-table.export.r.which-rows-go-in-the-file
 ears: event
 uses: [legal-review-view.f.filters, legal-review-view.f.sort]
 cases: [scope]
@@ -136,11 +139,12 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-review-table.export.x.three-ticked-rows, legal-review-table.export.x.grace-exports-to-excel]
+examples: [legal-review-table.export.x.grace-ticks-three-rows-and-exports, legal-review-table.export.x.grace-exports-to-excel]
 sources:
-  - pm:request-2026-11-30-review-tables.md "**Rows:** the ticked rows ("
   - pm:request-2026-11-30-review-tables.md "otherwise the rows in view after the person's filters, in the shown order."
   - pm:request-2026-11-30-review-tables.md "Do what fits"
+  - pm:request-2026-12-02-review-tables-new-design.md "Export from the selection bar (export is for the whole table, from Share › Export)."
+  - pm:request-2026-12-02-review-tables-new-design.md "the person's own filters still narrow the export. Only ticks no longer count."
 ```
 
 #### legal-review-table.export.r.columns-shown-columns-shown-order · Which columns: those shown, in the shown order
@@ -242,7 +246,7 @@ on hover: group 7 (q.legal-review-table-export-with-no-rows).
 
 ```example
 id: legal-review-table.export.x.grace-exports-to-excel
-rules: [legal-review-table.export.r.who-exports-what, legal-review-table.export.r.owner-edit-legal-admins-export-whole, legal-review-table.export.r.export-tab-share-box-selection-bar, legal-review-table.export.r.rows-ticked-rows-exports-selected-rows, legal-review-table.export.r.columns-shown-columns-shown-order, legal-review-table.export.r.excel-csv-document-column-answer-column, legal-review-table.export.r.what-the-file-never-holds, legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over]
+rules: [legal-review-table.export.r.who-exports-what, legal-review-table.export.r.owner-edit-legal-admins-export-whole, legal-review-table.export.r.export-is-a-tab-of-the-share-box, legal-review-table.export.r.which-rows-go-in-the-file, legal-review-table.export.r.columns-shown-columns-shown-order, legal-review-table.export.r.excel-csv-document-column-answer-column, legal-review-table.export.r.what-the-file-never-holds, legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over]
 case: happy path
 states: []
 given:
@@ -285,16 +289,17 @@ proof: none
 ```
 
 ```example
-id: legal-review-table.export.x.three-ticked-rows
-rules: [legal-review-table.export.r.the-selection-bar-exports-the-ticked-rows, legal-review-table.export.r.rows-ticked-rows-exports-selected-rows]
+id: legal-review-table.export.x.grace-ticks-three-rows-and-exports
+rules: [legal-review-table.export.r.export-is-a-tab-of-the-share-box, legal-review-table.export.r.which-rows-go-in-the-file]
 case: happy path
 states: []
 given:
-  - Grace ticks 3 rows of "Supplier renewals"
-when: she presses Export on the selection bar, picking CSV
+  - Grace ticks 3 of the 40 rows of "Supplier renewals", with no filter on
+when: she looks at the selection bar, then opens Share › Export, picks CSV and presses Export
 then:
-  - the box says "Exports the 3 selected rows."
-  - read back: the CSV holds those 3 rows, in the order the table shows them
+  - the selection bar has no Export
+  - the file is not narrowed to the 3 ticked rows
+  - read back: the CSV holds the 40 rows, in the order the table shows them
 proof: none
 ```
 
@@ -363,7 +368,7 @@ None: an export reads the table and changes nothing; it writes no link of any th
 | legal-review-table.export.k.time | time | n/a: a file of up to 10,000 cells is handed over at once; a larger one is emailed (legal-review-table.email-export) |
 | legal-review-table.export.k.changed-while-open | changed-while-open | legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over |
 | legal-review-table.export.k.input-while-busy | input-while-busy | legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over |
-| legal-review-table.export.k.empty-input | empty-input | legal-review-table.export.r.rows-ticked-rows-exports-selected-rows |
+| legal-review-table.export.k.empty-input | empty-input | legal-review-table.export.r.which-rows-go-in-the-file |
 | legal-review-table.export.k.deleted-link | deleted-link | n/a: the file is made from the table as it stands when Export is pressed; a row or column removed before that is simply not in it |
 | legal-review-table.export.k.read-cap | read-cap | legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over |
 | legal-review-table.export.k.numeric-range | numeric-range | legal-review-table.export.x.exactly-10000-cells |
@@ -372,10 +377,9 @@ None: an export reads the table and changes nothing; it writes no link of any th
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-review-table.export.t.exported-to-excel-or-csv | screen.review-share-box.export | Exported N rows to Excel, with a Status and Citation column after each answer. (or "to CSV") | the file is handed over at once: N counts its rows (ticked, or in view after the person's filters, of those they may export); each shown answer column is followed by its Status and Citation | legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over | n/a: no code yet |
+| legal-review-table.export.t.exported-to-excel-or-csv | screen.review-share-box.export | Exported N rows to Excel, with a Status and Citation column after each answer. (or "to CSV") | the file is handed over at once: N counts its rows (those legal-review-table.export.r.which-rows-go-in-the-file puts in, of those they may export); each shown answer column is followed by its Status and Citation | legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over | n/a: no code yet |
 | legal-review-table.export.t.exported-to-a-pdf-report | screen.review-share-box.export | Exported N rows to a PDF report, with each answer's clause. | the PDF report is handed over at once: each of the N documents, then each answer with its status and its clause quoted | legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over | n/a: no code yet |
 | legal-review-table.export.t.not-verified-yet | screen.review-share-box.export | . N answers aren’t verified yet. | added to either message when N of the exported answers are not Verified at the moment of export, Needs review and Flagged ones included | legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over | n/a: no code yet |
-| legal-review-table.export.t.exports-the-selected-rows | screen.review-selection-bar.export | Exports the N selected rows. | said in the Export tab when rows are ticked: N counts the ticked rows the person may export, and only they go in the file | legal-review-table.export.r.rows-ticked-rows-exports-selected-rows | n/a: no code yet |
 
 ## 8. Open questions
 
@@ -395,7 +399,7 @@ answer: pm:request-2026-11-30-review-tables.md "Same everywhere (Rec.)": Hitansh
 
 ```question
 id: q.legal-review-table-export-with-no-rows
-blocks: [legal-review-table.export.r.rows-ticked-rows-exports-selected-rows]
+blocks: [legal-review-table.export.r.which-rows-go-in-the-file]
 ask: A person's filters leave no row in view (or a Review person has no rows assigned) and nothing is ticked. What does Export do?
 options: [Export is off, with a hover saying there are no rows to export (recommended) | it makes a file with the headings only]
 recommended: Export is off, with a hover saying there are no rows to export
@@ -404,5 +408,19 @@ door: two-way
 level: edge
 who: [product]
 status: answered
-answer: pm:request-2026-11-30-review-tables.md "Do what fits": Hitansh Chandra, 2026-11-30, his answer for group 7 of the open-question groups, given for every question of the group (owner rule: past a limit, do as much as fits within it and say what was left out, never refuse the whole step; a long list shows the first part and says how many more; a control with nothing to act on is off with its reason on hover); for this question it means the recommended option: Export is off, with a hover saying there are no rows to export, carried into legal-review-table.export.r.rows-ticked-rows-exports-selected-rows
+answer: pm:request-2026-11-30-review-tables.md "Do what fits": Hitansh Chandra, 2026-11-30, his answer for group 7 of the open-question groups, given for every question of the group (owner rule: past a limit, do as much as fits within it and say what was left out, never refuse the whole step; a long list shows the first part and says how many more; a control with nothing to act on is off with its reason on hover); for this question it means the recommended option: Export is off, with a hover saying there are no rows to export, carried into legal-review-table.export.r.which-rows-go-in-the-file
+```
+
+```question
+id: q.legal-review-table-export-whole-table-rows
+blocks: [legal-review-table.export.r.which-rows-go-in-the-file]
+ask: Export is now for the whole table, from Share › Export, and the selection bar has no Export. Ticked rows no longer narrow the file. Do the person's own filters still narrow it, as the 30 Nov request said for an export with nothing ticked?
+options: [yes: the rows in view after the person's own filters, in the shown order, as before; only ticks no longer count (recommended) | no: every row the person may export, whatever their filters, in the shown order]
+recommended: yes: the rows in view after the person's own filters, in the shown order, as before; only ticks no longer count
+default_if_no_answer: yes: the rows in view after the person's own filters, in the shown order, as before; only ticks no longer count
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: pm:request-2026-12-02-review-tables-new-design.md "the person's own filters still narrow the export. Only ticks no longer count.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, carried into legal-review-table.export.r.which-rows-go-in-the-file
 ```

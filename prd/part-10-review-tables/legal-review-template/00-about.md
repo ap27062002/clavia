@@ -18,9 +18,9 @@ old_ids: []
 A saved set of a review table's columns, its questions, to start another table with or add to one:
 the column names, prompts with their @mentions, answer types and options with their colours. It holds no
 instructions, no documents and no answers (legal-review-template.r.what-a-template-keeps, dec.2026-11-30.a-review-template-holds-only-its-columns).
-It is made with Save › Save as template in a table (legal-review-template.create), and picked in one
-picker from two places: Start from a template at New Review Table, and Add template in the table
-(legal-review-template.r.one-picker-in-two-places). A person sees their own templates and those a
+It is made with Save › Save as template in a table (legal-review-template.create), and picked field by
+field in one picker from two places: Start from a template at New review table, and Add columns › From a
+template in the table (legal-review-template.r.one-picker-in-two-places, dec.2026-12-02.templates-are-picked-field-by-field). A person sees their own templates and those a
 Legal Admin made available to all Legal (legal-review-template.r.which-templates-a-person-sees).
 
 **Not the same as** a template of the Templates part (legal-template, part-3), which is the company's
@@ -76,11 +76,11 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
-| legal-review-column.add-from-templates (Add a review-table template's columns to a table) | legal-review-table.l.templates-used | keep | the template itself is not changed; the table now names it, so its picker shows it as Added | legal-review-column.add-from-templates.r.a-template-already-used-shows-added | [open](../../answers/legal-review-column-add-from-templates.md) |
+| legal-review-column.add-from-templates (Add the fields picked from a review-table template to a table) | legal-review-table.l.templates-used | keep | the template itself is not changed; the table now names it, and its fields added say Already in the table in the picker | legal-review-column.add-from-templates.r.a-field-already-in-the-table-says-so | [open](../../answers/legal-review-column-add-from-templates.md) |
 | legal-review-table.delete (Delete a review table for good) | legal-review-table.l.templates-used | keep | each template the table used stays as it was and can still be used | n/a: a template is never changed by a table it was used in | [open](../../answers/legal-review-table-delete.md) |
 | legal-review-table.duplicate (Duplicate a review table) | legal-review-column.l.from-template | copy | each copied column keeps the template it came from | legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders | [open](../../answers/legal-review-table-duplicate.md) |
-| legal-review-table.duplicate (Duplicate a review table) | legal-review-table.l.templates-used | copy | the copy records the templates the original used, so Add template shows them as Added | legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders | [open](../../answers/legal-review-table-duplicate.md) |
-| legal-review-table.start-from-a-template (Start a review table from one or more templates) | legal-review-table.l.templates-used | keep | each template used is unchanged; the table records it, so Add template shows it as Added in this table | legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first | [open](../../answers/legal-review-table-start-from-a-template.md) |
+| legal-review-table.duplicate (Duplicate a review table) | legal-review-table.l.templates-used | copy | the copy records the templates the original used, so Add columns › From a template shows their columns as Already in the table | legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders | [open](../../answers/legal-review-table-duplicate.md) |
+| legal-review-table.start-from-a-template (Start a review table from one or more templates) | legal-review-table.l.templates-used | keep | each template used is unchanged; the table records it, so Add columns › From a template shows its fields as Already in the table here | legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first | [open](../../answers/legal-review-table-start-from-a-template.md) |
 
 <!-- made by build.py: end -->
 
@@ -121,7 +121,7 @@ rules: [legal-review-template.r.what-a-template-keeps]
 case: n/a: an always-true rule, not a case
 states: []
 given:
-  - Grace's table has 40 NDAs, the columns Renewal date, Notice period and Notice deadline (whose prompt mentions @Renewal date and @Notice period), a Pick list Auto-renews with Yes in Green and No in Grey, and one instruction
+  - Grace's table has 40 NDAs, the columns Renewal date, Notice period and Notice deadline (whose prompt mentions @Renewal date and @Notice period), a Single select Auto-renews with Yes in Green and No in Grey, and one instruction
 when: she saves it as the template "NDA renewals"
 then:
   - the template holds the three columns with their prompts, the two mentions, the types and both options with their colours
@@ -188,7 +188,7 @@ case: who-may
 states: []
 given:
   - Grace saved "NDA renewals"; Roger, a Legal Admin, saved "DPA review" available to all Legal and "Roger draft" not
-when: Matt opens Add template in a table
+when: Matt opens Add columns › From a template in a table
 then:
   - he sees "DPA review" only
   - Grace would see "NDA renewals" and "DPA review"
@@ -223,7 +223,7 @@ case: erase
 states: []
 given:
   - Roger, a Legal Admin, saved "DPA review" available to all Legal and "Roger draft" private
-when: Roger leaves the company, and Matt opens Add template in a table
+when: Roger leaves the company, and Matt opens Add columns › From a template in a table
 then:
   - Matt still sees "DPA review" and can use it
   - nobody sees "Roger draft": not Matt, not a Legal Admin
@@ -233,8 +233,8 @@ proof: none
 
 ### The picker
 
-#### legal-review-template.r.one-picker-in-two-places · One picker in two places
-**The system shall** offer one template picker in two places: "Review table templates" from New Review Table › Start from a template, whose footer reads Use N templates, and "Add template" from the table's toolbar, whose footer reads Add N templates; several templates may be ticked, and the footer button is off with none ticked.
+#### legal-review-template.r.one-picker-in-two-places · One picker in two places, picked field by field
+**The system shall** offer one template picker in two places: "Review table templates" from New review table › Start from a template, and from the table's Add columns › From a template; in both the person picks a template's fields, not the whole template, and the button reads **Add columns**, off while no field is ticked.
 
 ```rule
 id: legal-review-template.r.one-picker-in-two-places
@@ -243,15 +243,19 @@ uses: [legal-review-template.c.may-see]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.templates-are-picked-field-by-field
 questions: []
 examples: [legal-review-template.x.two-ticked-at-the-start]
 sources:
   - pm:request-2026-11-30-review-tables.md "Two places, the same picker:"
-  - pm:request-2026-11-30-review-tables.md "from New Review Table › Start from a template, and"
-  - pm:request-2026-11-30-review-tables.md "from the table's toolbar."
-  - pm:request-2026-11-30-review-tables.md "Several can be ticked."
+  - pm:request-2026-12-02-review-tables-new-design.md "**Templates are picked field by field**, in both places: New review table › Start from a template, and Add columns › From a template."
+  - pm:request-2026-12-02-review-tables-new-design.md "The button says Add columns."
 ```
+
+At the start, Add columns takes the picked fields to the Create page as the template's chip
+(legal-review-table.start-from-a-template); in a table it adds them (legal-review-column.add-from-templates).
+Fields of several templates can be ticked before one Add columns: ticks are kept per template, and N of M counts the
+open template (legal-review-table.start-from-a-template.r.fields-of-several-templates).
 
 ```example
 id: legal-review-template.x.two-ticked-at-the-start
@@ -259,17 +263,17 @@ rules: [legal-review-template.r.one-picker-in-two-places]
 case: n/a: an always-true rule, not a case
 states: []
 given:
-  - Matt opens New Review Table › Start from a template
-when: he ticks "NDA renewals" and "DPA review"
+  - Matt opens New review table › Start from a template
+when: he opens "NDA renewals" and ticks two of its three fields
 then:
   - the picker is titled "Review table templates"
-  - its footer reads Use 2 templates
-  - from the toolbar's Add template the same picker would read Add 2 templates
+  - its button reads Add columns, and is on
+  - from the table's Add columns › From a template the same picker would show the same fields and the same Add columns
 proof: none
 ```
 
-#### legal-review-template.r.the-picker-rows · The picker's rows: search, tick, name, count and chevron
-**The system shall** show in the template picker a "Search templates" box and, for each template, a tick box, its name, "N columns", and a chevron that shows its columns with their types ("Show columns" / "Hide columns"); ticking selects the whole template, the chevron only shows what is inside, and a search that matches nothing reads "No template matches “<text>”."
+#### legal-review-template.r.the-picker-rows · The picker: templates on the left, the open template's fields on the right
+**The system shall** show in the template picker, on the left, a "Search templates" box and each template with its name and "N columns", and, on the right, the open template's fields, each with its answer type and a tick box, plus **Select all** and "N of M fields selected"; opening a template on the left ticks nothing, and a search that matches nothing reads "No template matches “<text>”."
 
 ```rule
 id: legal-review-template.r.the-picker-rows
@@ -278,14 +282,16 @@ uses: [legal-review-template.f.name, legal-review-template.f.columns]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.templates-are-picked-field-by-field
 questions: []
 examples: [legal-review-template.x.show-columns]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "The picker has its templates on the left. The right side shows the open template's fields, each with its answer type and a tick box, plus Select all and"
   - pm:request-2026-11-30-review-tables.md "each template with a tick box, its name and"
-  - pm:request-2026-11-30-review-tables.md "and a chevron that shows its columns with their types"
-  - pm:request-2026-11-30-review-tables.md "Ticking selects the whole template; the chevron only shows what is inside."
 ```
+
+The whole-template tick and the chevron (Show columns / Hide columns) of the 30 Nov picker are gone: a template's
+fields always show on the right once it is opened.
 
 ```example
 id: legal-review-template.x.show-columns
@@ -293,10 +299,11 @@ rules: [legal-review-template.r.the-picker-rows]
 case: n/a: an always-true rule, not a case
 states: []
 given:
-  - "NDA renewals" has 3 columns
-when: Matt opens its chevron, then searches "lease"
+  - "NDA renewals" has 3 fields
+when: Matt opens it on the left, presses Select all, then searches "lease"
 then:
-  - the row reads "NDA renewals" and "3 columns", and the chevron shows Renewal date (Date), Notice period (Number) and Notice deadline (Date) without ticking it
+  - the left reads "NDA renewals" and "3 columns"; the right shows Renewal date (Date), Notice period (Number) and Notice deadline (Date), each with a tick box
+  - after Select all the right reads "3 of 3 fields selected"
   - the search shows "No template matches “lease”."
 proof: none
 ```
@@ -329,7 +336,7 @@ case: read-cap
 states: []
 given:
   - Matt may see 70 templates: his own and those made available to all Legal; "Lease renewals" is the 64th newest
-when: Matt opens Add template in a table and scrolls to the end of the list, then searches "lease"
+when: Matt opens Add columns › From a template in a table and scrolls to the end of the list, then searches "lease"
 then:
   - the list holds the 50 newest templates, the newest first, and nothing more loads when he reaches its end
   - the search shows "Lease renewals"

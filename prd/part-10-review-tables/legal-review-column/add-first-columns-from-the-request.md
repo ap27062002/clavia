@@ -4,7 +4,7 @@ kind: action
 title: Add a new table's first columns when the request says what to find
 feature: feat.review-table-start.scope.first-columns
 started_from: []
-started_by: [legal-review-table.start-from-sent-documents, legal-review-table.start-from-found-documents, legal-review-table.start-from-a-template]
+started_by: [legal-review-table.start-from-sent-documents, legal-review-table.start-from-found-documents, legal-review-table.start-from-a-template, legal-review-table.start-from-a-question]
 thing: legal-review-column
 verb: domain
 who_may: [actor.legal-admin, actor.lawyer]
@@ -25,9 +25,11 @@ old_ids: [legal-review-column.add-first-columns.k.call-fails -> legal-review-col
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Since chg.2026-11-30.split-add-first-columns, this page holds the half of legal-review-column.add-first-columns that the three table
-starts run: legal-review-table.start-from-sent-documents, legal-review-table.start-from-found-documents and
-legal-review-table.start-from-a-template each start it once the table's rows are made. **When the request says
+Since chg.2026-11-30.split-add-first-columns, this page holds the half of legal-review-column.add-first-columns that the four table
+starts run: legal-review-table.start-from-sent-documents, legal-review-table.start-from-found-documents,
+legal-review-table.start-from-a-template and legal-review-table.start-from-a-question each start it once the table's rows
+are made. After a question-first start (dec.2026-12-02.start-in-chat-is-question-first) the columns are those Clavia
+proposed and the person kept, each card's × having taken one off (legal-review-table.start-from-a-question). **When the request says
 what to find** (topics, or a question), Clavia adds those columns and reads them at once, with no card and no
 preview, and answers a question from the new answers. Which columns a topic or question needs is
 kinds-review-column-topic; a column the table already has is used, never added twice, and every column flow of
@@ -237,7 +239,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-review-column.add-first-columns-from-the-request.t.adding-for-what-you-asked | screen.bot-turn | Adding the <A>, <B> and <C> columns for what you asked. | the columns are added and their reading runs, shown in the reading row with Stop | legal-review-column.add-first-columns-from-the-request.r.thoughts-added-columns-names-columns-chat | yes |
-| legal-review-column.add-first-columns-from-the-request.t.added-for-what-you-asked | screen.bot-turn | I’ve added the <A>, <B> and <C> columns for what you asked, and read all N documents. You can edit or remove them from each column’s menu. + Undo | Undo takes the columns out with their answers; editing and removing are Edit column and Remove on each column's menu (screen.review-column-menu.edit-column, screen.review-column-menu.remove) | legal-review-column.add-first-columns-from-the-request.r.thoughts-added-columns-names-columns-chat | yes |
+| legal-review-column.add-first-columns-from-the-request.t.added-for-what-you-asked | screen.bot-turn | I’ve added the <A>, <B> and <C> columns for what you asked, and read all N documents. You can edit or remove them from each column’s menu. + Undo | Undo takes the columns out with their answers; editing and removing are Edit question and Remove on each column's menu (screen.review-column-menu.edit-column, screen.review-column-menu.remove) | legal-review-column.add-first-columns-from-the-request.r.thoughts-added-columns-names-columns-chat | yes |
 
 ## 8. Open questions
 None.

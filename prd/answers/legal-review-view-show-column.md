@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
-- **Started from:** "Show hidden columns (N)" on Column menu (ours: the column menu, before the second divider, when some columns are hidden; it opens the same list as the toolbar's N hidden columns); "a hidden column's name" on The review table (ours: the hidden columns menu, one row per hidden column); "Show all" on The review table (ours: the hidden columns menu, last, when more than one column is hidden).
+- **Started from:** "Show hidden columns (N)" on Column menu (ours: the column menu, after Filter by this column, once some columns are hidden; it opens the same list as the toolbar's N hidden columns); "a hidden column's name" on The review table (ours: the hidden columns menu, one row per hidden column); "Show all" on The review table (ours: the hidden columns menu, last, when more than one column is hidden).
 - **Where the code starts it:** `screen.review-table.hidden-column-item`, `screen.review-table.show-all`, `screen.review-column-menu.show-hidden`.
 - **Its own rules:** 3 (3 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
@@ -24,7 +24,8 @@ Each line names where its words come from. The action's own page is [part-10-rev
 While some columns are hidden for a person, their toolbar shows **N hidden columns** (one hidden
 column: N hidden column), a menu with one row per hidden column; clicking one shows it, and **Show all**,
 when more than one is hidden, shows them all. A column's menu offers **Show hidden columns (N)** too, which opens
-the same list.
+the same list. Both are kept, shown once a column is hidden, though the new design does not draw them yet
+(dec.2026-12-02.review-tables-follow-the-new-design).
 The Undo of a hide is the same call. Showing by chat is legal-review-view.change-from-chat. Nothing of
 it is built (`ours: no-code-yet`).
 

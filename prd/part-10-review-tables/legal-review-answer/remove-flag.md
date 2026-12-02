@@ -92,7 +92,7 @@ when: Grace hovers Flagged on its card (Flagged · click to remove the flag) and
 then:
   - the card shows Flag and Verify again; the answer reads as before; no message shows and no Needs review mark comes back
   - Matt's thread stays, with its tag
-  - read back: Matt reloads the table; the cell shows the answer with no Flagged mark, History's newest line reads Grace removed the flag, and the progress line counts one fewer flagged
+  - read back: Matt reloads the table; the cell shows the answer with no Flagged mark, History's newest line reads Grace removed the flag, and the footer counts one fewer flagged
 proof: none
 ```
 

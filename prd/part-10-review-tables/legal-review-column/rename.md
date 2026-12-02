@@ -25,7 +25,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-A column is renamed by changing its name in Edit column and pressing Save (Save and re-run when the
+A column is renamed by changing its name in Edit question and pressing Save (Save and re-run when the
 prompt, type or options changed too, legal-review-column.edit), or by asking Clavia in the chat
 ("rename Notice deadline to Exit date", legal-review-column.change-from-chat). The new name shows in the
 header, and every prompt that mentions the column shows the new name, since a mention holds the column
@@ -85,11 +85,11 @@ case: happy path
 states: []
 given:
   - Notice deadline's prompt is "The last day to give notice: @Renewal date minus @Notice period."
-when: Grace opens Edit column on Renewal date, changes the name to End date and presses Save
+when: Grace opens Edit question on Renewal date, changes the name to End date and presses Save
 then:
   - the header reads End date, and Notice deadline's prompt reads @End date minus @Notice period
   - no answer is read again; the message reads "Column saved"
-  - read back: Matt opens Edit column on Notice deadline later; its prompt mentions @End date
+  - read back: Matt opens Edit question on Notice deadline later; its prompt mentions @End date
 proof: none
 ```
 
@@ -155,7 +155,7 @@ chat says legal-review-column.change-from-chat.t.renamed.
 ```question
 id: q.legal-review-column-rename-to-nothing
 blocks: [legal-review-column.rename.r.a-taken-or-empty-name]
-ask: In Edit column, the person clears a column's name and saves. What happens?
+ask: In Edit question, the person clears a column's name and saves. What happens?
 options: [the old name stays, as an empty table name keeps the old one (recommended) | a name is made from the prompt, as for a new column]
 recommended: the old name stays, as an empty table name keeps the old one
 default_if_no_answer: the old name stays, as an empty table name keeps the old one

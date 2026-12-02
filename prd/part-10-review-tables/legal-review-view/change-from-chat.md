@@ -115,8 +115,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "New one replaces"
 ```
 
-Group 5's answer settles it (q.legal-review-view-chat-filter-replaces): a new filter from the chat replaces the person's rules, as a progress-line
-button's does (legal-review-view.filter.r.the-progress-line-buttons-filter). The request gives the message.
+Group 5's answer settles it (q.legal-review-view-chat-filter-replaces): a new filter from the chat replaces the person's rules, as a footer count
+button's does (legal-review-view.filter.r.the-footer-counts-filter). The request gives the message.
 
 #### legal-review-view.change-from-chat.r.show-only-named-documents-show-only · Show only named documents filters to them
 **When** a person asks to see only named documents ("show only Brightline and Kestrel"), **the system shall** filter their view to those documents' rows and say legal-review-view.change-from-chat.t.filtered-to with Show all and Undo; filter rules they already had are legal-review-view.change-from-chat.r.a-chat-filter-and-the-rules-already-set, and a name not in the table is said by legal-review-chat.say-who-is-not-in-the-table.

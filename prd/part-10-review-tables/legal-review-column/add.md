@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [legal-review-table]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-review-column.add.r.pick-list-options-start-yes-and-no -> legal-review-column.add.r.a-new-select-starts-with-no-options]
 ---
 
 # Add one column with + Add column, and read every document for it
@@ -26,11 +26,11 @@ old_ids: []
 
 ## 1. What it does
 The owner, an Edit person or a Legal Admin presses **+ Add column** after the last column. The column
-card opens at the right of the table, titled "Add column", with a name, an answer type, the options of
-a Pick list, and a prompt. **Add** puts the column at the end of the table and starts a reading of every
+card opens at the right of the table, titled "Add column", with a name, an answer type (Free text, Single select,
+Multi-select, Yes / No, Date, Number or Currency), the options of a Single select or Multi-select, and a prompt. **Add** puts the column at the end of the table and starts a reading of every
 document for it (legal-review-reading.start); when the reading ends the message says the column is
 filled in. The card's other button, **Preview**, is legal-review-column.preview; × closes the card and
-adds nothing. Edit column opens the same card (legal-review-column.edit). Nothing of it is built
+adds nothing. Edit question opens the same card (legal-review-column.edit). Nothing of it is built
 (`ours: no-code-yet`).
 
 ## 2. Rules
@@ -163,15 +163,15 @@ sources:
   - pm:request-2026-11-30-review-tables.md "Yes, they count (Rec.)"
 ```
 
-The message's way out is the column menu's Remove (legal-review-column.remove). Columns still in preview count
+The message's way out is the column menu's Delete column (legal-review-column.remove). Columns still in preview count
 toward the 100: a preview column is a column of the table until it is discarded (the PM's answer to
 q.legal-review-column-do-preview-columns-count).
 
-#### legal-review-column.add.r.pick-list-options-start-yes-and-no · A Pick list's options start with Yes and No
-**When** the answer type in the card is set to a Pick list (one or many), **the system shall** start its options with Yes and No, add an option typed and ended with Enter, take one off with its ×, and ignore an option typed a second time.
+#### legal-review-column.add.r.a-new-select-starts-with-no-options · A new Single select or Multi-select starts with no options
+**When** the answer type in the card is set to Single select or Multi-select, **the system shall** start it with no options (a yes-or-no question uses the Yes / No type), add an option typed and ended with Enter, take one off with its ×, and ignore an option typed a second time.
 
 ```rule
-id: legal-review-column.add.r.pick-list-options-start-yes-and-no
+id: legal-review-column.add.r.a-new-select-starts-with-no-options
 ears: event
 uses: [legal-review-column.f.answer-type, legal-review-column.f.options]
 cases: [bad-input]
@@ -181,16 +181,16 @@ decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [legal-review-column.add.x.an-auto-renews-pick-list]
 sources:
-  - pm:request-2026-11-30-review-tables.md "- For a Pick list: **Options**, starting with Yes and No; "
   - pm:request-2026-11-30-review-tables.md "adds one; × removes one; a repeat is ignored."
-  - pm:request-2026-11-30-review-tables.md "**Answer type**: a menu of Free text, Date, Number, Currency, Pick list (one), Pick list (many), Clause text."
+  - pm:request-2026-12-02-review-tables-new-design.md "Single select and Multi-select replace Pick list (one) and Pick list (many)."
+  - pm:request-2026-12-02-review-tables-new-design.md "a new Single select or Multi-select starts with no options."
 ```
 
-A Pick list with every option taken off is refused as Edit column refuses it
+A Single select or Multi-select with every option taken off is refused as Edit question refuses it
 (legal-review-column.edit.r.empty-prompt-keeps-focus-pick-list).
 
-#### legal-review-column.add.r.each-option-has-a-colour · Each option has one of six colours
-**The system shall** give each option of a Pick list one of the colours of kind.legal-review-option-colour (Grey, Blue, Green, Amber, Terracotta, Violet), give a new option the next colour in turn, let a click on the option open the six to pick another, and show the column's answers as tags in their option's colour.
+#### legal-review-column.add.r.each-option-has-a-colour · Each option takes the next of 12 colours, and Change colour picks another
+**The system shall** give each new option of a Single select or Multi-select the next of the 12 colours of kind.legal-review-option-colour, in order (grey, blue, green, amber, red, purple, teal, sky, rose, olive, brown, slate), starting the order again at grey with the 13th, show a square beside each option (Change colour) that opens the 12 to pick another, and show the column's answers as chips in their option's colour.
 
 ```rule
 id: legal-review-column.add.r.each-option-has-a-colour
@@ -199,15 +199,18 @@ uses: [legal-review-column.f.options]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-option-colour-the-turn]
+decision: dec.2026-12-02.twelve-option-colours
+questions: []
 examples: [legal-review-column.add.x.an-auto-renews-pick-list]
 sources:
-  - pm:request-2026-11-30-review-tables.md "Each option has a **colour** (Grey, Blue, Green, Amber, Terracotta, Violet): clicking the option opens the six; new options take the next colour in turn. Answers show as tags in their option's colour."
+  - pm:request-2026-12-02-review-tables-new-design.md "Each new option takes the next of 12 colours, in order: grey, blue, green, amber, red, purple, teal, sky, rose, olive, brown, slate."
+  - pm:request-2026-12-02-review-tables-new-design.md "A square beside each option (Change colour) opens the 12 colours to pick from."
+  - pm:request-2026-12-02-review-tables-new-design.md "The answer shows as a chip in its colour."
+  - pm:request-2026-12-02-review-tables-new-design.md "q.legal-review-option-colour-after-the-twelfth: the order starts again."
 ```
 
-Which colour Yes and No start with, and what comes after the sixth, is open: q.legal-review-option-colour-the-turn,
-the one question on the turn.
+So Yes, the first option, takes grey and No takes blue; the parked question of the turn is answered
+(q.legal-review-option-colour-the-turn). A 13th option starts the order again at grey.
 
 #### legal-review-column.add.r.a-mention-loop-is-refused · A prompt that mentions its own column is refused
 **If** the prompt mentions a column the new column may not mention (legal-review-column.c.may-mention), **then the system shall** add no column and show legal-review-column.add.t.mention-loop.
@@ -321,16 +324,16 @@ proof: none
 
 ```example
 id: legal-review-column.add.x.an-auto-renews-pick-list
-rules: [legal-review-column.add.r.pick-list-options-start-yes-and-no, legal-review-column.add.r.each-option-has-a-colour]
+rules: [legal-review-column.add.r.a-new-select-starts-with-no-options, legal-review-column.add.r.each-option-has-a-colour]
 case: happy path
 states: []
 given:
   - Matt opens the column card for a column Auto-renews
-when: he picks Pick list (one), types Unclear and presses Enter, types Yes and presses Enter, then clicks Unclear and picks Violet
+when: he picks Single select, which starts with no options, types Yes, No and Unclear, each ended with Enter, types Yes again and presses Enter, then presses the square beside Unclear (Change colour) and picks Purple
 then:
   - the options read Yes, No, Unclear; the second Yes was ignored
-  - Unclear is Violet; Yes and No keep the colours they started with
-  - read back: after Add, Matt reopens Edit column; the options and colours are as he left them, and the cells show Yes, No or Unclear as tags in those colours
+  - Yes is Grey and No is Blue; Unclear took Green, the third colour, and is now Purple
+  - read back: after Add, Matt reopens Edit question; the options and colours are as he left them, and the cells show Yes, No or Unclear as chips in those colours
 proof: none
 ```
 
@@ -383,7 +386,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 |---|---|---|---|---|---|
 | legal-review-column.add.t.filled-in | screen.review-column-card.add | <name> is filled in for every document. | shown when the column's reading has read every row, not when Add is pressed; a reading that is stopped says so instead (legal-review-reading.stop) | legal-review-column.add.r.add-adds-at-the-end-and-reads-every-document | yes |
 | legal-review-column.add.t.name-taken | screen.review-column-card.add | <name> is already a column in this table. Give this one another name. | no column is added and the card stays open with what was typed, so the person can type another name there | legal-review-column.add.r.a-name-already-in-the-table-is-refused | yes |
-| legal-review-column.add.t.column-limit | screen.review-column-card.add | A table can have up to 100 columns. Remove one first. | no column is added; the way out is Remove on a column's menu (screen.review-column-menu.remove) | legal-review-column.add.r.at-100-columns-it-is-refused | yes |
+| legal-review-column.add.t.column-limit | screen.review-column-card.add | A table can have up to 100 columns. Remove one first. | no column is added; the way out is Delete column on a column's menu (screen.review-column-menu.remove) | legal-review-column.add.r.at-100-columns-it-is-refused | yes |
 | legal-review-column.add.t.mention-loop | screen.review-column-card.add | A column can’t use itself, or a column that uses it. | the column is not added or saved, and the prompt stays as typed for the person to change | legal-review-column.add.r.a-mention-loop-is-refused | yes |
 
 ## 8. Open questions
@@ -428,4 +431,18 @@ level: edge
 who: [product]
 status: answered
 answer: pm:request-2026-11-30-review-tables.md "Yes, they count (Rec.)": Hitansh Chandra, 2026-11-30, answering this question in chat; the recommended option: a preview column is a column of the table until it is discarded, carried into legal-review-column.add.r.at-100-columns-it-is-refused, legal-review-table.r.at-most-100-columns, legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added
+```
+
+```question
+id: q.legal-review-column-select-options-start-with-yes-and-no
+blocks: [legal-review-column.add.r.a-new-select-starts-with-no-options]
+ask: The 30 Nov request started a Pick list's options with Yes and No, because there was no Yes/No type. The 2 Dec request adds Yes / No as its own type. Does a new Single select or Multi-select still start with the options Yes and No?
+options: [no: it starts with no options, and a yes-or-no question uses the Yes / No type | yes: it still starts with Yes and No, which the person can take off]
+recommended: no: it starts with no options, and a yes-or-no question uses the Yes / No type
+default_if_no_answer: no: it starts with no options, and a yes-or-no question uses the Yes / No type
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: pm:request-2026-12-02-review-tables-new-design.md "a new Single select or Multi-select starts with no options.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, carried into legal-review-column.add.r.a-new-select-starts-with-no-options
 ```

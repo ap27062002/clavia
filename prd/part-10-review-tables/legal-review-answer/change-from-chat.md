@@ -94,7 +94,7 @@ sources:
 ```
 
 #### legal-review-answer.change-from-chat.r.value-checked-like-cell-edit-enter · The value is checked as a cell edit is
-**If** the value does not fit the column's answer type as a cell edit checks it (legal-review-answer.edit.r.date-native-date-picker-typed-jun, legal-review-answer.edit.r.number-must-hold-number-period-may, legal-review-answer.edit.r.currency-amount-currency-usd-rule-words), or a Pick list value is not one of the column's options, **then the system shall** reply with that check's message, or legal-review-answer.change-from-chat.t.not-one-of-the-options, show no confirm card, and change nothing.
+**If** the value does not fit the column's answer type as a cell edit checks it (legal-review-answer.edit.r.date-native-date-picker-typed-jun, legal-review-answer.edit.r.number-must-hold-number-period-may, legal-review-answer.edit.r.currency-amount-currency-usd-rule-words), or a Single select or Multi-select value is not one of the column's options, or a Yes / No value is not Yes or No, **then the system shall** reply with that check's message, or legal-review-answer.change-from-chat.t.not-one-of-the-options, show no confirm card, and change nothing.
 
 ```rule
 id: legal-review-answer.change-from-chat.r.value-checked-like-cell-edit-enter
@@ -104,10 +104,11 @@ cases: [bad-input]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.seven-answer-types-with-yes-no
 questions: []
 examples: [legal-review-answer.change-from-chat.x.grace-asks-for-maybe, legal-review-answer.change-from-chat.x.grace-sets-90-days]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "Free text, Single select, Multi-select, Yes / No, Date, Number and Currency."
   - pm:request-2026-11-30-review-tables.md "- The value is checked like a cell edit (A17.4): "
   - pm:request-2026-11-30-review-tables.md " A Pick list value must be one of its options: "
 ```
@@ -286,7 +287,7 @@ rules: [legal-review-answer.change-from-chat.r.value-checked-like-cell-edit-ente
 case: bad-input
 states: []
 given:
-  - Governing law is a Pick list with England and New York; Notice period is a Number column
+  - Governing law is a Single select with England and New York; Notice period is a Number column
 when: Grace sends set governing law to Delaware for Pylon, then set notice period to soon for Pylon
 then:
   - the replies read Delaware isn’t one of Governing law’s options: England, New York. and Enter a number, for example 60 days.
@@ -395,7 +396,7 @@ None: an answer has no part-way state, and no reach row names one (legal-review-
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-review-answer.change-from-chat.t.which-documents | screen.question-card.option | Which documents should I change <column> for? | the message named no documents; the card offers All N and Something else, and nothing changes until it is answered | legal-review-answer.change-from-chat.r.no-documents-named-card-documents-should | n/a: no code yet |
-| legal-review-answer.change-from-chat.t.not-one-of-the-options | screen.composer.send | <value> isn’t one of <Column>’s options: <options>. | the value asked for is not an option of the Pick list column; nothing changes, and new options are added in Edit column | legal-review-answer.change-from-chat.r.value-checked-like-cell-edit-enter | n/a: no code yet |
+| legal-review-answer.change-from-chat.t.not-one-of-the-options | screen.composer.send | <value> isn’t one of <Column>’s options: <options>. | the value asked for is not an option of the Single select or Multi-select column; nothing changes, and new options are added in Edit question | legal-review-answer.change-from-chat.r.value-checked-like-cell-edit-enter | n/a: no code yet |
 | legal-review-answer.change-from-chat.t.verified-left-as-they-are | screen.question-card.option | N verified answers are left as they are. | with for all, the verified answers of the column are not changed; to change one, name its document | legal-review-answer.change-from-chat.r.answers-verified-included-only-named-all | n/a: no code yet |
 | legal-review-answer.change-from-chat.t.already-that-value | screen.composer.send | <Column> is already 90 days for them. | every answer named already holds the value; nothing changes | legal-review-answer.change-from-chat.r.answers-verified-included-only-named-all | n/a: no code yet |
 | legal-review-answer.change-from-chat.t.change-n-answers | screen.question-card.option | Change N answers in <Column>? | the confirm card: one row per answer it will change, with the old and new value; nothing has changed yet | legal-review-answer.change-from-chat.r.confirm-card-change-answers-column-document | n/a: no code yet |

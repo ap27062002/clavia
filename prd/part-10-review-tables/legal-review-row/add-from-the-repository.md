@@ -26,7 +26,7 @@ old_ids: [legal-review-row.add.r.the-repository-picker -> legal-review-row.add-f
 
 ## 1. What it does
 Since chg.2026-11-30.split-row-add, this page holds the part of legal-review-row.add for signed documents that
-come from the Repository: Add files › Repository opens Add from Repository, where the documents the person may open
+come from the Repository: Add files › Add from Repository opens the Add from Repository picker (the menu item's words since dec.2026-12-02.add-files-has-seven-ways), where the documents the person may open
 are listed to filter, search and tick, and Add N rows adds them; a table started from a search
 (legal-review-table.start-from-found-documents) and a confirmed chat add (legal-review-row.add-from-chat) add Repository
 documents too. A document gone before the add is left out. The documents become rows at the end of the table and
@@ -163,7 +163,7 @@ case: happy path
 states: []
 given:
   - the Repository holds 40 signed NDAs Matt may open, 2 of them with Brightline Hosting, and an NDA shared only with Lena
-when: Matt opens Add files › Repository, sets Type: NDA, types "Brightline" in Search documents, ticks the header tick box and presses Add 2 rows
+when: Matt opens Add files › Add from Repository, sets Type: NDA, types "Brightline" in Search documents, ticks the header tick box and presses Add 2 rows
 then:
   - the list shows the 2 Brightline NDAs; Lena's NDA is never listed
   - both are ticked and become 2 rows at the end

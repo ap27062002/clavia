@@ -76,7 +76,7 @@ None: no history rule names this action.
 
 - **copy**: n/a, the file is made and sent; the table is not copied.
 - **deleted-link**: [legal-review-table.email-export.r.access-is-checked-when-the-file-is-made](../part-10-review-tables/legal-review-table/email-export.md) · Who may export is asked again when the file is made (decided).
-- **empty-input**: [legal-review-table.export.r.rows-ticked-rows-exports-selected-rows](../part-10-review-tables/legal-review-table/export.md) · Which rows: the ticked ones, or those in view, in the shown order (decided).
+- **empty-input**: [legal-review-table.export.r.which-rows-go-in-the-file](../part-10-review-tables/legal-review-table/export.md) · Which rows go in the file: ticked rows no longer narrow it (decided).
 - **fails**: [legal-review-table.email-export.r.how-the-file-reaches-the-person](../part-10-review-tables/legal-review-table/email-export.md) · The email holds a private link that lasts 7 days (decided).
 - **outside**: [legal-review-table.email-export.r.over-10000-cells-the-file-is-emailed](../part-10-review-tables/legal-review-table/email-export.md) · Over 10,000 cells, the file is emailed to the person who exported (decided).
 - **outside-must-not-hold**: [legal-review-table.email-export.r.how-the-file-reaches-the-person](../part-10-review-tables/legal-review-table/email-export.md) · The email holds a private link that lasts 7 days (decided).
@@ -94,7 +94,7 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-review-table.export.r.rows-ticked-rows-exports-selected-rows](../part-10-review-tables/legal-review-table/export.md) · Which rows: the ticked ones, or those in view, in the shown order (decided).
+- [legal-review-table.export.r.which-rows-go-in-the-file](../part-10-review-tables/legal-review-table/export.md) · Which rows go in the file: ticked rows no longer narrow it (decided).
 - [legal-review-table.r.the-limits](../part-10-review-tables/legal-review-table/00-about.md) · The limits of a table (decided).
 - [legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over](../part-10-review-tables/legal-review-table/export.md) · Up to 10,000 cells, the file is handed over at once (decided).
 - [legal-review-table.export.r.who-exports-what](../part-10-review-tables/legal-review-table/export.md) · Who exports what (decided).

@@ -6,7 +6,7 @@ verb: delete
 title: Discard a preview column, or every preview column
 feature: feat.review-table-columns.scope.preview
 who_may: [actor.legal-admin, actor.lawyer]
-started_from: [screen.review-table.preview-box-discard, screen.review-column-card.close, screen.review-column-menu.remove]
+started_from: [screen.review-table.preview-box-discard, screen.review-column-card.close, screen.review-column-menu.remove-preview]
 started_by: []
 touches: [legal-review-answer.l.column, legal-review-reading.l.columns, legal-review-column.l.mentions, legal-review-view.l.width-columns, legal-review-view.l.hidden-columns, legal-review-view.l.sort-column, legal-review-view.l.filter-columns]
 writes_fields: [legal-review-column.f.preview, legal-review-table.f.last-updated]
@@ -26,7 +26,7 @@ old_ids: []
 
 ## 1. What it does
 A preview column is taken out of the table with its answers in three ways: **Discard** in the toolbar's
-preview box takes every preview column; × on the column card after a preview, and **Remove** on a
+preview box takes every preview column; × on the column card after a preview, and **Delete column** on a
 preview column's menu, take that one. The column and its 5 answers are gone; the documents are not
 changed. A column that is no longer a preview is removed with legal-review-column.remove instead. Who may:
 legal-review-table.c.may-change-columns. Nothing of
@@ -57,7 +57,7 @@ The server refuses a discard from anyone who may not change columns
 (legal-review-table.r.the-server-checks-every-action).
 
 #### legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu · One preview column goes from its menu or its card
-**When** a person presses **Remove** on a preview column's menu, or × on the column card after a preview, **the system shall** take that preview column out with its answers, with no ask first and no Undo, leave every other preview column as it is, and show legal-review-column.discard-preview.t.removed-the-preview; **while** that column's 5 rows are still being read, × and Remove are off, as Discard is.
+**When** a person presses **Delete column** on a preview column's menu, or × on the column card after a preview, **the system shall** take that preview column out with its answers, with no ask first and no Undo, leave every other preview column as it is, and show legal-review-column.discard-preview.t.removed-the-preview; **while** that column's 5 rows are still being read, × and Delete column are off, as Discard is.
 
 ```rule
 id: legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu
@@ -106,7 +106,7 @@ given:
   - Cap amount is a preview column; Lena has Review
 when: Lena opens Cap amount's menu and sends a discard straight to the server
 then:
-  - the menu has no Remove, and no preview box shows to her
+  - the menu has no Delete column, and no preview box shows to her
   - the discard is refused, and Cap amount stays a preview
 proof: none
 ```
@@ -118,7 +118,7 @@ case: happy path
 states: [legal-review-column.s.preview]
 given:
   - Cap amount and Governing law are preview columns
-when: Grace presses Remove on Cap amount's menu
+when: Grace presses Delete column on Cap amount's menu
 then:
   - Cap amount and its 5 answers go; Governing law stays a preview, and the box reads "1 columns in preview · Discard · Run all"
   - the message reads "Removed the preview of Cap amount"
@@ -129,7 +129,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-review-column.discard-preview~legal-review-answer.l.column | legal-review-answer.l.column | cascade | the 5 answers of each preview column go with it, with their history and comments, as a remove takes a column's answers | legal-review-column.remove.r.asks-first-and-says-what-goes | decided | see legal-review-column.discard-preview.r.discard-removes-every-preview-column |
+| legal-review-column.discard-preview~legal-review-answer.l.column | legal-review-answer.l.column | cascade | the 5 answers of each preview column go with it, with their history and comments, as a remove takes a column's answers | legal-review-column.discard-preview.r.discard-removes-every-preview-column | decided | see legal-review-column.discard-preview.r.discard-removes-every-preview-column |
 | legal-review-column.discard-preview~legal-review-reading.l.columns | legal-review-reading.l.columns | clear | while the preview's own reading still has the column's 5 rows to read, Discard, × and Remove are all off (legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu); any other reading that still has the column to read drops its cells, its total drops, and the rest goes on | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | decided | see legal-review-reading.r.a-removed-column-or-row-leaves-the-reading |
 | legal-review-column.discard-preview~legal-review-column.l.mentions | legal-review-column.l.mentions | clear | a column whose prompt mentions the preview column keeps the words of the mention as plain text, as a remove leaves it | legal-review-column.remove.r.a-mention-becomes-plain-text | decided | see legal-review-column.remove.r.a-mention-becomes-plain-text |
 | legal-review-column.discard-preview~legal-review-view.l.width-columns | legal-review-view.l.width-columns | clear | a width a person kept for the preview column | legal-review-view.r.a-removed-column-leaves-every-view | decided | see legal-review-view.r.a-removed-column-leaves-every-view |
@@ -162,7 +162,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-review-column.discard-preview.t.discarded | screen.review-table.preview-box-discard | Discarded the preview | every preview column and its answers are gone, with no Undo | legal-review-column.discard-preview.r.discard-removes-every-preview-column | yes |
-| legal-review-column.discard-preview.t.removed-the-preview | screen.review-column-menu.remove | Removed the preview of <name> | that one preview column and its answers are gone, with no Undo; the other preview columns stay | legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu | yes |
+| legal-review-column.discard-preview.t.removed-the-preview | screen.review-column-menu.remove-preview | Removed the preview of <name> | that one preview column and its answers are gone, with no Undo; the other preview columns stay | legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu | yes |
 
 ## 8. Open questions
 
@@ -183,7 +183,7 @@ answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh C
 ```question
 id: q.legal-review-column-discard-while-the-5-are-read
 blocks: [legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu]
-ask: While a preview's 5 rows are still being read, are × on the card and Remove on the column's menu off, as Discard is?
+ask: While a preview's 5 rows are still being read, are × on the card and Delete column on the column's menu off, as Discard is?
 options: [yes: every way to discard a preview is off until its 5 rows are read (recommended) | no: × and Remove stop the preview's reading and take the column out at once]
 recommended: yes: every way to discard a preview is off until its 5 rows are read
 default_if_no_answer: yes: every way to discard a preview is off until its 5 rows are read

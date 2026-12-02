@@ -44,10 +44,11 @@ uses: [legal-review-answer.f.waiting-reading, legal-review-answer.f.value, legal
 cases: []
 states: [legal-review-answer.s.verified, legal-review-answer.s.not-yet-verified]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-answer.accept-rerun.x.grace-accepts-1-apr]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "a re-run that differs from a verified answer still offers Accept ✓ / Reject ✕"
   - pm:request-2026-11-30-review-tables.md "- **Accept** (who may edit the answer): the new reading becomes the answer, **Not yet verified**, with its own reasoning; "
   - pm:request-2026-11-30-review-tables.md " with Undo follows. **Reject**: the answer stays; the new reading is dropped."
 ```
@@ -91,7 +92,7 @@ then:
   - the answer reads 1 Apr 2027 with the new reading's reasoning, Not yet verified; Accept and Reject are gone
   - Answer updated shows with Undo; History's newest line reads You accepted the re-run 1 Apr 2027 in place of 1 Mar 2027
   - Pylon's Notice deadline gets the Needs review mark
-  - read back: Matt reloads the table; the cell shows 1 Apr 2027 with no Verified mark, and the progress line counts one fewer verified
+  - read back: Matt reloads the table; the cell shows 1 Apr 2027 with no Verified mark, and the footer counts one fewer verified
 proof: none
 ```
 

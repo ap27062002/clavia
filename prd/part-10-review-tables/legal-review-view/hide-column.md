@@ -25,7 +25,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Anyone who may see a table picks **Hide** in a column's menu. The column leaves that person's grid
+Anyone who may see a table picks **Hide column** in a column's menu. The column leaves that person's grid
 only; its answers are kept and everyone else still sees it. The toolbar then shows **N hidden
 columns**, from which it is shown again (legal-review-view.show-column). "Column hidden. Show it again
 from the toolbar." follows with Undo. Hiding by chat is legal-review-view.change-from-chat. Nothing of
@@ -34,7 +34,7 @@ it is built (`ours: no-code-yet`).
 ## 2. Rules
 
 #### legal-review-view.hide-column.r.hidden-for-this-person-only · Hide takes the column out of this person's grid only
-**When** a person picks Hide in a column's menu, **the system shall** take that column out of their grid only, keep its answers, show N hidden columns on their toolbar, and say legal-review-view.hide-column.t.column-hidden with Undo, which shows the column again.
+**When** a person picks Hide column in a column's menu, **the system shall** take that column out of their grid only, keep its answers, show N hidden columns on their toolbar, and say legal-review-view.hide-column.t.column-hidden with Undo, which shows the column again.
 
 ```rule
 id: legal-review-view.hide-column.r.hidden-for-this-person-only
@@ -43,10 +43,11 @@ uses: [legal-review-view.f.hidden-columns]
 cases: [time]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-view.hide-column.x.grace-hides-governing-law]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "Column menu: Edit question, Run again, Verify all in this column, Sort A to Z, Sort Z to A, Clear sort, Filter by this column, Hide column, Delete column."
   - pm:request-2026-11-30-review-tables.md "**Hide:** for this person only."
   - pm:request-2026-11-30-review-tables.md "Column hidden. Show it again from the toolbar."
 ```
@@ -55,7 +56,7 @@ Undo is a second call that shows the column (legal-review-view.show-column), as 
 Hide is (legal-review-view.change-from-chat.r.everyone-chat-change-only-asker-view).
 
 #### legal-review-view.hide-column.r.a-hidden-column-is-left-out-of-counts-not-filters · A hidden column still filters, but leaves the counts and the export
-**While** a column is hidden for a person, **the system shall** still offer it as a filter field and apply their rules on it, but leave its answers out of their Cell status matches, their progress line's counts and their export.
+**While** a column is hidden for a person, **the system shall** still offer it as a filter field and apply their rules on it, but leave its answers out of their Cell status matches, their footer's counts and their export.
 
 ```rule
 id: legal-review-view.hide-column.r.a-hidden-column-is-left-out-of-counts-not-filters
@@ -103,10 +104,10 @@ case: time
 states: []
 given:
   - Grace's grid of "Supplier renewals" shows Renewal date, Notice period and Governing law; Governing law has 3 answers that need review
-when: Grace picks Hide in Governing law's menu
+when: Grace picks Hide column in Governing law's menu
 then:
   - Governing law leaves her grid; "Column hidden. Show it again from the toolbar." shows with Undo; the toolbar reads 1 hidden column
-  - her progress line no longer counts its answers; Governing law is still a field in her filter builder
+  - her footer no longer counts its answers; Governing law is still a field in her filter builder
   - Matt still sees Governing law
   - read back: Grace opens the table the next day and Governing law is still hidden for her; pressing Undo at once would have shown it again
 proof: none

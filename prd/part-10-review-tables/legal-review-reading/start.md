@@ -27,7 +27,7 @@ old_ids: []
 ## 1. What it does
 Every add, preview, run and re-run of a review table starts a reading: a new column or new rows, a preview on
 5 documents and its run, a re-run of a column, a row, ticked rows or one answer, the re-run an instruction
-offers, Update on changed files, a better copy of an unreadable file, a duplicated table, and Read the other N
+offers, Sync on changed files, a better copy of an unreadable file, a duplicated table, and Read the other N
 after a Stop. The kind of reading says which (kind.legal-review-reading). This page is what every reading does
 whatever started it: it is made, waits while another reading of the same table runs, shows its progress to
 everyone on the table, reads each cell, and ends Done, or Stopped (legal-review-reading.stop).
@@ -329,7 +329,7 @@ states: [legal-review-reading.s.running, legal-review-reading.s.waiting]
 given:
   - Matt's reading of Notice deadline on Supplier renewals is at 20 of 54
   - a reading of the table Customer DPAs is running too
-when: Grace presses Re-run column on Liability cap of Supplier renewals, then Matt re-runs the Brightline row
+when: Grace presses Run again on Liability cap of Supplier renewals, then Matt re-runs the Brightline row
 then:
   - Grace's re-run waits and says Waiting for the current reading to finish; Matt's re-run of the row waits after it
   - the Customer DPAs reading goes on as before
@@ -428,7 +428,7 @@ None: legal-review-reading has no reach row (its section 5).
 id: q.legal-review-reading-model-and-cost
 blocks: [legal-review-reading.start.r.each-cell-is-read-by-the-model]
 ask: Which model reads a review table's cells, and what may one reading cost at most? A table may hold 10,000 documents and 100 columns.
-options: [the model the app's chat uses, with a cost ceiling per reading on the goals page, set from the reading feature's load and cost answer (recommended) | a smaller model for Date, Number and Pick list columns and the chat's model for Free text and Clause text, under the same ceiling | no ceiling: every reading runs to the end whatever it costs]
+options: [the model the app's chat uses, with a cost ceiling per reading on the goals page, set from the reading feature's load and cost answer (recommended) | a smaller model for Date, Number, Single select, Multi-select and Yes / No columns and the chat's model for Free text, under the same ceiling | no ceiling: every reading runs to the end whatever it costs]
 recommended: the model the app's chat uses, with a cost ceiling per reading on the goals page, set from the reading feature's load and cost answer
 default_if_no_answer: wait
 door: one-way

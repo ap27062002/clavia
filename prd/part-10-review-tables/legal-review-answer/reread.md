@@ -26,7 +26,7 @@ old_ids: []
 
 ## 1. What it does
 A re-run is the only way a new reading of an answer is made. A reading of a re-run kind (legal-review-reading.start:
-a changed prompt, type or options, Re-run column, Re-run row, Re-run on the selection bar, Update on changed files,
+a changed prompt, type or options, Run again on the column's menu, Re-run row, Re-run on the selection bar, Sync on changed files (dec.2026-12-02.sync-replaces-the-watched-folder-bar),
 a re-run accepted after an instruction changes) or Re-run on one answer (legal-review-answer.rerun-one) starts this
 action for each cell that already holds an answer. Clavia reads the row's file again as it reads any answer
 (conv.review-reading) and compares. The same answer stays as it is. A different answer replaces one that was not
@@ -138,7 +138,7 @@ A waiting reading writes no History line until someone chooses: Accept writes ac
 reads differently again puts its own reading in the place of the one waiting.
 
 #### legal-review-answer.reread.r.re-read-the-verified-ones-too-replaces-them · Re-read the verified ones too replaces them outright
-**While** the reading was started with Re-read the N verified answers too ticked in Edit column, or the same asked in the chat (legal-review-reading.f.reread-verified), **when** a Verified answer of that column is read again, **the system shall** replace the answer outright with the new reading, its reasoning and citations, whether it reads the same or differently, and set it Not yet verified with no one recorded as having verified it; legal-review-answer.reread.r.the-same-answer-keeps-its-state does not keep such an answer Verified. Which outcome line a replaced answer shows, and whether Undo follows, is legal-review-answer.reread.r.a-replaced-verified-answers-outcome-line.
+**While** the reading was started with Re-read the N verified answers too ticked in Edit question, or the same asked in the chat (legal-review-reading.f.reread-verified), **when** a Verified answer of that column is read again, **the system shall** replace the answer outright with the new reading, its reasoning and citations, whether it reads the same or differently, and set it Not yet verified with no one recorded as having verified it; legal-review-answer.reread.r.the-same-answer-keeps-its-state does not keep such an answer Verified. Which outcome line a replaced answer shows, and whether Undo follows, is legal-review-answer.reread.r.a-replaced-verified-answers-outcome-line.
 
 ```rule
 id: legal-review-answer.reread.r.re-read-the-verified-ones-too-replaces-them
@@ -277,7 +277,7 @@ states: [legal-review-reading.s.running, legal-review-answer.s.not-yet-verified,
 given:
   - Supplier renewals' Renewal date column: Pylon MSA reads 1 Mar 2027, Not yet verified; Quill reads 15 Apr 2027, Flagged by Matt, not edited; Ridge DPA reads 30 Jun 2027, Not yet verified
   - Notice deadline mentions @Renewal date; Quill's Notice deadline is Not yet verified
-when: Matt presses Re-run column on Renewal date, and the new readings are 1 Mar 2027 for Pylon, 15 May 2027 for Quill and 30 Jun 2027 for Ridge
+when: Matt presses Run again on Renewal date's menu, and the new readings are 1 Mar 2027 for Pylon, 15 May 2027 for Quill and 30 Jun 2027 for Ridge
 then:
   - Pylon and Ridge keep their answers and states; their cards show Answer remains same; History reads Clavia re-ran it: same answer
   - Quill now reads 15 May 2027 with its new reasoning, still Flagged by Matt, with Needs review; its card shows Answer updated with Undo; History reads Clavia re-ran it: now reads 15 May 2027
@@ -309,7 +309,7 @@ case: n/a: verified answers replaced outright
 states: [legal-review-answer.s.verified, legal-review-answer.s.not-yet-verified]
 given:
   - Pylon MSA's Renewal date reads 1 Mar 2027, Verified by Grace
-when: Grace changes the column's prompt in Edit column, ticks Re-read the 1 verified answers too, presses Save and re-run, and the new reading is 1 Apr 2027
+when: Grace changes the column's prompt in Edit question, ticks Re-read the 1 verified answers too, presses Save and re-run, and the new reading is 1 Apr 2027
 then:
   - the answer reads 1 Apr 2027, Not yet verified, with no one recorded as having verified it
   - its card shows Answer updated with Undo, and Undo puts back 1 Mar 2027, Verified by Grace
@@ -328,7 +328,7 @@ when: Grace changes the column's prompt, ticks Re-read the 12 verified answers t
 then:
   - all 12 are Not yet verified, with no one recorded as having verified them: the 10 keep their dates, the 2 take the new dates
   - the 10 show Answer remains same with no Undo, and the 2 show Answer updated with Undo
-  - read back: Grace reloads the table; the progress line counts none of the 12 as verified
+  - read back: Grace reloads the table; the footer counts none of the 12 as verified
 proof: none
 ```
 

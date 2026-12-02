@@ -9,7 +9,7 @@ parent: none
 held_by: []
 runs: no
 status: draft
-old_ids: [legal-review-table.r.only-legal-people-and-teams-can-be-added -> legal-review-table.r.only-legal-people-can-be-added]
+old_ids: [legal-review-table.r.only-legal-people-and-teams-can-be-added -> legal-review-table.r.only-legal-people-can-be-added, legal-review-table.r.vault-reads-as-the-repository -> legal-review-table.r.documents-come-from-the-repository-and-the-vault-is-later]
 ---
 
 # Review table
@@ -40,15 +40,16 @@ q.legal-review-table-store; each `stored as` below names the planned key only.
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| legal-review-table.f.name | Name | planned `name` | text | yes | no | n/a: words, not an id | the table's name, up to 100 characters; names need not be unique (legal-review-table.r.table-name-100-characters-empty-name, legal-review-table.r.names-need-not-unique-clavia-names). Set when the table is made, by Clavia in a fixed order (legal-review-table.r.clavia-names-the-table-in-this-order), or as "<name> (copy)" by legal-review-table.duplicate; changed after by legal-review-table.rename, from the pencil or the chat, by whoever legal-review-table.c.may-rename-duplicate-and-save holds for. Shown on the list, in the header (in full on hover), in the table switcher and on the table card in the chat | pm:request-2026-11-30-review-tables.md "Has a **name**, an **owner**, a **status** (Active or Archived)" · pm:request-2026-11-30-review-tables.md "A table's name is up to 100 characters. An empty name keeps the old one." |
-| legal-review-table.f.owner | Owner | planned `ownerId` | id | yes | yes | legal-review-table.l.owner | the person who made the table: whoever asked for it (legal-review-table.r.the-person-who-asked-owns-it), or whoever duplicated it. Written once by the three start actions (legal-review-table.start-from-sent-documents, .start-from-found-documents, .start-from-a-template) and legal-review-table.duplicate, and by no other action: the owner never changes (legal-review-table.r.the-owner-never-changes). Decides who may archive, restore and delete (legal-review-table.c.is-owner). Marked personal: it names a person | pm:request-2026-11-30-review-tables.md "The person who made the table. The owner never changes." · pm:request-2026-11-30-review-tables.md "The person who asked owns it." |
+| legal-review-table.f.name | Name | planned `name` | text | yes | no | n/a: words, not an id | the table's name, up to 100 characters; names need not be unique (legal-review-table.r.table-name-100-characters-empty-name, legal-review-table.r.names-need-not-unique-clavia-names). Set when the table is made, by Clavia in a fixed order (legal-review-table.r.clavia-names-the-table-in-this-order), or as "<name> (copy)" by legal-review-table.duplicate; changed after by legal-review-table.rename, from the pencil or the chat, by whoever legal-review-table.c.may-rename-duplicate-and-save holds for. Shown on the list, in the header (in full on hover) and on the table card in the chat; there is no table switcher (dec.2026-12-02.no-table-switcher) | pm:request-2026-11-30-review-tables.md "Has a **name**, an **owner**, a **status** (Active or Archived)" · pm:request-2026-11-30-review-tables.md "A table's name is up to 100 characters. An empty name keeps the old one." |
+| legal-review-table.f.owner | Owner | planned `ownerId` | id | yes | yes | legal-review-table.l.owner | the person who made the table: whoever asked for it (legal-review-table.r.the-person-who-asked-owns-it), or whoever duplicated it. Written once by the four start actions (legal-review-table.start-from-sent-documents, .start-from-found-documents, .start-from-a-question, .start-from-a-template) and legal-review-table.duplicate, and by no other action: the owner never changes (legal-review-table.r.the-owner-never-changes). Decides who may archive, restore and delete (legal-review-table.c.is-owner). Marked personal: it names a person | pm:request-2026-11-30-review-tables.md "The person who made the table. The owner never changes." · pm:request-2026-11-30-review-tables.md "The person who asked owns it." |
 | legal-review-table.f.status | Status | planned `status` | choice: active, archived | yes | no | n/a: a choice, not an id | where the table stands: one of the two states in section 3. Set to active when a table is made or duplicated (legal-review-table.r.a-new-table-is-active-and-there-is-no-draft); changed by legal-review-table.archive (to archived) and legal-review-table.restore (to active), by the owner or a Legal Admin only (legal-review-table.c.may-archive-and-delete). A deleted table is gone, not a status. Shown in the list's Status column and read by the status view | pm:request-2026-11-30-review-tables.md "Has a **name**, an **owner**, a **status** (Active or Archived)" · pm:request-2026-11-30-review-tables.md "A new table is Active." |
-| legal-review-table.f.chat | Chat | planned `chatId` | id | yes | no | legal-review-table.l.chat | the one chat the table lives beside, shared by its people (legal-review-table.r.lives-beside-chat-table-chat-shared). Written once when the table is made in a chat: the chat it was asked in, or the new chat Send opens from the Create page; a duplicate opens beside a new chat (legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns). One chat may hold several tables (legal-review-chat.f.tables). No action moves a table to another chat; when its chat is deleted from History, the table keeps working and the next Edit with Chat writes the new chat here (legal-review-table.r.a-deleted-chat-leaves-the-table-working) | pm:request-2026-11-30-review-tables.md "Lives beside **one chat**, the table's chat, shared by the people on the table (B5). A chat can hold several tables (10.5)." |
+| legal-review-table.f.chat | Chat | planned `chatId` | id | yes | no | legal-review-table.l.chat | the one chat the table lives beside, shared by its people (legal-review-table.r.lives-beside-chat-table-chat-shared). Written once when the table is made in a chat: the chat it was asked in, or the new chat Send opens from the Create page (or from the Start in chat page); a duplicate opens beside a new chat (legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns). One chat may hold several tables (legal-review-chat.f.tables). No action moves a table to another chat; when its chat is deleted from History, the table keeps working and the next Edit with Chat writes the new chat here (legal-review-table.r.a-deleted-chat-leaves-the-table-working) | pm:request-2026-11-30-review-tables.md "Lives beside **one chat**, the table's chat, shared by the people on the table (B5). A chat can hold several tables (10.5)." |
 | legal-review-table.f.people | People | planned `people` | list | no | yes | n/a: each item is a Legal person and a role (edit, review or view, kind.legal-review-share-role); the ids are the link legal-review-table.l.people | the Legal people the table is shared with, each with a role on the table: Edit, Review or View (kinds-legal-review-share-role.md). The owner and Legal Admins are not items of it: their roles come from legal-review-table.c.is-owner and legal-review-table.c.is-legal-admin. Written by legal-review-table.share (add, change role, remove access), by legal-review-row.assign when it gives a person Review, and by legal-review-row.assign-from-chat. Only Legal people may be items, never a team (legal-review-table.r.only-legal-people-can-be-added). Read by every legal-review-table.c.may-* and by the list (legal-review-table.r.who-sees-which-tables-on-the-list). A duplicate carries none of it. Marked personal: it names people | pm:request-2026-11-30-review-tables.md "its **people** (Share, 25)" · pm:request-2026-11-30-review-tables.md "Two things decide what a person can do: their **side and level**" |
 | legal-review-table.f.general-access | General access | planned `generalAccess` | choice: restricted, everyone-in-legal | yes | no | n/a: a choice, not an id | who else may open the table: restricted (the default: only the people above) or everyone-in-legal (every Legal person may view it, as View). Set to restricted when a table is made; changed by legal-review-table.share on Done (legal-review-table.share.r.general-access). Read by legal-review-table.c.may-see | pm:request-2026-11-30-review-tables.md "Only the people above can open it" · pm:request-2026-11-30-review-tables.md "Every Legal person can view it" |
 | legal-review-table.f.instructions | Instructions | not stored on the table: each instruction stores this table's id | list | no | no | n/a: each item is a legal-review-instruction, which stores this table's id; the table stores none of theirs | the table's standing rules, set, listed, changed and removed only in the chat (legal-review-instruction.save, .change, .remove). They apply to columns added or re-run afterwards. Copied by legal-review-table.duplicate; a template saved from the table keeps none of them (dec.2026-11-30.a-review-template-holds-only-its-columns) | pm:request-2026-11-30-review-tables.md "its **instructions** (standing rules set in the chat, 15.9)" |
-| legal-review-table.f.templates-used | Templates used | planned `templatesUsed` | list | no | no | n/a: each item is a review-table template id; the ids are the link legal-review-table.l.templates-used | the review-table templates whose columns were added to this table, at the start (legal-review-table.start-from-a-template) or from the toolbar's Add template (legal-review-column.add-from-templates), which writes it. Read by the template picker in the table: a template already used shows Added and can't be ticked (legal-review-column.add-from-templates.r.a-template-already-used-shows-added). A duplicate keeps it (legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders) | pm:request-2026-11-30-review-tables.md "A template already used in this table shows" |
-| legal-review-table.f.created-on | Created | planned `createdOn` | date | yes | no | n/a: a timestamp, not an id | when the table was made. Written once by the three start actions and legal-review-table.duplicate. Read by the sort that puts a table just made where it belongs and by nothing on screen | pm:request-2026-11-30-review-tables.md "A table just made (by Create, Duplicate or an Undo) is highlighted once." |
+| legal-review-table.f.templates-used | Templates used | planned `templatesUsed` | list | no | no | n/a: each item is a review-table template id; the ids are the link legal-review-table.l.templates-used | the review-table templates whose columns were added to this table, at the start (legal-review-table.start-from-a-template) or from the toolbar's Add columns › From a template (legal-review-column.add-from-templates), which writes it. Read by the template picker in the table, where a field already in the table says Already in the table (legal-review-column.add-from-templates; dec.2026-12-02.templates-are-picked-field-by-field). A duplicate keeps it (legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders) | pm:request-2026-11-30-review-tables.md "A template already used in this table shows" |
+| legal-review-table.f.created-on | Created | planned `createdOn` | date | yes | no | n/a: a timestamp, not an id | when the table was made. Written once by the four start actions and legal-review-table.duplicate. Read by the sort that puts a table just made where it belongs and by nothing on screen | pm:request-2026-11-30-review-tables.md "A table just made (by Create, Duplicate or an Undo) is highlighted once." |
+| legal-review-table.f.sources | Source | planned `sources`, stored on the table (dec.2026-12-02.the-ways-in-are-kept-on-the-table) | list | no | no | n/a: each item is a way documents were brought in (kind.legal-review-source), not an id | every way the table's documents were brought in, in the order each was first used, shown in the list's Source column (legal-review-table.r.the-source-column-lists-every-way). Each add of rows that uses a way not yet listed adds it at the end; a way stays listed even when every row it brought in is removed, and a duplicate copies the list (dec.2026-12-02.the-ways-in-are-kept-on-the-table) | pm:request-2026-12-02-review-tables-new-design.md "It lists every way the table's documents were brought in, in the order first used, for example " · pm:request-2026-12-02-review-tables-new-design.md "stored on the table. A way is added at the end the first time it brings a row in, and stays listed even when its rows are all removed. A duplicate copies the list." |
 | legal-review-table.f.last-updated | Last updated | planned `lastUpdated` | date | yes | no | n/a: a timestamp, not an id | when anyone last changed anything in the table: documents, columns, answers, review states, comments (legal-review-table.r.last-updated-moves-on-any-change). Set when the table is made; moved by every action of this part that writes the table or a row, column, answer or comment of it. A list column, in the Templates list's date words (legal-review-table.r.dates-in-the-list), the list's default sort (legal-review-table.r.default-last-updated-newest-first) and the only + Add filter field (legal-review-table.r.last-updated-buckets-and-the-custom-range) | pm:request-2026-11-30-review-tables.md "When anyone last changed anything in the table (documents, columns, answers, review states, comments)" |
 
 ## 3. States
@@ -57,7 +58,7 @@ A deleted table is gone; its link and its place in its chat say so (legal-review
 
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| legal-review-table.s.active | Active | in use: everyone on the table sees it and may change it by their role | `status = active` | legal-review-table.start-from-sent-documents, legal-review-table.start-from-found-documents, legal-review-table.start-from-a-template and legal-review-table.duplicate (a new table is Active); legal-review-table.restore, from Archived | legal-review-table.archive, to Archived; legal-review-table.delete | no | pm:request-2026-11-30-review-tables.md "A new table is Active." |
+| legal-review-table.s.active | Active | in use: everyone on the table sees it and may change it by their role | `status = active` | legal-review-table.start-from-sent-documents, legal-review-table.start-from-found-documents, legal-review-table.start-from-a-question, legal-review-table.start-from-a-template and legal-review-table.duplicate (a new table is Active); legal-review-table.restore, from Archived | legal-review-table.archive, to Archived; legal-review-table.delete | no | pm:request-2026-11-30-review-tables.md "A new table is Active." |
 | legal-review-table.s.archived | Archived | kept for the record: only the owner and Legal Admins see and open it, read only for them too; its folders are not watched; it is not duplicated until it is restored | `status = archived` | legal-review-table.archive, from Active | legal-review-table.restore, to Active; legal-review-table.delete | no | pm:request-2026-11-30-review-tables.md "No — read only for them too" |
 
 ## 4. Part-way states
@@ -87,7 +88,7 @@ none of theirs. A role is one of three fixed values (kind.legal-review-share-rol
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Archive a review table](../../answers/legal-review-table-archive.md), [Delete a review table for good](../../answers/legal-review-table-delete.md), [Duplicate a review table](../../answers/legal-review-table-duplicate.md), [Email a large export when it is ready](../../answers/legal-review-table-email-export.md), [Export a review table to Excel, CSV or a PDF report](../../answers/legal-review-table-export.md), [Rename a review table](../../answers/legal-review-table-rename.md), [Restore an archived review table](../../answers/legal-review-table-restore.md), [Read words as a Repository search and say what is found](../../answers/legal-review-table-search-for-documents.md), [Share a review table and set who may do what](../../answers/legal-review-table-share.md), [Search the Repository and put what is found in a review table](../../answers/legal-review-table-start-from-a-search.md), [Start a review table from one or more templates](../../answers/legal-review-table-start-from-a-template.md), [Put the documents a search found in a review table, from the question card](../../answers/legal-review-table-start-from-found-documents.md), [Make a review table from documents sent in the chat](../../answers/legal-review-table-start-from-sent-documents.md), [Tell the people newly added to a review table](../../answers/legal-review-table-tell-new-people.md).
+**What happens when someone acts on it:** [Archive a review table](../../answers/legal-review-table-archive.md), [Delete a review table for good](../../answers/legal-review-table-delete.md), [Duplicate a review table](../../answers/legal-review-table-duplicate.md), [Email a large export when it is ready](../../answers/legal-review-table-email-export.md), [Export a review table to Excel, CSV or a PDF report](../../answers/legal-review-table-export.md), [Rename a review table](../../answers/legal-review-table-rename.md), [Restore an archived review table](../../answers/legal-review-table-restore.md), [Read words as a Repository search and say what is found](../../answers/legal-review-table-search-for-documents.md), [Share a review table and set who may do what](../../answers/legal-review-table-share.md), [Make a review table from a question, from the Start in chat page](../../answers/legal-review-table-start-from-a-question.md), [Search the Repository and put what is found in a review table](../../answers/legal-review-table-start-from-a-search.md), [Start a review table from one or more templates](../../answers/legal-review-table-start-from-a-template.md), [Put the documents a search found in a review table, from the question card](../../answers/legal-review-table-start-from-found-documents.md), [Make a review table from documents sent in the chat](../../answers/legal-review-table-start-from-sent-documents.md), [Tell the people newly added to a review table](../../answers/legal-review-table-tell-new-people.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
@@ -106,27 +107,27 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
-| legal-review-chat.open-a-table (Open a review table beside its chat, from the list, a link, History, the card or the switcher) | canvas.l.review-table | keep | the canvas shows the new table in the place of the old one; neither table is changed | legal-review-chat.open-a-table.r.chat-can-hold-several-tables-made | [open](../../answers/legal-review-chat-open-a-table.md) |
-| legal-review-chat.open-a-table (Open a review table beside its chat, from the list, a link, History, the card or the switcher) | legal-review-chat.l.open-table | keep | the table that was open is not changed; only which table is open beside the chat changes | legal-review-chat.open-a-table.r.table-opens-beside-chat-chat-left | [open](../../answers/legal-review-chat-open-a-table.md) |
-| legal-review-column.add-from-templates (Add a review-table template's columns to a table) | legal-review-table.l.templates-used | keep | the template itself is not changed; the table now names it, so its picker shows it as Added | legal-review-column.add-from-templates.r.a-template-already-used-shows-added | [open](../../answers/legal-review-column-add-from-templates.md) |
+| legal-review-chat.open-a-table (Open a review table beside its chat, from the list, a link, History or its card) | canvas.l.review-table | keep | the canvas shows the new table in the place of the old one; neither table is changed | legal-review-chat.open-a-table.r.chat-can-hold-several-tables-made | [open](../../answers/legal-review-chat-open-a-table.md) |
+| legal-review-chat.open-a-table (Open a review table beside its chat, from the list, a link, History or its card) | legal-review-chat.l.open-table | keep | the table that was open is not changed; only which table is open beside the chat changes | legal-review-chat.open-a-table.r.table-opens-beside-chat-chat-left | [open](../../answers/legal-review-chat-open-a-table.md) |
+| legal-review-column.add-from-templates (Add the fields picked from a review-table template to a table) | legal-review-table.l.templates-used | keep | the template itself is not changed; the table now names it, and its fields added say Already in the table in the picker | legal-review-column.add-from-templates.r.a-field-already-in-the-table-says-so | [open](../../answers/legal-review-column-add-from-templates.md) |
 | legal-review-reading.read-the-rest (Read the other N after a reading was stopped) | legal-review-reading.l.table | keep | the table itself is not changed; only the cells left unread get answers | legal-review-reading.read-the-rest.r.reads-what-the-stopped-reading-left | [open](../../answers/legal-review-reading-read-the-rest.md) |
 | legal-review-reading.rerun-after-an-instruction (Re-run the columns a new or changed instruction affects) | legal-review-reading.l.table | keep | the table and its instructions are not changed by the re-run; only the answers of the named columns change, each by its outcome | legal-review-reading.rerun-after-an-instruction.r.re-run-n-columns-reads-them-again | [open](../../answers/legal-review-reading-rerun-after-an-instruction.md) |
 | legal-review-reading.rerun-from-chat (Ask Clavia in the table's chat to re-run a column, a row or one answer) | legal-review-reading.l.table | keep | the table itself is not changed; its answers change only by each answer's outcome | legal-review-reading.rerun-from-chat.r.outcomes-same-answer-stays-changed-unverified | [open](../../answers/legal-review-reading-rerun-from-chat.md) |
 | legal-review-reading.rerun (Re-run a column, a row or the ticked rows of a review table) | legal-review-reading.l.table | keep | the table itself is not changed; its answers change only by each answer's outcome (legal-review-answer.reread) | legal-review-reading.rerun.r.rerun-column-reads-every-answer-of-the-column | [open](../../answers/legal-review-reading-rerun.md) |
 | legal-review-reading.start (A reading of a review table starts, waits its turn, shows its progress and ends) | legal-review-reading.l.table | keep | the table is not changed by the reading itself; its cells change through legal-review-answer.read and legal-review-answer.reread | legal-review-reading.start.r.makes-a-reading-for-what-started-it | [open](../../answers/legal-review-reading-start.md) |
 | legal-review-reading.stop (Stop a reading of a review table, keeping what was read) | legal-review-reading.l.table | keep | the table keeps every answer read so far; the next waiting reading of it runs | legal-review-reading.stop.r.stop-keeps-what-was-read | [open](../../answers/legal-review-reading-stop.md) |
-| legal-review-reading.update-changed-files (Update a review table with the new versions of changed files in its watched folders) | legal-review-reading.l.table | keep | the table itself is not changed; only the rows of the changed files and their answers are | legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun | [open](../../answers/legal-review-reading-update-changed-files.md) |
+| legal-review-reading.update-changed-files (Read again the changed files of a review table's watched folders, on Sync) | legal-review-reading.l.table | keep | the table itself is not changed; only the rows of the changed files and their answers are | legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun | [open](../../answers/legal-review-reading-update-changed-files.md) |
 | legal-review-row.add-as-rows (Make rows of the documents added to a review table, and read them) | legal-review-row.l.table | keep | the table gains rows at its end; its name, columns, people and other rows stay; its Last updated moves (legal-review-table.r.last-updated-moves-on-any-change) | legal-review-row.add-as-rows.r.documents-become-rows-end-table | [open](../../answers/legal-review-row-add-as-rows.md) |
-| legal-review-row.add-from-a-folder-service (Add files or a folder to a review table from SharePoint or Google Drive) | legal-review-row.l.table | keep | the table gains rows at its end; its other rows, columns and people stay | legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker | [open](../../answers/legal-review-row-add-from-a-folder-service.md) |
-| legal-review-row.add-from-a-folder-service (Add files or a folder to a review table from SharePoint or Google Drive) | legal-review-watched-folder.l.table | keep | the table gains a watched folder; what is in SharePoint or Google Drive is not changed | legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched | [open](../../answers/legal-review-row-add-from-a-folder-service.md) |
+| legal-review-row.add-from-a-folder-service (Add files or a folder to a review table from SharePoint, Google Drive, OneDrive or Dropbox) | legal-review-row.l.table | keep | the table gains rows at its end; its other rows, columns and people stay | legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker | [open](../../answers/legal-review-row-add-from-a-folder-service.md) |
+| legal-review-row.add-from-a-folder-service (Add files or a folder to a review table from SharePoint, Google Drive, OneDrive or Dropbox) | legal-review-watched-folder.l.table | keep | the table gains a watched folder; what is in SharePoint, Google Drive, OneDrive or Dropbox is not changed | legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched | [open](../../answers/legal-review-row-add-from-a-folder-service.md) |
 | legal-review-row.add-from-chat (Add documents to a review table by asking Clavia in its chat) | legal-review-row.l.table | keep | the table open beside the chat gains rows at its end; nothing else of it changes | legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them | [open](../../answers/legal-review-row-add-from-chat.md) |
 | legal-review-row.add-from-watched-folders (Add the new files of a table's watched folders, and read them) | legal-review-row.l.table | keep | the table gains rows at its end; its other rows, columns and people stay | legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column | [open](../../answers/legal-review-row-add-from-watched-folders.md) |
 | legal-review-row.remove-from-chat (Remove documents from a review table by asking Clavia in its chat) | legal-review-row.l.table | keep | the table stays, with its other rows and columns | legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo | [open](../../answers/legal-review-row-remove-from-chat.md) |
-| legal-review-row.remove (Remove documents from a review table) | legal-review-row.l.table | keep | the table stays, with its other rows and its columns; its Last updated moves | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | [open](../../answers/legal-review-row-remove.md) |
+| legal-review-row.remove (Remove documents from a review table) | legal-review-row.l.table | keep | the table stays, with its other rows and its columns; its Last updated moves | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | [open](../../answers/legal-review-row-remove.md) |
 | legal-review-row.upload-a-better-copy (Upload a better copy of a review table document Clavia could not read) | legal-review-row.l.table | keep | the table keeps its rows and columns; only this row's file and answers change | legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text | [open](../../answers/legal-review-row-upload-a-better-copy.md) |
 | legal-review-view.set-wrap (Turn Wrap text on or off for a review table, for yourself) | legal-review-view.l.table | keep | the table and its answers are not changed; only this person's view of it wraps or not | legal-review-view.set-wrap.r.wrap-is-each-persons-own | [open](../../answers/legal-review-view-set-wrap.md) |
 | legal-review-row.add-as-rows (Make rows of the documents added to a review table, and read them) | legal-review-row.s.assigned | keep | people's assigned rows stay theirs; the new rows are nobody's until assigned | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified | [open](../../answers/legal-review-row-add-as-rows.md) |
-| legal-review-row.add-from-a-folder-service (Add files or a folder to a review table from SharePoint or Google Drive) | legal-review-row.s.assigned | keep | assigned rows stay their people's; the new rows are nobody's until assigned | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified | [open](../../answers/legal-review-row-add-from-a-folder-service.md) |
+| legal-review-row.add-from-a-folder-service (Add files or a folder to a review table from SharePoint, Google Drive, OneDrive or Dropbox) | legal-review-row.s.assigned | keep | assigned rows stay their people's; the new rows are nobody's until assigned | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified | [open](../../answers/legal-review-row-add-from-a-folder-service.md) |
 | legal-review-row.add-from-chat (Add documents to a review table by asking Clavia in its chat) | legal-review-row.s.assigned | keep | assigned rows stay their people's; the new rows are nobody's until assigned | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified | [open](../../answers/legal-review-row-add-from-chat.md) |
 | legal-review-row.add-from-watched-folders (Add the new files of a table's watched folders, and read them) | legal-review-row.s.assigned | keep | assigned rows stay their people's; the new rows are nobody's until assigned | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified | [open](../../answers/legal-review-row-add-from-watched-folders.md) |
 | legal-review-row.assign-from-chat (Assign or unassign review table rows by asking Clavia in its chat) | legal-review-row.s.assigned | clear | a listed row's earlier assignee loses it, keeping their work on it | legal-review-row.assign-from-chat.r.assign-on-the-card-assigns-as-the-menu-does | [open](../../answers/legal-review-row-assign-from-chat.md) |
@@ -159,6 +160,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Comment on an answer of a review table, and @mention people (`legal-review-comment.add`) | legal-review-table.share | [open](../../answers/legal-review-table-share.md) |
 | the action Assign review table rows to a person to review (`legal-review-row.assign`) | legal-review-table.share | [open](../../answers/legal-review-table-share.md) |
 | the action Assign or unassign review table rows by asking Clavia in its chat (`legal-review-row.assign-from-chat`) | legal-review-table.share | [open](../../answers/legal-review-table-share.md) |
+| the action Ask a question on the Start in chat page, which starts a table from it (`legal-review-chat.send-from-the-question-page`) | legal-review-table.start-from-a-question | [open](../../answers/legal-review-table-start-from-a-question.md) |
 | the action Send from the Create page, which opens a new chat for the table (`legal-review-chat.send-from-the-create-page`) | legal-review-table.start-from-a-search | [open](../../answers/legal-review-table-start-from-a-search.md) |
 | the action Send from the Create page, which opens a new chat for the table (`legal-review-chat.send-from-the-create-page`) | legal-review-table.start-from-a-template | [open](../../answers/legal-review-table-start-from-a-template.md) |
 | the Add these to <table>, or start a new table? — documents or a new review request in a chat that has a table; Add to <table> (Recommended), Start a new table; needed, fixed kind on Every question card Clavia asks with in Review tables (`kind.review-table-card.add-these-or-start-a-new-table`) | legal-review-table.start-from-found-documents | [open](../../answers/legal-review-table-start-from-found-documents.md) |
@@ -297,7 +299,7 @@ given:
   - Matt made "Supplier renewals" and then "NDA review" in the same chat
 when: he opens that chat
 then:
-  - both tables are in the chat's table switcher
+  - both tables' cards are in the chat, each opening its table
   - each table names that one chat as its own
 proof: none
 ```
@@ -366,6 +368,38 @@ then:
 proof: none
 ```
 
+#### legal-review-table.r.a-change-is-not-saved-as-a-new-version · A change made by chat is not saved as a new version
+**When** a change is made to a table, by chat or by hand, **the system shall** save it into the table itself (legal-review-table.r.every-change-document-added-column-added), and shall not save it as a new version of the table, say that it was, or offer a Versions list.
+
+```rule
+id: legal-review-table.r.a-change-is-not-saved-as-a-new-version
+ears: event
+uses: [legal-review-table.f.last-updated]
+cases: []
+states: []
+status: decided
+decision: dec.2026-12-02.no-table-versions
+questions: []
+examples: [legal-review-table.x.a-column-added-by-chat-is-no-version]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "**No table versions.** A change made by chat is not "
+  - pm:request-2026-12-02-review-tables-new-design.md "; there is no Versions list."
+```
+
+```example
+id: legal-review-table.x.a-column-added-by-chat-is-no-version
+rules: [legal-review-table.r.a-change-is-not-saved-as-a-new-version]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Grace asks the chat of "Supplier renewals" to add a Governing law column
+when: Clavia adds it
+then:
+  - the column is in the table, and Clavia's reply says nothing of a new version
+  - read back: Grace reloads the table; it has no Versions list and no version number
+proof: none
+```
+
 #### legal-review-table.r.a-new-table-is-active-and-there-is-no-draft · A new table is Active, and there is no Draft or Publish
 **The system shall** make every new table Active, and shall have no Draft, Published, Publish or versions of a table.
 
@@ -431,36 +465,38 @@ then:
 proof: none
 ```
 
-#### legal-review-table.r.vault-reads-as-the-repository · The Vault is the Repository in Review tables
-**The system shall** call every Vault of the design the Repository in Review tables ("Add from Repository"), and shall offer no Review a Vault and no Save to Vault or Save to Repository in this version.
+#### legal-review-table.r.documents-come-from-the-repository-and-the-vault-is-later · Documents come from the Repository; the Vault is a later, separate store
+**The system shall** let documents be added from the Repository, which holds signed documents only ("Add from Repository"), and offer no Save to Repository; **and shall** show nothing of the Vault, a later and separate store of documents of every kind that Review tables will import from and save to: no Review a Vault and no Save to Vault until the Vault exists.
 
 ```rule
-id: legal-review-table.r.vault-reads-as-the-repository
+id: legal-review-table.r.documents-come-from-the-repository-and-the-vault-is-later
 ears: ubiquitous
 uses: []
 cases: []
 states: []
 status: decided
-decision: dec.2026-11-30.vault-reads-as-the-repository
+decision: dec.2026-12-02.repository-is-import-only-and-the-vault-is-later
 questions: []
 examples: [legal-review-table.x.add-from-repository]
 sources:
-  - pm:request-2026-11-30-review-tables.md "is called **the Repository** everywhere in Review tables"
   - pm:request-2026-11-30-review-tables.md "for now instead of import from Vault, we would just have import from Repository everywhere"
-  - pm:request-2026-11-30-review-tables.md "Vault is the planned folders feature:"
+  - pm:request-2026-12-02-review-tables-new-design.md "Currently we have Repository (which only has signed docs)... in future we would also have Vault (all type of docs)..."
+  - pm:request-2026-12-02-review-tables-new-design.md "So today: add documents from the Repository, and there is no save to the Repository."
+  - pm:request-2026-12-02-review-tables-new-design.md "Save to Vault and anything else about the Vault is later work, hidden until the Vault exists."
+  - pm:request-2026-12-02-review-tables-new-design.md "**Review a Vault is hidden** until the Vault exists."
 ```
 
 ```example
 id: legal-review-table.x.add-from-repository
-rules: [legal-review-table.r.vault-reads-as-the-repository]
+rules: [legal-review-table.r.documents-come-from-the-repository-and-the-vault-is-later]
 case: n/a: an always-true rule, not a case
 states: []
 given:
   - Grace opens Add files in a table
 when: she reads the menu and the Save menu
 then:
-  - the menu says Repository and its picker is titled Add from Repository
-  - the Save menu holds Save as template only; no Vault appears
+  - the menu says Add from Repository and its picker is titled Add from Repository
+  - the Save menu holds Save as template only; no Vault appears, and New review table offers no Review a Vault
 proof: none
 ```
 
@@ -946,7 +982,7 @@ given:
   - Tom has View on a table
 when: he opens it
 then:
-  - the toolbar shows no Add files, Add columns, Add template or Assign
+  - the toolbar shows no Add files, Add columns, Assign or Sync
   - the header shows no Rename, Save or Share
 proof: none
 ```
@@ -1259,10 +1295,43 @@ rules: [legal-review-table.r.a-menu-closes-on-outside-escape-or-a-second-click]
 case: keyboard
 states: []
 given:
-  - Matt opened New Review Table and sees its three ways
+  - Matt opened New review table and sees its two ways
 when: he presses Escape
 then:
   - the menu closes and nothing opens
+proof: none
+```
+
+#### legal-review-table.r.new-review-table-offers-two-ways · New review table offers two ways: Start in chat and Start from a template
+**When** a Legal person presses New review table on the list, **the system shall** open a menu of two ways: Start in chat, which opens the question-first Start in chat page (legal-review-chat.send-from-the-question-page), and Start from a template, which opens the template picker and then the Create page (legal-review-table.start-from-a-template); it offers no Start from the Repository and no Review a Vault.
+
+```rule
+id: legal-review-table.r.new-review-table-offers-two-ways
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-12-02.new-review-table-has-two-ways
+questions: []
+examples: [legal-review-table.x.matt-sees-two-ways]
+sources:
+  - pm:request-2026-11-30-review-tables.md "the page's only primary button, for every Legal role."
+  - pm:request-2026-12-02-review-tables-new-design.md "The New review table menu has two choices: Start in chat, and Start from a template."
+  - pm:request-2026-12-02-review-tables-new-design.md "Start from the Repository goes too, because Start in chat already searches every source."
+```
+
+```example
+id: legal-review-table.x.matt-sees-two-ways
+rules: [legal-review-table.r.new-review-table-offers-two-ways]
+case: happy path
+states: []
+given:
+  - Matt, a Legal Admin, is on the Review tables list
+when: he presses New review table
+then:
+  - the menu holds Start in chat and Start from a template, and nothing else
+  - Start in chat opens the page What do you want to find out?
 proof: none
 ```
 
@@ -1577,35 +1646,89 @@ then:
 proof: none
 ```
 
-#### legal-review-table.r.watched-folder-marks-on-the-list · The Name cell shows the watched-folder marks
-**The system shall** show in the Name cell a table icon and the name, and, for people who may add documents (legal-review-table.c.may-change-documents), the watched-folder marks beside it, "N new" and "N changed", only the parts that are not zero, with the hover "New files in the folders this table uses since it was last updated".
+#### legal-review-table.r.watched-folder-marks-on-the-list · The Name cell shows the N new mark
+**The system shall** show in the Name cell a table icon and the name, and, for people who may add documents (legal-review-table.c.may-change-documents), the "N new" mark beside it when N is not zero, with the hover "New files in the folders this table uses since it was last updated"; the new files are taken in by the table's Sync (screen.review-table.sync).
 
 ```rule
 id: legal-review-table.r.watched-folder-marks-on-the-list
 ears: ubiquitous
-uses: [legal-review-watched-folder.f.new-files, legal-review-watched-folder.f.changed-files, legal-review-table.c.may-change-documents]
+uses: [legal-review-watched-folder.f.new-files, legal-review-table.c.may-change-documents]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.sync-replaces-the-watched-folder-bar
 questions: []
 examples: [legal-review-table.x.three-new-for-matt]
 sources:
   - pm:request-2026-11-30-review-tables.md "A table icon and the name. For people who may add documents (owner, Edit, Legal Admin), the watched-folder marks beside it:"
   - pm:request-2026-11-30-review-tables.md "only the parts that are not zero; hover:"
   - pm:request-2026-11-30-review-tables.md "new files in the table's watched folders"
+  - pm:request-2026-12-02-review-tables-new-design.md "The list keeps the "
+```
+
+#### legal-review-table.r.the-changed-mark-on-the-list · The list shows no changed mark
+**While** a table's watched folders hold changed files, **the system shall** show no changed mark beside its name on the list; the list shows N new only, and the changed files are read again by Sync (screen.review-table.sync).
+
+```rule
+id: legal-review-table.r.the-changed-mark-on-the-list
+ears: state
+uses: [legal-review-watched-folder.f.changed-files, legal-review-table.c.may-change-documents]
+cases: []
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-table.x.three-new-for-matt]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "The list keeps the "
+  - pm:request-2026-12-02-review-tables-new-design.md "q.legal-review-table-changed-mark-on-the-list: N new only."
+```
+
+#### legal-review-table.r.the-source-column-lists-every-way · The Source column lists every way the documents came in
+**The system shall** show in the list's Source column every way the table's documents were brought in, as stored on the table (legal-review-table.f.sources): in the order each was first used, joined by commas, each by its list name (kind.legal-review-source: Uploaded for files from the computer, Repository, SharePoint, Google Drive, OneDrive, Dropbox); a way stays listed after all its rows are removed, and the column never shows Mixed.
+
+```rule
+id: legal-review-table.r.the-source-column-lists-every-way
+ears: ubiquitous
+uses: [legal-review-table.f.sources, legal-review-row.f.source]
+cases: []
+states: []
+status: decided
+decision: dec.2026-12-02.the-source-column-is-back
+questions: []
+examples: [legal-review-table.x.uploaded-then-sharepoint]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "**The Source column is back on the list.**"
+  - pm:request-2026-12-02-review-tables-new-design.md "It lists every way the table's documents were brought in, in the order first used, for example "
+  - pm:request-2026-12-02-review-tables-new-design.md "It never says "
+  - pm:request-2026-12-02-review-tables-new-design.md "stored on the table. A way is added at the end the first time it brings a row in, and stays listed even when its rows are all removed. A duplicate copies the list."
+```
+
+```example
+id: legal-review-table.x.uploaded-then-sharepoint
+rules: [legal-review-table.r.the-source-column-lists-every-way, legal-review-table.r.every-column-heading-sorts-first-click]
+case: happy path
+states: []
+given:
+  - Grace made "Supplier renewals" from 4 files she uploaded, then added 12 files from a SharePoint folder, then 3 more uploads
+when: she opens the Review tables list
+then:
+  - its Source cell reads Uploaded, SharePoint, never Mixed
+  - read back: she clicks the Source heading; the tables order by their Source text, A to Z
+proof: none
 ```
 
 ```example
 id: legal-review-table.x.three-new-for-matt
-rules: [legal-review-table.r.watched-folder-marks-on-the-list]
+rules: [legal-review-table.r.watched-folder-marks-on-the-list, legal-review-table.r.the-changed-mark-on-the-list]
 case: who-may
 states: []
 given:
   - the table's SharePoint folder has 3 new files and no changed file; Nina has Review on it
 when: Matt and Nina open the list
 then:
-  - Matt sees "3 new" beside the name and no "changed" mark
+  - Matt sees "3 new" beside the name
   - Nina sees the name with no mark
 proof: none
 ```
@@ -1735,7 +1858,7 @@ proof: none
 ```
 
 #### legal-review-table.r.every-column-heading-sorts-first-click · Every list heading sorts
-**When** a heading of the Review Tables list is clicked, **the system shall** order the rows by that column (A→Z, dates newest first, numbers largest first), the next click turning the order round; the Status column orders Active before Archived.
+**When** a heading of the Review Tables list is clicked, **the system shall** order the rows by that column (A→Z, dates newest first, numbers largest first), the next click turning the order round; the Status column orders Active before Archived, and the Source column by its text, A→Z.
 
 ```rule
 id: legal-review-table.r.every-column-heading-sorts-first-click
@@ -1746,9 +1869,10 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-review-table.x.documents-largest-first]
+examples: [legal-review-table.x.documents-largest-first, legal-review-table.x.uploaded-then-sharepoint]
 sources:
   - pm:request-2026-11-30-review-tables.md "Every column heading sorts: first click A→Z (newest first for dates, largest first for numbers), second click reverses. Status sorts Active, Archived."
+  - pm:request-2026-12-02-review-tables-new-design.md "**The Source column is back on the list.**"
 ```
 
 ```example
@@ -2015,8 +2139,8 @@ then:
 proof: none
 ```
 
-#### legal-review-table.r.header-section-top-toolbar-section-grid · Header, toolbar, grid and progress line, from the top
-**The system shall** lay out the table screen as the header on top, then the toolbar, then the grid of rows and columns, with the progress line under it.
+#### legal-review-table.r.header-section-top-toolbar-section-grid · Header, toolbar, grid and footer, from the top
+**The system shall** lay out the table screen as the header on top, then the toolbar, then the grid of rows and columns, with the footer under it (its progress, counts and count filters: legal-review-view).
 
 ```rule
 id: legal-review-table.r.header-section-top-toolbar-section-grid
@@ -2030,6 +2154,7 @@ questions: []
 examples: [legal-review-table.x.the-order-on-screen]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Header** (section 11) on top, then the **toolbar** (section 12), then the **grid** (rows and columns), with the **progress line** under it (section 23)."
+  - pm:request-2026-12-02-review-tables-new-design.md "**The table's footer** shows:"
 ```
 
 ```example
@@ -2041,7 +2166,7 @@ given:
   - Matt opens a table
 when: he looks down the screen
 then:
-  - he sees the header, then the toolbar, then the grid, then the progress line
+  - he sees the header, then the toolbar, then the grid, then the footer
 proof: none
 ```
 
@@ -2152,6 +2277,7 @@ questions: []
 examples: [legal-review-table.x.escape-brings-the-chat-back]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Full screen** folds the chat into its narrow rail and gives the table the room; the navigation is not touched. **Exit full screen** or Escape brings the chat back."
+  - pm:request-2026-12-02-review-tables-new-design.md "Full screen and × Close table;"
 ```
 
 ```example
@@ -2184,6 +2310,7 @@ examples: [legal-review-table.x.the-card-stays-in-the-chat]
 sources:
   - pm:request-2026-11-30-review-tables.md "**× Close table** hides the table, and the chat takes the full width. The table stays on the list and in the chat (10.5)."
   - pm:request-2026-11-30-review-tables.md "10.3. View, who has no chat, goes back to the list"
+  - pm:request-2026-12-02-review-tables-new-design.md "Full screen and × Close table;"
 ```
 
 ```example
@@ -2371,6 +2498,7 @@ questions: []
 examples: [legal-review-table.x.archived-undo]
 sources:
   - pm:request-2026-11-30-review-tables.md "Messages with Undo stay 10 seconds"
+  - pm:request-2026-12-02-review-tables-new-design.md "happen at once, with an Undo message that stays 10 seconds. They no longer ask first."
 ```
 
 ```example
@@ -2426,6 +2554,7 @@ person's own sort, filters, hidden columns, wrap and widths in a table are legal
 |---|---|---|
 | create | legal-review-table.start-from-sent-documents | pm:request-2026-11-30-review-tables.md "**With documents:** Clavia makes the table, names it (B2.8) and opens it beside the chat" |
 | create | legal-review-table.start-from-found-documents | pm:request-2026-11-30-review-tables.md "**With words only:** Clavia finds the documents first, in the Repository, and asks before making the table (B2.3)." |
+| create | legal-review-table.start-from-a-question | pm:request-2026-12-02-review-tables-new-design.md "New review table › Start in chat opens a page:" |
 | create | legal-review-table.start-from-a-template | pm:request-2026-11-30-review-tables.md "**At the start:** each chosen template becomes a chip on the Create page (9.1); Send makes the table with their columns." |
 | update | legal-review-table.rename | pm:request-2026-11-30-review-tables.md "From the pencil beside the table's name, or the chat. Owner, Edit, Legal Admin." |
 | update | legal-review-table.share | pm:request-2026-11-30-review-tables.md "**Done** saves the people, roles and General access." |
@@ -2518,4 +2647,32 @@ level: edge
 who: [product]
 status: answered
 answer: pm:request-2026-11-30-review-tables.md "No, restore first": Hitansh Chandra, 2026-11-30, answering this question in chat; the second option: no, restore it first, carried into legal-review-table.duplicate.r.an-archived-table-is-restored-first (new), legal-review-table.duplicate.r.list-row-owner-edit-legal-admin, legal-review-table.c.may-rename-duplicate-and-save, legal-review-table.duplicate.k.archived
+```
+
+```question
+id: q.legal-review-table-changed-mark-on-the-list
+blocks: [legal-review-table.r.the-changed-mark-on-the-list, legal-review-watched-folder.notice-changes.t.m-changed]
+ask: Sync replaces the watched-folder bar, and the list keeps the N new mark beside a table's name. Does the list still show an N changed mark for changed files in the folders, as it did before?
+options: [no: the list shows N new only, as the request names; changed files are read again by Sync and need no mark (recommended) | yes: N new and N changed, as before, only the parts that are not zero]
+recommended: no: the list shows N new only, as the request names; changed files are read again by Sync and need no mark
+default_if_no_answer: no: the list shows N new only, as the request names; changed files are read again by Sync and need no mark
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: pm:request-2026-12-02-review-tables-new-design.md "q.legal-review-table-changed-mark-on-the-list: N new only.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, carried into legal-review-table.r.the-changed-mark-on-the-list, legal-review-watched-folder.notice-changes.t.m-changed and legal-review-chat.open-a-table.r.a-new-mark-opens-the-table-at-sync
+```
+
+```question
+id: q.legal-review-table-sources-kept
+blocks: [legal-review-table.f.sources]
+ask: The list's Source column lists every way a table's documents came in, in the order first used. The rows do not record when they were added (dec.2026-11-30.who-added-a-row-is-not-recorded), so the order needs a list kept on the table. Is that list stored, and does a way stay listed once every row it brought in is removed?
+options: [stored on the table: a way is added at the end the first time it brings a row in, and stays listed even when its rows are all removed; a duplicate copies it (recommended) | stored on the table, and a way leaves the list when its last row is removed | not stored: worked out from the rows there now, in a fixed order, Uploaded first]
+recommended: stored on the table: a way is added at the end the first time it brings a row in, and stays listed even when its rows are all removed; a duplicate copies it
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: [product]
+status: answered
+answer: pm:request-2026-12-02-review-tables-new-design.md "stored on the table. A way is added at the end the first time it brings a row in, and stays listed even when its rows are all removed. A duplicate copies the list.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, a one-way door decided as dec.2026-12-02.the-ways-in-are-kept-on-the-table, carried into legal-review-table.f.sources and legal-review-table.r.the-source-column-lists-every-way
 ```

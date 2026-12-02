@@ -9,7 +9,7 @@ who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.composer.send]
 started_by: [legal-review-chat.send-from-the-create-page]
 touches: [legal-review-table.l.chat]
-writes_fields: [legal-review-table.f.name, legal-review-table.f.owner, legal-review-table.f.status, legal-review-table.f.chat, legal-review-table.f.general-access, legal-review-table.f.people, legal-review-table.f.created-on, legal-review-table.f.last-updated]
+writes_fields: [legal-review-table.f.name, legal-review-table.f.owner, legal-review-table.f.status, legal-review-table.f.chat, legal-review-table.f.general-access, legal-review-table.f.people, legal-review-table.f.created-on, legal-review-table.f.last-updated, legal-review-table.f.sources]
 writes_history: []
 edits_kinds: []
 reads: [legal-review-chat]
@@ -26,8 +26,8 @@ old_ids: []
 
 ## 1. What it does
 A Legal person sends documents to Clavia: from Home's ask box, in a chat (and answers "Start a new
-table" on the card when the chat already holds a table), or from the Create page's Start in chat or
-Start from the Repository. Clavia makes a review table at once in that chat: the person who sent them
+table" on the card when the chat already holds a table), or from the Create page, which Start from a template
+opens, with files or Repository documents added from its + menu (dec.2026-12-02.new-review-table-has-two-ways). Clavia makes a review table at once in that chat: the person who sent them
 owns it, it is Active, and only PDF, DOC and DOCX files become its rows (legal-review-row.add-from-the-computer). It is
 named (legal-review-table.r.clavia-names-the-table-in-this-order), any template's columns come first,
 then the first columns (legal-review-column.add-first-columns-from-the-request or legal-review-column.add-first-columns-from-the-card), and it opens beside the chat
@@ -193,6 +193,8 @@ sources:
 ```
 
 #### legal-review-table.start-from-sent-documents.r.start-in-chat-with-documents · Start in chat with documents makes the table as Home does
+Removed on 2026-12-02 by dec.2026-12-02.start-in-chat-is-question-first: Start in chat no longer opens the Create page; it
+opens the question-first page (legal-review-table.start-from-a-question). What it said:
 **When** a person sends Start in chat from the Create page with documents added, **the system shall** make the table as for documents sent on Home (legal-review-table.start-from-sent-documents.r.sent-home-new-chat-named-words); with words only and no documents, the start is a search of the Repository (legal-review-table.search-for-documents).
 
 ```rule
@@ -201,16 +203,16 @@ ears: event
 uses: [legal-review-chat.send-from-the-create-page]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-02.start-in-chat-is-question-first
 questions: []
-examples: [legal-review-table.start-from-sent-documents.x.create-page-with-two-uploads]
+examples: []
 sources:
   - pm:request-2026-11-30-review-tables.md "**Start in chat** with documents added: as B2.6. With words only: Clavia searches the Repository and asks with the card of B2.3."
 ```
 
-#### legal-review-table.start-from-sent-documents.r.repository-documents-become-the-rows · Start from the Repository: the chosen documents are the rows
-**When** a person sends Start from the Repository from the Create page, **the system shall** make a row of each Repository document they chose, as a link to that document (legal-review-row.f.repository-document), and add the first columns after any chosen template's columns (legal-review-column.add-first-columns-from-the-request or legal-review-column.add-first-columns-from-the-card).
+#### legal-review-table.start-from-sent-documents.r.repository-documents-become-the-rows · Repository documents added on the Create page are the rows
+**When** a person sends the Create page with documents chosen from its + › Repository, **the system shall** make a row of each Repository document they chose, as a link to that document (legal-review-row.f.repository-document), and add the first columns after any chosen template's columns (legal-review-column.add-first-columns-from-the-request or legal-review-column.add-first-columns-from-the-card).
 
 ```rule
 id: legal-review-table.start-from-sent-documents.r.repository-documents-become-the-rows
@@ -219,11 +221,13 @@ uses: [legal-review-row.f.repository-document, legal-review-column.add-first-col
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.new-review-table-has-two-ways
 questions: []
 examples: [legal-review-table.start-from-sent-documents.x.eight-dpas-from-the-repository]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Start from the Repository:** the chosen documents become the rows; the first columns follow B3, after any template's."
+  - pm:request-2026-12-02-review-tables-new-design.md "So today: add documents from the Repository, and there is no save to the Repository."
+  - pm:request-2026-12-02-review-tables-new-design.md "Start from a template keeps the Create page ("
 ```
 
 #### legal-review-table.start-from-sent-documents.r.a-start-that-fails-part-way-keeps-the-table · A start that fails part way keeps the table and offers to try that step again
@@ -385,9 +389,9 @@ given:
   - the chat holds "Supplier renewals"; Grace sends 3 DPAs
 when: she picks Start a new table on the card
 then:
-  - a new table "DPA review" is made in the same chat and opens beside it; the switcher lists both tables
+  - a new table "DPA review" is made in the same chat and opens beside it; the chat shows a card for each table
   - "Supplier renewals" keeps its 40 rows
-  - read back: Grace reopens the chat from History; its switcher lists "Supplier renewals" and "DPA review"
+  - read back: Grace reopens the chat from History; it holds the cards of "Supplier renewals" and "DPA review"
 proof: none
 ```
 
@@ -420,26 +424,12 @@ proof: none
 ```
 
 ```example
-id: legal-review-table.start-from-sent-documents.x.create-page-with-two-uploads
-rules: [legal-review-table.start-from-sent-documents.r.start-in-chat-with-documents]
-case: happy path
-states: [legal-review-table.s.active]
-given:
-  - Matt, a Legal Admin, is on the Create page after New Review Table › Start in chat
-when: he uploads 2 PDFs with Upload files, types "liability caps" and presses Send
-then:
-  - a new chat opens with his words as its first message, and the table is made at once with 2 rows and a Liability cap column
-  - read back: Matt's Review Tables list shows the new table with Documents 2
-proof: none
-```
-
-```example
 id: legal-review-table.start-from-sent-documents.x.eight-dpas-from-the-repository
 rules: [legal-review-table.start-from-sent-documents.r.repository-documents-become-the-rows]
 case: happy path
 states: [legal-review-table.s.active]
 given:
-  - Matt picks 8 DPAs in the Repository picker after New Review Table › Start from the Repository, and the chip "8 documents from the Repository" is on the Create page
+  - Matt picks New review table › Start from a template, takes the template's chip off, and picks 8 DPAs from the Create page's + › Repository; the chip "8 documents from the Repository" is on the Create page
 when: he presses Send with no words
 then:
   - the chat's first message reads "Set up a review table for these 8 documents from the Repository." with the documents as chips

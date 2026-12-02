@@ -9,7 +9,7 @@ who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.review-tables-list.row-duplicate]
 started_by: []
 touches: [legal-review-table.l.owner, legal-review-table.l.people, legal-review-table.l.chat, legal-review-table.l.templates-used, legal-review-row.l.table, legal-review-row.l.repository-document, legal-review-row.l.assignee, legal-review-row.l.watched-folder, legal-review-column.l.table, legal-review-column.l.mentions, legal-review-column.l.from-template, legal-review-instruction.l.table, legal-review-watched-folder.l.table, legal-review-view.l.table, legal-review-view.l.sort-column, legal-review-view.l.filter-columns]
-writes_fields: [legal-review-table.f.name, legal-review-table.f.owner, legal-review-table.f.status, legal-review-table.f.chat, legal-review-table.f.people, legal-review-table.f.general-access, legal-review-table.f.created-on, legal-review-table.f.last-updated, legal-review-column.f.table, legal-review-column.f.name, legal-review-column.f.prompt, legal-review-column.f.answer-type, legal-review-column.f.options, legal-review-column.f.position, legal-review-column.f.mentions, legal-review-instruction.f.table, legal-review-instruction.f.number, legal-review-instruction.f.rule]
+writes_fields: [legal-review-table.f.name, legal-review-table.f.owner, legal-review-table.f.status, legal-review-table.f.chat, legal-review-table.f.people, legal-review-table.f.general-access, legal-review-table.f.created-on, legal-review-table.f.last-updated, legal-review-column.f.table, legal-review-column.f.name, legal-review-column.f.prompt, legal-review-column.f.answer-type, legal-review-column.f.options, legal-review-column.f.position, legal-review-column.f.mentions, legal-review-instruction.f.table, legal-review-instruction.f.number, legal-review-instruction.f.rule, legal-review-table.f.sources]
 writes_history: []
 edits_kinds: []
 reads: []
@@ -117,7 +117,7 @@ The copy's General access starts at its default because sharing is not copied
 (legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments).
 
 #### legal-review-table.duplicate.r.what-is-copied-and-what-is-not · What a copy carries over
-**The system shall** carry into a copy the documents, the columns as they are set up, in the same order (a column still in preview becomes an ordinary column, read for every document), and the instructions, and read them fresh, with the templates used and the watched folders as legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders says; nothing that a person did in reviewing the original is carried over, and no one's view (legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults).
+**The system shall** carry into a copy the documents, the columns as they are set up, in the same order (a column still in preview becomes an ordinary column, read for every document), the instructions and the list of ways in (legal-review-table.f.sources), and read them fresh, with the templates used and the watched folders as legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders says; nothing that a person did in reviewing the original is carried over, and no one's view (legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults).
 
 ```rule
 id: legal-review-table.duplicate.r.what-is-copied-and-what-is-not
@@ -132,6 +132,7 @@ examples: [legal-review-table.duplicate.x.grace-duplicates-supplier-renewals]
 sources:
   - pm:request-2026-11-30-review-tables.md "B8 Duplicate copies documents, columns, instructions and reads fresh; nothing of the review (verifications, edits, comments, assignments, sharing) is copied;"
   - pm:request-2026-11-30-review-tables.md "Keep the old rule"
+  - pm:request-2026-12-02-review-tables-new-design.md "A duplicate copies the list."
 ```
 
 A Repository row of the copy links the same Repository document; a file added from the computer,
@@ -184,7 +185,7 @@ It answers q.legal-review-table-duplicate-stops-part-way (group 6): as for
 a table start, a half-made copy is taken away and Try again is offered. The words of the message are ours (group 1).
 
 #### legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders · The copy keeps the templates used and watches the same folders
-**When** a table is duplicated, **the system shall** record on the copy the templates the original used, each copied column keeping the template it came from, so Add template shows them as Added; and, when the original watches folders, make the copy watch the same folders, its rows keeping their folder, with its New and Changed marks starting at zero.
+**When** a table is duplicated, **the system shall** record on the copy the templates the original used, each copied column keeping the template it came from, so Add columns › From a template shows those columns as Already in the table; and, when the original watches folders, make the copy watch the same folders, its rows keeping their folder, with its New and Changed marks starting at zero.
 
 ```rule
 id: legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders
@@ -200,6 +201,7 @@ examples: [legal-review-table.duplicate.x.the-copy-of-nda-renewals]
 sources:
   - pm:request-2026-11-30-review-tables.md "Yes, remember (Rec.)"
   - pm:request-2026-11-30-review-tables.md "Yes, watches too (Rec.)"
+  - pm:request-2026-12-02-review-tables-new-design.md "In a table, a field already in the table says "
 ```
 
 #### legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults · Every view of the copy starts from the defaults
@@ -341,10 +343,10 @@ given:
   - Grace's "NDA renewals" has the NDA basics template's columns, watches the SharePoint folder NDAs 2026 with 2 rows marked New, and Grace sorts it by Renewal date and hides one column
 when: Grace duplicates it
 then:
-  - "NDA renewals (copy)" shows NDA basics as Added in Add template, and each of its columns keeps that template
+  - in "NDA renewals (copy)", Add columns › From a template shows NDA basics's fields as Already in the table, and each of its columns keeps that template
   - the copy watches NDAs 2026; its rows keep their folder, and it shows no New or Changed mark
   - Grace sees the copy in the table's own order with nothing hidden
-  - read back: Grace reloads the copy; NDA basics is still Added, the folder is still watched, and her view of the original is unchanged
+  - read back: Grace reloads the copy; NDA basics's fields still say Already in the table, the folder is still watched, and her view of the original is unchanged
 proof: none
 ```
 
@@ -354,7 +356,7 @@ proof: none
 | legal-review-table.duplicate~legal-review-table.l.owner | legal-review-table.l.owner | clear | the copy's owner is the person who duplicated it, not the original's owner | legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns | decided | see legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns |
 | legal-review-table.duplicate~legal-review-table.l.people | legal-review-table.l.people | clear | the copy is shared with nobody; the original's people keep their roles on the original only | legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments | decided | see legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments |
 | legal-review-table.duplicate~legal-review-table.l.chat | legal-review-table.l.chat | clear | the copy lives beside a new chat; the original's chat keeps only the original | legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns | decided | see legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns |
-| legal-review-table.duplicate~legal-review-table.l.templates-used | legal-review-table.l.templates-used | copy | the copy records the templates the original used, so Add template shows them as Added | legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders | decided | see legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders |
+| legal-review-table.duplicate~legal-review-table.l.templates-used | legal-review-table.l.templates-used | copy | the copy records the templates the original used, so Add columns › From a template shows their columns as Already in the table | legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders | decided | see legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders |
 | legal-review-table.duplicate~legal-review-row.l.table | legal-review-row.l.table | copy | each document becomes a row of the copy, in the same order, read fresh | legal-review-table.duplicate.r.what-is-copied-and-what-is-not | decided | see legal-review-table.duplicate.r.what-is-copied-and-what-is-not |
 | legal-review-table.duplicate~legal-review-row.l.repository-document | legal-review-row.l.repository-document | copy | a copied Repository row links the same Repository document, which does not change | legal-review-table.duplicate.r.what-is-copied-and-what-is-not | decided | see legal-review-table.duplicate.r.what-is-copied-and-what-is-not |
 | legal-review-table.duplicate~legal-review-row.l.assignee | legal-review-row.l.assignee | clear | no row of the copy is assigned; the original's assignee keeps their rows there | legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments | decided | see legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments |

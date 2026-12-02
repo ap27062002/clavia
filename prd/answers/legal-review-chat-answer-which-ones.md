@@ -21,7 +21,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 ## 1. What it does
 
 In a table's chat a person asks which documents have an answer: a value, an amount over or under a figure, an option
-of a pick list, whether a clause is there at all, or what a column's answers are across the table. Clavia counts from
+of a Single select or Multi-select column, Yes or No in a Yes / No column, whether a clause is there at all, or what a column's answers are across the table. Clavia counts from
 the cells and lists 5 or fewer in the chat; for more it asks, on a card, to list them here or filter the table, with
 Filter the table recommended. A filter is the asker's view change, done by legal-review-view.change-from-chat with
 Undo. The reply is part-1's message (chat-thread.ask). Nothing of it is built (`ours: no-code-yet`).
@@ -56,8 +56,8 @@ Undo. The reply is part-1's message (chat-thread.ask). Nothing of it is built (`
 - Status: decided.
 - Example legal-review-chat.answer-which-ones.x.caps-over-a-million: Given Cap amount: 5 documents above USD 1,000,000, 19 below, 3 given as 12 months of fees. When Matt asks "which have a cap over $1m?". Then the 5 above are listed; the reply adds 3 give the cap as a rule in words, so I left them out: and 3 chips.
 
-#### legal-review-chat.answer-which-ones.r.pick-lists-yes-no-counted-option · Pick lists and yes-or-no are counted by option
-**When** the question is about a pick list or a yes-or-no column, **the system shall** count the answers by option, the option asked about first (legal-review-chat.answer-which-ones.t.counted-by-option).
+#### legal-review-chat.answer-which-ones.r.pick-lists-yes-no-counted-option · Single select, Multi-select and Yes / No are counted by option
+**When** the question is about a Single select, Multi-select or Yes / No column, **the system shall** count the answers by option (Yes and No for a Yes / No column), the option asked about first (legal-review-chat.answer-which-ones.t.counted-by-option).
 - Status: decided.
 - Example legal-review-chat.answer-which-ones.x.exit-without-cause: Given Exit without cause across 59 documents: Us only 15, Either party 9, Neither 35. When Grace Coleman asks "which can only we end early?". Then Clavia replies 15 of the 59: Us only. Either party: 9. Neither: 35..
 

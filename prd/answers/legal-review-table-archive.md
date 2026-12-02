@@ -78,9 +78,9 @@ no longer watched. The owner and Legal Admins can still export it, and Restore b
 - Example legal-review-table.archive.x.grace-loses-it: Given "Old NDAs" is shared with Grace (Edit) and General access is Everyone in Legal; Lena is a Legal Junior with no role on it. When Matt archives it. Then "Old NDAs" leaves Grace's list and Lena's list at once; Grace opens a link to it: "This review table is archived." shows in its place; in its chat the table's place says the same, and asking about it gets no answer from it; read back: Grace reloads Review Tables on All status; "Old NDAs" is not listed.
 
 #### legal-review-table.archive.r.stops-watching-folders · Archiving pauses every watched folder
-**When** a table is archived, **the system shall** pause each SharePoint or Google Drive folder it watches (legal-review-watched-folder.f.watching set false), so nothing new is counted until Restore (legal-review-watched-folder.r.archived-tables-stop-watching).
+**When** a table is archived, **the system shall** pause each SharePoint, Google Drive, OneDrive or Dropbox folder it watches (legal-review-watched-folder.f.watching set false), so nothing new is counted until Restore (legal-review-watched-folder.r.archived-tables-stop-watching).
 - Status: decided.
-- Example legal-review-table.archive.x.folders-paused: Given "Supplier renewals" watches the Google Drive folder Renewals 2027. When Matt archives the table, and 2 new files then land in the folder. Then the folder is paused, and no "2 new" mark shows; read back: Matt reopens the archived table; no watched-folder bar shows.
+- Example legal-review-table.archive.x.folders-paused: Given "Supplier renewals" watches the Google Drive folder Renewals 2027. When Matt archives the table, and 2 new files then land in the folder. Then the folder is paused, and no "2 new" mark shows; read back: Matt reopens the archived table; no Sync shows on its toolbar.
 
 #### legal-review-table.archive.r.can-still-exported-owner-legal-admins · The owner and Legal Admins can still export it
 **While** a table is Archived, **the system shall** keep Export in the Share box for its owner and Legal Admins, exporting it as it stands (legal-review-table.export.r.archived-table-can-still-exported-owner).

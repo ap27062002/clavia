@@ -226,10 +226,10 @@ Actions of other things that change links this thing holds:
 
 | ripple row | answer | rule |
 |---|---|---|
-| legal-review-column.discard-preview~legal-review-answer.l.column | cascade | legal-review-column.remove.r.asks-first-and-says-what-goes |
-| legal-review-column.remove~legal-review-answer.l.column | cascade | legal-review-column.remove.r.asks-first-and-says-what-goes |
-| legal-review-row.remove-from-chat~legal-review-answer.l.row | cascade | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
-| legal-review-row.remove~legal-review-answer.l.row | cascade | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
+| legal-review-column.discard-preview~legal-review-answer.l.column | cascade | legal-review-column.discard-preview.r.discard-removes-every-preview-column |
+| legal-review-column.remove~legal-review-answer.l.column | cascade | legal-review-column.remove.r.goes-at-once-with-undo |
+| legal-review-row.remove-from-chat~legal-review-answer.l.row | cascade | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from |
+| legal-review-row.remove~legal-review-answer.l.row | cascade | legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from |
 
 ## legal-review-chat
 | link | held by | depends on | if deleted | if archived | if merged |
@@ -247,7 +247,7 @@ Actions of other things that change links this thing holds:
 ## legal-review-column
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
-| legal-review-answer.l.column | legal-review-answer | id only | cascade legal-review-column.remove.r.asks-first-and-says-what-goes | n/a: a column has no archive of its own; archiving the table keeps its answers (legal-review-table.archive.r.keeps-answers-comments-history-sharing) | n/a: columns are never merged |
+| legal-review-answer.l.column | legal-review-answer | id only | cascade legal-review-column.remove.r.goes-at-once-with-undo | n/a: a column has no archive of its own; archiving the table keeps its answers (legal-review-table.archive.r.keeps-answers-comments-history-sharing) | n/a: columns are never merged |
 | legal-review-column.l.mentions | legal-review-column | legal-review-column.f.name | clear legal-review-column.remove.r.a-mention-becomes-plain-text | n/a: a column has no archive | n/a: columns are never merged |
 | legal-review-reading.l.columns | legal-review-reading | id only | clear legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | n/a: a column has no archive of its own | n/a: columns are never merged |
 | legal-review-view.l.filter-columns | legal-review-view | legal-review-column.f.answer-type | clear legal-review-view.r.a-removed-column-leaves-every-view | n/a: a column has no archive | n/a: columns are never merged |
@@ -318,7 +318,7 @@ Actions of other things that change links this thing holds:
 ## legal-review-row
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
-| legal-review-answer.l.row | legal-review-answer | id only | cascade legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | n/a: a row has no archive of its own; archiving the table keeps its answers (legal-review-table.archive.r.keeps-answers-comments-history-sharing) | n/a: rows are never merged; several files are never joined into one row |
+| legal-review-answer.l.row | legal-review-answer | id only | cascade legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from | n/a: a row has no archive of its own; archiving the table keeps its answers (legal-review-table.archive.r.keeps-answers-comments-history-sharing) | n/a: rows are never merged; several files are never joined into one row |
 | legal-review-reading.l.rows | legal-review-reading | id only | clear legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | n/a: a row has no archive of its own | n/a: rows are never merged |
 
 Actions of other things that change links this thing holds:
@@ -360,6 +360,7 @@ Actions that reach people in this thing's part-way states:
 | legal-review-table.restore~legal-review-row.s.assigned | keep | legal-review-table.restore.r.table-active-again-everyone-gets-role |
 | legal-review-table.search-for-documents~legal-review-row.s.assigned | keep | n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.share~legal-review-row.s.assigned | clear | legal-review-table.share.r.removing-a-review-person-unassigns-their-rows |
+| legal-review-table.start-from-a-question~legal-review-row.s.assigned | keep | n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.start-from-a-template~legal-review-row.s.assigned | keep | n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.start-from-found-documents~legal-review-row.s.assigned | keep | n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.start-from-sent-documents~legal-review-row.s.assigned | keep | n/a: rows are assigned only after the table exists (legal-review-row.assign) |
@@ -381,7 +382,7 @@ Actions of other things that change links this thing holds:
 
 | ripple row | answer | rule |
 |---|---|---|
-| legal-review-column.add-from-templates~legal-review-table.l.templates-used | keep | legal-review-column.add-from-templates.r.a-template-already-used-shows-added |
+| legal-review-column.add-from-templates~legal-review-table.l.templates-used | keep | legal-review-column.add-from-templates.r.a-field-already-in-the-table-says-so |
 
 ## legal-review-template
 | link | held by | depends on | if deleted | if archived | if merged |

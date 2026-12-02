@@ -25,9 +25,12 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-The toolbar's **Add columns** opens a dialog, "Add columns", with two tabs over one list: **Generate
-with Clavia** drafts columns from a description (legal-review-column.generate-drafts), and **Write it
-yourself** adds one column at a time to the list. The list, **Columns to add (N)**, shows each column with
+The toolbar's **Add columns** is a menu: **With AI** · **Manually** · **From a template**
+(dec.2026-12-02.review-tables-follow-the-new-design). With AI and Manually open the dialog "Add columns" over one
+list: With AI at Clavia's box, which drafts columns from a description (legal-review-column.generate-drafts), and
+Manually at the person's own column form, which adds one column at a time to the list. From a template opens the
+template picker (legal-review-column.add-from-templates). The dialog has no tabs; it is one dialog, and the menu item only picks
+which part shows first; the person moves between Clavia's box and the form in it. The list, **Columns to add (N)**, shows each column with
 its tag, prompt and type, to edit in place or remove. **Add N columns** adds them all at the end of the
 table and reads every document for them; **Preview on 5** adds them as preview columns instead
 (legal-review-column.preview). Closing with columns in the list asks first. Nothing of it is built
@@ -36,7 +39,7 @@ table and reads every document for them; **Preview on 5** adds them as preview c
 ## 2. Rules
 
 #### legal-review-column.add-several.r.owner-edit-legal-admin-open-add-columns · Who may open Add columns
-**The system shall** show the toolbar's **Add columns** only to the owner, Edit people and Legal Admins while the table is not read only (legal-review-table.c.may-change-columns), open the dialog titled "Add columns" with the line "Each column is a question Clavia asks of every document.", and refuse on the server an add from anyone else.
+**The system shall** show the toolbar's **Add columns** menu (With AI, Manually, From a template) only to the owner, Edit people and Legal Admins while the table is not read only (legal-review-table.c.may-change-columns), open from With AI or Manually the dialog titled "Add columns" with the line "Each column is a question Clavia asks of every document.", and refuse on the server an add from anyone else.
 
 ```rule
 id: legal-review-column.add-several.r.owner-edit-legal-admin-open-add-columns
@@ -46,30 +49,33 @@ cases: [who-may, server-check, locked]
 states: [legal-review-table.s.active, legal-review-table.s.archived]
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-column.add-several.x.nina-has-no-add-columns, legal-review-column.add-several.x.matt-adds-four]
 sources:
   - pm:request-2026-11-30-review-tables.md "Toolbar **Add columns**, for owner, Edit and Legal Admin. Title "
   - pm:request-2026-11-30-review-tables.md "Each column is a question Clavia asks of every document."
+  - pm:request-2026-12-02-review-tables-new-design.md "Toolbar: Filter, Add files, Add columns (a menu: With AI"
 ```
 
-#### legal-review-column.add-several.r.write-it-yourself-adds-to-the-list · Write it yourself adds one column to the list
-**When** a person fills in the Write it yourself tab (Column name and Answer type side by side, Options for a Pick list starting with Yes and No, and a Prompt where @ lists the table's columns) and presses **Add to list**, **the system shall** add that column to the list tagged You and show legal-review-column.add-several.t.added-to-the-list; **Add to list** stays off until there is a prompt.
+#### legal-review-column.add-several.r.write-it-yourself-adds-to-the-list · Manually adds one column to the list
+**When** a person fills in the column form of the Add columns dialog (shown first by Add columns › Manually; one dialog with Clavia's box, which With AI shows first) (Column name and Answer type side by side, Options for a Single select or Multi-select, starting with none, and a Prompt where @ lists the table's columns) and presses **Add to list**, **the system shall** add that column to the list tagged You and show legal-review-column.add-several.t.added-to-the-list; **Add to list** stays off until there is a prompt.
 
 ```rule
 id: legal-review-column.add-several.r.write-it-yourself-adds-to-the-list
 ears: event
-uses: [legal-review-column.add.r.pick-list-options-start-yes-and-no, legal-review-column.r.typing-prompt-5-clavia-writes-lists, legal-review-column.add-several.t.added-to-the-list]
+uses: [legal-review-column.add.r.a-new-select-starts-with-no-options, legal-review-column.r.typing-prompt-5-clavia-writes-lists, legal-review-column.add-several.t.added-to-the-list]
 cases: [empty-input]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-column.add-several.x.matt-adds-four]
 sources:
-  - pm:request-2026-11-30-review-tables.md "- **Write it yourself:** **Column name** and **Answer type** side by side, **Options** for a Pick list (starting with Yes and No), **Prompt** ("
+  - pm:request-2026-11-30-review-tables.md "**Column name** and **Answer type** side by side, **Options** for a Pick list"
   - pm:request-2026-11-30-review-tables.md "with @), and **Add to list** (off until there is a prompt): "
+  - pm:request-2026-12-02-review-tables-new-design.md "Toolbar: Filter, Add files, Add columns (a menu: With AI"
+  - pm:request-2026-12-02-review-tables-new-design.md "yes, one dialog. The menu item only picks which part shows first."
 ```
 
 A name left blank is made from the prompt as the card makes it
@@ -141,7 +147,7 @@ the list. A list that would take the table past 100 columns adds what fits
 (legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added).
 
 #### legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added · Past 100 columns, the columns that fit are added and the rest are said
-**If** the columns a person adds at once (Add N columns, Preview on 5, Add template, or several asked for in the chat) would take the table past 100 columns, columns still in preview counted with the rest, **then the system shall** add, in the order asked, only as many as fit under 100, read them as any added column is read, leave out the rest, and say legal-review-column.add-several.t.some-left-out (in the chat: legal-review-column.add-several.t.some-left-out-in-the-chat); when none fits, it adds nothing and shows the request's column-limit line (legal-review-column.add.t.column-limit, legal-review-column.add-from-chat.t.column-limit).
+**If** the columns a person adds at once (Add N columns, Preview on 5, Add columns in the template picker, or several asked for in the chat) would take the table past 100 columns, columns still in preview counted with the rest, **then the system shall** add, in the order asked, only as many as fit under 100, read them as any added column is read, leave out the rest, and say legal-review-column.add-several.t.some-left-out (in the chat: legal-review-column.add-several.t.some-left-out-in-the-chat); when none fits, it adds nothing and shows the request's column-limit line (legal-review-column.add.t.column-limit, legal-review-column.add-from-chat.t.column-limit).
 
 ```rule
 id: legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added
@@ -194,7 +200,7 @@ case: happy path
 states: [legal-review-column.s.on-every-document]
 given:
   - Supplier renewals (54 rows) has Renewal date and Notice period; Matt has Edit
-when: Matt opens Add columns, generates Liability cap, Governing law and Termination rights, writes Audit rights himself with the prompt "Does the agreement give us audit rights?" and presses Add to list, then Add 4 columns
+when: Matt picks Add columns › With AI and generates Liability cap, Governing law and Termination rights, then writes Audit rights himself in the column form with the prompt "Does the agreement give us audit rights?" and presses Add to list, then Add 4 columns
 then:
   - after Add to list the message read "Added “Audit rights” to the list", and the list showed four rows, three tagged Clavia and one You
   - the dialog closes, the four columns follow Notice period in the list's order, and the chat shows "Reading 1 of 54" with Stop
@@ -345,4 +351,18 @@ level: edge
 who: [product]
 status: answered
 answer: pm:request-2026-11-30-review-tables.md "Blocked until renamed (Rec.)": Hitansh Chandra, 2026-11-30, answering this question in chat; the recommended option: nothing is added; that row of the list shows the name-taken message until it is renamed or removed, carried into legal-review-column.add-several.r.names-must-unique-table-list-already
+```
+
+```question
+id: q.legal-review-column-with-ai-and-manually-in-one-dialog
+blocks: [legal-review-column.add-several.r.write-it-yourself-adds-to-the-list]
+ask: Add columns is now a menu, With AI · Manually · From a template, where the dialog had two tabs over one list. Once the dialog is open from With AI or Manually, can the person also use the other way in the same dialog, over the same list?
+options: [yes: the dialog keeps Clavia's box and the column form over one list, and the menu item only chooses which shows first | no: With AI shows only Clavia's box and Manually only the column form; to use the other the person closes and opens Add columns again]
+recommended: yes: the dialog keeps Clavia's box and the column form over one list, and the menu item only chooses which shows first
+default_if_no_answer: yes: the dialog keeps Clavia's box and the column form over one list, and the menu item only chooses which shows first
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: pm:request-2026-12-02-review-tables-new-design.md "yes, one dialog. The menu item only picks which part shows first.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, carried into legal-review-column.add-several.r.write-it-yourself-adds-to-the-list
 ```

@@ -6,7 +6,7 @@ verb: update
 title: Filter a review table's rows, for yourself
 feature: feat.review-table-filters.scope.apply
 who_may: [actor.legal-admin, actor.lawyer]
-started_from: [screen.review-filter-builder.apply, screen.review-filter-builder.clear-all, screen.review-table.progress-need-review, screen.review-table.progress-flagged, screen.review-table.progress-assigned-to-you, screen.review-table.clear-the-filters]
+started_from: [screen.review-filter-builder.apply, screen.review-filter-builder.clear-all, screen.review-table.progress-need-review, screen.review-table.progress-verified, screen.review-table.progress-flagged, screen.review-table.progress-comments, screen.review-table.clear-the-filters]
 started_by: []
 touches: [legal-review-view.l.filter-columns, legal-review-view.l.filter-people]
 writes_fields: [legal-review-view.f.filters, legal-review-view.f.table, legal-review-view.f.person]
@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [legal-review-table, legal-review-column, legal-review-answer, legal-review-row]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-review-view.filter.r.the-progress-line-buttons-filter -> legal-review-view.filter.r.the-footer-counts-filter, legal-review-view.filter.x.nina-clicks-assigned-to-you -> legal-review-view.filter.x.nina-clicks-need-review]
 ---
 
 # Filter a review table's rows, for yourself
@@ -26,9 +26,11 @@ old_ids: []
 
 ## 1. What it does
 Anyone who may see a table narrows its rows with the filter builder, opened from the toolbar's
-**Filter** or from a column's menu › **Filter**. Rules (a field, a condition, a value) and one level of
-groups are set in the builder and take effect only on **Apply**. The progress line's buttons (N need
-review, N flagged, N assigned to you) and the grid's Clear the filters set the filters in one click.
+**Filter** or from a column's menu › **Filter by this column**. Rules (a field, a condition, a value) and one level of
+groups are set in the builder and take effect only on **Apply**. The full builder is kept, though the new design
+does not draw it yet (dec.2026-12-02.review-tables-follow-the-new-design). The footer's counts (N need review,
+N verified, N flagged, N comments) and the grid's Clear the filters set the filters in one click; the footer has
+no N assigned to you any more (dec.2026-12-02.the-footer-shows-progress-and-count-filters).
 The filters are the person's own and are kept for them on that table
 (legal-review-view.r.settings-kept-per-person-per-table). Filters asked for in the chat are
 legal-review-view.change-from-chat. Which conditions each kind of field offers is
@@ -39,7 +41,7 @@ kinds-legal-review-filter-condition. Nothing of it is built (`ours: no-code-yet`
 ### Opening the builder
 
 #### legal-review-view.filter.r.toolbar-filter-column-menu-filter-new · The builder opens from the toolbar, or from a column with a rule for it
-**When** a person picks the toolbar's Filter, **the system shall** open the filter builder with their rules; **when** they pick Filter in a column's menu, it shall open it with a new rule for that column already added.
+**When** a person picks the toolbar's Filter, **the system shall** open the filter builder with their rules; **when** they pick Filter by this column in a column's menu, it shall open it with a new rule for that column already added.
 
 ```rule
 id: legal-review-view.filter.r.toolbar-filter-column-menu-filter-new
@@ -53,6 +55,7 @@ questions: []
 examples: [legal-review-view.filter.x.matt-filters-notice-period]
 sources:
   - pm:request-2026-11-30-review-tables.md "From the toolbar **Filter**, or from a column's menu › **Filter** (with a new rule for that column already added)."
+  - pm:request-2026-12-02-review-tables-new-design.md "the full filter (And / Or, groups, Cell status, Assigned to);"
 ```
 
 #### legal-review-view.filter.r.title-apply-filters-close-changes-apply · Changes in the builder apply only on Apply
@@ -225,7 +228,7 @@ sources:
 ```
 
 #### legal-review-view.filter.r.a-columns-kind-follows-its-type · A column's field kind follows its answer type
-**The system shall** treat a Free text or Clause text column as text, a Date column as a date, a Number or Currency column as a number, and a Pick list column as a pick, each with the conditions of kinds-legal-review-filter-condition for its kind.
+**The system shall** treat a Free text column as text, a Date column as a date, a Number or Currency column as a number, and a Single select, Multi-select or Yes / No column as a pick (a Yes / No column with Is and Is not), each with the conditions of kinds-legal-review-filter-condition for its kind; there is no Clause text column.
 
 ```rule
 id: legal-review-view.filter.r.a-columns-kind-follows-its-type
@@ -239,17 +242,19 @@ questions: []
 examples: [legal-review-view.filter.x.matt-filters-notice-period, legal-review-view.filter.x.either-party-or-us-only]
 sources:
   - pm:request-2026-11-30-review-tables.md "By its type: Free text and Clause text → text; Date → date; Number and Currency → number; Pick list → pick"
+  - pm:request-2026-12-02-review-tables-new-design.md "Free text, Single select, Multi-select, Yes / No, Date, Number and Currency."
 ```
 
 Each condition of each kind is a row of kinds-legal-review-filter-condition (wave 3): text Contains,
 Does not contain, Is empty, Is not empty, matched with upper and lower case the same; pick Is, Is not,
-Is empty, Is not empty, where Is matches a Pick list (many) answer that includes the option; date Is
+Is empty, Is not empty, where Is matches a Multi-select answer that includes the option and a Yes / No
+column's values are Yes and No; date Is
 before, Is after, Is empty, Is not empty, with the native date picker; number and currency More than,
 Less than, Equals, Is empty, Is not empty, periods in days and amounts within one currency, a rule in
 words never matching a number; state Is and Is not.
 
 #### legal-review-view.filter.r.how-values-compare · How a rule's value is compared
-**When** a filter rule is applied, **the system shall** compare text with upper and lower case the same, a Pick list (many) answer with Is as matching when it includes the option, a number with periods in days (a week 7, a month 30, a year 365), and a currency only with amounts in the same currency, a rule in words never matching a number.
+**When** a filter rule is applied, **the system shall** compare text with upper and lower case the same, a Multi-select answer with Is as matching when it includes the option, a number with periods in days (a week 7, a month 30, a year 365), and a currency only with amounts in the same currency, a rule in words never matching a number.
 
 ```rule
 id: legal-review-view.filter.r.how-values-compare
@@ -365,7 +370,7 @@ sources:
 ```
 
 #### legal-review-view.filter.r.filtered-column-shows-filter-mark-header · A filtered column is marked; the toolbar counts the rules
-**While** a rule of the person's filters uses a column, **the system shall** show a filter mark in that column's header and On beside Filter in its menu, and read the toolbar's button Filter · N, highlighted, where N counts the rules in use.
+**While** a rule of the person's filters uses a column, **the system shall** show a filter mark in that column's header and On beside Filter by this column in its menu, and read the toolbar's button Filter · N, highlighted, where N counts the rules in use.
 
 ```rule
 id: legal-review-view.filter.r.filtered-column-shows-filter-mark-header
@@ -403,31 +408,33 @@ sources:
 
 ### One-click filters
 
-#### legal-review-view.filter.r.the-progress-line-buttons-filter · The progress line's buttons filter to their rows, and a second click takes it off
-**When** a person clicks N need review, N flagged or N assigned to you on the progress line, **the system shall** replace their filter rules with that button's filter, so their rows are those it counts, and a second click takes it off, leaving no filter.
+#### legal-review-view.filter.r.the-footer-counts-filter · The footer's counts filter to their rows, and a second click takes it off
+**When** a person clicks N need review, N verified, N flagged or N comments in the table's footer, **the system shall** replace their filter rules with that count's filter, so their rows are those it counts (N need review: Cell status Needs review; N verified: Cell status Verified; N flagged: Cell status Flagged; N comments: the rows legal-review-answer.r.the-footer-documents-columns-and-comments counts), and a second click takes it off, leaving no filter. The footer has no N assigned to you.
 
 ```rule
-id: legal-review-view.filter.r.the-progress-line-buttons-filter
+id: legal-review-view.filter.r.the-footer-counts-filter
 ears: event
-uses: [legal-review-view.f.filters, legal-review-answer.f.needs-review, legal-review-answer.f.review-state, legal-review-row.f.assignee]
+uses: [legal-review-view.f.filters, legal-review-answer.f.needs-review, legal-review-answer.f.review-state]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.the-footer-shows-progress-and-count-filters
 questions: []
-examples: [legal-review-view.filter.x.nina-clicks-assigned-to-you]
+examples: [legal-review-view.filter.x.nina-clicks-need-review]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "clickable counts that filter the rows: N need review, N verified, N flagged, N comments."
+  - pm:request-2026-12-02-review-tables-new-design.md "goes from the footer."
   - pm:request-2026-11-30-review-tables.md "are buttons that filter the rows to them (for that person); clicking again takes the filter off."
   - pm:request-2026-11-30-review-tables.md "New one replaces"
 ```
 
-The counts are the progress line's (legal-review-answer.r.counts-every-answer-columns-shown-person).
+The counts are the footer's (legal-review-answer.r.counts-every-answer-columns-shown-person). Until 2026-12-02 the line had N assigned to you in place of N verified and N comments.
 The click replaces the person's other rules, as a filter asked of the chat does
 (legal-review-view.change-from-chat.r.a-chat-filter-and-the-rules-already-set): the PM's answer for group 5
 (q.legal-review-view-progress-buttons-and-other-rules), New one replaces.
 
 #### legal-review-view.filter.r.assigned-to-me-is-a-filter · Assigned to: Me is a filter like any other
-**The system shall** treat Assigned to: Me as an ordinary filter rule, the one N assigned to you sets.
+**The system shall** treat Assigned to: Me as an ordinary filter rule, set in the builder; the footer no longer has N assigned to you to set it in one click.
 
 ```rule
 id: legal-review-view.filter.r.assigned-to-me-is-a-filter
@@ -437,10 +444,12 @@ cases: []
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.the-footer-shows-progress-and-count-filters
 questions: []
-examples: [legal-review-view.filter.x.nina-clicks-assigned-to-you]
+examples: [legal-review-view.filter.x.nina-clicks-need-review]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "goes from the footer."
+  - pm:request-2026-12-02-review-tables-new-design.md "the full filter (And / Or, groups, Cell status, Assigned to);"
   - pm:request-2026-11-30-review-tables.md "is a filter (14.3), and"
   - pm:request-2026-11-30-review-tables.md "on the progress line filters to them (23)."
 ```
@@ -454,7 +463,7 @@ case: happy path
 states: []
 given:
   - "Supplier renewals" has 27 rows; Notice period, a Number column, reads 30 days on 7, 2 months on 4, Not found on 6; Matt has no filters and rows 1 and 9 ticked, row 9 at 90 days
-when: Matt picks Filter in Notice period's menu, sets the rule to More than 45, presses + New filter, leaves that row empty and presses Apply
+when: Matt picks Filter by this column in Notice period's menu, sets the rule to More than 45, presses + New filter, leaves that row empty and presses Apply
 then:
   - the builder opened with a Notice period rule; + New filter used the blank row instead of adding one
   - the empty rule is dropped; the 4 rows at 2 months (60 days) and the 90-day row show; Not found rows do not
@@ -497,7 +506,7 @@ rules: [legal-review-view.filter.r.rule-lead-word-first-after-set, legal-review-
 case: n/a: a group
 states: []
 given:
-  - Termination rights is a Pick list (many) with Us only, Either party and Neither; Governing law is Free text
+  - Termination rights is a Multi-select with Us only, Either party and Neither; Governing law is Free text
 when: Grace adds Where Governing law Contains england, then And a group of Termination rights Is Either party Or Termination rights Is Us only, and presses Apply
 then:
   - the second row reads And; the group reads Where, then Or
@@ -552,18 +561,19 @@ proof: none
 ```
 
 ```example
-id: legal-review-view.filter.x.nina-clicks-assigned-to-you
-rules: [legal-review-view.filter.r.the-progress-line-buttons-filter, legal-review-view.filter.r.assigned-to-me-is-a-filter]
+id: legal-review-view.filter.x.nina-clicks-need-review
+rules: [legal-review-view.filter.r.the-footer-counts-filter, legal-review-view.filter.r.assigned-to-me-is-a-filter]
 case: happy path
 states: []
 given:
-  - Nina has Review and 4 rows, with all 7 columns shown to her; her progress line counts only those rows and reads "12 of 28 answers verified · 6 need review · 4 assigned to you"
+  - Nina has Review and 4 rows, with all 7 columns shown to her; her footer counts only those rows: "12 of 28 answers verified", then 6 need review · 12 verified, with no assigned to you
   - her view already has one filter rule, Notice period Equals 30
-when: she clicks 4 assigned to you, then clicks it again
+when: she clicks 6 need review, then clicks it again, then sets Assigned to Is Me in the builder and presses Apply
 then:
-  - first her grid shows her 4 rows, and the builder holds only Assigned to Is Me: Notice period Equals 30 is gone
+  - first her grid shows the rows with an answer that needs review, and the builder holds only Cell status Is Needs review: Notice period Equals 30 is gone
   - the second click takes that filter off, her view has no filter, and every row is back
-  - read back: Nina reloads the table after the first click and still sees only her 4 rows
+  - Assigned to Is Me then shows her 4 rows, as any rule does
+  - read back: Nina reloads the table and still sees only her 4 rows
 proof: none
 ```
 
@@ -621,7 +631,7 @@ answer: pm:request-2026-11-30-review-tables.md "New one replaces": Hitansh Chand
 
 ```question
 id: q.legal-review-view-progress-buttons-and-other-rules
-blocks: [legal-review-view.filter.r.the-progress-line-buttons-filter]
+blocks: [legal-review-view.filter.r.the-footer-counts-filter]
 ask: A person with filter rules clicks N need review (or N flagged, N assigned to you) on the progress line. Does the click replace their rules, or join them?
 options: [it joins them as one more rule, and a second click takes only that rule off | it replaces their rules, and a second click clears every filter]
 recommended: it joins them as one more rule, and a second click takes only that rule off
@@ -630,5 +640,5 @@ door: two-way
 level: edge
 who: [product]
 status: answered
-answer: pm:request-2026-11-30-review-tables.md "New one replaces": Hitansh Chandra, 2026-11-30, his answer for group 5 of the open-question groups, given for every question of the group (owner rule: a new filter from a progress-line button or the chat replaces the person's filter rules; the plain view has no wrap, sort, filter or hidden column and standard widths; Clear all empties the builder until Apply; a view is the person's own on any table they can open, archived included); for this question it means his own case of the group: a filter from N need review, N flagged or N assigned to you replaces the person's filter rules, and a second click takes it off, which leaves no filter (the second option), carried into legal-review-view.filter.r.the-progress-line-buttons-filter
+answer: pm:request-2026-11-30-review-tables.md "New one replaces": Hitansh Chandra, 2026-11-30, his answer for group 5 of the open-question groups, given for every question of the group (owner rule: a new filter from a progress-line button or the chat replaces the person's filter rules; the plain view has no wrap, sort, filter or hidden column and standard widths; Clear all empties the builder until Apply; a view is the person's own on any table they can open, archived included); for this question it means his own case of the group: a filter from N need review, N flagged or N assigned to you replaces the person's filter rules, and a second click takes it off, which leaves no filter (the second option), carried into legal-review-view.filter.r.the-footer-counts-filter
 ```

@@ -48,7 +48,7 @@ When I work on a review table, I want one chat beside it, shared with the people
 | feat.review-table-chat.step.ask-to-verify | ask Clavia to verify answers, and be told where Verify is | screen.composer.send | legal-review-chat.point-to-the-control |
 | feat.review-table-chat.step.press-a-suggestion | press a suggestion under Clavia's reply | screen.bot-turn.follow-up | chat-turn.press-a-suggestion |
 | feat.review-table-chat.step.stop | stop a reading from the reading row | screen.review-chat-reading-row.stop | legal-review-reading.stop |
-| feat.review-table-chat.step.switch-table | pick another of the chat's tables | screen.review-table.switcher-item | legal-review-chat.open-a-table |
+| feat.review-table-chat.step.switch-table | open another of the chat's tables from its card in the chat | screen.bot-turn.artifact-card | legal-review-chat.open-a-table |
 
 ## 4. Work with no screen
 | id | what | actor | action |

@@ -9,7 +9,7 @@ who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.review-create-page.send]
 started_by: [legal-review-table.duplicate]
 touches: [legal-review-row.l.table, legal-review-row.l.repository-document, legal-review-reading.l.rows]
-writes_fields: [legal-review-row.f.table, legal-review-row.f.name, legal-review-row.f.file, legal-review-row.f.file-kind, legal-review-row.f.source, legal-review-row.f.repository-document, legal-review-row.f.position]
+writes_fields: [legal-review-row.f.table, legal-review-row.f.name, legal-review-row.f.file, legal-review-row.f.file-kind, legal-review-row.f.source, legal-review-row.f.repository-document, legal-review-row.f.position, legal-review-table.f.sources]
 writes_history: []
 edits_kinds: []
 reads: [legal-review-table, legal-repository-document, legal-review-column]
@@ -76,6 +76,23 @@ sources:
 
 A row's place is fixed after the add (legal-review-row.f.position); a person's own sort only changes
 their view (legal-review-view.sort).
+
+#### legal-review-row.add-as-rows.r.a-new-way-in-joins-the-sources · A way that brings in its first row joins the table's sources
+**When** an add brings rows in by a way the table's sources do not list yet (kind.legal-review-source), **the system shall** add that way at the end of legal-review-table.f.sources, once, and leave the list as it is when the way is already there.
+
+```rule
+id: legal-review-row.add-as-rows.r.a-new-way-in-joins-the-sources
+ears: event
+uses: [legal-review-table.f.sources, legal-review-row.f.source]
+cases: []
+states: []
+status: decided
+decision: dec.2026-12-02.the-ways-in-are-kept-on-the-table
+questions: []
+examples: [legal-review-row.add-as-rows.x.sharepoint-joins-the-sources]
+sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "stored on the table. A way is added at the end the first time it brings a row in, and stays listed even when its rows are all removed. A duplicate copies the list."
+```
 
 #### legal-review-row.add-as-rows.r.message-added-documents-filling-every-column · The add says how many documents were added
 **When** the rows are made, **the system shall** say legal-review-row.add-as-rows.t.added-n-documents, where N is the number of rows added.
@@ -320,6 +337,20 @@ the server's order is the one both people then see.
 ## 3. Examples
 
 ```example
+id: legal-review-row.add-as-rows.x.sharepoint-joins-the-sources
+rules: [legal-review-row.add-as-rows.r.a-new-way-in-joins-the-sources]
+case: happy path
+states: []
+given:
+  - "Supplier renewals" holds 4 uploaded files; its Source reads Uploaded
+when: Grace adds 2 files from SharePoint, then 1 more upload
+then:
+  - the table's Source reads Uploaded, SharePoint after the SharePoint add, and stays so after the upload
+  - read back: Matt opens the list and sees Uploaded, SharePoint in the table's Source column
+proof: none
+```
+
+```example
 id: legal-review-row.add-as-rows.x.grace-uploads-three
 rules: [legal-review-row.add-from-the-computer.r.upload-files-computer-own-file-chooser, legal-review-row.add-as-rows.r.documents-become-rows-end-table, legal-review-row.add-as-rows.r.message-added-documents-filling-every-column, legal-review-row.add-as-rows.r.every-existing-column-read-new-rows, legal-review-row.add-as-rows.r.done-rows-added-read, legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified, legal-review-row.add-from-the-computer.r.files-added-computer-sharepoint-google-drive, legal-review-row.add-from-the-computer.r.files-stay-in-the-table-only, legal-review-row.add-as-rows.r.owner-edit-and-legal-admins-add-documents, legal-review-row.add-as-rows.r.only-pdf-doc-and-docx, legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else]
 case: happy path
@@ -407,7 +438,7 @@ given:
 when: Grace adds 4 documents
 then:
   - rows 2 and 5 are still Nina's; the 4 new rows have no assignee
-  - read back: Nina reopens the table and "N assigned to you" still reads 2
+  - read back: Nina reopens the table, filters on Assigned to: Nina Shah, and still has only rows 2 and 5
 proof: none
 ```
 
@@ -465,6 +496,8 @@ proof: none
 | legal-review-row.add-as-rows.k.numeric-range | numeric-range | legal-review-table.r.at-most-10000-documents |
 | legal-review-row.add-as-rows.k.read-cap | read-cap | n/a: the add reads only the files and documents picked, at most 10,000 (legal-review-table.r.at-most-10000-documents); the picker lists the Repository as the Repository list loads it |
 | legal-review-row.add-as-rows.k.lands-where | lands-where | legal-review-row.add-as-rows.r.documents-become-rows-end-table |
+| legal-review-row.add-as-rows.k.call-fails | call-fails | n/a: the rows and a new way in (legal-review-table.f.sources) are saved in one write, so a failed call lands neither and the table is as it was; a lost answer is legal-review-row.add-as-rows.r.a-lost-answer-looks-again-once |
+| legal-review-row.add-as-rows.k.part-done | part-done | n/a: the rows and a new way in are saved in one write, never one without the other (legal-review-row.add-as-rows.r.a-new-way-in-joins-the-sources) |
 | legal-review-row.add-as-rows.k.lost-answer | lost-answer | legal-review-row.add-as-rows.r.a-lost-answer-looks-again-once |
 | legal-review-row.add-as-rows.k.input-while-busy | input-while-busy | legal-review-row.add-as-rows.x.a-reading-is-running |
 | legal-review-row.add-as-rows.k.empty-input | empty-input | legal-review-row.add-from-the-repository.r.picker-empty-no-documents-match |

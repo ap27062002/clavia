@@ -105,10 +105,11 @@ uses: [legal-review-comment.f.flag-reason, legal-review-comment.add]
 cases: [empty-input]
 states: [legal-review-answer.s.flagged]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-answer.flag.x.matt-flags-brightline]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "Say why you flagged it (optional)"
   - pm:request-2026-11-30-review-tables.md "- After **Flag**, the box takes focus with "
   - pm:request-2026-11-30-review-tables.md " A comment sent then is shown in the thread with the tag "
 ```
@@ -117,19 +118,20 @@ The words in the box say the reason is optional. The document view has no commen
 (legal-review-comment.r.the-document-view-has-no-comments), so a flag from the answers panel opens no box.
 
 #### legal-review-answer.flag.r.in-review-mode-the-flagged-answer-stays-in-the-queue · In review mode, a flagged answer stays in the queue
-**While** a person is in review mode, **when** they flag an answer, **the system shall** keep the answer in the queue (legal-review-answer.c.is-in-the-queue), open the comment box, and not move on; Next moves them on.
+**While** a person is in review mode, **when** they flag an answer, **the system shall** keep the answer in the queue (legal-review-answer.c.is-in-the-queue), open the comment box, and not move on; picking another document in the documents list or the document name ▾ moves them on, as there is no Next (legal-review-answer.r.review-mode-moves-by-the-documents-list).
 
 ```rule
 id: legal-review-answer.flag.r.in-review-mode-the-flagged-answer-stays-in-the-queue
 ears: complex
-uses: [legal-review-answer.c.is-in-the-queue, legal-review-answer.r.previous-and-next-step-through-the-queue]
+uses: [legal-review-answer.c.is-in-the-queue, legal-review-answer.r.review-mode-moves-by-the-documents-list]
 cases: []
 states: [legal-review-answer.s.flagged]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.the-document-view-has-no-previous-next-or-done
 questions: []
 examples: [legal-review-answer.flag.x.lena-flags-in-review-mode]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "the document view's Previous, Next and Done"
   - pm:request-2026-11-30-review-tables.md "- **Flag** — flagged, the comment box opens; **Next** moves on. The answer stays in the queue."
 ```
 
@@ -147,7 +149,7 @@ then:
   - the card shows Flagged (hover Flagged · click to remove the flag); no message shows; the Needs review mark is gone
   - the comment box took focus with Say why you flagged it (optional), and the sent thread is tagged Flagged
   - History reads You commented and You flagged it
-  - read back: Grace reloads the table; the cell shows the Flagged mark and a comment mark, and the progress line counts 1 flagged
+  - read back: Grace reloads the table; the cell shows the Flagged mark and a comment mark, and the footer counts 1 flagged
 proof: none
 ```
 
@@ -172,11 +174,11 @@ case: n/a: review mode
 states: [legal-review-answer.s.flagged]
 given:
   - Lena is in review mode on Pylon MSA's Notice period, the first of two answers in her queue
-when: Lena presses Flag, then Next
+when: Lena presses Flag, then picks Quill, the next document, in the documents list
 then:
   - after Flag the answer is Flagged, the comment box opens, and the panel stays on it
-  - Next moves her to the second answer
-  - read back: Lena presses Previous; the flagged Notice period is still in her queue, shown with its flag
+  - picking Quill moves her to the second answer
+  - read back: Lena picks Pylon MSA in the documents list again; the flagged Notice period is still in her queue, shown with its flag
 proof: none
 ```
 

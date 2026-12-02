@@ -123,7 +123,7 @@ then:
   - the card shows Verify again; the answer still reads 1 Mar 2027 with its reasoning
   - the message Verification removed shows with Undo
   - History's newest line reads You removed the verification
-  - read back: Grace reloads the table; Pylon's Renewal date cell shows the answer with no Verified mark, and the progress line counts one fewer verified
+  - read back: Grace reloads the table; Pylon's Renewal date cell shows the answer with no Verified mark, and the footer counts one fewer verified
 proof: none
 ```
 

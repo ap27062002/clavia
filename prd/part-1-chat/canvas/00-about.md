@@ -27,7 +27,7 @@ template's wording, fields, versions, Publish, Share and comments are part-3-tem
 canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card). Nothing of it is built: today's frame
 still takes two kinds, and every template row on this page is the target.
 **A review table is the fourth kind, from 30 November 2026** (legal-review-chat.open-a-table,
-part-10). Its grid, cards, document view and switcher are part-10-review-tables'; a chat can hold
+part-10). Its grid, cards and document view are part-10-review-tables'; a chat can hold
 several tables, and the canvas still shows one of them at a time (canvas.r.one-at-a-time). Nothing of
 it is built.
 What part-1 says about the canvas is which thing is open, whether it sits
@@ -116,7 +116,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-review-table.delete (Delete a review table for good) | canvas.l.review-table | keep | After a delete: the message, every list, its chats and its link | legal-review-table.delete.r.name-deleted-no-undo-table-leaves | [open](../../answers/legal-review-table-delete.md) |
 | legal-template.archive (Archive a template, with Undo) | canvas.l.template | keep | An archived template is read only and offered nowhere | legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | [open](../../answers/legal-template-archive.md) |
 | legal-template.delete (Delete a template, after a dialog, with Undo) | canvas.l.template | keep | A deleted template's link says so | legal-template.r.a-deleted-templates-link-says-so | [open](../../answers/legal-template-delete.md) |
-| legal-review-chat.open-a-table (Open a review table beside its chat, from the list, a link, History, the card or the switcher) | canvas.l.review-table | keep | the canvas shows the new table in the place of the old one; neither table is changed | legal-review-chat.open-a-table.r.chat-can-hold-several-tables-made | [open](../../answers/legal-review-chat-open-a-table.md) |
+| legal-review-chat.open-a-table (Open a review table beside its chat, from the list, a link, History or its card) | canvas.l.review-table | keep | the canvas shows the new table in the place of the old one; neither table is changed | legal-review-chat.open-a-table.r.chat-can-hold-several-tables-made | [open](../../answers/legal-review-chat-open-a-table.md) |
 | legal-review-table.archive (Archive a review table) | canvas.l.review-table | keep | a canvas that holds the table beside a chat keeps it; for everyone but the owner and Legal Admins its place reads "This review table is archived." | legal-review-table.archive.r.leaves-everyone-else-list-link-place | [open](../../answers/legal-review-table-archive.md) |
 | legal-review-table.delete (Delete a review table for good) | canvas.l.review-table | keep | a canvas that holds the table beside a chat keeps its place, now reading "This review table was deleted." | legal-review-table.delete.r.name-deleted-no-undo-table-leaves | [open](../../answers/legal-review-table-delete.md) |
 | legal-template.archive (Archive a template, with Undo) | canvas.l.template | keep | a template open beside a chat stays open there, Archived and read only | legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | [open](../../answers/legal-template-archive.md) |
@@ -546,8 +546,8 @@ sources:
   - fe:clavia/artifact/ArtifactViewer.tsx "const key = getArtifactRemountKey(artifact)"
 ```
 
-**A chat with several review tables still shows one.** The switcher above the table lists the chat's
-tables (legal-review-chat.f.tables), and picking one puts it in the canvas in place of the one shown,
+**A chat with several review tables still shows one.** There is no table switcher (dec.2026-12-02.no-table-switcher): each of the chat's
+tables (legal-review-chat.f.tables) opens from its card in the chat, and opening one puts it in the canvas in place of the one shown,
 which is this rule for a review table; the table Clavia acts on is the one in the canvas
 (legal-review-chat.f.open-table).
 
@@ -995,7 +995,7 @@ when: Grace presses that card
 then:
   - Supplier renewals opens in the canvas on the right, in place of NDA review, with the chat still on the left
   - the address and the navigation do not change
-  - read back: the switcher above the table names Supplier renewals as the one shown, and her next question in the chat is answered from Supplier renewals
+  - read back: the table's header names Supplier renewals as the one shown, and her next question in the chat is answered from Supplier renewals
 proof: none
 ```
 

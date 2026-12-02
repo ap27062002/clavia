@@ -25,8 +25,8 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Anyone who may see a table sorts it from a column's menu: **Sort ascending**, **Sort descending**, and
-**Clear sort** when it is sorted by that column. One sort at a time; clicking a header never sorts.
+Anyone who may see a table sorts it from a column's menu: **Sort A to Z**, **Sort Z to A**, and
+**Clear sort** when it is sorted by that column (Clear sort is kept, though the new design does not draw it yet). One sort at a time; clicking a header never sorts.
 Each person sorts for themselves alone, and their sort comes back each time they open the table
 (legal-review-view.r.settings-kept-per-person-per-table). A sort asked for in the chat is
 legal-review-view.change-from-chat. Nothing of it is built (`ours: no-code-yet`).
@@ -34,7 +34,7 @@ legal-review-view.change-from-chat. Nothing of it is built (`ours: no-code-yet`)
 ## 2. Rules
 
 #### legal-review-view.sort.r.one-sort-at-a-time-only-from-the-menu · One sort at a time, only from the column menu
-**When** a person picks Sort ascending or Sort descending in a column's menu, **the system shall** sort their grid by that column in that direction, in place of any sort they had, mark the direction in that column's header, and offer Clear sort in that column's menu, which puts back the table's own order; clicking a header never sorts.
+**When** a person picks Sort A to Z or Sort Z to A in a column's menu, **the system shall** sort their grid by that column in that direction, in place of any sort they had, mark the direction in that column's header, and offer Clear sort in that column's menu, which puts back the table's own order; clicking a header never sorts.
 
 ```rule
 id: legal-review-view.sort.r.one-sort-at-a-time-only-from-the-menu
@@ -43,16 +43,18 @@ uses: [legal-review-view.f.sort, legal-review-row.f.position]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-view.sort.x.grace-sorts-by-renewal-date]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "Column menu: Edit question, Run again, Verify all in this column, Sort A to Z, Sort Z to A, Clear sort, Filter by this column, Hide column, Delete column."
+  - pm:request-2026-12-02-review-tables-new-design.md "Clear sort;"
   - pm:request-2026-11-30-review-tables.md "**Sort:** one sort at a time; only from the menu (clicking a header never sorts)."
   - pm:request-2026-11-30-review-tables.md "4. **Sort ascending**, **Sort descending**, and **Clear sort** when sorted by this column."
 ```
 
 #### legal-review-view.sort.r.empty-answers-go-last-and-how-each-type-compares · Empty answers go last; each type compares its own way
-**While** a person's grid is sorted by a column, **the system shall** put empty answers last in either direction, and compare dates as dates, Number as amounts with periods in days, Currency as amounts within one currency, grouped by currency with the most common currency first, each group sorted by amount, then rules in words, then empty answers, text A to Z ignoring case, and pick lists in the order of their options.
+**While** a person's grid is sorted by a column, **the system shall** put empty answers last in either direction, and compare dates as dates, Number as amounts with periods in days, Currency as amounts within one currency, grouped by currency with the most common currency first, each group sorted by amount, then rules in words, then empty answers, text A to Z ignoring case, Single select and Multi-select in the order of their options, and Yes / No as Yes, then No.
 
 ```rule
 id: legal-review-view.sort.r.empty-answers-go-last-and-how-each-type-compares
@@ -61,10 +63,11 @@ uses: [legal-review-view.f.sort, legal-review-column.f.answer-type, legal-review
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.seven-answer-types-with-yes-no
 questions: []
 examples: [legal-review-view.sort.x.grace-sorts-by-renewal-date, legal-review-view.sort.x.caps-in-two-currencies]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "Free text, Single select, Multi-select, Yes / No, Date, Number and Currency."
   - pm:request-2026-11-30-review-tables.md "Empty answers always go last. Dates compare as dates; Number as amounts (periods in days); Currency as amounts within one currency, with rules in words after amounts; text A–Z ignoring case; Pick lists in the order of their options."
 ```
 
@@ -102,7 +105,7 @@ case: happy path
 states: []
 given:
   - Grace's grid of "Supplier renewals" is sorted by Notice period; Renewal date reads 31 Jan 2027 for Kestrel, 30 Jun 2026 for Ridge and Not found for Gale
-when: Grace opens Renewal date's menu and picks Sort ascending
+when: Grace opens Renewal date's menu and picks Sort A to Z
 then:
   - the grid reads Ridge, Kestrel, Gale; the Notice period sort is gone
   - Renewal date's header shows the ascending mark and its menu now offers Clear sort
@@ -167,8 +170,8 @@ and 5).
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-review-view.sort.t.sort-ascending | screen.review-column-menu.sort-ascending | Sort ascending | sorts this person's grid by the column, lowest, earliest or A first, empty answers last; nobody else's grid changes | legal-review-view.sort.r.one-sort-at-a-time-only-from-the-menu | n/a: no code yet |
-| legal-review-view.sort.t.sort-descending | screen.review-column-menu.sort-descending | Sort descending | sorts this person's grid by the column, highest, latest or Z first, empty answers still last | legal-review-view.sort.r.empty-answers-go-last-and-how-each-type-compares | n/a: no code yet |
+| legal-review-view.sort.t.sort-ascending | screen.review-column-menu.sort-ascending | Sort A to Z | sorts this person's grid by the column, lowest, earliest or A first, empty answers last; nobody else's grid changes | legal-review-view.sort.r.one-sort-at-a-time-only-from-the-menu | n/a: no code yet |
+| legal-review-view.sort.t.sort-descending | screen.review-column-menu.sort-descending | Sort Z to A | sorts this person's grid by the column, highest, latest or Z first, empty answers still last | legal-review-view.sort.r.empty-answers-go-last-and-how-each-type-compares | n/a: no code yet |
 | legal-review-view.sort.t.clear-sort | screen.review-column-menu.clear-sort | Clear sort | puts this person's grid back in the table's own order; shown only on the column the grid is sorted by | legal-review-view.sort.r.one-sort-at-a-time-only-from-the-menu | n/a: no code yet |
 
 ## 8. Open questions

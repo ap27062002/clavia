@@ -31,7 +31,9 @@ template, what the table asks of its documents (its columns as they are set up, 
 dec.2026-11-30.a-review-template-holds-only-its-columns) is saved as a template owned by that person, and nothing of its documents or answers
 (legal-review-template.r.what-a-template-keeps), and "Saved template “<name>”" shows with Undo. The
 template is then offered in the template picker to its owner, or to every Legal person when made
-available to all Legal (legal-review-template.r.which-templates-a-person-sees). Nothing of it is built
+available to all Legal (legal-review-template.r.which-templates-a-person-sees). The Save menu holds Save as
+template only: there is no save to the Repository, and Save to Vault waits until the Vault exists
+(dec.2026-12-02.repository-is-import-only-and-the-vault-is-later). Nothing of it is built
 (`ours: no-code-yet`).
 
 ## 2. Rules
@@ -66,13 +68,16 @@ uses: [legal-review-template.f.name, legal-review-template.f.all-legal, legal-re
 cases: [empty-input, who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-template.create.x.grace-saves-nda-renewals, legal-review-template.create.x.an-empty-name, legal-review-template.create.x.matt-makes-it-available-to-all]
 sources:
   - pm:request-2026-11-30-review-tables.md "Enter saves; an empty name keeps focus there). A Legal Admin also sees **Available to all Legal**."
   - pm:request-2026-11-30-review-tables.md "**Save template**. Then"
+  - pm:request-2026-12-02-review-tables-new-design.md "Save as template keeps its dialog (Name, Available to all Legal)."
 ```
+
+The new design saves a template at once with no dialog; the PM kept the dialog (dec.2026-12-02.review-tables-follow-the-new-design).
 
 A template named as another one the person sees is saved as typed, and the picker tells them apart by their column
 counts: the PM's answer to q.legal-review-template-a-name-taken-already (group 4).
@@ -170,7 +175,7 @@ when: she picks Save › Save as template, types "NDA renewals" and presses Ente
 then:
   - "Saved template “NDA renewals”" shows with Undo; she sees no Available to all Legal tick
   - "NDA review" still has its 31 rows and answers, and its instruction; the template holds no instruction
-  - read back: Grace opens New Review Table › Start from a template; "NDA renewals" is listed with "3 columns", and its chevron shows the 3 columns with their types; Nina, another Legal person, does not see it
+  - read back: Grace opens New review table › Start from a template; "NDA renewals" is listed with "3 columns", and opening it shows its 3 fields with their types on the right; Nina, another Legal person, does not see it
 proof: none
 ```
 
@@ -211,7 +216,7 @@ given:
 when: he opens "Save as template", types "DPA basics", ticks Available to all Legal and presses Save template
 then:
   - "Saved template “DPA basics”" shows with Undo
-  - read back: Nina, a Legal Junior, opens Add template in her own table; "DPA basics" is listed for her
+  - read back: Nina, a Legal Junior, opens Add columns › From a template in her own table; "DPA basics" is listed for her
 proof: none
 ```
 

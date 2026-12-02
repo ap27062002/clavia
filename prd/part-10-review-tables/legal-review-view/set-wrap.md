@@ -25,7 +25,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-**Wrap text** on the toolbar turns wrapping of answers on or off in the person's own grid: on, every
+**Wrap text**, in the toolbar's **View options** menu, turns wrapping of answers on or off in the person's own grid: on, every
 answer shows in full; off, a long answer is cut at its last whole word with "…" and shows in full on
 hover. It is kept per person per table. Before the first press it is off
 (legal-review-view.r.the-plain-view-before-any-change). Nothing of it is built (`ours: no-code-yet`).
@@ -33,7 +33,7 @@ hover. It is kept per person per table. Before the first press it is off
 ## 2. Rules
 
 #### legal-review-view.set-wrap.r.on-shows-answers-in-full-off-cuts-them · On shows answers in full; off cuts them at a whole word
-**When** a person presses Wrap text, **the system shall** turn wrapping the other way in their grid: on, every answer shows in full; off, an answer too long for its cell is cut at its last whole word with … and shows in full on hover.
+**When** a person presses Wrap text in the toolbar's View options menu, **the system shall** turn wrapping the other way in their grid: on, every answer shows in full; off, an answer too long for its cell is cut at its last whole word with … and shows in full on hover.
 
 ```rule
 id: legal-review-view.set-wrap.r.on-shows-answers-in-full-off-cuts-them
@@ -42,10 +42,11 @@ uses: [legal-review-view.f.wrap]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.review-tables-follow-the-new-design
 questions: []
 examples: [legal-review-view.set-wrap.x.grace-wraps]
 sources:
+  - pm:request-2026-12-02-review-tables-new-design.md "View options (holding Wrap text)"
   - pm:request-2026-11-30-review-tables.md "On: answers show in full; off: an answer is cut at its last whole word with"
   - pm:request-2026-11-30-review-tables.md "and shows in full on hover. Kept per person per table"
 ```
@@ -76,7 +77,7 @@ case: happy path
 states: []
 given:
   - Liability cap reads "Capped at the fees paid in the 12 months before the claim, except for breach of confidentiality" on row 4; Grace's wrap is off and her grid shows "Capped at the fees paid in the 12…"
-when: Grace presses Wrap text
+when: Grace opens View options and presses Wrap text
 then:
   - row 4 shows the whole answer over several lines in her grid; Matt's grid still cuts it
   - pressing Wrap text again cuts it again at its last whole word, with the whole answer on hover

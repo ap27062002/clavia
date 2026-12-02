@@ -112,7 +112,7 @@ sources:
 ```
 
 #### legal-review-answer.verify-all.r.hidden-columns-and-verify-all · Verify all and the columns a person hid
-**When** a person who hid a column presses Verify all, **the system shall** leave that column's answers as they are and verify only the answers shown in the panel, as the progress line and the review queue count only shown columns.
+**When** a person who hid a column presses Verify all, **the system shall** leave that column's answers as they are and verify only the answers shown in the panel, as the footer and the review queue count only shown columns.
 
 ```rule
 id: legal-review-answer.verify-all.r.hidden-columns-and-verify-all
@@ -215,8 +215,8 @@ The words for one answer verified, and for two or more answers with two readings
 
 ```question
 id: q.legal-review-answer-many-answers-land-together
-blocks: [legal-review-answer.verify-all.r.all-the-answers-land-or-none, legal-review-answer.change-from-chat.r.all-the-changes-land-or-none]
-ask: Verify all and a bulk edit by chat each change several answers in one act. If the write of one of them fails, what is left?
+blocks: [legal-review-answer.verify-all.r.all-the-answers-land-or-none, legal-review-answer.change-from-chat.r.all-the-changes-land-or-none, legal-review-answer.verify-all-in-a-column.r.all-the-answers-land-or-none]
+ask: Verify all, Verify all in this column and a bulk edit by chat each change several answers in one act. If the write of one of them fails, what is left?
 options: [nothing: all land together or none does, and a message says the answers could not be changed (recommended) | the ones written stay, and the message counts only those]
 recommended: nothing: all land together or none does, and a message says the answers could not be changed
 default_if_no_answer: nothing: all land together or none does, and a message says the answers could not be changed

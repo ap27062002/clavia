@@ -13,18 +13,21 @@ Each line names where its words come from. The action's own page is [part-10-rev
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
-- **Started from:** "Send, on once there is text or a chip" on Create New Review Table page (ours: the ask box's corner); the action Send from the Create page, which opens a new chat for the table.
+- **Started from:** "Send, on once there is text or a chip" on New review table page (the Create page) (ours: the ask box's corner); the action Send from the Create page, which opens a new chat for the table.
 - **Where the code starts it:** `screen.review-create-page.send`.
-- **Its own rules:** 4 (4 decided).
+- **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
 - **At a glance:** legal-review-table.l.chat → keep; legal-review-table.l.templates-used → keep; people in legal-review-row.s.assigned → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
-A Legal person picks one or more review-table templates in "Review table templates" (New Review Table ›
-Start from a template), or names one in their words ("use my NDA renewal template"). Each chosen
-template is a chip on the Create page; Send opens a new chat (legal-review-chat.send-from-the-create-page)
-and Clavia makes the table: the templates' columns first (a template holds no instructions, dec.2026-11-30.a-review-template-holds-only-its-columns), read for every document
+A Legal person picks a review-table template's fields in "Review table templates" (New review table ›
+Start from a template), field by field (dec.2026-12-02.templates-are-picked-field-by-field), or names a
+template in their words ("use my NDA renewal template"). The picker shows the templates on the left and the
+open template's fields on the right, each with its answer type and a tick box, with Select all and N of M fields
+selected; its button says Add columns. The template, with the fields picked, is a chip on the Create page, titled
+New review table; Send opens a new chat (legal-review-chat.send-from-the-create-page)
+and Clavia makes the table: the picked fields first, as columns (a template holds no instructions, dec.2026-11-30.a-review-template-holds-only-its-columns), read for every document
 (legal-review-column.add-from-templates), then the request's own topics without repeating a column
 (legal-review-column.add-first-columns-from-the-request). With no documents yet, Clavia asks for them first. The table is
 made, owned and opened as any start makes it
@@ -35,15 +38,20 @@ it is built (`ours: no-code-yet`).
 
 ## 2. Rules it follows
 
-#### legal-review-table.start-from-a-template.r.each-chosen-template-becomes-a-chip · Each chosen template is a chip, and Send uses their columns
-**When** a person presses Use N templates in "Review table templates", **the system shall** open the Create page with one chip per chosen template, and Send shall make the table with every chosen template's columns.
+#### legal-review-table.start-from-a-template.r.the-picked-fields-become-a-chip · The template's picked fields become a chip, and Send adds them as columns
+**When** a person ticks fields of a template in "Review table templates" (each field with its answer type, Select all ticking every field of the open template, and N of M fields selected counting the ticks) and presses Add columns, **the system shall** open the Create page with the template as a chip holding the fields picked, and Send shall make the table with those fields as its first columns; Add columns is off while no field is ticked.
 - Status: decided.
-- Example legal-review-table.start-from-a-template.x.nda-renewals-and-dpas: Given Grace has two templates: "NDA renewals" (Renewal date, Notice period, Governing law) and "DPA basics" (Governing law, Sub-processors). When she ticks both, presses Use 2 templates, adds 6 NDAs from the Repository on the Create page and presses Send. Then the Create page showed a chip for each template and "6 documents from the Repository"; the table has 6 rows and the columns Renewal date, Notice period, Governing law and Sub-processors, Governing law only once, all being read; the table has no instruction: neither template holds one; read back: Grace opens Add template in the table; both templates show "Added" and can't be ticked.
+- Example legal-review-table.start-from-a-template.x.nda-renewals-and-dpas: Given Grace has the template "NDA renewals" with the fields Renewal date (Date), Notice period (Free text) and Governing law (Single select). When she opens NDA renewals in the picker, ticks Renewal date and Notice period, reads 2 of 3 fields selected, presses Add columns, adds 6 NDAs from the Repository on the Create page and presses Send. Then the Create page showed the chip NDA renewals and "6 documents from the Repository"; the table has 6 rows and the columns Renewal date and Notice period, both being read; no Governing law; the table has no instruction: the template holds none; read back: Grace opens Add columns › From a template in the table; Renewal date and Notice period say Already in the table, and Governing law can still be ticked.
+
+#### legal-review-table.start-from-a-template.r.fields-of-several-templates · Fields picked from more than one template
+**When** a person ticks fields of one template, opens another on the left and ticks fields there too, **the system shall** keep the ticks of each template, count N of M for the open template only, and on Add columns put every ticked field on the Create page, template by template, in the order the templates were ticked.
+- Status: decided.
+- Example legal-review-table.start-from-a-template.x.fields-of-two-templates: Given Grace has "NDA renewals" (Renewal date, Notice period, Governing law) and "DPA basics" (Governing law, Sub-processors). When she ticks Renewal date in NDA renewals, opens DPA basics, ticks Sub-processors and presses Add columns. Then the chips hold the ticked fields of both templates, template by template; read back: Grace sends the Create page with 3 NDAs; the new table's first columns are the fields the chips held.
 
 #### legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first · The templates' columns come first, then the request's own
-**When** a table is made from a start that names templates, **the system shall** add the templates' columns first, and no instructions (a template holds none), and read them for every document (legal-review-column.add-from-templates), record the templates as used (legal-review-table.f.templates-used), then add the request's own topics after them without repeating a column that is already there (legal-review-column.add-first-columns-from-the-request); the table is owned, Active and restricted as any start makes it (legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens).
+**When** a table is made from a start that names templates, **the system shall** add the templates' picked fields first, as columns, and no instructions (a template holds none), and read them for every document (legal-review-column.add-from-templates), record the templates as used (legal-review-table.f.templates-used), then add the request's own topics after them without repeating a column that is already there (legal-review-column.add-first-columns-from-the-request); the table is owned, Active and restricted as any start makes it (legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens).
 - Status: decided.
-- Example legal-review-table.start-from-a-template.x.nda-renewals-and-dpas: Given Grace has two templates: "NDA renewals" (Renewal date, Notice period, Governing law) and "DPA basics" (Governing law, Sub-processors). When she ticks both, presses Use 2 templates, adds 6 NDAs from the Repository on the Create page and presses Send. Then the Create page showed a chip for each template and "6 documents from the Repository"; the table has 6 rows and the columns Renewal date, Notice period, Governing law and Sub-processors, Governing law only once, all being read; the table has no instruction: neither template holds one; read back: Grace opens Add template in the table; both templates show "Added" and can't be ticked.
+- Example legal-review-table.start-from-a-template.x.nda-renewals-and-dpas: Given Grace has the template "NDA renewals" with the fields Renewal date (Date), Notice period (Free text) and Governing law (Single select). When she opens NDA renewals in the picker, ticks Renewal date and Notice period, reads 2 of 3 fields selected, presses Add columns, adds 6 NDAs from the Repository on the Create page and presses Send. Then the Create page showed the chip NDA renewals and "6 documents from the Repository"; the table has 6 rows and the columns Renewal date and Notice period, both being read; no Governing law; the table has no instruction: the template holds none; read back: Grace opens Add columns › From a template in the table; Renewal date and Notice period say Already in the table, and Governing law can still be ticked.
 - Example legal-review-table.start-from-a-template.x.template-and-its-own-topic: Given Grace chooses "NDA renewals" and attaches 4 NDAs. When she sends "and the liability cap and the notice period". Then the table's columns are Renewal date, Notice period and Governing law from the template, then Liability cap; no second Notice period column is added; read back: Grace reopens the table from the list; it has those 4 columns in that order.
 
 #### legal-review-table.start-from-a-template.r.with-no-documents-clavia-asks-for-them · With no documents yet, Clavia asks for them
@@ -63,7 +71,7 @@ it is built (`ours: no-code-yet`).
 
 - **legal-review-table.l.chat** (legal-review-table → legal-review-chat): **keep**. The new chat Send opens holds the table and shows its card.
   - Rule [legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first](../part-10-review-tables/legal-review-table/start-from-a-template.md) · The templates' columns come first, then the request's own (its words are above).
-- **legal-review-table.l.templates-used** (legal-review-table → legal-review-template): **keep**. Each template used is unchanged; the table records it, so Add template shows it as Added in this table.
+- **legal-review-table.l.templates-used** (legal-review-table → legal-review-template): **keep**. Each template used is unchanged; the table records it, so Add columns › From a template shows its fields as Already in the table here.
   - Rule [legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first](../part-10-review-tables/legal-review-table/start-from-a-template.md) · The templates' columns come first, then the request's own (its words are above).
 
 ## 4. People part way through

@@ -73,6 +73,7 @@ examples: [legal-review-table.archive.x.matt-archives-old-ndas, legal-review-tab
 sources:
   - pm:request-2026-11-30-review-tables.md "From the list's row ⋯. Owner and Legal Admins only. No dialog:"
   - pm:request-2026-11-30-review-tables.md "with Undo."
+  - pm:request-2026-12-02-review-tables-new-design.md "Archive and Restore are in the list's row ⋯ menu, for the owner and Legal Admins."
 ```
 
 #### legal-review-table.archive.r.archived-table · An archived table shows the archived note
@@ -126,6 +127,7 @@ examples: [legal-review-table.archive.x.no-change-while-archived, legal-review-t
 sources:
   - pm:request-2026-11-30-review-tables.md "N8 Archived = read only, only the owner and Legal Admins open it and restore it (P6)."
   - pm:request-2026-11-30-review-tables.md "No — read only for them too"
+  - pm:request-2026-12-02-review-tables-new-design.md "An archived table is read only."
 ```
 
 #### legal-review-table.archive.r.leaves-everyone-elses-list · Everyone else loses it from their list at once
@@ -164,7 +166,7 @@ sources:
 ```
 
 #### legal-review-table.archive.r.stops-watching-folders · Archiving pauses every watched folder
-**When** a table is archived, **the system shall** pause each SharePoint or Google Drive folder it watches (legal-review-watched-folder.f.watching set false), so nothing new is counted until Restore (legal-review-watched-folder.r.archived-tables-stop-watching).
+**When** a table is archived, **the system shall** pause each SharePoint, Google Drive, OneDrive or Dropbox folder it watches (legal-review-watched-folder.f.watching set false), so nothing new is counted until Restore (legal-review-watched-folder.r.archived-tables-stop-watching).
 
 ```rule
 id: legal-review-table.archive.r.stops-watching-folders
@@ -173,11 +175,12 @@ uses: [legal-review-watched-folder.f.watching, legal-review-watched-folder.s.pau
 cases: []
 states: [legal-review-watched-folder.s.watching, legal-review-watched-folder.s.paused]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.onedrive-and-dropbox-folders-are-watched
 questions: []
 examples: [legal-review-table.archive.x.folders-paused]
 sources:
   - pm:request-2026-11-30-review-tables.md "stops watching its folders;"
+  - pm:request-2026-12-02-review-tables-new-design.md "yes. A picked OneDrive or Dropbox folder is watched like a SharePoint or Google Drive one."
 ```
 
 #### legal-review-table.archive.r.can-still-exported-owner-legal-admins · The owner and Legal Admins can still export it
@@ -340,7 +343,7 @@ given:
 when: Matt archives the table, and 2 new files then land in the folder
 then:
   - the folder is paused, and no "2 new" mark shows
-  - read back: Matt reopens the archived table; no watched-folder bar shows
+  - read back: Matt reopens the archived table; no Sync shows on its toolbar
 proof: none
 ```
 
