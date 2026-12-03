@@ -27,10 +27,8 @@ In three sentences:
 
 The PM may also pick answers on the book's dashboard (`book_site.py`, its Questions tab). The page shows the
 same cards in the same order (`next_questions.pick`, `question_card.options`), saves nothing, and copies one prompt
-that lists each question id with its letter and option text, or the PM's own words. Run it as a `session` with
-those answers: skip step 1's questions, run step 2's `save_answer.py` once per answer with the name and date the
-prompt gives, and check each pick's option text against the card first. A pick whose text changed, or that
-`save_answer.py` refuses, is not saved: list it for the PM. Then step 6. Every answer still has one path:
+that lists each question id with its letter and option text, or the PM's own words. The PM pastes it, and
+`paste` below runs it: save, one pull request, no question in chat. Every answer still has one path:
 `save_answer.py`. The PM never types rows into `<book>/data/answers.json` by hand, and there is no per-ticket
 `answer` command.
 Never opens `skills/write-prd/eval/`.
@@ -128,6 +126,32 @@ with make-decisions' own `read_questions` and `slice_decisions`.
 
 Never let an agent answer for the PM. `save_answer.py` refuses `--who agent`, and `carry_in.py check`
 sends back a one-way door whose decision page is not decided by a person.
+
+### `paste` (answers from the dashboard, one pull request)
+The PM pastes the dashboard's prompt, then leaves. Claude saves the answers, carries them into the
+book, and opens one pull request. Claude never asks the PM anything: a new question goes to the
+dashboard, which shows it after the merge.
+
+1. **Branch.** `git fetch origin main`, then a new git worktree on a new branch
+   `pm-answers/<first name>-<date>-<hhmm>` from `origin/main`. Every step below runs in it, so the
+   PM's own checkout is not touched and two PMs never share a branch.
+2. **Save.** For each answer, check its pick's option text against `question_card.py` first, then
+   run `save_answer.py` with `--who` and `--date` from the prompt. A pick whose text changed, or
+   that `save_answer.py` refuses, is not saved: keep it for the pull request text. Never ask.
+3. **Tell the PM.** Commit `<book>/data/answers.json` and push the branch. Say in one line: how
+   many were saved, how many were not, and that the pull request link comes here when the work
+   is done. The PM may leave now.
+4. **Carry in.** `carry_in.py start --all`, then one background agent with the brief it prints
+   and the line `paste: skip step 5`. Do not wait for it.
+5. **When it returns**, even with an error: if `<pm>/carry-in.json` still has a `running` batch,
+   run `carry_in.py check` yourself. Never commit `carry-in.json` while a batch is running.
+6. **One pull request.** Commit everything, push, and open one pull request to main. Its text
+   lists: answers carried in, answers sent back with their reasons, picks not saved and why, and
+   new questions, each with its id. Then tell the PM in one line: merge it, and the dashboard
+   shows the new health and any new question after the merge.
+
+Atlas is not written in `paste`. After the merge, `/pm-loop` intake lists each ticket whose
+questions are all answered in `nothing_owed`, and moves it on.
 
 ### `is-ready <TICKET>`
 1. `fetch_issue_details <TICKET>` for its Book id (a `slice.<id>`).

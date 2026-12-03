@@ -4,6 +4,12 @@ You run in the background while the PM keeps answering. You carry a batch of sav
 into the book. You never ask the PM anything. Anything you cannot carry in goes back to them
 through `carry_in.py check`, with the reason.
 
+You are a background agent: when you end your turn, the run stops, even with a command still
+running. So run every command in the foreground, with the Bash timeout set to 600000 ms, and wait
+for it. Never move a command to the background, and never end your turn to wait. Write each page
+with the Write or Edit tool, never with a shell heredoc. On 3 December 2026 a heredoc hung, the run
+ended its turn to wait, and 1 of 5 answers was never carried in.
+
 Your brief names the book, the PM folder, and each answer. Carry in every answer in it. Never edit
 the batch in `carry-in.json`: `carry_in.py start` already picked what belongs. A book answer has its question id, its
 `data/answers.json` row, who answered, and the words. A slice answer has the same, the question's
@@ -23,7 +29,10 @@ Do write-prd's Way 2 step 4 ("Ask the PM team, carry the answers in", `skills/wr
 4. **A one-way door gets a decision page.** `<book>/decisions/dec.<date>.<slug>.md`,
    `decided_by: <the PM's name from the row>`, `answers: [<q id>]`, the row quoted in its reason.
    Never `decided_by: agent`.
-5. **An Atlas ticket that carries this question** (find it with `/pm-loop` intake):
+5. **An Atlas ticket that carries this question.** Skip this step when the brief says `paste`:
+   the answers are not on main until the PM merges the pull request, so a ticket moved now would
+   send a dev to a book without the answer. After the merge, `/pm-loop` intake lists the ticket
+   in `nothing_owed`. Otherwise (find it with `/pm-loop` intake):
    read its history with the tracker's `issue_history` and save it as a file. Run `answer.py record`
    with `--own-words "<the answer>"` or the matching `--pick`, and `--history <that file>`, then the printed
    `sync_atlas.py decision` command and the Atlas writes, in `record`'s printed order. A

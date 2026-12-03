@@ -711,10 +711,8 @@ function ansReview(){
 }
 function ansPrompt(){
   var l=A.cards.filter(function(c){return ans.picks[c.id]}), today=new Date().toISOString().slice(0,10), who=ans.name.trim();
-  return 'Run the pm-loop skill\u2019s session for the book '+A.book+' (pm folder '+A.pm+') with these '+l.length+' answers from '+who+', given on the book\u2019s dashboard on '+today+'. Do not ask me the questions again.\n'+
-    'For each one, run save_answer.py with --who "'+who+'" --date '+today+' and the pick or my own words below. Before you save a pick, check that its letter still has the option text written here. '+
-    'If it does not, or save_answer.py refuses, do not guess: list it for me at the end.\n'+
-    'When all are saved, run carry_in.py start --all and start the background run it prints. Then tell me how many were saved and which were not.\n\n'+
+  return 'Run the pm-loop skill\u2019s paste for the book '+A.book+' (pm folder '+A.pm+') with these '+l.length+' answers from '+who+', given on the book\u2019s dashboard on '+today+' (--who "'+who+'" --date '+today+').\n'+
+    'Do not ask me anything. Save them, do the work, and give me one pull request to merge. Put any new question on the dashboard, not in this chat.\n\n'+
     l.map(function(c,i){var p=ans.picks[c.id], o=c.options.filter(function(x){return x.letter===p.pick})[0];
       return (i+1)+'. '+c.id+'\n   '+(o?'Pick '+o.letter+': "'+o.text+'"':'My own words: "'+p.own.replace(/"/g,'\u201d')+'"')}).join('\n');
 }
