@@ -9,7 +9,6 @@ import type { ChatCapabilities } from '@/data/chatShare'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
-import { toast } from 'sonner'
 import PopMenu, { MI, type MenuEntry } from '@/clavia/chat/PopMenu'
 import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
 import { ShareButton } from '@/clavia/chat/ShareChat'
@@ -22,6 +21,11 @@ export interface ChatOutput {
   label: string
   open: () => void
 }
+
+/** Whether the header draws Outputs and files: only while it lists two or more. With one, Open <the name> already opens
+ *  it, and two controls doing one thing read as two things (dec.2026-12-03.outputs-and-files-only-when-it-lists-two-or-more,
+ *  LB-2129). */
+export const showsOutputs = (outputs: ChatOutput[] | undefined): outputs is ChatOutput[] => (outputs?.length ?? 0) >= 2
 
 /** The header's quick link to the one thing this chat is about: its name, and how to open it
  *  beside the conversation. The same control the main chat's header draws (LB-1152). */
@@ -49,7 +53,7 @@ export default function CaseChatHeader({
   resumeId?: string
   /** where to go once the conversation is deleted; Home when left out */
   onGone?: () => void
-  /** what the chat has made, when it has a header button for them (LB-229); none, no button */
+  /** what the chat has made, when it has a header button for them (LB-229); drawn only for two or more (LB-2129) */
   outputs?: ChatOutput[]
   /** the one thing this chat is about, when it has a header shortcut to it (LB-1152); none, none */
   quickLink?: ChatQuickLink
@@ -138,7 +142,7 @@ export default function CaseChatHeader({
             <MI g="files" />
           </button>
         ) : null}
-        {outputs ? (
+        {showsOutputs(outputs) ? (
           <button
             className="icon-btn icon-btn-canvas"
             type="button"
@@ -147,7 +151,6 @@ export default function CaseChatHeader({
             aria-haspopup="menu"
             onClick={(e) => {
               e.stopPropagation()
-              if (!outputs.length) return void toast('No files in this conversation yet.')
               setMenu({ anchor: e.currentTarget, items: outputs.map((o) => ({ label: o.label, icon: 'files' as const, run: o.open })) })
             }}
           >

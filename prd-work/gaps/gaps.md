@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**864 confirmed, 0 still to check, 712 dropped.**
+**865 confirmed, 0 still to check, 712 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 3 |
 | privacy | 17 |
 | part-way | 1 |
-| normal | 843 |
+| normal | 844 |
 
 | kind | rows |
 |---|---|
 | missing-action | 283 |
 | marked-not-built | 15 |
 | missing-screen-control | 63 |
-| rule-differs | 453 |
+| rule-differs | 454 |
 | privacy | 2 |
 | access | 28 |
 | stale-code | 9 |
@@ -227,6 +227,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-2021-playbook-chat-one-open-button | 1 |
 | slice.lb-2123-templates-search-box-open-on-return | 1 |
 | slice.lb-2124-templates-versions-mark-the-one-on-show | 1 |
+| slice.lb-2129-chat-header-outputs-only-for-two-or-more | 1 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
 | slice.lb-618-word-writes-fail-honestly | 3 |
 | slice.lb-621-commenter-chat | 2 |
@@ -550,7 +551,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 173 |
 | part-10-review-tables | 3 |
 | part-2-playbooks | 104 |
-| part-3-templates | 169 |
+| part-3-templates | 170 |
 | part-4-requests | 226 |
 | part-6-vault | 101 |
 | part-9-settings | 28 |
@@ -593,7 +594,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (843)
+## Confirmed: normal (844)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -1030,6 +1031,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.create-template-page.source.lb-1776 | rule-differs | screen.create-template-page.source | control (words shown): Repository, SharePoint, OneDrive, Google Drive, iManage, Dropbox or Box; where: ours: the + menu, after Upload files; only the sources the company has connected are offered, the Repository to Legal roles only (legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection); action: no action: opens that source's own picker; who sees it: actor.lawyer, actor.legal-admin: Legal roles only (legal-template.start-describing.r.who-may); source: pm:request-2026-11-26-templates.md "The box's **+** menu: **Upload files** (PDF, DOC, DOCX), then **Repository, SharePoint, OneDrive, Google Drive, iManage, Dropbox, Box** (each opens its own picker), as in the design." | the three Add menus (Describe's +, Upload's Add From and + Add, Extract's Add From) draw only the upload row and the Repository: no caller passes the SharePoint row, though the company's connection is there and sourceMenu already draws one (Atlas LB-1776) | fe:clavia/templates/chat/marks.tsx "const apps: MenuEntry[] = sharePoint ?" | slice.lb-1776-add-menu-sharepoint-row |
 | rule-differs:screen.extract-contracts-dialog.add-from-item.lb-1776 | rule-differs | screen.extract-contracts-dialog.add-from-item | control (words shown): Repository, DocuSign, SharePoint, OneDrive, Google Drive or iManage; where: ours: the Add From menu, one row each; only the sources the company has connected are offered, the Repository to Legal roles only (legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection); action: no action: opens that source's own picker; who sees it: actor.lawyer, actor.legal-admin: Legal roles only (legal-template.start-extracting.r.who-may); source: pm:request-2026-11-26-templates.md "**Choose Files** / **Add From ▾** (Repository, DocuSign, SharePoint, OneDrive, Google Drive, iManage)." | the three Add menus (Describe's +, Upload's Add From and + Add, Extract's Add From) draw only the upload row and the Repository: no caller passes the SharePoint row, though the company's connection is there and sourceMenu already draws one (Atlas LB-1776) | fe:clavia/templates/chat/marks.tsx "const apps: MenuEntry[] = sharePoint ?" | slice.lb-1776-add-menu-sharepoint-row |
 | rule-differs:screen.extract-contracts-dialog.context.lb-1711 | rule-differs | screen.extract-contracts-dialog.context | control (words shown): Context (optional), with the hint `e.g. Keep the most recent wording where they differ`; where: ours: under the files; action: no action: holds the note, which becomes the person's first chat message; who sees it: actor.lawyer, actor.legal-admin: Legal roles only (legal-template.start-extracting.r.who-may); source: pm:request-2026-11-26-templates.md "(The design's example mentions the playbook — replaced, since playbooks are out.)" | The Extract dialog's Context hint reads 'e.g. Prefer our playbook where they differ' (QA run 2026-12-01, LB-1711) | fe:clavia/templates/chat/FileDialog.tsx "e.g. Prefer our playbook where they differ" | slice.lb-1711-extract-context-hint |
+| rule-differs:screen.template-chat.outputs.lb-2129 | rule-differs | screen.template-chat.outputs | control (words shown): Outputs and files (the aria-label), listing \<the template's name\> · Template; where: the chat's header, beside Open \<the template's name\>, only while the chat is about two or more templates; one row per template it is about; action: canvas.open-template; who sees it: actor.lawyer, actor.legal-admin, actor.requester, as the chat's own sharing or the template's rights already let them read it; source: fe:clavia/templates/chat/TemplateServerThread.tsx "outputs={header.outputs}" | The chat header draws Outputs and files whenever outputs are given, so a template chat about one template shows Open and Outputs and files, both opening the same template | fe:clavia/chat/CaseChatHeader.tsx "{outputs ? (" | slice.lb-2129-chat-header-outputs-only-for-two-or-more |
 | rule-differs:screen.template-page.hint-close.lb-2020 | rule-differs | screen.template-page.hint-close | control (words shown): removed 2026-12-02 with the tip; it was the × at the end of the tip; where: removed 2026-12-02: with the tip gone there is no × to press (prd/decisions/dec.2026-12-02.the-placeholder-tip-is-removed.md); action: no action: gone: it hid the tip; the tip is off for everyone now; who sees it: actor.lawyer, actor.legal-admin, actor.requester; source: pm:request-2026-11-26-templates.md "(hides it for good, for that person)." | the tip 'Type [Field name] anywhere to add a placeholder.' and its × still show above the wording on every template page until a person closes it (Atlas LB-2020) | fe:clavia/templates/page/editor/WordingEditor.tsx "anywhere to add a placeholder." | slice.lb-2020-remove-the-placeholder-tip |
 | rule-differs:screen.template-page.hint.lb-2020 | rule-differs | screen.template-page.hint | control (words shown): removed 2026-12-02 with the tip; it was the words "Type [Field name] anywhere to add a placeholder.", and, with a field selected, "[Name] is used in N places" with k of N; where: removed 2026-12-02: the tip came off the template page for everyone, in Clavia mode and Word mode (prd/decisions/dec.2026-12-02.the-placeholder-tip-is-removed.md); action: no action: gone: it said how to add a placeholder; the strip above the wording still shows the selected field's places (legal-template-field.r.a-selected-field-lights-every-place); who sees it: actor.lawyer, actor.legal-admin, actor.requester; source: pm:request-2026-11-26-templates.md "**Hint above the wording:**" | the tip 'Type [Field name] anywhere to add a placeholder.' and its × still show above the wording on every template page until a person closes it (Atlas LB-2020) | fe:clavia/templates/page/editor/WordingEditor.tsx "anywhere to add a placeholder." | slice.lb-2020-remove-the-placeholder-tip |
 | rule-differs:screen.template-page.versions.lb-2124 | rule-differs | screen.template-page.versions | control (words shown): Versions ▸; where: ours: Name ▾, second; shown only while the template holds a version, so a template that holds no version yet (a clone) shows no entry (dec.2026-12-02.a-template-with-no-version-shows-no-versions-entry); action: no action: opens the list of every version, published or saved by Clavia, newest first, with no Draft row, a version Clavia saved listed only for those who see the draft (legal-template-version.r.how-many-versions-the-list-reads, legal-template-version.r.who-sees-a-clavia-version); who sees it: actor.lawyer, actor.legal-admin, actor.requester: everyone who may see the template (legal-template.c.may-see); source: pm:request-2026-12-02-templates-versions-list.md "hidden, as the design draws it and as the code does today" | Versions marks a row only while an older version is open; while the latest is on show no row is marked | fe:clavia/templates/page/versions/versionsEntries.tsx "on={viewing?.number === r.n}" | slice.lb-2124-templates-versions-mark-the-one-on-show |

@@ -790,7 +790,7 @@ reads (legal-template.start-uploading, legal-template.start-extracting or legal-
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
 | screen.template-chat.open-template | Open \<the template's name\> (the aria-label) | the chat's header, beside the title and its other controls, while the chat has a template: the one it edits, else the one beside it, else the first a reply made | canvas.open-template | actor.lawyer, actor.legal-admin, actor.requester, as the chat's own sharing or the template's rights already let them read it | fe:clavia/templates/chat/TemplateServerThread.tsx "quickLink={header.quickLink}" |
-| screen.template-chat.outputs | Outputs and files (the aria-label), listing \<the template's name\> · Template | the chat's header, beside Open \<the template's name\>, while the chat has a template; one row per template it is about | canvas.open-template | actor.lawyer, actor.legal-admin, actor.requester, as the chat's own sharing or the template's rights already let them read it | fe:clavia/templates/chat/TemplateServerThread.tsx "outputs={header.outputs}" |
+| screen.template-chat.outputs | Outputs and files (the aria-label), listing \<the template's name\> · Template | the chat's header, beside Open \<the template's name\>, only while the chat is about two or more templates; one row per template it is about | canvas.open-template | actor.lawyer, actor.legal-admin, actor.requester, as the chat's own sharing or the template's rights already let them read it | fe:clavia/templates/chat/TemplateServerThread.tsx "outputs={header.outputs}" |
 
 ## Screen cases
 

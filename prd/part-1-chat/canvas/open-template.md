@@ -165,7 +165,7 @@ sources:
 ```
 
 #### canvas.open-template.r.the-template-chats-header-brings-it-back · A template chat's header opens its template beside the chat again
-**When** somebody presses Open <the template's name> or picks the template in Outputs and files in a template chat's header, **the system shall** put that template beside the chat again on its latest version (canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version), also after the panel was closed; an Edit with Chat chat names the template it edits, a Describe, Upload or Extract chat names the templates its replies made (the shortcut the one beside the chat, else the first, and Outputs and files every one), and a chat with no template yet shows neither control.
+**When** somebody presses Open <the template's name> or picks the template in Outputs and files in a template chat's header, **the system shall** put that template beside the chat again on its latest version (canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version), also after the panel was closed; an Edit with Chat chat names the template it edits, a Describe, Upload or Extract chat names the templates its replies made (the shortcut the one beside the chat, else the first, and Outputs and files every one, shown only while it lists two or more), and a chat with no template yet shows neither control.
 
 ```rule
 id: canvas.open-template.r.the-template-chats-header-brings-it-back
@@ -174,7 +174,7 @@ uses: [canvas.f.kind, canvas.f.id, canvas.f.route, legal-template.f.key, legal-t
 cases: []
 states: [canvas.s.beside]
 status: decided
-decision: dec.2026-12-02.the-template-chats-header-opens-its-template
+decision: dec.2026-12-03.outputs-and-files-only-when-it-lists-two-or-more
 questions: []
 examples: [canvas.open-template.x.the-header-brings-the-template-back]
 proofs: [proof.tec-the-template-chats-header-brings-its-template-back]
@@ -296,8 +296,8 @@ given:
 when: Grace closes the template with Close, then presses Open Supplier NDA in the chat's header
 then:
   - Supplier NDA is beside the chat again, on its latest draft, and the address does not change
-  - Outputs and files in the same header lists Supplier NDA · Template once, and picking it does the same
-  - read back: Grace reloads the chat, closes the template again and opens it from Outputs and files, and it shows v2's wording
+  - the header shows no Outputs and files: the chat is about one template, and Open Supplier NDA is its way back
+  - read back: Grace reloads the chat, closes the template again and opens it with Open Supplier NDA, and it shows v2's wording
 proof: proof.tec-the-template-chats-header-brings-its-template-back
 ```
 
@@ -333,7 +333,7 @@ row brings a part-way state to this action, and a template has none since 2026-1
 | canvas.open-template.t.no-access | screen.bot-turn.artifact-card | You don't have access to this template. Ask its owner to share it. | the canvas opens and shows nothing of the template, because the person may not see it | canvas.open-template.r.who-may-not-see-it-sees-nothing-of-it | yes |
 | canvas.open-template.t.deleted | screen.bot-turn.artifact-card | This template has been deleted. | true, and the canvas stays open with the old key; Close shuts it | canvas.open-template.r.a-gone-template-keeps-the-frame-open | yes |
 | canvas.open-template.t.template-chat-shortcut | screen.template-chat.open-template | Open \<the template's name\> | true, and it is the same control and words a playbook's chat draws (canvas.open-playbook.t.playbook-chat-shortcut): the template comes back beside this chat on its latest version, and the address does not change | canvas.open-template.r.the-template-chats-header-brings-it-back | yes |
-| canvas.open-template.t.template-chat-outputs | screen.template-chat.outputs | Outputs and files, listing \<the template's name\> · Template | true: each template the chat is about is listed once, and picking one puts it beside this chat on its latest version | canvas.open-template.r.the-template-chats-header-brings-it-back | yes |
+| canvas.open-template.t.template-chat-outputs | screen.template-chat.outputs | Outputs and files, listing \<the template's name\> · Template | true: shown only while the chat is about two or more templates; each is listed once, and picking one puts it beside this chat on its latest version | canvas.open-template.r.the-template-chats-header-brings-it-back | yes |
 
 ## 8. Open questions
 None of its own. Whether a contract card should open beside the conversation as a template card now

@@ -75,3 +75,28 @@ describe('CaseChatHeader quick link (LB-1152)', () => {
     expect([...host.querySelectorAll('button')].some((b) => b.getAttribute('aria-label')?.startsWith('Open '))).toBe(false)
   })
 })
+
+// LB-2129: Outputs and files only while it lists two or more; with one, Open <the name> is the one way back
+// (dec.2026-12-03.outputs-and-files-only-when-it-lists-two-or-more)
+describe('CaseChatHeader Outputs and files (LB-2129)', () => {
+  const outputsButton = () => host.querySelector('button[aria-label="Outputs and files"]')
+  const supplier = { label: 'Supplier NDA · Template', open: () => undefined }
+  const order = { label: 'Order Form · Template', open: () => undefined }
+
+  it('a chat about one template draws Open only, no Outputs and files', async () => {
+    await render({ quickLink: { name: 'Supplier NDA', open: () => undefined }, outputs: [supplier] })
+    expect(host.querySelector('button[aria-label="Open Supplier NDA"]')).not.toBeNull()
+    expect(outputsButton()).toBeNull()
+  })
+
+  it('a chat that made two or more draws Outputs and files beside Open', async () => {
+    await render({ quickLink: { name: 'Supplier NDA', open: () => undefined }, outputs: [supplier, order] })
+    expect(host.querySelector('button[aria-label="Open Supplier NDA"]')).not.toBeNull()
+    expect(outputsButton()).not.toBeNull()
+  })
+
+  it('no outputs, given empty or not at all, draws no Outputs and files', async () => {
+    await render({ outputs: [] })
+    expect(outputsButton()).toBeNull()
+  })
+})
