@@ -1,6 +1,6 @@
 {
-  "claude_md": "1ad44ed843f4c143d12226b8c8ab745ac5bd4f9d8496cd41edfe935f816f8128",
-  "commit": "708ca66dd40d8a2ee23bd362ed5c91d96fe3ad91",
+  "claude_md": "311131a484eb356858761a4aeb693d34e4228c4880513ffe5cd1130784e12395",
+  "commit": "a90136ece6861594489e2805ac3613692a6bcabf",
   "files": {
     "scripts/add_finding.py": "3fedd586f7f53512b060b777503fe75e45854ba01ed102d5d6ced05b8dd63b3e",
     "scripts/check_cards.py": "0fa5c61c96ecfc5fdda039ece70762a81f6ace34a94eb32d8c63bbf81965eea5",
@@ -271,8 +271,8 @@
     "skills/write-prd/agents/reviewer.md": "3d0fede4a37981405bdd6af0b0731d85013ce3dfe2d7b754f0fe0cb437c1eaca",
     "skills/write-prd/agents/thing-page-writer.md": "14999389f3231a8f6917d6b586eda64dc7f88182b57b971451b6fa38fb397a11",
     "skills/write-prd/book/scripts/answers.py": "f2d3a89b1530657e385201050037d954ed0cef8fa26477f08b30614da502f575",
-    "skills/write-prd/book/scripts/book_site.html": "642294566730dea0567388b124b55b2a2912f35f967f6b1a297d0f2dea31addc",
-    "skills/write-prd/book/scripts/book_site.py": "b23b8a0df06a123ca1fa849f75a11118ab17cc4309654c4000ce157a679da4f2",
+    "skills/write-prd/book/scripts/book_site.html": "52d86cb1cd796f55feb6bd74401a064a28bbc9f9101b6daccffef4ef1c263917",
+    "skills/write-prd/book/scripts/book_site.py": "7cc6824778cd4728c8b921844b987eb354223f12c668a5df772d8b5f0e4c24f5",
     "skills/write-prd/book/scripts/build.py": "b5535102a71b6388c070c8f6c0d7ad15d6df8509590f24f3726eb3a56c67817e",
     "skills/write-prd/book/scripts/chart.umd.min.js": "48444a82d4edcb5bec0f1965faacdde18d9c17db3063d042abada2f705c9f54a",
     "skills/write-prd/book/scripts/check.py": "54dd2fe35ad5fa4e8edbd8ecaadc3bbeb0df1f1dd987d328709a853871a81f1f",
@@ -342,7 +342,7 @@
   },
   "note": "Made by scripts/copy_to_app.py in the product-book plugin. Never edit the copy: change the plugin repo, and its GitHub Action opens a PR here.",
   "repo": "unify-apps/product-book",
-  "version": "0.72.0",
+  "version": "0.74.0",
   "workflows": {
     ".github/workflows/product-book-check.yml": "28d79c9c4dea751af5c2507596067cc11624bb091d3e52d793d665e63af36e59"
   }

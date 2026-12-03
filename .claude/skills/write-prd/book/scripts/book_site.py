@@ -61,12 +61,51 @@ def _load(name, path):
 next_step = _load("book_site_next_step", os.path.join(SKILLS, "next-step", "scripts", "next_step.py"))
 # pm-loop's own card and order, so the page's answer mode asks what a PM session would ask, in the same order
 question_card = _load("book_site_question_card", os.path.join(SKILLS, "pm-loop", "scripts", "question_card.py"))
+groups = _load("book_site_groups", os.path.join(SKILLS, "pm-loop", "scripts", "groups.py"))
+PERSON = re.compile(r"[A-Z][a-z]+(?: [A-Z][a-z]+){0,3}")   # a name of 1 to 4 words, not "Atlas LB-622"
 RULE_ID = re.compile(r"\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*){2,}\b")
 
 
 def plain_ask(text, titles):
     """The question's words with each rule id it quotes swapped for the rule's title, so a PM can read it."""
     return RULE_ID.sub(lambda m: "\u201c" + titles[m.group(0)] + "\u201d" if m.group(0) in titles else m.group(0), text or "")
+
+
+def answer_names(B, book, pm):
+    """The full names of people who answered before, most answers first, then the people in the app's settings.
+    The page's name box takes only these names, so one person is never saved under two spellings."""
+    seen = [r.get("by") or "" for r in B["answers"].values()]
+    try:
+        with open(os.path.join(pm, "answers.md"), encoding="utf-8") as fh:
+            who = None
+            for line in fh:
+                cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("|") else []
+                if who is None and "who" in cells:
+                    who = cells.index("who")
+                elif who is not None and len(cells) > who:
+                    seen.append(cells[who])
+    except OSError:
+        pass
+    try:
+        listed = [n for names in groups.people(groups.load(book)).values() for n in names]
+    except Exception:  # noqa: BLE001  an app with no settings file still has the names above
+        listed = []
+    count = {}
+    for raw, add in [(n, 1) for n in seen] + [(n, 0) for n in listed]:
+        n = raw.split(" (")[0].split(",")[0].strip()   # "Ana Lima (Atlas reply ...)" is Ana Lima
+        if PERSON.fullmatch(n):
+            count[n] = count.get(n, 0) + add
+    # one person, one name: "Yash" and "Harshal Kotti" go into "Yash Goyal" and "Harshal Baban Kotti", the
+    # longest name whose words hold theirs in order. A one-word name with no full name is left out.
+    for n in sorted(count, key=lambda x: len(x.split())):
+        words = n.split()
+        full = [m for m in count if len(m.split()) > len(words) and m.split()[0] == words[0]
+                and (len(words) == 1 or m.split()[-1] == words[-1])]
+        if full:
+            m = max(full, key=lambda x: (len(x.split()), count[x]))
+            count[m] += count.pop(n)
+    count = {n: c for n, c in count.items() if len(n.split()) > 1}
+    return sorted(count, key=lambda n: (-count[n], n.lower()))
 
 
 def answer_cards(B, book, root, titles, feature_of_question):
@@ -95,7 +134,8 @@ def answer_cards(B, book, root, titles, feature_of_question):
                       "level": (q.get("level") or "main").strip(), "returned": item.get("reason", ""),
                       "feature": feature_of_question.get(item["id"], ""), "slices": sids})
     rel = lambda p: os.path.relpath(p, root)  # noqa: E731
-    return {"cards": cards, "book": rel(book), "pm": rel(pm), "later": len(got["later"]), "held": len(got["held"]),
+    return {"cards": cards, "names": answer_names(B, book, pm), "book": rel(book), "pm": rel(pm),
+            "later": len(got["later"]), "held": len(got["held"]),
             "waiting": len(got["waiting"])}
 STEP_SKILL = {s["step"]: s["skill"] for s in next_step.STEPS}
 

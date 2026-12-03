@@ -362,7 +362,7 @@ function sample(){
   features[3].questions=[{id:'q.share-delete-shared-project',text:'Who may delete a shared project?',must_ask:true,holds:6},{id:'q.project-archive-undo',text:'Can an archived project be restored?',must_ask:false,holds:2},{id:'q.project-pin-limit',text:'Is 5 the right pin limit?',must_ask:false,holds:1},{id:'q.project-owner-change',text:'Can the owner hand a project to someone else?',must_ask:true,holds:1}];
   var gains=[2,3,0,0,5,2,-3,4,0,6,21,2,-2,0,3,5,0,4,0,2,4,1,3,5,2,3,1,4,6,3,9], v=[190];
   for(var k=1;k<gains.length;k++) v.push(v[k-1]+gains[k]);
-  var answer={book:'prd',pm:'prd-work/pm',later:3,held:0,waiting:1,cards:[
+  var answer={book:'prd',pm:'prd-work/pm',names:['Priya Shah','Sam Okoro','Lee Chen'],later:3,held:0,waiting:1,cards:[
     {id:'q.share-edit-window',feature:'sharing',door:'one-way',level:'main',book_pick:'B',returned:'',slices:[],
      plain:'When someone shares a comment, how long can an editor still change it?',example:'Ana posts a comment at 10:00. Ben is an editor. With a 15 minute window, Ben can fix a typo until 10:15, and not after.',
      ask:'\u201cAn editor can change a shared comment\u201d has no time limit. How long may an editor change a shared comment?',
@@ -648,6 +648,15 @@ function agent(){ // demo only: an agent proves the rules of the first feature t
 
 // ---- Questions: the PM answers one question at a time, then copies every answer as one prompt for Claude.
 // Nothing is saved by the page; the answers wait in this browser until they are copied. pm-loop saves them.
+// The name saved with each answer: a full name from the book's list of people, so one person has one name.
+// A book with no list yet takes any full name of 2 words or more.
+function nameProblem(){
+  var n=ans.name.trim(), names=A.names||[];
+  if(!n) return 'Pick your full name first. It goes into the book with each answer.';
+  if(names.length&&names.indexOf(n)<0) return 'Pick your full name from the list. If it is not there, ask to be added to people in product-book.json.';
+  if(n.split(/\s+/).length<2) return 'Write your full name, first and last.';
+  return '';
+}
 var A=D.answer||{cards:[]}, AK='pb-answers:'+D.app, ans={name:'',picks:{},skip:{}}, aList=[], aAt=0, aFeature='';
 try{var saved=JSON.parse(localStorage.getItem(AK)||'null'); if(saved&&saved.picks) ans=saved}catch(e){}
 function ansSave(){try{localStorage.setItem(AK,JSON.stringify(ans))}catch(e){}}
@@ -661,7 +670,8 @@ function ansHome(){
   if(!n){root.innerHTML=h+'<p class="lead">No question waits for an answer now.'+(A.waiting?' '+A.waiting+' answers are saved and waiting to go into the book.':'')+'</p></div></main>'; return}
   h+='<p class="lead">Pick an answer for each question, like a short test. You can skip any question. Nothing is saved on this page. '+
     'At the end you copy your answers and paste them into Claude. Claude saves them into the book and does the rest.</p>'+
-    '<section class="card" style="gap:16px"><label class="field">Your name. It goes into the book with each answer.<input id="aname" autocomplete="name" value="'+esc(ans.name)+'" placeholder="For example, Priya Shah"></label>'+
+    '<section class="card" style="gap:16px"><label class="field">Your full name, picked from the list. It goes into the book with each answer.<input id="aname" autocomplete="off" list="anames" value="'+esc(ans.name)+'" placeholder="Start typing, then pick your full name"></label>'+
+    '<datalist id="anames">'+(A.names||[]).map(function(n){return '<option value="'+esc(n)+'"></option>'}).join('')+'</datalist>'+
     '<label class="field">Questions<select id="afeat"><option value="">All features ('+A.cards.length+')</option>'+
       D.features.filter(function(f){return ansCards(f.id).length}).map(function(f){return '<option value="'+f.id+'"'+(f.id===aFeature?' selected':'')+'>'+esc(f.name)+' ('+ansCards(f.id).length+')</option>'}).join('')+'</select></label>'+
     '<div class="facts2"><span><b class="n">'+n+'</b> questions'+(done?', <b class="n">'+done+'</b> answered so far':'')+'</span>'+
@@ -710,13 +720,13 @@ function ansPrompt(){
 }
 function ansSet(v){var c=aList[aAt]; if(!c) return; if(v==null) delete ans.picks[c.id]; else ans.picks[c.id]=v; ansSave()}
 document.addEventListener('input',function(e){
-  if(e.target.id==='aname'){ans.name=e.target.value; ansSave()}
+  if(e.target.id==='aname'){ans.name=e.target.value; var m=(A.names||[]).find(function(n){return n.toLowerCase()===ans.name.trim().toLowerCase()}); if(m) ans.name=m; ansSave()}
   if(e.target.id==='aown'){ansSet({own:e.target.value}); var n=document.getElementById('anext'); if(n) n.disabled=!e.target.value.trim()}
 });
 document.addEventListener('change',function(e){if(e.target.id==='afeat') location.hash=e.target.value?'answer-'+e.target.value:'answer'});
 document.addEventListener('click',function(e){
   if(view!=='answer') return; var b;
-  if(e.target.closest('#ago')){if(!ans.name.trim()){toast('Write your name first. It goes into the book with each answer.'); document.getElementById('aname').focus(); return}
+  if(e.target.closest('#ago')){var bad=nameProblem(); if(bad){toast(bad); document.getElementById('aname').focus(); return}
     aAt=Math.max(0,aList.findIndex(function(c){return !ans.picks[c.id]&&!ans.skip[c.id]})); ansQuestion(); return}
   if(b=e.target.closest('[data-pick]')){if(e.target.id==='aown') return; var v=b.dataset.pick;
     if(v==='own'){ansSet({own:(ans.picks[aList[aAt].id]||{}).own||''}); ansQuestion(); var ta=document.getElementById('aown'); if(ta) ta.focus()}
@@ -727,7 +737,7 @@ document.addEventListener('click',function(e){
   if(e.target.closest('#askip')){var c=aList[aAt]; ans.skip[c.id]=1; var pp=ans.picks[c.id]; if(pp&&pp.own!=null&&!pp.own.trim()) delete ans.picks[c.id]; ansSave(); aAt++; ansQuestion(); return}
   if(e.target.closest('#areview')){ansReview(); return}
   if(b=e.target.closest('[data-ans-edit]')){aList=A.cards.slice(); aAt=aList.findIndex(function(c){return c.id===b.dataset.ansEdit}); ansQuestion(); return}
-  if(e.target.closest('#acopy')){if(!ans.name.trim()){toast('Write your name on the first page first.');return} copy(ansPrompt()); return}
+  if(e.target.closest('#acopy')){var bad=nameProblem(); if(bad){toast(bad+' It is on the first page.');return} copy(ansPrompt()); return}
   if(e.target.closest('#aclear')){if(confirm('Clear every answer you picked on this page? Answers you already pasted into Claude stay saved.')){ans={name:ans.name,picks:{},skip:{}}; ansSave(); ansStart(aFeature)} return}
 });
 
