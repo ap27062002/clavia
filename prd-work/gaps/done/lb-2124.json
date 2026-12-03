@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.template-page.versions.lb-2124",
+  "kind": "rule-differs",
+  "book_id": "screen.template-page.versions",
+  "part": "part-3-templates",
+  "target_says": "control (words shown): Versions ▸; where: ours: Name ▾, second; shown only while the template holds a version, so a template that holds no version yet (a clone) shows no entry (dec.2026-12-02.a-template-with-no-version-shows-no-versions-entry); action: no action: opens the list of every version, published or saved by Clavia, newest first, with no Draft row, a version Clavia saved listed only for those who see the draft (legal-template-version.r.how-many-versions-the-list-reads, legal-template-version.r.who-sees-a-clavia-version); who sees it: actor.lawyer, actor.legal-admin, actor.requester: everyone who may see the template (legal-template.c.may-see); source: pm:request-2026-12-02-templates-versions-list.md \"hidden, as the design draws it and as the code does today\"",
+  "code_does": "Versions marks a row only while an older version is open; while the latest is on show no row is marked",
+  "source": "fe:clavia/templates/page/versions/versionsEntries.tsx \"on={viewing?.number === r.n}\"",
+  "severity": "normal",
+  "slice": "slice.lb-2124-templates-versions-mark-the-one-on-show",
+  "feature": "feat.template-page.scope.versions",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-2124: read on origin/main 4c8460f48; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-2124",
+  "hint": "",
+  "keep_near": ""
+ }
+]

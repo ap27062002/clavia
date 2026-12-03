@@ -415,14 +415,6 @@ function PlaybookCopilot({
             name: isNew ? "Clavia's playbook" : playbook?.name || 'Untitled playbook',
             open: () => openCard.current?.(),
           }}
-          // "Outputs and files" (LB-229): the playbook this chat works on, opened beside it; Build
-          // with AI's, the one Clavia has built, brought in first
-          outputs={[
-            {
-              label: isNew ? "Clavia's playbook" : `${playbook?.name || 'Untitled playbook'} · Playbook`,
-              open: () => openCard.current?.(),
-            },
-          ]}
         />
         {/* the chat stays hidden while its access is checked: the ring and words in its place (LB-571) */}
         {hiding && !accessCheckFailed && <PageLoader label="Opening this chat…" />}

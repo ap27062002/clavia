@@ -52,6 +52,10 @@ export function versionRowWords(v: TemplateVersion, inUse: number | undefined): 
   return parts.join(' · ')
 }
 
+/** The version on show, the one Versions ▸ marks: the version picked, else the newest one listed, which is what the page
+ *  shows while no older version is open ("the one on show marked", as the prototype's cascade marks it; LB-2124). */
+export const shownVersion = (viewing: number | undefined, newest: number | undefined) => viewing ?? newest
+
 /** The versions a person may open: every one for who sees the draft, else only those a Publish put in use. */
 export const versionsFor = (ctx: Pick<PageCtx, 't' | 'viewer'>) => {
   const draft = maySeeDraft(ctx.t, ctx.viewer.person)
@@ -108,7 +112,7 @@ function ServerVersions({ ctx, server, close }: { ctx: PageCtx; server: GetAnswe
         </div>
       )}
       {rows.map((r) => (
-        <VerRow key={r.n} words={serverRowWords(r, inUse)} on={viewing?.number === r.n} disabled={opening != null} onPick={() => pick(r.n)} />
+        <VerRow key={r.n} words={serverRowWords(r, inUse)} on={shownVersion(viewing?.number, rows[0]?.n) === r.n} disabled={opening != null} onPick={() => pick(r.n)} />
       ))}
       {/* the list's end asks for the next page; a page that fails waits for Retry, and the rows above stay */}
       {!!q.data && (
@@ -132,7 +136,7 @@ export function VersionsList({ ctx, close }: { ctx: PageCtx; close: () => void }
   return (
     <div className="tpl-vers" role="group" aria-label="Versions">
       {versions.map((v) => (
-        <VerRow key={v.number} words={versionRowWords(v, inUse)} on={viewing?.number === v.number} onPick={() => (setViewing(v), close())} />
+        <VerRow key={v.number} words={versionRowWords(v, inUse)} on={shownVersion(viewing?.number, versions[0]?.number) === v.number} onPick={() => (setViewing(v), close())} />
       ))}
     </div>
   )

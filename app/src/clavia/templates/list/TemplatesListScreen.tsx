@@ -49,7 +49,7 @@ import {
   type StatusView,
 } from '@/clavia/templates/list/listModel'
 import { rowMay, rowOf, useTemplateList, useTemplateMaySee } from '@/clavia/templates/list/listRead'
-import { readColumns, rememberListSearch, rememberedListSearch, useAddressState, useListUi, usePausedSearch, writeColumns } from '@/clavia/templates/list/listUi'
+import { readColumns, rememberListSearch, rememberedListSearch, searchBoxOpen, useAddressState, useListUi, usePausedSearch, writeColumns } from '@/clavia/templates/list/listUi'
 import { archive, askDelete, restore } from '@/clavia/templates/list/statusActions'
 import { downloadAndSay } from '@/clavia/templates/page/word/downloadEntry'
 import ShareDialog from '@/clavia/templates/page/review/ShareDialog'
@@ -204,6 +204,8 @@ export default function TemplatesListScreen() {
   const searchIn = useRef<HTMLInputElement>(null)
   const writeSearch = useCallback((q: string) => setState((s) => ({ ...s, search: q })), [setState])
   const { typed, setTyped, clear: clearSearch } = usePausedSearch(state.search, writeSearch)
+  // a box holding words stays open, also when the search comes back after the first draw (LB-2123)
+  const searchShown = searchBoxOpen(searchOpen, typed)
 
   // ── files dropped on the list open Upload templates with them (feat.templates-list.scope.drop-files) ──
   const [dropping, setDropping] = useState(false)
@@ -376,7 +378,7 @@ export default function TemplatesListScreen() {
       </div>
       {/* the right end, in the prototype's order: Search, then Group By and Columns (modules.css .mx-bartools order 3) */}
       <div className="tl-bar-r">
-        <div className={`pb-find pb-list-find${searchOpen ? ' is-open' : ''}`}>
+        <div className={`pb-find pb-list-find${searchShown ? ' is-open' : ''}`}>
           <button
             className="pb-find-btn"
             type="button"
@@ -398,7 +400,7 @@ export default function TemplatesListScreen() {
             placeholder="Search templates"
             aria-label="Search templates"
             value={typed}
-            tabIndex={searchOpen ? 0 : -1}
+            tabIndex={searchShown ? 0 : -1}
             onChange={(e) => {
               const v = e.target.value
               setTyped(v)

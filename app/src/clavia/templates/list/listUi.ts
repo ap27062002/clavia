@@ -112,6 +112,10 @@ export const SEARCH_PAUSE_MS = 300
  * meanwhile is never lost. `clear` empties both at once (Escape,
  * legal-template.r.escape-clears-search-and-clear-filters-keeps-it).
  */
+/** Search templates' box shows open while it is opened or holds words: a search brought back on return to the
+ *  list keeps its box open, so the list never looks narrowed by nothing (LB-2123, as Review Tables' box does). */
+export const searchBoxOpen = (opened: boolean, typed: string) => opened || typed.trim() !== ''
+
 export function usePausedSearch(search: string, write: (q: string) => void, pauseMs = SEARCH_PAUSE_MS) {
   const [typed, setTyped] = useState(search)
   const flight = useRef(inFlight<string>())
