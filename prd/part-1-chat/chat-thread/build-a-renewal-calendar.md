@@ -158,8 +158,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "the app opens one draft per owner in the email surface, addressed to the owner the Repository names for each contract, and nothing goes until the person presses Send there": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.the-calendar-opens-one-deadline-draft-per-owner
 ```
 
 ```question

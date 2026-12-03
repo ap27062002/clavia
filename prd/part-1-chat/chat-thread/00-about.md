@@ -2057,8 +2057,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "the person presses Send on the platform's draft, and it goes through a mailbox connected for them": Apoorva Ankit, 2026-12-03, the third option, not the recommended one. Carried by dec.2026-12-03.a-job-email-goes-out-through-a-mailbox-connected-for-the-person
 ```
 
 **From the shared Chat prototype (2026-11-19).** Each question below asks the PM about one small behaviour of the Chat prototype Saumya Pandey shared on 2026-11-19. It is not in this repo, so it is never quoted; its way is the recommended option unless the PRD says otherwise (prd-work/research/2026-11-19-chat-artifact-citations.md lists every behaviour).

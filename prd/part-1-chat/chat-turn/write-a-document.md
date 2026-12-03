@@ -65,12 +65,14 @@ ears: event
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.chat-turn-write-a-document-opens-in-the-editor, q.chat-turn-a-changed-deck-or-document-is-a-new-file, q.canvas-what-a-reload-keeps, q.chat-turn-where-an-output-is-kept, q.chat-turn-which-chat-shows-the-outputs]
+status: decided
+decision: dec.2026-12-03.a-panel-keeps-every-decision-through-a-reload
+questions: [q.chat-turn-write-a-document-opens-in-the-editor, q.chat-turn-a-changed-deck-or-document-is-a-new-file, q.chat-turn-which-chat-shows-the-outputs]
 examples: [chat-turn.write-a-document.x.the-memo-is-edited-and-exported]
 proofs: []
 sources:
+  - pm:answers.md "every decision the person made is saved: accept and reject state, applied proposals, a table's columns and filter, done ticks, so a reload shows the work as they left it"
+  - pm:answers.md "only people who may open the conversation may open its outputs; an output is kept as long as its conversation, and deleting the conversation erases every output and every version of it"
   - pm:request-2026-11-18-chat-prd.md "R-2.2 The memo opens in the editor; the other three open in their own surfaces from their cards."
 ```
 
@@ -293,7 +295,7 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "only people who may open the conversation may open its outputs; an output is kept as long as its conversation, and deleting the conversation erases every output and every version of it": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.an-output-lives-and-dies-with-its-conversation
 ```
 

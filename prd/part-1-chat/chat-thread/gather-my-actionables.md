@@ -87,12 +87,13 @@ ears: event
 uses: []
 cases: [outside]
 states: []
-status: unknown
-decision: none
-questions: [q.chat-thread-gather-my-actionables-a-place-not-connected, q.chat-thread-gather-my-actionables-whose-connection-reads]
+status: decided
+decision: dec.2026-12-03.slack-and-gmail-are-read-through-the-persons-own-connection
+questions: [q.chat-thread-gather-my-actionables-a-place-not-connected]
 examples: [chat-thread.gather-my-actionables.x.a-place-is-not-connected]
 proofs: []
 sources:
+  - pm:answers.md "Slack and Gmail are read through the person's own connection, so only what they may read is read; DocuSign through the organization's, keeping only envelopes the person is named on"
   - pm:request-2026-11-18-chat-prd.md "R-10.1 Gather asks that mention the user across Slack, Gmail, DocuSign, Intake and Clavia."
   - pm:request-2026-11-18-chat-prd.md "the signed-in person's own, everywhere"
 ```
@@ -184,8 +185,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "it posts for real, once, as the person and through their own account, in the thread the ask came from, only when they press it": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.post-reply-really-posts-once-as-the-person
 ```
 
 ```question
@@ -408,6 +409,6 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "Slack and Gmail are read through the person's own connection, so only what they may read is read; DocuSign through the organization's, keeping only envelopes the person is named on": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.slack-and-gmail-are-read-through-the-persons-own-connection
 ```

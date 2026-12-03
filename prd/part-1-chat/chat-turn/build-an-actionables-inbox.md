@@ -51,12 +51,14 @@ ears: ubiquitous
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.chat-turn-calendar-and-inbox-are-built-as, q.canvas-what-a-reload-keeps, q.chat-turn-where-an-output-is-kept, q.chat-turn-which-chat-shows-the-outputs]
+status: decided
+decision: dec.2026-12-03.a-panel-keeps-every-decision-through-a-reload
+questions: [q.chat-turn-calendar-and-inbox-are-built-as, q.chat-turn-which-chat-shows-the-outputs]
 examples: [chat-turn.build-an-actionables-inbox.x.the-job-opens-its-inbox]
 proofs: []
 sources:
+  - pm:answers.md "every decision the person made is saved: accept and reject state, applied proposals, a table's columns and filter, done ticks, so a reload shows the work as they left it"
+  - pm:answers.md "only people who may open the conversation may open its outputs; an output is kept as long as its conversation, and deleting the conversation erases every output and every version of it"
   - pm:request-2026-11-18-chat-prd.md "R-10.3 Panel: KPI tiles, source filter chips with counts, groups by due (Overdue, Due today, This week, Later, FYI), each item with source badge, sender, channel, matter, quote, a quick action (Start review, Summarise, Check dates, Draft NDA), Reply and a done tick."
 ```
 
@@ -144,12 +146,13 @@ ears: event
 uses: []
 cases: [outside, same-time]
 states: []
-status: unknown
-decision: none
-questions: [q.chat-thread-gather-my-actionables-post-reply-as-the-person]
+status: decided
+decision: dec.2026-12-03.post-reply-really-posts-once-as-the-person
+questions: []
 examples: [chat-turn.build-an-actionables-inbox.x.a-reply-is-posted-once]
 proofs: []
 sources:
+  - pm:answers.md "it posts for real, once, as the person and through their own account, in the thread the ask came from, only when they press it"
   - pm:request-2026-11-18-chat-prd.md "drafts an answer grounded in the contract (dates and clause), with Copy and Post reply. Posting marks the item done."
   - pm:request-2026-11-18-chat-prd.md "Sending email, posting to Slack or writing to Intake directly."
   - pm:request-2026-11-18-chat-prd.md "v1 needs real send, post and tag, or clear labels."

@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 43. Actions: 407. Rules: 3731 (conflict 5, decided 3016, removed 303, today 205, unknown 202). Ripple rows: 395. Part-way rows: 97. Questions: 1790.
+Things: 43. Actions: 407. Rules: 3731 (conflict 5, decided 3033, removed 303, today 205, unknown 185). Ripple rows: 395. Part-way rows: 97. Questions: 1790.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 32 |
-| part-1-chat | 568 | 76 | 355 |
+| part-1-chat | 568 | 59 | 355 |
 | part-2-playbooks | 196 | 7 | 96 |
 | part-3-templates | 522 | 2 | 140 |
 | part-4-requests | 854 | 66 | 640 |
@@ -46,13 +46,13 @@ Things: 43. Actions: 407. Rules: 3731 (conflict 5, decided 3016, removed 303, to
 | part-1-chat/canvas/00-about.md | 22 | 1 | 44 |
 | part-1-chat/canvas/close.md | 5 | 0 | 0 |
 | part-1-chat/canvas/copy-or-show-a-clean-copy.md | 2 | 0 | 0 |
-| part-1-chat/canvas/export-a-document.md | 2 | 1 | 0 |
+| part-1-chat/canvas/export-a-document.md | 2 | 0 | 0 |
 | part-1-chat/canvas/lay-out-the-chat-and-the-panel.md | 2 | 0 | 0 |
 | part-1-chat/canvas/open-an-output-from-its-card.md | 4 | 0 | 0 |
 | part-1-chat/canvas/open-playbook.md | 5 | 0 | 1 |
 | part-1-chat/canvas/open-request.md | 4 | 3 | 2 |
 | part-1-chat/canvas/open-template.md | 7 | 0 | 0 |
-| part-1-chat/canvas/open-the-clause-a-chip-cites.md | 3 | 1 | 0 |
+| part-1-chat/canvas/open-the-clause-a-chip-cites.md | 3 | 0 | 0 |
 | part-1-chat/canvas/set-expanded.md | 5 | 0 | 1 |
 | part-1-chat/canvas/set-version.md | 7 | 2 | 0 |
 | part-1-chat/canvas/set-width.md | 7 | 0 | 2 |
@@ -70,7 +70,7 @@ Things: 43. Actions: 407. Rules: 3731 (conflict 5, decided 3016, removed 303, to
 | part-1-chat/chat-thread/draft-from-a-file-of-values.md | 5 | 0 | 1 |
 | part-1-chat/chat-thread/draft-from-a-template.md | 10 | 1 | 5 |
 | part-1-chat/chat-thread/edit-a-document.md | 1 | 0 | 6 |
-| part-1-chat/chat-thread/gather-my-actionables.md | 3 | 1 | 17 |
+| part-1-chat/chat-thread/gather-my-actionables.md | 3 | 0 | 17 |
 | part-1-chat/chat-thread/help-me-negotiate.md | 9 | 1 | 4 |
 | part-1-chat/chat-thread/improve-an-ask.md | 3 | 0 | 0 |
 | part-1-chat/chat-thread/make-a-template.md | 7 | 2 | 4 |
@@ -108,18 +108,18 @@ Things: 43. Actions: 407. Rules: 3731 (conflict 5, decided 3016, removed 303, to
 | part-1-chat/chat-turn/00-about.md | 19 | 4 | 10 |
 | part-1-chat/chat-turn/ask-a-list.md | 10 | 0 | 2 |
 | part-1-chat/chat-turn/ask-one-question.md | 13 | 3 | 7 |
-| part-1-chat/chat-turn/build-a-calendar.md | 7 | 7 | 3 |
-| part-1-chat/chat-turn/build-a-deck.md | 2 | 1 | 1 |
+| part-1-chat/chat-turn/build-a-calendar.md | 7 | 5 | 3 |
+| part-1-chat/chat-turn/build-a-deck.md | 2 | 0 | 1 |
 | part-1-chat/chat-turn/build-a-negotiation-map.md | 4 | 0 | 2 |
-| part-1-chat/chat-turn/build-a-table.md | 6 | 1 | 3 |
-| part-1-chat/chat-turn/build-an-actionables-inbox.md | 5 | 5 | 0 |
+| part-1-chat/chat-turn/build-a-table.md | 6 | 0 | 3 |
+| part-1-chat/chat-turn/build-an-actionables-inbox.md | 5 | 3 | 0 |
 | part-1-chat/chat-turn/cite-a-source.md | 7 | 0 | 2 |
-| part-1-chat/chat-turn/draft-an-email.md | 4 | 1 | 2 |
+| part-1-chat/chat-turn/draft-an-email.md | 4 | 0 | 2 |
 | part-1-chat/chat-turn/draw-a-reply.md | 4 | 3 | 2 |
 | part-1-chat/chat-turn/export-the-memo.md | 2 | 0 | 1 |
 | part-1-chat/chat-turn/gate-a-source.md | 14 | 2 | 4 |
-| part-1-chat/chat-turn/hand-the-playbook-to-the-agent.md | 2 | 1 | 1 |
-| part-1-chat/chat-turn/hand-the-review-state-to-the-agent.md | 2 | 1 | 1 |
+| part-1-chat/chat-turn/hand-the-playbook-to-the-agent.md | 2 | 0 | 1 |
+| part-1-chat/chat-turn/hand-the-review-state-to-the-agent.md | 2 | 0 | 1 |
 | part-1-chat/chat-turn/instruct-the-document-tool.md | 1 | 0 | 0 |
 | part-1-chat/chat-turn/leave-a-receipt.md | 6 | 0 | 2 |
 | part-1-chat/chat-turn/offer-follow-on-actions.md | 8 | 0 | 3 |
@@ -127,15 +127,15 @@ Things: 43. Actions: 407. Rules: 3731 (conflict 5, decided 3016, removed 303, to
 | part-1-chat/chat-turn/say-what-it-cannot-do.md | 7 | 0 | 2 |
 | part-1-chat/chat-turn/say-what-it-read-and-assumed.md | 5 | 0 | 1 |
 | part-1-chat/chat-turn/show-a-draft-and-its-fields.md | 11 | 1 | 4 |
-| part-1-chat/chat-turn/show-an-output-beside-the-chat.md | 2 | 1 | 1 |
+| part-1-chat/chat-turn/show-an-output-beside-the-chat.md | 2 | 0 | 1 |
 | part-1-chat/chat-turn/show-proposals-on-a-document.md | 4 | 0 | 0 |
 | part-1-chat/chat-turn/show-the-work-log.md | 10 | 1 | 4 |
-| part-1-chat/chat-turn/show-tracked-changes-on-a-document.md | 7 | 2 | 2 |
+| part-1-chat/chat-turn/show-tracked-changes-on-a-document.md | 7 | 0 | 2 |
 | part-1-chat/chat-turn/switch-on-the-deck-tool.md | 1 | 0 | 0 |
 | part-1-chat/chat-turn/switch-on-the-email-tool.md | 1 | 0 | 0 |
 | part-1-chat/chat-turn/switch-on-the-table-tool.md | 2 | 0 | 0 |
-| part-1-chat/chat-turn/upload-the-deck-template.md | 2 | 2 | 2 |
-| part-1-chat/chat-turn/write-a-document.md | 5 | 1 | 3 |
+| part-1-chat/chat-turn/upload-the-deck-template.md | 2 | 1 | 2 |
+| part-1-chat/chat-turn/write-a-document.md | 5 | 0 | 3 |
 | part-1-chat/chat-turn/write-findings-as-json.md | 3 | 0 | 3 |
 | part-2-playbooks/e-playbook/00-about.md | 2 | 0 | 0 |
 | part-2-playbooks/obj-lb-playbook/00-about.md | 28 | 1 | 33 |

@@ -67,12 +67,13 @@ ears: event
 uses: []
 cases: [who-may]
 states: []
-status: unknown
-decision: none
-questions: [q.chat-turn-build-a-deck-which-template, q.chat-turn-upload-the-deck-template-who-and-where]
+status: decided
+decision: dec.2026-12-03.a-legal-admin-uploads-the-deck-template-in-settings
+questions: [q.chat-turn-build-a-deck-which-template]
 examples: [chat-turn.upload-the-deck-template.x.the-firms-template-is-uploaded]
 proofs: []
 sources:
+  - pm:answers.md "a legal admin, in Settings › General under Workspace"
   - pm:request-2026-11-18-chat-prd.md "R-2.1 Build four artifacts from the redline as it stands: issues table, 5-slide deck, summary memo, email to the counterparty contact."
 ```
 
@@ -92,7 +93,7 @@ given:
 when: Lena uploads the firm's PowerPoint file in Settings
 then:
   - the file becomes the template of the agent's deck tool
-  - whether Ana, a lawyer, may upload one too waits on q.chat-turn-upload-the-deck-template-who-and-where
+  - Ana, a lawyer, may not upload one: dec.2026-12-03.a-legal-admin-uploads-the-deck-template-in-settings gives it to a legal admin
   - read back: Ana's next deal review pack builds a deck on the firm's template, and the deck downloaded from its card has the firm's look
 proof: none
 ```
@@ -122,7 +123,7 @@ already built keeps its template.
 | chat-turn.upload-the-deck-template.k.changed-while-open | changed-while-open | q.chat-turn-upload-the-deck-template-who-and-where |
 
 ## 7. Screen text that must match
-None: the control's words wait on q.chat-turn-upload-the-deck-template-who-and-where.
+None: the control's words are the screens page's, under dec.2026-12-03.a-legal-admin-uploads-the-deck-template-in-settings.
 
 ## 8. Open questions
 
@@ -150,6 +151,6 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "a legal admin, in Settings › General under Workspace": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.a-legal-admin-uploads-the-deck-template-in-settings
 ```

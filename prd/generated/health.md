@@ -6,10 +6,10 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | (no feature) | 230 | 2 | 2 | 0 | 13 | 12 | 1 | 0 | 0 | 26 | never |
 | feat.chat-ask | 56 | 38 | 0 | 0 | 10 | 39 | 1 | 0 | 0 | 50 | never |
-| feat.chat-canvas | 68 | 58 | 3 | 2 | 4 | 46 | 0 | 0 | 0 | 50 | never |
+| feat.chat-canvas | 68 | 58 | 1 | 0 | 4 | 46 | 0 | 0 | 0 | 50 | never |
 | feat.chat-composer | 39 | 33 | 2 | 0 | 34 | 0 | 16 | 0 | 0 | 50 | never |
 | feat.chat-drafting-and-templates | 28 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
-| feat.chat-flows | 78 | 50 | 9 | 6 | 37 | 5 | 0 | 0 | 0 | 42 | never |
+| feat.chat-flows | 78 | 50 | 2 | 3 | 37 | 5 | 0 | 0 | 0 | 42 | never |
 | feat.chat-from-a-request | 42 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.chat-how-it-asks | 102 | 1 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.chat-outputs-from-one-analysis | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
@@ -65,6 +65,6 @@
 | feat.templates-list | 8 | 8 | 0 | 0 | 7 | 0 | 3 | 0 | 0 | 10 | never |
 | feat.use-template | 7 | 7 | 0 | 0 | 13 | 0 | 3 | 0 | 0 | 16 | never |
 | feat.web-review-redline | 18 | 1 | 4 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | never |
-| **total** | **3404** | **1618** | **80** | **29** | **1070** | **282** | **147** | **0** | **0** | **1499** | **never** |
+| **total** | **3404** | **1618** | **71** | **24** | **1070** | **282** | **147** | **0** | **0** | **1499** | **never** |
 
 1618 of 3404 rules have a proof row. 0 of 1499 proof rows pass now.

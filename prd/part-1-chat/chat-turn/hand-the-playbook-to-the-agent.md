@@ -69,12 +69,13 @@ ears: event
 uses: [obj-lb-playbook.c.may-see]
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.chat-thread-which-playbook-a-summary-memo-or-list-uses, q.chat-turn-hand-the-playbook-which-version-for-a-summary-memo-or-list]
+status: decided
+decision: dec.2026-12-03.a-summary-memo-or-list-is-set-against-the-latest-published-playbook
+questions: [q.chat-thread-which-playbook-a-summary-memo-or-list-uses]
 examples: [chat-turn.hand-the-playbook-to-the-agent.x.a-summary-is-handed-its-playbook]
 proofs: []
 sources:
+  - pm:answers.md "the latest published version, named in the output"
   - pm:request-2026-11-18-chat-prd.md "R-7.1 Produce a summary document: header block (agreement, parties, status, prepared by), overview, key terms, dates, obligations, points that differ from the current playbook."
 ```
 
@@ -148,6 +149,6 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "the latest published version, named in the output": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.a-summary-memo-or-list-is-set-against-the-latest-published-playbook
 ```

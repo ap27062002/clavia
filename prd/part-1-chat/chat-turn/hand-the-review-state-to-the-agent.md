@@ -68,12 +68,13 @@ ears: event
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.chat-thread-which-playbook-a-summary-memo-or-list-uses, q.chat-turn-hand-the-review-state-a-memo-with-no-review]
+status: decided
+decision: dec.2026-12-03.a-memo-asked-cold-asks-which-playbook-then-reviews
+questions: [q.chat-thread-which-playbook-a-summary-memo-or-list-uses]
 examples: [chat-turn.hand-the-review-state-to-the-agent.x.an-issues-list-is-handed-its-review]
 proofs: []
 sources:
+  - pm:answers.md "asks which playbook to use, then reviews the document against it, then writes the memo with its redline card"
   - pm:request-2026-11-18-chat-prd.md "R-8.3 Both show a redline card so every issue can be traced to its tracked change."
 ```
 
@@ -143,12 +144,12 @@ None: the hand-over draws nothing. What the outputs show is on their own pages.
 id: q.chat-turn-hand-the-review-state-a-memo-with-no-review
 blocks: [chat-turn.hand-the-review-state-to-the-agent.r.an-issues-list-or-a-memo-is-handed-its-review]
 ask: A memo on a document carries a redline card (R-8.3), but the memo job may be sent a document with no review yet. The issues list reviews the document first; the memo has no such rule. Does the memo job review the document against a playbook first, as the issues list does, or does it only use a redline already in the conversation? (Left open by the book review, finding r3.03.)
-options: [the memo job reviews the document against a playbook first, as the issues list does | the memo uses only a redline already in the conversation, and says when there is none]
+options: [the memo job reviews the document against a playbook first, as the issues list does | the memo uses only a redline already in the conversation, and says when there is none | the memo job asks which playbook to use when none is named and no redline is in the conversation, then reviews the document against it, then writes the memo]
 recommended: the memo job reviews the document against a playbook first, as the issues list does
 default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "asks which playbook to use, then reviews the document against it, then writes the memo with its redline card": Apoorva Ankit, 2026-12-03, a third option she gave herself, neither of the two the book offered. Carried by dec.2026-12-03.a-memo-asked-cold-asks-which-playbook-then-reviews
 ```

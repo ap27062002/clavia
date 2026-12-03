@@ -1236,8 +1236,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "a chip is taken out, so the file holds only the prose": Apoorva Ankit, 2026-12-03, the third option, not the recommended one. Carried by dec.2026-12-03.a-chip-is-taken-out-when-the-work-leaves
 ```
 
 ```question
@@ -1264,8 +1264,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "with none of the quoted words, and a press opens nothing": Apoorva Ankit, 2026-12-03, the recommended option, narrowing her 2026-12-02 citations answer. Carried by dec.2026-12-03.a-chip-the-reader-may-not-open-shows-no-access
 ```
 
 ```question
@@ -1502,8 +1502,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "Accept all and Reject all touch Clavia's open changes and the person's own tracked edits": Apoorva Ankit, 2026-12-03, the second option, not the recommended one. Carried by dec.2026-12-03.accept-all-and-reject-all-take-the-persons-own-edits-too
 ```
 
 ```question
@@ -1530,8 +1530,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "no: Reset review reopens Clavia's changes and keeps the person's own edits": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.reset-review-keeps-the-persons-own-edits
 ```
 
 ```question

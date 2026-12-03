@@ -51,12 +51,14 @@ ears: ubiquitous
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.chat-turn-calendar-and-inbox-are-built-as, q.canvas-what-a-reload-keeps, q.chat-turn-where-an-output-is-kept, q.chat-turn-which-chat-shows-the-outputs]
+status: decided
+decision: dec.2026-12-03.a-panel-keeps-every-decision-through-a-reload
+questions: [q.chat-turn-calendar-and-inbox-are-built-as, q.chat-turn-which-chat-shows-the-outputs]
 examples: [chat-turn.build-a-calendar.x.the-job-opens-its-calendar]
 proofs: []
 sources:
+  - pm:answers.md "every decision the person made is saved: accept and reject state, applied proposals, a table's columns and filter, done ticks, so a reload shows the work as they left it"
+  - pm:answers.md "only people who may open the conversation may open its outputs; an output is kept as long as its conversation, and deleting the conversation erases every output and every version of it"
   - pm:request-2026-11-18-chat-prd.md "R-9.3 Panel: four KPI tiles (deadlines in 30 days, dates in 90 days, auto-renewing contracts, notice windows missed), a month grid with a legend (notice deadline, option deadline, auto-renews, expires, notice missed), an event detail with owner, value, the quoted clause and actions (Open contract, Draft notice, Add to calendar), and an upcoming list."
 ```
 
@@ -184,12 +186,14 @@ ears: event
 uses: []
 cases: [outside]
 states: []
-status: unknown
-decision: none
-questions: [q.chat-thread-build-a-renewal-calendar-email-to-owners, q.chat-thread-a-job-email-is-really-sent]
+status: decided
+decision: dec.2026-12-03.the-calendar-opens-one-deadline-draft-per-owner
+questions: []
 examples: [chat-turn.build-a-calendar.x.the-deadlines-are-drafted-for-the-owners]
 proofs: []
 sources:
+  - pm:answers.md "the app opens one draft per owner in the email surface, addressed to the owner the Repository names for each contract, and nothing goes until the person presses Send there"
+  - pm:answers.md "the person presses Send on the platform's draft, and it goes through a mailbox connected for them"
   - pm:request-2026-11-18-chat-prd.md "R-9.5 Export as .ics, Excel or CSV; email deadlines to contract owners."
 ```
 

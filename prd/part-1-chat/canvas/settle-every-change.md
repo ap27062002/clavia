@@ -45,11 +45,13 @@ uses: []
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.accept-all-and-reject-all-take-the-persons-own-edits-too
 questions: []
 examples: [canvas.x.a-redline-is-read-and-worked-through, canvas.settle-every-change.x.nine-changes-are-accepted-in-one-press]
 proofs: []
 sources:
+  - pm:answers.md "Accept all and Reject all touch Clavia's open changes and the person's own tracked edits"
+  - pm:answers.md "no: Reset review reopens Clavia's changes and keeps the person's own edits"
   - pm:request-2026-11-18-chat-prd.md "R-1.7 More menu: Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review."
 ```
 

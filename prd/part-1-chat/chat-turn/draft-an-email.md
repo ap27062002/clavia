@@ -67,12 +67,16 @@ ears: event
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.chat-thread-a-job-email-is-really-sent, q.canvas-what-an-email-a-job-drafts-holds, q.canvas-what-a-reload-keeps, q.chat-turn-where-an-output-is-kept, q.chat-turn-which-chat-shows-the-outputs, q.chat-turn-draft-an-email-when-a-job-email-opens]
+status: decided
+decision: dec.2026-12-03.a-job-email-goes-out-through-a-mailbox-connected-for-the-person
+questions: [q.canvas-what-an-email-a-job-drafts-holds, q.chat-turn-which-chat-shows-the-outputs]
 examples: [chat-turn.draft-an-email.x.the-person-sends-the-email]
 proofs: []
 sources:
+  - pm:answers.md "the person presses Send on the platform's draft, and it goes through a mailbox connected for them"
+  - pm:answers.md "the pack's email waits on its card; an email a follow-up asks for opens by itself beside the chat"
+  - pm:answers.md "every decision the person made is saved: accept and reject state, applied proposals, a table's columns and filter, done ticks, so a reload shows the work as they left it"
+  - pm:answers.md "only people who may open the conversation may open its outputs; an output is kept as long as its conversation, and deleting the conversation erases every output and every version of it"
   - pm:request-2026-11-18-chat-prd.md "email to the counterparty contact"
   - pm:request-2026-11-18-chat-prd.md "a short answer in chat, a card for each output, and the output open on the right, ready to edit, export, send or tag."
 ```
@@ -196,7 +200,7 @@ proof: none
 
 ## 4. Ripple
 None: it sets no link row of this book. The email is a platform record. The card that opens it is the
-reply's own (chat-turn.f.artifact); the four cards of one reply, and the ids they hold, wait on q.chat-turn-where-an-output-is-kept.
+reply's own (chat-turn.f.artifact); the four cards of one reply, and the ids they hold, are kept with the conversation and erased with it, by dec.2026-12-03.an-output-lives-and-dies-with-its-conversation.
 
 ## 5. People part way through
 None: a turn's actions are its conversation's, and the reach row that brings chat-turn.s.running to them
@@ -253,6 +257,6 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "the pack's email waits on its card; an email a follow-up asks for opens by itself beside the chat": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.an-output-the-person-asked-for-opens-by-itself
 ```

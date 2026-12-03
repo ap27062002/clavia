@@ -61,12 +61,14 @@ ears: event
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.chat-turn-build-a-deck-the-platform-deck-is-enough, q.chat-turn-a-changed-deck-or-document-is-a-new-file, q.canvas-what-a-reload-keeps, q.chat-turn-where-an-output-is-kept, q.chat-turn-which-chat-shows-the-outputs]
+status: decided
+decision: dec.2026-12-03.a-panel-keeps-every-decision-through-a-reload
+questions: [q.chat-turn-build-a-deck-the-platform-deck-is-enough, q.chat-turn-a-changed-deck-or-document-is-a-new-file, q.chat-turn-which-chat-shows-the-outputs]
 examples: [chat-turn.build-a-deck.x.a-follow-up-changes-the-deck]
 proofs: []
 sources:
+  - pm:answers.md "every decision the person made is saved: accept and reject state, applied proposals, a table's columns and filter, done ticks, so a reload shows the work as they left it"
+  - pm:answers.md "only people who may open the conversation may open its outputs; an output is kept as long as its conversation, and deleting the conversation erases every output and every version of it"
   - pm:request-2026-11-18-chat-prd.md "a short answer in chat, a card for each output, and the output open on the right, ready to edit, export, send or tag."
 ```
 

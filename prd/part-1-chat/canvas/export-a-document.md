@@ -58,12 +58,13 @@ ears: event
 uses: []
 cases: [outside]
 states: []
-status: unknown
-decision: none
-questions: [q.canvas-citation-chips-on-export]
+status: decided
+decision: dec.2026-12-03.a-chip-is-taken-out-when-the-work-leaves
+questions: []
 examples: [canvas.export-a-document.x.a-cited-memo-is-exported]
 proofs: []
 sources:
+  - pm:answers.md "a chip is taken out, so the file holds only the prose"
   - pm:request-2026-11-18-chat-prd.md "5. Export parity: what the panel shows is what exports"
   - pm:request-2026-11-18-chat-prd.md "1. Traceability: every claim in chat, memo, table, deck or email cites a clause"
 ```

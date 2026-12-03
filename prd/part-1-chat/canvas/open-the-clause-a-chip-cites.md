@@ -72,12 +72,13 @@ ears: unwanted
 uses: []
 cases: [who-may]
 states: []
-status: unknown
-decision: none
-questions: [q.canvas-citation-a-reader-who-may-not-open-the-source]
+status: decided
+decision: dec.2026-12-03.a-chip-the-reader-may-not-open-shows-no-access
+questions: []
 examples: [canvas.open-the-clause-a-chip-cites.x.a-shared-chat-cites-a-contract-the-reader-may-not-open]
 proofs: []
 sources:
+  - pm:answers.md "with none of the quoted words, and a press opens nothing"
   - pm:request-2026-11-18-chat-prd.md "the signed-in person's own, everywhere"
   - pm:request-2026-11-18-chat-prd.md "clicking the chip opens that spot in the panel."
 ```

@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "a small clause chip, such as §3 or Preamble" on One reply (ours: not built yet. Inside the reply's words, after each claim, and inside a memo, a table or a deck the reply made. It is not today's screen.bot-turn.cite, which shows a title and opens nothing); "View playbook clause" on The document editor, the target (ours: not built yet. on each change card).
 - **Where the code starts it:** `screen.bot-turn.clause-chip`, `screen.document-editor.view-playbook-clause`.
-- **Its own rules:** 3 (2 decided, 1 unknown).
+- **Its own rules:** 3 (3 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -36,7 +36,7 @@ A claim in a reply, a memo, a table, a deck or an email carries a small clause c
 
 #### canvas.open-the-clause-a-chip-cites.r.a-chip-the-reader-may-not-open-shows-no-access · A chip whose document the reader may not open says so, and shows none of its words
 **If** a person reads a claim whose cited document they may not open, such as in a chat shared with them, **then the system shall** show the chip as "no access", with no quoted words and no clause text, and **shall** open nothing when it is pressed.
-- Status: unknown; open: q.canvas-citation-a-reader-who-may-not-open-the-source.
+- Status: decided.
 - Example canvas.open-the-clause-a-chip-cites.x.a-shared-chat-cites-a-contract-the-reader-may-not-open: Given Ana shares a conversation with Ben, and one claim in it cites a Repository contract Ben may not open. When Ben reads the claim and presses its chip. Then the chip reads "no access", and shows none of the contract's words; pressing it opens nothing; read back: Ana, who may open the contract, sees the same chip open §3 in the panel, which is canvas.x.a-claim-is-followed-to-its-clause.
 
 #### canvas.open-the-clause-a-chip-cites.r.view-playbook-clause-shows-the-position-and-its-fallback · View playbook clause on a change card shows the playbook position behind the change, and its fallback
@@ -84,7 +84,6 @@ None.
 
 ## 10. Open questions on the way
 
-- [q.canvas-citation-a-reader-who-may-not-open-the-source](../part-1-chat/canvas/00-about.md) (one-way door, open): A chat is shared with somebody who may not open a document one of its claims cites. The PM answered on 2026-11-18 that reads use "the signed-in person's own" permissions everywhere. What does the chip show that reader? The shared Chat prototype does not cover this, so no option is its way. If no answer: wait.
 - [q.chat-thread-a-job-checks-who-may-on-the-server](../part-1-chat/chat-thread/00-about.md) (one-way door, open): Each chat job runs for the person who pressed Send, and the PM's answer of 2026-11-18 is that the reads use "the signed-in person's own" permissions everywhere. Must the server check, on every call a job makes, that this person may write in the conversation and may open each thing the job reads, so a call made around the screen is refused too? If no answer: wait.
 - [q.chat-thread-who-may-run-a-job](../part-1-chat/chat-thread/00-about.md) (one-way door, answered): The PRD's user is "an in-house lawyer or legal ops lead", and the composer that starts every job is open to a requester as well as a lawyer (chat-thread.ask). Who may run the chat jobs — the redline, the pack, an edit, a summary, a memo, an issues list and a comparison? If no answer: wait.
 - [q.canvas-citation-a-cited-clause-that-changed](../part-1-chat/canvas/00-about.md) (two-way door, open): A claim cites a clause, and that clause is later edited or deleted. What does its chip open? The shared Chat prototype does not cover this, so no option is its way. If no answer: it opens the clause as it is now, and says "changed since" when the words differ, or "deleted" when it is gone.

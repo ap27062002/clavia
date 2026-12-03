@@ -107,12 +107,14 @@ ears: event
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.canvas-what-a-reload-keeps, q.chat-turn-where-an-output-is-kept]
+status: decided
+decision: dec.2026-12-03.a-panel-keeps-every-decision-through-a-reload
+questions: []
 examples: [chat-turn.show-tracked-changes-on-a-document.x.the-review-state-reaches-the-pack]
 proofs: []
 sources:
+  - pm:answers.md "every decision the person made is saved: accept and reject state, applied proposals, a table's columns and filter, done ticks, so a reload shows the work as they left it"
+  - pm:answers.md "only people who may open the conversation may open its outputs; an output is kept as long as its conversation, and deleting the conversation erases every output and every version of it"
   - pm:request-2026-11-18-chat-prd.md "R-2.5 Artifacts reflect accept/reject state at build time."
 ```
 
@@ -129,12 +131,14 @@ ears: event
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.canvas-the-chat-editor-is-the-request-pages-editor, q.canvas-what-a-reload-keeps, q.chat-turn-where-an-output-is-kept, q.chat-turn-which-chat-shows-the-outputs]
+status: decided
+decision: dec.2026-12-03.a-panel-keeps-every-decision-through-a-reload
+questions: [q.canvas-the-chat-editor-is-the-request-pages-editor, q.chat-turn-which-chat-shows-the-outputs]
 examples: [chat-turn.show-tracked-changes-on-a-document.x.each-change-is-settled-on-its-own]
 proofs: []
 sources:
+  - pm:answers.md "every decision the person made is saved: accept and reject state, applied proposals, a table's columns and filter, done ticks, so a reload shows the work as they left it"
+  - pm:answers.md "only people who may open the conversation may open its outputs; an output is kept as long as its conversation, and deleting the conversation erases every output and every version of it"
   - pm:request-2026-11-18-chat-prd.md "R-1.3 Open the redline in the editor"
   - pm:request-2026-11-18-chat-prd.md "With Show changes on, a card per change shows the edit"
 ```

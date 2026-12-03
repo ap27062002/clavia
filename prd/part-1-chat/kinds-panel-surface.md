@@ -62,6 +62,6 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "every decision the person made is saved: accept and reject state, applied proposals, a table's columns and filter, done ticks, so a reload shows the work as they left it": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.a-panel-keeps-every-decision-through-a-reload
 ```
