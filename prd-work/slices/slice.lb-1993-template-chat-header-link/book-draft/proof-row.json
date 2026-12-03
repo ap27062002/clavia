@@ -1,0 +1,15 @@
+{
+  "id": "proof.tec-the-template-chats-header-brings-its-template-back",
+  "feature": "feat.template-edit-with-chat",
+  "proves": ["canvas.open-template.r.the-template-chats-header-brings-it-back"],
+  "setup": "\"<tag> is a 6-letter code the run picks; actor.lawyer Ana makes Supplier NDA <tag> with New Template, Upload templates (one file), so its chat /chat/tpl-ses-upload made it; she makes Vendor MSA <tag> and Order Form <tag> together with Upload templates (two files) in one chat\"",
+  "action": "\"Ana opens Supplier NDA <tag> on screen.template-page and presses Edit with Chat (screen.template-page.edit-with-chat); she closes the template beside the chat with Close, reads the chat's header, presses Open Supplier NDA <tag> (screen.template-chat.open-template); she closes it again, opens Outputs and files (screen.template-chat.outputs) and picks Supplier NDA <tag> · Template; then she opens the two-file Upload chat from History, closes the panel, opens Outputs and files and picks Order Form <tag> · Template, and reads the header\"",
+  "checks": [
+    {"where": "screen", "what": "after Close the Edit with Chat chat's header shows a control whose aria-label is Open Supplier NDA <tag>, and Outputs and files lists exactly Supplier NDA <tag> · Template; each puts Supplier NDA <tag> beside the chat on its latest draft, with no version band, the conversation still on the left and the address unchanged; in the two-file chat Outputs and files lists Vendor MSA <tag> · Template and Order Form <tag> · Template, picking Order Form puts it beside the chat, and the header's shortcut then reads Open Order Form <tag>"}
+  ],
+  "expected": "\"screen: after Close the header shows Open Supplier NDA <tag>, and Outputs and files lists exactly Supplier NDA <tag> · Template; screen: each puts Supplier NDA <tag> beside the chat on its latest draft, no version band, the address unchanged; screen: the two-file chat lists both templates, and picking Order Form puts it beside the chat and renames the shortcut; fail if: the header has no way back, a control opens the template full screen or on the Templates list, an older version shows, a template is listed twice, or a chat with no template yet shows either control\"",
+  "source": "n/a: written from the book",
+  "status": "draft",
+  "agreed": null,
+  "test_case": null
+}

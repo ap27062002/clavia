@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-3-temp
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
-- **Started from:** "Clone, off while the name is empty; Enter clones" on Clone dialog (ours: the dialog's buttons, second); the DPA kind on Repository document types; the MSA kind on Repository document types; the Mutual NDA kind on Repository document types; the Notice of Non-renewal kind on Repository document types; the One-way NDA kind on Repository document types; the Order Form kind on Repository document types; the SoW kind on Repository document types; the cloned this from <name> (on the copy, naming the original) kind on Template activity events.
+- **Started from:** "Clone, off while the name is empty; Enter clones" on Clone dialog (ours: the dialog's buttons, second); the Data Processing Agreement kind on Repository document types; the Master Services Agreement kind on Repository document types; the Mutual Non-Disclosure Agreement kind on Repository document types; the Notice of Non-renewal kind on Repository document types; the One-way Non-Disclosure Agreement kind on Repository document types; the Order Form kind on Repository document types; the Statement of Work kind on Repository document types; the cloned this from <name> (on the copy, naming the original) kind on Template activity events.
 - **Where the code starts it:** `screen.template-clone-dialog.clone`.
 - **Its own rules:** 8 (8 decided).
 - **Linked things it reaches:** 12 rows. **People part way through:** 0 rows.
@@ -125,13 +125,13 @@ None: no part-way state reaches this action.
 
 Kinds that run this action:
 
-- DPA (kind.legal-repository-type.dpa): the DPA kind on Repository document types. Home: [kind.legal-repository-type.dpa](../part-6-vault/kinds-legal-repository-type.md).
-- MSA (kind.legal-repository-type.msa): the MSA kind on Repository document types. Home: [kind.legal-repository-type.msa](../part-6-vault/kinds-legal-repository-type.md).
-- Mutual NDA (kind.legal-repository-type.mutual-nda): the Mutual NDA kind on Repository document types. Home: [kind.legal-repository-type.mutual-nda](../part-6-vault/kinds-legal-repository-type.md).
+- Data Processing Agreement (kind.legal-repository-type.dpa): the Data Processing Agreement kind on Repository document types. Home: [kind.legal-repository-type.dpa](../part-6-vault/kinds-legal-repository-type.md).
+- Master Services Agreement (kind.legal-repository-type.msa): the Master Services Agreement kind on Repository document types. Home: [kind.legal-repository-type.msa](../part-6-vault/kinds-legal-repository-type.md).
+- Mutual Non-Disclosure Agreement (kind.legal-repository-type.mutual-nda): the Mutual Non-Disclosure Agreement kind on Repository document types. Home: [kind.legal-repository-type.mutual-nda](../part-6-vault/kinds-legal-repository-type.md).
 - Notice of Non-renewal (kind.legal-repository-type.notice-of-non-renewal): the Notice of Non-renewal kind on Repository document types. Home: [kind.legal-repository-type.notice-of-non-renewal](../part-6-vault/kinds-legal-repository-type.md).
-- One-way NDA (kind.legal-repository-type.one-way-nda): the One-way NDA kind on Repository document types. Home: [kind.legal-repository-type.one-way-nda](../part-6-vault/kinds-legal-repository-type.md).
+- One-way Non-Disclosure Agreement (kind.legal-repository-type.one-way-nda): the One-way Non-Disclosure Agreement kind on Repository document types. Home: [kind.legal-repository-type.one-way-nda](../part-6-vault/kinds-legal-repository-type.md).
 - Order Form (kind.legal-repository-type.order-form): the Order Form kind on Repository document types. Home: [kind.legal-repository-type.order-form](../part-6-vault/kinds-legal-repository-type.md).
-- SoW (kind.legal-repository-type.sow): the SoW kind on Repository document types. Home: [kind.legal-repository-type.sow](../part-6-vault/kinds-legal-repository-type.md).
+- Statement of Work (kind.legal-repository-type.sow): the Statement of Work kind on Repository document types. Home: [kind.legal-repository-type.sow](../part-6-vault/kinds-legal-repository-type.md).
 - cloned this from <name> (on the copy, naming the original) (kind.legal-template-activity.cloned): the cloned this from <name> (on the copy, naming the original) kind on Template activity events. Home: [kind.legal-template-activity.cloned](../part-3-templates/kinds-legal-template-activity.md).
 
 History types it writes, and the triggers that listen to them:

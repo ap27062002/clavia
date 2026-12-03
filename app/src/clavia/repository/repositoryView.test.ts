@@ -257,10 +257,11 @@ describe('a group header\'s name (legal-repository-document.r.one-level-of-group
     expect(groupName('counterparty', { value: '', name: 'No counterparty', count: 2 })).toBe('No counterparty')
     expect(groupName('counterparty', { value: '-', name: '-', count: 3 })).toBe('No counterparty')
   })
-  it('any other group keeps its own name', () => {
+  it('any other group keeps its own name; a Type group reads the full type name (LB-1654)', () => {
     expect(groupName('counterparty', { value: 'Acme Corp', name: 'Acme Corp', count: 1 })).toBe('Acme Corp')
-    expect(groupName('type', { value: 'msa', name: 'MSA', count: 1 })).toBe('MSA')
-    expect(groupName('type', { value: 'other', name: '', count: 1 })).toBe('other')
+    expect(groupName('type', { value: 'msa', name: 'MSA', count: 1 })).toBe('Master Services Agreement')
+    expect(groupName('type', { value: 'other', name: '', count: 1 })).toBe('Other')
+    expect(groupName('type', { value: 'lease', name: 'Lease', count: 1 })).toBe('Lease')
   })
 })
 

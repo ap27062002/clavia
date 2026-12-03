@@ -81,6 +81,9 @@ export function FileTile({ name, children }: { name: string; children?: ReactNod
   )
 }
 
+/** One app's row in a source menu: its words, and `disabled` (with `why` as the tooltip) while the company's connection cannot be used (LB-1776). */
+export type SourceRow = { label: string; run: () => void; disabled?: boolean; why?: string }
+
 /**
  * The sources a file comes from, in the prototype's order: an upload row first when there is one, the
  * Repository, then each connected app with its logo. `rule` puts the prototype's line after the upload
@@ -94,10 +97,12 @@ export function sourceMenu({
 }: {
   upload?: { label: string; run: () => void }
   repository: () => void
-  sharePoint?: () => void
+  sharePoint?: SourceRow
   rule: 'after-upload' | 'after-repository' | false
 }): MenuEntry[] {
-  const apps: MenuEntry[] = sharePoint ? [{ label: 'SharePoint', img: sharepointLogo, run: sharePoint }] : []
+  const apps: MenuEntry[] = sharePoint
+    ? [{ label: sharePoint.label, img: sharepointLogo, disabled: sharePoint.disabled, why: sharePoint.why, run: sharePoint.run }]
+    : []
   const repo: MenuEntry = { label: 'Repository', mark: REPOSITORY_MARK, run: repository }
   const up: MenuEntry[] = upload ? [{ label: upload.label, mark: upload.label === 'From Computer' ? FROM_COMPUTER : CLIP, run: upload.run }] : []
   if (rule === 'after-upload') return [...up, { rule: true }, repo, ...apps]

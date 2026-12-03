@@ -120,7 +120,7 @@ describe('Document Fields order (LB-887, minus Renewal and Last renewal per LB-8
 // repository.css cuts with "…", and that span's title gives the full text on hover.
 describe('every value can end in "…" with its full text on hover (LB-892)', () => {
   it.each([
-    ['Type', 'MSA'],
+    ['Type', 'Master Services Agreement'],
     ['Status', 'Active'],
     ['Source', 'Device upload'],
   ])('%s keeps its words in a .mx-cell-t span titled with them', (label, words) => {

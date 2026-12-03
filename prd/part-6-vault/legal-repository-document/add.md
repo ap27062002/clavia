@@ -387,7 +387,7 @@ given:
   - the type matcher says MSA, with a confidence of 72%
 when: legal-repository-import.check passes the file
 then:
-  - one document "Acme MSA" is made, Source Device upload, format PDF, Type MSA, Counterparty Acme Corp, Created on and Last updated set to now
+  - one document "Acme MSA" is made, Source Device upload, format PDF, Type Master Services Agreement, Counterparty Acme Corp, Created on and Last updated set to now
   - its custom fields are Notice period, then Governing law; no confidence score is stored
   - Ana is its owner and its General access is Restricted (legal-repository-document.add.r.sets-the-owner-and-who-may-see-it)
   - read back: Ana opens the Repository list and sees the row "Acme MSA · Acme Corp · MSA · Active · 31 Dec 2027 · Device upload"; opening it shows Notice period above Governing law, and nothing says 72%

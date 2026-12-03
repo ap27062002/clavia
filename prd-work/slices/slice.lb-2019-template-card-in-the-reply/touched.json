@@ -1,0 +1,39 @@
+{
+ "slice": "slice.lb-2019-template-card-in-the-reply",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-02T18:13:58Z",
+ "seeds": [
+  "conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside",
+  "screen.bot-turn.artifact-card",
+  "kind.chat-artifact.template"
+ ],
+ "rows": [
+  {
+   "id": "conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside",
+   "kind": "rule",
+   "page": "conventions/template-drafting.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "kind.chat-artifact.template",
+   "kind": "kind",
+   "page": "part-1-chat/kinds-chat-artifact.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.bot-turn.artifact-card",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

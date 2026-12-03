@@ -214,6 +214,6 @@ describe('LB-881: Group by keeps the rows on screen, faded, instead of blanking 
     await pickGroup('Type')
     await act(async () => setPhase('type-ready'))
     expect(card().className).not.toContain('is-stale')
-    expect([...host.querySelectorAll('.rp-grp-t')].map((n) => n.textContent)).toEqual(['MSA', 'NDA'])
+    expect([...host.querySelectorAll('.rp-grp-t')].map((n) => n.textContent)).toEqual(['Master Services Agreement', 'NDA'])
   })
 })

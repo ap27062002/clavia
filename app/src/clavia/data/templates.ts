@@ -11,25 +11,18 @@
 // (square, parentheses, curly, double, merge) is the template's `placeholderStyle`
 // (kinds-legal-template-placeholder-style.md); see `drawPlaceholder`.
 import { SEED_ROWS } from '@/clavia/data/templateSeed'
+import { CONTRACT_TYPE_FULL_LABEL, CONTRACT_TYPE_VALUES, isContractType, type ContractTypeValue } from '@/data/contractTypes'
 
 /* ------------------------------------------------------------------ closed lists (kinds) */
 
 /** legal-template.f.status: the three states (legal-template.r.three-statuses). */
 export type TemplateStatus = 'draft' | 'published' | 'archived'
 
-/** legal-template.f.type: the Repository's seven contract types plus Other (kind.legal-repository-type). */
-export type ContractType = 'mutual_nda' | 'one_way_nda' | 'msa' | 'dpa' | 'sow' | 'order_form' | 'notice_of_non_renewal' | 'other'
-export const CONTRACT_TYPES: { value: ContractType; label: string }[] = [
-  { value: 'mutual_nda', label: 'Mutual NDA' },
-  { value: 'one_way_nda', label: 'One-way NDA' },
-  { value: 'msa', label: 'MSA' },
-  { value: 'dpa', label: 'DPA' },
-  { value: 'sow', label: 'SOW' },
-  { value: 'order_form', label: 'Order Form' },
-  { value: 'notice_of_non_renewal', label: 'Notice of Non-renewal' },
-  { value: 'other', label: 'Other' },
-]
-export const typeLabel = (t: ContractType) => CONTRACT_TYPES.find((x) => x.value === t)?.label ?? 'Other'
+/** legal-template.f.type: the Repository's seven contract types plus Other (kind.legal-repository-type).
+ * The labels are the one list in `@/data/contractTypes`, which the Repository reads too (LB-1654). */
+export type ContractType = ContractTypeValue
+export const CONTRACT_TYPES: { value: ContractType; label: string }[] = CONTRACT_TYPE_VALUES.map((value) => ({ value, label: CONTRACT_TYPE_FULL_LABEL[value] }))
+export const typeLabel = (t: ContractType) => (isContractType(t) ? CONTRACT_TYPE_FULL_LABEL[t] : 'Other')
 
 /** legal-template.f.placeholder-style (kinds-legal-template-placeholder-style.md). Square is the default. */
 export type PlaceholderStyle = 'square' | 'parentheses' | 'curly' | 'double' | 'merge'

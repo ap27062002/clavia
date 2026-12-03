@@ -159,12 +159,12 @@ describe('Details (LB-1460, LB-1461)', () => {
   it('the list opens on the current type, lit; ↓ and ↑ move the light and wrap; Enter picks the lit one and saves it', async () => {
     const q = await typeList()
     expect(q.placeholder).toBe('Search')
-    expect(lit()).toBe('MSA')
+    expect(lit()).toBe('Master Services Agreement')
     await key(q, 'ArrowDown')
-    expect(lit()).toBe('DPA')
+    expect(lit()).toBe('Data Processing Agreement')
     await key(q, 'ArrowUp')
     await key(q, 'ArrowUp')
-    expect(lit()).toBe('One-way NDA')
+    expect(lit()).toBe('One-way Non-Disclosure Agreement')
     await key(q, 'Enter')
     await act(async () => {})
     expect(sent).toEqual([{ op: 'set-detail', templateId: 'msa-short', detail: 'type', value: 'one_way_nda' }])
@@ -175,10 +175,10 @@ describe('Details (LB-1460, LB-1461)', () => {
     const q = await typeList()
     await act(async () => {
       const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
-      set.call(q, 'ms')
+      set.call(q, 'master')
       q.dispatchEvent(new Event('input', { bubbles: true }))
     })
-    expect(lit()).toBe('MSA')
+    expect(lit()).toBe('Master Services Agreement')
     await key(q, 'Enter')
     expect(sent).toEqual([])
     expect(document.querySelector('.tpl-pick')).toBeNull()

@@ -182,7 +182,7 @@ then:
   - "Only we do" makes a One-way NDA named "One-way NDA", with us as discloser; "Only they do" makes "One-way NDA (they disclose)", with them as discloser; type and wording both change
   - 2, Governing law, "Which law governs it?": England and Wales · Delaware · New York · Leave it as a field
   - 3, Confidentiality, "How long does confidentiality last?": Three years from each disclosure (Recommended) · Two years · Five years · Leave it as a field
-  - read back: after Only we do, the template's Details show Type One-way NDA and its wording names us as the disclosing party
+  - read back: after Only we do, the template's Details show Type One-way Non-Disclosure Agreement and its wording names us as the disclosing party
 proof: none
 ```
 

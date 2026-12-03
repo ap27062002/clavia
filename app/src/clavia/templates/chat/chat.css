@@ -191,3 +191,18 @@ textarea.tc-ctx-in::placeholder { color: var(--text-faint); }
 .tc-beside-gone { margin: 48px 24px; text-align: center; color: var(--text-soft, #4a4745); font-size: 14px; }
 .tc-lit { animation: tcLit 2.4s var(--ease, ease) both; border-radius: 4px; }
 @keyframes tcLit { 0%, 60% { background: #fff0c7; } 100% { background: transparent; } }
+
+/* ── LB-2019: the template card under the reply that made it (proto:src/artifacts.js artifactCard) ── */
+.tc-made { display: flex; flex-direction: column; gap: 8px; }
+.tc-made .artifact { margin-top: 10px; }
+.tc-made .artifact-ico { padding: 4px 13px; }
+.tc-made-lost { padding: 0 24px 8px; }
+.tc-made-lost > * { margin-inline: auto; max-width: 760px; }
+/* the copilot's own stylesheet zeroes borders inside its thread; the card keeps the design's */
+.cv-copilot-chat .tc-made .artifact { border: 1px solid var(--line); }
+.cv-copilot-chat .tc-made .artifact:hover { border-color: var(--line-strong); }
+.cv-copilot-chat .tc-made .artifact-open { border: 1px solid var(--line); }
+@media (max-width: 720px) { .tc-made-lost { padding: 0 16px 8px; } }
+/* the card message may also carry an inline thumbnail: should the copilot ever draw its own card in the row, ours is
+   the one shown, so a row never holds two cards (hp.copilot-fills-the-row) */
+[data-message-id]:has(> .tc-made-slot) :is([data-type="interface-thumbnail"], [data-type="card-thumbnail"]) { display: none; }

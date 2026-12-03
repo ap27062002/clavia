@@ -16,6 +16,7 @@ import { useQueryClient, type Query } from '@tanstack/react-query'
 import { useExecuteWorkflowNode, useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
 
 import { internals, type CallableBinding } from './callable'
+import { CONTRACT_TYPE_FULL_LABEL, CONTRACT_TYPE_VALUES, contractTypeLabel, type ContractTypeValue } from './contractTypes'
 import { LEGAL_REPOSITORY_DELETE, LEGAL_REPOSITORY_DOWNLOAD, LEGAL_REPOSITORY_GET, LEGAL_REPOSITORY_LIST, LEGAL_REPOSITORY_SHARE, LEGAL_REPOSITORY_UPDATE } from './callables'
 
 /** `Legal Repository | List` (6af6f0d52b51f02afcc9084b), through data source e_6af78154bba6107ebbf1bd88. */
@@ -38,27 +39,10 @@ export const REPOSITORY_PAGE_SIZE = 25
 
 // ─── The closed sets (kinds-legal-repository-type.md, kinds-legal-repository-source.md) ────────
 
-export const REPOSITORY_TYPES = [
-  'mutual_nda',
-  'one_way_nda',
-  'msa',
-  'dpa',
-  'sow',
-  'order_form',
-  'notice_of_non_renewal',
-  'other',
-] as const
-export type RepositoryType = (typeof REPOSITORY_TYPES)[number]
-export const TYPE_LABEL: Record<RepositoryType, string> = {
-  mutual_nda: 'Mutual NDA',
-  one_way_nda: 'One-way NDA',
-  msa: 'MSA',
-  dpa: 'DPA',
-  sow: 'SoW',
-  order_form: 'Order Form',
-  notice_of_non_renewal: 'Notice of Non-renewal',
-  other: 'Other',
-}
+/** The eight stored types and their labels: the one list in `./contractTypes`, which Templates reads too (LB-1654). */
+export const REPOSITORY_TYPES = CONTRACT_TYPE_VALUES
+export type RepositoryType = ContractTypeValue
+export const TYPE_LABEL: Readonly<Record<RepositoryType, string>> = CONTRACT_TYPE_FULL_LABEL
 
 export const REPOSITORY_STATUSES = ['active', 'expired', 'terminated'] as const
 export type RepositoryStatus = (typeof REPOSITORY_STATUSES)[number]
@@ -729,7 +713,8 @@ export function toRow(raw: unknown): RepositoryRow | null {
     counterparty: counterparties[0] ?? '',
     counterparties,
     type,
-    typeLabel: labelFrom(TYPE_LABEL, type, r.typeLabel),
+    // a known type reads the app's own label, never the server's short one (LB-1654)
+    typeLabel: contractTypeLabel(type, r.typeLabel),
     status,
     statusLabel: labelFrom(STATUS_LABEL, status, r.statusLabel),
     endDate: str(r.endDate),
@@ -777,7 +762,9 @@ function toFacets(raw: unknown): RepositoryFacets {
   const counterparty = list('counterparty')
     .map((f) => (isNoCounterparty(f.value) ? { ...f, label: NO_COUNTERPARTY } : f))
     .sort((a, b) => Number(isNoCounterparty(a.value)) - Number(isNoCounterparty(b.value)))
-  return { counterparty, type: list('type'), status: list('status'), source, endDate: list('endDate') }
+  // a known type reads the app's own label, never the server's short one (LB-1654)
+  const type = list('type').map((f) => ({ ...f, label: contractTypeLabel(f.value, f.label) }))
+  return { counterparty, type, status: list('status'), source, endDate: list('endDate') }
 }
 
 export const NO_FACETS: RepositoryFacets = { counterparty: [], type: [], status: [], source: [], endDate: [] }

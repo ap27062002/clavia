@@ -155,13 +155,13 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | started by | runs | full answer |
 |---|---|---|
 | the archived kind on Template activity events (`kind.legal-template-activity.archived`) | legal-template.archive | [open](../../answers/legal-template-archive.md) |
-| the DPA kind on Repository document types (`kind.legal-repository-type.dpa`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
-| the MSA kind on Repository document types (`kind.legal-repository-type.msa`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
-| the Mutual NDA kind on Repository document types (`kind.legal-repository-type.mutual-nda`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
+| the Data Processing Agreement kind on Repository document types (`kind.legal-repository-type.dpa`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
+| the Master Services Agreement kind on Repository document types (`kind.legal-repository-type.msa`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
+| the Mutual Non-Disclosure Agreement kind on Repository document types (`kind.legal-repository-type.mutual-nda`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
 | the Notice of Non-renewal kind on Repository document types (`kind.legal-repository-type.notice-of-non-renewal`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
-| the One-way NDA kind on Repository document types (`kind.legal-repository-type.one-way-nda`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
+| the One-way Non-Disclosure Agreement kind on Repository document types (`kind.legal-repository-type.one-way-nda`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
 | the Order Form kind on Repository document types (`kind.legal-repository-type.order-form`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
-| the SoW kind on Repository document types (`kind.legal-repository-type.sow`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
+| the Statement of Work kind on Repository document types (`kind.legal-repository-type.sow`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
 | the cloned this from <name> (on the copy, naming the original) kind on Template activity events (`kind.legal-template-activity.cloned`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
 | the action Choose what a described template is based on, and draft it (`legal-template.describe-base-and-draft`) | legal-template.describe-ask-the-questions | [open](../../answers/legal-template-describe-ask-the-questions.md) |
 | the action Read a Describe ask: its kind, its language and its files (`legal-template.describe-read-the-ask`) | legal-template.describe-base-and-draft | [open](../../answers/legal-template-describe-base-and-draft.md) |
@@ -188,14 +188,14 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Start a change of scope in a template's conversation (`legal-template.start-reworking-with-chat`) | legal-template.rework-change-what-it-says | [open](../../answers/legal-template-rework-change-what-it-says.md) |
 | the action Start a change of scope in a template's conversation (`legal-template.start-reworking-with-chat`) | legal-template.rework-make-variants-and-versions | [open](../../answers/legal-template-rework-make-variants-and-versions.md) |
 | the action Change a template by asking Clavia in its conversation (`legal-template.edit-with-chat`) | legal-template.rework-with-chat | [open](../../answers/legal-template-rework-with-chat.md) |
-| the DPA kind on Repository document types (`kind.legal-repository-type.dpa`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
-| the MSA kind on Repository document types (`kind.legal-repository-type.msa`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
-| the Mutual NDA kind on Repository document types (`kind.legal-repository-type.mutual-nda`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
+| the Data Processing Agreement kind on Repository document types (`kind.legal-repository-type.dpa`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
+| the Master Services Agreement kind on Repository document types (`kind.legal-repository-type.msa`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
+| the Mutual Non-Disclosure Agreement kind on Repository document types (`kind.legal-repository-type.mutual-nda`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
 | the Notice of Non-renewal kind on Repository document types (`kind.legal-repository-type.notice-of-non-renewal`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
-| the One-way NDA kind on Repository document types (`kind.legal-repository-type.one-way-nda`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
+| the One-way Non-Disclosure Agreement kind on Repository document types (`kind.legal-repository-type.one-way-nda`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
 | the Order Form kind on Repository document types (`kind.legal-repository-type.order-form`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
 | the Other kind on Repository document types (`kind.legal-repository-type.other`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
-| the SoW kind on Repository document types (`kind.legal-repository-type.sow`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
+| the Statement of Work kind on Repository document types (`kind.legal-repository-type.sow`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
 | the changed <detail> to <value> (Type, Jurisdiction or Language) kind on Template activity events (`kind.legal-template-activity.detail-changed`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
 | the action Send a change to a template in its conversation (`legal-template.start-editing-with-chat`) | legal-template.set-detail | [open](../../answers/legal-template-set-detail.md) |
 | the changed placeholders to <style> kind on Template activity events (`kind.legal-template-activity.placeholder-style-changed`) | legal-template.set-placeholder-style | [open](../../answers/legal-template-set-placeholder-style.md) |
@@ -1067,7 +1067,7 @@ proof: none
 ```
 
 #### legal-template.r.the-type-is-one-of-the-contract-types · The type is one of the Repository's contract types
-**The system shall** take a template's type from the one list of contract types the Repository uses, Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal and Other, until Settings manages contract types, and shall offer that list, searchable, in the Type row of Details.
+**The system shall** take a template's type from the one list of contract types the Repository uses, Mutual Non-Disclosure Agreement, One-way Non-Disclosure Agreement, Master Services Agreement, Data Processing Agreement, Statement of Work, Order Form, Notice of Non-renewal and Other, until Settings manages contract types, shall show each type by that full name wherever a type is shown, as the Repository does, and shall offer that list, searchable, in the Type row of Details.
 
 ```rule
 id: legal-template.r.the-type-is-one-of-the-contract-types
@@ -1077,13 +1077,29 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-11-26.templates-use-the-contract-types
-questions: [q.legal-template-where-the-contract-types-live]
-examples: [legal-template.x.a-poc-agreement-is-other]
+questions: [q.legal-template-where-the-contract-types-live, q.legal-repository-type-label-short-or-long]
+examples: [legal-template.x.a-poc-agreement-is-other, legal-template.x.the-type-filter-shows-full-names]
 sources:
   - pm:request-2026-11-26-templates.md "The types are the company's **contract types, defined in Settings**. The Repository picks from the same list."
   - pm:request-2026-11-26-templates.md "Until Settings manages them, the list is the seven the Repository uses — Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal — plus **Other**."
   - pm:request-2026-11-26-templates.md "Contract types are defined in **Settings**; the Repository picks from the same list."
   - pm:request-2026-11-26-templates.md "Till the time we build settings, please take them from repository. But keep note for future please."
+  - pm:answers.md "long for both"
+  - pm:request-2026-11-12-repository.md "NDA: Non-Disclosure Agreement, MSA: Master Services Agreement, DPA: Data Processing Agreement, SOW: Statement of Work"
+```
+
+```example
+id: legal-template.x.the-type-filter-shows-full-names
+rules: [legal-template.r.the-type-is-one-of-the-contract-types]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Roger sees three Published templates, of types `msa`, `dpa` and `mutual_nda`
+when: Roger opens the Type filter of the Templates list
+then:
+  - it lists Data Processing Agreement, Master Services Agreement and Mutual Non-Disclosure Agreement, each with its count, never MSA, DPA or Mutual NDA
+  - the Type column and the Type row of Details read the same full names, as the Repository's Type does
+proof: none
 ```
 
 ```example
@@ -1646,7 +1662,7 @@ case: n/a: an always-true rule, not a case
 states: []
 given:
   - the view is Published
-when: Roger ticks MSA and DPA under Type, and German under Language
+when: Roger ticks Master Services Agreement and Data Processing Agreement under Type, and German under Language
 then:
   - the table shows the Published templates that are MSA or DPA and are in German, after each tick
 proof: none
@@ -1709,9 +1725,9 @@ case: n/a: an always-true rule, not a case
 states: []
 given:
   - nothing is ticked under Type
-when: Roger ticks MSA, then DPA
+when: Roger ticks Master Services Agreement, then Data Processing Agreement
 then:
-  - the filter reads "Type: MSA", then "Type: MSA +1", and the menu shows "2 selected · Clear"
+  - the filter reads "Type: Master Services Agreement", then "Type: Master Services Agreement +1", and the menu shows "2 selected · Clear"
 proof: none
 ```
 
@@ -1738,10 +1754,10 @@ rules: [legal-template.r.a-filter-menu-closes]
 case: keyboard
 states: []
 given:
-  - the Type menu is open with MSA ticked
+  - the Type menu is open with Master Services Agreement ticked
 when: Roger clicks Owner
 then:
-  - the Type menu closes and still reads "Type: MSA"; the Owner menu opens
+  - the Type menu closes and still reads "Type: Master Services Agreement"; the Owner menu opens
 proof: none
 ```
 
@@ -1847,7 +1863,7 @@ rules: [legal-template.r.clear-filters-keeps-view-search-group-and-sort]
 case: filter-cleared
 states: []
 given:
-  - the view is Published, the search is "nda", the table is grouped by Type and sorted by Name, and "Type: MSA" and "Language: German" are set
+  - the view is Published, the search is "nda", the table is grouped by Type and sorted by Name, and "Type: Master Services Agreement" and "Language: German" are set
 when: Roger presses Clear filters
 then:
   - Type and Language are empty; Published, "nda", the grouping and the sort stay
@@ -1886,12 +1902,12 @@ case: figures
 states: [legal-template.s.draft, legal-template.s.published]
 given:
   - Roger may see 3 Published and 2 Draft templates; 2 of the Published and 1 of the Drafts are MSAs
-when: Roger ticks MSA in the Type filter and groups the list by Status
+when: Roger ticks Master Services Agreement in the Type filter and groups the list by Status
 then:
   - the status view reads All Status 3, Draft 1, Published 2 and Archived 0
   - the Draft heading reads 1 and the Published heading 2
   - until the counts answer, each of those places keeps the number it had before the tick (All Status 5, Draft 2, Published 3, Archived 0), drawn faint, as Intake's list does; 0 shows only on a list whose counts have never answered
-  - read back: Roger reloads the list with MSA still ticked; the status view again reads All Status 3, Draft 1, Published 2 and Archived 0
+  - read back: Roger reloads the list with Master Services Agreement still ticked; the status view again reads All Status 3, Draft 1, Published 2 and Archived 0
 proof: none
 ```
 
@@ -2048,7 +2064,7 @@ rules: [legal-template.r.escape-clears-search-and-clear-filters-keeps-it]
 case: keyboard
 states: []
 given:
-  - the search holds "nda" and "Type: Mutual NDA" is set
+  - the search holds "nda" and "Type: Mutual Non-Disclosure Agreement" is set
 when: Roger presses Clear filters, then Escape in the search box
 then:
   - after Clear filters the search still holds "nda"; after Escape it is empty
@@ -2403,7 +2419,7 @@ case: empty-input
 states: []
 given:
   - no template is a DPA in French
-when: Roger sets "Type: DPA" and "Language: French"
+when: Roger sets "Type: Data Processing Agreement" and "Language: French"
 then:
   - the table reads "No templates match these filters" with the line under it and Clear filters
 proof: none
@@ -2497,10 +2513,10 @@ rules: [legal-template.r.the-list-comes-back-as-it-was]
 case: keyboard
 states: []
 given:
-  - the list is on Published, grouped by Type, with "Type: MSA" set and the search "vendor"
+  - the list is on Published, grouped by Type, with "Type: Master Services Agreement" set and the search "vendor"
 when: Roger opens "Vendor MSA", then presses Escape
 then:
-  - the list shows Published, grouped by Type, "Type: MSA" and "vendor", as before
+  - the list shows Published, grouped by Type, "Type: Master Services Agreement" and "vendor", as before
 proof: none
 ```
 

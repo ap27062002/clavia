@@ -21,16 +21,17 @@ import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { useSignedInUser } from '@/data/signedInUser'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { TEMPLATE_READS } from '@/data/templateCall'
 import { readOnReturn } from '@/clavia/intake/readOnReturn'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { RingWords } from '@/clavia/shared/Ring'
 import { drawPlaceholder, textOf, type TemplateBlock, type TemplateField } from '@/clavia/data/templates'
 import { addField, fieldKeyFor, insertBlockAfter, renameTemplate, updateBlock } from '@/clavia/templates/api/editor'
-import { clashSaid, docMdOf, FIXED_PART, fixedBlock, isClash, noteTyping, refreshWording, rereadWording, useServerDrafts, useTemplateDocCalls } from '@/clavia/templates/api/editorDoc'
+import { clashSaid, docMdOf, FIXED_PART, fixedBlock, hasUnsaved, isClash, noteTyping, refreshWording, rereadWording, useServerDrafts, useTemplateDocCalls } from '@/clavia/templates/api/editorDoc'
 import { tcSegments, type TcSegment, type Typist } from '@/clavia/templates/api/trackedDoc'
 import { TemplateError } from '@/clavia/templates/api/_shared'
+import { changedBlocks, lightChanged, useClaviaChange } from '@/clavia/templates/chat/claviaChange'
 import { usePage } from '@/clavia/templates/page/context'
 import { SAVE_AFTER_MS, hideHint, hintHidden, savers, useEditorUi } from '@/clavia/templates/page/editor/editorUi'
 import { say } from '@/clavia/templates/page/editor/notify'
@@ -189,10 +190,12 @@ interface BlockProps {
   md?: string
   /** who made a tracked change and when, for pointing at it */
   who: (s: TcSegment) => string
+  /** Clavia's last change touched it: lit for a moment (LB-1983, legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change) */
+  changed?: number
 }
 
 /** One heading or paragraph, typed into where it is read. React does not own its children: the typing does. */
-function Block({ b, templateId, index, rkey, editable, places, label, resolve, fieldsOf, save, commits, onEnter, onKey, onCheck, onCaret, typing, note, md, who }: BlockProps) {
+function Block({ b, templateId, index, rkey, editable, places, label, resolve, fieldsOf, save, commits, onEnter, onKey, onCheck, onCaret, typing, note, md, who, changed }: BlockProps) {
   const ref = useRef<HTMLElement>(null)
   const isH = 'h' in b
   const shown = useRef<string | null>(null)
@@ -301,7 +304,7 @@ function Block({ b, templateId, index, rkey, editable, places, label, resolve, f
   }
   const props = {
     ref: ref as React.RefObject<HTMLHeadingElement & HTMLParagraphElement>,
-    className: isH ? 'mx-doc-h' : 'mx-doc-p',
+    className: `${isH ? 'mx-doc-h' : 'mx-doc-p'}${changed ? ' is-flash' : ''}`,
     contentEditable: editable ? ('plaintext-only' as const) : false,
     suppressContentEditableWarning: true,
     spellCheck: false,
@@ -529,6 +532,9 @@ function HintStrip({ editable, stuck }: { editable: boolean; stuck: boolean }) {
   )
 }
 
+/** This page's reads only (Read get, Activity, Versions, comments), not the Templates list behind it. */
+const readPageAgain = (queryClient: QueryClient) => queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] === TEMPLATE_READS && q.queryKey[1] !== 'list' })
+
 /** How often an open, visible template page reads its wording again (LB-1597). */
 const REFRESH_EVERY_MS = 20_000
 
@@ -554,7 +560,7 @@ function useDraftWording(id: string, onServer: boolean, older: boolean) {
       if (Date.now() - last < 1_000) return
       last = Date.now()
       // this page's reads only (Read get, Activity, Versions, comments), not the Templates list behind it
-      void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] === TEMPLATE_READS && q.queryKey[1] !== 'list' })
+      void readPageAgain(queryClient)
       void refreshWording(id).catch(() => undefined)
     }
     const stop = readOnReturn(again)
@@ -572,9 +578,61 @@ function useDraftWording(id: string, onServer: boolean, older: boolean) {
   return wording ?? { kind: 'loading' as const }
 }
 
+const blocksNow = (id: string) => useTemplateStore.getState().templates.find((x) => x.id === id)?.blocks ?? []
+
+/**
+ * LB-1983 (legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change): a reply of Clavia's
+ * ended in the chat this page sits beside (claviaChange.ts). The page reads its wording and its reads again at once,
+ * comes back to the latest draft if an older version is on show, and lights the paragraphs whose words changed, the
+ * first one scrolled into view unless the person is in the wording. A paragraph still being typed or saved here keeps
+ * its words (readWording keeps what is unsaved), and is left out of what is lit, so it is never lit and never written over. Nothing is lit when the wording was not on show before.
+ */
+function useClaviaChangeLands(id: string, key: string | undefined, older: boolean, setViewing: (v: undefined) => void) {
+  const queryClient = useQueryClient()
+  const ended = useClaviaChange((s) => (key ? (s.ended[key] ?? 0) : 0))
+  const seen = useRef(ended)
+  // the wording as it was when the reply started: a read of the page's own while it ran must not hide the change
+  const started = useClaviaChange((s) => (key ? (s.started[key] ?? 0) : 0))
+  const atStart = useRef<TemplateBlock[] | undefined>(undefined)
+  useEffect(() => {
+    if (!started) return
+    atStart.current = useServerDrafts.getState().wording[id]?.kind === 'ready' ? blocksNow(id) : undefined
+  }, [started, id])
+  const latest = useRef({ older, setViewing })
+  latest.current = { older, setViewing }
+  useEffect(() => {
+    if (ended === seen.current) return
+    seen.current = ended
+    // the template beside the chat comes back to its latest draft
+    if (latest.current.older) latest.current.setViewing(undefined)
+    const before = atStart.current ?? (useServerDrafts.getState().wording[id]?.kind === 'ready' ? blocksNow(id) : undefined)
+    atStart.current = undefined
+    void readPageAgain(queryClient)
+    void refreshWording(id)
+      .then(() => {
+        // a paragraph with unsaved typing is the person's, whatever the read says: never lit
+        if (before?.length) lightChanged(id, changedBlocks(before, blocksNow(id)).filter((pageId) => !hasUnsaved(id, pageId)))
+      })
+      .catch(() => undefined)
+  }, [ended, id, queryClient])
+}
+
 export default function WordingEditor() {
-  const { t, shown, can, lit, setLit, caret, sheet, viewing, selection, setSelection } = usePage()
+  const { t, shown, can, lit, setLit, caret, sheet, viewing, setViewing, selection, setSelection } = usePage()
   const draft = useDraftWording(t.id, !!t.serverKey, !!viewing)
+  useClaviaChangeLands(t.id, t.serverKey, !!viewing, setViewing)
+  // the paragraphs Clavia's last change touched: lit, and the first brought into view
+  const claviaLit = useClaviaChange((s) => s.lit[t.id])
+  useEffect(() => {
+    const first = claviaLit?.ids[0]
+    if (!first) return
+    requestAnimationFrame(() => {
+      const page = sheet.current
+      // the person is typing in the wording: the page is not moved from under them
+      if (!page || page.contains(document.activeElement)) return
+      page.querySelector<HTMLElement>(`[data-block-id="${CSS.escape(first)}"]`)?.scrollIntoView?.({ block: 'center' })
+    })
+  }, [claviaLit, sheet])
   const docScroll = useRef<HTMLDivElement>(null)
   const editable = can('update')
   const onServer = !!t.serverKey
@@ -954,6 +1012,7 @@ export default function WordingEditor() {
                   typing={(blk, on) => blk.id && noteTyping(t.id, blk.id, on)}
                   md={mdOf(b.id)}
                   who={who}
+                  changed={claviaLit && claviaLit.ids.includes(b.id ?? `i${i}`) ? claviaLit.n : undefined}
                   label={label}
                   resolve={resolve}
                   fieldsOf={() => (useTemplateStore.getState().templates.find((x) => x.id === t.id) ?? t).fields}

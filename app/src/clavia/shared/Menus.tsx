@@ -572,7 +572,10 @@ export function FilterPop({
               >
                 <span className="mx-fpop-box">{BOX_TICK}</span>
                 {o.mark}
-                <span className="mx-fpop-t">{o.label}</span>
+                {/* a long value (a contract type's full name, LB-1654) is cut with "…"; the whole of it shows on hover */}
+                <span className="mx-fpop-t" title={o.label}>
+                  {o.label}
+                </span>
                 {o.n}
               </button>
             ))}

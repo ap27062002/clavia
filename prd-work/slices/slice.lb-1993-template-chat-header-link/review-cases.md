@@ -1,0 +1,23 @@
+---
+slice: slice.lb-1993-template-chat-header-link
+round: 2
+status: done
+checked: [canvas.open-template.k.header-name-for-unseen-template, canvas.open-template.k.header-gone-or-renamed, canvas.open-template.k.header-reads-50-messages, canvas.open-template.k.edit-chat-with-siblings]
+skill_version: git:082da3a2b files:d57ff6c2
+---
+
+# Review of cases: slice.lb-1993-template-chat-header-link
+
+Rows checked: 4 (1 one-way: canvas.open-template.k.header-name-for-unseen-template; round 1's sample still in cases.md: canvas.open-template.k.header-gone-or-renamed, canvas.open-template.k.header-reads-50-messages; changed by the decider: canvas.open-template.k.edit-chat-with-siblings, and the three above). No `no one is part way through` line names a row.
+
+| id | row id | kind | evidence | blocking | status |
+|---|---|---|---|---|---|
+| r1.01 | canvas.open-template.k.header-gone-or-renamed | wrong-fact | Round 1: the header named only templates already in the in-memory store. Re-read: the header now reads every key of the chat with the template page's own Read get, named only on an answered read; a deleted one is refused not found and left out; the name is templateOf's current name. fe:clavia/templates/chat/TemplateServerThread.tsx "queries: templates.map((x) => templateReadQuery(x.key))," ; fe:clavia/templates/chat/TemplateServerThread.tsx "combine: (rs) => rs.map((r) => (r.isSuccess ? r.data : undefined))," | yes | fixed |
+| r1.02 | canvas.open-template.k.header-reads-50-messages | wrong-fact | Round 1: an older template never opened in this session did not show. Re-read: each key found in the older pages is now read as the person, so a template never opened, or opened before a reload, is named once its read answers (the new fault on this row is r2.01). fe:clavia/templates/chat/TemplateServerThread.tsx "const templates = useMemo(() => chatTemplatesOf(editKey, made), [editKey, made])" | yes | fixed |
+| r1.03 | canvas.open-template.k.header-name-for-unseen-template | unclear | Re-read: the reason now states the recommended option as built (each template read as the reader, named only when that read answers, never from a card title), and the code holds it; the row stays `unknown`, one-way, with q.template-chat-header-name-for-unseen-template open. fe:clavia/templates/chat/TemplateServerThread.tsx "gets neither control, and never its name from a reply card's title" | no | fixed |
+| r1.04 | canvas.open-template.k.header-gone-or-renamed | unclear | Re-read: the archived clause now cites the archive rule, whose "offer it nowhere" names Intake and Use Template, not a chat's header. book:part-3-templates/legal-template/archive.md "offer it nowhere, neither in Intake (the New Request form, the Slack and Teams forms, Submit with AI) nor in Use Template" | no | fixed |
+| r2.01 | canvas.open-template.k.header-reads-50-messages | wrong-fact | The reason says Outputs and files lists "every template the chat's replies made that the reader may see, also those older than the latest 50 messages", but the older read has two limits the reason leaves out. (1) It reads at most 20 older pages, so a chat longer than 1,050 messages lists only the templates of its latest 1,050: fe:clavia/templates/chat/serverCards.ts "A chat longer than that lists only the templates of its latest 1,050 messages." (2) It runs once per chat per visit, marked before the read, and a failed page ends it with no read again, so Given a flow chat whose only template card is message 60 from the end, When the older page read fails (a timeout), Then neither control shows until the chat is opened again: fe:clavia/templates/chat/serverCards.ts "until a page is not full, a read answers nothing or fails" ; fe:clavia/templates/chat/TemplateServerThread.tsx "olderFor.current = chatId". Either the reason says "among the latest 1,050 messages" and what a failed older read shows (with a hard part or proof for it), or the change reads again on failure and the reason says so. | yes | question: q.template-chat-header-older-reads |
+
+## For the decider
+- r2.01 (blocking): name the 1,050-message bound in the reason (as the Taskboard "among the first 200" case), and decide what a failed older-page read shows: today it is never read again in that visit, so an older template silently drops out of the header.
+- canvas.open-template.k.edit-chat-with-siblings holds: a brand-new Edit with Chat chat with no id renders the copilot without the gate, and chatTemplatesOf names the route's key whatever the chat id, read by templateReadQuery (fe:clavia/templates/chat/serverCards.ts "if (editKey) return [{ key: editKey }]").

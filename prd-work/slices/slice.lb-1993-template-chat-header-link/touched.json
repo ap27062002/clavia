@@ -1,0 +1,195 @@
+{
+ "slice": "slice.lb-1993-template-chat-header-link",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-02T19:09:18Z",
+ "seeds": [
+  "canvas.open-template.r.a-template-opens-beside-the-conversation",
+  "canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version"
+ ],
+ "rows": [
+  {
+   "id": "canvas",
+   "kind": "thing",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "thing of canvas.open-template.r.a-template-opens-beside-the-conversation",
+    "thing of canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version"
+   ]
+  },
+  {
+   "id": "canvas.f.id",
+   "kind": "field",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.open-template.r.a-template-opens-beside-the-conversation"
+   ]
+  },
+  {
+   "id": "canvas.f.kind",
+   "kind": "field",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.open-template.r.a-template-opens-beside-the-conversation"
+   ]
+  },
+  {
+   "id": "canvas.f.route",
+   "kind": "field",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.open-template.r.a-template-opens-beside-the-conversation"
+   ]
+  },
+  {
+   "id": "canvas.f.vi",
+   "kind": "field",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version"
+   ]
+  },
+  {
+   "id": "canvas.open-template",
+   "kind": "action",
+   "page": "part-1-chat/canvas/open-template.md",
+   "why": [
+    "action of canvas.open-template.r.a-template-opens-beside-the-conversation",
+    "action of canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version"
+   ]
+  },
+  {
+   "id": "canvas.open-template.k.numeric-range",
+   "kind": "case",
+   "page": "part-1-chat/canvas/open-template.md",
+   "why": [
+    "names canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version"
+   ]
+  },
+  {
+   "id": "canvas.open-template.r.a-template-opens-beside-the-conversation",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/open-template.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/open-template.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "canvas.open-template.t.card",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/open-template.md",
+   "why": [
+    "names canvas.open-template.r.a-template-opens-beside-the-conversation"
+   ]
+  },
+  {
+   "id": "canvas.open-template.x.a-card-opens-the-template-beside",
+   "kind": "example",
+   "page": "part-1-chat/canvas/open-template.md",
+   "why": [
+    "named by canvas.open-template.r.a-template-opens-beside-the-conversation",
+    "named by canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version"
+   ]
+  },
+  {
+   "id": "canvas.open-template.x.a-second-card-replaces-the-first",
+   "kind": "example",
+   "page": "part-1-chat/canvas/open-template.md",
+   "why": [
+    "named by canvas.open-template.r.a-template-opens-beside-the-conversation"
+   ]
+  },
+  {
+   "id": "canvas.open-template.x.someone-else-opens-on-the-published-version",
+   "kind": "example",
+   "page": "part-1-chat/canvas/open-template.md",
+   "why": [
+    "named by canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version"
+   ]
+  },
+  {
+   "id": "canvas.open-template~canvas.l.template",
+   "kind": "ripple",
+   "page": "part-1-chat/canvas/open-template.md",
+   "why": [
+    "names canvas.open-template.r.a-template-opens-beside-the-conversation"
+   ]
+  },
+  {
+   "id": "canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.open-template.r.a-template-opens-beside-the-conversation"
+   ]
+  },
+  {
+   "id": "canvas.s.beside",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.open-template.r.a-template-opens-beside-the-conversation"
+   ]
+  },
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by canvas.open-template.r.a-template-opens-beside-the-conversation",
+    "named by canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version"
+   ]
+  },
+  {
+   "id": "legal-template-version.c.is-the-last-published",
+   "kind": "condition",
+   "page": "part-3-templates/legal-template-version/00-about.md",
+   "why": [
+    "named by canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version"
+   ]
+  },
+  {
+   "id": "legal-template.c.may-see",
+   "kind": "condition",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "named by canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version"
+   ]
+  },
+  {
+   "id": "legal-template.c.may-see-the-draft",
+   "kind": "condition",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "named by canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version"
+   ]
+  },
+  {
+   "id": "legal-template.f.key",
+   "kind": "field",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "named by canvas.open-template.r.a-template-opens-beside-the-conversation"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "pm:request-2026-11-26-templates.md",
+   "why": [
+    "source of canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

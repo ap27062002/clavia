@@ -205,7 +205,7 @@ describe('a change a deleted template refuses (LB-1714, legal-template.delete.r.
     answer = { ok: false, code: 'not_found', error: 'This template has been deleted.' }
     await act(async () => host.querySelector<HTMLButtonElement>('.tpl-tab[data-k="details"]')!.click())
     await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Change type"]')!.click())
-    const dpa = [...document.querySelectorAll<HTMLButtonElement>('.mx-tpk-row')].find((b) => b.textContent?.trim() === 'DPA')!
+    const dpa = [...document.querySelectorAll<HTMLButtonElement>('.mx-tpk-row')].find((b) => b.textContent?.trim() === 'Data Processing Agreement')!
     await act(async () => dpa.click())
     // the refusal re-reads the page: its turn of the event loop, then the read's own
     for (let i = 0; i < 5; i++) await act(async () => new Promise((r) => setTimeout(r, 0)))
@@ -222,7 +222,7 @@ describe('a change a deleted template refuses (LB-1714, legal-template.delete.r.
     answer = { ok: false, code: 'forbidden', error: 'You do not have permission to do this.' }
     await act(async () => host.querySelector<HTMLButtonElement>('.tpl-tab[data-k="details"]')!.click())
     await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Change type"]')!.click())
-    const dpa = [...document.querySelectorAll<HTMLButtonElement>('.mx-tpk-row')].find((b) => b.textContent?.trim() === 'DPA')!
+    const dpa = [...document.querySelectorAll<HTMLButtonElement>('.mx-tpk-row')].find((b) => b.textContent?.trim() === 'Data Processing Agreement')!
     await act(async () => dpa.click())
     await act(async () => new Promise((r) => setTimeout(r, 0)))
     expect(host.querySelector('.mx-tpl-gone')).toBeNull()

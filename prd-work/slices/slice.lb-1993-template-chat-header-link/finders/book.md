@@ -1,0 +1,14 @@
+---
+finder: book
+slice: slice.lb-1993-template-chat-header-link
+status: done
+---
+
+# Hard parts found by reading: book
+
+| id | hard part | why it is hard for this change | evidence |
+|---|---|---|---|
+| book.1 | An Edit with Chat chat that is the conversation of several templates (Upload or Extract made 2 or more together) is both kinds of chat at once: the new rule says it names only the template it edits, and also says such a chat names every template its replies made; the book does not say which wins for the shortcut or for Outputs and files | Edit with Chat on any template of a multi-template chat opens that one shared chat, so the header meets both clauses in the same chat; the slice's proof row uses only single-template or flow-opened chats, so a build that lists all siblings (or only one) passes either way | canvas.open-template.r.the-template-chats-header-brings-it-back; chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside; chat-thread.template-thread.r.one-chat-for-templates-shared-with-different-people |
+| book.2 | The header writes the template's name (aria-label Open <name>, and <name> · Template) to everyone who reads the chat, while the canvas rule says a person who may not see the template sees nothing of it, its name included | the screen rows let the controls show "as the chat's own sharing or the template's rights already let them read it": the "or" lets a chat reader who may not see the template read its name in the header, before any open is refused | canvas.open-template.r.who-may-not-see-it-sees-nothing-of-it; screen.template-chat.open-template; screen.template-chat.outputs |
+| book.3 | A template the chat made and that was later deleted or archived has no header row: the new rule's cases are empty, so whether Open <name> still shows, with which name, and whether Outputs and files still lists it is not said | the frame side is decided (the canvas opens and says This template has been deleted.), but the header is a new place the name is drawn, and a deleted template's name is no longer readable from the list | canvas.open-template.r.the-template-chats-header-brings-it-back; canvas.open-template.r.a-gone-template-keeps-the-frame-open; chat-thread.template-thread.r.an-archived-template-offers-no-edit-with-chat |
+| book.4 | canvas.open-template's started_from still lists only screen.bot-turn.artifact-card, so the two new controls do not start the action in the generated pages, unlike canvas.open-playbook, which lists screen.playbook-chat.open-playbook | the change adds screen.template-chat.open-template and screen.template-chat.outputs with action canvas.open-template, but the action page's front matter was not changed, so answers/canvas-open-template.md and the grid miss the new way in | canvas.open-template; canvas.open-playbook; screen.template-chat.open-template |

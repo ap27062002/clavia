@@ -44,7 +44,7 @@ company sets in settings are planned for later (feat.repository-details.scope.ty
 ## 2. Rules
 
 #### legal-repository-document.set-type.r.the-dropdown-offers-the-eight-types · The Type dropdown offers the seven types and Other
-**The system shall** offer, in the Type dropdown, exactly the eight types of kinds-legal-repository-type.md, in that list's order with Other last, the current one ticked, and nothing else: no template, and no empty choice.
+**The system shall** offer, in the Type dropdown, exactly the eight types of kinds-legal-repository-type.md, each by its full name (Mutual Non-Disclosure Agreement, not Mutual NDA), in that list's order with Other last, the current one ticked, and nothing else: no template, and no empty choice.
 
 ```rule
 id: legal-repository-document.set-type.r.the-dropdown-offers-the-eight-types
@@ -54,13 +54,14 @@ cases: [empty-input]
 states: []
 status: decided
 decision: dec.2026-11-12.type-is-one-of-seven-or-other
-questions: []
+questions: [q.legal-repository-type-label-short-or-long]
 examples: [legal-repository-document.set-type.x.other-becomes-dpa]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "For Template we would have seven hard coded for now, Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal."
   - pm:request-2026-11-12-repository.md "otherwise just mention 'Other'"
   - pm:request-2026-11-12-repository.md "It becomes 'Other'"
+  - pm:answers.md "long for both"
 ```
 
 So Other can be picked by hand like any type, and a document's type can never be emptied.
@@ -98,9 +99,9 @@ given:
   - the matcher could not place "Kestrel data terms" with confidence, so its type is Other
 when: Meera, a Legal Admin, opens its Type dropdown
 then:
-  - it offers Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal, then Other, ticked; there is no blank choice
-  - she picks DPA; the dropdown closes and the message reads "Type set to DPA by Meera Rao."
-  - read back: Meera goes back to the list; the row shows Type DPA, the Type chip counts it under DPA and one fewer under Other, and grouped by Type it sits under DPA
+  - it offers Mutual Non-Disclosure Agreement, One-way Non-Disclosure Agreement, Master Services Agreement, Data Processing Agreement, Statement of Work, Order Form, Notice of Non-renewal, then Other, ticked; there is no blank choice
+  - she picks Data Processing Agreement; the dropdown closes and the message reads "Type set to Data Processing Agreement by Meera Rao."
+  - read back: Meera goes back to the list; the row shows Type Data Processing Agreement, the Type chip counts it under Data Processing Agreement and one fewer under Other, and grouped by Type it sits under Data Processing Agreement
 proof: none
 ```
 

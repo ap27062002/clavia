@@ -48,6 +48,7 @@
 - proof.ana-opens-the-skill-library-in-new-chat · agreed · not run · screen not run
 - proof.apps-ticks-change-only-the-count · draft · not run · screen not run, stored not run
 - proof.ask-about-request-resumed-chat-needs-a-grant · agreed · not run · screen not run
+- proof.chat-a-templates-people-read-its-kept-chat-whoever-started-it · draft · not run · screen not run, stored not run
 - proof.chat-delete-a-chat-already-gone-says-so · draft · not run · screen not run, stored not run
 - proof.chat-link-commenter-share-reads-and-comments · agreed · not run · screen not run
 - proof.chat-link-never-shared-opens-a-new-chat · agreed · not run · screen not run
@@ -1179,6 +1180,7 @@
 - proof.describe-the-basis-is-archived-or-deleted-before-the-draft · agreed · not run · screen not run, stored not run
 - proof.describe-the-delivery-answer-is-written-into-the-notice · agreed · not run · screen not run
 - proof.describe-the-plus-menu-offers-only-connected-sources · agreed · not run · screen not run
+- proof.describe-the-sharepoint-row-while-its-connection-is-read · draft · not run · screen not run
 - proof.describe-their-procurement-form-made-ours-flags-their-clauses · agreed · not run · screen not run
 - proof.describe-turn-a-redline-into-a-template-runs-in-that-chat · agreed · not run · screen not run, stored not run
 - proof.describe-two-files-of-different-kinds-asks-which-to-follow · agreed · not run · screen not run
@@ -1227,12 +1229,13 @@
 - proof.tec-remove-a-field-asks-what-stands-in-its-place · agreed · not run · screen not run, stored not run
 - proof.tec-remove-a-section-and-move-another · agreed · not run · screen not run
 - proof.tec-rename-the-template-and-a-taken-published-name · agreed · not run · screen not run, stored not run
-- proof.tec-set-a-detail-and-ask-before-a-new-language · agreed · not run · screen not run, stored not run
+- proof.tec-set-a-detail-and-ask-before-a-new-language · draft · not run · screen not run, stored not run
 - proof.tec-several-field-changes-in-one-message · agreed · not run · screen not run, stored not run
 - proof.tec-sharing-one-of-a-chats-templates-warns-and-shares-both · agreed · not run · screen not run, stored not run
 - proof.tec-someone-not-shared-gets-no-edit-with-chat · agreed · not run · screen not run, api not run, stored not run
 - proof.tec-split-into-variants-asks-what-drives-the-split · agreed · not run · screen not run, stored not run
 - proof.tec-the-kept-chat-opens-for-an-editor-on-her-own-laptop · agreed · not run · screen not run, stored not run
+- proof.tec-the-template-chats-header-brings-its-template-back · draft · not run · screen not run
 - proof.tec-two-first-messages-at-once-keep-one-chat · agreed · not run · screen not run, stored not run
 - proof.tec-undo-asks-whose-words-when-someone-typed-since · agreed · not run · screen not run, stored not run
 - proof.tec-use-a-files-wording-takes-only-what-is-asked · agreed · not run · screen not run, stored not run
@@ -1395,6 +1398,7 @@
 ## feat.template-upload
 
 - proof.tpl-upload-two-files-makes-two-drafts-the-uploader-owns-in-one-chat · agreed · not run · screen not run, stored not run
+- proof.tu-a-reply-that-made-two-templates-carries-a-card-for-each-and-open-brings-one-back · draft · not run · screen not run
 - proof.upload-a-blank-template-keeps-its-marked-blanks · agreed · not run · screen not run
 - proof.upload-a-commenter-cannot-put-in-a-new-version · stale · not run · stored not run, screen not run
 - proof.upload-a-gdpr-note-and-apply-my-suggestions · agreed · not run · screen not run
@@ -1545,6 +1549,7 @@
 - proof.template-page-the-owner-never-changes · agreed · not run · screen not run, stored not run
 - proof.template-page-the-type-is-one-of-the-contract-types · agreed · not run · screen not run
 - proof.template-share-on-a-template-deleted-while-the-dialog-is-open · agreed · not run · api not run, screen not run, stored not run
+- proof.templates-list-type-filter-and-column-show-full-names · agreed · not run · screen not run
 - proof.versions-a-clavia-version-is-seen-only-by-who-sees-the-draft · draft · not run · screen not run, api not run
 - proof.versions-a-clavia-version-while-the-owner-is-in-word-holds-the-synced-edit · draft · not run · screen not run, stored not run
 - proof.versions-a-list-of-130-loads-more-as-it-scrolls · draft · not run · screen not run

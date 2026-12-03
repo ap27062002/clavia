@@ -2,7 +2,7 @@
 // from the conversation and turned into the props of the cards the app draws. The messages below are shaped as the
 // card automation's `previewDetails` (canvas legal_template, props {fileName, pageInputs}).
 import { describe, expect, it } from 'vitest'
-import { ANSWERING_MS, ANSWERING_TRIES, SETTLE_MS, appliedLine, applyRowsOf, blanksGroupOf, groupingAnswer, groupingCardOf, readAgainIn, serverCardsOf, waitingOf, type ReadMessage } from '@/clavia/templates/chat/serverCards'
+import { ANSWERING_MS, ANSWERING_TRIES, SETTLE_MS, appliedLine, applyRowsOf, blanksGroupOf, chatTemplatesOf, groupingAnswer, groupingCardOf, MADE_CARD_SUB, madeCardsOf, mergeMessages, OLDER_PAGES, readAgainIn, readOlderPages, serverCardsOf, toOpenBeside, waitingOf, type ReadMessage } from '@/clavia/templates/chat/serverCards'
 import { chatOfRoute, editServerChatId, filesToSend, firstText, runtimeContextOf, serverChatId } from '@/clavia/templates/chat/serverChat'
 
 const card = (at: number, fileName: string, pageInputs: Record<string, unknown>, id = `m${at}`): ReadMessage => ({
@@ -192,5 +192,119 @@ describe('serverChat: the route, the runtime context and the first message', () 
     const picked = [{ name: f.name, source: 'computer' as const, file: f, label: 'Mutual NDA' }, { name: 'Repo.pdf', source: 'repository' as const, repositoryId: 'r1' }]
     expect(filesToSend('upload', picked).map((x) => x.name)).toEqual(['Mutual_NDA.docx'])
     expect(filesToSend('extract', picked).map((x) => x.name)).toEqual(['Acme_NDA.docx'])
+  })
+})
+
+// LB-2019, LB-1994: the template cards drawn in the thread, and which one opens beside the chat
+describe('template cards and the one beside the chat', () => {
+  const made = (at: number, key: string) => card(at, key.toUpperCase(), { kind: 'template', templateKey: key, artifactId: `doc-${key}`, version: 1 })
+  const none = new Set<string>()
+
+  it('lists one card per template made, oldest first, with the book\'s second line', () => {
+    expect(madeCardsOf([made(21, 'b'), person(1), made(20, 'a'), card(5, 'x', { kind: 'grouping', groups: [], leftOut: [] })]).map((c) => c.templateKey)).toEqual(['a', 'b'])
+    expect(MADE_CARD_SUB).toBe('Template · Draft')
+  })
+
+  it('a reply of this visit that made several templates opens the first of them', () => {
+    expect(toOpenBeside([person(1), made(20, 'a'), made(21, 'b'), made(22, 'c')], none, none)).toBe('a')
+  })
+
+  it('cards of the history never open', () => {
+    const msgs = [person(1), made(20, 'a'), made(21, 'b')]
+    expect(toOpenBeside(msgs, new Set(['m20', 'm21']), none)).toBeUndefined()
+  })
+
+  it('a later reply\'s template opens, not the history\'s', () => {
+    const msgs = [person(1), made(20, 'a'), made(21, 'b'), person(30), made(31, 'n')]
+    expect(toOpenBeside(msgs, new Set(['m20', 'm21']), none)).toBe('n')
+  })
+
+  it('a reply whose template already opened opens nothing more, even when its second card lands in a later read', () => {
+    expect(toOpenBeside([person(1), made(20, 'a')], none, none)).toBe('a')
+    expect(toOpenBeside([person(1), made(20, 'a'), made(21, 'b')], none, new Set(['a']))).toBeUndefined()
+  })
+})
+
+// LB-1993: which templates a template chat's header names (canvas.open-template.k.edit-chat-with-siblings)
+describe('chatTemplatesOf', () => {
+  const made = [
+    { templateKey: 'tpl-a', title: 'Vendor MSA' },
+    { templateKey: 'tpl-b', title: 'Order Form' },
+    { templateKey: 'tpl-a', title: 'Vendor MSA' },
+  ] as unknown as Parameters<typeof chatTemplatesOf>[1]
+  it('an Edit with Chat chat names only the template it edits, even when the chat made siblings', () => {
+    expect(chatTemplatesOf('tpl-b', made)).toEqual([{ key: 'tpl-b' }])
+  })
+  it('a Describe, Upload or Extract chat names every template it made, once each, in order', () => {
+    expect(chatTemplatesOf(undefined, made).map((t) => t.key)).toEqual(['tpl-a', 'tpl-b'])
+  })
+})
+
+// LB-1993, canvas.open-template.k.header-reads-50-messages: the header reads the pages before the latest one
+describe('readOlderPages: the pages before the latest one, for the header', () => {
+  const msgs = (from: number, to: number): ReadMessage[] => Array.from({ length: to - from + 1 }, (_, i) => ({ messageId: `m${from + i}`, createdTime: from + i }))
+  const conversation = (n: number) => {
+    const all = msgs(1, n)
+    const untils: number[] = []
+    const readBefore = async (until: number) => {
+      untils.push(until)
+      return all.filter((m) => m.createdTime! <= until).slice(-10)
+    }
+    return { all, untils, readBefore }
+  }
+
+  it('reads until a page is not full, oldest first, nothing twice', async () => {
+    const c = conversation(35)
+    const older = await readOlderPages(c.readBefore, c.all.slice(-10), 10)
+    expect(older.map((m) => m.createdTime)).toEqual(c.all.slice(0, 25).map((m) => m.createdTime))
+    expect(c.untils).toEqual([25, 15, 5])
+  })
+
+  it('a latest page that is not full reads nothing', async () => {
+    const c = conversation(8)
+    expect(await readOlderPages(c.readBefore, c.all, 10)).toEqual([])
+    expect(c.untils).toEqual([])
+  })
+
+  it('stops at the bound: a very long chat reads at most `max` pages', async () => {
+    const c = conversation(10_000)
+    const older = await readOlderPages(c.readBefore, c.all.slice(-10), 10, 3)
+    expect(c.untils).toHaveLength(3)
+    expect(older).toHaveLength(30)
+    expect(OLDER_PAGES).toBe(20)
+    const d = conversation(10_000)
+    await readOlderPages(d.readBefore, d.all.slice(-10), 10)
+    expect(d.untils).toHaveLength(OLDER_PAGES)
+  })
+
+  it('stops when a read fails, answers nothing, or is no older than the page before', async () => {
+    const latest = msgs(91, 100)
+    const failed = await readOlderPages(async () => Promise.reject(new Error('no')), latest, 10)
+    expect([...failed]).toEqual([])
+    expect(failed.failed).toBe(true)
+    expect(await readOlderPages(async () => [], latest, 10)).toEqual([])
+    let n = 0
+    // a server that ignores `until` answers the latest page again
+    expect(await readOlderPages(async () => (n++, latest), latest, 10)).toEqual([])
+    expect(n).toBe(1)
+  })
+
+  it('a failed read says so and keeps the pages read before it, so the header can read again', async () => {
+    const latest = msgs(91, 100)
+    let calls = 0
+    const older = await readOlderPages(async (until) => {
+      calls++
+      if (calls === 2) throw new Error('timeout')
+      return msgs(Math.max(1, until - 9), until)
+    }, latest, 10)
+    expect(older.failed).toBe(true)
+    expect(older.map((m) => m.messageId)).toEqual(msgs(81, 90).map((m) => m.messageId))
+    const whole = await readOlderPages(async (until) => msgs(Math.max(1, until - 9), until), msgs(21, 30), 10)
+    expect(whole.failed).toBeUndefined()
+  })
+
+  it('mergeMessages keeps each message once, the later read’s copy, oldest first', () => {
+    const merged = mergeMessages([{ messageId: 'a', createdTime: 2 }, { messageId: 'b', createdTime: 3, messageType: 'old' }], [{ messageId: 'b', createdTime: 3, messageType: 'new' }, { messageId: 'c', createdTime: 1 }])
+    expect(merged.map((m) => [m.messageId, m.messageType])).toEqual([['c', undefined], ['a', undefined], ['b', 'new']])
   })
 })

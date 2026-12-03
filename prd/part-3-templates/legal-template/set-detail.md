@@ -251,10 +251,10 @@ case: happy path
 states: [legal-template.s.draft]
 given:
   - Nora owns the Draft "Processor terms", whose Type is Other
-when: Nora opens Type, types "dp" and picks the one match
+when: Nora opens Type, types "data" and picks the one match
 then:
-  - the list offered the seven contract types and Other; "dp" left DPA only
-  - read back: Nora reloads the page; its Type is DPA, and the list's Type filter counts it under DPA
+  - the list offered the seven contract types and Other; "data" left Data Processing Agreement only
+  - read back: Nora reloads the page; its Type reads Data Processing Agreement, and the list's Type filter counts it under Data Processing Agreement
 proof: none
 ```
 

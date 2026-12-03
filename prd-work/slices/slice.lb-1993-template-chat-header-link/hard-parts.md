@@ -1,0 +1,56 @@
+---
+id: hard-parts.slice.lb-1993-template-chat-header-link
+kind: hard-parts
+slice: slice.lb-1993-template-chat-header-link
+change: chg.2026-12-02.lb-1993-template-chat-header-link
+status: done
+skill_version: git:082da3a2b files:d57ff6c2
+---
+<!-- TEMPLATE for <book>-work/slices/slice.lb-1993-template-chat-header-link/hard-parts.md. The hard-part judge writes it.
+     Section 1: one row per finder file. rows: how many rows the file has.
+     Section 2: id hp.<slug>. found by: finder row ids (book.1, scale.2). Every finder row appears here once.
+     becomes: one or more targets split by "; ". Each is a row id in cases.md, a q. id, "proof: <what to prove>", or "out of slice: <slice id>" (a risk left for later: the slice that will take it).
+     Example: "label.delete~task.l.labels; proof: a label on task 501 is gone after the delete". check.py H05 checks each target.
+     status: kept, or dropped (reason in becomes). Two finder rows of one fault go in one kept row's found by.
+     (Older files may have a merged row, "same as hp.<id>" in becomes; H02 counts it with its kept row.)
+     Section 3: every prompt, with the hard parts it led to, or "does not apply: <reason>". -->
+
+# Hard parts: slice.lb-1993-template-chat-header-link
+
+## 1. Finders
+| finder | source read | file | rows |
+|---|---|---|---|
+| book | the book pages of the touched things and actions | finders/book.md | 4 |
+| code | the code of the touched actions, at the newest version | finders/code.md | 4 |
+| reference | the reference product docs (the docs of the product this app copies, if any) | finders/reference.md | 2 |
+| findings | the findings file of bugs already written down | finders/findings.md | 3 |
+| scale | read limits and sizes in the code (limits.md) | finders/scale.md | 1 |
+
+## 2. Hard parts
+| id | hard part | why it is hard for this change | found by | evidence | becomes | status |
+|---|---|---|---|---|---|---|
+| hp.edit-chat-with-siblings | In an Edit with Chat chat that is the conversation of several templates, the rule says it names only the template it edits and also that a chat names every template its replies made, and the build lists the edited one plus every sibling in Outputs and files | Edit with Chat on any template of a multi-template chat opens that one shared chat, so both clauses of the new rule meet in one header; the proof row uses only a single-template chat, so a build listing all siblings or only one passes either way | book.1, code.1 | canvas.open-template.r.the-template-chats-header-brings-it-back; chat-thread.template-thread.r.one-chat-for-templates-shared-with-different-people; fe:clavia/templates/chat/serverCards.ts "if (editKey) return [{ key: editKey }]" | canvas.open-template.k.edit-chat-with-siblings; proof: an Edit with Chat chat that made two templates lists in Outputs and files exactly the templates the decided answer names | kept |
+| hp.beside-and-target-differ | Once the header puts a sibling beside an Edit with Chat chat, Clavia's next change still goes to the route's template and the reply-end highlight lights the sibling that did not change | the PM's request ties Clavia's changes to the template beside the chat, but the chat's context is fixed once to the route's key; before this change nothing in an Edit with Chat chat could switch what is beside, the header is a new, always-present switch | code.2, reference.1 | fe:clavia/templates/chat/serverChat.ts "{ templateKey: route.templateKey }"; pm:request-2026-11-26-templates.md "Clavia's changes go to the template open beside the chat"; chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside | canvas.open-template.k.beside-and-target-differ; proof: after picking a sibling in the header, Clavia's next change lands on the template the decided answer names and only that template lights what changed | kept |
+| hp.header-name-for-unseen-template | The header writes a template's name (Open <name>, <name> · Template) to every reader of the chat, taken from the card title in the chat's messages with no check that the reader may see the template, while the canvas rule says such a person sees nothing of it, its name included | the screen rows say the controls show "as the chat's own sharing or the template's rights already let them read it", so a chat reader who may not see the template reads its name before any open is refused; the one share list makes that state rare and the book's own example of it unreachable, so the book never decided who may read a template's name outside the canvas, a privacy door | book.2, code.4, findings.2 | canvas.open-template.r.who-may-not-see-it-sees-nothing-of-it; screen.template-chat.open-template; fe:clavia/templates/chat/serverCards.ts "...(c.title ? { name: c.title } : {})"; findings:part-3-templates.md "so that state cannot be reached" | canvas.open-template.k.header-name-for-unseen-template; q.template-chat-header-name-for-unseen-template | kept |
+| hp.gone-or-renamed-in-header | A template the chat made that was later deleted, archived or renamed has no header case: the build shows a deleted one's name from the frozen card title, a renamed one's old name, and Open Untitled template in an Edit with Chat chat before the store has read the template | the frame side of a deleted template is decided, but the header is a new place the name is drawn and the new rule's cases are empty, so whether the controls still show, and with which name, is not said | book.3, code.3 | canvas.open-template.r.a-gone-template-keeps-the-frame-open; fe:clavia/templates/chat/TemplateServerThread.tsx "queries: templates.map((x) => templateReadQuery(x.key)),"; fe:clavia/templates/chat/TemplateServerThread.tsx "const seen = answered.map((x) =>" | canvas.open-template.k.header-gone-or-renamed; proof: a chat whose template was deleted, and one whose template was renamed, show the header the decided answer names, never Untitled template for a template that has a name | kept |
+| hp.new-ways-in-not-listed | canvas.open-template's started_from still lists only screen.bot-turn.artifact-card, so the two new header controls are not ways in on the action page, unlike canvas.open-playbook, which lists screen.playbook-chat.open-playbook | the change adds screen.template-chat.open-template and screen.template-chat.outputs with action canvas.open-template but leaves the action's front matter as it was, so the generated answers page and the grid miss the new way in | book.4 | canvas.open-template; canvas.open-playbook; screen.template-chat.open-template | canvas.open-template.k.new-ways-in | kept |
+| hp.doc-403-for-admin-and-editor | For a Legal Admin and for an Editor, the template the header brings back shows "Couldn't load the wording" (403), because the doc call runs as the person, whose own doc access the share list and the role do not give | the header makes the open repeatable from every template chat and shows to these readers, but the fault is the doc call's access, which slice.lb-1992-template-chat-opens-for-its-people takes; that slice must make the doc read pass for every person legal-template.c.may-see-the-draft lets in, and this slice's header proof then holds for them too | findings.1 | findings:part-3-templates.md "Couldn't load the wording"; findings:part-3-templates.md "the template beside a template's chat shows" | out of slice: slice.lb-1992-template-chat-opens-for-its-people | kept |
+| hp.reload-names-another-template | After a reload a flow chat puts its newest template beside it, so the header shortcut names a different template than the one last picked | dropped | findings.3 | findings:part-1-chat.md "says nothing keeps the canvas, but the Edit with chat example" | dropped: the new rule says the shortcut names the one beside, else the first, so naming the newest after a reload is what the rule asks; whether a reload keeps the canvas is the older canvas.r.nothing-stores-it mismatch, not made or changed by this change | dropped |
+| hp.latest-version-per-reader | The PM's answer says both controls open the template at its latest version, while the book opens the latest draft only for those who may see the draft and the published version for everyone else; the slice's proof checks only the owner | a Commenter or a Requester reading a template's chat meets the split through the header; the new rule already points at canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version, so the answer is decided, but nothing proves it for a reader who may not see the draft | reference.2 | pm:request-2026-12-02-template-chat-header-link.md "both open it beside the chat at its latest version"; canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version | proof: a reader who may see only the published version opens the template from the header and sees the published wording, not the newer draft | kept |
+| hp.header-reads-50-messages | The header's template list is built only from the latest 50 messages: in a longer chat, templates whose cards sit further back drop out of Outputs and files, the first the shortcut falls back to changes, and a flow chat whose only card is older shows neither control | TemplateServerThread reads the conversation once with no older page, and that page feeds the header list; Upload and Extract chats with grouping and placeholder rounds plus later Edit with Chat turns grow past 50 | scale.1 | fe:data/copilotCase.ts "const PAGE = 50"; fe:clavia/templates/chat/TemplateServerThread.tsx "const page = got.messages as ReadMessage[]" | canvas.open-template.k.header-reads-50-messages; proof: a flow chat whose only template card is message 60 from the end still shows Open <name> and lists it in Outputs and files | kept |
+
+## 3. Prompt list
+| prompt | hard parts it led to, or why it does not apply |
+|---|---|
+| How the data is stored | does not apply: the change adds two header controls and stores no field, no table and no value; the name they draw is read, not stored (hp.gone-or-renamed-in-header covers which stored copy it reads) |
+| Scale and read limits | hp.header-reads-50-messages |
+| Abuse | does not apply: the controls only open a template the canvas already guards with its own server check, and a caller who skips the screen reaches the same open a card starts |
+| Who may do it | hp.header-name-for-unseen-template, hp.latest-version-per-reader, hp.doc-403-for-admin-and-editor |
+| How it reaches people | does not apply: the controls send nothing to anyone and change no message; they draw only in the reader's own browser |
+| Links to other things | hp.edit-chat-with-siblings, hp.beside-and-target-differ, hp.new-ways-in-not-listed |
+| History that must survive a delete | hp.gone-or-renamed-in-header |
+| People part way through | does not apply: no reminder, queue or wait; a person with a chat open when the change lands sees the controls on the next draw |
+| Different behaviour per kind | hp.edit-chat-with-siblings |
+| Two things at the same time | hp.beside-and-target-differ |
+| A trigger or timer that runs twice | does not apply: the controls run only on a press, with no trigger, retry or timer, and opening the template twice puts the same template beside the chat |
+| Old data and the move to the new rule | hp.gone-or-renamed-in-header, hp.header-reads-50-messages |

@@ -5,6 +5,7 @@
 // and Apply calling Change apply-placeholders, folding the card and opening the Draft beside the chat.
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -19,6 +20,21 @@ const shared = vi.hoisted(() => ({
   reads: [] as unknown[][],
   readCount: 0,
   onGenerating: undefined as ((on: boolean) => void) | undefined,
+  // LB-1992: the template's Read get, as useTemplatePage answers it, and what the chat header was handed
+  templateRead: { kind: 'loading' } as unknown,
+  // whether the chat's own sharing lets the person in (CaseChatHeader's useCaseAccess)
+  sharedOnChat: true,
+  grants: [] as unknown[],
+  // the empty rows the copilot leaves for messages it cannot draw (a legal_template card), by message id
+  rows: [] as string[],
+  // LB-1993: what the chat header was last handed: its quick link and its Outputs and files
+  // LB-1993: the whole conversation the older-page reads answer from, and the `until` of each such read
+  history: [] as unknown[],
+  olderReads: [] as number[],
+  // LB-1993: the person's Read get of each template, by key: an answer, 'refused', 'failed', or none (still loading)
+  gets: {} as Record<string, unknown>,
+  getKeys: [] as string[],
+  header: undefined as { quickLink?: { name: string; open: () => void }; outputs?: { label: string; open: () => void }[] } | undefined,
 }))
 
 vi.mock('@unifyapps/app-builder-sdk/copilot.css', () => ({}))
@@ -29,7 +45,12 @@ vi.mock('@unifyapps/app-builder-sdk/copilot', () => ({
   },
   CopilotChat: ({ onGeneratingResponseChange }: { onGeneratingResponseChange?: (on: boolean) => void }) => {
     shared.onGenerating = onGeneratingResponseChange
-    return createElement('div', null, createElement('textarea', null))
+    return createElement(
+      'div',
+      null,
+      ...shared.rows.map((id) => createElement('div', { key: id, 'data-message-type': 'brand' }, createElement('div', { 'data-message-id': id }))),
+      createElement('textarea', null),
+    )
   },
   useCopilotActions: () => ({ sendMessage: (m: { message?: string }) => void shared.sent.push(m) }),
   useCopilotStatus: () => ({ chatId: shared.chatId, isGenerating: false }),
@@ -44,15 +65,33 @@ vi.mock('@unifyapps/app-builder-sdk/hooks/upload', () => ({
     },
   }),
 }))
-const readConversation = async () => {
+const readConversation = async (_caseId: string, until?: number) => {
+  // a read of an older page (LB-1993): the messages before `until`, the latest PAGE of them
+  if (until !== undefined) {
+    shared.olderReads.push(until)
+    const before = (shared.history as { createdTime: number }[]).filter((m) => m.createdTime <= until)
+    return { messages: before.slice(-50), runtimeContext: {}, generating: false }
+  }
   shared.readCount++
   return { messages: shared.reads.length ? shared.reads.shift()! : shared.messages, runtimeContext: {}, generating: false }
 }
-vi.mock('@/data/copilotCase', () => ({ useReadConversation: () => readConversation }))
+vi.mock('@/data/copilotCase', () => ({ PAGE: 50, useReadConversation: () => readConversation }))
 vi.mock('@/data/templateCall', () => ({
+  TEMPLATE_READS: 'legal-template',
+  templateRetry: () => false,
   useTemplateCalls: () => undefined,
   templateWritten: () => undefined,
   callTemplate: async (_binding: unknown, params: Record<string, unknown>) => {
+    // the header's read of a template as the person (LB-1993): the template page's own Read get
+    if (params.op === 'get') {
+      const key = String(params.key)
+      shared.getKeys.push(key)
+      const got = shared.gets[key]
+      if (got === 'refused') throw Object.assign(new Error('You do not have access to this template.'), { code: 'not-allowed' })
+      if (got === 'failed') throw new Error('The template service did not answer.')
+      if (got === undefined) return new Promise(() => undefined)
+      return got
+    }
     shared.calls.push(params)
     return { key: 'tpl-new', name: 'Mutual NDA', version: 1 }
   },
@@ -63,18 +102,55 @@ vi.mock('@/clavia/chat/chatStart', () => ({ CONVERSATION_PLACEHOLDER: 'Write a m
 vi.mock('@/clavia/chat/ClaviaAvatars', () => ({ default: () => null }))
 vi.mock('@/clavia/chat/CaseChatHeader', async () => {
   const { useEffect } = await import('react')
-  function CaseChatHeader({ onHide, onCanSend }: { onHide?: (hide: boolean) => void; onCanSend?: (canSend: boolean) => void }) {
+  const { useNavigate } = await import('react-router-dom')
+  // as the real header does: a chat whose sharing names the person nowhere, with no grant from the app, goes Home
+  function CaseChatHeader({
+    onHide,
+    onCanSend,
+    grant,
+    quickLink,
+    outputs,
+  }: {
+    onHide?: (hide: boolean) => void
+    onCanSend?: (canSend: boolean) => void
+    grant?: { canSend: boolean }
+    quickLink?: { name: string; open: () => void }
+    outputs?: { label: string; open: () => void }[]
+  }) {
+    shared.grants.push(grant)
+    shared.header = { quickLink, outputs }
+    const navigate = useNavigate()
+    const denied = !shared.sharedOnChat && !grant
+    const canSend = shared.sharedOnChat || !!grant?.canSend
     useEffect(() => {
-      onCanSend?.(true)
-      onHide?.(false)
-    }, [onHide, onCanSend])
+      onCanSend?.(canSend)
+      onHide?.(denied)
+      if (denied) navigate('/', { replace: true })
+    }, [onHide, onCanSend, canSend, denied, navigate])
     return null
   }
   return { default: CaseChatHeader }
 })
+vi.mock('@/clavia/templates/page/pageRead', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/clavia/templates/page/pageRead')>()),
+  useTemplatePage: () => shared.templateRead,
+}))
 
 const { default: TemplateServerThread } = await import('./TemplateServerThread')
 const { useArtifactStore } = await import('@/clavia/artifact/artifactStore')
+const { useClaviaChange } = await import('@/clavia/templates/chat/claviaChange')
+
+/** The person's Read get of a template, as the server answers someone who may see it. */
+const seen = (key: string, name: string) => ({ template: { id: `e_${key}`, key, name, status: 'draft' }, rights: { seeDraft: true } })
+
+/** Read get of tpl-abc as the server answers it: the chat it keeps, and the person's rights on it. */
+function keptRead(chatId: string | undefined, rights: Record<string, unknown>, status = 'draft') {
+  return { kind: 'ready', id: 'tpl-abc', server: true, wording: false, rights, answer: { template: { id: 'tpl-abc', key: 'tpl-abc', status, chatId }, rights } }
+}
+const ADMIN = { admin: true, legal: true, seeDraft: true, change: true, manage: true }
+const EDITOR = { role: 'editor', legal: true, seeDraft: true, change: true }
+const COMMENTER = { role: 'commenter', seeDraft: true, comment: true }
+const STRANGER = { legal: true, see: true, seeDraft: false }
 
 const card = (at: number, fileName: string, pageInputs: Record<string, unknown>) => ({
   messageId: `m${at}`,
@@ -97,9 +173,18 @@ async function render(entry: { pathname: string; search?: string; state?: unknow
   await act(async () => {
     root.render(
       createElement(
-        MemoryRouter,
-        { initialEntries: [entry] },
-        createElement(Routes, null, createElement(Route, { path: '/chat/:threadId', element: createElement(TemplateServerThread, { threadId }) })),
+        QueryClientProvider,
+        { client: new QueryClient({ defaultOptions: { queries: { retry: false } } }) },
+        createElement(
+          MemoryRouter,
+          { initialEntries: [entry] },
+          createElement(
+            Routes,
+            null,
+            createElement(Route, { path: '/chat/:threadId', element: createElement(TemplateServerThread, { threadId }) }),
+            createElement(Route, { path: '/', element: createElement('p', { 'data-testid': 'home' }, 'Home') }),
+          ),
+        ),
       ),
     )
   })
@@ -117,7 +202,17 @@ beforeEach(() => {
   shared.reads = []
   shared.readCount = 0
   shared.chatId = 'new'
+  shared.rows = []
   shared.runtimeContext = undefined
+  shared.sharedOnChat = true
+  shared.grants = []
+  shared.header = undefined
+  shared.gets = {}
+  shared.getKeys = []
+  shared.history = []
+  shared.olderReads = []
+  useClaviaChange.setState({ started: {}, ended: {}, lit: {} })
+  shared.templateRead = keptRead('case-9', { owner: true, seeDraft: true, change: true })
   sessionStorage.clear()
   useArtifactStore.getState().close()
 })
@@ -268,5 +363,395 @@ describe('TemplateServerThread (LB-1556)', () => {
     await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-3' }, 'tpl-ses-upload')
     await act(async () => button('Build these')!.click())
     expect(shared.sent.map((m) => m.message)).toEqual(['Build these'])
+  })
+
+  // LB-1994: a chat that made two templates is kept by both; Edit with Chat on the first opens with the first beside
+  // it, and the cards read back from its history never switch the panel to the other one
+  it('Edit with Chat keeps the pressed template beside the chat while the history is read back', async () => {
+    shared.chatId = 'case-ch'
+    const a = card(20, 'Vendor MSA', { kind: 'template', templateKey: 'tpl-a', artifactId: 'doc_a', version: 1 })
+    const b = card(21, 'Order Form', { kind: 'template', templateKey: 'tpl-b', artifactId: 'doc_b', version: 1 })
+    shared.messages = [{ messageId: 'p1', messageType: 'Fan', createdTime: 1 }, PLACEHOLDERS, a, b]
+    await render({ pathname: '/chat/tpl-ses-edit-tpl-a', search: '?case=case-ch' }, 'tpl-ses-edit-tpl-a')
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-a' } })
+    // a reply that made no template ends: still the pressed one
+    shared.messages = [...shared.messages, { messageId: 'p2', messageType: 'Fan', createdTime: 30 }, { messageId: 'b2', messageType: 'Bot', createdTime: 31 }]
+    await act(async () => shared.onGenerating?.(true))
+    await act(async () => shared.onGenerating?.(false))
+    await act(async () => new Promise((r) => setTimeout(r, 50)))
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-a' } })
+  })
+
+  it('Edit with Chat on the second template opens the second, not the last one the chat made', async () => {
+    shared.chatId = 'case-ch'
+    const a = card(20, 'Vendor MSA', { kind: 'template', templateKey: 'tpl-a', artifactId: 'doc_a', version: 1 })
+    const b = card(21, 'Order Form', { kind: 'template', templateKey: 'tpl-b', artifactId: 'doc_b', version: 1 })
+    const c = card(22, 'DPA (EU)', { kind: 'template', templateKey: 'tpl-c', artifactId: 'doc_c', version: 1 })
+    shared.messages = [a, b, c]
+    await render({ pathname: '/chat/tpl-ses-edit-tpl-b', search: '?case=case-ch' }, 'tpl-ses-edit-tpl-b')
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-b' } })
+  })
+
+  it('in a chat opened by Edit with Chat, a template a reply of this visit makes opens beside it', async () => {
+    shared.chatId = 'case-ch'
+    const a = card(20, 'Vendor MSA', { kind: 'template', templateKey: 'tpl-a', artifactId: 'doc_a', version: 1 })
+    const b = card(21, 'Order Form', { kind: 'template', templateKey: 'tpl-b', artifactId: 'doc_b', version: 1 })
+    shared.messages = [a, b]
+    await render({ pathname: '/chat/tpl-ses-edit-tpl-a', search: '?case=case-ch' }, 'tpl-ses-edit-tpl-a')
+    const made = card(41, 'Order Form (UK)', { kind: 'template', templateKey: 'tpl-new', artifactId: 'doc_n', version: 1 })
+    shared.messages = [a, b, { messageId: 'p2', messageType: 'Fan', createdTime: 40 }, made]
+    await act(async () => shared.onGenerating?.(true))
+    await act(async () => shared.onGenerating?.(false))
+    await act(async () => new Promise((r) => setTimeout(r, 50)))
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-new' } })
+  })
+
+  it('a reopened chat whose first read answered empty treats a card a later read brings as made in this visit, not history', async () => {
+    shared.chatId = 'case-empty'
+    // the first read answers no message (the chat is new, or still loading)
+    shared.reads = [[]]
+    await render({ pathname: '/chat/tpl-ses-edit-tpl-a', search: '?case=case-empty' }, 'tpl-ses-edit-tpl-a')
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-a' } })
+    const made = card(41, 'Order Form (UK)', { kind: 'template', templateKey: 'tpl-new', artifactId: 'doc_n', version: 1 })
+    shared.messages = [{ messageId: 'p2', messageType: 'Fan', createdTime: 40 }, made]
+    await act(async () => shared.onGenerating?.(true))
+    await act(async () => shared.onGenerating?.(false))
+    await act(async () => new Promise((r) => setTimeout(r, 50)))
+    // in an Edit with Chat chat a history card never opens; a card of this visit does
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-new' } })
+  })
+
+  // LB-2019: the reply that made templates carries one card for each, in the thread under the reply; the first opens
+  // beside the chat, the others a click away; Open brings a template back after the panel was closed
+  it('a reply that made two templates carries a card for each in the thread; the first opens; Open brings one back', async () => {
+    shared.chatId = 'case-up'
+    const fan = { messageId: 'p1', messageType: 'Fan', createdTime: 1 }
+    const a = card(20, 'Vendor MSA', { kind: 'template', templateKey: 'tpl-a', artifactId: 'doc_a', version: 1 })
+    const b = card(21, 'Order Form', { kind: 'template', templateKey: 'tpl-b', artifactId: 'doc_b', version: 1 })
+    shared.rows = ['m20', 'm21']
+    // a new chat of this screen: the reply ends with the two cards
+    shared.messages = [fan, a, b]
+    await render({ pathname: '/chat/tpl-ses-upload', state: { first: { text: 'Turn these 2 documents into templates.' } } }, 'tpl-ses-upload')
+    const rowCard = (id: string) => host.querySelector(`[data-message-id="${id}"] .tc-made-card`)
+    expect(rowCard('m20')?.textContent).toBe('Vendor MSATemplate · DraftOpen')
+    expect(rowCard('m21')?.textContent).toBe('Order FormTemplate · DraftOpen')
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-a' } })
+    // closed with ×: the first card's Open puts it back
+    await act(async () => useArtifactStore.getState().close())
+    expect(useArtifactStore.getState().open).toBeFalsy()
+    await act(async () => (rowCard('m20') as HTMLButtonElement).click())
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-a' } })
+    // the other is a click away
+    await act(async () => (rowCard('m21') as HTMLButtonElement).click())
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-b' } })
+  })
+
+  it('after a reload the Describe chat still carries its template card, and Open opens it', async () => {
+    shared.chatId = 'case-ds'
+    const made = card(20, 'Mutual NDA (Sri Lanka)', { kind: 'template', templateKey: 'tpl-nda', artifactId: 'doc_1', version: 1 })
+    shared.rows = ['m20']
+    shared.messages = [{ messageId: 'p1', messageType: 'Fan', createdTime: 1 }, made]
+    await render({ pathname: '/chat/tpl-ses-describe', search: '?case=case-ds' }, 'tpl-ses-describe')
+    const btn = host.querySelector<HTMLButtonElement>('[data-message-id="m20"] .tc-made-card')
+    expect(btn?.textContent).toBe('Mutual NDA (Sri Lanka)Template · DraftOpen')
+    await act(async () => useArtifactStore.getState().close())
+    await act(async () => btn!.click())
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-nda' } })
+  })
+
+  it('a card whose row the copilot does not leave is listed above the box after a short wait', async () => {
+    shared.chatId = 'case-ds'
+    shared.messages = [card(20, 'Mutual NDA', { kind: 'template', templateKey: 'tpl-nda', artifactId: 'doc_1', version: 1 })]
+    await render({ pathname: '/chat/tpl-ses-describe', search: '?case=case-ds' }, 'tpl-ses-describe')
+    expect(host.querySelector('.tc-made-card')).toBeNull()
+    await act(async () => new Promise((r) => setTimeout(r, 2700)))
+    expect(host.querySelector('.tc-made-lost .tc-made-card')?.textContent).toBe('Mutual NDATemplate · DraftOpen')
+  })
+
+  it('Apply of two groups opens only the first template made, and reads the conversation again for the cards', async () => {
+    shared.chatId = 'case-1'
+    const second = card(11, 'Order Form', { kind: 'placeholders', artifactId: 'doc_2', rows: ROWS, target: { mode: 'new', draftName: 'Order Form' } })
+    shared.messages = [PLACEHOLDERS, second]
+    await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-1' }, 'tpl-ses-upload')
+    const reads = shared.readCount
+    const opens: unknown[] = []
+    const stop = useArtifactStore.subscribe((st) => void opens.push(st.open?.artifact))
+    await act(async () => button('Apply 2 Placeholders')!.click())
+    stop()
+    expect(shared.calls.map((c) => c.artifactId)).toEqual(['doc_1', 'doc_2'])
+    expect(opens.filter(Boolean)).toHaveLength(1)
+    expect(shared.readCount).toBeGreaterThan(reads)
+  })
+})
+
+// LB-1992: Edit with Chat on a template whose kept chat another person started. The chat's own share does not name
+// the person; the template's rights decide (chat-thread.r.a-templates-conversation-is-read-by-its-templates-people).
+describe('the chat a template keeps opens for the template’s people (LB-1992)', () => {
+  const COMMENTER_LINE = 'You can comment on this template but not change it.'
+  const openKept = async () => {
+    shared.chatId = 'case-9'
+    shared.sharedOnChat = false
+    await render({ pathname: '/chat/tpl-ses-edit-tpl-abc', search: '?case=case-9' }, 'tpl-ses-edit-tpl-abc')
+  }
+  const home = () => host.querySelector('[data-testid="home"]')
+
+  it('a Legal Admin stays in the chat, with the box to send and the template beside it', async () => {
+    shared.templateRead = keptRead('case-9', ADMIN)
+    await openKept()
+    expect(home()).toBeNull()
+    expect(shared.grants.at(-1)).toEqual({ canSend: true, canComment: true, canEdit: false, canDelete: false, canShare: false })
+    expect(host.querySelector('[data-testid="composer"]')).not.toBeNull()
+    expect(host.textContent).not.toContain(COMMENTER_LINE)
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-abc' } })
+  })
+
+  it('an Editor stays in the chat and may send', async () => {
+    shared.templateRead = keptRead('case-9', EDITOR)
+    await openKept()
+    expect(home()).toBeNull()
+    expect((shared.grants.at(-1) as { canSend: boolean }).canSend).toBe(true)
+    expect(host.querySelector('[data-testid="composer"]')).not.toBeNull()
+  })
+
+  it('a Commenter reads it: no box to type in, and the box says why', async () => {
+    shared.templateRead = keptRead('case-9', COMMENTER)
+    await openKept()
+    expect(home()).toBeNull()
+    expect((shared.grants.at(-1) as { canSend: boolean }).canSend).toBe(false)
+    expect(host.querySelector('[data-testid="composer"]')).toBeNull()
+    expect(host.querySelector('.tc-shut[role="status"]')?.textContent).toBe(COMMENTER_LINE)
+    expect(host.querySelector('[data-can-send]')?.getAttribute('data-can-send')).toBe('false')
+  })
+
+  it('an archived template’s chat says so in the box, for its owner too', async () => {
+    shared.templateRead = keptRead('case-9', { owner: true, seeDraft: true, change: true, readOnly: true }, 'archived')
+    shared.chatId = 'case-9'
+    await render({ pathname: '/chat/tpl-ses-edit-tpl-abc', search: '?case=case-9' }, 'tpl-ses-edit-tpl-abc')
+    expect(host.querySelector('[data-testid="composer"]')).toBeNull()
+    expect(host.querySelector('.tc-shut')?.textContent).toBe('This template is archived. Restore it to a draft to change it.')
+  })
+
+  it('someone the template is not shared with, and not a Legal Admin, gets no grant and no chat', async () => {
+    shared.templateRead = keptRead('case-9', STRANGER, 'published')
+    await openKept()
+    expect(shared.grants.every((g) => g === undefined)).toBe(true)
+    expect(home()).not.toBeNull()
+    expect(host.querySelector('[data-testid="copilot"]')).toBeNull()
+  })
+
+  it('a refused template read gives no grant either', async () => {
+    shared.templateRead = { kind: 'no-access' }
+    await openKept()
+    expect(shared.grants.every((g) => g === undefined)).toBe(true)
+    expect(home()).not.toBeNull()
+  })
+
+  it('the grant is for the template’s kept chat only, never another ?case=', async () => {
+    shared.templateRead = keptRead('case-other', ADMIN)
+    await openKept()
+    expect(shared.grants.every((g) => g === undefined)).toBe(true)
+    expect(home()).not.toBeNull()
+  })
+
+  it('a read that failed (a timeout) keeps “Opening this chat…”, gives no grant, sends nobody Home, and Try again reads again', async () => {
+    const retry = vi.fn()
+    shared.templateRead = { kind: 'failed', retry }
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    try {
+      await openKept()
+      expect(home()).toBeNull()
+      expect(host.querySelector('[data-testid="copilot"]')).toBeNull()
+      expect(shared.grants).toEqual([])
+      expect(host.textContent).toContain('Opening this chat…')
+      await act(async () => button('Try again')!.click())
+      expect(retry).toHaveBeenCalledTimes(1)
+      // and it reads again on its own while the read keeps failing
+      await act(async () => void vi.advanceTimersByTime(10_000))
+      expect(retry).toHaveBeenCalledTimes(3)
+      expect(home()).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('while the template’s rights are read the chat is not opened, so nobody is sent Home on a guess', async () => {
+    shared.templateRead = { kind: 'loading' }
+    await openKept()
+    expect(home()).toBeNull()
+    expect(host.querySelector('[data-testid="copilot"]')).toBeNull()
+    expect(host.textContent).toContain('Opening this chat…')
+  })
+})
+
+// LB-1983: when a reply ends, the template beside the chat reads its wording again (claviaChange.ts); the page beside
+// does the read and the light (serverWording.dom.test.ts)
+describe('a reply that ends tells the template beside the chat to read again (LB-1983)', () => {
+  const ended = () => useClaviaChange.getState().ended
+
+  it('a reply that ends in an Edit with Chat chat tells its template once', async () => {
+    shared.chatId = 'case-9'
+    await render({ pathname: '/chat/tpl-ses-edit-tpl-abc', search: '?case=case-9' }, 'tpl-ses-edit-tpl-abc')
+    // opening the chat is not a reply that ended
+    expect(ended()).toEqual({})
+    await act(async () => shared.onGenerating?.(true))
+    expect(ended()).toEqual({})
+    await act(async () => shared.onGenerating?.(false))
+    expect(ended()).toEqual({ 'tpl-abc': 1 })
+  })
+
+  it('nothing is told when the template beside the chat was closed', async () => {
+    shared.chatId = 'case-9'
+    await render({ pathname: '/chat/tpl-ses-edit-tpl-abc', search: '?case=case-9' }, 'tpl-ses-edit-tpl-abc')
+    await act(async () => useArtifactStore.getState().close())
+    await act(async () => shared.onGenerating?.(true))
+    await act(async () => shared.onGenerating?.(false))
+    expect(ended()).toEqual({})
+  })
+
+  it('nothing is told while the reply still runs, nor in a chat with no template beside it', async () => {
+    await render({ pathname: '/chat/tpl-ses-describe', state: { first: { text: 'A mutual NDA under Sri Lanka law.' } } }, 'tpl-ses-describe')
+    await act(async () => shared.onGenerating?.(true))
+    expect(ended()).toEqual({})
+    await act(async () => shared.onGenerating?.(false))
+    expect(ended()).toEqual({})
+  })
+})
+
+// LB-1993 (canvas.open-template.r.the-template-chats-header-brings-it-back): the template chat's header has
+// Open <the template's name> and Outputs and files, as a playbook's chat has, each opening the template beside the chat
+describe('the template chat’s header brings its template back (LB-1993)', () => {
+  it('an Edit with Chat chat: Open <the template’s name> and Outputs and files open it beside the chat again', async () => {
+    shared.chatId = 'case-9'
+    shared.gets['tpl-abc'] = seen('tpl-abc', 'Supplier NDA')
+    await render({ pathname: '/chat/tpl-ses-edit-tpl-abc', search: '?case=case-9' }, 'tpl-ses-edit-tpl-abc')
+    expect(shared.header?.quickLink?.name).toBe('Supplier NDA')
+    expect(shared.header?.outputs?.map((o) => o.label)).toEqual(['Supplier NDA · Template'])
+    await act(async () => useArtifactStore.getState().close())
+    await act(async () => shared.header!.quickLink!.open())
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-abc' } })
+    await act(async () => useArtifactStore.getState().close())
+    await act(async () => shared.header!.outputs![0]!.open())
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-abc' } })
+  })
+
+  it('a flow chat with no template yet has neither', async () => {
+    await render({ pathname: '/chat/tpl-ses-describe', state: { first: { text: 'A mutual NDA under Sri Lanka law.' } } }, 'tpl-ses-describe')
+    expect(shared.header).toBeDefined()
+    expect(shared.header?.quickLink).toBeUndefined()
+    expect(shared.header?.outputs).toBeUndefined()
+  })
+
+  it('an Upload chat that made two: the link names the one beside the chat, and Outputs and files lists both', async () => {
+    shared.chatId = 'case-up'
+    const fan = { messageId: 'p1', messageType: 'Fan', createdTime: 1 }
+    const a = card(20, 'Vendor MSA', { kind: 'template', templateKey: 'tpl-a', artifactId: 'doc_a', version: 1 })
+    const b = card(21, 'Order Form', { kind: 'template', templateKey: 'tpl-b', artifactId: 'doc_b', version: 1 })
+    shared.messages = [fan, a, b]
+    // the person's own reads of both answer (the header names only those)
+    shared.gets['tpl-a'] = seen('tpl-a', 'Vendor MSA')
+    shared.gets['tpl-b'] = seen('tpl-b', 'Order Form')
+    await render({ pathname: '/chat/tpl-ses-upload', state: { first: { text: 'Turn these 2 documents into templates.' } } }, 'tpl-ses-upload')
+    expect(shared.header?.quickLink?.name).toBe('Vendor MSA')
+    expect(shared.header?.outputs?.map((o) => o.label)).toEqual(['Vendor MSA · Template', 'Order Form · Template'])
+    await act(async () => useArtifactStore.getState().close())
+    await act(async () => shared.header!.outputs![1]!.open())
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-b' } })
+    // the link now names the template beside the chat
+    expect(shared.header?.quickLink?.name).toBe('Order Form')
+  })
+  it('a template the person may not see is not named in the header (q.template-chat-header-name-for-unseen-template, safe default)', async () => {
+    shared.chatId = 'case-hidden'
+    const fan = { messageId: 'p1', messageType: 'Fan', createdTime: 1 }
+    const c = card(30, 'Secret Merger NDA', { kind: 'template', templateKey: 'tpl-hidden', artifactId: 'doc_h', version: 1 })
+    shared.messages = [fan, c]
+    shared.gets['tpl-hidden'] = 'refused'
+    await render({ pathname: '/chat/tpl-ses-upload', state: { first: { text: 'Turn this into a template.' } } }, 'tpl-ses-upload')
+    expect(shared.getKeys).toContain('tpl-hidden')
+    expect(shared.header?.quickLink).toBeUndefined()
+    expect(shared.header?.outputs).toBeUndefined()
+    expect(JSON.stringify(shared.header)).not.toContain('Secret Merger NDA')
+  })
+
+  it('after a reload, a chat that made 3 templates lists all 3 the person may see, read as them, with nothing in the store', async () => {
+    shared.chatId = 'case-three'
+    const fan = { messageId: 'p1', messageType: 'Fan', createdTime: 1 }
+    shared.messages = [
+      fan,
+      card(20, 'Vendor MSA', { kind: 'template', templateKey: 'tpl-1', artifactId: 'doc_1', version: 1 }),
+      card(21, 'Order Form', { kind: 'template', templateKey: 'tpl-2', artifactId: 'doc_2', version: 1 }),
+      card(22, 'Supply Terms', { kind: 'template', templateKey: 'tpl-3', artifactId: 'doc_3', version: 1 }),
+    ]
+    shared.gets['tpl-1'] = seen('tpl-1', 'Vendor MSA (renamed)')
+    shared.gets['tpl-2'] = seen('tpl-2', 'Order Form')
+    shared.gets['tpl-3'] = seen('tpl-3', 'Supply Terms')
+    await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-three' }, 'tpl-ses-upload')
+    expect([...new Set(shared.getKeys)].sort()).toEqual(['tpl-1', 'tpl-2', 'tpl-3'])
+    // the names are the reads' (a renamed template reads by its name now), never the cards' titles
+    expect(shared.header?.outputs?.map((o) => o.label)).toEqual(['Vendor MSA (renamed) · Template', 'Order Form · Template', 'Supply Terms · Template'])
+  })
+
+  it('a refused read leaves that template out, a failed one too, and one still loading is not named yet', async () => {
+    shared.chatId = 'case-mixed'
+    const fan = { messageId: 'p1', messageType: 'Fan', createdTime: 1 }
+    shared.messages = [
+      fan,
+      card(20, 'Vendor MSA', { kind: 'template', templateKey: 'tpl-1', artifactId: 'doc_1', version: 1 }),
+      card(21, 'Board Minutes', { kind: 'template', templateKey: 'tpl-no', artifactId: 'doc_2', version: 1 }),
+      card(22, 'Order Form', { kind: 'template', templateKey: 'tpl-err', artifactId: 'doc_3', version: 1 }),
+      card(23, 'Supply Terms', { kind: 'template', templateKey: 'tpl-wait', artifactId: 'doc_4', version: 1 }),
+    ]
+    shared.gets['tpl-1'] = seen('tpl-1', 'Vendor MSA')
+    shared.gets['tpl-no'] = 'refused'
+    shared.gets['tpl-err'] = 'failed'
+    // tpl-wait: its read never answers in this test
+    await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-mixed' }, 'tpl-ses-upload')
+    expect(shared.header?.outputs?.map((o) => o.label)).toEqual(['Vendor MSA · Template'])
+    expect(shared.header?.quickLink?.name).toBe('Vendor MSA')
+  })
+
+  it('a brand-new Edit with Chat chat, with no id yet, names its template once the person’s read of it answers', async () => {
+    let answer: (v: unknown) => void = () => undefined
+    shared.gets['tpl-abc'] = new Promise((r) => (answer = r))
+    await render({ pathname: '/chat/tpl-ses-edit-tpl-abc' }, 'tpl-ses-edit-tpl-abc')
+    // the read is still going: nothing is named yet
+    expect(shared.getKeys).toContain('tpl-abc')
+    expect(shared.header?.quickLink).toBeUndefined()
+    expect(shared.header?.outputs).toBeUndefined()
+    await act(async () => answer(seen('tpl-abc', 'Supplier NDA')))
+    await act(async () => new Promise((r) => setTimeout(r, 0)))
+    expect(shared.header?.quickLink?.name).toBe('Supplier NDA')
+    expect(shared.header?.outputs?.map((o) => o.label)).toEqual(['Supplier NDA · Template'])
+  })
+
+  // canvas.open-template.k.header-reads-50-messages: the header reads the older pages, and stores nothing
+  it('a flow chat whose first template card sits 60 messages back still lists it, first', async () => {
+    shared.chatId = 'case-long'
+    // 120 messages: the first template card is message 60 from the end, a later one is in the latest page
+    const words = (t: number) => ({ messageId: `w${t}`, messageType: t % 2 ? 'Fan' : 'Bot', createdTime: t })
+    const all = Array.from({ length: 120 }, (_, i) => words(i + 1)) as unknown[]
+    all[60] = card(61, 'Vendor MSA', { kind: 'template', templateKey: 'tpl-old', artifactId: 'doc_o', version: 1 })
+    all[110] = card(111, 'Order Form', { kind: 'template', templateKey: 'tpl-new', artifactId: 'doc_n', version: 1 })
+    shared.history = all
+    shared.messages = all.slice(-50)
+    // the template from the older page is read as the person too
+    shared.gets['tpl-old'] = seen('tpl-old', 'Vendor MSA')
+    shared.gets['tpl-new'] = seen('tpl-new', 'Order Form')
+    await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-long' }, 'tpl-ses-upload')
+    // the page before message 71, then the one before message 21, which is not full: no more
+    expect(shared.olderReads).toEqual([70, 20])
+    expect(shared.getKeys).toContain('tpl-old')
+    expect(shared.header?.outputs?.map((o) => o.label)).toEqual(['Vendor MSA · Template', 'Order Form · Template'])
+    await act(async () => useArtifactStore.getState().close())
+    await act(async () => shared.header!.outputs![0]!.open())
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-old' } })
+  })
+
+  it('an Edit with Chat chat reads no older page: it names only its own template', async () => {
+    shared.chatId = 'case-9'
+    const words = (t: number) => ({ messageId: `w${t}`, messageType: 'Bot', createdTime: t })
+    shared.history = Array.from({ length: 80 }, (_, i) => words(i + 1))
+    shared.messages = (shared.history as unknown[]).slice(-50)
+    await render({ pathname: '/chat/tpl-ses-edit-tpl-abc', search: '?case=case-9' }, 'tpl-ses-edit-tpl-abc')
+    expect(shared.olderReads).toEqual([])
   })
 })

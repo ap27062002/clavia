@@ -223,3 +223,110 @@ export function groupingAnswer(action: { build: true } | { bringBack: LeftOutRow
   if ('build' in action) return 'Build these'
   return `${action.bringBack ?? 'Use it'}: ${action.file}`
 }
+
+/* ------------------------------------------------------------------ the template cards in the thread */
+
+export type MadeCard = Extract<ServerCard, { kind: 'template' }>
+
+/** The template cards of the conversation, oldest first: one per template a reply made, each drawn in the thread. */
+export const madeCardsOf = (messages: readonly ReadMessage[]): MadeCard[] => serverCardsOf(messages).filter((c): c is MadeCard => c.kind === 'template' && !!c.templateKey)
+
+/** The second line of a template card (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside). */
+export const MADE_CARD_SUB = 'Template · Draft'
+
+/**
+ * The template a reply of this visit made that opens beside the chat now, if any (LB-1994, LB-2019). Cards already in
+ * the conversation when it was first read (`history`) never open: a chat reopened by Edit with Chat keeps its own
+ * template beside it while its old cards are read back. The new cards are grouped by the person's message they answer;
+ * of the newest group, the FIRST card opens (the first beside, the others a click away on their cards), unless one of
+ * its templates already opened in this visit (`opened`: Apply opened it, or an earlier read did).
+ */
+export function toOpenBeside(messages: readonly ReadMessage[], history: ReadonlySet<string>, opened: ReadonlySet<string>): string | undefined {
+  const fresh = madeCardsOf(messages).filter((c) => !history.has(c.id))
+  if (!fresh.length) return undefined
+  const asks = messages.filter(isPersonMessage).map((m) => m.createdTime ?? 0)
+  const turnOf = (c: MadeCard) => Math.max(0, ...asks.filter((t) => t <= c.at))
+  const newest = Math.max(...fresh.map(turnOf))
+  const group = fresh.filter((c) => turnOf(c) === newest)
+  if (group.some((c) => opened.has(c.templateKey))) return undefined
+  return group[0]!.templateKey
+}
+
+/** One template a template chat is about, for its header (LB-1993): its key, and its name when a card gives it. */
+export interface ChatTemplate {
+  key: string
+  name?: string
+}
+
+/**
+ * The templates a template chat's header names (LB-1993, canvas.open-template.r.the-template-chats-header-brings-it-back):
+ * the one an Edit with Chat chat edits first, then each one a reply made, once each, oldest first. None while the chat
+ * has no template yet.
+ */
+export function chatTemplatesOf(editKey: string | undefined, made: readonly MadeCard[]): ChatTemplate[] {
+  // an Edit with Chat chat names only the template it edits, even when the same chat made siblings
+  // (canvas.open-template.k.edit-chat-with-siblings): Clavia's changes there go to that one, so the header never puts
+  // a sibling beside the chat (canvas.open-template.k.beside-and-target-differ)
+  if (editKey) return [{ key: editKey }]
+  const out: ChatTemplate[] = []
+  for (const c of made) {
+    const there = out.find((t) => t.key === c.templateKey)
+    if (!there) out.push({ key: c.templateKey, ...(c.title ? { name: c.title } : {}) })
+    else if (!there.name && c.title) there.name = c.title
+  }
+  return out
+}
+
+/* ------------------------------------------------------------------ the header reads the whole chat */
+
+/**
+ * At most this many pages before the latest one are read for the header (LB-1993,
+ * canvas.open-template.k.header-reads-50-messages): 20 pages of 50 is 1,000 messages more, 1,050 in all, far past any
+ * template chat seen, and a bound so a very long chat, or a server that ignores `until`, cannot loop forever. A chat
+ * longer than that lists only the templates of its latest 1,050 messages.
+ */
+export const OLDER_PAGES = 20
+
+/**
+ * The messages before `latest`, oldest first, read a page at a time (the page before the oldest message read, as
+ * useConversationHistory's loadOlder does) until a page is not full, a read answers nothing or fails, a page is no
+ * older than the one before it, or `max` pages were read. Holds nothing: the caller keeps what it returns in memory.
+ * `readBefore(until)` is the conversation read; this file still calls nothing itself.
+ */
+export async function readOlderPages(
+  readBefore: (until: number) => Promise<readonly ReadMessage[] | undefined>,
+  latest: readonly ReadMessage[],
+  page: number,
+  max: number = OLDER_PAGES,
+): Promise<ReadMessage[] & { failed?: boolean }> {
+  const out: ReadMessage[] & { failed?: boolean } = []
+  const oldestOf = (ms: readonly ReadMessage[]) => Math.min(...ms.map((m) => m.createdTime ?? Infinity))
+  let got = latest
+  let oldest = oldestOf(latest)
+  for (let n = 0; n < max && got.length >= page && Number.isFinite(oldest); n++) {
+    let older: readonly ReadMessage[] | undefined
+    try {
+      older = await readBefore(oldest - 1)
+    } catch {
+      // the pages read before the failure are kept; the caller may read again (canvas.open-template.k.header-reads-50-messages)
+      out.failed = true
+      break
+    }
+    if (!older?.length) break
+    const next = oldestOf(older)
+    if (!(next < oldest)) break
+    out.unshift(...older)
+    got = older
+    oldest = next
+  }
+  return out
+}
+
+/** Two reads of one conversation as one, each message once (the later read's copy), oldest first. */
+export function mergeMessages(had: readonly ReadMessage[], got: readonly ReadMessage[]): ReadMessage[] {
+  const by = new Map<string, ReadMessage>()
+  const keyOf = (m: ReadMessage, i: number, from: string) => m.messageId ?? `${from}${i}:${m.createdTime ?? ''}`
+  had.forEach((m, i) => by.set(keyOf(m, i, 'a'), m))
+  got.forEach((m, i) => by.set(keyOf(m, i, 'b'), m))
+  return [...by.values()].sort((a, b) => (a.createdTime ?? 0) - (b.createdTime ?? 0))
+}

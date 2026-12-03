@@ -1,0 +1,251 @@
+{
+ "slice": "slice.lb-1992-template-chat-opens-for-its-people",
+ "rules": [
+  "chat-thread.r.a-templates-conversation-is-read-by-its-templates-people",
+  "chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+  "legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send",
+  "legal-template.start-editing-with-chat.t.commenter-box"
+ ],
+ "reach": [
+  {
+   "kind": "row",
+   "what": "canvas.open-template",
+   "why": "named by chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "chat-thread",
+   "why": "thing of chat-thread.r.a-templates-conversation-is-read-by-its-templates-people; thing of chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "chat-thread.f.id",
+   "why": "named by chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "chat-thread.r.a-templates-conversation-is-read-by-its-templates-people",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "chat-thread.template-thread",
+   "why": "action of chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "chat-thread.template-thread.t.edit-with-chat",
+   "why": "names chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "chat-thread.template-thread.x.a-reply-still-running-goes-on",
+   "why": "named by chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "chat-thread.template-thread.x.one-chat-three-templates",
+   "why": "named by chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "chat-thread.template-thread.x.the-kept-chat-opens-for-an-editor-too",
+   "why": "named by chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "chat-thread.template-thread~chat-turn.s.running",
+   "why": "names chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "dec.2026-10-27.pm-is-the-reference",
+   "why": "named by chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside; named by legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template",
+   "why": "thing of legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send; thing of legal-template.start-editing-with-chat.t.commenter-box",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.c.is-read-only-for-the-person",
+   "why": "named by legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.c.may-comment",
+   "why": "named by legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.f.conversation",
+   "why": "named by chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.f.shared-with",
+   "why": "named by legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.l.conversation",
+   "why": "named by chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.r.list-share-and-chat-share-are-one-list",
+   "why": "named by chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.start-editing-with-chat",
+   "why": "action of legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send; action of legal-template.start-editing-with-chat.t.commenter-box",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.start-editing-with-chat.t.commenter-box",
+   "why": "names legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.start-editing-with-chat.x.nora-reads-as-a-commenter",
+   "why": "named by legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send",
+   "from": "book"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/clavia/intake/requestFormTemplates.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/clavia/templates/chat/serverCards.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/data/automationTypes.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/data/bindings.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/data/intakeActions.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/ENTITY_TYPE/legal_template_12.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6af4cc5ab9a14c13dd505758_3.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_36.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6b04817441f6a14c91d040e4_0.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6b05641b3765934f18495f5c_23.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/clavia/assistant/ClaviaCopilot.tsx",
+   "why": "<CaseChatHeader resumeId={chatId} onCanSend={setCanSend} back={<CaseRequestBackLink />} onHide={setHiding} />",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/clavia/templates/chat/TemplateServerThread.tsx",
+   "why": "<CaseChatHeader resumeId={chatId} grant={access?.grant} onCanSend={setMayWrite} onHide={setHiding} onGone={() => navigat",
+   "from": "code"
+  }
+ ]
+}

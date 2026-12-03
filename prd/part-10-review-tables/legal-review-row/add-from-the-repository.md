@@ -178,7 +178,7 @@ case: empty-input
 states: []
 given:
   - Matt has Add from Repository open
-when: he sets Type: DPA and Created at: Last 30 days, and no signed DPA is that new
+when: he sets Type: Data Processing Agreement and Created at: Last 30 days, and no signed DPA is that new
 then:
   - the list says "No documents match these filters. Clear a filter to see more."
   - Add N rows stays off

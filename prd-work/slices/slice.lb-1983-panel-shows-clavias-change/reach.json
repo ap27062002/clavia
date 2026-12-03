@@ -1,0 +1,182 @@
+{
+ "slice": "slice.lb-1983-panel-shows-clavias-change",
+ "rules": [
+  "legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change"
+ ],
+ "reach": [
+  {
+   "kind": "row",
+   "what": "canvas.open-template.k.changed-while-open",
+   "why": "names legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "dec.2026-11-27.an-agent-change-saves-a-version",
+   "why": "named by legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template",
+   "why": "thing of legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template-version.f.fields",
+   "why": "named by legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template-version.f.made-by",
+   "why": "named by legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template-version.f.number",
+   "why": "named by legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template-version.f.wording",
+   "why": "named by legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template-version.r.each-clavia-change-saves-a-version",
+   "why": "named by legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.edit-with-chat-land-the-change",
+   "why": "action of legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.edit-with-chat-land-the-change.x.make-confidentiality-mutual",
+   "why": "named by legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.f.blocks",
+   "why": "named by legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change",
+   "from": "book"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/clavia/intake/requestFormTemplates.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/clavia/templates/chat/TemplateCards.tsx",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/clavia/templates/chat/serverCards.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/data/automationTypes.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/data/bindings.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/data/intakeActions.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/ENTITY_TYPE/legal_template_12.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6af4cc5ab9a14c13dd505758_3.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_36.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6b04817441f6a14c91d040e4_0.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6b05641b3765934f18495f5c_23.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/clavia/templates/page/editor/WordingEditor.tsx",
+   "why": "const REFRESH_EVERY_MS = 20_000",
+   "from": "code"
+  }
+ ]
+}

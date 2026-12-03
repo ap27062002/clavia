@@ -266,7 +266,7 @@ const generatingIn = (a: ConversationAdditional | undefined) =>
   a?.responseGenerationStatus === undefined ? !!a?.generatingResponse : a.responseGenerationStatus === 'pending'
 
 /** How many messages one history page holds. */
-const PAGE = 50
+export const PAGE = 50
 
 /**
  * Read one conversation's latest page: its messages and the runtime context it runs under.

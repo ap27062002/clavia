@@ -121,7 +121,7 @@ describe('fieldUpdateMessage: one pattern for every field, with no "by <name>"',
     expect(fieldUpdateMessage({ op: 'counterparties', value: '', names: [] })).toBe('Counterparty cleared.')
   })
   it('type: the label, not the code', () => {
-    expect(fieldUpdateMessage({ op: 'type', value: 'msa' })).toBe('Type set to MSA.')
+    expect(fieldUpdateMessage({ op: 'type', value: 'msa' })).toBe('Type set to Master Services Agreement.')
   })
   it('terminated: the saved document\'s own worked-out label, on and off', () => {
     const after = { statusLabel: 'Terminated' } as RepositoryDocument

@@ -13,9 +13,20 @@
 //     the card that waits is drawn over the box with the components the canned flow drew (GroupingCard, BlanksCard).
 //     Build these and Use it are the person's answers, sent as messages (screen.template-grouping-card); Apply calls
 //     Change `apply-placeholders` itself, as the backend's contract has it, and the card folds.
-//   * BESIDE THE CHAT. The template a card names, or Apply made, opens beside the chat on its Draft
-//     (CanvasType.Template, by its key: PageShell reads it from the server).
+//   * BESIDE THE CHAT. A chat opened by Edit with Chat keeps the route's template beside it, and the cards read back
+//     from its history never switch it (LB-1994, chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside).
+//     A reply of this visit that made templates opens the first of them beside the chat; a flow chat reopened from
+//     History opens the newest one it made (LB-1679). Each opens on its Draft (CanvasType.Template, by its key:
+//     PageShell reads it from the server).
+//   * THE TEMPLATE CARDS. Each template made has its card in the thread, under the reply (TemplateCards, LB-2019,
+//     conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside); Open puts it beside the chat again.
+//   * THE HEADER. Open <the template's name> and Outputs and files bring the chat's template back beside it, as a
+//     playbook's chat does (LB-1993, canvas.open-template.r.the-template-chats-header-brings-it-back); none until the
+//     chat has a template.
+//   * A REPLY ENDS. The template beside the chat reads its wording again and lights what changed (claviaChange.ts,
+//     LB-1983, legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useQueries } from '@tanstack/react-query'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
@@ -23,8 +34,9 @@ import '@unifyapps/app-builder-sdk/copilot.css'
 import { useUppy } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { templateArtifact } from '@/clavia/artifact/getArtifactState'
+import { CanvasType } from '@/clavia/artifact/types'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT, CLAVIA_REPLY_ACTIONS } from '@/clavia/assistant/agent'
-import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
+import CaseChatHeader, { type ChatOutput, type ChatQuickLink } from '@/clavia/chat/CaseChatHeader'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import CopilotDock from '@/clavia/chat/CopilotDock'
 import { CONVERSATION_PLACEHOLDER } from '@/clavia/chat/chatStart'
@@ -32,11 +44,30 @@ import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import PageLoader from '@/clavia/shared/PageLoader'
 import type { BlanksGroup } from '@/clavia/templates/api/chat'
 import BlanksCard from '@/clavia/templates/chat/BlanksCard'
+import { claviaReplyEnded, claviaReplyStarted } from '@/clavia/templates/chat/claviaChange'
+import { keptChatAccessOf, type KeptChatAccess } from '@/clavia/templates/chat/keptChatAccess'
+import { templateOf, templateReadQuery, useTemplatePage } from '@/clavia/templates/page/pageRead'
 import GroupingCard from '@/clavia/templates/chat/GroupingCard'
 import { applyPlaceholders, chatOfRoute, openedFromServer, runtimeContextOf, saveTemplateChat, type FirstMessage } from '@/clavia/templates/chat/serverChat'
-import { appliedLine, blanksGroupOf, groupingAnswer, groupingCardOf, readAgainIn, serverCardsOf, waitingOf, type ReadMessage } from '@/clavia/templates/chat/serverCards'
+import {
+  appliedLine,
+  blanksGroupOf,
+  chatTemplatesOf,
+  groupingAnswer,
+  groupingCardOf,
+  madeCardsOf,
+  mergeMessages,
+  readAgainIn,
+  readOlderPages,
+  serverCardsOf,
+  toOpenBeside,
+  waitingOf,
+  type MadeCard,
+  type ReadMessage,
+} from '@/clavia/templates/chat/serverCards'
+import TemplateCards from '@/clavia/templates/chat/TemplateCards'
 import { ATTACHMENT_SCOPE, MAX_FILE_MB, MAX_FILES, toAttachment, type MessageAttachment } from '@/data/composerAttachments'
-import { useReadConversation } from '@/data/copilotCase'
+import { PAGE, useReadConversation } from '@/data/copilotCase'
 import { useTemplateCalls } from '@/data/templateCall'
 import '@/clavia/templates/chat/chat.css'
 
@@ -102,10 +133,14 @@ export default function TemplateServerThread({ threadId }: { threadId: string })
   // the template a chat edits sits beside it from the start
   const openArtifact = useArtifactStore((s) => s.openArtifact)
   const besideKey = useRef<string>(undefined)
+  // the template last put beside the chat, for the header's Open (LB-1993)
+  const [beside, setBeside] = useState<string>()
+  // `again`: a card pressed puts its template beside the chat even when it was there before and was closed
   const openBeside = useCallback(
-    (key: string) => {
-      if (!key || besideKey.current === key) return
+    (key: string, again = false) => {
+      if (!key || (!again && besideKey.current === key)) return
       besideKey.current = key
+      setBeside(key)
       openedFromServer(key)
       openArtifact(templateArtifact(key), { route: pathname })
     },
@@ -114,6 +149,17 @@ export default function TemplateServerThread({ threadId }: { threadId: string })
   useEffect(() => {
     if (editKey) openBeside(editKey)
   }, [editKey, openBeside])
+  const openCard = useCallback((key: string) => openBeside(key, true), [openBeside])
+  // LB-1983: a reply started or ended with a template beside this chat: the template notes its wording at the start,
+  // and at the end reads it again and lights what changed. Nothing when the panel was closed or shows something else.
+  const replyTurned = useCallback(
+    (on: boolean) => {
+      const open = useArtifactStore.getState().open
+      const key = open?.artifact.type === CanvasType.Template && open.route === pathname ? open.artifact.props.templateId : undefined
+      if (key) (on ? claviaReplyStarted : claviaReplyEnded)(key)
+    },
+    [pathname],
+  )
 
   if (!route)
     return (
@@ -121,34 +167,143 @@ export default function TemplateServerThread({ threadId }: { threadId: string })
         <p className="muted">No conversation here. It may have been deleted.</p>
       </div>
     )
-  return <ServerCopilot key={mounted ?? 'new'} chatId={mounted} runtimeContext={runtimeContextOf(route, first)} first={first} firstKey={navKey} onChat={onChat} onMade={openBeside} />
+  const copilot = (access?: KeptChatAccess) => (
+    <ServerCopilot
+      key={mounted ?? 'new'}
+      chatId={mounted}
+      editing={!!editKey}
+      runtimeContext={runtimeContextOf(route, first)}
+      first={first}
+      firstKey={navKey}
+      onChat={onChat}
+      onMade={openBeside}
+      access={access}
+      onOpenCard={openCard}
+      editKey={editKey}
+      beside={beside}
+      onReplyTurned={replyTurned}
+    />
+  )
+  // a chat opened on the template's kept chat (Edit with Chat, ?case=): the template's people are let in on its rights
+  // (LB-1992); a chat started here is the person's own and needs nothing
+  if (editKey && mounted) return <KeptChatGate key={mounted} templateKey={editKey} chatId={mounted} render={copilot} />
+  return copilot()
+}
+
+/** How long the kept chat's gate waits before reading the template's rights again after a read that failed. */
+const KEPT_CHAT_RETRY_MS = 5_000
+
+/**
+ * Reads the template's rights before its kept chat opens, so a Legal Admin, an Editor or a Commenter the chat itself is
+ * not shared with is let in rather than sent Home (keptChatAccess.ts). "Opening this chat…" until they are known, a failed read read again; once
+ * known the chat stays mounted while a later read of the template is loading; a later read that has answered
+ * replaces the grant (a person taken off the share loses it then: q.lb-1992-removed-while-the-chat-is-open).
+ */
+function KeptChatGate({ templateKey, chatId, render }: { templateKey: string; chatId: string; render: (access: KeptChatAccess) => React.ReactNode }) {
+  const read = useTemplatePage(templateKey)
+  const now = keptChatAccessOf(read, chatId)
+  const last = useRef<KeptChatAccess>(undefined)
+  if (now.settled) last.current = now
+  // a read that failed (a timeout) reads again on its own, every few seconds while it keeps failing, and Try again
+  // reads it at once: never a grant on a failure, never Home on a guess
+  const retry = read.kind === 'failed' ? read.retry : undefined
+  const retryNow = useRef(retry)
+  retryNow.current = retry
+  const failed = !!retry
+  useEffect(() => {
+    if (!failed) return
+    const t = setInterval(() => retryNow.current?.(), KEPT_CHAT_RETRY_MS)
+    return () => clearInterval(t)
+  }, [failed])
+  if (!last.current)
+    return (
+      <>
+        <PageLoader label="Opening this chat…" />
+        {retry ? (
+          <div className="flex justify-center">
+            <button type="button" className="btn" onClick={retry}>
+              Try again
+            </button>
+          </div>
+        ) : null}
+      </>
+    )
+  return render(last.current)
 }
 
 function ServerCopilot({
   chatId,
+  editing,
   runtimeContext,
   first,
   firstKey,
   onChat,
   onMade,
+  access,
+  onOpenCard,
+  editKey,
+  beside,
+  onReplyTurned,
 }: {
   chatId: string | undefined
+  /** opened by Edit with Chat: the route's template stays beside the chat */
+  editing: boolean
   runtimeContext: Record<string, unknown>
   first: FirstMessage | undefined
   firstKey: string
   onChat: (chatId: string) => void
   onMade: (templateKey: string) => void
+  /** what the template lets the person do in its kept chat (LB-1992); none for any other chat */
+  access?: KeptChatAccess
+  onOpenCard: (templateKey: string) => void
+  /** the template an Edit with Chat chat edits */
+  editKey?: string
+  /** the template last put beside the chat */
+  beside?: string
+  /** a reply of Clavia's started (true) or ended (false) */
+  onReplyTurned: (on: boolean) => void
 }) {
   const navigate = useNavigate()
   // the context the conversation was opened with: the route's state goes once the chat has its id, and its
   // Repository documents must not drop out of the context then
   const [context] = useState(runtimeContext)
-  const [canSend, setCanSend] = useState(true)
+  const [mayWrite, setMayWrite] = useState(true)
+  // a shut box (a Commenter, an archived template) takes nothing, whatever the chat's own sharing says
+  const shut = access?.shut
+  const canSend = mayWrite && !shut
   // the chat stays hidden while its access is checked (CaseChatHeader, chat-thread.r.only-the-starter-may-read-it)
   const [hiding, setHiding] = useState(!!chatId)
   const [generating, setGenerating] = useState(false)
-  const onGeneratingChange = useGeneratingChange(setGenerating)
+  const onGeneratingChange = useGeneratingChange((on) => {
+    setGenerating(on)
+    onReplyTurned(on)
+  })
   const host = useRef<HTMLDivElement>(null)
+  // LB-1993: the header's way back to the chat's template once its panel is closed, as a playbook's chat has
+  // (screen.template-chat.open-template, screen.template-chat.outputs): the template beside the chat, else the first
+  // the chat is about; Outputs and files lists every one. Each opens beside the chat on its latest draft.
+  const [made, setMade] = useState<readonly MadeCard[]>([])
+  const templates = useMemo(() => chatTemplatesOf(editKey, made), [editKey, made])
+  // each one read as this person, by the template page's own Read get (one key, one call, one answer); only a read
+  // that answered names it: never one still loading, refused (not found, not allowed) or failed
+  const names = useQueries({
+    queries: templates.map((x) => templateReadQuery(x.key)),
+    combine: (rs) => rs.map((r) => (r.isSuccess ? r.data : undefined)),
+  })
+  // the list as plain text, so the header's controls change only when a name or a template does
+  const listed = JSON.stringify(templates.flatMap((x, i) => (names[i] ? [{ key: x.key, name: templateOf(names[i], x.key).name }] : [])))
+  const answered = useMemo(() => JSON.parse(listed) as { key: string; name: string }[], [listed])
+  const header = useMemo(() => {
+    // only a template this person's own read of it answered is named (q.template-chat-header-name-for-unseen-template,
+    // the safe default until the PM answers): while the read is loading, or when it is refused or fails, the template
+    // gets neither control, and never its name from a reply card's title
+    const seen = answered.map((x) => ({ key: x.key, name: x.name || 'Untitled template' }))
+    if (!seen.length) return { quickLink: undefined, outputs: undefined }
+    const one = seen.find((x) => x.key === beside) ?? seen[0]!
+    const quickLink: ChatQuickLink = { name: one.name, open: () => onOpenCard(one.key) }
+    const outputs: ChatOutput[] = seen.map((x) => ({ label: `${x.name} · Template`, open: () => onOpenCard(x.key) }))
+    return { quickLink, outputs }
+  }, [answered, beside, onOpenCard])
   return (
     <div className="flex h-full min-h-0 flex-col">
       <CopilotProvider
@@ -162,14 +317,32 @@ function ServerCopilot({
         runtimeContext={context}
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
-        <CaseChatHeader resumeId={chatId} onCanSend={setCanSend} onHide={setHiding} onGone={() => navigate('/templates')} />
+        <CaseChatHeader
+          resumeId={chatId}
+          grant={access?.grant}
+          onCanSend={setMayWrite}
+          onHide={setHiding}
+          onGone={() => navigate('/templates')}
+          quickLink={header.quickLink}
+          outputs={header.outputs}
+        />
         {hiding && <PageLoader label="Opening this chat…" />}
         <div ref={host} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true" hidden={hiding}>
           <ClaviaAvatars root={host} />
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>
-        {!hiding && <ServerCards mountedOn={chatId} generating={generating} canSend={canSend} onMade={onMade} />}
-        <CopilotDock placeholder={CONVERSATION_PLACEHOLDER} hidden={!canSend || hiding} />
+        {!hiding && <ServerCards mountedOn={chatId} editing={editing} host={host} generating={generating} canSend={canSend} onMade={onMade} onOpenCard={onOpenCard} onCards={setMade} />}
+        {/* a person who reads and may not send is told why in the box's place
+            (legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send), as the playbook's chat does */}
+        {shut && !hiding ? (
+          <div className="thread-dock lb-copilot-dock">
+            <div className="tc-shut" role="status">
+              {shut}
+            </div>
+          </div>
+        ) : (
+          <CopilotDock placeholder={CONVERSATION_PLACEHOLDER} hidden={!canSend || hiding} />
+        )}
         {first && canSend ? <SendFirst sentKey={firstKey} first={first} host={host} /> : null}
         <Report onChat={onChat} />
       </CopilotProvider>
@@ -181,7 +354,30 @@ function ServerCopilot({
  * The card that waits, over the box: read from the conversation each time a reply ends. Hidden while Clavia answers,
  * and for a person who may only read the chat.
  */
-function ServerCards({ mountedOn, generating, canSend, onMade }: { mountedOn: string | undefined; generating: boolean; canSend: boolean; onMade: (templateKey: string) => void }) {
+/** How often, and how far apart, a failed read of a chat's older pages is tried again. */
+export const OLDER_TRIES = 3
+export const OLDER_RETRY_MS = 10_000
+
+function ServerCards({
+  mountedOn,
+  editing,
+  host,
+  generating,
+  canSend,
+  onMade,
+  onOpenCard,
+  onCards,
+}: {
+  mountedOn: string | undefined
+  editing: boolean
+  host: React.RefObject<HTMLDivElement | null>
+  generating: boolean
+  canSend: boolean
+  onMade: (templateKey: string) => void
+  onOpenCard: (templateKey: string) => void
+  /** the template cards read back, for the chat's header (LB-1993) */
+  onCards: (made: readonly MadeCard[]) => void
+}) {
   const { chatId: status, isGenerating } = useCopilotStatus()
   const chatId = real(status) ?? real(mountedOn)
   // answering, as either signal says: the chat's own callback or the copilot's status
@@ -189,12 +385,18 @@ function ServerCards({ mountedOn, generating, canSend, onMade }: { mountedOn: st
   const { sendMessage } = useCopilotActions()
   const read = useReadConversation()
   const [messages, setMessages] = useState<ReadMessage[]>([])
+  // a read of the conversation has answered in this visit (with messages or none)
+  const [firstRead, setFirstRead] = useState(false)
+  // every message read in this visit, the older pages too, oldest first: the header's template list (LB-1993)
+  const [everRead, setEverRead] = useState<ReadMessage[]>([])
   // the cards Apply used before the conversation was read again
   const [applied, setApplied] = useState<ReadonlySet<string>>(() => new Set())
   const [folded, setFolded] = useState<{ line: string; groups: BlanksGroup[] }>()
   const [applying, setApplying] = useState(false)
   // a grouping card answered here: it takes no second press while the answer goes (the reply hides it, then a read)
   const [answered, setAnswered] = useState<string>()
+  // a read asked for outside a reply's end (after Apply, so the template cards it posted show)
+  const [again, setAgain] = useState(0)
 
   // The conversation is read once the chat is known and each time a reply ends. One read is not enough: the card is
   // posted by a tool and can land after the reply's words, the chat can become known before the reply has begun, and a
@@ -213,7 +415,11 @@ function ServerCards({ mountedOn, generating, canSend, onMade }: { mountedOn: st
         .then((got) => {
           if (!alive || !got) return
           const page = got.messages as ReadMessage[]
-          if (page.length) setMessages(page)
+          setFirstRead(true)
+          if (page.length) {
+            setMessages(page)
+            setEverRead((had) => mergeMessages(had, page))
+          }
           const next = readAgainIn({ messages: page, generating: got.generating }, cardsBefore, tries)
           if (!next) return
           if (next.answering) tries.answering++
@@ -228,28 +434,96 @@ function ServerCards({ mountedOn, generating, canSend, onMade }: { mountedOn: st
       alive = false
       if (timer) clearTimeout(timer)
     }
-  }, [chatId, busy, read])
+  }, [chatId, busy, read, again])
 
   const waiting = useMemo(() => waitingOf(messages, applied), [messages, applied])
-  const madeKey = waiting.made?.templateKey
+  const made = useMemo(() => madeCardsOf(messages), [messages])
+  const listed = useMemo(() => madeCardsOf(everRead), [everRead])
+  useEffect(() => onCards(listed), [listed, onCards])
+
+  // The header lists every template the chat made, also those older than the latest page (LB-1993,
+  // canvas.open-template.k.header-reads-50-messages): once per chat, when the first latest page is full, the pages
+  // before it are read until there are no more, at most OLDER_PAGES (20 pages of PAGE, 1,000 messages) so a very long
+  // chat cannot loop forever. Kept in memory only, nothing is stored. An Edit with Chat chat names only its own
+  // template (chatTemplatesOf), so it reads no older page.
+  const olderFor = useRef<string>(undefined)
+  const alive = useRef(true)
   useEffect(() => {
-    if (madeKey) onMade(madeKey)
-  }, [madeKey, onMade])
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
+  // a failed older read is read again, OLDER_TRIES times at most, OLDER_RETRY_MS apart, so an older template does not
+  // drop out of the header for the rest of the visit (canvas.open-template.k.header-reads-50-messages)
+  const olderTries = useRef(0)
+  const [olderAgain, setOlderAgain] = useState(0)
+  useEffect(() => {
+    if (editing || !chatId || olderFor.current === chatId || messages.length < PAGE) return
+    olderFor.current = chatId
+    let timer: ReturnType<typeof setTimeout> | undefined
+    void readOlderPages(async (until) => (await read(chatId, until))?.messages as ReadMessage[] | undefined, messages, PAGE).then((older) => {
+      if (!alive.current) return
+      if (older.length) setEverRead((had) => mergeMessages(older, had))
+      if (older.failed && olderTries.current < OLDER_TRIES) {
+        olderTries.current += 1
+        timer = setTimeout(() => {
+          if (!alive.current) return
+          olderFor.current = undefined
+          setOlderAgain((n) => n + 1)
+        }, OLDER_RETRY_MS)
+      }
+    })
+    return () => {
+      if (timer) clearTimeout(timer)
+    }
+  }, [editing, chatId, messages, read, olderAgain])
+
+  // Which template goes beside the chat (LB-1994). The cards already there when the conversation is first read are its
+  // history: they never open in a chat opened by Edit with Chat (its own template is beside it), and in a flow chat
+  // reopened from History only the newest one does (LB-1679). A chat this screen starts has no history. After that,
+  // the first template of a reply of this visit opens (toOpenBeside), once.
+  const history = useRef<ReadonlySet<string> | undefined>(mountedOn ? undefined : new Set())
+  const opened = useRef(new Set<string>())
+  useEffect(() => {
+    if (!history.current) {
+      // the history is the first read that answered, even with no card or no message at all (a chat still new, or
+      // loading): a card a later read brings was made in this visit, never history
+      if (!firstRead) return
+      history.current = new Set(made.map((c) => c.id))
+      const newest = made[made.length - 1]
+      if (!editing && newest) onMade(newest.templateKey)
+      return
+    }
+    const key = toOpenBeside(messages, history.current, opened.current)
+    if (!key) return
+    opened.current.add(key)
+    onMade(key)
+  }, [messages, made, editing, onMade, firstRead])
   const blanks = useMemo(() => waiting.blanks.map(blanksGroupOf), [waiting.blanks])
 
-  if (busy || !canSend) return null
+  const cards = <TemplateCards root={host} cards={made} onOpen={onOpenCard} />
+  if (busy || !canSend) return cards
 
   const apply = async (groups: BlanksGroup[]) => {
     setApplying(true)
+    // the first template Apply makes opens beside the chat; the others are a click away on their cards
+    let first = true
     try {
       for (const g of groups) {
         const card = waiting.blanks.find((c) => c.artifactId === g.id)
         if (!card) continue
-        const made = await applyPlaceholders(card, g, chatId)
+        const done = await applyPlaceholders(card, g, chatId)
         setApplied((s) => new Set(s).add(card.artifactId))
-        if (made?.key) onMade(made.key)
+        if (done?.key && first) {
+          first = false
+          opened.current.add(done.key)
+          onMade(done.key)
+        }
       }
       setFolded({ line: appliedLine(groups), groups })
+      // the server posts a card for each template made: read the conversation so they show
+      setAgain((n) => n + 1)
     } catch (e) {
       // the server's own words; a card already applied stays applied, the rest wait for another Apply
       toast(e instanceof Error && e.message ? e.message : 'The template service did not answer.')
@@ -292,7 +566,12 @@ function ServerCards({ mountedOn, generating, canSend, onMade }: { mountedOn: st
         </ul>
       </details>
     )
-  return card ? <div className="tc-server-card">{card}</div> : null
+  return (
+    <>
+      {cards}
+      {card ? <div className="tc-server-card">{card}</div> : null}
+    </>
+  )
 }
 
 /**

@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-3-temp
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`), Requester (`actor.requester`).
-- **Started from:** "a jurisdiction or a region, with its flag" on One template's page (ours: the Jurisdiction list, one row each); "a language" on One template's page (ours: the Language list, one row each); "a contract type" on One template's page (ours: the Type list, one row each); the DPA kind on Repository document types; the MSA kind on Repository document types; the Mutual NDA kind on Repository document types; the Notice of Non-renewal kind on Repository document types; the One-way NDA kind on Repository document types; the Order Form kind on Repository document types; the Other kind on Repository document types; the SoW kind on Repository document types; the changed <detail> to <value> (Type, Jurisdiction or Language) kind on Template activity events; the action Send a change to a template in its conversation.
+- **Started from:** "a jurisdiction or a region, with its flag" on One template's page (ours: the Jurisdiction list, one row each); "a language" on One template's page (ours: the Language list, one row each); "a contract type" on One template's page (ours: the Type list, one row each); the Data Processing Agreement kind on Repository document types; the Master Services Agreement kind on Repository document types; the Mutual Non-Disclosure Agreement kind on Repository document types; the Notice of Non-renewal kind on Repository document types; the One-way Non-Disclosure Agreement kind on Repository document types; the Order Form kind on Repository document types; the Other kind on Repository document types; the Statement of Work kind on Repository document types; the changed <detail> to <value> (Type, Jurisdiction or Language) kind on Template activity events; the action Send a change to a template in its conversation.
 - **Where the code starts it:** `screen.template-page.detail-type-option`, `screen.template-page.detail-jurisdiction-option`, `screen.template-page.detail-language-option`.
 - **Its own rules:** 9 (8 decided, 1 removed).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
@@ -56,7 +56,7 @@ Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: there is
 #### legal-template.set-detail.r.the-type-list-is-the-contract-types · Type offers the contract types, searchable
 **When** a person who may change the template opens Type, in Details, **the system shall** offer a searchable list of the company's contract types, the same list the Repository uses (legal-template.r.the-type-is-one-of-the-contract-types), with the current one marked.
 - Status: decided.
-- Example legal-template.set-detail.x.nora-finds-dpa: Given Nora owns the Draft "Processor terms", whose Type is Other. When Nora opens Type, types "dp" and picks the one match. Then the list offered the seven contract types and Other; "dp" left DPA only; read back: Nora reloads the page; its Type is DPA, and the list's Type filter counts it under DPA.
+- Example legal-template.set-detail.x.nora-finds-dpa: Given Nora owns the Draft "Processor terms", whose Type is Other. When Nora opens Type, types "data" and picks the one match. Then the list offered the seven contract types and Other; "data" left Data Processing Agreement only; read back: Nora reloads the page; its Type reads Data Processing Agreement, and the list's Type filter counts it under Data Processing Agreement.
 
 #### legal-template.set-detail.r.jurisdiction-list-with-flags-and-regions · Jurisdiction offers a searchable list with flags, regions included
 **When** a person who may change the template opens the Jurisdiction row, **the system shall** offer a searchable list of jurisdictions, each with its flag, regions included (such as a US state or the EU), with the current one marked.
@@ -104,14 +104,14 @@ None: no part-way state reaches this action.
 
 Kinds that run this action:
 
-- DPA (kind.legal-repository-type.dpa): the DPA kind on Repository document types. Home: [kind.legal-repository-type.dpa](../part-6-vault/kinds-legal-repository-type.md).
-- MSA (kind.legal-repository-type.msa): the MSA kind on Repository document types. Home: [kind.legal-repository-type.msa](../part-6-vault/kinds-legal-repository-type.md).
-- Mutual NDA (kind.legal-repository-type.mutual-nda): the Mutual NDA kind on Repository document types. Home: [kind.legal-repository-type.mutual-nda](../part-6-vault/kinds-legal-repository-type.md).
+- Data Processing Agreement (kind.legal-repository-type.dpa): the Data Processing Agreement kind on Repository document types. Home: [kind.legal-repository-type.dpa](../part-6-vault/kinds-legal-repository-type.md).
+- Master Services Agreement (kind.legal-repository-type.msa): the Master Services Agreement kind on Repository document types. Home: [kind.legal-repository-type.msa](../part-6-vault/kinds-legal-repository-type.md).
+- Mutual Non-Disclosure Agreement (kind.legal-repository-type.mutual-nda): the Mutual Non-Disclosure Agreement kind on Repository document types. Home: [kind.legal-repository-type.mutual-nda](../part-6-vault/kinds-legal-repository-type.md).
 - Notice of Non-renewal (kind.legal-repository-type.notice-of-non-renewal): the Notice of Non-renewal kind on Repository document types. Home: [kind.legal-repository-type.notice-of-non-renewal](../part-6-vault/kinds-legal-repository-type.md).
-- One-way NDA (kind.legal-repository-type.one-way-nda): the One-way NDA kind on Repository document types. Home: [kind.legal-repository-type.one-way-nda](../part-6-vault/kinds-legal-repository-type.md).
+- One-way Non-Disclosure Agreement (kind.legal-repository-type.one-way-nda): the One-way Non-Disclosure Agreement kind on Repository document types. Home: [kind.legal-repository-type.one-way-nda](../part-6-vault/kinds-legal-repository-type.md).
 - Order Form (kind.legal-repository-type.order-form): the Order Form kind on Repository document types. Home: [kind.legal-repository-type.order-form](../part-6-vault/kinds-legal-repository-type.md).
 - Other (kind.legal-repository-type.other): the Other kind on Repository document types. Home: [kind.legal-repository-type.other](../part-6-vault/kinds-legal-repository-type.md).
-- SoW (kind.legal-repository-type.sow): the SoW kind on Repository document types. Home: [kind.legal-repository-type.sow](../part-6-vault/kinds-legal-repository-type.md).
+- Statement of Work (kind.legal-repository-type.sow): the Statement of Work kind on Repository document types. Home: [kind.legal-repository-type.sow](../part-6-vault/kinds-legal-repository-type.md).
 - changed <detail> to <value> (Type, Jurisdiction or Language) (kind.legal-template-activity.detail-changed): the changed <detail> to <value> (Type, Jurisdiction or Language) kind on Template activity events. Home: [kind.legal-template-activity.detail-changed](../part-3-templates/kinds-legal-template-activity.md).
 
 History types it writes, and the triggers that listen to them:

@@ -52,7 +52,7 @@ legal-review-row.add keeps what the whole page said.
 #### legal-review-row.add-from-the-repository.r.picker-empty-no-documents-match · The picker says when nothing matches
 **While** no Repository document matches the picker's filters, **the system shall** show "No documents match these filters. Clear a filter to see more." with Add N rows off.
 - Status: decided.
-- Example legal-review-row.add-from-the-repository.x.no-match-in-the-picker: Given Matt has Add from Repository open. When he sets Type: DPA and Created at: Last 30 days, and no signed DPA is that new. Then the list says "No documents match these filters. Clear a filter to see more."; Add N rows stays off; read back: the table has no new row when Matt closes the picker.
+- Example legal-review-row.add-from-the-repository.x.no-match-in-the-picker: Given Matt has Add from Repository open. When he sets Type: Data Processing Agreement and Created at: Last 30 days, and no signed DPA is that new. Then the list says "No documents match these filters. Clear a filter to see more."; Add N rows stays off; read back: the table has no new row when Matt closes the picker.
 
 #### legal-review-row.add-from-the-repository.r.the-picker-lists-only-what-the-person-may-open · The picker lists only what the person may open
 **The system shall** list in the Repository picker only the signed documents the person may open in the Repository (legal-repository-document.r.only-legal-roles-use-the-repository, legal-repository-document.r.access-by-source-and-share), and refuse on the server a Repository document they may not open.

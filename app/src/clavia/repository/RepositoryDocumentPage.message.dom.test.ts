@@ -105,17 +105,17 @@ afterEach(async () => {
 })
 
 describe('a field save shows one message pattern, never the server\'s own words, and no Undo', () => {
-  it('Type: "Type set to MSA.", not the server\'s "...by Hitansh Chandra."', async () => {
+  it('Type: "Type set to Master Services Agreement.", not the server\'s "...by Hitansh Chandra."', async () => {
     const typeRow = [...host.querySelectorAll<HTMLElement>('.rqd-c')].find((r) => r.querySelector('.rqd-l')?.textContent === 'Type')!
     const picker = typeRow.querySelector<HTMLButtonElement>('button')!
     await act(async () => picker.click())
-    const option = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"], [role="menuitem"], button')].find((b) => b.textContent === 'MSA')
+    const option = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"], [role="menuitem"], button')].find((b) => b.textContent === 'Master Services Agreement')
     expect(option).toBeTruthy()
     await act(async () => option!.click())
     expect(save).toHaveBeenCalled()
     expect(success).toHaveBeenCalledTimes(1)
     const [message, options] = success.mock.calls[0]!
-    expect(message).toBe('Type set to MSA.')
+    expect(message).toBe('Type set to Master Services Agreement.')
     expect(message).not.toBe(SERVER_MESSAGE)
     expect(message).not.toContain('by ')
     // no Undo action on a field save's toast

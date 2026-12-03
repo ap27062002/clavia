@@ -9,18 +9,18 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 43. Actions: 407. Rules: 3725 (conflict 5, decided 3010, removed 303, today 205, unknown 202). Ripple rows: 395. Part-way rows: 97. Questions: 1788.
+Things: 43. Actions: 407. Rules: 3727 (conflict 5, decided 3012, removed 303, today 205, unknown 202). Ripple rows: 395. Part-way rows: 97. Questions: 1789.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 32 |
-| part-1-chat | 567 | 76 | 354 |
+| part-1-chat | 568 | 76 | 354 |
 | part-2-playbooks | 196 | 7 | 96 |
-| part-3-templates | 520 | 2 | 140 |
+| part-3-templates | 521 | 2 | 140 |
 | part-4-requests | 854 | 66 | 640 |
-| part-6-vault | 236 | 14 | 144 |
+| part-6-vault | 236 | 14 | 145 |
 | part-7-contracts | 60 | 18 | 48 |
 | part-9-settings | 166 | 11 | 77 |
 | part-10-review-tables | 900 | 14 | 226 |
@@ -51,7 +51,7 @@ Things: 43. Actions: 407. Rules: 3725 (conflict 5, decided 3010, removed 303, to
 | part-1-chat/canvas/open-an-output-from-its-card.md | 4 | 0 | 0 |
 | part-1-chat/canvas/open-playbook.md | 5 | 0 | 1 |
 | part-1-chat/canvas/open-request.md | 4 | 3 | 2 |
-| part-1-chat/canvas/open-template.md | 6 | 0 | 0 |
+| part-1-chat/canvas/open-template.md | 7 | 0 | 0 |
 | part-1-chat/canvas/open-the-clause-a-chip-cites.md | 3 | 1 | 0 |
 | part-1-chat/canvas/set-expanded.md | 5 | 0 | 1 |
 | part-1-chat/canvas/set-version.md | 7 | 2 | 0 |
@@ -179,7 +179,7 @@ Things: 43. Actions: 407. Rules: 3725 (conflict 5, decided 3010, removed 303, to
 | part-3-templates/legal-template/delete.md | 8 | 0 | 4 |
 | part-3-templates/legal-template/describe-ask-the-questions.md | 6 | 0 | 0 |
 | part-3-templates/legal-template/describe-base-and-draft.md | 12 | 0 | 1 |
-| part-3-templates/legal-template/describe-name-and-use-files.md | 10 | 0 | 1 |
+| part-3-templates/legal-template/describe-name-and-use-files.md | 11 | 0 | 1 |
 | part-3-templates/legal-template/describe-read-the-ask.md | 10 | 0 | 1 |
 | part-3-templates/legal-template/describe-run-the-steps.md | 7 | 0 | 1 |
 | part-3-templates/legal-template/describe-use-the-question-sets.md | 7 | 0 | 0 |
@@ -315,6 +315,7 @@ Things: 43. Actions: 407. Rules: 3725 (conflict 5, decided 3010, removed 303, to
 | part-6-vault/feature-repository-details.md | 0 | 0 | 1 |
 | part-6-vault/feature-repository-download-and-delete.md | 0 | 0 | 1 |
 | part-6-vault/feature-repository-list.md | 0 | 0 | 1 |
+| part-6-vault/kinds-legal-repository-type.md | 0 | 0 | 1 |
 | part-6-vault/legal-counterparty-name/00-about.md | 5 | 0 | 2 |
 | part-6-vault/legal-counterparty-name/add.md | 6 | 0 | 5 |
 | part-6-vault/legal-repository-document/00-about.md | 72 | 3 | 54 |

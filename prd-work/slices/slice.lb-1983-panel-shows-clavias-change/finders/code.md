@@ -1,0 +1,19 @@
+---
+finder: code
+slice: slice.lb-1983-panel-shows-clavias-change
+status: done
+---
+
+# Hard parts found by reading: code
+
+Read: claviaChange.ts (new), the TemplateServerThread.tsx and WordingEditor.tsx changes in the working tree, editorDoc.ts readWording, refreshWording and rereadWording, generatingChange.ts, getArtifactState.ts, PageShell.tsx (viewing), editor.css. Sibling from reach.json (pattern): `app/src/clavia/templates/page/editor/WordingEditor.tsx` REFRESH_EVERY_MS, see code.1.
+
+| id | hard part | why it is hard for this change | evidence |
+|---|---|---|---|
+| code.1 | When the 20 s timer or a focus read (WordingEditor.tsx, REFRESH_EVERY_MS) reads the wording after Clavia's server save but before the reply ends, the read at reply end finds no difference, so the change shows but nothing is lit or scrolled to | the lit paragraphs are the difference between the wording on the page when the reply ends and the wording read then; the sibling timer, kept as it was, writes the same store in between and makes the "before" already new | fe:clavia/templates/page/editor/WordingEditor.tsx "const before = useServerDrafts.getState().wording[id]?.kind === 'ready' ? blocksNow(id) : undefined" · fe:clavia/templates/page/editor/WordingEditor.tsx "const REFRESH_EVERY_MS = 20_000" |
+| code.2 | Coming back from an older version reads the wording twice: the reply-end refresh lights and scrolls, then the opening read (rereadWording, stale) sets the page to loading and draws it again, so the first lit paragraph may leave the view and the flash replay | setViewing(undefined) turns `reads` on, which runs the open-the-page read with `stale`; the reply-end read was queued first, so the lit and scroll land before the second, loading read | fe:clavia/templates/page/editor/WordingEditor.tsx "if (latest.current.older) latest.current.setViewing(undefined)" · fe:clavia/templates/page/editor/WordingEditor.tsx "if (reads && artifactId) void rereadWording(id).catch(() => undefined)" · fe:clavia/templates/api/editorDoc.ts "setWording(id, { kind: 'loading' })" |
+| code.3 | A paragraph the person is typing or saving when the reply ends keeps their words: Clavia's change to that paragraph is not shown and not lit, and the person's save then meets the paragraph guard | readWording keeps an unsaved paragraph and its guard; the light compares page words before and after, so that paragraph shows no difference | fe:clavia/templates/api/editorDoc.ts "const kept = same && unsaved(id, pageId)" |
+| code.4 | Changes another person or another tab made during the reply are lit as if Clavia made them | changedBlocks compares the whole wording before and after the read; it does not know who changed a paragraph | fe:clavia/templates/chat/claviaChange.ts "textOf(old) !== textOf(b)" |
+| code.5 | A second reply ending within 2 s of the first lights the same paragraphs with no new flash, since the class stays `is-flash` and the CSS animation does not restart | the lit state is kept 2 s (LIT_FOR_MS) and the class string does not change while it is kept | fe:clavia/templates/chat/claviaChange.ts "export const LIT_FOR_MS = 2_000" · fe:clavia/templates/page/editor/WordingEditor.tsx "changed ? ' is-flash' : ''" |
+| code.6 | A template opened beside a chat other than its own (an artifact chip in a general chat) never reads again on a reply end there | only TemplateServerThread calls claviaReplyEnded; getArtifactState opens a template beside any chat | fe:clavia/artifact/getArtifactState.ts "return id ? templateArtifact(id) : undefined" |
+| code.7 | The reply-end read fails quietly when the doc keeps changing over two reads (a live Word sync), so nothing changes or lights until the next 20 s read | refreshWording is a quiet read and the new hook drops its error | fe:clavia/templates/api/editorDoc.ts "The wording kept changing while it was read" |

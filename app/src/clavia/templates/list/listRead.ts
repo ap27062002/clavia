@@ -5,7 +5,7 @@
 import { useMemo } from 'react'
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import type { ContractType, TemplateStatus } from '@/clavia/data/templates'
-import { typeLabel } from '@/clavia/data/templates'
+import { contractTypeLabel } from '@/data/contractTypes'
 import type { LegalTemplateGroupBy, LegalTemplateListFilters, LegalTemplateReadInput, LegalTemplateSortField } from '@/data/automationTypes'
 import { LEGAL_TEMPLATE_READ } from '@/data/callables'
 import { TEMPLATE_READS, callTemplate, templateRetry } from '@/data/templateCall'
@@ -117,7 +117,8 @@ export function rowOf(r: ServerListRow, nameOf: (userId: string) => string): Row
     name: r.name || 'Untitled template',
     status: r.status,
     type: (r.type || 'other') as ContractType,
-    typeName: r.typeLabel || typeLabel((r.type || 'other') as ContractType),
+    // a known type reads the app's own label, never the server's words (LB-1654)
+    typeName: contractTypeLabel(r.type || 'other', r.typeLabel),
     language: r.language ?? '',
     jurisdiction: r.jurisdiction ?? '',
     fields: r.fields ?? 0,

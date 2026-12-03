@@ -11,6 +11,7 @@ import { ClaviaQuill } from '@/clavia/Quill'
 import { checkChatFiles } from '@/clavia/templates/api/chat'
 import { FileChip, PLUS_19, SEND_16, sourceMenu } from '@/clavia/templates/chat/marks'
 import { useRepositoryFiles, type PickedFile } from '@/clavia/templates/chat/repositoryFiles'
+import { useSharePointSource } from '@/clavia/templates/chat/useSharePointSource'
 import { firstMessageOf, serverChatId } from '@/clavia/templates/chat/serverChat'
 import { MAX_FILES } from '@/data/composerAttachments'
 import { can, useViewer } from '@/clavia/templates/who'
@@ -37,7 +38,6 @@ export default function CreateNewTemplatePage() {
   const [busy, setBusy] = useState(false)
   const repo = useRepositoryFiles()
   const input = useRef<HTMLInputElement>(null)
-  if (!can('describe', undefined, viewer)) return <Navigate to="/templates" replace />
 
   const add = (adding: PickedFile[]) =>
     setFiles((have) => {
@@ -77,11 +77,16 @@ export default function CreateNewTemplatePage() {
   }
 
   // the + menu: Upload files, as the prototype's composer draws it (a paper clip), then the Repository, with the
-  // composer's own picker (LB-1678); the page is for Legal roles only, as the Repository is
-  // (legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection). The connected apps are
-  // not offered until each has a real picker.
-  const items = sourceMenu({ upload: { label: 'Upload files', run: () => input.current?.click() }, repository: () => setPicker(true), rule: false })
+  // composer's own picker (LB-1678), then SharePoint, on the company's one connection, only while it is there
+  // (legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection). The page is for Legal
+  // roles only, as the Repository is; the other apps are not offered until each has a real picker.
+  const sharePoint = useSharePointSource({ enabled: menu !== null, attached: files.length, onPicked: add })
+  const items = sourceMenu({ upload: { label: 'Upload files', run: () => input.current?.click() }, repository: () => setPicker(true), sharePoint: sharePoint.row, rule: false })
   const chips = allChips || files.length <= CHIPS + 1 ? files : files.slice(0, CHIPS)
+
+  // the page is for Legal roles only (legal-template.start-describing.r.who-may); the guard sits after
+  // every hook so the hooks their own rows and the ticket's SharePoint row need are always called
+  if (!can('describe', undefined, viewer)) return <Navigate to="/templates" replace />
 
   return (
     <div className="home tc-create">
@@ -154,6 +159,7 @@ export default function CreateNewTemplatePage() {
       />
       {menu && <PopMenu anchor={menu} align="start" items={items} onClose={() => setMenu(null)} />}
       {picker && <RepositoryPicker maximumCount={Math.max(MAX_FILES - files.length, 0)} onConfirm={(ids) => void fromRepository(ids)} onClose={() => setPicker(false)} />}
+      {sharePoint.picker}
     </div>
   )
 }

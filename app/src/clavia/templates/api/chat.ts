@@ -937,7 +937,9 @@ function groupItems(r: Run, flow: 'upload' | 'extract'): Group[] {
   }
   const kept = store().templates.filter((t) => !t.deleted && t.status !== 'archived')
   for (const g of groups) {
-    const base = flow === 'upload' ? g.items[0]!.title : g.type === 'other' ? cap(g.items[0]!.kindLabel) : typeLabel(g.type)
+    // a template's NAME keeps the naming words (TYPE_NAMES, "MSA"), not the Type label, which became the full name
+    // (LB-1654): whether Extract names by the full name is still open (F-2026-11-29-197621)
+    const base = flow === 'upload' ? g.items[0]!.title : g.type === 'other' ? cap(g.items[0]!.kindLabel) : TYPE_NAMES[g.type]
     const clash = groups.filter((x) => x !== g && x.type === g.type).length > 0
     g.name = clash && g.jurisdiction ? `${base} (${g.jurisdiction.split(' — ').pop()}${g.language !== 'English' ? `, ${g.language}` : ''})` : clash && g.language !== 'English' ? `${base} (${g.language})` : base
     // a close template the company keeps: same type and a close name (take-a-new-version-from-a-file.r.asked-when-a-close-template-exists)

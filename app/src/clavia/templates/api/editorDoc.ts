@@ -271,6 +271,8 @@ export function noteTyping(id: string, pageId: string, on: boolean) {
 
 /** Words on the page the doc has not taken yet: a read of the doc keeps them, and the guard they were typed against. */
 const unsaved = (id: string, pageId: string) => holding(id, pageId) > 0 || !!typing.get(id)?.has(pageId)
+/** A paragraph of this template's page has words typed and not yet sent, or a write of them waiting or going. */
+export const hasUnsaved = unsaved
 
 /** The words of a refused write: someone else's newer words win (the guide's "Read the paragraph again"). */
 export const CHANGED_FIRST = 'Someone else changed this paragraph first. Their words are shown now.'

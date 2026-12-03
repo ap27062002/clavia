@@ -129,6 +129,28 @@ sources:
 The three flows are offered to Legal roles only (legal-template.c.may-create), so the Repository is
 never offered to anyone else here. No person connects a source of their own.
 
+#### legal-template.describe-name-and-use-files.r.a-source-being-read-is-greyed · While a source's connection is read, or its state could not be read, its row is greyed and says so
+**While** the company's connection to a file source of the three template Add menus is being read, or its state could not be read, **the system shall** draw that source's row greyed, reading "SharePoint isn’t available", with the same words as its tooltip, in the same place the connected row would take, as the Repository's Upload › Add from and the playbook Build with AI + menu already draw it; it is not pickable, and no connect or sign-in step is offered.
+
+```rule
+id: legal-template.describe-name-and-use-files.r.a-source-being-read-is-greyed
+ears: state
+uses: [legal-template.c.may-create]
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-12-02.the-three-template-add-menus-grey-the-sharepoint-row-while-its-connection-is-read
+questions: []
+examples: [legal-template.describe-name-and-use-files.x.sharepoint-still-being-read]
+sources:
+  - pm:request-2026-12-02-lb-1776-sharepoint-row.md "2"
+  - fe:clavia/repository/RepositoryListScreen.tsx "label: sp.row === 'add' || sp.row === 'connect' || sp.row === 'loading' ? 'SharePoint' : SHAREPOINT_ROW_TEXT[sp.row]"
+```
+
+The row's words are SHAREPOINT_ROW_TEXT's, one copy for every menu that draws it. A company with no
+connection to a source is still offered no row (legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection);
+only a read in flight or a read that failed keeps the row, greyed, so the menu never jumps.
+
 #### legal-template.describe-name-and-use-files.r.a-template-file-keeps-its-blanks · A template file keeps its wording and blanks; the answers are written in
 **When** an attached file is a template with blanks, **the system shall** keep its wording and its blanks, and write the description's answers into it.
 
@@ -228,6 +250,22 @@ when: Grace opens the + menu of Create New Template
 then:
   - it lists Upload files, Repository, SharePoint and Google Drive; Dropbox and Box are not there
   - SharePoint opens its picker on the company's one connection, with no connect dialog for Grace
+proof: none
+```
+
+```example
+id: legal-template.describe-name-and-use-files.x.sharepoint-still-being-read
+rules: [legal-template.describe-name-and-use-files.r.a-source-being-read-is-greyed]
+case: empty-input
+states: []
+given:
+  - Grace is a Legal Senior; the company's SharePoint connection status is still being read when she opens the menu
+when: Grace opens the + menu of Create New Template
+then:
+  - it lists Upload files, Repository and a greyed SharePoint row, which is not pickable and whose tooltip reads the same words
+  - once the read answers that the connection is there, the row is the pickable SharePoint row
+  - had the read failed, the row would stay greyed, reading "SharePoint isn’t available"; with the company answering that it has no SharePoint connection, no row is drawn at all
+  - read back: reopening the menu shows the row the connection's state calls for
 proof: none
 ```
 

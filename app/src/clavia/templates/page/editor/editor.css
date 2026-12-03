@@ -88,6 +88,8 @@
 }
 .mx-fi:has(:focus-visible) { background: #F1EFEB; }
 .mx-fi.is-flash { animation: tplFlash 1.6s var(--ease); }
+/* the paragraphs Clavia's last change touched, beside its chat (LB-1983; the prototype's template-chat.css is-flash) */
+.mx-doc-p.is-flash, .mx-doc-h.is-flash { animation: tplFlash 1.6s var(--ease); border-radius: 4px; }
 @keyframes tplFlash { 0%, 30% { background: #FFF3C4; } 100% { background: transparent; } }
 .mx-fi:hover, .mx-fi:focus-visible { background: #F1EFEB; color: var(--text); }
 .mx-fi.is-on { color: var(--text); font-weight: 500; }

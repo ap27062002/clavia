@@ -98,7 +98,7 @@ describe('the list lays out what the server counted (feat.templates-list)', () =
   })
 
   it('proof.list-filters-tick-at-once-and-join-with-and: the filter reads its ticks', () => {
-    expect(filterButtonLabel('type', ['mutual_nda', 'msa'], 'u-me', nameOf)).toBe('Type: Mutual NDA +1')
+    expect(filterButtonLabel('type', ['mutual_nda', 'msa'], 'u-me', nameOf)).toBe('Type: Mutual Non-Disclosure Agreement +1')
     expect(filterButtonLabel('owner', ['u-me'], 'u-me', nameOf)).toBe('Owner: Roger Hale (You)')
     expect(filterButtonLabel('type', undefined, 'u-me', nameOf)).toBe('Type')
   })

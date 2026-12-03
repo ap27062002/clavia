@@ -65,7 +65,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Press an output card under a reply to open its output beside the chat](part-1-chat/canvas/open-an-output-from-its-card.md) | canvas.open-an-output-from-its-card | action | draft | 4 | 0 | 0 |
 | [Open a playbook in the canvas](part-1-chat/canvas/open-playbook.md) | canvas.open-playbook | action | draft | 5 | 0 | 1 |
 | [Open a request draft in the canvas](part-1-chat/canvas/open-request.md) | canvas.open-request | action | draft | 4 | 3 | 2 |
-| [Open a template beside the conversation](part-1-chat/canvas/open-template.md) | canvas.open-template | action | draft | 6 | 0 | 0 |
+| [Open a template beside the conversation](part-1-chat/canvas/open-template.md) | canvas.open-template | action | draft | 7 | 0 | 0 |
 | [Press a clause chip, or View playbook clause, to open the clause a claim rests on](part-1-chat/canvas/open-the-clause-a-chip-cites.md) | canvas.open-the-clause-a-chip-cites | action | draft | 3 | 1 | 0 |
 | [Put the canvas full screen, or beside the conversation again](part-1-chat/canvas/set-expanded.md) | canvas.set-expanded | action | draft | 5 | 0 | 1 |
 | [Read an older version in the canvas](part-1-chat/canvas/set-version.md) | canvas.set-version | action | draft | 7 | 2 | 0 |
@@ -222,7 +222,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Delete a template, after a dialog, with Undo](part-3-templates/legal-template/delete.md) | legal-template.delete | action | draft | 8 | 0 | 4 |
 | [Ask the questions a described template needs](part-3-templates/legal-template/describe-ask-the-questions.md) | legal-template.describe-ask-the-questions | action | draft | 6 | 0 | 0 |
 | [Choose what a described template is based on, and draft it](part-3-templates/legal-template/describe-base-and-draft.md) | legal-template.describe-base-and-draft | action | draft | 12 | 0 | 1 |
-| [Name a described template, and use the files attached to it](part-3-templates/legal-template/describe-name-and-use-files.md) | legal-template.describe-name-and-use-files | action | draft | 10 | 0 | 1 |
+| [Name a described template, and use the files attached to it](part-3-templates/legal-template/describe-name-and-use-files.md) | legal-template.describe-name-and-use-files | action | draft | 11 | 0 | 1 |
 | [Read a Describe ask: its kind, its language and its files](part-3-templates/legal-template/describe-read-the-ask.md) | legal-template.describe-read-the-ask | action | draft | 10 | 0 | 1 |
 | [Run Describe's six steps, and work out its case](part-3-templates/legal-template/describe-run-the-steps.md) | legal-template.describe-run-the-steps | action | draft | 7 | 0 | 1 |
 | [Use Describe's question sets, and what their answers set](part-3-templates/legal-template/describe-use-the-question-sets.md) | legal-template.describe-use-the-question-sets | action | draft | 7 | 0 | 0 |
@@ -393,7 +393,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Download and delete](part-6-vault/feature-repository-download-and-delete.md) | feat.repository-download-and-delete | feature | draft | 0 | 0 | 1 |
 | [Find a signed document](part-6-vault/feature-repository-list.md) | feat.repository-list | feature | draft | 0 | 0 | 1 |
 | [Repository document sources](part-6-vault/kinds-legal-repository-source.md) | kind.legal-repository-source | kinds | draft | 0 | 0 | 0 |
-| [Repository document types](part-6-vault/kinds-legal-repository-type.md) | kind.legal-repository-type | kinds | draft | 0 | 0 | 0 |
+| [Repository document types](part-6-vault/kinds-legal-repository-type.md) | kind.legal-repository-type | kinds | draft | 0 | 0 | 1 |
 | [Counterparty name](part-6-vault/legal-counterparty-name/00-about.md) | legal-counterparty-name | thing | removed | 5 | 0 | 2 |
 | [Put a new counterparty name in the stored list](part-6-vault/legal-counterparty-name/add.md) | legal-counterparty-name.add | action | removed | 6 | 0 | 5 |
 | [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 72 | 3 | 54 |
@@ -1312,6 +1312,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [An editor on the chat may change the draft template as well as use it, a contributor may only use it, and publishing stays the maker's](decisions/dec.2026-12-02.an-editor-on-the-chat-may-edit-the-draft-template.md) | dec.2026-12-02.an-editor-on-the-chat-may-edit-the-draft-template | decision | agreed | 0 | 0 | 0 |
 | [Anyone who can open what a chat job needs may run it, and no job has a gate of its own](decisions/dec.2026-12-02.any-signed-in-person-may-run-a-chat-job.md) | dec.2026-12-02.any-signed-in-person-may-run-a-chat-job | decision | agreed | 0 | 0 | 0 |
 | [Columns move only by dragging their header](decisions/dec.2026-12-02.columns-move-only-by-dragging.md) | dec.2026-12-02.columns-move-only-by-dragging | decision | agreed | 0 | 0 | 0 |
+| [Contract types show their full names, in the Repository and Templates alike](decisions/dec.2026-12-02.contract-type-labels-are-the-full-names.md) | dec.2026-12-02.contract-type-labels-are-the-full-names | decision | agreed | 0 | 0 | 0 |
 | [Created by is the legal admin who last set the plugin up or re-authorized it, and their name is kept after they leave](decisions/dec.2026-12-02.created-by-is-kept.md) | dec.2026-12-02.created-by-is-kept | decision | agreed | 0 | 0 | 0 |
 | [The digest time is one of the 24 whole hours, 9:00 AM until a person picks](decisions/dec.2026-12-02.digest-times-are-hourly.md) | dec.2026-12-02.digest-times-are-hourly | decision | agreed | 0 | 0 | 0 |
 | [Disconnect stops Clavia hearing and posting; Re-authorize starts fresh, and nothing is replayed](decisions/dec.2026-12-02.disconnect-stops-and-nothing-is-replayed.md) | dec.2026-12-02.disconnect-stops-and-nothing-is-replayed | decision | agreed | 0 | 0 | 0 |
@@ -1355,6 +1356,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The status view falls back when the row it names has gone, and the toolbar's icon buttons take the prototype's padding](decisions/dec.2026-12-02.the-status-view-falls-back-and-the-toolbar-icons-take-the-prototypes-padding.md) | dec.2026-12-02.the-status-view-falls-back-and-the-toolbar-icons-take-the-prototypes-padding | decision | agreed | 0 | 0 | 0 |
 | [The note offered after a summary of every open request is drafted and never sent](decisions/dec.2026-12-02.the-summary-note-is-drafted-and-never-sent.md) | dec.2026-12-02.the-summary-note-is-drafted-and-never-sent | decision | agreed | 0 | 0 | 0 |
 | [In a Teams 1:1 chat, the request-created card ends with a short line saying to use Reply on it](decisions/dec.2026-12-02.the-teams-card-says-to-use-reply-in-a-1-1-chat.md) | dec.2026-12-02.the-teams-card-says-to-use-reply-in-a-1-1-chat | decision | agreed | 0 | 0 | 0 |
+| [A template chat's header opens its template again, as a playbook chat's header does](decisions/dec.2026-12-02.the-template-chats-header-opens-its-template.md) | dec.2026-12-02.the-template-chats-header-opens-its-template | decision | agreed | 0 | 0 | 0 |
+| [The three template Add menus draw the SharePoint row greyed, reading "SharePoint isn't available", while its connection is being read or its state could not be read](decisions/dec.2026-12-02.the-three-template-add-menus-grey-the-sharepoint-row-while-its-connection-is-read.md) | dec.2026-12-02.the-three-template-add-menus-grey-the-sharepoint-row-while-its-connection-is-read | decision | agreed | 0 | 0 | 0 |
 | [Versions keeps newest first and draws no Draft row, and every date on the template page reads DD Mon YYYY](decisions/dec.2026-12-02.the-versions-list-shows-no-draft-and-dates-carry-a-leading-zero.md) | dec.2026-12-02.the-versions-list-shows-no-draft-and-dates-carry-a-leading-zero | decision | agreed | 0 | 0 | 0 |
 | [The ways documents came in are kept on the table, for the Source column](decisions/dec.2026-12-02.the-ways-in-are-kept-on-the-table.md) | dec.2026-12-02.the-ways-in-are-kept-on-the-table | decision | agreed | 0 | 0 | 0 |
 | [Three switches for how people reach Clavia in Slack and Teams, with any number of dedicated channels](decisions/dec.2026-12-02.three-ways-to-reach-clavia.md) | dec.2026-12-02.three-ways-to-reach-clavia | decision | agreed | 0 | 0 | 0 |

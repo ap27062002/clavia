@@ -79,7 +79,7 @@ describe('what Groups answers', () => {
     expect(page.groups[0]).toMatchObject({ kind: 'counterparty', value: 'Lumen Analytics Ltd', count: 17 })
     expect(page.groups[0]!.docIds).toHaveLength(17)
     expect(page.groups[0]!.shown).toHaveLength(3)
-    expect(page.groups[1]).toMatchObject({ kind: 'type', value: 'mutual_nda', label: 'Mutual NDA' })
+    expect(page.groups[1]).toMatchObject({ kind: 'type', value: 'mutual_nda', label: 'Mutual Non-Disclosure Agreement' })
     expect(page.cursor).toBe('')
   })
 
