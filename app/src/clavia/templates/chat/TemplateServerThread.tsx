@@ -12,7 +12,7 @@
 //     draw as ours. When a reply ends the conversation is read back (the copilot does not hand its messages out) and
 //     the card that waits is drawn over the box with the components the canned flow drew (GroupingCard, BlanksCard).
 //     Build these and Use it are the person's answers, sent as messages (screen.template-grouping-card); Apply calls
-//     Change `apply-placeholders` itself, as the backend's contract has it, and the card folds.
+//     Change `apply-placeholders` itself, as the backend's contract has it, and the card goes, leaving no line (LB-2138).
 //   * BESIDE THE CHAT. A chat opened by Edit with Chat keeps the route's template beside it, and the cards read back
 //     from its history never switch it (LB-1994, chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside).
 //     A reply of this visit that made templates opens the first of them beside the chat; a flow chat reopened from
@@ -50,7 +50,6 @@ import { templateOf, templateReadQuery, useTemplatePage } from '@/clavia/templat
 import GroupingCard from '@/clavia/templates/chat/GroupingCard'
 import { applyPlaceholders, chatOfRoute, openedFromServer, runtimeContextOf, saveTemplateChat, type FirstMessage } from '@/clavia/templates/chat/serverChat'
 import {
-  appliedLine,
   blanksGroupOf,
   chatTemplatesOf,
   groupingAnswer,
@@ -391,7 +390,6 @@ function ServerCards({
   const [everRead, setEverRead] = useState<ReadMessage[]>([])
   // the cards Apply used before the conversation was read again
   const [applied, setApplied] = useState<ReadonlySet<string>>(() => new Set())
-  const [folded, setFolded] = useState<{ line: string; groups: BlanksGroup[] }>()
   const [applying, setApplying] = useState(false)
   // a grouping card answered here: it takes no second press while the answer goes (the reply hides it, then a read)
   const [answered, setAnswered] = useState<string>()
@@ -521,7 +519,7 @@ function ServerCards({
           onMade(done.key)
         }
       }
-      setFolded({ line: appliedLine(groups), groups })
+      // the card goes, leaving no "Applied" line in the chat (LB-2138, conv.template-drafting.r.after-apply-the-card-leaves-no-line)
       // the server posts a card for each template made: read the conversation so they show
       setAgain((n) => n + 1)
     } catch (e) {
@@ -550,22 +548,7 @@ function ServerCards({
         onBringBack={(file) => say(groupingAnswer({ bringBack: shown.leftOut.find((x) => x.file === file)?.bringBack, file }))}
       />
     )
-  } else if (folded)
-    card = (
-      <details className="tb tb-fold">
-        <summary className="tb-fold-t">{folded.line}</summary>
-        <ul className="tb-fold-rows">
-          {folded.groups.flatMap((grp) =>
-            grp.rows.map((r) => (
-              <li key={`${grp.id}-${r.id}`} className={r.ticked ? '' : 'is-off'}>
-                <span className="tb-vt">{r.value}</span>
-                <span className="tb-ph">{r.name}</span>
-              </li>
-            )),
-          )}
-        </ul>
-      </details>
-    )
+  }
   return (
     <>
       {cards}

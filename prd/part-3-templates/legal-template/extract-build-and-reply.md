@@ -50,23 +50,23 @@ sources:
   - pm:answers.md "on reconnecting, the chat reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again"
 ```
 
-#### legal-template.extract-build-and-reply.r.how-extract-names-a-template · How Extract names a template
-**When** Extract names a template, **the system shall** use the contract type ("Master Services Agreement"), or the other party's role when that is clearer ("Supplier Agreement"), and add the jurisdiction or the language when two templates would otherwise share a name ("MSA (Delaware)"); a name another Published template already has gets a number (conv.template-drafting.r.a-taken-name-gets-a-number).
+#### legal-template.extract-build-and-reply.r.how-extract-names-a-template · How Extract names a template: its type and "Template"
+**When** Extract names a template, **the system shall** name it by its type, the type's short name followed by "Template", as every flow does (conv.template-drafting.r.how-the-name-is-set): **MSA Template**, with no other party's role, jurisdiction or language added. Two templates of one type from one Extract are **MSA Template** and **MSA Template (2)**, since the first is made before the second. Only a template filed under Other is named by the kind of contract read ("Supply Agreement"), or by the other party's role when that is clearer ("Supplier Agreement"). A name already taken gets a number (conv.template-drafting.r.a-taken-name-gets-a-number).
 
 ```rule
 id: legal-template.extract-build-and-reply.r.how-extract-names-a-template
 ears: event
-uses: [legal-template.f.title]
+uses: [legal-template.f.title, legal-template.f.type, conv.template-drafting.r.how-the-name-is-set]
 cases: [same-time]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.new-templates-are-named-by-type
 questions: []
 examples: [legal-template.extract-check-the-contracts.x.four-msas, legal-template.extract-build-and-reply.x.two-msas-two-laws]
 sources:
-  - pm:request-2026-11-26-templates.md "Master Services Agreement"
+  - pm:request-2026-12-03-templates-named-by-type.md "A new template is named by its agreement type and the word Template, for example Mutual NDA Template."
+  - pm:request-2026-12-03-templates-named-by-type.md "Upload and Extract name it the same way."
   - pm:request-2026-11-26-templates.md "with the other party's role when that is clearer"
-  - pm:request-2026-11-26-templates.md "and the jurisdiction or language when two templates would otherwise share a name"
 ```
 
 #### legal-template.extract-build-and-reply.r.wording-per-clause-and-what-is-removed · Wording clause by clause, by the chosen rule; signatures and envelope ids removed
@@ -175,8 +175,8 @@ given:
   - Grace's signed MSAs are under Delaware law and under English law
 when: Extract builds the two templates
 then:
-  - they are named "MSA (Delaware)" and "MSA (England and Wales)"; a name already taken would get "(2)"
-  - read back: the Templates list after a reload shows both names
+  - they are named "MSA Template" and "MSA Template (2)", with no law in either name; if "MSA Template" were already taken they would be "MSA Template (2)" and "MSA Template (3)"
+  - read back: the Templates list after a reload shows both names, each with its own Jurisdiction
 proof: none
 ```
 

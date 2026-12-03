@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 43. Actions: 407. Rules: 3732 (conflict 5, decided 3039, removed 303, today 205, unknown 180). Ripple rows: 395. Part-way rows: 97. Questions: 1791.
+Things: 43. Actions: 407. Rules: 3732 (conflict 5, decided 3040, removed 303, today 204, unknown 180). Ripple rows: 395. Part-way rows: 97. Questions: 1791.
 
 ## Per part
 

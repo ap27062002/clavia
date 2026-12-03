@@ -1135,8 +1135,8 @@
       "feature": "feat.template-upload",
       "screen": "screen.template-blanks-card",
       "state": "transition",
-      "title": "After Apply the person's message reads 'Placeholders: N applied, M kept as written' and the card folds and reopens to read only",
-      "description": "The fold is how the lawyer sees what was decided; a card that stays open invites a second Apply.",
+      "title": "After Apply the person's message reads 'Placeholders: N applied, M kept as written' and the card leaves no Applied line in the chat",
+      "description": "The card must go once applied, leaving no Applied line; a card that stays open invites a second Apply.",
       "actor": "actor.lawyer",
       "preconditions": [
         "signed in as a Legal Senior (actor.lawyer)",
@@ -1146,25 +1146,24 @@
         "upload the file and wait for the blanks card",
         "press Apply",
         "read the chat",
-        "press the folded card",
-        "read it"
+                "reload the chat"
       ],
       "expected": [
         "screen: a message from the person reads 'Placeholders: 4 applied, 1 kept as written'",
-        "screen: the card shows folded as 'Applied 4 placeholders · 1 kept as written'",
-        "screen: pressing it opens the rows to read, with no tick box or Apply that can be used",
-        "fail if: the card stays open, the counts differ, or the reopened card can be applied again"
+        "screen: the card is gone, and no line starting 'Applied' shows above the box",
+        "screen: after the reload no 'Applied' line shows either, and the template beside the chat has its 4 placeholders",
+        "fail if: the card stays open, the counts differ, or an 'Applied N placeholders' line shows before or after the reload"
       ],
       "oracle": [
         {
           "kind": "conv",
-          "ref": "conv.template-drafting.r.after-apply-the-card-folds",
-          "quote": "fold the card to \"Applied N placeholders · M kept as written\""
+          "ref": "conv.template-drafting.r.after-apply-the-card-leaves-no-line",
+          "quote": "take the card away without leaving anything of it in the chat"
         },
         {
           "kind": "book",
           "ref": "screen.template-blanks-card.reopen",
-          "quote": "opens the folded card to read; nothing changes"
+          "quote": "none: removed by Atlas LB-2138"
         }
       ],
       "covers_proof": [],
@@ -1543,7 +1542,7 @@
         "reload the new template's Fields tab"
       ],
       "expected": [
-        "screen: the person's message reads 'Placeholders: N applied, M kept as written' and the card folds to 'Applied N placeholders · M kept as written', with N and M as noted",
+        "screen: the person's message reads 'Placeholders: N applied, M kept as written' with N and M as noted, and no 'Applied' line is left in the chat",
         "screen: the reply begins 'Made QA test only - template-upload - lg as a draft.'",
         "screen: the Fields tab lists exactly the N noted placeholder names",
         "fail if: Clavia asks again, nothing is made, or N, M or the field names differ from the card"
@@ -1556,8 +1555,8 @@
         },
         {
           "kind": "conv",
-          "ref": "conv.template-drafting.r.after-apply-the-card-folds",
-          "quote": "Applied N placeholders · M kept as written"
+          "ref": "conv.template-drafting.r.after-apply-the-card-leaves-no-line",
+          "quote": "Placeholders: N applied, M kept as written"
         }
       ],
       "covers_proof": [],

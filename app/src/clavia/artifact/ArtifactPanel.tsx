@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import ArtifactViewer from '@/clavia/artifact/ArtifactViewer'
-import { SPLIT_W, dragSplit } from '@/clavia/shared/splitDrag'
+import { SPLIT_W, canvasWidthStyle, clampCanvasWidth, dragSplit } from '@/clavia/shared/splitDrag'
 
 /** The panel in the main grid, and the split before it that resizes it. */
 export default function ArtifactPanel() {
@@ -23,11 +23,19 @@ export default function ArtifactPanel() {
   const drag = (e: React.PointerEvent<HTMLDivElement>) => {
     const main = e.currentTarget.closest<HTMLElement>('.main')
     if (!main) return
+    // with the chat's Comments open, their column sits right of the canvas and is not part of the room the two share
+    const comments = main.dataset.comments === 'open' ? main.querySelector<HTMLElement>(':scope > .cc-panel') : null
     dragSplit(e, main, {
-      move: (w) => main.style.setProperty('--artifact-w', `${w}px`),
+      // the same clamp(...) the kept width writes (Shell), so a drag ending on the kept width, which re-renders
+      // nothing, does not leave a bare pixel width behind for a later resize to escape the shares (LB-2135)
+      move: (w) => main.style.setProperty('--artifact-w', canvasWidthStyle(w)),
       end: (w) => setWidth(w),
-      // the split is a 7px column of its own, so the conversation keeps 360 beside it (LB-1410)
+      // the split is a 7px column of its own, taken out of the room the two share (LB-1410)
       gutter: SPLIT_W,
+      trail: comments ? comments.getBoundingClientRect().width : 0,
+      // the canvas takes 50% to 70% of that room and the chat the rest, 50% to 30%
+      // (canvas.set-width.r.neither-side-may-be-squeezed-away, LB-2135)
+      clamp: clampCanvasWidth,
     })
   }
 

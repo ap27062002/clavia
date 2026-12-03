@@ -236,7 +236,7 @@ then:
   - step 2, the plan, which no message shows: In: Services · Fees · Payment · Term — your India, US and UK MSAs, the same in all three; Liability cap — changed for Germany: kept at 12 months of fees, carve-outs added under the German Civil Code § 309, read 26 Nov 2026; Indemnity — changed for Germany: rewritten in German practice, 4 market German MSAs read. Left out: Stamp duty — Indian law only; Third-party rights exclusion — a UK statute. To decide: Base template · Courts or arbitration · Language · Our German entity. Every section Clavia looked at has one of the three statuses; Clavia says one line on what it read, then the cards
   - step 3, the question cards: Base it on (your UK MSA, Recommended: closest in style and in how liability is written · your US MSA · your India MSA) · Courts or arbitration · Language (German · English · Both, side by side) · Our entity in Germany (a field, or a name you give); the base is asked on this card, listing every published MSA, not on the Basis card; the other cards ask what the German law Clavia read leaves open, each with Clavia's suggestion
   - Grace picks the UK MSA, German courts in Munich, and German and English side by side, and leaves the entity as a field; the reply is conv.template-drafting.x.the-reply-after-drafting-an-msa-for-germany
-  - one new template is made, named "MSA (Germany)", a Draft at v1 owned by Grace, and opens beside the chat
+  - one new template is made, named "MSA Template", with no country in the name, a Draft at v1 owned by Grace, and opens beside the chat
   - read back: after a reload the Templates list holds the new German MSA as a Draft at v1, and the UK, US and India MSAs still show their published versions with no unpublished changes
 proof: none
 ```

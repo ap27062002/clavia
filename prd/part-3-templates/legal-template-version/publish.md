@@ -374,7 +374,7 @@ given:
 when: Roger publishes
 then:
   - the box reads "Publish v7", and v7 is made from the draft with Roger's sentence and put in use
-  - v6 stays in Versions ▸, marked as made by Clavia, never in use
+  - v6 stays in Versions ▸, made by Clavia, never in use
   - read back: Roger reloads; Details reads "v7", and Intake offers it from v7
 proof: none
 ```

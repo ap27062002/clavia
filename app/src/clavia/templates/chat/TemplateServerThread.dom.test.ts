@@ -2,7 +2,7 @@
 // LB-1556: a Templates flow's chat is Clavia's on the server. The copilot is faked: what is checked is what this
 // screen owns — the runtime context naming the flow, the first message going once with its files attached, the cards
 // read back from the conversation drawn with the app's own card components, Build these sent as the person's answer,
-// and Apply calling Change apply-placeholders, folding the card and opening the Draft beside the chat.
+// and Apply calling Change apply-placeholders, taking the card away with no line left and opening the Draft beside the chat.
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -264,6 +264,8 @@ describe('TemplateServerThread (LB-1556)', () => {
     expect(shared.sent).toEqual([])
     expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-made' } })
     expect(host.querySelector('.tb')).toBeNull()
+    // and no "Applied N placeholders" line (LB-2138)
+    expect(host.textContent).not.toContain('Applied')
   })
 
   it('a flow chat reopened from History draws the card that still waits', async () => {
@@ -282,7 +284,9 @@ describe('TemplateServerThread (LB-1556)', () => {
     expect(shared.sent).toEqual([])
   })
 
-  it('the placeholders card shows the file’s values; Apply calls Change, folds the card and opens the Draft beside', async () => {
+  // LB-2138 (conv.template-drafting.r.after-apply-the-card-leaves-no-line): after Apply the card goes away and leaves no
+  // folded "Applied N placeholders" line above the box
+  it('the placeholders card shows the file’s values; Apply calls Change, leaves no Applied line and opens the Draft beside', async () => {
     shared.chatId = 'case-1'
     shared.messages = [PLACEHOLDERS]
     await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-1' }, 'tpl-ses-upload')
@@ -298,9 +302,22 @@ describe('TemplateServerThread (LB-1556)', () => {
         caseId: 'case-1',
       },
     ])
-    expect(host.querySelector('.tb-fold-t')?.textContent).toBe('Applied 1 placeholder · 1 kept as written')
+    expect(host.querySelector('.tb')).toBeNull()
+    expect(host.querySelector('details')).toBeNull()
+    expect(host.textContent).not.toContain('Applied')
     expect(button('Apply 1 Placeholder')).toBeUndefined()
     expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-new' } })
+  })
+
+  // LB-2139 (conv.template-drafting.r.how-the-name-is-set): Apply makes the new template under its type and "Template";
+  // the server adds the number a taken name gets
+  it('Apply names a new template by its type and "Template", not the file', async () => {
+    shared.chatId = 'case-12'
+    shared.messages = [card(10, 'Acme NDA', { kind: 'placeholders', artifactId: 'doc_1', rows: ROWS, target: { mode: 'new', draftName: 'Acme NDA', type: 'mutual_nda' } })]
+    await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-12' }, 'tpl-ses-upload')
+    await act(async () => button('Apply 1 Placeholder')!.click())
+    expect(shared.calls).toHaveLength(1)
+    expect(shared.calls[0]).toMatchObject({ op: 'apply-placeholders', target: { mode: 'new', draftName: 'Mutual NDA Template', type: 'mutual_nda' } })
   })
 
   // QA, 1 Dec: the chat is known from the start, the first read lands before the card is posted (it answered no

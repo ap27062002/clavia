@@ -1014,8 +1014,8 @@
       "feature": "feat.template-extract",
       "screen": "screen.template-blanks-card",
       "state": "transition",
-      "title": "Apply in Extract posts 'Placeholders: N applied, M kept as written' and folds the card to 'Applied N placeholders · M kept as written', which opens again to read",
-      "description": "The folded card is the record of what became a blank. If it vanishes or stays open and live, a second Apply could follow.",
+      "title": "Apply in Extract posts 'Placeholders: N applied, M kept as written' and leaves no Applied line in the chat",
+      "description": "The card must go once applied, leaving no Applied line; a card that stays open and live invites a second Apply.",
       "actor": "actor.lawyer",
       "preconditions": [
         "signed in as a Legal Senior (actor.lawyer)",
@@ -1024,23 +1024,23 @@
       "steps": [
         "press 'Apply 7 Placeholders'",
         "read the chat",
-        "press the folded card"
+        "reload the chat"
       ],
       "expected": [
         "screen: a person's message reads exactly 'Placeholders: 7 applied, 4 kept as written'",
-        "screen: the card is folded to 'Applied 7 placeholders · 4 kept as written'",
-        "screen: pressing it shows the rows again with no Apply button live",
-        "fail if: the card stays open with Apply enabled, the numbers differ from the ticks, or the folded card cannot be opened"
+        "screen: the card is gone, and no line starting 'Applied' shows above the box",
+        "screen: after the reload no 'Applied' line shows either, and the template beside the chat has its 7 placeholders",
+        "fail if: the card stays open with Apply enabled, the numbers differ from the ticks, or an 'Applied' line shows before or after the reload"
       ],
       "oracle": [
         {
           "kind": "conv",
-          "ref": "conv.template-drafting.r.after-apply-the-card-folds",
-          "quote": "Applied N placeholders · M kept as written"
+          "ref": "conv.template-drafting.r.after-apply-the-card-leaves-no-line",
+          "quote": "take the card away without leaving anything of it in the chat"
         },
         {
           "kind": "conv",
-          "ref": "conv.template-drafting.r.after-apply-the-card-folds",
+          "ref": "conv.template-drafting.r.after-apply-the-card-leaves-no-line",
           "quote": "Placeholders: N applied, M kept as written"
         }
       ],
@@ -1440,7 +1440,7 @@
         "wait for the reply"
       ],
       "expected": [
-        "screen: the card folds to 'Applied N placeholders · M kept as written' with N the ticked rows",
+        "screen: the card goes away, and no 'Applied' line is left in the chat",
         "screen: the reply starts 'Built ' and a template card follows",
         "fail if: Clavia answers 'Untick or rename them in the list above' or builds nothing"
       ],

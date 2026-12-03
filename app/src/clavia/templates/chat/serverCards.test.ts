@@ -2,7 +2,7 @@
 // from the conversation and turned into the props of the cards the app draws. The messages below are shaped as the
 // card automation's `previewDetails` (canvas legal_template, props {fileName, pageInputs}).
 import { describe, expect, it } from 'vitest'
-import { ANSWERING_MS, ANSWERING_TRIES, SETTLE_MS, appliedLine, applyRowsOf, blanksGroupOf, chatTemplatesOf, groupingAnswer, groupingCardOf, MADE_CARD_SUB, madeCardsOf, mergeMessages, OLDER_PAGES, readAgainIn, readOlderPages, serverCardsOf, toOpenBeside, waitingOf, type ReadMessage } from '@/clavia/templates/chat/serverCards'
+import { ANSWERING_MS, ANSWERING_TRIES, SETTLE_MS, applyRowsOf, applyTargetOf, blanksGroupOf, chatTemplatesOf, groupingAnswer, groupingCardOf, MADE_CARD_SUB, madeCardsOf, mergeMessages, OLDER_PAGES, readAgainIn, readOlderPages, serverCardsOf, toOpenBeside, waitingOf, type ReadMessage } from '@/clavia/templates/chat/serverCards'
 import { chatOfRoute, editServerChatId, filesToSend, firstText, runtimeContextOf, serverChatId } from '@/clavia/templates/chat/serverChat'
 
 const card = (at: number, fileName: string, pageInputs: Record<string, unknown>, id = `m${at}`): ReadMessage => ({
@@ -97,6 +97,65 @@ describe('blanksGroupOf: a placeholders card as the blanks card draws it', () =>
   })
 })
 
+// LB-2139 (conv.template-drafting.r.how-the-name-is-set): a new template is named by its type's short name and
+// "Template"; a taken name gets its number on the server (uniqueName). Other, an unknown type and a new version keep the
+// name the server gave.
+const typed = (at: number, artifactId: string, target: Record<string, unknown>) =>
+  card(at, 'Acme MSA v3', { kind: 'placeholders', artifactId, rows: ROWS, target: { mode: 'new', draftName: 'Acme MSA v3', ...target } })
+
+describe('a new template is named by its type (LB-2139)', () => {
+  const one = (m: ReadMessage) => {
+    const c = serverCardsOf([m])[0]!
+    if (c.kind !== 'placeholders') throw new Error('kind')
+    return c
+  }
+  it('the blanks card heads its group with the type and "Template", and Apply sends that name', () => {
+    const c = one(typed(10, 'doc_1', { type: 'msa' }))
+    expect(blanksGroupOf(c).template).toBe('MSA Template')
+    expect(applyTargetOf(c)).toEqual({ mode: 'new', draftName: 'MSA Template', type: 'msa' })
+  })
+  it('every known type has its short name', () => {
+    const names = ['mutual_nda', 'one_way_nda', 'msa', 'dpa', 'sow', 'order_form', 'notice_of_non_renewal'].map((type) => applyTargetOf(one(typed(10, 'doc_1', { type }))).draftName)
+    expect(names).toEqual(['Mutual NDA Template', 'One-way NDA Template', 'MSA Template', 'DPA Template', 'SoW Template', 'Order Form Template', 'Notice of Non-renewal Template'])
+  })
+  it('Other, an unknown type or no type keeps the name the server gave', () => {
+    for (const type of ['other', 'tenancy', undefined]) {
+      const c = one(typed(10, 'doc_1', type ? { type } : {}))
+      expect(blanksGroupOf(c).template).toBe('Acme MSA v3')
+      expect(applyTargetOf(c).draftName).toBe('Acme MSA v3')
+    }
+  })
+  it('a new version of a kept template keeps its name, and its card keeps its own heading', () => {
+    const c = one(typed(10, 'doc_1', { mode: 'version', type: 'msa', templateKey: 'tpl-k', templateName: 'Services MSA', draftName: 'Services MSA draft' }))
+    // Apply sends the target back as the server gave it: no type name over a kept template's
+    expect(applyTargetOf(c)).toEqual({ mode: 'version', type: 'msa', templateKey: 'tpl-k', templateName: 'Services MSA', draftName: 'Services MSA draft' })
+    // the blanks card is headed by the card's title, as before LB-2139, not by the target's draftName
+    expect(blanksGroupOf(c).template).toBe('Acme MSA v3')
+  })
+  it('Other heads the card with its title, and Apply sends the draftName the server gave', () => {
+    const c = one(typed(10, 'doc_1', { type: 'other', draftName: 'Reseller Agreement' }))
+    expect(blanksGroupOf(c).template).toBe('Acme MSA v3')
+    expect(applyTargetOf(c).draftName).toBe('Reseller Agreement')
+  })
+  it('the grouping card names each template by its type; an Other one keeps its name', () => {
+    const [c] = serverCardsOf([
+      card(10, 'Build these', {
+        kind: 'grouping',
+        mode: 'upload',
+        message: "I'd make 3 templates from these 3 files:",
+        groups: [
+          { name: 'Acme MSA (US)', type: 'msa', typeLabel: 'MSA', files: ['Acme MSA (US).docx'] },
+          { name: 'Acme MSA (UK)', type: 'msa', typeLabel: 'MSA', files: ['Acme MSA (UK).docx'] },
+          { name: 'Reseller Agreement', type: 'other', typeLabel: 'Other', files: ['Reseller Agreement.docx'] },
+        ],
+        leftOut: [],
+      }),
+    ])
+    if (c?.kind !== 'grouping') throw new Error('kind')
+    expect(groupingCardOf(c).groups.map((g) => g.name)).toEqual(['MSA Template', 'MSA Template', 'Reseller Agreement'])
+  })
+})
+
 describe('applyRowsOf: what Apply sends back', () => {
   it('each proposed row as proposed, with the person’s name and tick; an added row finds the words typed', () => {
     const c = serverCardsOf([placeholders(10)])[0]!
@@ -117,18 +176,6 @@ describe('applyRowsOf: what Apply sends back', () => {
     if (c.kind !== 'placeholders') throw new Error('kind')
     const g = blanksGroupOf(c)
     expect(applyRowsOf(c, { ...g, rows: [{ ...g.rows[0]!, name: '  ' }] })[0]!.name).toBe('Counterparty')
-  })
-})
-
-describe('appliedLine: the folded card', () => {
-  it('says how many were applied and how many kept as written', () => {
-    expect(
-      appliedLine([
-        { id: 'a', template: 'A', rows: [{ id: '1', value: 'x', name: 'X', ticked: true }, { id: '2', value: 'y', name: 'Y', ticked: false }] },
-        { id: 'b', template: 'B', rows: [{ id: '1', value: 'z', name: 'Z', ticked: true }] },
-      ]),
-    ).toBe('Applied 2 placeholders · 1 kept as written')
-    expect(appliedLine([{ id: 'a', template: 'A', rows: [{ id: '1', value: 'x', name: 'X', ticked: true }] }])).toBe('Applied 1 placeholder · 0 kept as written')
   })
 })
 

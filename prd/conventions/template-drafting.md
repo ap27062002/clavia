@@ -3,7 +3,7 @@ id: conv.template-drafting
 kind: conventions
 title: How Clavia drafts and changes a template, in every template flow
 status: draft
-old_ids: [conv.template-drafting.r.drafts-the-person-can-see-are-read -> conv.template-drafting.r.only-published-templates-are-read, conv.template-drafting.x.graces-own-draft-is-read -> conv.template-drafting.x.graces-own-draft-is-not-read, conv.template-drafting.r.the-plan-is-a-chat-message -> conv.template-drafting.r.the-plan-is-made-but-not-shown, conv.template-drafting.x.the-plan-message-for-a-mutual-nda -> conv.template-drafting.x.the-plan-behind-a-mutual-nda]
+old_ids: [conv.template-drafting.r.drafts-the-person-can-see-are-read -> conv.template-drafting.r.only-published-templates-are-read, conv.template-drafting.x.graces-own-draft-is-read -> conv.template-drafting.x.graces-own-draft-is-not-read, conv.template-drafting.r.the-plan-is-a-chat-message -> conv.template-drafting.r.the-plan-is-made-but-not-shown, conv.template-drafting.x.the-plan-message-for-a-mutual-nda -> conv.template-drafting.x.the-plan-behind-a-mutual-nda, conv.template-drafting.r.after-apply-the-card-folds -> conv.template-drafting.r.after-apply-the-card-leaves-no-line]
 ---
 
 # How Clavia drafts and changes a template, in every template flow
@@ -2364,22 +2364,22 @@ sources:
   - pm:request-2026-11-26-templates.md "Untick or rename them in the list above, then Apply. Or say “apply” and I'll use the list as it is."
 ```
 
-#### conv.template-drafting.r.after-apply-the-card-folds · After Apply, the card folds
-**When** the blanks card is applied, **the system shall** post the person's message "Placeholders: N applied, M kept as written", fold the card to "Applied N placeholders · M kept as written", and let it be reopened to read (screen.template-blanks-card.reopen).
+#### conv.template-drafting.r.after-apply-the-card-leaves-no-line · After Apply, the card leaves no line in the chat
+**When** the blanks card is applied, **the system shall** post the person's message "Placeholders: N applied, M kept as written" and take the card away without leaving anything of it in the chat: no folded "Applied N placeholders · M kept as written" line, then or when the chat is opened again from History; the template it made opens beside the chat with its placeholders (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside).
 
 ```rule
-id: conv.template-drafting.r.after-apply-the-card-folds
+id: conv.template-drafting.r.after-apply-the-card-leaves-no-line
 ears: event
-uses: [kind.template-card.blanks, screen.template-blanks-card.reopen]
+uses: [kind.template-card.blanks, screen.template-blanks-card.apply, conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.after-apply-the-blanks-card-leaves-no-line
 questions: []
-examples: [conv.template-drafting.x.blanks-card-other-words]
+examples: [conv.template-drafting.x.blanks-card-other-words, conv.template-drafting.x.no-applied-line-after-apply]
 sources:
   - pm:request-2026-11-26-templates.md "After Apply: the person's message "
-  - pm:request-2026-11-26-templates.md "and can be reopened to read."
+  - pm:request-2026-12-03-templates-no-applied-line.md "After Apply, the placeholders card does not leave a folded line in the chat. The template still opens"
 ```
 
 #### conv.template-drafting.r.a-ticked-row-is-an-ordinary-field · A ticked row becomes an ordinary field
@@ -2404,27 +2404,32 @@ The prototype's "suggested field" marks and its Keep All are not written (plan �
 
 ### How details are set
 
-#### conv.template-drafting.r.how-the-name-is-set · How Clavia names a new template
-**When** Clavia makes a template, **the system shall** name it by its flow: in Describe from the description (legal-template.describe-name-and-use-files.r.the-name-from-the-description); in Upload from the file's name, cleaned (legal-template.upload-group-and-name.r.how-upload-names-a-template); in Extract from the type, or the type plus the other party's role ("Supplier MSA") (legal-template.extract-build-and-reply.r.how-extract-names-a-template); a name already taken is numbered by conv.template-drafting.r.a-taken-name-gets-a-number.
+#### conv.template-drafting.r.how-the-name-is-set · How Clavia names a new template: its type, then "Template"
+**When** Clavia makes a new template in Describe, Upload or Extract, **the system shall** name it by the type it was given (conv.template-drafting.r.how-the-type-is-set): the type's short name followed by the word "Template", and nothing more, the same in every flow and for every template one Upload or Extract makes. The short names are Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form and Notice of Non-renewal ("Mutual NDA Template", "MSA Template"); no country, language, jurisdiction, side or other party's role is added. A template filed under Other keeps the name its flow gives it (legal-template.describe-name-and-use-files.r.the-name-from-the-description, legal-template.upload-group-and-name.r.how-upload-names-a-template, legal-template.extract-build-and-reply.r.how-extract-names-a-template). A name already taken is numbered by conv.template-drafting.r.a-taken-name-gets-a-number ("Mutual NDA Template (2)"). A new version of a template the company keeps keeps that template's name.
 
 ```rule
 id: conv.template-drafting.r.how-the-name-is-set
 ears: event
-uses: [legal-template.f.title, conv.template-drafting.r.a-taken-name-gets-a-number]
+uses: [legal-template.f.title, legal-template.f.type, kind.legal-repository-type, conv.template-drafting.r.how-the-type-is-set, conv.template-drafting.r.a-taken-name-gets-a-number]
 cases: []
 states: [legal-template.s.draft]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.new-templates-are-named-by-type
 questions: []
-examples: [conv.template-drafting.x.details-set-in-three-flows]
+examples: [conv.template-drafting.x.details-set-in-three-flows, conv.template-drafting.x.a-second-mutual-nda-from-clavia]
 sources:
-  - pm:request-2026-11-26-templates.md "From the description (§B7.6)"
-  - pm:request-2026-11-26-templates.md "The file's name, cleaned (§B8.3)"
-  - pm:request-2026-11-26-templates.md "The type, or the type plus the other party's role ("
+  - pm:request-2026-12-03-templates-named-by-type.md "A new template is named by its agreement type and the word Template, for example Mutual NDA Template."
+  - pm:request-2026-12-03-templates-named-by-type.md "The same in Describe, Upload and Extract."
+  - pm:request-2026-11-12-repository.md "Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal"
 ```
 
+Not built yet in every flow (gap rule-differs:conv.template-drafting.r.how-the-name-is-set.lb-2139): only a blanks
+card's Apply names a new template this way (fe:clavia/templates/chat/serverChat.ts "const target = applyTargetOf(card)").
+Describe's `create` and an apply the person types in the chat still take the name Clavia or the file gives until the
+backend half of Atlas LB-2139 is built.
+
 #### conv.template-drafting.r.a-taken-name-gets-a-number · A taken name gets a number
-**If** the name Clavia gives a new template is already a Published template's name (conv.template-drafting.r.what-counts-as-a-taken-name), **then the system shall** add the next free number after the name, in brackets, the same rule in every flow.
+**If** the name Clavia gives a new template is already taken (conv.template-drafting.r.what-counts-as-a-taken-name), **then the system shall** add the next free number after the name, in brackets ("Mutual NDA Template (2)", then "Mutual NDA Template (3)"), the same rule in every flow.
 
 ```rule
 id: conv.template-drafting.r.a-taken-name-gets-a-number
@@ -2433,10 +2438,11 @@ uses: [legal-template.f.title, conv.template-drafting.r.what-counts-as-a-taken-n
 cases: [bad-input]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.new-templates-are-named-by-type
 questions: []
 examples: [conv.template-drafting.x.a-second-mutual-nda-from-clavia, legal-template.take-a-new-version-from-a-file.x.ben-describes-a-mutual-nda-he-cannot-edit]
 sources:
+  - pm:request-2026-12-03-templates-named-by-type.md "that name is taken, a number is added, for example Mutual NDA Template (2)."
   - pm:request-2026-11-26-templates.md "When Clavia names a new template and the name is taken, it adds a number: "
   - pm:request-2026-11-26-templates.md "the same rule in every flow."
   - pm:request-2026-11-26-templates.md "A name already in use: "
@@ -2444,7 +2450,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.what-counts-as-a-taken-name · What counts as a taken name
-**While** Clavia checks whether a new template's name is taken, **the system shall** count only Published templates, as the Publish check does (legal-template.c.name-is-free): a Draft or Archived template's name is not taken.
+**While** Clavia checks whether a new template's name is taken, **the system shall** count every template that is not being deleted, of any status (Draft, Published or Archived), whether or not the person can open it, comparing names ignoring case and extra spaces: a second mutual NDA made while the first is still a Draft is "Mutual NDA Template (2)". The Publish check is not this check: it still refuses only a name another Published template holds (legal-template.c.name-is-free).
 
 ```rule
 id: conv.template-drafting.r.what-counts-as-a-taken-name
@@ -2454,12 +2460,12 @@ cases: []
 states: [legal-template.s.draft, legal-template.s.published, legal-template.s.archived]
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.new-templates-are-named-by-type
 questions: [q.legal-template-what-counts-as-a-taken-name]
 examples: [conv.template-drafting.x.a-second-mutual-nda-from-clavia]
 sources:
+  - pm:request-2026-12-03-templates-named-by-type.md "Make another the same way: it is named"
   - pm:request-2026-11-26-templates.md "If a template with that name exists: "
-  - pm:answers.md "(a) only published templates"
 ```
 
 #### conv.template-drafting.r.how-the-type-is-set · How Clavia sets the type
@@ -3743,13 +3749,13 @@ given:
   - clause 11 (indemnity) has no source and one point of German law on it could not be confirmed
 when: Clavia replies after drafting
 then:
-  - "Your **MSA (Germany)** is ready: 14 sections and 11 fields. It is based on your UK MSA v6, under German law, in German and English side by side."
+  - "Your **MSA Template** is ready: 14 sections and 11 fields. It is based on your UK MSA v6, under German law, in German and English side by side."
   - "**Built from your answers:** German courts in Munich · German and English side by side · liability cap of 12 months of fees."
   - "**Added beyond your answers:** the liability carve-outs German law requires — German Civil Code §§ 305–310 · the rest of the wording — your UK MSA v6, compared with your US and India MSAs and 4 market German MSAs read."
   - "**Left out:** stamp duty (Indian law only) · third-party rights exclusion (UK statute)."
   - "**Please check:** clause 11 (indemnity) — drafted by Clavia from market practice; I couldn't confirm one point of German law on it."
   - "It is a draft. Tell me what to change, and publish it when it reads right."
-  - then the card for "MSA (Germany)" and the suggestions
+  - then the card for "MSA Template" and the suggestions
   - the reply and the working steps show each section's origin, clause 11 as "Drafted by Clavia — check"
 proof: none
 ```
@@ -4098,7 +4104,7 @@ proof: none
 
 ```example
 id: conv.template-drafting.x.blanks-card-other-words
-rules: [conv.template-drafting.r.typed-apply-words-apply, conv.template-drafting.r.after-apply-the-card-folds, conv.template-drafting.r.a-ticked-row-is-an-ordinary-field]
+rules: [conv.template-drafting.r.typed-apply-words-apply, conv.template-drafting.r.after-apply-the-card-leaves-no-line, conv.template-drafting.r.a-ticked-row-is-an-ordinary-field]
 case: bad-input
 states: [legal-template.s.draft]
 given:
@@ -4107,9 +4113,24 @@ when: Grace types "use Client instead", then types "looks good"
 then:
   - to "use Client instead", Clavia says "Untick or rename them in the list above, then Apply. Or say “apply” and I'll use the list as it is." and nothing changes
   - "looks good" applies the list as it is; Grace's message reads "Placeholders: 7 applied, 2 kept as written"
-  - the card folds to "Applied 7 placeholders · 2 kept as written" and opens again to read
+  - the card goes away, and no "Applied 7 placeholders · 2 kept as written" line is left in the chat
   - the 7 are ordinary fields with no "suggested" mark and no Keep All; the 2 unticked stay as written
   - read back: open the template from the list; its Fields tab lists the 7
+proof: none
+```
+
+```example
+id: conv.template-drafting.x.no-applied-line-after-apply
+rules: [conv.template-drafting.r.after-apply-the-card-leaves-no-line]
+case: n/a: a rule of every template flow, not a case
+states: [legal-template.s.draft]
+given:
+  - in Grace's Upload chat, the blanks card for "Acme NDA.docx" shows 10 rows, 7 ticked
+when: Grace presses Apply 7 Placeholders
+then:
+  - the card goes away, and nothing of it stays above the box: no line starting "Applied", and nothing to open again
+  - the template it made opens beside the chat, its 7 placeholders in the wording and its Fields tab
+  - read back: Grace reloads the chat, and opens it again from History; no "Applied" line shows there either, and the template beside the chat still has its 7 placeholders
 proof: none
 ```
 
@@ -4126,25 +4147,25 @@ given:
   - in Extract, Grace extracts from three signed supplier agreements in French, governed by French law
 when: each template is made
 then:
-  - Describe gives Mutual NDA, type Mutual NDA, Language German, Jurisdiction Germany, Square brackets
-  - Upload gives Reseller Agreement, type Other (no contract type fits it at 50% or more), Language English, Jurisdiction England and Wales, Double braces
-  - Extract gives Supplier Agreement, Language French, Jurisdiction France, Square brackets
+  - Describe gives Mutual NDA Template, type Mutual NDA, Language German, Jurisdiction Germany, Square brackets; no language is added to the name
+  - Upload gives Reseller Agreement, type Other (no contract type fits it at 50% or more, so it keeps the file's cleaned name), Language English, Jurisdiction England and Wales, Double braces
+  - Extract gives Supplier Agreement, type Other (no contract type fits a supplier agreement, so it is named by the kind of contract read), Language French, Jurisdiction France, Square brackets
   - read back: the Templates list shows each with its type and language
 proof: none
 ```
 
 ```example
 id: conv.template-drafting.x.a-second-mutual-nda-from-clavia
-rules: [conv.template-drafting.r.a-taken-name-gets-a-number, conv.template-drafting.r.what-counts-as-a-taken-name]
+rules: [conv.template-drafting.r.how-the-name-is-set, conv.template-drafting.r.a-taken-name-gets-a-number, conv.template-drafting.r.what-counts-as-a-taken-name]
 case: bad-input
-states: [legal-template.s.published]
+states: [legal-template.s.draft, legal-template.s.archived]
 given:
-  - a Published template named "Mutual NDA" exists, and Roger has a Draft named "Partner NDA"
-when: Clavia makes another template it would name Mutual NDA, in any flow
+  - Grace described a mutual NDA, and Clavia made "Mutual NDA Template", still a Draft; Roger has an Archived "MSA Template" that Grace cannot open
+when: Grace describes another mutual NDA the same way, then uploads an MSA file in Upload
 then:
-  - it is named "Mutual NDA (2)"; a third would be "Mutual NDA (3)"
-  - a new template Clavia would name "Partner NDA" is named "Partner NDA", since a Draft's name is not taken
-  - read back: the Templates list after a reload shows "Mutual NDA (2)" and both "Partner NDA" templates
+  - the second mutual NDA is named "Mutual NDA Template (2)", since a Draft's name is taken; a third would be "Mutual NDA Template (3)"
+  - the MSA is named "MSA Template (2)", since an Archived template's name is taken too, even one Grace cannot open
+  - read back: the Templates list after a reload shows "Mutual NDA Template", "Mutual NDA Template (2)" and "MSA Template (2)"
 proof: none
 ```
 
@@ -4407,7 +4428,7 @@ door: two-way
 level: edge
 who: [product]
 status: answered
-answer: only Published templates, as at Publish — pm:answers.md "(a) only published templates". The PM's letter names the first option on the card, while the words name the second; the words are carried in. Decided by Hitansh Chandra, 2026-11-27
+answer: only Published templates, as at Publish — pm:answers.md "(a) only published templates". The PM's letter names the first option on the card, while the words name the second; the words are carried in. Decided by Hitansh Chandra, 2026-11-27. Superseded on 2026-12-03 by dec.2026-12-03.new-templates-are-named-by-type (Atlas LB-2139, Vinay Khatri): every template not being deleted counts, of any status, as the card's first option had it
 ```
 
 ```question

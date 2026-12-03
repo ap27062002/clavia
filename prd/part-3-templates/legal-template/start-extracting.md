@@ -217,8 +217,8 @@ given:
   - the dialog lists "scan_0042.pdf", a signed supplier MSA
 when: Grace renames it "Best supplier deal" and continues
 then:
-  - the template is named from the contract, "Supplier Agreement", not "Best supplier deal"
-  - read back: the Templates list after a reload shows "Supplier Agreement"
+  - the template is named by its type, "MSA Template" (conv.template-drafting.r.how-the-name-is-set), not "Best supplier deal"
+  - read back: the Templates list after a reload shows "MSA Template"
 proof: none
 ```
 
@@ -266,7 +266,7 @@ None: it writes nothing a person part way through could meet. What the run write
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template.start-extracting.t.first-message | screen.extract-contracts-dialog.continue-in-chat | Build a template from this signed contract. / Build templates from these N signed contracts. | the first message of the chat when no note was typed; the request gives no words for it, so these are the prototype's (proto:src/template-new.js "Build a template from this signed contract.") | legal-template.start-extracting.r.continue-in-chat-opens-a-chat | yes |
-| legal-template.start-extracting.t.taken-name | screen.template-grouping-card | <name> (2) | a template built from signed contracts whose name, type, role, jurisdiction or language added, is still a Published template's name is made with the next free number | conv.template-drafting.r.a-taken-name-gets-a-number | yes |
+| legal-template.start-extracting.t.taken-name | screen.template-grouping-card | <name> (2) | a template built from signed contracts whose name is already another template's name, of any status (conv.template-drafting.r.what-counts-as-a-taken-name), is made with the next free number | conv.template-drafting.r.a-taken-name-gets-a-number | yes |
 
 ## 8. Open questions
 

@@ -1459,9 +1459,9 @@ given:
   - Grace, a Legal Senior, describes a mutual NDA and Clavia drafts it
 when: Clavia's reply ends
 then:
-  - "Mutual NDA" is a Draft, v1, owned by Grace, and Versions ▸ lists v1, marked as made by Clavia
+  - "Mutual NDA Template" is a Draft, v1, owned by Grace, and Versions ▸ lists v1, which Clavia made
   - it opens beside the chat and is at the top of the list, highlighted
-  - read back: Grace reloads the Templates list; Mutual NDA's Version cell reads v1, and Intake offers it nowhere until it is published
+  - read back: Grace reloads the Templates list; Mutual NDA Template's Version cell reads v1, and Intake offers it nowhere until it is published
 proof: none
 ```
 

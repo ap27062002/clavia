@@ -118,12 +118,13 @@ const openVersions = async () => {
 }
 
 describe('Versions ▸ on a server template (feat.template-page.scope.versions)', () => {
-  it('proof.versions-an-older-version-opens-read-only-with-its-band: Read versions lists v3, v2 in use and v1, no Draft row; v1 opens with Read version', async () => {
+  it('proof.versions-an-older-version-opens-read-only-with-its-band: Read versions lists v3, v2 and v1, no Draft row; v1 opens with Read version', async () => {
     await draw()
     await openVersions()
     expect(sent).toContainEqual({ op: 'versions', templateId: 'e_6b0c1' })
     const rows = [...document.querySelectorAll('.tpl-vers [role="menuitemradio"]')].map((b) => b.textContent)
-    expect(rows).toEqual(['v3 · 27 Nov 2026 · by Clavia', 'v2 · 05 Oct 2026 · in use', 'v1 · 05 Sep 2026'])
+    // LB-2136: every row reads its number and its date only, no "by Clavia" and no "in use"
+    expect(rows).toEqual(['v3 · 27 Nov 2026', 'v2 · 05 Oct 2026', 'v1 · 05 Sep 2026'])
     await click(byText('.tpl-vers [role="menuitemradio"]', 'v1 ·'))
     expect(sent).toContainEqual({ op: 'version', templateId: 'e_6b0c1', n: 1 })
     expect(host.querySelector('.tpl-band')?.textContent).toContain('Viewing v1 · 05 Sep 2026 · Roger Bennett')
@@ -200,7 +201,7 @@ describe('a lost answer to Publish (legal-template-version.publish.r.a-lost-answ
     await click(byText('.tpl-vers-err button', 'Try again'))
     await settle()
     expect(document.querySelector('.tpl-vers-err')).toBeNull()
-    expect([...document.querySelectorAll('.tpl-vers [role="menuitemradio"]')].map((b) => b.textContent)).toContain('v2 · 05 Oct 2026 · in use')
+    expect([...document.querySelectorAll('.tpl-vers [role="menuitemradio"]')].map((b) => b.textContent)).toContain('v2 · 05 Oct 2026')
   })
 })
 
@@ -281,7 +282,7 @@ describe('Versions ▸ loads more as you scroll (LB-1571, legal-template-version
     // before any scroll the list holds fewer than 130 versions: v130 in use first
     expect(numbers()).toHaveLength(PAGE)
     expect(numbers().slice(0, 1)).toEqual(['v130'])
-    expect(byText('.tpl-vers [role="menuitemradio"]', 'v130 ·')?.textContent).toContain('in use')
+    expect(byText('.tpl-vers [role="menuitemradio"]', 'v130 ·')?.textContent).toBe('v130 · 05 Sep 2026') // LB-2136: no "in use"
     await scrollToEnd()
     expect(reads()).toEqual([
       { op: 'versions', templateId: 'e_6b0c1' },

@@ -54,17 +54,17 @@
 | feat.review-tables-list | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.settings-app | 46 | 41 | 2 | 2 | 21 | 17 | 0 | 0 | 0 | 38 | never |
 | feat.settings-intake | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
-| feat.template-describe | 61 | 57 | 0 | 0 | 27 | 1 | 12 | 0 | 0 | 40 | never |
-| feat.template-edit-with-chat | 56 | 55 | 0 | 0 | 43 | 2 | 8 | 0 | 0 | 53 | never |
-| feat.template-extract | 33 | 32 | 0 | 0 | 19 | 0 | 5 | 0 | 0 | 24 | never |
+| feat.template-describe | 61 | 57 | 0 | 0 | 21 | 1 | 18 | 0 | 0 | 40 | never |
+| feat.template-edit-with-chat | 56 | 55 | 0 | 0 | 41 | 2 | 10 | 0 | 0 | 53 | never |
+| feat.template-extract | 33 | 32 | 0 | 0 | 17 | 0 | 7 | 0 | 0 | 24 | never |
 | feat.template-page | 74 | 73 | 0 | 0 | 34 | 2 | 10 | 0 | 0 | 46 | never |
-| feat.template-review | 66 | 66 | 1 | 0 | 65 | 1 | 5 | 0 | 0 | 71 | never |
-| feat.template-upload | 45 | 42 | 0 | 0 | 27 | 1 | 15 | 0 | 0 | 43 | never |
+| feat.template-review | 66 | 66 | 1 | 0 | 64 | 1 | 6 | 0 | 0 | 71 | never |
+| feat.template-upload | 45 | 42 | 0 | 0 | 18 | 1 | 24 | 0 | 0 | 43 | never |
 | feat.template-word-and-download | 6 | 6 | 0 | 0 | 21 | 0 | 3 | 0 | 0 | 24 | never |
-| feat.templates-library | 113 | 112 | 0 | 0 | 42 | 18 | 28 | 0 | 0 | 88 | never |
+| feat.templates-library | 113 | 112 | 0 | 0 | 41 | 18 | 29 | 0 | 0 | 88 | never |
 | feat.templates-list | 8 | 8 | 0 | 0 | 7 | 0 | 3 | 0 | 0 | 10 | never |
 | feat.use-template | 7 | 7 | 0 | 0 | 13 | 0 | 3 | 0 | 0 | 16 | never |
 | feat.web-review-redline | 18 | 1 | 4 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | never |
-| **total** | **3405** | **1618** | **67** | **24** | **1070** | **282** | **147** | **0** | **0** | **1499** | **never** |
+| **total** | **3405** | **1618** | **67** | **24** | **1049** | **282** | **168** | **0** | **0** | **1499** | **never** |
 
 1618 of 3405 rules have a proof row. 0 of 1499 proof rows pass now.

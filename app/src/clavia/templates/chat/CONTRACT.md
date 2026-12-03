@@ -65,7 +65,11 @@ Describe's questions are Clavia's own question card (the copilot's clarification
 
 - Apply: Change `apply-placeholders` `{artifactId, rows, target, key (version only), caseId}` through
   `LEGAL_TEMPLATE_CHANGE` (templates-api.md "Change": "`apply-placeholders` … from the blanks card's Apply"; "Apply sends
-  `target` back as the card gave it, with `caseId`"). Answer `data {key, name, artifactId, version, fields}`; the server
+  `target` back as the card gave it, with `caseId`"). For a new template of a known type the app sets `target.draftName` to the type's short name and
+  "Template" ("Mutual NDA Template", LB-2139, `applyTargetOf`); the server's `uniqueName` adds the number. Not built yet (the book's
+  gap rule-differs:conv.template-drafting.r.how-the-name-is-set.lb-2139): `create` (Describe) and a typed apply do not
+  go through `applyTargetOf` and still take the name Clavia or the file gives, until the backend half of LB-2139. The
+  blanks card's heading shows the type's name only for a new template; a new version and Other keep the card's title. Answer `data {key, name, artifactId, version, fields}`; the server
   also posts a `template` card. A second Apply of the same doc is refused `conflict` "These blanks were already applied.";
   a version over unsaved draft changes is `has_unpublished_changes` (resend with `replace: true`; not wired, see below).
 - A placeholders card waits until a `template` card names its `artifactId` (Apply makes the template on that doc).

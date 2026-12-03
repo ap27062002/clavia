@@ -1,9 +1,9 @@
 // Area B — Name ▾ → Versions ▸: every version, newest first, and no Draft row (feat.template-page.scope.versions,
 // legal-template-version.r.every-published-version-is-kept-and-opens-read-only, r.the-words-for-a-clavia-version,
 // r.how-many-versions-the-list-reads): the draft is the page's own state, reached by Back to latest.
-// A published one as "v3 · 05 Sep 2026", one Clavia saved as "v6 · 27 Nov 2026 · by Clavia", "in use" after the
-// version in use, and the one on show ticked. A version Clavia saved that no Publish put in use is listed only for
-// who may see the draft (r.who-sees-a-clavia-version). There is no compare.
+// Every row is its number and its date only, "v3 · 05 Sep 2026", one Clavia saved and the one in use too, with no
+// "by Clavia" or "in use" after it (dec.2026-12-03.a-versions-row-says-no-by-clavia, LB-2136), and the one on show
+// ticked. A version Clavia saved that no Publish put in use is listed only for who may see the draft (r.who-sees-a-clavia-version). There is no compare.
 // LB-1546: on a template the server read, the rows are Read versions (read when the menu opens), the one picked is
 // Read version n, and who sees the draft is the server's rights.seeDraft, never the stand-in viewer.
 // LB-1571: Read versions comes in pages (legal-template-version.r.how-many-versions-the-list-reads: every version,
@@ -14,7 +14,7 @@ import { useCallback, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import type { MenuEntry } from '@/clavia/chat/PopMenu'
-import { publishedVersion, type TemplateVersion } from '@/clavia/data/templates'
+import type { TemplateVersion } from '@/clavia/data/templates'
 import { RingWords } from '@/clavia/shared/Ring'
 import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { isTemplateError } from '@/clavia/templates/api/_shared'
@@ -27,7 +27,7 @@ import { maySeeDraft } from '@/clavia/templates/who'
 import '@/clavia/templates/page/publish/publish.css'
 
 /** One row of Versions ▸, as the prototype's cascade draws it (artifacts.js titleMenu `ver-row`): the number as a small
- * tag, then the rest of the book's words ("05 Sep 2026 · in use"); the one on show is marked. The " · " after the tag is
+ * tag, then the rest of the book's words ("05 Sep 2026"); the one on show is marked. The " · " after the tag is
  * kept for screen readers and the words, and hidden. */
 function VerRow({ words, on, disabled, onPick }: { words: string; on: boolean; disabled?: boolean; onPick: () => void }) {
   const cut = words.indexOf(' · ')
@@ -44,12 +44,10 @@ function VerRow({ words, on, disabled, onPick }: { words: string; on: boolean; d
   )
 }
 
-/** The row's words: "v3 · 05 Sep 2026", "v6 · 27 Nov 2026 · by Clavia", with "in use" after the version in use. */
-export function versionRowWords(v: TemplateVersion, inUse: number | undefined): string {
-  const parts = [`v${v.number}`, fmtDate(v.publishedOn ?? v.madeOn)]
-  if (v.madeBy === 'clavia') parts.push('by Clavia')
-  if (v.number === inUse) parts.push('in use')
-  return parts.join(' · ')
+/** The row's words: the number and the date only, "v3 · 05 Sep 2026", for every version, one Clavia saved and the one in
+ *  use too, with nothing after the date (LB-2136): the band says Clavia saved it, and Details names the version in use. */
+export function versionRowWords(v: TemplateVersion): string {
+  return `v${v.number} · ${fmtDate(v.publishedOn ?? v.madeOn)}`
 }
 
 /** The version on show, the one Versions ▸ marks: the version picked, else the newest one listed, which is what the page
@@ -66,7 +64,7 @@ export const versionsFor = (ctx: Pick<PageCtx, 't' | 'viewer'>) => {
 export const serverHasVersions = (a: GetAnswer) => (a.rights?.seeDraft ? (a.template?.latestVersion ?? 0) > 0 : (a.template?.publishedVersion ?? a.published?.n ?? 0) > 0)
 
 /** The words of one Read versions row, as for a version the page holds. */
-export const serverRowWords = (r: ServerVersionRow, inUse: number | undefined) => versionRowWords(versionOf(r, { name: '', type: 'other', language: '', jurisdiction: '', placeholderStyle: 'square' }), inUse)
+export const serverRowWords = (r: ServerVersionRow) => versionRowWords(versionOf(r, { name: '', type: 'other', language: '', jurisdiction: '', placeholderStyle: 'square' }))
 
 /** Versions ▸ of a template the server read: its rows, newest first; picking one opens it with Read version. */
 function ServerVersions({ ctx, server, close }: { ctx: PageCtx; server: GetAnswer; close: () => void }) {
@@ -85,7 +83,6 @@ function ServerVersions({ ctx, server, close }: { ctx: PageCtx; server: GetAnswe
   const rows = [...new Map((q.data?.pages ?? []).flatMap((p) => p.rows).map((r) => [r.n, r])).values()].sort((a, b) => b.n - a.n)
   const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = q
   const more = useCallback(() => void fetchNextPage(), [fetchNextPage])
-  const inUse = rows.find((r) => r.inUse)?.n ?? server.template?.publishedVersion
   const pick = (n: number) => {
     if (opening != null) return
     setOpening(n)
@@ -112,7 +109,7 @@ function ServerVersions({ ctx, server, close }: { ctx: PageCtx; server: GetAnswe
         </div>
       )}
       {rows.map((r) => (
-        <VerRow key={r.n} words={serverRowWords(r, inUse)} on={shownVersion(viewing?.number, rows[0]?.n) === r.n} disabled={opening != null} onPick={() => pick(r.n)} />
+        <VerRow key={r.n} words={serverRowWords(r)} on={shownVersion(viewing?.number, rows[0]?.n) === r.n} disabled={opening != null} onPick={() => pick(r.n)} />
       ))}
       {/* the list's end asks for the next page; a page that fails waits for Retry, and the rows above stay */}
       {!!q.data && (
@@ -129,14 +126,13 @@ export function hasVersions(ctx: PageCtx): boolean {
 
 /** The versions, newest first: Versions ▸ and the beside-chat picker both list these. */
 export function VersionsList({ ctx, close }: { ctx: PageCtx; close: () => void }) {
-  const { t, viewing, setViewing, serverRead } = ctx
+  const { viewing, setViewing, serverRead } = ctx
   if (serverRead) return <ServerVersions ctx={ctx} server={serverRead} close={close} />
   const { versions } = versionsFor(ctx)
-  const inUse = publishedVersion(t)?.number
   return (
     <div className="tpl-vers" role="group" aria-label="Versions">
       {versions.map((v) => (
-        <VerRow key={v.number} words={versionRowWords(v, inUse)} on={shownVersion(viewing?.number, versions[0]?.number) === v.number} onPick={() => (setViewing(v), close())} />
+        <VerRow key={v.number} words={versionRowWords(v)} on={shownVersion(viewing?.number, versions[0]?.number) === v.number} onPick={() => (setViewing(v), close())} />
       ))}
     </div>
   )

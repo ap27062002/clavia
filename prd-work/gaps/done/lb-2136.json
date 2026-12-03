@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-template-version.r.the-words-for-a-clavia-version.lb-2136",
+  "kind": "rule-differs",
+  "book_id": "legal-template-version.r.the-words-for-a-clavia-version",
+  "part": "part-3-templates",
+  "target_says": "How Versions ▸ and the band show a version Clavia saved: The system shall show a version saved by Clavia in Versions ▸ as any other version, its number and its date only, \"v6 · 27 Nov 2026\", with no words after the date (no \"by Clavia\", and no \"in use\" on the version in use), as the design's Versions menu draws it, and, when it is on show, the band \"Viewing v6 · 27 Nov 2026 · saved by Clavia, not published\" while no Publish has put it in use.",
+  "code_does": "A Versions row reads v6 · 27 Nov 2026 · by Clavia for a version Clavia saved, and adds in use after the version in use (Atlas LB-2136)",
+  "source": "fe:clavia/templates/page/versions/versionsEntries.tsx \"if (v.madeBy === 'clavia') parts.push('by Clavia')\"",
+  "severity": "normal",
+  "slice": "slice.lb-2136-versions-rows-date-only",
+  "feature": "feat.templates-library.scope.publish",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-2136: read on origin/main 6863cc440; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-2136",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:screen.template-page.version-item.lb-2136",
+  "kind": "rule-differs",
+  "book_id": "screen.template-page.version-item",
+  "part": "part-3-templates",
+  "target_says": "control (words shown): v3 · 05 Sep 2026, the one on show marked; a version Clavia saved reads the same; no words follow the date, no \"by Clavia\" and no \"in use\", in the words of legal-template-version.r.the-words-for-a-clavia-version (dec.2026-12-03.a-versions-row-says-no-by-clavia); where: ours: the Versions list, one row per version; action: no action: shows that version, read only (legal-template-version.r.every-published-version-is-kept-and-opens-read-only); who sees it: actor.lawyer, actor.legal-admin, actor.requester: everyone who may see the template (legal-template.c.may-see); source: pm:request-2026-12-02-templates-versions-list.md \"Draft row: do not show the draft in the Versions list\"",
+  "code_does": "A Versions row reads v6 · 27 Nov 2026 · by Clavia for a version Clavia saved, and adds in use after the version in use (Atlas LB-2136)",
+  "source": "fe:clavia/templates/page/versions/versionsEntries.tsx \"if (v.madeBy === 'clavia') parts.push('by Clavia')\"",
+  "severity": "normal",
+  "slice": "slice.lb-2136-versions-rows-date-only",
+  "feature": "feat.templates-library.scope.publish",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-2136: read on origin/main 6863cc440; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-2136",
+  "hint": "",
+  "keep_near": ""
+ }
+]

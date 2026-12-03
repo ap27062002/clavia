@@ -298,9 +298,9 @@ given:
 when: she types "make this work for Germany" and keeps A new template (Recommended)
 then:
   - no new chat opens: in this chat Clavia runs Describe with the UK MSA as its basis: it makes its plan without posting it, asks, and drafts
-  - "MSA (Germany)", owned by Grace, opens beside the chat once it is made; the UK MSA is not changed
-  - she then types "make the liability cap 18 months": the change goes to MSA (Germany), the one beside the chat
-  - read back: Grace's Templates list after a reload holds MSA (Germany), a Draft, and the UK MSA still reads v6 with no new version
+  - "MSA Template", owned by Grace, opens beside the chat once it is made, named by its type with no country (conv.template-drafting.r.how-the-name-is-set); the UK MSA is not changed
+  - she then types "make the liability cap 18 months": the change goes to MSA Template, the one beside the chat
+  - read back: Grace's Templates list after a reload holds MSA Template, a Draft, and the UK MSA still reads v6 with no new version
 proof: none
 ```
 

@@ -6,6 +6,7 @@
 //   previewDetails.canvas = { type: 'legal_template', props: { fileName: <title>, pageInputs } }
 //   pageInputs.kind       = 'template' | 'placeholders' | 'grouping'
 // Nothing here calls anything: what a card's buttons do is TemplateServerThread's.
+import { newTemplateName } from '@/clavia/data/templates'
 import type { BlankRow, BlanksGroup, GroupingCard, LeftOutRow } from '@/clavia/templates/api/chat'
 
 /** A row of a placeholders card, as Change `propose-placeholders` proposes it (Find Values' rows). */
@@ -30,6 +31,8 @@ export interface ServerBlankRow {
 /** A template the files make, on the grouping card (Group Files' `groups`). */
 export interface ServerGroup {
   name?: string
+  /** the stored type value (mutual_nda, msa, …, other) */
+  type?: string
   typeLabel?: string
   files?: string[]
   note?: string
@@ -173,7 +176,29 @@ export function blanksGroupOf(card: Extract<ServerCard, { kind: 'placeholders' }
       ...(r.marked ? { marked: true } : {}),
     }
   })
-  return { id: card.artifactId, template: card.title || 'New template', rows }
+  // a new template heads its card with the name Apply makes (LB-2139); a new version, Other or an unknown type keep the
+  // card's own title, as before
+  const t = card.target
+  return { id: card.artifactId, template: (t.mode !== 'version' && newTemplateName(t.type)) || card.title || 'New template', rows }
+}
+
+type PlaceholdersCard = Extract<ServerCard, { kind: 'placeholders' }>
+
+/**
+ * The name Apply makes a new template with (LB-2139, conv.template-drafting.r.how-the-name-is-set): its type's short
+ * name and "Template". A new version keeps its template's name, and Other or a type the app does not know keeps the
+ * name the server proposed (the description, the file or the kind read). The server adds the number a taken name gets.
+ */
+function madeNameOf(card: PlaceholdersCard): string {
+  const t = card.target
+  const named = t.mode === 'version' ? undefined : newTemplateName(t.type)
+  return named ?? str(t.draftName)
+}
+
+/** The card's `target` as Apply sends it back: as the server gave it, with the new template's name (madeNameOf). */
+export function applyTargetOf(card: PlaceholdersCard): Record<string, unknown> {
+  const name = madeNameOf(card)
+  return name ? { ...card.target, draftName: name } : card.target
 }
 
 /**
@@ -189,14 +214,6 @@ export function applyRowsOf(card: Extract<ServerCard, { kind: 'placeholders' }>,
   })
 }
 
-/** The folded card after Apply (screen.template-blanks-card.reopen, conv.template-drafting.r.after-apply-the-card-folds). */
-export function appliedLine(groups: readonly BlanksGroup[]): string {
-  const rows = groups.flatMap((g) => g.rows)
-  const on = rows.filter((r) => r.ticked).length
-  const off = rows.length - on
-  return `Applied ${on} placeholder${on === 1 ? '' : 's'} · ${off} kept as written`
-}
-
 /* ------------------------------------------------------------------ the grouping card */
 
 const BRING_BACK: Readonly<Record<string, LeftOutRow['bringBack']>> = {
@@ -210,7 +227,8 @@ export function groupingCardOf(card: Extract<ServerCard, { kind: 'grouping' }>):
   return {
     type: 'grouping',
     title: card.message || card.title || 'Build these',
-    groups: card.groups.map((g, i) => ({ id: `g${i}`, name: str(g.name) || str(g.typeLabel) || 'Template', files: list<unknown>(g.files).map(str).filter(Boolean), ...(str(g.note) ? { note: str(g.note) } : {}) })),
+    // each template under its type and "Template" (LB-2139); an Other one under the name the server gave
+    groups: card.groups.map((g, i) => ({ id: `g${i}`, name: newTemplateName(g.type) || str(g.name) || str(g.typeLabel) || 'Template', files: list<unknown>(g.files).map(str).filter(Boolean), ...(str(g.note) ? { note: str(g.note) } : {}) })),
     leftOut: card.leftOut.map((x) => {
       const back = BRING_BACK[str(x.bringBack)]
       return { file: str(x.part) ? `${str(x.file)} · ${str(x.part)}` : str(x.file), reason: str(x.reason), ...(back ? { bringBack: back } : {}) }

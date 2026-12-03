@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:conv.template-drafting.r.how-the-name-is-set.lb-2139",
+  "kind": "rule-differs",
+  "book_id": "conv.template-drafting.r.how-the-name-is-set",
+  "part": "conventions",
+  "target_says": "How Clavia names a new template: its type, then \"Template\": When Clavia makes a new template in Describe, Upload or Extract, the system shall name it by the type it was given (conv.template-drafting.r.how-the-type-is-set): the type's short name followed by the word \"Template\", and nothing more, the same in every flow and for every template one Upload or Extract makes. The short names are Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form and Notice of Non-renewal (\"Mutual NDA Template\", \"MSA Template\"); no country, language, jurisdiction, side or other party's role is added. A template filed under Other keeps the name its flow gives it (legal-template.describe-name-and-use-files.r.the-name-from-the-description, legal-template.upload-group-and-name.r.how-upload-names-a-template, legal-template.extract-build-and-reply.r.how-extract-names-a-template). A name already taken is numbered by conv.template-drafting.r.a-taken-name-gets-a-number (\"Mutual NDA Template (2)\"). A new version of a tem",
+  "code_does": "Only a blanks card's Apply names a new template by its type and Template (applyTargetOf); Describe's create and an apply the person types in the chat do not go through it and still take the name Clavia or the file gives: not built yet, they wait for the backend half (Legal Template | Change, Group Files, the drafting skill) of Atlas LB-2139",
+  "source": "fe:clavia/templates/chat/serverChat.ts \"const target = applyTargetOf(card)\"",
+  "severity": "normal",
+  "slice": "slice.lb-2139-new-templates-named-by-type",
+  "feature": "feat.template-describe.scope.name",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-2139: read on origin/main c257580bd; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-2139",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:conv.template-drafting.r.a-taken-name-gets-a-number.lb-2139",
+  "kind": "rule-differs",
+  "book_id": "conv.template-drafting.r.a-taken-name-gets-a-number",
+  "part": "conventions",
+  "target_says": "A taken name gets a number: If the name Clavia gives a new template is already taken (conv.template-drafting.r.what-counts-as-a-taken-name), then the system shall add the next free number after the name, in brackets (\"Mutual NDA Template (2)\", then \"Mutual NDA Template (3)\"), the same rule in every flow.",
+  "code_does": "Only a blanks card's Apply names a new template by its type and Template (applyTargetOf); Describe's create and an apply the person types in the chat do not go through it and still take the name Clavia or the file gives: not built yet, they wait for the backend half (Legal Template | Change, Group Files, the drafting skill) of Atlas LB-2139",
+  "source": "fe:clavia/templates/chat/serverChat.ts \"const target = applyTargetOf(card)\"",
+  "severity": "normal",
+  "slice": "slice.lb-2139-new-templates-named-by-type",
+  "feature": "feat.template-describe.scope.name",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-2139: read on origin/main c257580bd; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-2139",
+  "hint": "",
+  "keep_near": ""
+ }
+]

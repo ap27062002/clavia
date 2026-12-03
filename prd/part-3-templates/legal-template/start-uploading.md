@@ -98,20 +98,21 @@ sources:
   - pm:request-2026-11-26-templates.md "N files were already here"
 ```
 
-#### legal-template.start-uploading.r.a-renamed-file-names-its-template · Renaming a file in the dialog names the template made from it
-**When** the person renames a file in the Upload Templates dialog and that file makes a template on its own, **the system shall** take the new name as the template's name, cleaned as legal-template.upload-group-and-name.r.how-upload-names-a-template says; a file grouped with others into one template does not name it alone.
+#### legal-template.start-uploading.r.a-renamed-file-names-its-template · Renaming a file in the dialog names the template made from it only when it is filed under Other
+**When** the person renames a file in the Upload Templates dialog and that file makes a template on its own that is filed under Other, **the system shall** take the new name as the template's name, cleaned as legal-template.upload-group-and-name.r.how-upload-names-a-template says; a template of any other type is named by its type whatever the file is called (conv.template-drafting.r.how-the-name-is-set), and a file grouped with others into one template does not name it alone.
 
 ```rule
 id: legal-template.start-uploading.r.a-renamed-file-names-its-template
 ears: event
-uses: [legal-template.f.title]
+uses: [legal-template.f.title, conv.template-drafting.r.how-the-name-is-set]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.new-templates-are-named-by-type
 questions: []
 examples: [legal-template.start-uploading.x.a-renamed-file]
 sources:
+  - pm:request-2026-12-03-templates-named-by-type.md "A new template is named by its agreement type and the word Template, for example Mutual NDA Template."
   - pm:request-2026-11-26-templates.md "sets the name of the template made from it"
   - pm:request-2026-11-26-templates.md "(when it makes one on its own)."
 ```
@@ -290,11 +291,11 @@ rules: [legal-template.start-uploading.r.a-renamed-file-names-its-template]
 case: happy
 states: [legal-template.s.draft]
 given:
-  - the dialog lists "MSA_final_FINAL.docx"
-when: Grace renames it "EMEA Customer MSA" and uploads it alone
+  - the dialog lists "MSA_final_FINAL.docx", an MSA, and "Reseller_v2.docx", a reseller agreement no contract type fits
+when: Grace renames them "EMEA Customer MSA" and "EMEA Reseller Terms" and uploads each alone
 then:
-  - the grouping card is skipped (one file, one agreement), and the template is made as "EMEA Customer MSA"
-  - read back: the Templates list after a reload shows "EMEA Customer MSA"
+  - the grouping card is skipped (one file, one agreement); the MSA is made as "MSA Template", named by its type, and the reseller agreement, filed under Other, as "EMEA Reseller Terms"
+  - read back: the Templates list after a reload shows "MSA Template" and "EMEA Reseller Terms"
 proof: none
 ```
 
@@ -341,7 +342,7 @@ None: it writes nothing a person part way through could meet. What the run write
 |---|---|---|---|---|---|
 | legal-template.start-uploading.t.wrong-file-type | screen.upload-templates-dialog.choose-files | Only PDF, DOC or DOCX files can be added / N files weren't PDF, DOC or DOCX | the other files are refused as they are added; the files already listed stay | legal-template.start-uploading.r.only-pdf-doc-docx | yes |
 | legal-template.start-uploading.t.already-here | screen.upload-templates-dialog.choose-files | That file is already here / N files were already here | a file whose name is already in the dialog's list is not added a second time | legal-template.start-uploading.r.only-pdf-doc-docx | yes |
-| legal-template.start-uploading.t.taken-name | screen.template-grouping-card | <name> (2) | an uploaded template whose cleaned file name is already a Published template's name is shown on the grouping card, and made, with the next free number | conv.template-drafting.r.a-taken-name-gets-a-number | yes |
+| legal-template.start-uploading.t.taken-name | screen.template-grouping-card | <name> (2) | an uploaded template whose name is already another template's name, of any status (conv.template-drafting.r.what-counts-as-a-taken-name), is shown on the grouping card, and made, with the next free number | conv.template-drafting.r.a-taken-name-gets-a-number | yes |
 
 ## 8. Open questions
 None of its own. What the chat shows when it comes back after a lost connection while building

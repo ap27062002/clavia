@@ -39,12 +39,12 @@ describe('dates (legal-template.r.dates-on-the-template-page)', () => {
 })
 
 describe('Versions ▸ and the band (feat.template-page.scope.versions)', () => {
-  it('legal-template-version.r.the-words-for-a-clavia-version: rows newest first, Clavia marked, in use marked', () => {
+  it('legal-template-version.r.the-words-for-a-clavia-version: rows newest first, each its number and date only, no "by Clavia" or "in use" (LB-2136)', () => {
     const t = tpl('mutual-nda')
     const { versions } = versionsFor({ t, viewer: viewerNow() })
     expect(versions.map((v) => v.number)).toEqual([5, 4, 3, 2, 1])
-    expect(versionRowWords(versions[0]!, 4)).toBe(`v5 · ${fmtDate(versions[0]!.madeOn)} · by Clavia`)
-    expect(versionRowWords(versions[1]!, 4)).toBe(`v4 · ${fmtDate(versions[1]!.publishedOn)} · in use`)
+    expect(versionRowWords(versions[0]!)).toBe(`v5 · ${fmtDate(versions[0]!.madeOn)}`)
+    expect(versionRowWords(versions[1]!)).toBe(`v4 · ${fmtDate(versions[1]!.publishedOn)}`)
   })
 
   it('proof.versions-a-clavia-version-is-seen-only-by-who-sees-the-draft', () => {
@@ -62,9 +62,9 @@ describe('Versions ▸ and the band (feat.template-page.scope.versions)', () => 
 })
 
 describe('Versions ▸ on a template the server read (LB-1546)', () => {
-  it('the rows read as the page’s own: "v2 · 05 Nov 2026 · in use", a Clavia one "· by Clavia"', () => {
-    expect(serverRowWords({ n: 2, madeBy: 'publish', madeOn: Date.parse('2026-11-05T10:00:00Z'), publishedOn: Date.parse('2026-11-05T10:00:00Z') }, 2)).toBe('v2 · 05 Nov 2026 · in use')
-    expect(serverRowWords({ n: 3, madeBy: 'clavia', madeOn: Date.parse('2026-11-27T10:00:00Z') }, 2)).toBe('v3 · 27 Nov 2026 · by Clavia')
+  it('the rows read as the page’s own: "v2 · 05 Nov 2026" for the one in use and "v3 · 27 Nov 2026" for a Clavia one, nothing after the date (LB-2136)', () => {
+    expect(serverRowWords({ n: 2, madeBy: 'publish', madeOn: Date.parse('2026-11-05T10:00:00Z'), publishedOn: Date.parse('2026-11-05T10:00:00Z'), inUse: true })).toBe('v2 · 05 Nov 2026')
+    expect(serverRowWords({ n: 3, madeBy: 'clavia', madeOn: Date.parse('2026-11-27T10:00:00Z') })).toBe('v3 · 27 Nov 2026')
   })
 
   it('the menu has Versions when the server says there is one this person may open (rights.seeDraft, never the stand-in viewer)', () => {

@@ -42,7 +42,7 @@ dec.2026-11-27.a-version-holds-the-details-too).
 |---|---|---|---|---|---|---|---|---|
 | legal-template-version.f.template | template | planned `templateId` (dec.2026-11-29.a-template-version-is-its-own-row) | id | yes | no | legal-template-version.l.template | the template this is a version of. Written once by legal-template-version.publish | pm:request-2026-11-26-templates.md "makes the next version (v1, v2…) from the draft and puts it in use." |
 | legal-template-version.f.number | number | planned `versionNumber` (dec.2026-11-29.a-template-version-is-its-own-row) | number | yes | no | n/a: a number, not an id | the version number, from 1, one more than the template's newest version, whether that one was saved by Clavia or made by Publish (legal-template-version.r.version-numbers-are-never-reused). Unique within one template. Shown as "vN": in the list's Version cell, in Details, in Versions ▸ and in Activity tags | pm:request-2026-11-26-templates.md "makes the next version (v1, v2…) from the draft and puts it in use." · pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia" |
-| legal-template-version.f.made-by | made by | planned `madeBy` (dec.2026-11-29.a-template-version-is-its-own-row) | choice: clavia, publish | yes | no | n/a: a choice, not an id | how the version was made: `clavia` when a change Clavia made to the draft saved it (legal-template-version.r.each-clavia-change-saves-a-version), `publish` when Publish made it from a draft that held changes no version had (legal-template-version.publish). Written once. Versions ▸ marks a `clavia` version as made by Clavia | pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia" |
+| legal-template-version.f.made-by | made by | planned `madeBy` (dec.2026-11-29.a-template-version-is-its-own-row) | choice: clavia, publish | yes | no | n/a: a choice, not an id | how the version was made: `clavia` when a change Clavia made to the draft saved it (legal-template-version.r.each-clavia-change-saves-a-version), `publish` when Publish made it from a draft that held changes no version had (legal-template-version.publish). Written once. The band over a `clavia` version on show says Clavia saved it; Versions ▸ writes it as any other version, its number and its date (dec.2026-12-03.a-versions-row-says-no-by-clavia) | pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia" |
 | legal-template-version.f.made-on | made on | planned `madeOn` (dec.2026-11-29.a-template-version-is-its-own-row) | date | yes | no | n/a: a timestamp, not an id | when the version was saved: the moment of Clavia's change for a `clavia` version, the press of Publish for a `publish` one. Written once | pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions" |
 | legal-template-version.f.wording | wording | planned `blocks` (dec.2026-11-29.a-template-version-is-its-own-row) | list | yes | no | n/a: a paragraph's `id` is its own handle inside the version, and names no other record | the template's wording as the draft stood at Publish: only accepted wording, with no waiting suggestion in it (legal-template-version.publish). Read by Intake and Use Template for the last version, and shown read only for an older one | pm:request-2026-11-26-templates.md "Only accepted wording is published." · pm:request-2026-11-26-templates.md "Intake and Use Template always use the **last published version**, never unpublished changes." |
 | legal-template-version.f.fields | fields | planned `fieldList` (dec.2026-11-29.a-template-version-is-its-own-row) | list | yes | no | n/a: each item is a field held in this version (legal-template-field), with a key of its own; no item names another record | the template's fields as they stood at Publish, each a legal-template-field: name, example and key. Use Template shows one box per field of the last version. Restore this version writes these back with the wording | pm:request-2026-11-26-templates.md "**Restore this version** writes an old version's wording and fields back into the draft; it publishes nothing." |
@@ -144,7 +144,7 @@ rules: [legal-template-version.r.a-new-template-is-v1-and-the-first-change-after
 case: numeric-range
 states: [legal-template.s.draft]
 given:
-  - Ana describes a mutual NDA; Clavia drafts "Mutual NDA", a Draft never published
+  - Ana describes a mutual NDA; Clavia drafts "Mutual NDA Template", a Draft never published
 when: Ana asks Clavia in the same chat to make confidentiality two years, then to add a non-solicitation clause, and then presses Publish
 then:
   - making the template saved v1, the first ask saved v2 and the second v3, each marked as made by Clavia
@@ -190,7 +190,7 @@ when: Roger asks Clavia in its conversation to make the cap 24 months, and then 
 then:
   - the first reply saves v5 and the second saves v6, each marked as made by Clavia
   - Intake still offers Mutual NDA (UK) from v4
-  - read back: Roger reloads the template page; Versions ▸ lists v6 and v5 marked as made by Clavia, then v4 to v1, and Details reads "v6 · v4 published"
+  - read back: Roger reloads the template page; Versions ▸ lists v6 and v5, which Clavia saved, then v4 to v1, and Details reads "v6 · v4 published"
 proof: none
 ```
 
@@ -244,7 +244,7 @@ when: Matt asks Clavia in its conversation to add a sub-processor clause
 then:
   - the clause goes into the draft at once, with no suggestion marks, and Clavia saves v4, marked as made by Clavia, holding the draft with the clause in it
   - Intake still offers DPA (EU) from v3
-  - read back: Roger, the owner, reloads the page; the draft holds the clause, Versions ▸ lists v4 marked as made by Clavia, then v3 in use, and Details reads "v4 · v3 published"
+  - read back: Roger, the owner, reloads the page; the draft holds the clause, Versions ▸ lists v4, which Clavia saved, then v3, and Details reads "v4 · v3 published"
 proof: none
 ```
 
@@ -309,12 +309,12 @@ given:
 when: Priya opens it and its Versions ▸
 then:
   - Priya sees v4's wording, and Versions ▸ lists v4 to v1 with no v5
-  - Roger, its owner, sees v5 listed, marked as made by Clavia
+  - Roger, its owner, sees v5 listed above v4
 proof: none
 ```
 
 #### legal-template-version.r.the-words-for-a-clavia-version · How Versions ▸ and the band show a version Clavia saved
-**The system shall** show a version saved by Clavia in Versions ▸ as "v6 · 27 Nov 2026 · by Clavia", with "in use" after the version in use, and, when it is on show, the band "Viewing v6 · 27 Nov 2026 · saved by Clavia, not published" while no Publish has put it in use.
+**The system shall** show a version saved by Clavia in Versions ▸ as any other version, its number and its date only, "v6 · 27 Nov 2026", with no words after the date (no "by Clavia", and no "in use" on the version in use), as the design's Versions menu draws it, and, when it is on show, the band "Viewing v6 · 27 Nov 2026 · saved by Clavia, not published" while no Publish has put it in use.
 
 ```rule
 id: legal-template-version.r.the-words-for-a-clavia-version
@@ -324,10 +324,11 @@ cases: [figures]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.a-versions-row-says-no-by-clavia
 questions: [q.legal-template-version-words-for-a-clavia-version]
 examples: [legal-template-version.x.versions-list-with-a-clavia-version]
 sources:
+  - pm:request-2026-12-03-templates-versions-date-only.md "No by Clavia or other words after the date."
   - pm:answers.md "in Versions ▸, with"
   - pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia; Intake keeps using the published version until Publish, which puts the latest version in use; typing by hand and Word edits stay in the draft with no new number."
   - pm:request-2026-11-26-templates.md "lists every published version and the draft:"
@@ -342,7 +343,7 @@ given:
   - "Mutual NDA (UK)" is Published at v4, published on 05 Sep 2026; Clavia saved v5 on 27 Nov 2026 on Roger's ask
 when: Roger opens Versions ▸ and picks v5
 then:
-  - Versions ▸ lists "v5 · 27 Nov 2026 · by Clavia", then "v4 · 05 Sep 2026 · in use"
+  - Versions ▸ lists "v5 · 27 Nov 2026", then "v4 · 05 Sep 2026", with no "by Clavia" and no "in use"
   - the band reads "Viewing v5 · 27 Nov 2026 · saved by Clavia, not published"
 proof: none
 ```
@@ -381,7 +382,7 @@ proof: none
 ```
 
 #### legal-template-version.r.every-published-version-is-kept-and-opens-read-only · Every published version is kept and opens read only
-**The system shall** keep every version of a template while the template lives, published or saved by Clavia, list them under Name ▾ → Versions ▸, newest first, a published one as "v3 · 05 Sep 2026" and one saved by Clavia marked as made by Clavia (legal-template-version.r.the-words-for-a-clavia-version), with the one on show marked, and show an older version read only with the band "Viewing v3 · 05 Sep 2026 · Roger Bennett", Back to latest, and, for the owner and Legal Admins, Restore this version; the draft is not a row of the list (it is the page's own state, reached by Back to latest), and there is no compare between versions.
+**The system shall** keep every version of a template while the template lives, published or saved by Clavia, list them under Name ▾ → Versions ▸, newest first, each as its number and its date only, "v3 · 05 Sep 2026", one saved by Clavia too (legal-template-version.r.the-words-for-a-clavia-version), with the one on show marked, and show an older version read only with the band "Viewing v3 · 05 Sep 2026 · Roger Bennett", Back to latest, and, for the owner and Legal Admins, Restore this version; the draft is not a row of the list (it is the page's own state, reached by Back to latest), and there is no compare between versions.
 
 ```rule
 id: legal-template-version.r.every-published-version-is-kept-and-opens-read-only
@@ -634,7 +635,7 @@ door: two-way
 level: edge
 who: [product]
 status: answered
-answer: the recommended option, Hitansh Chandra on 2026-11-28 - pm:answers.md "after the version in use; the band"
+answer: the recommended option, Hitansh Chandra on 2026-11-28 - pm:answers.md "after the version in use; the band". Its "· by Clavia" and its "in use" in Versions ▸ were taken out by Vinay Khatri on 2026-12-03 (Atlas LB-2136), carried by dec.2026-12-03.a-versions-row-says-no-by-clavia; the band stays
 ```
 
 Recommended because it keeps the published line's shape, and a person can tell at a glance which

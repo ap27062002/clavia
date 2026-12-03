@@ -24,6 +24,27 @@ export type ContractType = ContractTypeValue
 export const CONTRACT_TYPES: { value: ContractType; label: string }[] = CONTRACT_TYPE_VALUES.map((value) => ({ value, label: CONTRACT_TYPE_FULL_LABEL[value] }))
 export const typeLabel = (t: ContractType) => (isContractType(t) ? CONTRACT_TYPE_FULL_LABEL[t] : 'Other')
 
+/**
+ * A new template's name (LB-2139, conv.template-drafting.r.how-the-name-is-set): the type's short name and "Template",
+ * "Mutual NDA Template", the same in Describe, Upload and Extract; a taken name gets its number on the server. The short
+ * names are the type list as first written (pm:request-2026-11-12-repository.md), the server's own TYPE_LABEL; the label
+ * shown for a type stays the full name (typeLabel). Other, or a type not in the list, has none: that template keeps the
+ * name its flow gives it.
+ */
+const TYPE_SHORT_NAME: Readonly<Record<Exclude<ContractType, 'other'>, string>> = {
+  mutual_nda: 'Mutual NDA',
+  one_way_nda: 'One-way NDA',
+  msa: 'MSA',
+  dpa: 'DPA',
+  sow: 'SoW',
+  order_form: 'Order Form',
+  notice_of_non_renewal: 'Notice of Non-renewal',
+}
+export function newTemplateName(type: unknown): string | undefined {
+  if (!isContractType(type) || type === 'other') return undefined
+  return `${TYPE_SHORT_NAME[type]} Template`
+}
+
 /** legal-template.f.placeholder-style (kinds-legal-template-placeholder-style.md). Square is the default. */
 export type PlaceholderStyle = 'square' | 'parentheses' | 'curly' | 'double' | 'merge'
 export const PLACEHOLDER_STYLES: { value: PlaceholderStyle; label: string; open: string; close: string }[] = [

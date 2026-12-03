@@ -31,43 +31,43 @@ Since chg.2026-11-29.split-describe, how Describe names a template and what it d
 
 ### Name
 
-#### legal-template.describe-name-and-use-files.r.the-name-from-the-description · The name is cut from the description
-**When** Describe names the template, **the system shall** take the description, drop "I need", "we need", "create", "draft", "make", "build", the words "a", "an", "the", "our", and a trailing "template", then cut at the first "for", "to", "about", "with", "between" or punctuation; if five words or fewer are left, they are the name, with a capital first letter ("A consulting agreement for independent contractors" → **Consulting agreement**); otherwise the name is the type's name ("Mutual NDA"). When the template is made for one country or language, that country or language is added in brackets ("An MSA for Germany" → **MSA (Germany)**). A name another Published template already has gets a number (conv.template-drafting.r.a-taken-name-gets-a-number).
+#### legal-template.describe-name-and-use-files.r.the-name-from-the-description · The name is the type and "Template"; only an Other template's name is cut from the description
+**When** Describe names the template, **the system shall** name it by its type, the type's short name followed by "Template", as every flow does (conv.template-drafting.r.how-the-name-is-set): "A mutual NDA for early partnership talks" → **Mutual NDA Template**; "An MSA for Germany" → **MSA Template**, with no country or language added. Only a template filed under Other takes its name from the description: drop "I need", "we need", "create", "draft", "make", "build", the words "a", "an", "the", "our", and a trailing "template", then cut at the first "for", "to", "about", "with", "between" or punctuation; if five words or fewer are left, they are the name, with a capital first letter ("A consulting agreement for independent contractors" → **Consulting agreement**). A name already taken gets a number (conv.template-drafting.r.a-taken-name-gets-a-number): a second mutual NDA described while the first exists is **Mutual NDA Template (2)**.
 
 ```rule
 id: legal-template.describe-name-and-use-files.r.the-name-from-the-description
 ears: event
-uses: [legal-template.f.title]
+uses: [legal-template.f.title, legal-template.f.type, conv.template-drafting.r.how-the-name-is-set]
 cases: [same-time]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.new-templates-are-named-by-type
 questions: []
 examples: [legal-template.describe-read-the-ask.x.a-consulting-agreement-is-filed-under-other, legal-template.describe-name-and-use-files.x.two-people-describe-a-mutual-nda-at-once, legal-template.describe-read-the-ask.x.an-msa-for-germany]
 sources:
+  - pm:request-2026-12-03-templates-named-by-type.md "A new template is named by its agreement type and the word Template, for example Mutual NDA Template."
+  - pm:request-2026-12-03-templates-named-by-type.md "Describe a mutual NDA: the template is named Mutual NDA Template."
   - pm:request-2026-11-26-templates.md "and a trailing"
   - pm:request-2026-11-26-templates.md "or punctuation. If what is left is five words or fewer, it is the name (first letter capital):"
-  - pm:request-2026-11-26-templates.md "Otherwise the type's name"
-  - pm:request-2026-11-26-templates.md "the country or language is added in brackets when the template is made for one."
   - pm:request-2026-11-26-templates.md "the same rule in every flow."
 ```
 
 #### legal-template.describe-name-and-use-files.r.one-way-nda-names · The names of the two One-way NDAs
-**When** the answer to **Who shares** is "Only we do", **the system shall** name the template **One-way NDA**; when it is "Only they do", **One-way NDA (they disclose)**.
+**When** the answer to **Who shares** is "Only we do" or "Only they do", **the system shall** name the template **One-way NDA Template**, by its type as every template is (conv.template-drafting.r.how-the-name-is-set); nothing in the name tells the two apart, and a taken name gets a number (conv.template-drafting.r.a-taken-name-gets-a-number).
 
 ```rule
 id: legal-template.describe-name-and-use-files.r.one-way-nda-names
 ears: event
-uses: [legal-template.f.title]
+uses: [legal-template.f.title, conv.template-drafting.r.how-the-name-is-set]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.new-templates-are-named-by-type
 questions: []
 examples: [legal-template.describe-use-the-question-sets.x.questions-mutual-nda]
 sources:
+  - pm:request-2026-12-03-templates-named-by-type.md "A new template is named by its agreement type and the word Template, for example Mutual NDA Template."
   - pm:request-2026-11-26-templates.md "B7.6 Name"
-  - pm:request-2026-11-26-templates.md "**One-way NDA (they disclose)**."
 ```
 
 ### Files attached in Describe
@@ -291,10 +291,11 @@ rules: [legal-template.describe-name-and-use-files.r.the-name-from-the-descripti
 case: same-time
 states: [legal-template.s.draft]
 given:
-  - no Published template is named "Mutual NDA"
+  - no template is named "Mutual NDA Template"
 when: Grace and Ravi each describe a mutual NDA in their own chat, and both drafts are saved in the same second
 then:
-  - each gets its own template, both named "Mutual NDA", since only a Published template's name is taken (conv.template-drafting.r.what-counts-as-a-taken-name); whichever is published second is refused at Publish until it is renamed
+  - each gets its own template; the one saved second is "Mutual NDA Template (2)" when the first was already saved under its name (conv.template-drafting.r.what-counts-as-a-taken-name)
+  - if both are saved at the very same moment, neither sees the other and both may be "Mutual NDA Template"; whichever is published second is then refused at Publish until it is renamed (legal-template.c.name-is-free)
   - read back: the Templates list after a reload shows both, each owned by its maker
 proof: none
 ```
