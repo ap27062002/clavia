@@ -24,8 +24,9 @@ Book -> Atlas, by feature (`plan-feature`, `titles`, `fill`). Every slice ticket
   each with its number (`common.feature_targets`), so the person who builds it knows the numbers.
   A slice that must wait for other slices names them in <work>/gaps/blocked-by.json ({slice id: [slice ids]},
   written by the same ticket-titler agent). Its ticket gets a "Blocked by" list of their keys at the top, the
-  shape AI Factory reads, and is filed as Dev Blocked while one of them is not done. AI Factory's Dev Blocked
-  loop moves it to Dev Todo once they are all done. A loop, a slice blocked by itself, or a blocker with no
+  shape AI Factory reads. On a board AI Factory picks from (`atlas.ai_factory_picks`), a UI or UI+BE ticket is
+  filed as Dev Blocked while one of them is not done, and AI Factory's Dev Blocked loop moves it to Dev Todo
+  once they are all done. On any other board the ticket keeps its status and the list says to wait. A loop, a slice blocked by itself, or a blocker with no
   ticket is refused. `blocked-by --issue <key> --keys <keys> --existing <rows>` sets the list on one existing
   ticket, keeping every other line.
   A slice that waits on an open one-way question (`waits_on` in slices_for.py's output) is filed as
@@ -529,6 +530,8 @@ def with_notes(text, notes=NOTES_PART):
 
 BLOCKED_BY_HEAD = "**Blocked by**"
 BLOCKED_BY_END = "Build these first. AI Factory moves this ticket to Dev Todo once they are all done."
+# on a board AI Factory does not pick from, nobody moves a ticket on, so it stays where it is and says so
+BLOCKED_BY_END_BY_HAND = "Build these first. Do not start this ticket before they are all done."
 BLOCKED_BY_MOST = 8  # AI Factory reads at most 8 keys
 TICKET_KEY = re.compile(r"[A-Z][A-Z0-9]{1,9}-\d{1,6}")
 IS_KEY_LINE = re.compile(r"[A-Z][A-Z0-9]{1,9}-\d{1,6}|\{\{key:[^}]+\}\}")
@@ -540,7 +543,10 @@ DONE_STATUS_NAMES = {"in qa", "qa passed", "in uat", "uat passed", "dev testing"
 
 
 def factory_watches(dev_category):
-    """True when AI Factory's Dev Blocked loop watches a ticket with this Dev Category value (a name or a list)."""
+    """True when AI Factory's Dev Blocked loop watches a ticket with this Dev Category value (a name or a list),
+    on a board it picks from (`atlas.ai_factory_picks`)."""
+    if common.atlas_setting("ATLAS_AI_FACTORY_PICKS") is not True:
+        return False
     names = {common.ATLAS_DEV_CATEGORY_OPTION.get(k) for k in FACTORY_DEV_CATEGORIES}
     values = dev_category if isinstance(dev_category, list) else [dev_category]
     return any(v in names for v in values if v)
@@ -562,7 +568,7 @@ def split_blocked_by(text):
         if _bare(lines[n]):
             keys.append(_bare(lines[n]))
         n += 1
-    if n < len(lines) and _bare(lines[n]) == _bare(BLOCKED_BY_END):
+    if n < len(lines) and _bare(lines[n]) in (_bare(BLOCKED_BY_END), _bare(BLOCKED_BY_END_BY_HAND)):
         n += 1
     return keys, "\n".join(lines[n:]).lstrip("\n")
 
@@ -571,7 +577,8 @@ def with_blocked_by(keys, text):
     """text with the Blocked by list on top, one key per line, ended by a sentence AI Factory reads as its end."""
     if not keys:
         return text
-    return "\n".join([BLOCKED_BY_HEAD] + [f"- {k}" for k in keys] + ["", BLOCKED_BY_END, "", text])
+    end = BLOCKED_BY_END if common.atlas_setting("ATLAS_AI_FACTORY_PICKS") is True else BLOCKED_BY_END_BY_HAND
+    return "\n".join([BLOCKED_BY_HEAD] + [f"- {k}" for k in keys] + ["", end, "", text])
 
 
 def check_blocked_by(key, keys):
@@ -1212,7 +1219,7 @@ def ticket_choices(t, create):
     the keys t names, so a field a person changed is never reset to a default."""
     defaults = {"severity": "normal",
                 "status": "awaiting-pm" if t.get("kind") == "question" else
-                          "dev-blocked" if t.get("blocked_by") and t.get("dev_category") in FACTORY_DEV_CATEGORIES
+                          "dev-blocked" if t.get("blocked_by") and factory_watches(common.ATLAS_DEV_CATEGORY_OPTION.get(t.get("dev_category")))
                           else "dev-todo",
                 "dev_category": "Product" if t.get("kind") == "question" else None}
     out, errors = {}, []

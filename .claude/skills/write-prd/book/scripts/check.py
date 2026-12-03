@@ -69,6 +69,8 @@ DONE_CHECKS = [("D1", "every one-way door at a level open for its feature is ans
 # alias names whose files say what should be, not what runs: a PM answer, a design frame, a screen seen in another
 # product, a saved help page (SKILL.md, "Where facts come from")
 NOT_CODE = {"pm", "fig", "proto", "shot", "web"}
+# K112: the most words a feature name may have. "Privacy access and delete requests" is 5.
+FEATURE_NAME_WORDS = 5
 # alias names that show screens only: a design frame, or a clickable prototype that is not the real app.
 # They give screens, controls, started_from and screen text, never a behaviour rule alone (SKILL.md)
 SCREEN_ONLY = {"fig", "proto"}
@@ -1345,6 +1347,33 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                            f"(in {r['_file']})")
         return bad
     add("K111", "a scope row whose reason starts 'later:' is marked out, and names when it is built", k111)
+
+    # A feature is an area of the app a person would name ("Playbooks", "Level editor"), not a sentence, a
+    # job or one ticket. Its name is a few words, with no punctuation, date, ticket key or book id.
+    def k112():
+        bad = []
+        for rel, fm in sorted(B["pages"].items()):
+            if fm.get("id") != "book.features":
+                continue
+            for tb in md.tables(B["files"][rel]):
+                if "name" not in tb["header"] or "in or out" not in tb["header"]:
+                    continue
+                for r in tb["rows"]:
+                    name, fid = r["name"].strip(), r.get("feature", "").strip()
+                    if not r["in or out"].strip().startswith("in"):
+                        continue
+                    why = []
+                    if len(name.split()) > FEATURE_NAME_WORDS:
+                        why.append(f"{len(name.split())} words, at most {FEATURE_NAME_WORDS}")
+                    if re.search(r"[,.;:!?]", name):
+                        why.append("punctuation")
+                    if re.search(r"\b\d{4}-\d{2}-\d{2}\b|\b[A-Z]{2,}-\d+\b|\b(?:feat|dec|chg|q)\.[\w-]", name):
+                        why.append("a date, a ticket key or a book id")
+                    if why:
+                        bad.append(f"{fid} is named '{name}' ({', '.join(why)}): name the area a person would "
+                                   f"say, such as 'Playbooks'; a job or a request is a scope row of it (in {rel})")
+        return bad
+    add("K112", "each feature that is in is named as an area of the app, in a few words", k112)
     add("R53", "scope rows built later: each out row whose reason starts 'later:', with when",
         lambda: [f"{k}: later: {later_when(r)}" for k, r in sorted(B["scope_rows"].items())
                  if later_when(r) and B["pages"].get(r["_file"], {}).get("status") != "removed"], blocking=False)

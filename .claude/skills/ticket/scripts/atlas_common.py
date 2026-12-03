@@ -74,6 +74,7 @@ _ATLAS_KEYS = {
     "ATLAS_FEATURE_OPTION": ("atlas.options.feature", _FIND_FIELD, "optional map"),
     "ATLAS_ASSIGNEES_BY_FEATURE": ("atlas.assignees_by_feature", _FIND_OWNER, "optional map"),
     "ATLAS_WATCHERS": ("atlas.watchers", _FIND_OWNER, "optional list"),
+    "ATLAS_AI_FACTORY_PICKS": ("atlas.ai_factory_picks", "ask who runs AI Factory if it watches this board", "optional value"),
 }
 
 

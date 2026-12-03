@@ -22,6 +22,7 @@
   "code_reader": "unifyapps",
   "atlas": {
     "team_id": "8646676203",
+    "ai_factory_picks": true,
     "team_name": "Legal BRAIN",
     "ticket_prefix": "LB",
     "project_id": "3549480788",
