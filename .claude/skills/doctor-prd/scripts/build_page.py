@@ -227,7 +227,7 @@ def build_page(h, jobs, app_name):
             "Each version of product-book should make the first two smaller and the third bigger."))
 
     pm = stats(h, [("Open questions", "pm.questions_open"), ("One-way", "pm.one_way_open"), ("Two-way", "pm.two_way_open"),
-                   ("Answers in the last 7 days", "pm.answers_7_days"), ("Tickets waiting on the PM", "pm.awaiting_pm"),
+                   ("Answers in the last 7 days", "pm.answers_7_days"), ("Tickets in PM Todo", "pm.awaiting_pm"),
                    ("Oldest wait since last update (days)", "pm.awaiting_pm_oldest_days")])
     parts.append(section("PM queue", src.get("pm"), pm))
 

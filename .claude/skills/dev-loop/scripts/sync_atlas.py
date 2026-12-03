@@ -23,7 +23,7 @@ Book -> Atlas, by feature (`plan-feature`, `titles`, `fill`). Every slice ticket
   The feature ticket and each work ticket list the targets the feature page names under "5. Targets",
   each with its number (`common.feature_targets`), so the person who builds it knows the numbers.
   A slice that waits on an open one-way question (`waits_on` in slices_for.py's output) is filed as
-  Awaiting Customer, and its body has a "Waits on the PM" section that lists the questions. A slice in
+  PM Todo, and its body has a "Waits on the PM" section that lists the questions. A slice in
   `too_big` is never filed: each command prints it on stderr with the reason (`common.too_big_words`).
   A slice whose rows name no feature is in no feature's plan. So `plan-feature` refuses while any
   exists, and names its rows (the list scan-gaps check R3 prints). `--no-feature-group "<name>"`
@@ -99,7 +99,7 @@ A dev asks the PM mid-build (`ask-pm --issue <key> --question q.<id> --book <boo
 the question is first written in the book, as an open `question` block on its rule's page
 (write-prd's shape). This adds it to the ticket's text as a "PM question" section, the shape
 `skills/pm-loop/scripts/pm_question.py` reads: the question id, the ask, lettered options and the
-book's pick marked "(book's answer)". It moves the ticket from In Dev to Awaiting Customer, and
+book's pick marked "(book's answer)". It moves the ticket from In Dev to PM Todo, and
 keeps its owner and Dev Category. The PM answers it on the session cards, and `answer.py record`
 sends it back to In Dev. It prints the update_issues call, then the comment call.
 
@@ -117,7 +117,7 @@ replies, saved as files. Each status, field or option setting that still holds a
 the reads give that id, in product-book.json. An id no read names is listed, and the run exits 1.
 
 `plan-feature --update` also moves an existing ticket's status, but only while its own status is
-still one it sets on its own (Dev Todo or Awaiting Customer), and only when that status means
+still one it sets on its own (Dev Todo or PM Todo), and only when that status means
 another step. A ticket a person moved on is never moved back.
 """
 import argparse
@@ -177,7 +177,7 @@ def check_slice_shape(*, book_id, title, body, has_project, status, needs_pm):
         errors.append(f"body is missing {missing} -- a gap list alone is not a ticket a "
                        "Dev or PM can start from")
     # `status=None` means this call does not set or claim a status at all (an existing ticket
-    # a person already moved past Dev Todo/Awaiting Customer, left untouched on
+    # a person already moved past Dev Todo/PM Todo, left untouched on
     # purpose) -- the status rule below only applies to a call that is actually setting one.
     if status is not None and needs_pm and status != "awaiting-pm":
         errors.append(f"needs a PM answer but status is {status!r}, not awaiting-pm")
@@ -1218,7 +1218,7 @@ def pm_question_section(book, qid):
 
 
 def ask_pm_calls(row, book, qid, rewrite=(), changes=None):
-    """The update_issues call (the question added to the text, status Awaiting Customer) and then
+    """The update_issues call (the question added to the text, status PM Todo) and then
     the comment call. No assignee and no Dev Category in the item keeps the dev's own."""
     key = row["key"]
     if common.ticket_status_key(row) != "in-dev":
@@ -1603,7 +1603,7 @@ def main():
     c.add_argument("--text-file", required=True)
     c.set_defaults(func=cmd_comment)
 
-    ask = sub.add_parser("ask-pm", help="a dev asks the PM mid-build: the book question onto the ticket, then Awaiting Customer")
+    ask = sub.add_parser("ask-pm", help="a dev asks the PM mid-build: the book question onto the ticket, then PM Todo")
     ask.add_argument("--issue", required=True)
     ask.add_argument("--question", required=True, help="q.<id>: an open question block already in the book")
     ask.add_argument("--book", required=True)

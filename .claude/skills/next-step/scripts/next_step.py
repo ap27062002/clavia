@@ -133,7 +133,7 @@ PAGE_ONLY = {**DONE, "skill": "doctor-prd", "stage": "steps 6 to 9: jobs, page, 
 # Statuses where the ticket waits on a person, not on an agent.
 WAITS_ON_PERSON = {"dev-review": "pull requests to review and merge",
                    "dev-blocked": "tickets blocked, each with its reason",
-                   "awaiting-pm": "tickets wait on a product answer"}
+                   "awaiting-pm": "tickets in PM Todo wait on the PM"}
 
 # What words in a command can mean. Which one they mean is the agent's call.
 WORD_CHOICES = [

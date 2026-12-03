@@ -20,8 +20,8 @@ Every move between statuses, and the script or step that makes it, is in
 
 | Atlas status | What happens |
 |---|---|
-| Awaiting Customer | a PM answer is owed. `ask-pm` moves a ticket here from In Dev; `answer.py record` (pm-loop) moves it back to the same dev |
-| Dev Blocked | a stage stopped on something it cannot fix. `unblock` moves it back to In Dev once the reason is gone, and that stage runs again |
+| PM Todo | a PM answer is owed. `ask-pm` moves a ticket here from In Dev; `answer.py record` (pm-loop) moves it back to the same dev |
+| Dev Blocked | a stage stopped on something it cannot fix and the PM cannot fix either. A ticket that needs the PM goes to PM Todo instead. `unblock` moves it back to In Dev once the reason is gone, and that stage runs again |
 | In Dev | `build`: the change, plus its test rows in `tests/automations/<automation id>.json` for a backend change |
 | Dev Testing | `test`: each kind of change the ticket holds is tested its own way (the table below) |
 | Dev Review | `review`: the PR is open and reviewed. **The loop's work on this ticket ends here.** |
@@ -151,7 +151,7 @@ by script, whether this ticket takes the **short path** or the **full line**.
      then nothing is left to build,
   2. every one is `severity: normal` (not `high` or higher — read from the ticket's own Severity
      custom field, or the gap row if the ticket has none),
-  3. no PM question is open for this slice (no `status: Awaiting Customer` custom status, no
+  3. no PM question is open for this slice (no `status: PM Todo` custom status, no
      unanswered `question` block on the slice's book pages),
   4. the change note (`chg.md`, which `pick` still writes — see below) touches no stored field
      shape, no send to a real person, and no one already-enrolled person's state — the same
@@ -198,7 +198,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 - **Reads:** the Atlas ticket (`fetch_issue_details`); the slice's book pages; `<book>/data/gaps.json`
   for this slice; `tasks.md`/`nebula-brief.md` if they already exist.
 - **Method:**
-  1. Refuse if a PM question is open: ticket status `Awaiting Customer`. `pick.py` refuses it too when an
+  1. Refuse if a PM question is open: ticket status `PM Todo`. `pick.py` refuses it too when an
      open one-way question blocks the slice's rules (a review finding left open is such a question:
      write-prd step 8), and when the slice reaches more than 10 book rules
      (`levels.py`): the ticket goes to `ungrouped` with the reason. State which one.
@@ -664,7 +664,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
      `questions:`. Run write-prd's `build.py` and `check.py`.
   2. `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py ask-pm --issue <key> --question q.<id> --book <book> --existing <rows>`.
      Make its two calls in order: the status move, then the comment.
-- **Writes:** the book question; the ticket's "PM question" section and status Awaiting Customer.
+- **Writes:** the book question; the ticket's "PM question" section and status PM Todo.
   Its owner and Dev Category stay.
 - **Judged by:** `ask-pm` exits 0. It refuses a question the book does not hold open, a ticket
   not In Dev, and a question the ticket already asks.
@@ -675,17 +675,18 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 - **Reads:** the ticket as the list tool reads it; the comment that blocked it.
 - **Method:** check the reason is gone (the tool works again, the book is fixed). Then
   `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py unblock --issue <key> --stage <build|test|review> --why "<what changed>" --existing <rows>`,
-  and make its two calls in order. Then run that stage again. A `book-error` block runs `build` again.
+  and make its two calls in order. Then run that stage again.
 - **Judged by:** the stage's own check, run again. If it blocks again, the ticket goes back to Dev Blocked.
 - **Decides alone:** nothing. The owner stays the same.
 
 ### `book-error <ticket> "<what>"`
 - **Reads:** the slice's book pages; `bugs.md`.
-- **Method:** writes the disagreement as a `bugs.md` row (class `book`); moves Atlas to **Dev
-  Blocked** with a comment; files the question in `questions.md`, or routes straight to
+- **Method:** writes the disagreement as a `bugs.md` row (class `book`); moves Atlas to **PM
+  Todo** with a comment, owner and Dev Category kept; files the question in `questions.md`, or routes straight to
   `make-decisions` if it is a one-way door (a door word is present).
 - **Writes:** `bugs.md`, Atlas status + comment, `questions.md`.
-- **Judged by:** the row exists in `bugs.md` with a `source` field; Atlas shows Dev Blocked.
+- **Judged by:** the row exists in `bugs.md` with a `source` field; Atlas shows PM Todo.
+- **Then:** once the PM decides, `answer.py record` sends the ticket back to In Dev, and `build` runs again.
 - **Decides alone:** nothing — this stage is itself a stop.
 - **Must ask:** the similar-miss hunt (CLAUDE.md "A book error has brothers") is not run inside
   this call unless it already happened; name that it is still owed.
@@ -695,7 +696,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 First `<plugin>/skills/improve-loop/scripts/measure_run.py` on this batch's main transcript and agent
 transcripts; its slow-or-costly rows go into the evidence with everything else.
 - **Reads:** this ticket's slice's `evidence.md`, `went-wrong.md` and `<book>/data/lessons.json`.
-- **Method:** once the ticket reaches Done (or Dev Blocked via `book-error`), run
+- **Method:** once the ticket reaches Done (or PM Todo via `book-error`), run
   `/improve-loop --from <slice dir>/evidence.md --book <book>` (its lessons are `<book>/data/lessons.json`). `improve-loop`
   groups this run's own open lines by root cause, dedupes against existing GitHub issues, and
   files or comments one `self-improve`-labelled issue per cause.
@@ -845,7 +846,7 @@ gap rows' own `source` lines on the full line — the same paths `check_scope.py
 as the ticket's own).
 
 Two tickets may share a batch only when **all** of these hold:
-- neither has an open PM question (no `Awaiting Customer` status, no unanswered `question`
+- neither has an open PM question (no `PM Todo` status, no unanswered `question`
   block) — refused alone, same as `pick`'s single-ticket rule 1;
 - neither slice's severity is `law`, `one-way-door`, `privacy` or `part-way` — the same door
   severities `atlas_common.DOOR_SEVERITIES` treats as "needs a PM"; a door ticket never shares a branch

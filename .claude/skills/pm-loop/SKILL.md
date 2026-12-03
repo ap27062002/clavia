@@ -17,7 +17,7 @@ In three sentences:
 1. `session` is the one queue of questions: the PM answers book questions and slice questions as
    cards, one at a time, and a background run carries the answers into the book and onto the
    tickets that asked them.
-2. Intake (`/pm-loop`) lists the PM's Awaiting Customer tickets, so a ticket whose questions are
+2. Intake (`/pm-loop`) lists the PM's PM Todo tickets, so a ticket whose questions are
    all answered moves on and a question no ticket carries is still asked. A build ticket moves
    to Dev Todo. A question ticket, which only asks the PM, moves to Done once the book holds the
    answer.

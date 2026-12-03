@@ -32,7 +32,7 @@
       "dev-blocked": "Dev Blocked",
       "dev-review": "Dev Review",
       "done": "Done",
-      "awaiting-pm": "Awaiting Customer",
+      "awaiting-pm": "PM Todo",
       "in-qa": "In QA"
     },
     "fields": {
