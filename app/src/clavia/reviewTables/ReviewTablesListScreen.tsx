@@ -15,6 +15,7 @@
 // (LB-1988), the Create page (LB-1987), the delete dialog (LB-1988) — is named where its control is
 // and opens nothing yet.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu, { type GlyphKey, type MenuEntry } from '@/clavia/chat/PopMenu'
 import EmptyState from '@/clavia/shared/EmptyState'
@@ -141,6 +142,7 @@ function useList(view: ReviewTableView, ownerIds: string[], search: string, last
 
 export default function ReviewTablesListScreen() {
   const { date } = useFormatters()
+  const navigate = useNavigate()
   const me = sampleCurrentUser()
   // the empty state's New review table opens the header's own menu, as the book says
   // (screen.review-tables-list.empty-new-review-table)
@@ -266,12 +268,11 @@ export default function ReviewTablesListScreen() {
                   role="menuitem"
                   onClick={() => {
                     newMenu.close()
-                    // the question-first page and the Create page are LB-1987
-                    toast.info(
-                      n.key === 'chat'
-                        ? 'Start in chat opens the question page with LB-1987.'
-                        : 'Start from a template opens the Create page with LB-1987.',
-                    )
+                    // Start from a template opens the Create page (screen.review-create-page, LB-1987);
+                    // the field-by-field template picker it will open first is a later ticket
+                    if (n.key === 'tpl') navigate('/review-tables/new')
+                    // the question-first Start in chat page is not built yet
+                    else toast.info('Start in chat opens the question page.')
                   }}
                 >
                   <span className="rt-newic">

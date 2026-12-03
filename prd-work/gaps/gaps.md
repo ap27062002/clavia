@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**865 confirmed, 0 still to check, 712 dropped.**
+**868 confirmed, 0 still to check, 712 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 3 |
 | privacy | 17 |
 | part-way | 1 |
-| normal | 844 |
+| normal | 847 |
 
 | kind | rows |
 |---|---|
 | missing-action | 283 |
 | marked-not-built | 15 |
 | missing-screen-control | 63 |
-| rule-differs | 454 |
+| rule-differs | 457 |
 | privacy | 2 |
 | access | 28 |
 | stale-code | 9 |
@@ -223,6 +223,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1780-one-day-range | 1 |
 | slice.lb-1781-non-legal-status-view | 2 |
 | slice.lb-1986-review-tables-list-foundation | 3 |
+| slice.lb-1987-create-new-review-table-page | 3 |
 | slice.lb-2020-remove-the-placeholder-tip | 4 |
 | slice.lb-2021-playbook-chat-one-open-button | 1 |
 | slice.lb-2123-templates-search-box-open-on-return | 1 |
@@ -549,7 +550,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 173 |
-| part-10-review-tables | 3 |
+| part-10-review-tables | 6 |
 | part-2-playbooks | 104 |
 | part-3-templates | 170 |
 | part-4-requests | 226 |
@@ -594,7 +595,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (844)
+## Confirmed: normal (847)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -769,8 +770,11 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:code-chat-thread-r-pin-unread | rule-differs | chat-thread.r.pin-unread-and-archive-are-real | Pinning, marking unread and archiving all work, and all survive a reload | Mark as unread on a conversation only shows Marked unread. and stores nothing, on every kind of chat; Pin and Archive are off on a chat-store conversation, and work only on a platform case. | fe:clavia/chat/ThreadScreen.tsx "run: () => toast('Marked unread.')" | slice.chat-thread-pin-unread-archive |
 | seed:code-the-counter-behind-a-live-chat-thread-start | rule-differs | chat-thread.r.a-conversation-is-kept | A conversation survives a reload, and the store is the developers' to choose | The chat store keeps its conversations in memory only, with no persist; a conversation made there (a template's Create draft, tpl-ses-draft-…, which has no platform case) is gone after a reload, and its rail row with it. | fe:clavia/chat/chatStore.ts "export const useChatStore = create<ChatStore>((set, get) => {" | slice.chat-thread-kept |
 | seed:code-the-refusal-that-stops-a | rule-differs | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs | Only the newest reply shows follow-ups, and they go when the next message is sent | Every reply of a chat-store conversation draws its own unpressed suggestions, not only the newest, and the suggestion handler has no busy guard (only the composer refuses while a reply runs), so a press under an earlier reply starts a second reply while one runs. | fe:clavia/chat/ThreadScreen.tsx "{m.suggest?.length && !suggestUsed ? (" | slice.chat-thread-ask |
+| rule-differs:feat.review-table-start.scope.create-page.lb-1987 | rule-differs | feat.review-table-start.scope.create-page | the book row feat.review-table-start.scope.create-page | no Create page exists: no route, no back link, no heading New review table, no ask box, no chips and no + menu, and nothing refuses a file that is not PDF, DOC or DOCX (Atlas LB-1987) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "Start from a template opens the Create page with LB-1987." | slice.lb-1987-create-new-review-table-page |
 | rule-differs:feat.review-tables-list.scope.menu-item.lb-1986 | rule-differs | feat.review-tables-list.scope.menu-item | the book row feat.review-tables-list.scope.menu-item | no Review Tables rail item, no /review-tables route and no list page exist: app/src/clavia/railNav.ts ALL_NAV goes Repository, Agents, Contracts, Projects, and app/src/App.tsx has no /review-tables route (Atlas LB-1986) | fe:clavia/railNav.ts "{ to: '/repository', label: 'Repository', icon: 'vault', legalOnly: true }" | slice.lb-1986-review-tables-list-foundation |
+| rule-differs:legal-review-chat.send-from-the-create-page.r.the-create-page-refuses-other-types.lb-1987 | rule-differs | legal-review-chat.send-from-the-create-page.r.the-create-page-refuses-other-types | The Create page refuses a file that is not PDF, DOC or DOCX: If a person adds a file that is not PDF, DOC or DOCX to the Create page's ask box (from its + menu, Upload files, SharePoint or Google Drive, or by dragging it onto the box), then the system shall refuse that file before it is uploaded, show no chip for it and say legal-review-row.add-from-the-computer.t.only-pdf-doc-and-docx; the PDF, DOC and DOCX files of the same pick or drop are added as chips. | no Create page exists: no route, no back link, no heading New review table, no ask box, no chips and no + menu, and nothing refuses a file that is not PDF, DOC or DOCX (Atlas LB-1987) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "Start from a template opens the Create page with LB-1987." | slice.lb-1987-create-new-review-table-page |
 | rule-differs:legal-review-table.r.for-the-legal-team-only.lb-1986 | rule-differs | legal-review-table.r.for-the-legal-team-only | Review tables are for the Legal team only: The system shall show Review Tables, in the navigation after the Repository, its list and every table only to people on the Legal side (Legal Admin, Legal Senior, Legal Junior), and to no Non-legal person. | no Review Tables rail item, no /review-tables route and no list page exist: app/src/clavia/railNav.ts ALL_NAV goes Repository, Agents, Contracts, Projects, and app/src/App.tsx has no /review-tables route (Atlas LB-1986) | fe:clavia/railNav.ts "{ to: '/repository', label: 'Repository', icon: 'vault', legalOnly: true }" | slice.lb-1986-review-tables-list-foundation |
+| rule-differs:screen.review-create-page.lb-1987 | rule-differs | screen.review-create-page | the book row screen.review-create-page | no Create page exists: no route, no back link, no heading New review table, no ask box, no chips and no + menu, and nothing refuses a file that is not PDF, DOC or DOCX (Atlas LB-1987) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "Start from a template opens the Create page with LB-1987." | slice.lb-1987-create-new-review-table-page |
 | rule-differs:screen.review-tables-list.lb-1986 | rule-differs | screen.review-tables-list | the book row screen.review-tables-list | no Review Tables rail item, no /review-tables route and no list page exist: app/src/clavia/railNav.ts ALL_NAV goes Repository, Agents, Contracts, Projects, and app/src/App.tsx has no /review-tables route (Atlas LB-1986) | fe:clavia/railNav.ts "{ to: '/repository', label: 'Repository', icon: 'vault', legalOnly: true }" | slice.lb-1986-review-tables-list-foundation |
 | access:obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | access | obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | Only someone on the Legal team may copy a playbook; anyone else is refused and nothing is written. | Duplicate v2 checks no Legal role. Anyone may copy a published playbook, and its owner any version. | live:playbook.duplicate.v2.ts "Duplicates a playbook (anyone may;" | slice.obj-lb-playbook-lb-playbook-duplicate |
 | access:obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | access | obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | The owner or an editor may restore a version; anyone else is refused. | Restore v2 refuses anyone but the owner, so an editor who is not the owner cannot restore. Such an editor can exist today: a playbook's chat has a Share button (fe:clavia/chat/CaseChatHeader.tsx ShareButton, used by PlaybookAgentThread.tsx). | live:playbook.restore_version.v2.ts "can restore one of its versions" | slice.obj-lb-playbook-lb-playbook-restore-version |

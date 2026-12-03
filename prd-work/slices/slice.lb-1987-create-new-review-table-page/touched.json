@@ -1,0 +1,209 @@
+{
+ "slice": "slice.lb-1987-create-new-review-table-page",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-02T17:37:47Z",
+ "seeds": [
+  "screen.review-create-page",
+  "screen.review-create-page.back",
+  "screen.review-create-page.ask-box",
+  "screen.review-create-page.chip-remove",
+  "screen.review-create-page.plus-menu",
+  "screen.review-create-page.upload-files",
+  "screen.review-create-page.repository",
+  "screen.review-create-page.sharepoint",
+  "screen.review-create-page.google-drive",
+  "screen.review-create-page.drop-files",
+  "screen.review-create-page.send",
+  "legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else",
+  "feat.review-table-start.scope.create-page"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else"
+   ]
+  },
+  {
+   "id": "feat.review-table-start.scope.create-page",
+   "kind": "feature-row",
+   "page": "part-10-review-tables/feature-review-table-start.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-row",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "thing of legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-as-rows.k.bad-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/add-as-rows.md",
+   "why": [
+    "names legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-as-rows.x.grace-uploads-three",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-row/add-as-rows.md",
+   "why": [
+    "named by legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-from-the-computer",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-row/add-from-the-computer.md",
+   "why": [
+    "action of legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-from-the-computer.k.bad-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/add-from-the-computer.md",
+   "why": [
+    "names legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-row/add-from-the-computer.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-from-the-computer.t.only-pdf-doc-and-docx",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-row/add-from-the-computer.md",
+   "why": [
+    "names legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-from-the-computer.x.a-txt-is-refused",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-row/add-from-the-computer.md",
+   "why": [
+    "named by legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-from-the-repository.k.bad-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/add-from-the-repository.md",
+   "why": [
+    "names legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else"
+   ]
+  },
+  {
+   "id": "legal-review-row.f.file-kind",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "named by legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else"
+   ]
+  },
+  {
+   "id": "screen.review-create-page",
+   "kind": "screen",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.review-create-page.ask-box",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.review-create-page.back",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.review-create-page.chip-remove",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.review-create-page.drop-files",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.review-create-page.google-drive",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.review-create-page.plus-menu",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.review-create-page.repository",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.review-create-page.send",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.review-create-page.sharepoint",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.review-create-page.upload-files",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

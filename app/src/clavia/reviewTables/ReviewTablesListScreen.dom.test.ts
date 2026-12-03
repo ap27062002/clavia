@@ -10,6 +10,7 @@
 //     (legal-review-table.r.offers-last-updated-only-version-picking).
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({ mayChange: vi.fn(() => true) }))
@@ -64,7 +65,7 @@ beforeEach(async () => {
   document.body.appendChild(host)
   root = createRoot(host)
   await act(async () => {
-    root.render(createElement(ReviewTablesListScreen))
+    root.render(createElement(MemoryRouter, null, createElement(ReviewTablesListScreen)))
   })
   await settle()
 })
@@ -117,7 +118,7 @@ describe('the N new mark on the list', () => {
   it('shows for nobody who may not add documents', async () => {
     h.mayChange.mockReturnValue(false)
     await act(async () => {
-      root.render(createElement(ReviewTablesListScreen))
+      root.render(createElement(MemoryRouter, null, createElement(ReviewTablesListScreen)))
     })
     await settle()
     expect(host.querySelector('.rt-new')).toBe(null)
