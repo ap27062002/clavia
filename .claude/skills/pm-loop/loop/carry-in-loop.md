@@ -25,7 +25,8 @@ In three sentences:
 | `pr_branch`, `create_pr` | one pull request when any answer was carried in or sent back; its text lists the book check's blocking lines for the reviewer |
 | `ticket_comment` | the counts, on the ticket that started the run |
 
-It never merges and never moves a ticket. A run that stops leaves the answers saved on main, so
+Its merged pull request moves each question from answered to verified (skills/LINE.md, "Question
+states"). It never merges and never moves a ticket: AI Factory moves the ticket that started it. A run that stops leaves the answers saved on main, so
 the next run picks them up again.
 
 ## Measured
@@ -36,7 +37,7 @@ answers. No run on AI Factory has happened yet.
 
 ## How to make it live, once per app
 
-These need the owner's AI Factory login:
+These need the owner's AI Factory login once. After that a ticket starts each run, with no login:
 1. Make a loop named `carry-in-loop` on the app's repo on AI Factory.
 2. Copy this folder, put the loop id in `loop.json` `id`, and fill every `<...>` value.
 3. `UA_AT=<your _at cookie> python3 loops/scripts/factory.py push <that folder> --validate-only`,
@@ -45,8 +46,5 @@ These need the owner's AI Factory login:
 
 ## Open questions
 
-- Who moves the Atlas tickets whose questions are now answered? This loop does not: its answers
-  reach main only at the merge. `/pm-loop` intake lists such tickets in `nothing_owed` but moves
-  none. Until this is decided, a person moves them.
 - Should the loop also run on a timer, such as every hour? Each idle run ends in about a minute
   with no agent turn, so a timer would remove the ticket step for the PM.

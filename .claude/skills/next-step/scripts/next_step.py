@@ -94,6 +94,11 @@ STEPS = [
     {"step": "questions", "count": questions_count, "person": True, "needs_book": False, "for": None,
      "skill": "pm-loop", "stage": "session",
      "why": "questions only a person can answer"},
+    {"step": "verify", "count": lambda h: num((h.get("pm") or {}).get("answered_waiting")) or 0,
+     "person": False, "needs_book": False, "for": None,
+     "skill": "pm-loop", "stage": "carry-in-loop: file a 'Carry in PM answers' ticket on AI Factory's board, "
+                                 "or run its two scripts and the carry card by hand (loop/carry-in-loop.md)",
+     "why": "answered questions not verified yet: their answers are saved but not carried into the book"},
     {"step": "edge", "count": lambda h: len((h.get("pm") or {}).get("features_ready_for_edge") or []),
      "person": True, "needs_book": False, "for": None,
      "skill": "write-prd", "stage": "for each feature in pm.features_ready_for_edge, ask once; on yes, open_edge.py",

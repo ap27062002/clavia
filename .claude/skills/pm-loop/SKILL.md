@@ -131,6 +131,8 @@ sends back a one-way door whose decision page is not decided by a person.
 The PM pastes the dashboard's prompt. Claude saves the answers in a pull request and files one
 ticket that starts `carry-in-loop`. Claude never asks the PM anything, and never carries answers in
 here: the loop does that after the merge (`loop/carry-in-loop.md`).
+The question is then **answered**. It is **verified** once the loop's pull request merges
+(skills/LINE.md, "Question states").
 
 1. **Branch.** `git fetch origin main`, then a new git worktree on a new branch
    `pm-answers/<first name>-<date>-<hhmm>` from `origin/main`. Every step below runs in it, so the

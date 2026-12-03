@@ -21,6 +21,7 @@ Run commands from the app repo root.
 - **Slice**: one trigger, by one actor, with one result you can see. Example: "a member completes a task, and the people who follow the task get a note".
   A slice becomes a ticket only when it reaches at most 10 book rules and waits on no open one-way question (`levels.py`), and `pick.py` refuses one that does not. /next-step's split step splits a too-big action (check R39) into one action per trigger.
 - **Gap**: a place where the code does not do what the target book says. Listed by `scan-gaps`.
+- **Question states**: a question is **open**, then **answered** (the PM's answer is saved in `<book>/data/answers.json`), then **verified** (pm-loop's `carry-in-loop` carried the answer into the book and `carry_in.py check` passed it; the page says `status: answered`). Answering is not enough: nothing reads an answer until it is verified. `/next-step`'s `verify` step counts the answered ones, and the dashboard and `generated/questions.md` show all three states.
 
 ## Before the line: a book that is done
 

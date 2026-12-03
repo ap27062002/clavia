@@ -362,7 +362,7 @@ function sample(){
   features[3].questions=[{id:'q.share-delete-shared-project',text:'Who may delete a shared project?',must_ask:true,holds:6},{id:'q.project-archive-undo',text:'Can an archived project be restored?',must_ask:false,holds:2},{id:'q.project-pin-limit',text:'Is 5 the right pin limit?',must_ask:false,holds:1},{id:'q.project-owner-change',text:'Can the owner hand a project to someone else?',must_ask:true,holds:1}];
   var gains=[2,3,0,0,5,2,-3,4,0,6,21,2,-2,0,3,5,0,4,0,2,4,1,3,5,2,3,1,4,6,3,9], v=[190];
   for(var k=1;k<gains.length;k++) v.push(v[k-1]+gains[k]);
-  var answer={book:'prd',pm:'prd-work/pm',names:['Priya Shah','Sam Okoro','Lee Chen'],later:3,held:0,waiting:1,cards:[
+  var answer={book:'prd',pm:'prd-work/pm',names:['Priya Shah','Sam Okoro','Lee Chen'],later:3,held:0,waiting:1,verified:4,cards:[
     {id:'q.share-edit-window',feature:'sharing',door:'one-way',level:'main',book_pick:'B',returned:'',slices:[],
      plain:'When someone shares a comment, how long can an editor still change it?',example:'Ana posts a comment at 10:00. Ben is an editor. With a 15 minute window, Ben can fix a typo until 10:15, and not after.',
      ask:'\u201cAn editor can change a shared comment\u201d has no time limit. How long may an editor change a shared comment?',
@@ -513,7 +513,7 @@ function dashboard(){
       '<div class="big"><b>'+dueN+'</b><span class="u">features not scanned in '+due+' days</span></div><div class="hb">'+
       scans.slice(0,8).map(function(f){var d=f.last_scan_days>=due;return '<div class="hbr"><span class="nm">'+esc(f.name)+'</span><span class="tr"><i style="width:'+r1(Math.min(1,f.last_scan_days/scale)*100)+'%;background:'+(d?'var(--wait)':'var(--run)')+'"></i></span><span class="v n"'+(d?' style="color:#b86e00;font-weight:500"':'')+'>'+f.last_scan_days+' days</span></div>'}).join('')+
       '<span class="due" style="left:calc(136px + (100% - 216px) * '+r1(due/scale*1000)/1000+')"></span></div><div class="foot"><div><span>Days since each feature’s last gap scan</span></div></div></section>'}
-  var openQ=0, holds=0, openG=0, high=0; D.features.forEach(function(f){openQ+=f.questions.length; f.questions.forEach(function(q){holds+=q.holds||0}); openG+=f.gaps.length; f.gaps.forEach(function(g){if(g.high)high++})});
+  var openQ=0, holds=0, openG=0, high=0; D.features.forEach(function(f){f.questions.forEach(function(q){if(!q.answered){openQ++; holds+=q.holds||0}}); openG+=f.gaps.length; f.gaps.forEach(function(g){if(g.high)high++})});
   function known(series){return (series||[]).map(function(x,k){return [k,x]}).filter(function(p){return p[1]!=null})}
   if(H.answered_by_week){var ans=H.answered_by_week, kq=known(H.open_questions_by_week);
     var line=kq.length>1, wl=H.weeks||ans.map(function(){return ''}), lastW=ans.length-1;
@@ -568,7 +568,8 @@ function featurePage(fid){
         l.map(function(r){return '<button class="row" data-rule="'+r.key+'"><i class="sq"></i><span class="t">'+esc(r.name)+'</span>'+(r.was!==r.state&&s!=='pass'?'<span class="new">New</span>':'')+ic('chev','go')+'</button>'}).join('')+'</div></section>'});
   } else {
     var items=f[tab], kind=tab.charAt(0);
-    var groups=tab==='questions'?[['Must ask a person',items.filter(function(q){return q.must_ask})],['Can be decided',items.filter(function(q){return !q.must_ask})]]
+    var groups=tab==='questions'?[['Must ask a person',items.filter(function(q){return q.must_ask&&!q.answered})],['Can be decided',items.filter(function(q){return !q.must_ask&&!q.answered})],
+      ['Answered, waiting to verify',items.filter(function(q){return q.answered})]]
       :tab==='gaps'?[['High',items.filter(function(g){return g.high})],['Normal',items.filter(function(g){return !g.high})]]:[['Blocks this feature',items]];
     var col=tab==='questions'?'var(--wait)':'var(--fail)';
     if(!items.length) h+='<section class="card"><div class="empty">Nothing open here for '+esc(f.name)+'.</div></section>';
@@ -663,11 +664,17 @@ function ansSave(){try{localStorage.setItem(AK,JSON.stringify(ans))}catch(e){}}
 function ansCards(fid){return A.cards.filter(function(c){return !fid||c.feature===fid})}
 function answered(){return Object.keys(ans.picks).filter(function(k){return A.cards.some(function(c){return c.id===k})})}
 function ansStart(fid){aFeature=fid&&F[fid]?fid:''; aList=ansCards(aFeature); aAt=0; ansHome()}
+// a question goes open -> answered (saved, waiting for carry-in-loop) -> verified (carried into the book and checked)
+function ansStates(){
+  var s=[[A.cards.length+(A.later||0)+(A.held||0),'Open','waiting for an answer'],[A.waiting||0,'Answered','saved, waiting for carry-in-loop to verify them'],[A.verified||0,'Verified','carried into the book and checked']];
+  return '<div class="facts2">'+s.map(function(x){return '<span><b class="n">'+x[0]+'</b> '+x[1]+': '+x[2]+'</span>'}).join('')+'</div>';
+}
 function ansHome(){
   var n=aList.length, done=aList.filter(function(c){return ans.picks[c.id]}).length, ow=aList.filter(function(c){return c.door==='one-way'}).length;
   var h=nav('answer')+'<main class="main"><div class="aw"><h1>Answer the questions'+(aFeature?' for '+esc(F[aFeature].name):'')+'</h1>';
   if(A.error){root.innerHTML=h+'<p class="lead">This page could not read the questions: '+esc(A.error)+'</p></div></main>'; return}
-  if(!n){root.innerHTML=h+'<p class="lead">No question waits for an answer now.'+(A.waiting?' '+A.waiting+' answers are saved and waiting to go into the book.':'')+'</p></div></main>'; return}
+  h+=ansStates();
+  if(!n){root.innerHTML=h+'<p class="lead">No question waits for an answer now.</p></div></main>'; return}
   h+='<p class="lead">Pick an answer for each question, like a short test. You can skip any question. Nothing is saved on this page. '+
     'At the end you copy your answers and paste them into Claude. Claude saves them into the book and does the rest.</p>'+
     '<section class="card" style="gap:16px"><label class="field">Your full name, picked from the list. It goes into the book with each answer.<input id="aname" autocomplete="off" list="anames" value="'+esc(ans.name)+'" placeholder="Start typing, then pick your full name"></label>'+

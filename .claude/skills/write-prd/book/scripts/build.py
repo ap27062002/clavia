@@ -81,10 +81,18 @@ def views(B):
 
     # questions.md
     qs = sorted(questions.values(), key=lambda q: (q.get("door") != "one-way", q.get("status") != "open", q["id"]))
-    rows = [(q["id"], q.get("door"), q.get("status"), q.get("ask"), q.get("default_if_no_answer"), q.get("who"),
+    saved = {r.get("question") for r in B.get("answers", {}).values()}
+
+    def state(q):
+        """open -> answered (a PM answer is saved, carry-in-loop has not verified it) -> verified (in the book)."""
+        if (q.get("status") or "").strip() == "answered":
+            return "verified"
+        return "answered" if q["id"] in saved else (q.get("status") or "open")
+    rows = [(q["id"], q.get("door"), state(q), q.get("ask"), q.get("default_if_no_answer"), q.get("who"),
              ", ".join(md.as_list(q.get("blocks"))), q["_file"]) for q in qs]
     out["generated/questions.md"] = head("book.gen-questions", "Open questions") + \
-        "\nOne-way doors first. A one-way door is hard to undo after people are affected.\n\n" + \
+        ("\nOne-way doors first. A one-way door is hard to undo after people are affected. A question is open, then "
+         "answered (the PM's answer is saved), then verified (carry-in-loop carried it into the book).\n\n") + \
         table(["question", "door", "status", "ask", "if no answer", "who", "blocks", "page"], rows)
 
     # points-at-me.md

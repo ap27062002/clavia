@@ -136,7 +136,8 @@ def answer_cards(B, book, root, titles, feature_of_question):
     rel = lambda p: os.path.relpath(p, root)  # noqa: E731
     return {"cards": cards, "names": answer_names(B, book, pm), "book": rel(book), "pm": rel(pm),
             "later": len(got["later"]), "held": len(got["held"]),
-            "waiting": len(got["waiting"])}
+            "waiting": len(got["waiting"]),
+            "verified": sum(1 for q in B["questions"].values() if (q.get("status") or "").strip() == "answered")}
 STEP_SKILL = {s["step"]: s["skill"] for s in next_step.STEPS}
 
 NO_FEATURE = render.NO_FEATURE
@@ -174,10 +175,10 @@ PROMPTS = {
         "job": "Ask {item} in the PM's session, or, where the book's reference answers it, write the decision page.",
         "done": "{item} has status: answered on its page."},
     "answer-waiting": {
-        "column": "other", "step": "questions",
-        "what": "Question {item} has a saved answer that is not carried into the book yet.",
-        "job": "Carry the saved answers in: `python3 {skills}/pm-loop/scripts/carry_in.py start --book {book} "
-               "--pm <work>/pm --all`, then `carry_in.py check`.",
+        "column": "other", "step": "verify",
+        "what": "Question {item} is answered, but not verified yet: its saved answer is not carried into the book.",
+        "job": "carry-in-loop verifies it: file a 'Carry in PM answers' ticket. By hand: `python3 {skills}/pm-loop/"
+               "scripts/carry_in.py start --book {book} --pm <work>/pm --all`, then `carry_in.py check`.",
         "done": "{item} has status: answered on its page and carry_in.py check passes it."},
     "edge-ready": {
         "column": "other", "step": "edge",
@@ -586,8 +587,9 @@ def dashboard_data(site, today=None, serving=False):
             rules.append(rule)
         questions = [{"id": p["item"], "text": (B["questions"].get(p["item"]) or {}).get("ask", p["item"]),
                       "must_ask": p["kind"] == "question-one-way", "prompt": prompt_of(p, book),
-                      "holds": sum(1 for x in md.as_list((B["questions"].get(p["item"]) or {}).get("blocks")))}
-                     for p in mine if p["kind"].startswith("question-")]
+                      "holds": sum(1 for x in md.as_list((B["questions"].get(p["item"]) or {}).get("blocks"))),
+                      **({"answered": True} if p["kind"] == "answer-waiting" else {})}
+                     for p in mine if p["kind"].startswith("question-") or p["kind"] == "answer-waiting"]
         gaps = [{"id": p["item"], "text": p["code_does"], "rule": p["book_id"], "high": p["severity"] != "normal",
                  "prompt": prompt_of(p, book)} for p in mine if p["kind"] == "gap"]
         checks = [{"id": p["check"], "text": p["text"], "prompt": prompt_of(p, book)} for p in mine if p["kind"] == "check-block"]
