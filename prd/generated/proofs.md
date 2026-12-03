@@ -1547,7 +1547,6 @@
 - proof.template-page-has-its-own-address-a-hidden-draft-says-ask-the-owner · agreed · not run · screen not run
 - proof.template-page-loads-in-pieces-and-a-failed-read-tries-again · draft · not run · screen not run
 - proof.template-page-side-panel-tabs-and-one-side-open · stale · not run · screen not run
-- proof.template-page-the-hint-hides-for-good-for-that-person · stale · not run · screen not run, stored not run
 - proof.template-page-the-owner-never-changes · agreed · not run · screen not run, stored not run
 - proof.template-page-the-type-is-one-of-the-contract-types · agreed · not run · screen not run
 - proof.template-share-on-a-template-deleted-while-the-dialog-is-open · agreed · not run · api not run, screen not run, stored not run

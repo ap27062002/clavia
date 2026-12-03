@@ -33,20 +33,3 @@ export const UNDO_FOR_MS = 10_000
 export const savers = new Map<string, () => Promise<void>>()
 /** Sends every waiting save now. */
 export const flushAll = () => Promise.all([...savers.values()].map((f) => f())).then(() => undefined)
-
-/** legal-template.r: the hint "can be hidden for good, for that person". PM: kept in this browser for now, not on the person's record. */
-const hintKey = (userId: string | undefined) => `clavia.templates.hintOff.${userId ?? 'anon'}`
-export function hintHidden(userId: string | undefined): boolean {
-  try {
-    return localStorage.getItem(hintKey(userId)) === '1'
-  } catch {
-    return false
-  }
-}
-export function hideHint(userId: string | undefined) {
-  try {
-    localStorage.setItem(hintKey(userId), '1')
-  } catch {
-    /* a private window keeps it for this page only */
-  }
-}

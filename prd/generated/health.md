@@ -61,10 +61,10 @@
 | feat.template-review | 66 | 66 | 1 | 0 | 65 | 1 | 5 | 0 | 0 | 71 | never |
 | feat.template-upload | 45 | 42 | 0 | 0 | 27 | 1 | 15 | 0 | 0 | 43 | never |
 | feat.template-word-and-download | 6 | 6 | 0 | 0 | 21 | 0 | 3 | 0 | 0 | 24 | never |
-| feat.templates-library | 113 | 112 | 0 | 0 | 42 | 18 | 29 | 0 | 0 | 89 | never |
+| feat.templates-library | 113 | 112 | 0 | 0 | 42 | 18 | 28 | 0 | 0 | 88 | never |
 | feat.templates-list | 8 | 8 | 0 | 0 | 7 | 0 | 3 | 0 | 0 | 10 | never |
 | feat.use-template | 7 | 7 | 0 | 0 | 13 | 0 | 3 | 0 | 0 | 16 | never |
 | feat.web-review-redline | 18 | 1 | 4 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | never |
-| **total** | **3401** | **1618** | **80** | **29** | **1075** | **282** | **143** | **0** | **0** | **1500** | **never** |
+| **total** | **3401** | **1618** | **80** | **29** | **1075** | **282** | **142** | **0** | **0** | **1499** | **never** |
 
-1618 of 3401 rules have a proof row. 0 of 1500 proof rows pass now.
+1618 of 3401 rules have a proof row. 0 of 1499 proof rows pass now.

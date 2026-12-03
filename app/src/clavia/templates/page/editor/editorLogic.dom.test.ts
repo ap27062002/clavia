@@ -152,6 +152,23 @@ describe('words pasted into the wording', () => {
   })
 })
 
+describe('the strip above the sheet', () => {
+  it('dec.2026-12-02.the-placeholder-tip-is-removed: no tip and no close button, with no field chosen', async () => {
+    await draw('mutual-nda')
+    expect(document.body.querySelector('.mx-doc-hint')).toBeNull()
+    expect(document.body.querySelector('.mx-hint-x')).toBeNull()
+    expect(document.body.textContent).not.toContain('anywhere to add a placeholder')
+  })
+
+  it('legal-template-field.r.a-selected-field-lights-every-place: the strip comes back as the chosen field’s way through its places', async () => {
+    await draw('mutual-nda', 'counterparty')
+    const strip = document.body.querySelector('.mx-doc-hint')
+    expect(strip?.classList.contains('is-nav')).toBe(true)
+    expect(strip?.textContent).toContain('is used')
+    expect(document.body.querySelector('.mx-hint-x')).toBeNull()
+  })
+})
+
 describe('a chosen field on the canvas', () => {
   it('legal-template-field.r.a-selected-field-lights-every-place: one mark per place on the canvas edge, the current one in ink', async () => {
     await draw('mutual-nda', 'counterparty')

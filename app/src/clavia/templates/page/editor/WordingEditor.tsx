@@ -33,7 +33,7 @@ import { tcSegments, type TcSegment, type Typist } from '@/clavia/templates/api/
 import { TemplateError } from '@/clavia/templates/api/_shared'
 import { changedBlocks, lightChanged, useClaviaChange } from '@/clavia/templates/chat/claviaChange'
 import { usePage } from '@/clavia/templates/page/context'
-import { SAVE_AFTER_MS, hideHint, hintHidden, savers, useEditorUi } from '@/clavia/templates/page/editor/editorUi'
+import { SAVE_AFTER_MS, savers, useEditorUi } from '@/clavia/templates/page/editor/editorUi'
 import { say } from '@/clavia/templates/page/editor/notify'
 import { paginate } from '@/clavia/templates/page/editor/paginate'
 import { RenameBox } from '@/clavia/templates/page/editor/renameEntries'
@@ -470,64 +470,39 @@ const X = (
   </svg>
 )
 
-/** The strip above the sheet: the tip (feat.template-page.scope.placeholders), or the chosen field's places (legal-template-field.r.a-selected-field-lights-every-place). */
-function HintStrip({ editable, stuck }: { editable: boolean; stuck: boolean }) {
-  const { shown, lit, setLit, viewer } = usePage()
+/** The strip above the sheet: the chosen field's places (legal-template-field.r.a-selected-field-lights-every-place). */
+function HintStrip({ stuck }: { stuck: boolean }) {
+  const { shown, lit, setLit } = usePage()
   const at = useEditorUi((s) => s.at)
   const setAt = useEditorUi((s) => s.setAt)
-  // hidden for good, for that person (feat.template-page.scope.placeholders): the signed-in person, on a template the
-  // server read too (where the page's viewer is no one)
-  const me = useSignedInUser().userId ?? viewer.person?.id
-  const [offNow, setOff] = useState(false)
-  const off = offNow || hintHidden(me)
-  const marks = marksOf(shown.placeholderStyle)
   const f = lit ? shown.fields.find((x) => x.key === lit) : undefined
-  if (f) {
-    const n = countOf(shown.blocks, f.key)
-    const step = (d: number) => n && setAt((at + d + n) % n)
-    return (
-      <div className={`mx-doc-hint is-nav${stuck ? ' is-stuck' : ''}`} aria-live="polite">
-        <span className="mx-hint-chip is-field">{drawPlaceholder(shown.placeholderStyle, f.name)}</span>
-        <span>{n === 0 ? 'is not in the document yet' : n === 1 ? 'is used once' : `is used in ${n} places`}</span>
-        <span className="mx-nav-r">
-          {n > 1 && <span className="mx-nav-n">{`${Math.min(at, n - 1) + 1} of ${n}`}</span>}
-          {n > 1 && (
-            <button className="pbv-icon mx-nav-btn" type="button" aria-label="Previous Place" title="Previous Place" onClick={() => step(-1)}>
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 10l4-4 4 4" />
-              </svg>
-            </button>
-          )}
-          {n > 1 && (
-            <button className="pbv-icon mx-nav-btn" type="button" aria-label="Next Place" title="Next Place" onClick={() => step(1)}>
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 6l4 4 4-4" />
-              </svg>
-            </button>
-          )}
-          <button className="pbv-icon mx-nav-btn" type="button" aria-label="Done" title="Done (Esc)" onClick={() => setLit(null)}>
-            {X}
-          </button>
-        </span>
-      </div>
-    )
-  }
-  if (!editable || off) return null
+  if (!f) return null
+  const n = countOf(shown.blocks, f.key)
+  const step = (d: number) => n && setAt((at + d + n) % n)
   return (
-    <div className="mx-doc-hint">
-      Type <span className="mx-hint-chip">{`${marks.open}Field name${marks.close}`}</span> anywhere to add a placeholder.
-      <button
-        className="mx-hint-x"
-        type="button"
-        aria-label="Hide this tip"
-        title="Hide Tip"
-        onClick={() => {
-          hideHint(me)
-          setOff(true)
-        }}
-      >
-        {X}
-      </button>
+    <div className={`mx-doc-hint is-nav${stuck ? ' is-stuck' : ''}`} aria-live="polite">
+      <span className="mx-hint-chip is-field">{drawPlaceholder(shown.placeholderStyle, f.name)}</span>
+      <span>{n === 0 ? 'is not in the document yet' : n === 1 ? 'is used once' : `is used in ${n} places`}</span>
+      <span className="mx-nav-r">
+        {n > 1 && <span className="mx-nav-n">{`${Math.min(at, n - 1) + 1} of ${n}`}</span>}
+        {n > 1 && (
+          <button className="pbv-icon mx-nav-btn" type="button" aria-label="Previous Place" title="Previous Place" onClick={() => step(-1)}>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 10l4-4 4 4" />
+            </svg>
+          </button>
+        )}
+        {n > 1 && (
+          <button className="pbv-icon mx-nav-btn" type="button" aria-label="Next Place" title="Next Place" onClick={() => step(1)}>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </button>
+        )}
+        <button className="pbv-icon mx-nav-btn" type="button" aria-label="Done" title="Done (Esc)" onClick={() => setLit(null)}>
+          {X}
+        </button>
+      </span>
     </div>
   )
 }
@@ -977,7 +952,7 @@ export default function WordingEditor() {
   return (
     <div className="mx-tpl-canvas">
     <div className="mx-tpl-doc" ref={docScroll}>
-      <HintStrip editable={mayAdd} stuck={stuck} />
+      <HintStrip stuck={stuck} />
       <article
         className={`mx-doc is-paged${editable ? '' : ' is-use'}`}
         ref={sheet}

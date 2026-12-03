@@ -1,0 +1,72 @@
+{
+ "slice": "slice.lb-2020-remove-the-placeholder-tip",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-02T21:39:29Z",
+ "seeds": [
+  "screen.template-page.hint",
+  "screen.template-page.hint-close",
+  "legal-template-field.add.t.hint",
+  "legal-template.r.the-hint-hides-for-good-for-that-person"
+ ],
+ "rows": [
+  {
+   "id": "legal-template",
+   "kind": "thing",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "thing of legal-template.r.the-hint-hides-for-good-for-that-person"
+   ]
+  },
+  {
+   "id": "legal-template-field",
+   "kind": "thing",
+   "page": "part-3-templates/legal-template-field/00-about.md",
+   "why": [
+    "thing of legal-template-field.add.t.hint"
+   ]
+  },
+  {
+   "id": "legal-template-field.add",
+   "kind": "action",
+   "page": "part-3-templates/legal-template-field/add.md",
+   "why": [
+    "action of legal-template-field.add.t.hint"
+   ]
+  },
+  {
+   "id": "legal-template-field.add.t.hint",
+   "kind": "screen-text",
+   "page": "part-3-templates/legal-template-field/add.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.the-hint-hides-for-good-for-that-person",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.template-page.hint",
+   "kind": "control",
+   "page": "screens/part-3-templates.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.template-page.hint-close",
+   "kind": "control",
+   "page": "screens/part-3-templates.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

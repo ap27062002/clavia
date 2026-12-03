@@ -63,10 +63,6 @@
 /* the strip above a paged sheet stays its top edge: the page's full width and corners, its words on the page's margin */
 .mx-doc-hint:has(+ .mx-doc.is-paged) { max-width: 816px; border-radius: 4px 4px 0 0; padding-left: calc(96px * var(--pz, 1)); }
 .mx-hint-chip { padding: 0; line-height: 18px; background: none; color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
-.mx-hint-x { appearance: none; border: 0; background: none; cursor: pointer; position: absolute; right: 10px; top: 4px; padding: 0; width: 22px; height: 22px; border-radius: 6px;
-  display: grid; place-items: center; color: var(--text-faint); }
-.mx-hint-x svg { width: 10px; height: 10px; display: block; }
-.mx-hint-x:hover, .mx-hint-x:focus-visible { background: var(--cv-hover); color: var(--text); outline: 0; }
 .mx-hint-chip.is-field { color: var(--text); font-weight: 500; }
 /* pinned flush to the canvas's top edge (the canvas has 18px of padding); pinned, it is the sheet's header: square,
    its own hairline below and one soft edge shadow */
