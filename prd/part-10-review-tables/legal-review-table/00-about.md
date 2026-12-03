@@ -4,7 +4,7 @@ kind: thing
 title: Review table
 part: part-10-review-tables
 features: [feat.review-tables-list, feat.review-table-start, feat.review-table-access, feat.review-table-screen, feat.review-table-share-and-export, feat.review-table-lifecycle]
-stored_as: planned, one row per review table (q.legal-review-table-store)
+stored_as: planned, legal_review_table, one row per review table (dec.2026-12-03.review-tables-are-stored-as-their-own-objects)
 parent: none
 held_by: []
 runs: no
@@ -34,8 +34,8 @@ People see it on two screens: the Review Tables list, whose behaviour lives on t
 book has no page for a read, and the table screen beside its chat. **Nothing of it is built.** No code
 does Review tables (inventory of 2026-11-30): every rule here is `decided` from Hitansh Chandra's request
 of 30 Nov 2026 for the PM team (pm:request-2026-11-30-review-tables.md "A review table puts many documents side by side and asks the same questions of each one."),
-or `unknown` with a question, and every action page is `ours: no-code-yet`. How a table is stored is
-q.legal-review-table-store; each `stored as` below names the planned key only.
+or `unknown` with a question, and every action page is `ours: no-code-yet`. A table is its own object, as are its rows, columns, answers, instructions, templates, watched folders,
+views and readings (dec.2026-12-03.review-tables-are-stored-as-their-own-objects); each `stored as` below names the planned key.
 
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
@@ -2617,8 +2617,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-12-03, for the PM team in chat - pm:answers.md "one object each for the table, the row, the column and the answer, as the book's legal_* layer, with instructions, templates, watched folders, views and readings their own objects". Carried by dec.2026-12-03.review-tables-are-stored-as-their-own-objects
 ```
 
 ```question

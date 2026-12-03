@@ -221,8 +221,8 @@ sources:
 The notice is in the app's one message area, inside the app only: no email and no bell
 (conv.messages.r.every-message-uses-the-one-message-area). Open is legal-review-chat.open-a-table.
 
-#### legal-review-reading.start.r.each-cell-is-read-by-the-model · Each cell is read by the model, within a cost the book does not yet set
-**When** a reading runs, **the system shall** send each cell to the model with what conv.review-reading says it reads, one cell or one row at a time, keeping the whole reading within the cost ceiling the goals page sets for a reading.
+#### legal-review-reading.start.r.each-cell-is-read-by-the-model · A smaller model reads the fixed-answer columns, the chat's model reads Free text
+**When** a reading runs, **the system shall** send each cell to a model with what conv.review-reading says it reads, one cell or one row at a time: a smaller model for a Date, Number, Single select, Multi-select or Yes / No column, and the model the app's chat uses for a Free text column.
 
 ```rule
 id: legal-review-reading.start.r.each-cell-is-read-by-the-model
@@ -230,17 +230,40 @@ ears: event
 uses: [legal-review-reading.f.columns, legal-review-reading.f.rows, legal-review-reading.f.total]
 cases: [outside]
 states: [legal-review-reading.s.running]
+status: decided
+decision: dec.2026-12-03.a-smaller-model-reads-the-fixed-answer-columns
+questions: [q.legal-review-reading-model-and-cost]
+examples: [legal-review-reading.start.x.a-cell-call-fails, legal-review-reading.start.x.two-models-one-ceiling]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Limits: 10,000 documents, 100 columns, preview on 5 documents, export over 10,000 cells sent by email."
+  - pm:answers.md "a smaller model for Date, Number, Single select, Multi-select and Yes / No columns and the chat's model for Free text, under the same ceiling"
+```
+
+One reading may read up to a million cells (10,000 documents by 100 columns). Against the book's recommended
+single model, dec.2026-12-03.a-smaller-model-reads-the-fixed-answer-columns picks two models, the smaller one for the five column types whose answer is a fixed shape. Both read
+under one ceiling per reading; what that ceiling is waits on the reading feature's numbers
+(q.feat-review-table-reading-load-and-cost), in the next rule.
+
+#### legal-review-reading.start.r.a-reading-stays-within-its-cost-ceiling · A reading stays within one cost ceiling, whichever models read it
+**While** a reading runs, **the system shall** keep the cost of all its cells, read by either model, within the one cost ceiling the goals page sets for a reading.
+
+```rule
+id: legal-review-reading.start.r.a-reading-stays-within-its-cost-ceiling
+ears: state
+uses: [legal-review-reading.f.columns, legal-review-reading.f.rows, legal-review-reading.f.total]
+cases: []
+states: [legal-review-reading.s.running]
 status: unknown
 decision: none
-questions: [q.legal-review-reading-model-and-cost]
-examples: [legal-review-reading.start.x.a-cell-call-fails]
+questions: [q.feat-review-table-reading-load-and-cost]
+examples: [legal-review-reading.start.x.two-models-one-ceiling]
 sources:
+  - pm:answers.md "under the same ceiling"
   - pm:request-2026-11-30-review-tables.md "Limits: 10,000 documents, 100 columns, preview on 5 documents, export over 10,000 cells sent by email."
 ```
 
-A table may hold 10,000 documents and 100 columns, so one reading may read up to a million cells. Which model
-reads and what one reading may cost are not in the request. The PM handed both to the developers
-(Dev team to decide), so q.legal-review-reading-model-and-cost stays open for engineering.
+The ceiling is one number for the whole reading, whichever model reads a cell (pm:answers.md "under the same ceiling").
+The number is not set: it comes from q.feat-review-table-reading-load-and-cost, open for engineering with a default.
 
 #### legal-review-reading.start.r.a-cell-that-fails-is-tried-again · A cell whose read fails is tried again, then left as it was
 **If** the model's read of a cell fails, times out or never answers, **then the system shall** try that cell once more; if it fails again, leave the cell as it was, go on with the rest, and say on the reading row how many cells could not be read.
@@ -354,6 +377,21 @@ proof: none
 ```
 
 ```example
+id: legal-review-reading.start.x.two-models-one-ceiling
+rules: [legal-review-reading.start.r.each-cell-is-read-by-the-model, legal-review-reading.start.r.a-reading-stays-within-its-cost-ceiling]
+case: outside
+states: [legal-review-reading.s.running]
+given:
+  - a table of 59 agreements gets two new columns at once: Renewal date (Date) and Termination rights (Free text)
+when: the reading runs
+then:
+  - the 59 Renewal date cells are read by the smaller model, and the 59 Termination rights cells by the model the app's chat uses
+  - the cost of all 118 cells counts against the one ceiling for this reading
+  - read back: each answer shows as the column's type asks, a date for Renewal date and words for Termination rights
+proof: none
+```
+
+```example
 id: legal-review-reading.start.x.a-cell-call-fails
 rules: [legal-review-reading.start.r.each-cell-is-read-by-the-model, legal-review-reading.start.r.a-cell-that-fails-is-tried-again]
 case: call-fails
@@ -434,9 +472,9 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [engineering]
-status: open
+status: answered
 seen: pm:request-2026-11-30-review-tables.md "Dev team to decide"
-answer: none
+answer: not the recommended option: a smaller model for the fixed-answer columns, Hitansh Chandra on 2026-12-03, for the PM team in chat - pm:answers.md "a smaller model for Date, Number, Single select, Multi-select and Yes / No columns and the chat's model for Free text, under the same ceiling". Carried by dec.2026-12-03.a-smaller-model-reads-the-fixed-answer-columns; the ceiling itself waits on q.feat-review-table-reading-load-and-cost (legal-review-reading.start.r.a-reading-stays-within-its-cost-ceiling)
 ```
 
 One-way: it spends money on every reading. Recommended because the chat's model already reads the same documents

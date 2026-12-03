@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 43. Actions: 407. Rules: 3731 (conflict 5, decided 3033, removed 303, today 205, unknown 185). Ripple rows: 395. Part-way rows: 97. Questions: 1790.
+Things: 43. Actions: 407. Rules: 3732 (conflict 5, decided 3039, removed 303, today 205, unknown 180). Ripple rows: 395. Part-way rows: 97. Questions: 1791.
 
 ## Per part
 
@@ -23,7 +23,7 @@ Things: 43. Actions: 407. Rules: 3731 (conflict 5, decided 3033, removed 303, to
 | part-6-vault | 236 | 14 | 145 |
 | part-7-contracts | 60 | 18 | 48 |
 | part-9-settings | 166 | 11 | 77 |
-| part-10-review-tables | 900 | 14 | 226 |
+| part-10-review-tables | 901 | 9 | 227 |
 | screens | 0 | 0 | 9 |
 | conventions | 229 | 0 | 22 |
 
@@ -410,7 +410,7 @@ Things: 43. Actions: 407. Rules: 3731 (conflict 5, decided 3033, removed 303, to
 | part-10-review-tables/kinds-review-column-topic.md | 0 | 0 | 1 |
 | part-10-review-tables/legal-review-answer/00-about.md | 77 | 0 | 11 |
 | part-10-review-tables/legal-review-answer/accept-rerun.md | 2 | 0 | 0 |
-| part-10-review-tables/legal-review-answer/change-from-chat.md | 11 | 1 | 1 |
+| part-10-review-tables/legal-review-answer/change-from-chat.md | 11 | 0 | 1 |
 | part-10-review-tables/legal-review-answer/choose-an-answer.md | 3 | 0 | 0 |
 | part-10-review-tables/legal-review-answer/edit.md | 22 | 0 | 1 |
 | part-10-review-tables/legal-review-answer/flag.md | 5 | 0 | 0 |
@@ -422,8 +422,8 @@ Things: 43. Actions: 407. Rules: 3731 (conflict 5, decided 3033, removed 303, to
 | part-10-review-tables/legal-review-answer/rerun-one.md | 2 | 0 | 0 |
 | part-10-review-tables/legal-review-answer/restore.md | 4 | 0 | 0 |
 | part-10-review-tables/legal-review-answer/unverify.md | 4 | 0 | 1 |
-| part-10-review-tables/legal-review-answer/verify-all-in-a-column.md | 5 | 1 | 1 |
-| part-10-review-tables/legal-review-answer/verify-all.md | 5 | 1 | 3 |
+| part-10-review-tables/legal-review-answer/verify-all-in-a-column.md | 5 | 0 | 1 |
+| part-10-review-tables/legal-review-answer/verify-all.md | 5 | 0 | 3 |
 | part-10-review-tables/legal-review-answer/verify.md | 6 | 0 | 0 |
 | part-10-review-tables/legal-review-chat/00-about.md | 8 | 0 | 3 |
 | part-10-review-tables/legal-review-chat/answer-a-non-legal-person.md | 3 | 0 | 1 |
@@ -481,16 +481,16 @@ Things: 43. Actions: 407. Rules: 3731 (conflict 5, decided 3033, removed 303, to
 | part-10-review-tables/legal-review-reading/rerun-after-an-instruction.md | 7 | 0 | 2 |
 | part-10-review-tables/legal-review-reading/rerun-from-chat.md | 5 | 0 | 0 |
 | part-10-review-tables/legal-review-reading/rerun.md | 7 | 0 | 1 |
-| part-10-review-tables/legal-review-reading/start.md | 13 | 1 | 4 |
+| part-10-review-tables/legal-review-reading/start.md | 14 | 1 | 4 |
 | part-10-review-tables/legal-review-reading/stop.md | 5 | 0 | 2 |
 | part-10-review-tables/legal-review-reading/update-changed-files.md | 5 | 0 | 3 |
 | part-10-review-tables/legal-review-row/00-about.md | 15 | 0 | 5 |
 | part-10-review-tables/legal-review-row/add-as-rows.md | 15 | 1 | 1 |
-| part-10-review-tables/legal-review-row/add-from-a-folder-service.md | 10 | 1 | 7 |
+| part-10-review-tables/legal-review-row/add-from-a-folder-service.md | 10 | 0 | 7 |
 | part-10-review-tables/legal-review-row/add-from-chat.md | 8 | 0 | 1 |
 | part-10-review-tables/legal-review-row/add-from-the-computer.md | 7 | 0 | 2 |
 | part-10-review-tables/legal-review-row/add-from-the-repository.md | 6 | 0 | 1 |
-| part-10-review-tables/legal-review-row/add-from-watched-folders.md | 6 | 1 | 3 |
+| part-10-review-tables/legal-review-row/add-from-watched-folders.md | 6 | 1 | 4 |
 | part-10-review-tables/legal-review-row/assign-from-chat.md | 6 | 0 | 1 |
 | part-10-review-tables/legal-review-row/assign.md | 13 | 1 | 3 |
 | part-10-review-tables/legal-review-row/remove-from-chat.md | 4 | 0 | 1 |
@@ -524,7 +524,7 @@ Things: 43. Actions: 407. Rules: 3731 (conflict 5, decided 3033, removed 303, to
 | part-10-review-tables/legal-review-view/show-column.md | 3 | 0 | 1 |
 | part-10-review-tables/legal-review-view/sort.md | 3 | 0 | 1 |
 | part-10-review-tables/legal-review-watched-folder/00-about.md | 14 | 0 | 3 |
-| part-10-review-tables/legal-review-watched-folder/notice-changes.md | 8 | 1 | 3 |
+| part-10-review-tables/legal-review-watched-folder/notice-changes.md | 8 | 0 | 3 |
 | screens/part-1-chat.md | 0 | 0 | 6 |
 | screens/part-3-templates.md | 0 | 0 | 3 |
 | conventions/deleted-link.md | 3 | 0 | 1 |

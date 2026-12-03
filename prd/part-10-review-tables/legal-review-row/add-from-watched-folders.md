@@ -267,8 +267,8 @@ proof: none
 | legal-review-row.add-from-watched-folders.k.who-may | who-may | legal-review-row.add-from-watched-folders.r.only-who-may-add-documents-sees-sync |
 | legal-review-row.add-from-watched-folders.k.server-check | server-check | legal-review-row.add-from-watched-folders.r.only-who-may-add-documents-sees-sync |
 | legal-review-row.add-from-watched-folders.k.time | time | legal-review-watched-folder.r.archived-tables-stop-watching |
-| legal-review-row.add-from-watched-folders.k.part-done | part-done | q.legal-review-row-folder-fetch-fails-part-way |
-| legal-review-row.add-from-watched-folders.k.call-fails | call-fails | q.legal-review-row-folder-fetch-fails-part-way |
+| legal-review-row.add-from-watched-folders.k.part-done | part-done | q.legal-review-row-sync-fetch-fails-part-way |
+| legal-review-row.add-from-watched-folders.k.call-fails | call-fails | q.legal-review-row-sync-fetch-fails-part-way |
 | legal-review-row.add-from-watched-folders.k.input-while-busy | input-while-busy | legal-review-row.add-from-watched-folders.r.two-presses-add-each-file-once |
 | legal-review-row.add-from-watched-folders.k.empty-input | empty-input | legal-review-row.add-from-watched-folders.r.sync-with-nothing-new |
 | legal-review-row.add-from-watched-folders.k.too-many | too-many | legal-review-table.r.at-most-10000-documents |
@@ -284,6 +284,20 @@ proof: none
 | legal-review-row.add-from-watched-folders.t.sync-n-new-documents | screen.review-table.sync | Sync, with Sync N new documents | the new files of every watched folder of the table become rows at the end, and every column is read for them only; in the same press the changed files are read again, verified answers kept (legal-review-reading.update-changed-files) | legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column | n/a: no code yet |
 
 ## 8. Open questions
+
+```question
+id: q.legal-review-row-sync-fetch-fails-part-way
+blocks: [legal-review-row.add-from-watched-folders.k.part-done, legal-review-row.add-from-watched-folders.k.call-fails]
+ask: Sync fetches the new files of a table's watched folders. When that fetch fails part way, or its answer is lost, what does the table keep? Hitansh Chandra settled this for picking files (legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none, 2026-12-03), not for Sync.
+options: [as for picking: Sync adds no row until every new file is fetched, says the files could not be fetched, and the new files still count towards Sync N new documents; the rows fetched so far are kept, and the rest stay counted as new]
+recommended: as for picking: Sync adds no row until every new file is fetched, says the files could not be fetched, and the new files still count towards Sync N new documents
+default_if_no_answer: as for picking: Sync adds no row until every new file is fetched, says the files could not be fetched, and the new files still count towards Sync N new documents
+door: two-way
+level: edge
+who: [engineering]
+status: open
+answer: none
+```
 
 ```question
 id: q.legal-review-row-a-new-file-gone-before-the-add

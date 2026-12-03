@@ -113,7 +113,7 @@ sources:
 ```
 
 #### legal-review-answer.verify-all-in-a-column.r.all-the-answers-land-or-none · It lands for every answer, or for none
-**If** one answer of the column cannot be written, **then the system shall** leave the column as q.legal-review-answer-many-answers-land-together settles for every act that changes many answers at once.
+**If** one answer of the column cannot be written, **then the system shall** write none of them, leave every answer of the column as it was, and say the answers could not be changed, as for every act that changes many answers at once.
 
 ```rule
 id: legal-review-answer.verify-all-in-a-column.r.all-the-answers-land-or-none
@@ -122,12 +122,13 @@ uses: [legal-review-answer.f.review-state]
 cases: [part-done, call-fails]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-review-answer-many-answers-land-together]
 examples: [legal-review-answer.verify-all-in-a-column.x.one-write-fails]
 sources:
   - pm:request-2026-12-02-review-tables-new-design.md "The column menu has **Verify all in this column**, which verifies every answer left in that column that can be verified."
+  - pm:answers.md "nothing: all land together or none does, and a message says the answers could not be changed"
 ```
 
 ## 3. Examples
@@ -188,7 +189,7 @@ given:
   - Verify all in this column on Fees will verify 40 answers; the write of one fails
 when: Grace presses it
 then:
-  - on the recommended option of q.legal-review-answer-many-answers-land-together, none of the 40 is Verified, and a message says the answers could not be verified
+  - none of the 40 is Verified, and a message says the answers could not be changed
   - read back: Grace reloads the table; the 40 cells are as before
 proof: none
 ```

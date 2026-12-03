@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Verify all in this column; off while no answer is left that it can verify" on Column menu (ours: the column menu, after Run again); "Undo" on Review table messages (ours: the end of a message that offers it, for 10 seconds; Undo calls the act whose message it ends again, to take it back; a delete has none (legal-review-table.delete.r.there-is-no-undo)); the verified it kind on Answer history events; the Verified — a person has checked it against the document kind on Statuses of a review-table cell.
 - **Where the code starts it:** `screen.review-column-menu.verify-all-in-this-column`.
-- **Its own rules:** 5 (4 decided, 1 unknown).
+- **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -58,9 +58,9 @@ look at one by one. "N answers verified." shows with Undo, as for Verify all in 
 - Example legal-review-answer.verify-all-in-a-column.x.grace-verifies-renewal-date: Given Grace owns Supplier renewals (6 rows); her filter shows 5 of them; its Renewal date answers are: 3 Not yet verified (one with Needs review, one on the row her filter hides), 1 Flagged, 1 with two possible answers, and Orion lease's cell Unreadable. When Grace opens Renewal date's menu and presses Verify all in this column, then presses Undo, then presses it again. Then the 3 Not yet verified answers are Verified by Grace, the hidden row's too; the Needs review mark is gone; the Flagged answer, the two-reading answer and Orion's cell are as they were; the message reads 3 answers verified. One answer has two possible answers; pick one first. with Undo; Undo makes the 3 Not yet verified again, Needs review back on its one; read back: after the second press Grace reloads the table; the 3 cells show the Verified mark, and the footer counts 3 more verified.
 
 #### legal-review-answer.verify-all-in-a-column.r.all-the-answers-land-or-none · It lands for every answer, or for none
-**If** one answer of the column cannot be written, **then the system shall** leave the column as q.legal-review-answer-many-answers-land-together settles for every act that changes many answers at once.
-- Status: unknown; open: q.legal-review-answer-many-answers-land-together.
-- Example legal-review-answer.verify-all-in-a-column.x.one-write-fails: Given Verify all in this column on Fees will verify 40 answers; the write of one fails. When Grace presses it. Then on the recommended option of q.legal-review-answer-many-answers-land-together, none of the 40 is Verified, and a message says the answers could not be verified; read back: Grace reloads the table; the 40 cells are as before.
+**If** one answer of the column cannot be written, **then the system shall** write none of them, leave every answer of the column as it was, and say the answers could not be changed, as for every act that changes many answers at once.
+- Status: decided; answered: q.legal-review-answer-many-answers-land-together.
+- Example legal-review-answer.verify-all-in-a-column.x.one-write-fails: Given Verify all in this column on Fees will verify 40 answers; the write of one fails. When Grace presses it. Then none of the 40 is Verified, and a message says the answers could not be changed; read back: Grace reloads the table; the 40 cells are as before.
 
 ## 3. What happens to linked things
 
@@ -89,14 +89,14 @@ History types it writes, and the triggers that listen to them:
 
 ## 7. Other cases
 
-- **call-fails**: [legal-review-answer.verify-all-in-a-column.x.one-write-fails](../part-10-review-tables/legal-review-answer/verify-all-in-a-column.md). Given Verify all in this column on Fees will verify 40 answers; the write of one fails. When Grace presses it. Then on the recommended option of q.legal-review-answer-many-answers-land-together, none of the 40 is Verified, and a message says the answers could not be verified; read back: Grace reloads the table; the 40 cells are as before.
+- **call-fails**: [legal-review-answer.verify-all-in-a-column.x.one-write-fails](../part-10-review-tables/legal-review-answer/verify-all-in-a-column.md). Given Verify all in this column on Fees will verify 40 answers; the write of one fails. When Grace presses it. Then none of the 40 is Verified, and a message says the answers could not be changed; read back: Grace reloads the table; the 40 cells are as before.
 - **changed-while-open**: [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
 - **copy**: n/a, it copies nothing; a duplicated table copies no verifications (legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments).
 - **deleted-link**: [legal-review-answer.r.an-act-on-a-removed-answer-changes-nothing](../part-10-review-tables/legal-review-answer/00-about.md) · An act on an answer whose row or column is gone (decided).
 - **empty-input**: [legal-review-answer.verify-all-in-a-column.r.nothing-left-to-verify](../part-10-review-tables/legal-review-answer/verify-all-in-a-column.md) · Nothing left to verify in the column (decided).
 - **input-while-busy**: n/a, it sends nothing out and calls no model; a second press while the first lands takes only what is still left (legal-review-answer.r.two-review-acts-at-once).
 - **outside**: n/a, it changes answers in the app; nothing is sent and no one is notified.
-- **part-done**: [legal-review-answer.verify-all-in-a-column.r.all-the-answers-land-or-none](../part-10-review-tables/legal-review-answer/verify-all-in-a-column.md) · It lands for every answer, or for none (unknown; open: q.legal-review-answer-many-answers-land-together).
+- **part-done**: [legal-review-answer.verify-all-in-a-column.r.all-the-answers-land-or-none](../part-10-review-tables/legal-review-answer/verify-all-in-a-column.md) · It lands for every answer, or for none (decided; answered: q.legal-review-answer-many-answers-land-together).
 - **read-cap**: n/a, it reads one column's answers, at most one per row and so at most 10,000 (legal-review-table.r.at-most-10000-documents), all of them.
 - **read-only**: [legal-review-answer.verify-all-in-a-column.r.only-who-may-review-sees-it](../part-10-review-tables/legal-review-answer/verify-all-in-a-column.md) · Only who may review answers sees Verify all in this column (decided).
 - **same-time**: [legal-review-answer.r.two-review-acts-at-once](../part-10-review-tables/legal-review-answer/00-about.md) · Two review acts on one answer at once (decided).
@@ -119,7 +119,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-review-answer-many-answers-land-together](../part-10-review-tables/legal-review-answer/verify-all.md) (two-way door, open): Verify all, Verify all in this column and a bulk edit by chat each change several answers in one act. If the write of one of them fails, what is left? If no answer: nothing: all land together or none does, and a message says the answers could not be changed.
+- [q.legal-review-answer-many-answers-land-together](../part-10-review-tables/legal-review-answer/verify-all.md) (two-way door, answered): Verify all, Verify all in this column and a bulk edit by chat each change several answers in one act. If the write of one of them fails, what is left? If no answer: nothing: all land together or none does, and a message says the answers could not be changed.
 - [q.legal-review-answer-verify-all-in-a-column-with-nothing-left](../part-10-review-tables/legal-review-answer/verify-all-in-a-column.md) (two-way door, answered): A person opens a column's menu when no answer of that column is left that Verify all in this column could take on the rows they may review. What does the menu show? If no answer: Verify all in this column shows off, and pressing it does nothing.
 
 See also: [the legal-review-answer page](../part-10-review-tables/legal-review-answer/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

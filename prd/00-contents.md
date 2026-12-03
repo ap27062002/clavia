@@ -519,7 +519,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Thoughts steps of a review-table turn, and their wording](part-10-review-tables/kinds-review-thoughts-step.md) | kind.review-thoughts-step | kinds | draft | 0 | 0 | 0 |
 | [Review table answer](part-10-review-tables/legal-review-answer/00-about.md) | legal-review-answer | thing | draft | 77 | 0 | 11 |
 | [Accept a re-run's different answer](part-10-review-tables/legal-review-answer/accept-rerun.md) | legal-review-answer.accept-rerun | action | draft | 2 | 0 | 0 |
-| [Change many answers by chat (bulk edit)](part-10-review-tables/legal-review-answer/change-from-chat.md) | legal-review-answer.change-from-chat | action | draft | 11 | 1 | 1 |
+| [Change many answers by chat (bulk edit)](part-10-review-tables/legal-review-answer/change-from-chat.md) | legal-review-answer.change-from-chat | action | draft | 11 | 0 | 1 |
 | [Choose one of two possible answers](part-10-review-tables/legal-review-answer/choose-an-answer.md) | legal-review-answer.choose-an-answer | action | draft | 3 | 0 | 0 |
 | [Edit an answer by hand](part-10-review-tables/legal-review-answer/edit.md) | legal-review-answer.edit | action | draft | 22 | 0 | 1 |
 | [Flag an answer](part-10-review-tables/legal-review-answer/flag.md) | legal-review-answer.flag | action | draft | 5 | 0 | 0 |
@@ -531,8 +531,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Re-run one answer](part-10-review-tables/legal-review-answer/rerun-one.md) | legal-review-answer.rerun-one | action | draft | 2 | 0 | 0 |
 | [Restore an earlier answer from History](part-10-review-tables/legal-review-answer/restore.md) | legal-review-answer.restore | action | draft | 4 | 0 | 0 |
 | [Take the verification off an answer](part-10-review-tables/legal-review-answer/unverify.md) | legal-review-answer.unverify | action | draft | 4 | 0 | 1 |
-| [Verify every answer left in a column](part-10-review-tables/legal-review-answer/verify-all-in-a-column.md) | legal-review-answer.verify-all-in-a-column | action | draft | 5 | 1 | 1 |
-| [Verify every answer left in a document](part-10-review-tables/legal-review-answer/verify-all.md) | legal-review-answer.verify-all | action | draft | 5 | 1 | 3 |
+| [Verify every answer left in a column](part-10-review-tables/legal-review-answer/verify-all-in-a-column.md) | legal-review-answer.verify-all-in-a-column | action | draft | 5 | 0 | 1 |
+| [Verify every answer left in a document](part-10-review-tables/legal-review-answer/verify-all.md) | legal-review-answer.verify-all | action | draft | 5 | 0 | 3 |
 | [Verify an answer](part-10-review-tables/legal-review-answer/verify.md) | legal-review-answer.verify | action | draft | 6 | 0 | 0 |
 | [Review table chat](part-10-review-tables/legal-review-chat/00-about.md) | legal-review-chat | thing | draft | 8 | 0 | 3 |
 | [Answer a Non-legal person's request across documents, in the chat itself](part-10-review-tables/legal-review-chat/answer-a-non-legal-person.md) | legal-review-chat.answer-a-non-legal-person | action | draft | 3 | 0 | 1 |
@@ -591,16 +591,16 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Re-run the columns a new or changed instruction affects](part-10-review-tables/legal-review-reading/rerun-after-an-instruction.md) | legal-review-reading.rerun-after-an-instruction | action | draft | 7 | 0 | 2 |
 | [Ask Clavia in the table's chat to re-run a column, a row or one answer](part-10-review-tables/legal-review-reading/rerun-from-chat.md) | legal-review-reading.rerun-from-chat | action | draft | 5 | 0 | 0 |
 | [Re-run a column, a row or the ticked rows of a review table](part-10-review-tables/legal-review-reading/rerun.md) | legal-review-reading.rerun | action | draft | 7 | 0 | 1 |
-| [A reading of a review table starts, waits its turn, shows its progress and ends](part-10-review-tables/legal-review-reading/start.md) | legal-review-reading.start | action | draft | 13 | 1 | 4 |
+| [A reading of a review table starts, waits its turn, shows its progress and ends](part-10-review-tables/legal-review-reading/start.md) | legal-review-reading.start | action | draft | 14 | 1 | 4 |
 | [Stop a reading of a review table, keeping what was read](part-10-review-tables/legal-review-reading/stop.md) | legal-review-reading.stop | action | draft | 5 | 0 | 2 |
 | [Read again the changed files of a review table's watched folders, on Sync](part-10-review-tables/legal-review-reading/update-changed-files.md) | legal-review-reading.update-changed-files | action | draft | 5 | 0 | 3 |
 | [Review table row (a document)](part-10-review-tables/legal-review-row/00-about.md) | legal-review-row | thing | draft | 15 | 0 | 5 |
 | [Make rows of the documents added to a review table, and read them](part-10-review-tables/legal-review-row/add-as-rows.md) | legal-review-row.add-as-rows | action | draft | 15 | 1 | 1 |
-| [Add files or a folder to a review table from SharePoint, Google Drive, OneDrive or Dropbox](part-10-review-tables/legal-review-row/add-from-a-folder-service.md) | legal-review-row.add-from-a-folder-service | action | draft | 10 | 1 | 7 |
+| [Add files or a folder to a review table from SharePoint, Google Drive, OneDrive or Dropbox](part-10-review-tables/legal-review-row/add-from-a-folder-service.md) | legal-review-row.add-from-a-folder-service | action | draft | 10 | 0 | 7 |
 | [Add documents to a review table by asking Clavia in its chat](part-10-review-tables/legal-review-row/add-from-chat.md) | legal-review-row.add-from-chat | action | draft | 8 | 0 | 1 |
 | [Pick or drop files, or a folder, from the computer to add to a review table](part-10-review-tables/legal-review-row/add-from-the-computer.md) | legal-review-row.add-from-the-computer | action | draft | 7 | 0 | 2 |
 | [Tick signed documents in Add from Repository to add to a review table](part-10-review-tables/legal-review-row/add-from-the-repository.md) | legal-review-row.add-from-the-repository | action | draft | 6 | 0 | 1 |
-| [Add the new files of a table's watched folders, and read them](part-10-review-tables/legal-review-row/add-from-watched-folders.md) | legal-review-row.add-from-watched-folders | action | draft | 6 | 1 | 3 |
+| [Add the new files of a table's watched folders, and read them](part-10-review-tables/legal-review-row/add-from-watched-folders.md) | legal-review-row.add-from-watched-folders | action | draft | 6 | 1 | 4 |
 | [Add documents to a review table from the computer or the Repository](part-10-review-tables/legal-review-row/add.md) | legal-review-row.add | action | removed | 0 | 0 | 0 |
 | [Assign or unassign review table rows by asking Clavia in its chat](part-10-review-tables/legal-review-row/assign-from-chat.md) | legal-review-row.assign-from-chat | action | draft | 6 | 0 | 1 |
 | [Assign review table rows to a person to review](part-10-review-tables/legal-review-row/assign.md) | legal-review-row.assign | action | draft | 13 | 1 | 3 |
@@ -636,7 +636,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Show a hidden column of a review table again](part-10-review-tables/legal-review-view/show-column.md) | legal-review-view.show-column | action | draft | 3 | 0 | 1 |
 | [Sort a review table by a column, for yourself](part-10-review-tables/legal-review-view/sort.md) | legal-review-view.sort | action | draft | 3 | 0 | 1 |
 | [Watched folder](part-10-review-tables/legal-review-watched-folder/00-about.md) | legal-review-watched-folder | thing | draft | 14 | 0 | 3 |
-| [Notice new, changed and removed files in a watched folder](part-10-review-tables/legal-review-watched-folder/notice-changes.md) | legal-review-watched-folder.notice-changes | action | draft | 8 | 1 | 3 |
+| [Notice new, changed and removed files in a watched folder](part-10-review-tables/legal-review-watched-folder/notice-changes.md) | legal-review-watched-folder.notice-changes | action | draft | 8 | 0 | 3 |
 
 ## screens
 
@@ -1374,6 +1374,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A legal admin uploads the firm's deck template in Settings, and an upload replaces the one before](decisions/dec.2026-12-03.a-legal-admin-uploads-the-deck-template-in-settings.md) | dec.2026-12-03.a-legal-admin-uploads-the-deck-template-in-settings | decision | agreed | 0 | 0 | 0 |
 | [A memo asked for with no playbook and no redline asks which playbook, then reviews, then writes](decisions/dec.2026-12-03.a-memo-asked-cold-asks-which-playbook-then-reviews.md) | dec.2026-12-03.a-memo-asked-cold-asks-which-playbook-then-reviews | decision | agreed | 0 | 0 | 0 |
 | [A panel beside the chat keeps every decision the person made, through a reload](decisions/dec.2026-12-03.a-panel-keeps-every-decision-through-a-reload.md) | dec.2026-12-03.a-panel-keeps-every-decision-through-a-reload | decision | agreed | 0 | 0 | 0 |
+| [A file added to a review table from outside is the table's own copy in the app's file storage; a Repository row links its document](decisions/dec.2026-12-03.a-review-tables-outside-files-are-its-own-copy.md) | dec.2026-12-03.a-review-tables-outside-files-are-its-own-copy | decision | agreed | 0 | 0 | 0 |
+| [A smaller model reads Date, Number, Single select, Multi-select and Yes / No columns; the chat's model reads Free text; one ceiling per reading](decisions/dec.2026-12-03.a-smaller-model-reads-the-fixed-answer-columns.md) | dec.2026-12-03.a-smaller-model-reads-the-fixed-answer-columns | decision | agreed | 0 | 0 | 0 |
 | [A summary, memo or issues list is set against the playbook's latest published version, named in the output](decisions/dec.2026-12-03.a-summary-memo-or-list-is-set-against-the-latest-published-playbook.md) | dec.2026-12-03.a-summary-memo-or-list-is-set-against-the-latest-published-playbook | decision | agreed | 0 | 0 | 0 |
 | [Accept all and Reject all decide Clavia's changes and the person's own tracked edits together](decisions/dec.2026-12-03.accept-all-and-reject-all-take-the-persons-own-edits-too.md) | dec.2026-12-03.accept-all-and-reject-all-take-the-persons-own-edits-too | decision | agreed | 0 | 0 | 0 |
 | [An output is open to whoever may open its conversation, and is erased with it](decisions/dec.2026-12-03.an-output-lives-and-dies-with-its-conversation.md) | dec.2026-12-03.an-output-lives-and-dies-with-its-conversation | decision | agreed | 0 | 0 | 0 |
@@ -1383,6 +1385,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A chat header shows Outputs and files only when it lists two or more](decisions/dec.2026-12-03.outputs-and-files-only-when-it-lists-two-or-more.md) | dec.2026-12-03.outputs-and-files-only-when-it-lists-two-or-more | decision | agreed | 0 | 0 | 0 |
 | [Post reply really posts, once, as the person, in the thread the ask came from](decisions/dec.2026-12-03.post-reply-really-posts-once-as-the-person.md) | dec.2026-12-03.post-reply-really-posts-once-as-the-person | decision | agreed | 0 | 0 | 0 |
 | [Reset review reopens Clavia's changes and keeps the person's own edits](decisions/dec.2026-12-03.reset-review-keeps-the-persons-own-edits.md) | dec.2026-12-03.reset-review-keeps-the-persons-own-edits | decision | agreed | 0 | 0 | 0 |
+| [A review table, its rows, columns and answers are each their own object, as are its instructions, templates, watched folders, views and readings](decisions/dec.2026-12-03.review-tables-are-stored-as-their-own-objects.md) | dec.2026-12-03.review-tables-are-stored-as-their-own-objects | decision | agreed | 0 | 0 | 0 |
 | [Any template chat can make several templates; changes go to the template open beside the chat](decisions/dec.2026-12-03.several-templates-in-any-template-chat.md) | dec.2026-12-03.several-templates-in-any-template-chat | decision | agreed | 0 | 0 | 0 |
 | [Slack and Gmail are read through the person's own connection; DocuSign through the organization's, named envelopes only](decisions/dec.2026-12-03.slack-and-gmail-are-read-through-the-persons-own-connection.md) | dec.2026-12-03.slack-and-gmail-are-read-through-the-persons-own-connection | decision | agreed | 0 | 0 | 0 |
 | [The template page shows no typing hint; the strip above the wording shows only for a selected field](decisions/dec.2026-12-03.template-page-has-no-typing-hint.md) | dec.2026-12-03.template-page-has-no-typing-hint | decision | agreed | 0 | 0 | 0 |
@@ -1391,6 +1394,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Clavia makes the plan but does not post it; the reply after drafting shows its lists](decisions/dec.2026-12-03.the-plan-is-made-but-not-shown.md) | dec.2026-12-03.the-plan-is-made-but-not-shown | decision | agreed | 0 | 0 | 0 |
 | [The reply after drafting has four lists: Built from your answers, Added beyond your answers, Left out, Please check](decisions/dec.2026-12-03.the-reply-has-four-lists.md) | dec.2026-12-03.the-reply-has-four-lists | decision | agreed | 0 | 0 | 0 |
 | [The template chat says each thing once, in plain words](decisions/dec.2026-12-03.the-template-chat-says-each-thing-once-in-plain-words.md) | dec.2026-12-03.the-template-chat-says-each-thing-once-in-plain-words | decision | agreed | 0 | 0 | 0 |
+| [A watched folder's changes come from the provider's change notices, checked as coming from the company connection, with a daily check as a backstop](decisions/dec.2026-12-03.watched-folders-are-noticed-by-the-providers-change-notices.md) | dec.2026-12-03.watched-folders-are-noticed-by-the-providers-change-notices | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

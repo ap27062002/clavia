@@ -208,7 +208,7 @@ sources:
 ```
 
 #### legal-review-answer.change-from-chat.r.all-the-changes-land-or-none · A bulk edit lands for every answer, or for none
-**If** the write of one answer of a bulk edit fails, **then the system shall** do what q.legal-review-answer-many-answers-land-together settles.
+**If** any answer a bulk edit changes cannot be written, **then the system shall** change none of them, leave every answer as it was, and say the answers could not be changed.
 
 ```rule
 id: legal-review-answer.change-from-chat.r.all-the-changes-land-or-none
@@ -217,12 +217,13 @@ uses: [legal-review-answer.f.value]
 cases: [part-done, call-fails]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-review-answer-many-answers-land-together]
 examples: [legal-review-answer.change-from-chat.x.one-write-fails, legal-review-answer.change-from-chat.x.grace-sets-90-days]
 sources:
   - pm:request-2026-11-30-review-tables.md "- Change: each answer is set, verified by the asker, any flag removed, History "
+  - pm:answers.md "nothing: all land together or none does, and a message says the answers could not be changed"
 ```
 
 #### legal-review-answer.change-from-chat.r.answers-changed-before-confirm-are-left-out · Answers changed before the confirm are left out

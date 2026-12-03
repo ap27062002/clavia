@@ -188,21 +188,22 @@ the company connection may read; nothing of the table (its rows, answers or peop
 to the provider.
 
 #### legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none · A fetch that fails part way adds none
-**If** fetching the picked files fails part way (the provider refuses a file, times out or never answers), **then the system shall** add no row and save no watched folder, and say the files could not be fetched, so trying again makes no copies.
+**If** fetching the picked files fails part way (the provider refuses a file, times out or never answers), **then the system shall** add no row and save no watched folder, and say the files could not be fetched, so trying again makes no copies. While the files are being fetched, Add files is off and the grid says it is fetching N files, N being the files picked.
 
 ```rule
 id: legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none
 ears: unwanted
 uses: [legal-review-row.f.folder-item, legal-review-watched-folder.f.folder]
-cases: [part-done, call-fails, lost-answer]
+cases: [part-done, call-fails, lost-answer, input-while-busy]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-review-row-folder-fetch-fails-part-way]
 examples: [legal-review-row.add-from-a-folder-service.x.drive-times-out]
 sources:
   - pm:request-2026-11-30-review-tables.md "each in its own native picker, through the company's connection."
+  - pm:answers.md "nothing: no row and no watched folder until every file is fetched; while fetching, Add files is off and the grid says it is fetching N files"
 ```
 
 #### legal-review-row.add-from-a-folder-service.r.onedrive-and-dropbox-without-a-connection · OneDrive or Dropbox with no company connection
@@ -374,7 +375,7 @@ proof: none
 | legal-review-row.add-from-a-folder-service.k.time | time | n/a: the files are fetched when picked; the folder is watched from then on, while the table is Active (legal-review-watched-folder.r.archived-tables-stop-watching) |
 | legal-review-row.add-from-a-folder-service.k.part-done | part-done | legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none |
 | legal-review-row.add-from-a-folder-service.k.call-fails | call-fails | legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none |
-| legal-review-row.add-from-a-folder-service.k.input-while-busy | input-while-busy | q.legal-review-row-folder-fetch-fails-part-way |
+| legal-review-row.add-from-a-folder-service.k.input-while-busy | input-while-busy | legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none |
 | legal-review-row.add-from-a-folder-service.k.empty-input | empty-input | legal-review-row.add-from-a-folder-service.r.a-folders-other-files-are-left-out |
 | legal-review-row.add-from-a-folder-service.k.bad-input | bad-input | legal-review-row.add-from-a-folder-service.r.a-folders-other-files-are-left-out |
 | legal-review-row.add-from-a-folder-service.k.too-many | too-many | legal-review-table.r.at-most-10000-documents |
@@ -444,8 +445,8 @@ default_if_no_answer: nothing: no row and no watched folder until every file is 
 door: two-way
 level: edge
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-12-03, for the PM team in chat - pm:answers.md "nothing: no row and no watched folder until every file is fetched; while fetching, Add files is off and the grid says it is fetching N files". Carried into legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none. Sync's own fetch of new files is not what it asked: q.legal-review-row-sync-fetch-fails-part-way
 ```
 
 ```question

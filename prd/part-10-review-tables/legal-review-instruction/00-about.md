@@ -4,7 +4,7 @@ kind: thing
 title: Review table instruction
 part: part-10-review-tables
 features: [feat.review-table-chat-changes, feat.review-table-columns]
-stored_as: "planned: one record per instruction of a table (q.legal-review-table-store)"
+stored_as: "planned: legal_review_instruction, one record per instruction of a table (dec.2026-12-03.review-tables-are-stored-as-their-own-objects)"
 parent: none
 held_by: [legal-review-template]
 runs: no

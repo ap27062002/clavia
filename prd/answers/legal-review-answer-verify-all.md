@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Verify all, while any answer here can be verified; All verified, a state, once none is left" on Document view (ours: the answers panel head, on the right, after Assign); "Undo" on Review table messages (ours: the end of a message that offers it, for 10 seconds; Undo calls the act whose message it ends again, to take it back; a delete has none (legal-review-table.delete.r.there-is-no-undo)); the verified it kind on Answer history events; the Verified — a person has checked it against the document kind on Statuses of a review-table cell.
 - **Where the code starts it:** `screen.review-document-view.verify-all`.
-- **Its own rules:** 5 (4 decided, 1 unknown).
+- **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -50,8 +50,8 @@ Nothing of it is built (`ours: no-code-yet`).
 - Example legal-review-answer.verify-all.x.grace-undoes-verify-all: Given Grace has just verified 3 of Pylon's answers with Verify all; Summary was Verified by Matt before. When Grace presses Undo. Then Renewal date and Governing law are Not yet verified again, and Notice period has its Needs review mark again; Summary stays Verified by Matt; read back: Grace reloads the document view; the head shows Verify all and the three entries show no Verified mark.
 
 #### legal-review-answer.verify-all.r.all-the-answers-land-or-none · Verify all lands for every answer, or for none
-**If** the write of one answer of a Verify all fails, **then the system shall** do what q.legal-review-answer-many-answers-land-together settles.
-- Status: unknown; open: q.legal-review-answer-many-answers-land-together.
+**If** the write of one answer of a Verify all fails, **then the system shall** write none of them, leave every answer of the row as it was, and say the answers could not be changed.
+- Status: decided; answered: q.legal-review-answer-many-answers-land-together.
 - Example legal-review-answer.verify-all.x.one-write-fails: Given Verify all on Pylon will verify 3 answers; the write of the third fails. When Grace presses Verify all. Then on the recommended option, none of the 3 is Verified, and a message says the answers could not be verified; read back: Grace reloads the document view; all three show as before.
 - Example legal-review-answer.verify-all.x.grace-verifies-pylons-row: Given Grace has Pylon MSA open in the document view; its 7 shown answers are Renewal date and Governing law (Not yet verified), Notice period (Needs review), Liability cap (Flagged), Fees (Not found), Term (two possible answers) and Summary (Verified by Matt); Grace has hidden the Change of control column; Pylon's answer in it is Not yet verified. When Grace presses Verify all. Then Renewal date, Governing law and Notice period are Verified by Grace; Notice period's Needs review mark is gone; Liability cap stays Flagged, Fees stays Not found and Not yet verified, Term keeps its two choices, Summary stays Verified by Matt; the hidden Change of control answer is left as it is; the message reads 3 answers verified. One answer has two possible answers; pick one first. with Undo; read back: Grace goes back to the table and reopens Pylon's document; the head still shows Verify all, since Fees can be verified one by one later; once she uses a Term choice and verifies Fees, the head reads All verified, and clicking it changes nothing.
 
@@ -94,7 +94,7 @@ History types it writes, and the triggers that listen to them:
 - **deleted-link**: [legal-review-answer.r.an-act-on-a-removed-answer-changes-nothing](../part-10-review-tables/legal-review-answer/00-about.md) · An act on an answer whose row or column is gone (decided).
 - **empty-input**: [legal-review-answer.verify-all.r.all-verified-is-a-state-not-a-button](../part-10-review-tables/legal-review-answer/verify-all.md) · All verified is a state, not a button (decided).
 - **outside**: n/a, it changes answers in the app; nothing is sent and no one is notified.
-- **part-done**: [legal-review-answer.verify-all.r.all-the-answers-land-or-none](../part-10-review-tables/legal-review-answer/verify-all.md) · Verify all lands for every answer, or for none (unknown; open: q.legal-review-answer-many-answers-land-together).
+- **part-done**: [legal-review-answer.verify-all.r.all-the-answers-land-or-none](../part-10-review-tables/legal-review-answer/verify-all.md) · Verify all lands for every answer, or for none (decided; answered: q.legal-review-answer-many-answers-land-together).
 - **read-cap**: n/a, it reads the answers of one row, at most one per column and so at most 100 (legal-review-table.r.at-most-100-columns), all of them.
 - **read-only**: [legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer](../part-10-review-tables/legal-review-answer/00-about.md) · Only who may review the row acts on its answers (decided).
 - **same-time**: [legal-review-answer.r.two-review-acts-at-once](../part-10-review-tables/legal-review-answer/00-about.md) · Two review acts on one answer at once (decided).
@@ -119,7 +119,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-review-answer-many-answers-land-together](../part-10-review-tables/legal-review-answer/verify-all.md) (two-way door, open): Verify all, Verify all in this column and a bulk edit by chat each change several answers in one act. If the write of one of them fails, what is left? If no answer: nothing: all land together or none does, and a message says the answers could not be changed.
+- [q.legal-review-answer-many-answers-land-together](../part-10-review-tables/legal-review-answer/verify-all.md) (two-way door, answered): Verify all, Verify all in this column and a bulk edit by chat each change several answers in one act. If the write of one of them fails, what is left? If no answer: nothing: all land together or none does, and a message says the answers could not be changed.
 - [q.legal-review-answer-verify-all-hidden-columns](../part-10-review-tables/legal-review-answer/verify-all.md) (two-way door, answered): A person hid a column and presses Verify all in the document view. Does Verify all also verify that row's answers in the hidden column, which the answers panel does not show them? If no answer: no: Verify all takes only the answers shown in the panel, as the progress line and the queue count only shown columns.
 - [q.legal-review-answer-verify-all-message-words](../part-10-review-tables/legal-review-answer/verify-all.md) (two-way door, answered): What does the Verify all message say when it verifies one answer, and when two or more answers had two possible answers? If no answer: 1 answer verified. and N answers have two possible answers; pick one for each first..
 

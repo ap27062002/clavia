@@ -1,19 +1,19 @@
 {
   "returned": {
     "q.canvas-a-list-canvas-can-never-leave-full-screen": {
-      "after_line": 558,
+      "after_answers": 1,
       "reason": "the question is still open in the book"
     },
     "q.canvas-which-card-kinds-open-beside-the-conversation": {
-      "after_line": 559,
+      "after_answers": 1,
       "reason": "the question is still open in the book"
     },
     "q.intake-channels-load-in-numbers": {
-      "after_line": 1031,
+      "after_answers": 1,
       "reason": "the question is still open in the book"
     },
     "q.legal-document-delete-when-a-copy-cannot-be-erased": {
-      "after_line": 384,
+      "after_answers": 1,
       "reason": "the question is still open in the book"
     }
   },

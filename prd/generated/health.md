@@ -42,10 +42,10 @@
 | feat.review-table-chat-changes | 68 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.review-table-columns | 66 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.review-table-comments | 48 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | never |
-| feat.review-table-documents | 97 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
+| feat.review-table-documents | 97 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.review-table-filters | 36 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
-| feat.review-table-lifecycle | 112 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
-| feat.review-table-reading | 136 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
+| feat.review-table-lifecycle | 112 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
+| feat.review-table-reading | 137 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.review-table-review | 56 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.review-table-screen | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.review-table-share-and-export | 26 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
@@ -65,6 +65,6 @@
 | feat.templates-list | 8 | 8 | 0 | 0 | 7 | 0 | 3 | 0 | 0 | 10 | never |
 | feat.use-template | 7 | 7 | 0 | 0 | 13 | 0 | 3 | 0 | 0 | 16 | never |
 | feat.web-review-redline | 18 | 1 | 4 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | never |
-| **total** | **3404** | **1618** | **71** | **24** | **1070** | **282** | **147** | **0** | **0** | **1499** | **never** |
+| **total** | **3405** | **1618** | **67** | **24** | **1070** | **282** | **147** | **0** | **0** | **1499** | **never** |
 
-1618 of 3404 rules have a proof row. 0 of 1499 proof rows pass now.
+1618 of 3405 rules have a proof row. 0 of 1499 proof rows pass now.

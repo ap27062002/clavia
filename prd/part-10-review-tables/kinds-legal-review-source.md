@@ -42,5 +42,5 @@ the company's connection. Nothing of it is built (`ours: no-code-yet`).
 | kind.legal-review-source.dropbox | `dropbox` | Dropbox — files or a folder picked in Dropbox's own picker (actor.dropbox-picker), through the company's connection (dec.2026-12-01.the-drives-are-the-organizations-connections); a folder adds every PDF, DOC and DOCX in it, and the folder is watched (dec.2026-12-02.onedrive-and-dropbox-folders-are-watched). The file is kept in the table only. Source column: Dropbox | planned | legal-review-row.add-from-a-folder-service or legal-review-row.add-from-watched-folders | legal-review-row.f.watched-folder and legal-review-row.f.folder-item, for a file from a watched folder | yes | n/a: a source is not a trigger | pm:request-2026-12-02-review-tables-new-design.md "**Add files** has Upload files, Upload folder, Add from Repository, SharePoint, Google Drive, OneDrive and Dropbox. Each of the last four opens its own picker." |
 
 ## 3. Open questions
-None of its own. Where the files of SharePoint, Google Drive, OneDrive and Dropbox rows are kept is q.legal-review-row-file-store,
-on legal-review-row.
+None of its own. The files of SharePoint, Google Drive, OneDrive and Dropbox rows are the table's own copy in the app's file storage
+(dec.2026-12-03.a-review-tables-outside-files-are-its-own-copy), on legal-review-row.
