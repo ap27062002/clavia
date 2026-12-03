@@ -135,9 +135,10 @@ def slice_items(book, pm, B=None):
     return list(items.values())
 
 
-def all_items(book, pm):
-    """Book questions (write-prd's `collect`), then slice questions whose id the book does not use."""
-    B = parse(book)
+def all_items(book, pm, B=None):
+    """Book questions (write-prd's `collect`), then slice questions whose id the book does not use.
+    B is the parsed book, when the caller already has it."""
+    B = B if B is not None else parse(book)
     items, titles = pm_questions.collect(book, B)
     seen = {i["id"] for i in items}
     return items + [i for i in slice_items(book, pm, B) if i["id"] not in seen], titles
@@ -192,9 +193,10 @@ def ask_order(ready):
     return out
 
 
-def pick(book, pm, skip=(), limit=None, only=None):
-    """`only`: group names; keep only the returned and ready questions those groups answer first."""
-    items, _titles = all_items(book, pm)
+def pick(book, pm, skip=(), limit=None, only=None, B=None):
+    """`only`: group names; keep only the returned and ready questions those groups answer first.
+    B is the parsed book, when the caller already has it (book_site.py does)."""
+    items, _titles = all_items(book, pm, B)
     app = groups.app_groups(groups.load(book))
     for i in items:
         i["group"] = groups.question_groups(i["q"], app)[0]

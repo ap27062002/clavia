@@ -6,11 +6,12 @@
     python3 book_site.py <book> --out <dir>      write the page as <dir>/index.html, then stop
 
 The page is book_site.html, the same for every app. This script reads the book and fills the page's one
-data block (dashboard_data); the page draws everything from it. It has 3 tabs:
+data block (dashboard_data); the page draws everything from it. It has 2 tabs:
 - Dashboard: since yesterday, the features worst first, rules proven over time, tests per feature, features
   due for a gap scan, questions answered and gaps per week.
-- Features: one card per feature. A card opens the feature: its rules by state, questions, gaps and book check.
-- All rules: one tile per rule, last night's changes replayed, and a prompt for any group of tiles.
+- Features: one card per feature with one tile per rule, last night's changes replayed, and a prompt for any
+  group of tiles. A card opens the feature: its rules by state, questions, gaps and book check.
+Every state, colour and card title explains itself in a tooltip; the Features tab also lists what each colour means.
 
 The history comes from the rows of <book>/data/health.json that health.py --save writes each night (lead-loop N4).
 With fewer than 2 saved rows the charts that need history say so instead of drawing.
@@ -30,6 +31,7 @@ import json
 import http.server
 import importlib.util
 import os
+import re
 import subprocess
 import sys
 import time
@@ -57,6 +59,44 @@ def _load(name, path):
 
 
 next_step = _load("book_site_next_step", os.path.join(SKILLS, "next-step", "scripts", "next_step.py"))
+# pm-loop's own card and order, so the page's answer mode asks what a PM session would ask, in the same order
+question_card = _load("book_site_question_card", os.path.join(SKILLS, "pm-loop", "scripts", "question_card.py"))
+RULE_ID = re.compile(r"\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*){2,}\b")
+
+
+def plain_ask(text, titles):
+    """The question's words with each rule id it quotes swapped for the rule's title, so a PM can read it."""
+    return RULE_ID.sub(lambda m: "\u201c" + titles[m.group(0)] + "\u201d" if m.group(0) in titles else m.group(0), text or "")
+
+
+def answer_cards(B, book, root, titles, feature_of_question):
+    """The questions the PM can answer now, as cards for the page's answer mode, in pm-loop's order
+    (next_questions.pick: returned ones first, then main before edge, one-way doors first). Each card holds
+    what question_card.py shows: the question, the lettered options, the book's pick, what happens if nobody
+    answers, and what it decides. The page never picks for the PM; it only marks the book's pick."""
+    pm = check.specs_dir_for(book)
+    try:
+        got = question_card.next_questions.pick(book, pm, B=B)
+    except Exception as e:  # noqa: BLE001  a book pm-loop cannot read shows no answer mode, and says why
+        return {"cards": [], "error": str(e)[:300]}
+    cards = []
+    for item in got["ready"]:
+        q, sids = question_card.find(book, pm, item["id"], B)
+        if not q:
+            continue
+        opts = question_card.options(q)
+        pick = next((letter for letter, shown, _ in opts if shown.endswith(pm_questions.REC)), None)
+        cards.append({"id": item["id"], "ask": plain_ask(q.get("ask", ""), titles),
+                      "plain": (q.get("plain") or "").strip(), "example": (q.get("example") or "").strip(),
+                      "options": [{"letter": letter, "text": bare} for letter, _, bare in opts],
+                      "book_pick": pick, "if_none": plain_ask(pm_questions.default_text(q), titles),
+                      "decides": [titles.get(b, b) for b in md.as_list(q.get("blocks"))],
+                      "door": "one-way" if q.get("door", "").strip() == "one-way" else "two-way",
+                      "level": (q.get("level") or "main").strip(), "returned": item.get("reason", ""),
+                      "feature": feature_of_question.get(item["id"], ""), "slices": sids})
+    rel = lambda p: os.path.relpath(p, root)  # noqa: E731
+    return {"cards": cards, "book": rel(book), "pm": rel(pm), "later": len(got["later"]), "held": len(got["held"]),
+            "waiting": len(got["waiting"])}
 STEP_SKILL = {s["step"]: s["skill"] for s in next_step.STEPS}
 
 NO_FEATURE = render.NO_FEATURE
@@ -354,6 +394,9 @@ def counts(problems):
 
 PAGE = os.path.join(HERE, "book_site.html")
 DATA_BLOCK = '<script type="application/json" id="book-data"></script>'
+# Chart.js 4.5.1 (MIT), kept beside the page and put inside it, so the page needs no network for its charts.
+CHART_JS = os.path.join(HERE, "chart.umd.min.js")
+CHART_TAG = '<script src="chart.umd.min.js"></script>'
 SCAN_EVERY_DAYS = 21
 FAIL_KINDS = ("gap", "proof-fail", "check-block")
 
@@ -523,10 +566,13 @@ def dashboard_data(site, today=None, serving=False):
                          "last_scan_days": days_ago(scan, today) if scan else None,
                          "scan_prompt": prompt_of({"kind": "scan-due", "feature": fid, "item": fid}, book)
                          if "scan-due" in PROMPTS else ""})
+    feature_of_question = {q["id"]: f["id"] for f in features for q in f["questions"]}
+    answer = answer_cards(B, book, root, titles, feature_of_question)
     app = os.path.basename(root) or "this app"
     return {"app": app, "read": site["read_at"], "demo": False, "scan_every_days": SCAN_EVERY_DAYS,
             "night": last_night(root, site["runs"], today), "reload": "/reload" if serving else "",
-            "history": history(rows, now, data.load(book, "answers"), today), "features": features}
+            "history": history(rows, now, data.load(book, "answers"), today), "features": features,
+            "answer": answer}
 
 
 def page_html(site, today=None, serving=False):
@@ -535,6 +581,8 @@ def page_html(site, today=None, serving=False):
         page = fh.read()
     blob = json.dumps(dashboard_data(site, today, serving), ensure_ascii=False).replace("</", "<\\/")
     page = page.replace(DATA_BLOCK, f'<script type="application/json" id="book-data">{blob}</script>', 1)
+    with open(CHART_JS, encoding="utf-8") as fh:
+        page = page.replace(CHART_TAG, "<script>" + fh.read() + "</script>", 1)  # the file has no "</script"
     return ('<!doctype html>\n<html lang="en">\n<meta name="viewport" content="width=device-width, initial-scale=1, '
             'viewport-fit=cover">\n' + page + "\n</html>\n")
 

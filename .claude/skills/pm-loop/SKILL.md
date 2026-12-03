@@ -1,6 +1,6 @@
 ---
 name: pm-loop
-description: "Use when /next-step needs the PM: answering the open book and slice questions as cards in one session (the one place a person answers a question), checking a ticket is ready for a dev to start, adding a new feature book-first, or accepting work that reached Done. The PM decides one-way doors and accepts finished work; every write it makes goes to Atlas and the book, never anywhere else."
+description: "Use when /next-step needs the PM: answering the open book and slice questions as cards in one session, or saving the answers a PM picked on the book's dashboard, checking a ticket is ready for a dev to start, adding a new feature book-first, or accepting work that reached Done. The PM decides one-way doors and accepts finished work; every write it makes goes to Atlas and the book, never anywhere else."
 ---
 
 # pm-loop
@@ -25,8 +25,14 @@ In three sentences:
    starts, before a feature becomes a ticket, and before Done work is accepted: a
    script count decides each one, never a feeling.
 
-There is no other way to answer. The PM never types rows into `<book>/data/answers.json` by hand, and there is
-no per-ticket `answer` command: both are gone, so every answer has one shape and one path.
+The PM may also pick answers on the book's dashboard (`book_site.py`, its Questions tab). The page shows the
+same cards in the same order (`next_questions.pick`, `question_card.options`), saves nothing, and copies one prompt
+that lists each question id with its letter and option text, or the PM's own words. Run it as a `session` with
+those answers: skip step 1's questions, run step 2's `save_answer.py` once per answer with the name and date the
+prompt gives, and check each pick's option text against the card first. A pick whose text changed, or that
+`save_answer.py` refuses, is not saved: list it for the PM. Then step 6. Every answer still has one path:
+`save_answer.py`. The PM never types rows into `<book>/data/answers.json` by hand, and there is no per-ticket
+`answer` command.
 Never opens `skills/write-prd/eval/`.
 
 ## Job
