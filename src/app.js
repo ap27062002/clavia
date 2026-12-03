@@ -3993,6 +3993,57 @@ function suggestList(m) {
   return box;
 }
 
+/* ── keep this as a prompt ──────────────────────────────
+   The moment to offer this is after it is sent, not while it is being
+   written. Nobody opens the prompt library mid-sentence, so a signal
+   up there is either invisible or in the way; here the question
+   answers itself, because they have just finished writing the thing
+   and know whether it was any good.
+
+   Once in a session, under the first message long enough to be worth
+   keeping and not already on the shelf. Dismissed, it never asks
+   again — by then they know it is there, which was the whole job. */
+let PROMPT_OFFER_TAKEN = false;
+const promptOfferSeen = () => {
+  try { return !!(typeof state !== 'undefined' && state.promptOffer); } catch { return true; }
+};
+const promptOfferDone = () => {
+  try {
+    if (typeof state === 'undefined' || !state) return;
+    state.promptOffer = true;
+    if (typeof save === 'function') save();
+  } catch {}
+};
+function promptOffer(m) {
+  if (m._offer === false) return null;
+  if (m._offer !== true) {
+    const ok = !PROMPT_OFFER_TAKEN && !promptOfferSeen()
+      && typeof promptIsNew === 'function' && promptIsNew(m.text || '');
+    m._offer = ok;
+    if (!ok) return null;
+    PROMPT_OFFER_TAKEN = true;
+  }
+  const row = h('div', { class: 'keepoffer' },
+    h('button', {
+      class: 'keepoffer-go', type: 'button',
+      onclick: () => {
+        if (typeof openPromptEditor !== 'function') return;
+        openPromptEditor({ n: '', t: m.text, mine: true }, (p) => {
+          promptUpdate(p.n, p);
+          toast('“' + p.n + '” is on your shelf.');
+        }, { create: true });
+        m._offer = false; promptOfferDone(); row.remove();
+      },
+    }, 'Keep this as a prompt'),
+    h('button', {
+      class: 'keepoffer-x', type: 'button', 'aria-label': 'Not now',
+      html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+          + 'stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+      onclick: () => { m._offer = false; promptOfferDone(); row.remove(); },
+    }));
+  return row;
+}
+
 function msgActions(m) {
   const act = (label, icon, run) => h('button', {
     class: 'msg-act', type: 'button', 'aria-label': label, title: label,
@@ -4073,6 +4124,7 @@ function messageEl(m) {
           h('span', { class: 'msg-file-t' }, h('span', { class: 'msg-file-n' }, f.name),
             h('span', { class: 'msg-file-m' }, /\.xlsx?$/i.test(f.name) ? 'Excel' : /\.pdf$/i.test(f.name) ? 'PDF' : 'Word'))))) : null,
         h('div', { class: 'bubble' }, ...bubbleText(m.text)),
+        promptOffer(m),
         msgActions(m)));
   }
 
