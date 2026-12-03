@@ -53,8 +53,29 @@ export interface ServerLeftOut {
 /** One card the server posted, with where it sits in the conversation. */
 export type ServerCard =
   | { kind: 'template'; at: number; id: string; title: string; templateKey: string; templateId: string; artifactId: string; version: number }
-  | { kind: 'placeholders'; at: number; id: string; title: string; templateKey: string; artifactId: string; rows: ServerBlankRow[]; target: Record<string, unknown> }
+  | { kind: 'placeholders'; at: number; id: string; title: string; templateKey: string; artifactId: string; rows: ServerBlankRow[]; target: Record<string, unknown>; applied?: Applied }
   | { kind: 'grouping'; at: number; id: string; title: string; message: string; mode: string; groups: ServerGroup[]; leftOut: ServerLeftOut[] }
+
+/** One row as Apply left it, as the server keeps it on the card (`pageInputs.applied.rows`, uacode #68529). */
+export interface AppliedRow {
+  name: string
+  /** the words as they read in the document */
+  value: string
+  on: boolean
+}
+
+/**
+ * What Apply did with a placeholders card, as the server writes it onto the card's own message once Change
+ * `apply-placeholders` answers (`pageInputs.applied = {on, kept, rows, at}`, sent with `cardMessageId`): read back after a
+ * reload, from History or in Edit with Chat, it folds the card again with the rows the person left
+ * (conv.template-drafting.r.after-apply-the-card-folds).
+ */
+export interface Applied {
+  on: number
+  kept: number
+  rows: AppliedRow[]
+  at?: string
+}
 
 /** The canvas type the card automation posts; any other canvas is not a template card. */
 export const TEMPLATE_CANVAS = 'legal_template'
@@ -70,6 +91,8 @@ export interface ReadMessage {
   messageType?: string
   createdTime?: number
   previewDetails?: unknown
+  /** the message's words (normalizeMessage) */
+  text?: string
 }
 
 /** The copilot's own name for a person's message. */
@@ -87,14 +110,39 @@ export function serverCardsOf(messages: readonly ReadMessage[]): ServerCard[] {
     const id = str(m.messageId) || `card-${i}`
     const title = str(props.fileName)
     const kind = str(pi.kind) || 'template'
-    if (kind === 'placeholders')
-      out.push({ kind, at, id, title, templateKey: str(pi.templateKey), artifactId: str(pi.artifactId), rows: list<ServerBlankRow>(pi.rows), target: obj(pi.target) })
+    if (kind === 'placeholders') {
+      const applied = appliedOf(pi.applied)
+      out.push({ kind, at, id, title, templateKey: str(pi.templateKey), artifactId: str(pi.artifactId), rows: list<ServerBlankRow>(pi.rows), target: obj(pi.target), ...(applied ? { applied } : {}) })
+    }
     else if (kind === 'grouping')
       out.push({ kind, at, id, title, message: str(pi.message), mode: str(pi.mode), groups: list<ServerGroup>(pi.groups), leftOut: list<ServerLeftOut>(pi.leftOut) })
     else if (kind === 'template')
       out.push({ kind, at, id, title, templateKey: str(pi.templateKey), templateId: str(pi.templateId), artifactId: str(pi.artifactId), version: Number(pi.version) || 0 })
   })
   return out.sort((a, b) => a.at - b.at)
+}
+
+const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : undefined)
+
+/**
+ * The card's `applied`, read defensively: a row is its name, the words it stands for (`value`, else the first of
+ * `find`) and its tick; counts the server left out are counted from the rows. Anything that is not an object, or names
+ * neither counts nor rows, is no `applied` at all.
+ */
+export function appliedOf(v: unknown): Applied | undefined {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined
+  const a = v as Raw
+  const rows: AppliedRow[] = list<unknown>(a.rows).flatMap((x) => {
+    const r = obj(x)
+    const name = str(r.name)
+    const value = str(r.value) || list<unknown>(r.find).map(str).find(Boolean) || name
+    if (!name && !value) return []
+    return [{ name: name || value, value, on: r.on !== false }]
+  })
+  const on = count(a.on) ?? (rows.length ? rows.filter((r) => r.on).length : undefined)
+  const kept = count(a.kept) ?? (rows.length ? rows.filter((r) => !r.on).length : undefined)
+  if (on === undefined && kept === undefined) return undefined
+  return { on: on ?? 0, kept: kept ?? 0, rows, ...(str(a.at) ? { at: str(a.at) } : {}) }
 }
 
 /** What the chat waits on, and the template it made last. */
@@ -117,7 +165,7 @@ export function waitingOf(messages: readonly ReadMessage[], applied: ReadonlySet
   const cards = serverCardsOf(messages)
   const made = cards.filter((c): c is Extract<ServerCard, { kind: 'template' }> => c.kind === 'template')
   const used = new Set([...made.map((c) => c.artifactId).filter(Boolean), ...applied])
-  const blanks = cards.filter((c): c is Extract<ServerCard, { kind: 'placeholders' }> => c.kind === 'placeholders' && !!c.artifactId && !used.has(c.artifactId))
+  const blanks = cards.filter((c): c is Extract<ServerCard, { kind: 'placeholders' }> => c.kind === 'placeholders' && !!c.artifactId && !c.applied && !used.has(c.artifactId))
   const groupings = cards.filter((c): c is Extract<ServerCard, { kind: 'grouping' }> => c.kind === 'grouping')
   const lastGrouping = groupings[groupings.length - 1]
   const answered = !!lastGrouping && messages.some((m) => isPersonMessage(m) && (m.createdTime ?? 0) > lastGrouping.at)
@@ -156,6 +204,9 @@ export function readAgainIn(
 /** A row's id on the card: its place, so an Apply can find the server's row again. */
 const rowId = (i: number) => `r${i}`
 
+/** A row's `find` as the document reads: the server sends the doc's markdown, so `\\[Effective Date\\]` reads `[Effective Date]`. Shown only; Apply sends `find` back as given. */
+const asRead = (md: string) => md.replace(/\\([\\`*_{}[\]()#+\-.!|>~])/g, '$1')
+
 /**
  * A placeholders card as the blanks card draws it: the value as it reads in the document (the file's own text, the
  * row's `find`; a blank already marked in the file reads as its name), the placeholder's name, ticked when it changes
@@ -164,8 +215,8 @@ const rowId = (i: number) => `r${i}`
 export function blanksGroupOf(card: Extract<ServerCard, { kind: 'placeholders' }>): BlanksGroup {
   const rows: BlankRow[] = card.rows.map((r, i) => {
     const name = str(r.name)
-    const found = list<unknown>(r.find).map(str).filter(Boolean)
-    const also = list<unknown>(r.also).map(str).filter(Boolean)
+    const found = list<unknown>(r.find).map(str).filter(Boolean).map(asRead)
+    const also = list<unknown>(r.also).map(str).filter(Boolean).map(asRead)
     return {
       id: rowId(i),
       value: found[0] ?? name,
@@ -214,6 +265,108 @@ export function applyRowsOf(card: Extract<ServerCard, { kind: 'placeholders' }>,
   })
 }
 
+/* ------------------------------------------------------------------ after Apply: the message and the fold */
+
+/**
+ * The person's answer Apply posts (conv.template-drafting.r.after-apply-the-card-folds,
+ * screen.template-blanks-card.apply): "Placeholders: N applied, M kept as written", the kept part only when M > 0.
+ */
+export function appliedMessage(on: number, kept: number): string {
+  return `Placeholders: ${on} applied` + (kept > 0 ? `, ${kept} kept as written` : '')
+}
+
+/** The counts in a person's Apply message, if the words are one. */
+export function appliedCountsOf(text: string | undefined): { on: number; kept: number } | undefined {
+  const m = /^\s*Placeholders:\s*(\d+)\s+applied(?:,\s*(\d+)\s+kept as written)?\s*\.?\s*$/i.exec(text ?? '')
+  return m ? { on: Number(m[1]), kept: Number(m[2] ?? 0) } : undefined
+}
+
+/** The folded card's one line (screen.template-blanks-card.reopen): "Applied N placeholders · M kept as written". */
+export function appliedLine(on: number, kept: number): { applied: string; kept?: string } {
+  return { applied: `Applied ${on} placeholder${on === 1 ? '' : 's'}`, ...(kept > 0 ? { kept: ` · ${kept} kept as written` } : {}) }
+}
+
+/** The words a person may type for Apply while the card waits (conv.template-drafting.r.typed-apply-words-apply). */
+export const isApplyWords = (text: string) => /^\s*(apply|go ahead|build it|make it|looks good|yes|ok(ay)?)\b/i.test(text)
+
+/** One Apply's cards folded into one line, drawn in the newest card's message. */
+export interface Fold {
+  /** the message the line sits in: the newest card of the set */
+  id: string
+  on: number
+  kept: number
+  /** the rows it opens again, one group per card */
+  groups: BlanksGroup[]
+}
+
+/**
+ * The folded cards of the conversation (conv.template-drafting.r.after-apply-the-card-folds). The
+ * placeholders cards of one reply are applied together, so they fold into one line, in the newest one's message. A set
+ * folds once every card of it is applied: the server wrote `applied` on it, a template card names its doc, or this
+ * screen applied it (`local`, the rows the person left, by doc). The counts are the server's `applied`, else the rows
+ * this screen applied, else the person's message that answers the set ("Placeholders: N applied…", the chat keeps it).
+ * The rows it opens are the server's `applied` rows, else the ones this screen applied, else the rows proposed. A set
+ * with no counts from any of these shows no line.
+ */
+export function foldsOf(messages: readonly ReadMessage[], local: ReadonlyMap<string, BlanksGroup> = new Map()): Fold[] {
+  const cards = serverCardsOf(messages)
+  const made = new Set(cards.flatMap((c) => (c.kind === 'template' && c.artifactId ? [c.artifactId] : [])))
+  const asks = messages.filter(isPersonMessage).sort((a, b) => (a.createdTime ?? 0) - (b.createdTime ?? 0))
+  // the cards between two of the person's messages are one reply's: one Apply
+  const sets = new Map<number, PlaceholdersCard[]>()
+  for (const c of cards) {
+    if (c.kind !== 'placeholders' || !c.artifactId) continue
+    const turn = Math.max(0, ...asks.map((m) => m.createdTime ?? 0).filter((t) => t <= c.at))
+    sets.set(turn, [...(sets.get(turn) ?? []), c])
+  }
+  const out: Fold[] = []
+  for (const set of sets.values()) {
+    if (!set.every((c) => c.applied || made.has(c.artifactId) || local.has(c.artifactId))) continue
+    const last = set[set.length - 1]!
+    const groups = set.map((c) => foldGroupOf(c, local.get(c.artifactId)))
+    let counts: { on: number; kept: number } | undefined
+    if (set.every((c) => c.applied)) counts = set.reduce((n, c) => ({ on: n.on + c.applied!.on, kept: n.kept + c.applied!.kept }), { on: 0, kept: 0 })
+    else if (set.every((c) => local.has(c.artifactId) || c.applied)) counts = countsOf(groups)
+    else counts = appliedCountsOf(asks.find((m) => (m.createdTime ?? 0) > last.at)?.text)
+    if (counts) out.push({ id: last.id, ...counts, groups })
+  }
+  return out
+}
+
+/** The rows a folded card opens: what the server kept, else what this screen applied, else the rows proposed. */
+function foldGroupOf(card: PlaceholdersCard, local: BlanksGroup | undefined): BlanksGroup {
+  if (card.applied?.rows.length) {
+    const g = blanksGroupOf(card)
+    return { ...g, rows: card.applied.rows.map((r, i) => ({ id: `a${i}`, value: r.value, name: r.name, ticked: r.on })) }
+  }
+  return local ?? blanksGroupOf(card)
+}
+
+/** The counts of rows applied: the ticked ones, and the unticked ones kept as written. */
+export function countsOf(groups: readonly BlanksGroup[]): { on: number; kept: number } {
+  const rows = groups.flatMap((g) => g.rows)
+  return { on: rows.filter((r) => r.ticked).length, kept: rows.filter((r) => !r.ticked).length }
+}
+
+/**
+ * The message row a card is drawn in: the last of Clavia's messages with words in the card's reply (the messages
+ * between the person's message the reply answers and their next one), so the card sits under Clavia's words, as the
+ * prototype draws it; the card's own message when the reply has no words. The tool posts the card as a message of its
+ * own, which the copilot shows before the reply's words, and the words' message can be older than the card: the reply's
+ * message is made when the reply starts (QA, 4 Dec).
+ */
+export function anchorOf(messages: readonly ReadMessage[], cardId: string): string {
+  const sorted = [...messages].sort((a, b) => (a.createdTime ?? 0) - (b.createdTime ?? 0))
+  const i = sorted.findIndex((m) => m.messageId === cardId)
+  if (i < 0) return cardId
+  let from = i
+  while (from > 0 && !isPersonMessage(sorted[from - 1]!)) from--
+  let to = i + 1
+  while (to < sorted.length && !isPersonMessage(sorted[to]!)) to++
+  const worded = sorted.slice(from, to).filter((m) => m.messageId && (m.text ?? '').trim() && !obj(obj(m.previewDetails).canvas).type)
+  return worded[worded.length - 1]?.messageId ?? cardId
+}
+
 /* ------------------------------------------------------------------ the grouping card */
 
 const BRING_BACK: Readonly<Record<string, LeftOutRow['bringBack']>> = {
@@ -246,8 +399,17 @@ export function groupingAnswer(action: { build: true } | { bringBack: LeftOutRow
 
 export type MadeCard = Extract<ServerCard, { kind: 'template' }>
 
-/** The template cards of the conversation, oldest first: one per template a reply made, each drawn in the thread. */
-export const madeCardsOf = (messages: readonly ReadMessage[]): MadeCard[] => serverCardsOf(messages).filter((c): c is MadeCard => c.kind === 'template' && !!c.templateKey)
+/**
+ * The template cards of the conversation, oldest first: one per template a reply made, each drawn in the thread. Apply
+ * posts a card for the template it made, and Clavia's reply to the person's answer shows the same one again
+ * (`show_made_template`, uacode #68529): the same template, doc and version. Only the later of such cards is kept, so
+ * the template shows once, in Clavia's reply; until that reply lands, the one Apply posted shows.
+ */
+export function madeCardsOf(messages: readonly ReadMessage[]): MadeCard[] {
+  const made = serverCardsOf(messages).filter((c): c is MadeCard => c.kind === 'template' && !!c.templateKey)
+  const same = (a: MadeCard, b: MadeCard) => a.templateKey === b.templateKey && a.artifactId === b.artifactId && a.version === b.version
+  return made.filter((c, i) => !made.slice(i + 1).some((later) => same(c, later)))
+}
 
 /** The second line of a template card (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside). */
 export const MADE_CARD_SUB = 'Template · Draft'

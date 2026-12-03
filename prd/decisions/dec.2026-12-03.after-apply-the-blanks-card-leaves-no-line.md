@@ -7,6 +7,10 @@ status: agreed
 
 # After Apply, the blanks card leaves no line in the chat
 
+> **Replaced on 2026-12-04 by [dec.2026-12-04.after-apply-the-blanks-card-folds-in-its-message](dec.2026-12-04.after-apply-the-blanks-card-folds-in-its-message.md).**
+> Vinay Khatri asked for the Applied line back, drawn as the prototype draws it. The choice below stays for the record
+> only: nothing in the book follows it now.
+
 ## 1. Question
 After Apply, the blanks card folded to "Applied N placeholders · M kept as written" above the chat's box, and could be
 opened again to read (conv.template-drafting.r.after-apply-the-card-folds, screen.template-blanks-card.reopen). Atlas
@@ -24,7 +28,7 @@ door: two-way
 decided_by: Vinay Khatri
 date: 2026-12-03
 answers: []
-changes: [conv.template-drafting.r.after-apply-the-card-leaves-no-line, screen.template-blanks-card.reopen, conv.template-drafting.x.blanks-card-other-words, feat.template-upload.scope.blanks]
+changes: [conv.template-drafting.r.after-apply-the-card-folds, screen.template-blanks-card.reopen, conv.template-drafting.x.blanks-card-other-words, feat.template-upload.scope.blanks]
 may_change_if: people want to read again, in the chat, which values they applied
 ```
 

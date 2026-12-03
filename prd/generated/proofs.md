@@ -1418,6 +1418,7 @@
 - proof.upload-a-signed-copy-of-a-kept-template-recommends-a-new-one · stale · not run · stored not run, screen not run
 - proof.upload-a-template-with-no-blanks-suggests-fields · agreed · not run · screen not run
 - proof.upload-an-editors-new-version-goes-into-the-draft · stale · not run · stored not run, screen not run
+- proof.upload-apply-folds-the-blanks-card-and-the-line-comes-back-on-reload · draft · not run · screen not run, stored not run
 - proof.upload-cards-with-long-names-and-many-rows · stale · not run · screen not run
 - proof.upload-cleans-the-file-name · stale · not run · stored not run, screen not run
 - proof.upload-dialog-cancel-and-close-keep-nothing · agreed · not run · stored not run, screen not run

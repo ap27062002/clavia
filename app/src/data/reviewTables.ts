@@ -25,14 +25,26 @@
 
 import {
   createSampleStore,
+  SAMPLE_CHAT_ANSWERS,
+  SAMPLE_CHAT_DOCUMENTS,
   SAMPLE_CURRENT_USER,
   SAMPLE_DATA,
   SAMPLE_QUESTION_DOCUMENTS,
   SAMPLE_START_COLUMNS,
   SAMPLE_START_DOCUMENTS,
+  type ChatAnswer,
+  type ChatBody,
+  type ChatCard,
+  type ChatCitation,
+  type ChatDocument,
+  type ChatEffect,
+  type ChatSeg,
+  type ChatTurn,
+  type ReviewTableChatCounts,
   type ReviewTableComment,
   type ReviewTableAnswer,
   type ReviewTableColumn,
+  type ReviewTableDocument,
   type ReviewTableHistoryRow,
   type ReviewTableInstruction,
   type ReviewTablePerson,
@@ -56,9 +68,19 @@ export {
   SAMPLE_TEMPLATES,
 } from './reviewTablesSample'
 export type {
+  ChatAnswer,
+  ChatBody,
+  ChatCard,
+  ChatCitation,
+  ChatDocument,
+  ChatEffect,
+  ChatSeg,
+  ChatTurn,
+  ReviewTableChatCounts,
   ReviewTableComment,
   ReviewTableAnswer,
   ReviewTableColumn,
+  ReviewTableDocument,
   ReviewTableHistoryRow,
   ReviewTableInstruction,
   ReviewTablePerson,
@@ -456,7 +478,8 @@ export async function deleteReviewTable(tableId: string): Promise<boolean> {
     store.history = store.history.filter((h) => h.tableId !== tableId)
     store.instructions = store.instructions.filter((i) => i.tableId !== tableId)
     store.columns = store.columns.filter((c) => c.tableId !== tableId)
-    delete store.chatReplies[tableId]
+    delete store.chatTurns[tableId]
+    delete store.chatCounts[tableId]
     return true
   })
 }
@@ -466,6 +489,11 @@ export async function deleteReviewTable(tableId: string): Promise<boolean> {
 /** A table's documents and rows. The table screen is LB-1988. */
 export async function listRows(tableId: string): Promise<ReviewTableRow[]> {
   return store.rows.filter((r) => r.tableId === tableId).map((r) => ({ ...r }))
+}
+
+/** A table's documents, so a row can name the file it stands for. */
+export async function listDocuments(tableId: string): Promise<ReviewTableDocument[]> {
+  return store.documents.filter((d) => d.tableId === tableId).map((d) => ({ ...d }))
 }
 
 /** Add a document as a row; its way in is added to the table's sources the first time it is used. */
@@ -797,23 +825,260 @@ export async function exportReviewTable(tableId: string): Promise<string> {
   return [head, ...lines].map((cells) => cells.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n')
 }
 
-/* ── the table's chat ─────────────────────────────────────────────────────── */
+/* ── the table's chat (LB-1989, feat.review-table-chat) ───────────────────── */
 
-/** Clavia's replies in a table's chat, oldest first. */
-export async function listChatReplies(tableId: string): Promise<string[]> {
-  return [...(store.chatReplies[tableId] ?? [])]
+/**
+ * The chat's turns, oldest first: every turn the chat draws, from the one store, so the chat and
+ * the table never disagree about the table a person just changed (hp.one-store). The intro turn's
+ * counts are filled in from the store's own counts for that table.
+ */
+export async function listChatTurns(tableId: string): Promise<ChatTurn[]> {
+  const counts = store.chatCounts[tableId]
+  return (store.chatTurns[tableId] ?? []).map((t) => ({
+    ...t,
+    answer: t.answer ? (t.answer.intro && counts ? fillChatCounts(t.answer, counts) : { ...t.answer }) : undefined,
+  }))
 }
 
-/** Answer a question asked in a table's chat. The chat itself is LB-1990. */
-export async function replyInChat(tableId: string, text: string): Promise<string[]> {
-  const reply = `Taken from the sample table: ${text.trim()}`
-  const replies = await held(() => {
-    const list = store.chatReplies[tableId] ?? []
-    list.push(reply)
-    store.chatReplies[tableId] = list
-    return [...list]
+/**
+ * The intro turn's words with the table's counts in them: {documents}, {columns}, {verified},
+ * {needReview}, {flagged} and {newDocuments}, with "answer is"/"answers are" and "is"/"are" for a
+ * count of one. The 3-new-documents sentence goes when no new document arrived (the design's own
+ * `newd() ? … : ''`).
+ */
+export function fillChatCounts(answer: ChatAnswer, counts: ReviewTableChatCounts): ChatAnswer {
+  const words: Record<string, string> = {
+    documents: String(counts.documents),
+    columns: String(counts.columns),
+    verified: String(counts.verified),
+    needReview: String(counts.needReview),
+    flagged: String(counts.flagged),
+    newDocuments: String(counts.newDocuments),
+    verifiedIsOne: counts.verified === 1 ? 'answer is' : 'answers are',
+    flaggedIsOne: counts.flagged === 1 ? 'is' : 'are',
+  }
+  const fill = (s: string) => s.replace(/\{(\w+)\}/g, (m, key: string) => words[key] ?? m)
+  // the new-documents sentence is drawn only while new documents have arrived (the design's own
+  // `RVAPI.newd() ? … : ''`); its paragraph is dropped before the counts are filled in
+  const body = answer.body
+    .filter((para) => counts.newDocuments > 0 || !para.some((seg) => typeof seg === 'string' && seg.includes('{newDocuments}')))
+    .map((para) => para.map((seg) => (typeof seg === 'string' ? fill(seg) : seg)))
+  return { ...answer, body, suggestions: [...answer.suggestions] }
+}
+
+/** What a table's chat says its table holds; the intro turn and a chat change read it. */
+export async function chatCounts(tableId: string): Promise<ReviewTableChatCounts | null> {
+  const c = store.chatCounts[tableId]
+  return c ? { ...c } : null
+}
+
+/** One document a citation opens, with the passage it highlights. */
+export async function chatDocument(documentId: string): Promise<ChatDocument | null> {
+  const d = SAMPLE_CHAT_DOCUMENTS.find((x) => x.id === documentId)
+  return d ? { ...d, paragraphs: [...d.paragraphs] } : null
+}
+
+/**
+ * Which fixed answer a message gets, in the order the book tests a message in
+ * (feat.review-table-chat.scope.message-order): a sync, a column asked for, the review questions,
+ * a question about the documents, then the fallback. The chat answers from the sample; no model runs.
+ */
+export function chatAnswerIdFor(text: string): string {
+  const t = text.toLowerCase()
+  if (/sync/.test(t)) return 'sync'
+  // documents named, rather than a column: the confirm card first
+  // (kind.review-chat-change.adds-documents-by-name)
+  if (/add .*(documents|msas|contracts)|from the repository/.test(t)) return 'confirm-add'
+  if (/column|add/.test(t)) return 'add-column'
+  if (/review|check|unsure|sure/.test(t)) return 'review'
+  if (/end|walk|terminat|acquir|buy|control|consent/.test(t)) return 'change-of-control'
+  if (/non-compete|noncompete|insurance|governing law/.test(t)) return 'offer-card'
+  return 'table-read'
+}
+
+/** One fixed answer written as Clavia's turn, with the change it made on the table. */
+export interface ChatReply {
+  answer: ChatAnswer
+  /** what its change did, for the line that offers Undo; null when it changed nothing */
+  done: ChatChangeDone | null
+}
+
+/** Write one fixed sample answer as Clavia's turn, under the person's last message. */
+async function sayChatAnswer(tableId: string, answerId: string): Promise<ChatReply | null> {
+  const answer = SAMPLE_CHAT_ANSWERS[answerId]
+  if (!answer) return null
+  const said = { ...answer, body: answer.body.map((p) => [...p]) }
+  await held(() => {
+    const turns = store.chatTurns[tableId] ?? (store.chatTurns[tableId] = [])
+    turns.push({ id: nextId('ans'), who: 'clavia', answer: said })
   })
-  return replies
+  const done = said.effect ? await applyChatChange(tableId, said.effect) : null
+  return { answer: said, done }
+}
+
+/** Write the person's message as their own turn. */
+export async function sayInChat(tableId: string, text: string): Promise<ChatTurn | null> {
+  if (!store.tables.some((t) => t.id === tableId)) return null
+  return held(() => {
+    const turns = store.chatTurns[tableId] ?? (store.chatTurns[tableId] = [])
+    const turn: ChatTurn = { id: nextId('msg'), who: 'me', text: text.trim() }
+    turns.push(turn)
+    return { ...turn }
+  })
+}
+
+/** Write the fixed sample answer a message gets, under the person's last turn. */
+export async function answerInChat(tableId: string, text: string): Promise<ChatReply | null> {
+  if (!store.tables.some((t) => t.id === tableId)) return null
+  return sayChatAnswer(tableId, chatAnswerIdFor(text))
+}
+
+/**
+ * Send a message in a table's chat: it is written as the person's turn, the fixed sample answer is
+ * written under it, and the change the answer makes is made through this module's own writes, so the
+ * table shows it in the same session (kind.review-chat-change, hp.one-store). An answer that waits
+ * on a card changes nothing until the card is answered. Returns the answer and what its change did.
+ */
+export async function askInChat(tableId: string, text: string): Promise<ChatReply | null> {
+  const said = await sayInChat(tableId, text)
+  if (!said) return null
+  return answerInChat(tableId, text)
+}
+
+/** What a chat change did, so its line can offer Undo (kind.review-chat-change). */
+export interface ChatChangeDone {
+  kind: ChatEffect['kind']
+  /** what to undo with: the column or the rows the change made */
+  columnId?: string
+  rowIds?: string[]
+}
+
+/**
+ * Make the change an answer carries, through the same writes the table's own controls use, and move
+ * the chat's own counts with it, so the chat and the table say the same thing (hp.one-store).
+ */
+export async function applyChatChange(tableId: string, effect: ChatEffect): Promise<ChatChangeDone> {
+  if (effect.kind === 'add-column') {
+    const column = await addColumn(tableId, effect.name, effect.question, 'text')
+    await held(() => {
+      const counts = store.chatCounts[tableId]
+      if (counts) counts.columns += 1
+    })
+    return { kind: 'add-column', columnId: column?.id }
+  }
+  const rowIds: string[] = []
+  for (const name of SYNCED_DOCUMENT_NAMES.slice(0, effect.documents)) {
+    const row = await addRow(tableId, name, 'Repository')
+    if (row) rowIds.push(row.id)
+  }
+  await held(() => {
+    const counts = store.chatCounts[tableId]
+    if (counts) {
+      counts.documents += rowIds.length
+      counts.newDocuments = 0
+    }
+  })
+  return { kind: 'sync', rowIds }
+}
+
+/** Undo a chat change: the column goes with its answers, the synced rows go (kind.review-chat-change). */
+export async function undoChatChange(tableId: string, done: ChatChangeDone): Promise<boolean> {
+  if (done.kind === 'add-column') return done.columnId ? removeColumn(tableId, done.columnId) : false
+  for (const rowId of done.rowIds ?? []) await removeRow(tableId, rowId)
+  return true
+}
+
+/** The 3 documents the sample's sync brings in (the design's own names). */
+export const SYNCED_DOCUMENT_NAMES = [
+  'Halden Freight – Master Agreement',
+  'Amendment 1 – Thornfield IT',
+  'Kestrel Data – Master Agreement',
+] as const
+
+/* ── readings, so the chat can draw a running one (feat.review-table-reading) ─ */
+
+/** A reading of a table that runs, for the chat's reading row. N of M counts documents. */
+export async function startChatReading(tableId: string): Promise<ReviewTableReading | null> {
+  return held(() => {
+    const t = store.tables.find((x) => x.id === tableId)
+    if (!t) return null
+    const running = store.readings.find((r) => r.tableId === tableId && r.status === 'running')
+    if (running) return { ...running }
+    // N of M counts documents (legal-review-reading.r.progress-counts-documents), and a reading of a
+    // chat change reads every document of the table
+    const total = Math.max(1, t.documents)
+    const reading: ReviewTableReading = { id: nextId('rd'), tableId, status: 'running', done: 0, total }
+    store.readings.push(reading)
+    return { ...reading }
+  })
+}
+
+/** The reading of a table that is running, or the last one that ended. */
+export async function aReading(tableId: string): Promise<ReviewTableReading | null> {
+  const mine = store.readings.filter((r) => r.tableId === tableId)
+  const running = mine.find((r) => r.status === 'running')
+  const last = running ?? mine[mine.length - 1]
+  return last ? { ...last } : null
+}
+
+/** Read one more document of a running reading; the reading is Done once every document is read. */
+export async function advanceChatReading(readingId: string): Promise<ReviewTableReading | null> {
+  return held(() => {
+    const r = store.readings.find((x) => x.id === readingId)
+    if (!r || r.status !== 'running') return r ? { ...r } : null
+    r.done = Math.min(r.total, r.done + 1)
+    if (r.done >= r.total) r.status = 'done'
+    return { ...r }
+  })
+}
+
+/** Stop a running reading: it keeps what it read (legal-review-reading.stop.r.stop-keeps-what-was-read). */
+export async function stopChatReading(readingId: string): Promise<ReviewTableReading | null> {
+  return held(() => {
+    const r = store.readings.find((x) => x.id === readingId)
+    if (!r || r.status !== 'running') return r ? { ...r } : null
+    r.status = 'stopped'
+    return { ...r }
+  })
+}
+
+/* ── the chat's cards (kind.review-table-card) ────────────────────────────── */
+
+/**
+ * Answer the card a turn waits on: the offer card's Add column adds the column through the table's
+ * own write and reads it; Not now adds nothing (legal-review-column.offer-from-a-question). The
+ * confirm card's Add N documents brings the synced documents in and answers. Both write Clavia's
+ * follow-up turn, so the chat reads back the change it made.
+ */
+export async function answerChatCard(
+  tableId: string,
+  card: ChatCard,
+  choice: number,
+): Promise<ChatChangeDone | null> {
+  const label = card.options[choice]?.label ?? ''
+  const adding = /^add/i.test(label)
+  if (card.id === 'add-a-column') {
+    if (!adding) return null
+    const name = card.name ?? 'New column'
+    const column = await addColumn(tableId, name, card.prompt ?? '', 'text')
+    await sayChatAnswer(tableId, 'add-column')
+    return { kind: 'add-column', columnId: column?.id }
+  }
+  if (!adding) return null
+  const rowIds: string[] = []
+  for (const doc of SYNCED_DOCUMENT_NAMES) {
+    const row = await addRow(tableId, doc, 'Repository')
+    if (row) rowIds.push(row.id)
+  }
+  await held(() => {
+    const counts = store.chatCounts[tableId]
+    if (counts) {
+      counts.documents += rowIds.length
+      counts.newDocuments = 0
+    }
+  })
+  await sayChatAnswer(tableId, 'synced')
+  return { kind: 'sync', rowIds }
 }
 
 /* ── the start page (LB-1987) ─────────────────────────────────────────────── */

@@ -10,9 +10,11 @@
 //     person, the moment the composer is on screen.
 //   * THE CARDS. `Legal Template | Card` posts the grouping and placeholders cards as chat messages the copilot cannot
 //     draw as ours. When a reply ends the conversation is read back (the copilot does not hand its messages out) and
-//     the card that waits is drawn over the box with the components the canned flow drew (GroupingCard, BlanksCard).
-//     Build these and Use it are the person's answers, sent as messages (screen.template-grouping-card); Apply calls
-//     Change `apply-placeholders` itself, as the backend's contract has it, and the card goes, leaving no line (LB-2138).
+//     the card that waits is drawn in its own message row, under Clavia's words, with the components the canned flow
+//     drew (GroupingCard, BlanksCard). Build these and Use it are the person's answers, sent as messages
+//     (screen.template-grouping-card). Apply calls Change `apply-placeholders` itself, naming the card's message, then
+//     sends the person's answer "Placeholders: N applied, M kept as written" (or the typed apply words), and the card
+//     folds in its message to "Applied N placeholders · M kept as written" (conv.template-drafting.r.after-apply-the-card-folds).
 //   * BESIDE THE CHAT. A chat opened by Edit with Chat keeps the route's template beside it, and the cards read back
 //     from its history never switch it (LB-1994, chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside).
 //     A reply of this visit that made templates opens the first of them beside the chat; a flow chat reopened from
@@ -26,6 +28,7 @@
 //   * A REPLY ENDS. The template beside the chat reads its wording again and lights what changed (claviaChange.ts,
 //     LB-1983, legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useQueries } from '@tanstack/react-query'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -43,17 +46,23 @@ import { CONVERSATION_PLACEHOLDER } from '@/clavia/chat/chatStart'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import PageLoader from '@/clavia/shared/PageLoader'
 import type { BlanksGroup } from '@/clavia/templates/api/chat'
-import BlanksCard from '@/clavia/templates/chat/BlanksCard'
+import BlanksCard, { FoldedBlanks } from '@/clavia/templates/chat/BlanksCard'
 import { claviaReplyEnded, claviaReplyStarted } from '@/clavia/templates/chat/claviaChange'
 import { keptChatAccessOf, type KeptChatAccess } from '@/clavia/templates/chat/keptChatAccess'
 import { templateOf, templateReadQuery, useTemplatePage } from '@/clavia/templates/page/pageRead'
 import GroupingCard from '@/clavia/templates/chat/GroupingCard'
 import { applyPlaceholders, chatOfRoute, openedFromServer, runtimeContextOf, saveTemplateChat, type FirstMessage } from '@/clavia/templates/chat/serverChat'
 import {
+  anchorOf,
+  appliedLine,
+  appliedMessage,
   blanksGroupOf,
   chatTemplatesOf,
+  countsOf,
+  foldsOf,
   groupingAnswer,
   groupingCardOf,
+  isApplyWords,
   madeCardsOf,
   mergeMessages,
   readAgainIn,
@@ -64,7 +73,7 @@ import {
   type MadeCard,
   type ReadMessage,
 } from '@/clavia/templates/chat/serverCards'
-import TemplateCards from '@/clavia/templates/chat/TemplateCards'
+import TemplateCards, { useRowSlots } from '@/clavia/templates/chat/TemplateCards'
 import { ATTACHMENT_SCOPE, MAX_FILE_MB, MAX_FILES, toAttachment, type MessageAttachment } from '@/data/composerAttachments'
 import { PAGE, useReadConversation } from '@/data/copilotCase'
 import { useTemplateCalls } from '@/data/templateCall'
@@ -278,6 +287,12 @@ function ServerCopilot({
     onReplyTurned(on)
   })
   const host = useRef<HTMLDivElement>(null)
+  // the waiting card's say over what the box sends: typed apply words apply it (conv.template-drafting.r.typed-apply-words-apply)
+  const intercept = useRef<((text: string) => boolean) | undefined>(undefined)
+  const onIntercept = useCallback((fn: ((text: string) => boolean) | undefined) => {
+    intercept.current = fn
+  }, [])
+  const beforeSend = useCallback((text: string) => intercept.current?.(text) ?? false, [])
   // LB-1993: the header's way back to the chat's template once its panel is closed, as a playbook's chat has
   // (screen.template-chat.open-template, screen.template-chat.outputs): the template beside the chat, else the first
   // the chat is about; Outputs and files lists every one. Each opens beside the chat on its latest draft.
@@ -330,7 +345,7 @@ function ServerCopilot({
           <ClaviaAvatars root={host} />
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>
-        {!hiding && <ServerCards mountedOn={chatId} editing={editing} host={host} generating={generating} canSend={canSend} onMade={onMade} onOpenCard={onOpenCard} onCards={setMade} />}
+        {!hiding && <ServerCards mountedOn={chatId} editing={editing} host={host} generating={generating} canSend={canSend} onMade={onMade} onOpenCard={onOpenCard} onCards={setMade} onIntercept={onIntercept} />}
         {/* a person who reads and may not send is told why in the box's place
             (legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send), as the playbook's chat does */}
         {shut && !hiding ? (
@@ -340,7 +355,7 @@ function ServerCopilot({
             </div>
           </div>
         ) : (
-          <CopilotDock placeholder={CONVERSATION_PLACEHOLDER} hidden={!canSend || hiding} />
+          <CopilotDock placeholder={CONVERSATION_PLACEHOLDER} hidden={!canSend || hiding} beforeSend={beforeSend} />
         )}
         {first && canSend ? <SendFirst sentKey={firstKey} first={first} host={host} /> : null}
         <Report onChat={onChat} />
@@ -350,8 +365,8 @@ function ServerCopilot({
 }
 
 /**
- * The card that waits, over the box: read from the conversation each time a reply ends. Hidden while Clavia answers,
- * and for a person who may only read the chat.
+ * The card that waits, in its message: read from the conversation each time a reply ends. Hidden while Clavia answers,
+ * and for a person who may only read the chat. Folded cards show to everyone who reads the chat.
  */
 /** How often, and how far apart, a failed read of a chat's older pages is tried again. */
 export const OLDER_TRIES = 3
@@ -366,6 +381,7 @@ function ServerCards({
   onMade,
   onOpenCard,
   onCards,
+  onIntercept,
 }: {
   mountedOn: string | undefined
   editing: boolean
@@ -376,6 +392,8 @@ function ServerCards({
   onOpenCard: (templateKey: string) => void
   /** the template cards read back, for the chat's header (LB-1993) */
   onCards: (made: readonly MadeCard[]) => void
+  /** gives the box what to do with typed words first: true when the card took them */
+  onIntercept: (fn: ((text: string) => boolean) | undefined) => void
 }) {
   const { chatId: status, isGenerating } = useCopilotStatus()
   const chatId = real(status) ?? real(mountedOn)
@@ -499,11 +517,27 @@ function ServerCards({
     onMade(key)
   }, [messages, made, editing, onMade, firstRead])
   const blanks = useMemo(() => waiting.blanks.map(blanksGroupOf), [waiting.blanks])
+  // the rows this screen applied, by doc: the folded line opens them in this visit (the server keeps them too, on the
+  // card's message, once Apply named it: foldsOf reads those first)
+  const [local, setLocal] = useState<ReadonlyMap<string, BlanksGroup>>(() => new Map())
+  // from every message read in this visit, each the latest copy (mergeMessages): the server writes `applied` onto a card
+  // after it was first read
+  const folds = useMemo(() => foldsOf(mergeMessages(everRead, messages), local), [everRead, messages, local])
+  // the card's rows as the person leaves them: typed apply words apply the list as it is
+  const edited = useRef<BlanksGroup[]>([])
+  const onEdit = useCallback((groups: BlanksGroup[]) => {
+    edited.current = groups
+  }, [])
 
-  const cards = <TemplateCards root={host} cards={made} onOpen={onOpenCard} />
-  if (busy || !canSend) return cards
-
-  const apply = async (groups: BlanksGroup[]) => {
+  // Apply, from the button or from typed words (conv.template-drafting.r.typed-apply-words-apply). Each card is applied
+  // in turn, naming its own message (`cardMessageId`) so the server keeps what was applied on it. Once every card is
+  // applied, the person's answer goes: "Placeholders: N applied, M kept as written" from the button, the typed words
+  // themselves when typed (conv.template-drafting.r.after-apply-the-card-folds); Clavia answers it and
+  // does not apply again. A refusal sends nothing: its words show, a card already applied stays applied and folds.
+  const applyingNow = useRef(false)
+  const apply = async (groups: BlanksGroup[], typed?: string) => {
+    if (applyingNow.current) return
+    applyingNow.current = true
     setApplying(true)
     // the first template Apply makes opens beside the chat; the others are a click away on their cards
     let first = true
@@ -513,25 +547,47 @@ function ServerCards({
         if (!card) continue
         const done = await applyPlaceholders(card, g, chatId)
         setApplied((s) => new Set(s).add(card.artifactId))
+        setLocal((m) => new Map(m).set(card.artifactId, g))
         if (done?.key && first) {
           first = false
           opened.current.add(done.key)
           onMade(done.key)
         }
       }
-      // the card goes, leaving no "Applied" line in the chat (LB-2138, conv.template-drafting.r.after-apply-the-card-leaves-no-line)
-      // the server posts a card for each template made: read the conversation so they show
-      setAgain((n) => n + 1)
+      const n = countsOf(groups)
+      sendMessage({ message: typed ?? appliedMessage(n.on, n.kept) })
     } catch (e) {
       // the server's own words; a card already applied stays applied, the rest wait for another Apply
       toast(e instanceof Error && e.message ? e.message : 'The template service did not answer.')
     } finally {
+      // the server posts a card for each template made and keeps what was applied on each card: read the conversation
+      setAgain((n) => n + 1)
+      applyingNow.current = false
       setApplying(false)
     }
   }
+  // typed apply words while the card waits apply it; any other words go to Clavia (onIntercept is the box's)
+  const ready = !busy && canSend && blanks.length > 0
+  const applyRef = useRef(apply)
+  applyRef.current = apply
+  useEffect(() => {
+    if (!ready) return onIntercept(undefined)
+    onIntercept((text) => {
+      if (!isApplyWords(text) || applyingNow.current) return false
+      void applyRef.current(edited.current.length ? edited.current : blanks, text.trim())
+      return true
+    })
+    return () => onIntercept(undefined)
+  }, [ready, blanks, onIntercept])
 
-  let card: React.ReactNode = null
-  if (blanks.length) card = <BlanksCard key={blanks.map((g) => g.id).join('|')} groups={blanks} busy={applying} onApply={(groups) => void apply(groups)} />
+  let card: { id: string; node: React.ReactNode } | undefined
+  const lastBlank = waiting.blanks[waiting.blanks.length - 1]
+  if (busy || !canSend) card = undefined
+  else if (blanks.length && lastBlank)
+    card = {
+      id: lastBlank.id,
+      node: <BlanksCard key={blanks.map((g) => g.id).join('|')} groups={blanks} busy={applying} onApply={(groups) => void apply(groups)} onEdit={onEdit} />,
+    }
   else if (waiting.grouping) {
     const g = waiting.grouping
     const shown = groupingCardOf(g)
@@ -539,20 +595,63 @@ function ServerCards({
       setAnswered(g.id)
       sendMessage({ message })
     }
-    card = (
-      <GroupingCard
-        key={g.id}
-        card={shown}
-        busy={answered === g.id}
-        onBuild={() => say(groupingAnswer({ build: true }))}
-        onBringBack={(file) => say(groupingAnswer({ bringBack: shown.leftOut.find((x) => x.file === file)?.bringBack, file }))}
-      />
-    )
+    card = {
+      id: g.id,
+      node: (
+        <GroupingCard
+          key={g.id}
+          card={shown}
+          busy={answered === g.id}
+          onBuild={() => say(groupingAnswer({ build: true }))}
+          onBringBack={(file) => say(groupingAnswer({ bringBack: shown.leftOut.find((x) => x.file === file)?.bringBack, file }))}
+        />
+      ),
+    }
   }
+  // each card sits in the reply that posted it, under Clavia's words (screen.template-blanks-card); the folded line
+  // too, in the reply of the newest card of its Apply
+  const all = mergeMessages(everRead, messages)
+  const inRows = [
+    ...folds.map((f) => {
+      const line = appliedLine(f.on, f.kept)
+      return { id: anchorOf(all, f.id), node: <FoldedBlanks key={f.id} applied={line.applied} kept={line.kept} groups={f.groups} /> }
+    }),
+    ...(card ? [{ ...card, id: anchorOf(all, card.id) }] : []),
+  ]
   return (
     <>
-      {cards}
-      {card ? <div className="tc-server-card">{card}</div> : null}
+      <TemplateCards root={host} cards={made} onOpen={onOpenCard} />
+      <InRows root={host} items={inRows} />
+    </>
+  )
+}
+
+/**
+ * Cards drawn in their own message rows (the copilot draws nothing for a `legal_template` canvas, TemplateCards.tsx):
+ * each in a slot of ours at the end of its row. One whose row has not shown is drawn over the box, so a card is never
+ * lost because the copilot changed shape or has not drawn the row yet.
+ */
+function InRows({ root, items }: { root: React.RefObject<HTMLDivElement | null>; items: readonly { id: string; node: React.ReactNode }[] }) {
+  // a card waits for the person: drawn over the box at once, and moved into its row the moment the row shows
+  const { slots, lost } = useRowSlots(
+    root,
+    items.map((x) => x.id),
+    0,
+  )
+  const away = items.filter((x) => lost.includes(x.id))
+  return (
+    <>
+      {items.map((x) => {
+        const slot = slots.get(x.id)
+        return slot ? createPortal(<div className="tc-card-in-row">{x.node}</div>, slot, `in-${x.id}`) : null
+      })}
+      {away.length ? (
+        <div className="tc-server-card">
+          {away.map((x) => (
+            <div key={x.id}>{x.node}</div>
+          ))}
+        </div>
+      ) : null}
     </>
   )
 }

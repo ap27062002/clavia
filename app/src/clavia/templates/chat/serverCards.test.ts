@@ -2,7 +2,7 @@
 // from the conversation and turned into the props of the cards the app draws. The messages below are shaped as the
 // card automation's `previewDetails` (canvas legal_template, props {fileName, pageInputs}).
 import { describe, expect, it } from 'vitest'
-import { ANSWERING_MS, ANSWERING_TRIES, SETTLE_MS, applyRowsOf, applyTargetOf, blanksGroupOf, chatTemplatesOf, groupingAnswer, groupingCardOf, MADE_CARD_SUB, madeCardsOf, mergeMessages, OLDER_PAGES, readAgainIn, readOlderPages, serverCardsOf, toOpenBeside, waitingOf, type ReadMessage } from '@/clavia/templates/chat/serverCards'
+import { ANSWERING_MS, ANSWERING_TRIES, SETTLE_MS, anchorOf, appliedCountsOf, appliedLine, appliedMessage, appliedOf, applyRowsOf, countsOf, foldsOf, isApplyWords, applyTargetOf, blanksGroupOf, chatTemplatesOf, groupingAnswer, groupingCardOf, MADE_CARD_SUB, madeCardsOf, mergeMessages, OLDER_PAGES, readAgainIn, readOlderPages, serverCardsOf, toOpenBeside, waitingOf, type ReadMessage } from '@/clavia/templates/chat/serverCards'
 import { chatOfRoute, editServerChatId, filesToSend, firstText, runtimeContextOf, serverChatId } from '@/clavia/templates/chat/serverChat'
 
 const card = (at: number, fileName: string, pageInputs: Record<string, unknown>, id = `m${at}`): ReadMessage => ({
@@ -94,6 +94,17 @@ describe('blanksGroupOf: a placeholders card as the blanks card draws it', () =>
     ])
     // the example is made up and never shown as a value (legal-template-field.r.an-example-is-never-a-deal-value)
     expect(JSON.stringify(g.rows)).not.toContain('Northwind')
+  })
+})
+
+describe('blanksGroupOf: a value reads as the document does', () => {
+  it('drops the markdown escapes the server keeps in find, and Apply still sends find as given', () => {
+    const c = serverCardsOf([placeholders(10)])[0]!
+    if (c.kind !== 'placeholders') throw new Error('kind')
+    const card = { ...c, rows: [{ ...c.rows[0]!, find: ['\\[Effective date\\]'], also: ['\\[Start date\\]'] }] }
+    const g = blanksGroupOf(card)
+    expect(g.rows[0]).toMatchObject({ value: '[Effective date]', more: ['[Start date]'] })
+    expect(applyRowsOf(card, g)[0]!.find).toEqual(['\\[Effective date\\]'])
   })
 })
 
@@ -353,5 +364,170 @@ describe('readOlderPages: the pages before the latest one, for the header', () =
   it('mergeMessages keeps each message once, the later read’s copy, oldest first', () => {
     const merged = mergeMessages([{ messageId: 'a', createdTime: 2 }, { messageId: 'b', createdTime: 3, messageType: 'old' }], [{ messageId: 'b', createdTime: 3, messageType: 'new' }, { messageId: 'c', createdTime: 1 }])
     expect(merged.map((m) => [m.messageId, m.messageType])).toEqual([['c', undefined], ['a', undefined], ['b', 'new']])
+  })
+})
+
+/* conv.template-drafting.r.after-apply-the-card-folds: the person's message, the folded line, and the
+   fold read back from the server's `applied` or from the chat */
+describe('after Apply: the message and the folded card', () => {
+  const blanksCard = (at: number, artifactId: string, extra: Record<string, unknown> = {}): ReadMessage => ({
+    messageId: `m${at}`,
+    messageType: 'Bot',
+    createdTime: at,
+    previewDetails: {
+      canvas: {
+        type: 'legal_template',
+        props: {
+          fileName: 'Acme NDA',
+          pageInputs: {
+            kind: 'placeholders',
+            artifactId,
+            rows: [
+              { name: 'Counterparty', find: ['Acme Ltd'], on: true },
+              { name: 'Term', find: ['2 years'], on: false },
+            ],
+            target: { mode: 'new' },
+            ...extra,
+          },
+        },
+      },
+    },
+  })
+  const made = (at: number, artifactId: string): ReadMessage => ({
+    messageId: `t${at}`,
+    messageType: 'Bot',
+    createdTime: at,
+    previewDetails: { canvas: { type: 'legal_template', props: { fileName: 'NDA', pageInputs: { kind: 'template', templateKey: `tpl-${artifactId}`, artifactId, version: 1 } } } },
+  })
+  const fan = (at: number, text: string): ReadMessage => ({ messageId: `p${at}`, messageType: 'Fan', createdTime: at, text })
+
+  it('the message names the kept rows only when there are some', () => {
+    expect(appliedMessage(7, 2)).toBe('Placeholders: 7 applied, 2 kept as written')
+    expect(appliedMessage(3, 0)).toBe('Placeholders: 3 applied')
+    expect(appliedCountsOf('Placeholders: 7 applied, 2 kept as written')).toEqual({ on: 7, kept: 2 })
+    expect(appliedCountsOf('Placeholders: 3 applied')).toEqual({ on: 3, kept: 0 })
+    expect(appliedCountsOf('looks good')).toBeUndefined()
+  })
+
+  it('the line says placeholder for one, and leaves out the kept part at 0', () => {
+    expect(appliedLine(1, 1)).toEqual({ applied: 'Applied 1 placeholder', kept: ' · 1 kept as written' })
+    expect(appliedLine(4, 0)).toEqual({ applied: 'Applied 4 placeholders' })
+  })
+
+  it('typed apply words are the book’s, any other words are not', () => {
+    for (const w of ['apply', 'Go ahead', 'build it', 'make it', 'looks good', 'yes', 'ok', 'okay please']) expect(isApplyWords(w)).toBe(true)
+    for (const w of ['use Client instead', 'yesterday', 'okayish', 'not yet']) expect(isApplyWords(w)).toBe(false)
+  })
+
+  it('appliedOf reads the server’s applied defensively', () => {
+    expect(
+      appliedOf({
+        on: 1,
+        kept: 1,
+        rows: [
+          { name: 'Client', value: 'Acme Ltd', on: true },
+          { name: 'Term', find: ['2 years'], on: false },
+        ],
+        at: '2026-12-04T10:00:00Z',
+      }),
+    ).toEqual({
+      on: 1,
+      kept: 1,
+      rows: [
+        { name: 'Client', value: 'Acme Ltd', on: true },
+        { name: 'Term', value: '2 years', on: false },
+      ],
+      at: '2026-12-04T10:00:00Z',
+    })
+    // counts the server left out are counted from the rows
+    expect(appliedOf({ rows: [{ name: 'A', on: true }, { name: 'B', on: false }, { name: 'C' }] })).toMatchObject({ on: 2, kept: 1 })
+    for (const bad of [undefined, null, 'yes', [], {}, { rows: [] }]) expect(appliedOf(bad)).toBeUndefined()
+  })
+
+  it('a card with the server’s applied no longer waits, and folds with its rows, also after a reload', () => {
+    const applied = {
+      on: 1,
+      kept: 1,
+      rows: [
+        { name: 'Client', value: 'Acme Ltd', on: true },
+        { name: 'Term', value: '2 years', on: false },
+      ],
+    }
+    const messages = [fan(1, 'Turn this into a template.'), blanksCard(10, 'doc_1', { applied }), fan(20, 'Placeholders: 1 applied, 1 kept as written')]
+    expect(waitingOf(messages).blanks).toEqual([])
+    const folds = foldsOf(messages)
+    expect(folds).toHaveLength(1)
+    expect(folds[0]).toMatchObject({ id: 'm10', on: 1, kept: 1 })
+    expect(folds[0]!.groups[0]!.rows.map((r) => [r.value, r.name, r.ticked])).toEqual([
+      ['Acme Ltd', 'Client', true],
+      ['2 years', 'Term', false],
+    ])
+  })
+
+  it('an old card with no applied folds from the person’s message, with the rows proposed', () => {
+    const messages = [fan(1, 'Turn this into a template.'), blanksCard(10, 'doc_1'), made(15, 'doc_1'), fan(20, 'Placeholders: 1 applied, 1 kept as written')]
+    const folds = foldsOf(messages)
+    expect(folds).toEqual([{ id: 'm10', on: 1, kept: 1, groups: [expect.objectContaining({ id: 'doc_1' })] }])
+    expect(folds[0]!.groups[0]!.rows.map((r) => r.name)).toEqual(['Counterparty', 'Term'])
+  })
+
+  it('a card applied while no message was sent (LB-2138) shows no line; a card that waits shows none', () => {
+    expect(foldsOf([fan(1, 'Go'), blanksCard(10, 'doc_1'), made(15, 'doc_1')])).toEqual([])
+    expect(foldsOf([fan(1, 'Go'), blanksCard(10, 'doc_1')])).toEqual([])
+  })
+
+  it('the cards of one reply fold into one line in the newest card, the counts summed', () => {
+    const one = { on: 2, kept: 1, rows: [] }
+    const two = { on: 3, kept: 0, rows: [] }
+    const folds = foldsOf([fan(1, 'Go'), blanksCard(10, 'doc_1', { applied: one }), blanksCard(11, 'doc_2', { applied: two })])
+    expect(folds).toEqual([expect.objectContaining({ id: 'm11', on: 5, kept: 1 })])
+    expect(folds[0]!.groups.map((g) => g.id)).toEqual(['doc_1', 'doc_2'])
+  })
+
+  it('in this visit the rows the person left are folded at once', () => {
+    const group = {
+      id: 'doc_1',
+      template: 'NDA',
+      rows: [
+        { id: 'r0', value: 'Acme Ltd', name: 'Client', ticked: true },
+        { id: 'r1', value: '2 years', name: 'Term', ticked: true },
+      ],
+    }
+    expect(foldsOf([fan(1, 'Go'), blanksCard(10, 'doc_1')], new Map([['doc_1', group]]))).toEqual([expect.objectContaining({ id: 'm10', on: 2, kept: 0 })])
+    expect(countsOf([group])).toEqual({ on: 2, kept: 0 })
+  })
+})
+
+describe('madeCardsOf: one card per template made (show_made_template)', () => {
+  const made = (at: number, version = 1, key = 'tpl-a'): ReadMessage => ({
+    messageId: `t${at}`,
+    messageType: 'Bot',
+    createdTime: at,
+    previewDetails: { canvas: { type: 'legal_template', props: { fileName: 'NDA', pageInputs: { kind: 'template', templateKey: key, artifactId: 'doc_1', templateId: 'e_1', version } } } },
+  })
+  it('the card Apply posted gives way to the same one in Clavia’s reply', () => {
+    expect(madeCardsOf([made(9)]).map((c) => c.id)).toEqual(['t9'])
+    expect(madeCardsOf([made(9), made(12)]).map((c) => c.id)).toEqual(['t12'])
+  })
+  it('another version or another template keeps its own card', () => {
+    expect(madeCardsOf([made(9, 1), made(12, 2)]).map((c) => c.id)).toEqual(['t9', 't12'])
+    expect(madeCardsOf([made(9, 1, 'tpl-a'), made(12, 1, 'tpl-b')]).map((c) => c.id)).toEqual(['t9', 't12'])
+  })
+})
+
+describe('anchorOf: a card sits under the words of its reply', () => {
+  const at = (id: string, createdTime: number, extra: Partial<ReadMessage> = {}): ReadMessage => ({ messageId: id, messageType: 'Bot', createdTime, ...extra })
+  const cardMsg = at('c', 10, { previewDetails: { canvas: { type: 'legal_template', props: { pageInputs: { kind: 'placeholders' } } } } })
+  it('the last message with words after the card, before the person’s next one', () => {
+    const messages = [at('p', 1, { messageType: 'Fan', text: 'Go' }), cardMsg, at('w1', 11, { text: 'Here is what I’d turn into placeholders' }), at('empty', 12), at('p2', 20, { messageType: 'Fan', text: 'yes' }), at('w2', 21, { text: 'Made it' })]
+    expect(anchorOf(messages, 'c')).toBe('w1')
+  })
+  it('the reply’s words made before the card still count (the reply’s message is made when it starts)', () => {
+    const messages = [at('p', 1, { messageType: 'Fan', text: 'Go' }), at('w0', 5, { text: 'Here is what I’d turn into placeholders' }), cardMsg, at('p2', 20, { messageType: 'Fan', text: 'yes' })]
+    expect(anchorOf(messages, 'c')).toBe('w0')
+  })
+  it('the card’s own message when its reply has no words, or when it is not read', () => {
+    expect(anchorOf([cardMsg], 'c')).toBe('c')
+    expect(anchorOf([], 'c')).toBe('c')
   })
 })

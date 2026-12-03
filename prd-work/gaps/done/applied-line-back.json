@@ -1,0 +1,20 @@
+[
+  {
+    "id": "rule-differs:conv.template-drafting.r.after-apply-the-card-folds.applied-line-back",
+    "kind": "rule-differs",
+    "book_id": "conv.template-drafting.r.after-apply-the-card-folds",
+    "part": "conventions",
+    "target_says": "After Apply, the card folds in its message: When the blanks card is applied, the system shall post the person's message \"Placeholders: N applied, M kept as written\" (\", M kept as written\" only when M is above 0), fold the card in place inside Clavia's message to \"Applied N placeholders · M kept as written\" with a chevron that opens the applied list to read, keep that line when the chat is opened again (drawn from the rows saved on the card), and Clavia's reply shows the template made.",
+    "code_does": "After Atlas LB-2138 (PR #1286) the chat takes the card away after Apply and draws no Applied line, and Apply sends no card message id, so the backend (unify-apps/uacode#68529, which writes pageInputs.applied {on, kept, rows, at} onto the card message given as cardMessageId) has nothing to write to and the line cannot come back on reload",
+    "source": "fe:clavia/templates/chat/TemplateChatThread.tsx \"answerTemplateCard(threadId, { type: 'blanks', groups })\"",
+    "severity": "normal",
+    "slice": "slice.applied-line-back",
+    "feature": "feat.template-upload.scope.blanks",
+    "level": "",
+    "status": "confirmed",
+    "reason": "Vinay Khatri, 2026-12-04 (prd-work/pm/request-2026-12-04-templates-applied-line-back.md): the Applied line comes back as the prototype draws it; the backend half is built in unify-apps/uacode#68529, the frontend half is not. A book change, not a code error of the old book. Severity normal.",
+    "found_by": "write-prd, request-2026-12-04-templates-applied-line-back",
+    "hint": "send cardMessageId on Apply; draw the folded line inside the card's message from pageInputs.applied, with a chevron that opens the rows",
+    "keep_near": ""
+  }
+]

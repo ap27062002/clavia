@@ -1400,6 +1400,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The reply after drafting has four lists: Built from your answers, Added beyond your answers, Left out, Please check](decisions/dec.2026-12-03.the-reply-has-four-lists.md) | dec.2026-12-03.the-reply-has-four-lists | decision | agreed | 0 | 0 | 0 |
 | [The template chat says each thing once, in plain words](decisions/dec.2026-12-03.the-template-chat-says-each-thing-once-in-plain-words.md) | dec.2026-12-03.the-template-chat-says-each-thing-once-in-plain-words | decision | agreed | 0 | 0 | 0 |
 | [A watched folder's changes come from the provider's change notices, checked as coming from the company connection, with a daily check as a backstop](decisions/dec.2026-12-03.watched-folders-are-noticed-by-the-providers-change-notices.md) | dec.2026-12-03.watched-folders-are-noticed-by-the-providers-change-notices | decision | agreed | 0 | 0 | 0 |
+| [After Apply, the blanks card folds in its message to the Applied line again, and keeps it on reload](decisions/dec.2026-12-04.after-apply-the-blanks-card-folds-in-its-message.md) | dec.2026-12-04.after-apply-the-blanks-card-folds-in-its-message | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

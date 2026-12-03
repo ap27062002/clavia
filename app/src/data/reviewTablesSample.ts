@@ -148,6 +148,340 @@ export interface ReviewTableRecord {
   newCount: number
 }
 
+/* ── the chat beside a table (feat.review-table-chat) ─────────────────────── */
+
+/**
+ * The counts the intro turn says. They are the prototype's own sample numbers, kept whole (the
+ * design's accepted sample data), so a person sees the table the design shows; every other read of
+ * the chat — the columns it gains, the documents it syncs, the reading it draws — comes from the
+ * store itself.
+ */
+export const SAMPLE_CHAT_COUNTS = {
+  documents: 59,
+  columns: 7,
+  verified: 1,
+  needReview: 65,
+  flagged: 1,
+  newDocuments: 3,
+} as const
+
+/** One cited document in an answer: the underlined words and the document they open. */
+export interface ChatCitation {
+  text: string
+  documentId: string
+}
+
+/** One piece of an answer's words: plain text, or a cited document inside them. */
+export type ChatSeg = string | ChatCitation
+
+/** The words of one answer: paragraphs of plain text and cited documents, in order. */
+export type ChatBody = ChatSeg[][]
+
+/**
+ * A card a turn waits on (kind.review-table-card): the offer card (Add a <name> column?) and the
+ * confirm card (Add N documents to <table>?). Both are drawn as part 1's question card is.
+ */
+export interface ChatCard {
+  id: 'add-a-column' | 'add-documents'
+  question: string
+  /** the offer card's column name and prompt, both editable (…offer-from-a-question.r.a-typed-question…) */
+  name?: string
+  prompt?: string
+  options: { label: string; recommended?: boolean }[]
+}
+
+/** The change an answer makes on the table (kind.review-chat-change). */
+export type ChatEffect =
+  | { kind: 'add-column'; name: string; question: string }
+  | { kind: 'sync'; documents: number }
+
+/** One fixed sample answer in a table's chat (feat.review-table-chat-answers). */
+export interface ChatAnswer {
+  /** the step line above the words, in kinds-review-thoughts-step's words */
+  step: string
+  body: ChatBody
+  /** the one action button under the words, such as Start review */
+  action?: string
+  /** up to 3 suggestions, under the latest answer only (legal-review-chat.offer-suggestions) */
+  suggestions: string[]
+  /** the change this answer makes on the table */
+  effect?: ChatEffect
+  /** the card this answer waits on */
+  card?: ChatCard
+  /** the answer waits for a reading that is running (…r.answer-column-still-being-read-some) */
+  waitsForReading?: boolean
+  /** the first-open intro turn: its words are drawn from the table's own counts */
+  intro?: boolean
+}
+
+/** One turn of a table's chat, oldest first. */
+export interface ChatTurn {
+  id: string
+  who: 'me' | 'clavia'
+  /** a person's message */
+  text?: string
+  /** Clavia's fixed sample answer */
+  answer?: ChatAnswer
+}
+
+/** What the chat's intro turn says about a table; a chat change moves it. */
+export interface ReviewTableChatCounts {
+  documents: number
+  columns: number
+  verified: number
+  needReview: number
+  flagged: number
+  newDocuments: number
+}
+
+/** One document a citation opens, with the passage it highlights. */
+export interface ChatDocument {
+  id: string
+  name: string
+  /** the column · source line over the document */
+  column: string
+  source: string
+  paragraphs: string[]
+  /** which paragraph the cited passage sits in, 0-based */
+  highlight: number
+  /** the words inside that paragraph to highlight */
+  passage: string
+}
+
+const cite = (text: string, documentId: string): ChatCitation => ({ text, documentId })
+
+/** The documents the sample citations open, with the passage each one highlights. */
+export const SAMPLE_CHAT_DOCUMENTS: ChatDocument[] = [
+  {
+    id: 'n6',
+    name: 'Silverline Payroll – Master Agreement 5',
+    column: 'Change of control',
+    source: 'p. 20, §22.4',
+    paragraphs: [
+      'This Agreement may be terminated only under this clause 16. Neither party may terminate for convenience.',
+      'Each party shall perform its obligations with reasonable skill and care and in accordance with good industry practice.',
+      'The Supplier shall not undergo a Change of Control without the Customer’s prior written consent.',
+      'Each party shall perform its obligations with reasonable skill and care and in accordance with good industry practice.',
+      'At the fees in Schedule 3, the limit in clause 14.2 comes to £964,000.',
+    ],
+    highlight: 2,
+    passage: 'shall not undergo a Change of Control without the Customer’s prior written consent',
+  },
+  {
+    id: 'n9',
+    name: 'Dunmore Electrical – Master Agreement 5',
+    column: 'Change of control',
+    source: 'p. 41, §22.4',
+    paragraphs: [
+      'The Supplier shall not undergo a Change of Control without the Customer’s prior written consent.',
+      'Notices must be in writing and delivered by hand, by courier or by email to the addresses set out in the Order Form.',
+    ],
+    highlight: 0,
+    passage: 'without the Customer’s prior written consent',
+  },
+  {
+    id: 'n38',
+    name: 'Blackwater Data Centres – Master Agreement',
+    column: 'Change of control',
+    source: 'p. 27, §22.4',
+    paragraphs: [
+      'The Customer may give notice of a Change of Control to the Supplier, and the Supplier shall confirm in writing that it will continue to perform.',
+      'The Supplier shall not undergo a Change of Control without the Customer’s prior written consent.',
+    ],
+    highlight: 1,
+    passage: 'prior written consent',
+  },
+  {
+    id: 'n4',
+    name: 'Garnet Cloud – Master Agreement',
+    column: 'Change of control',
+    source: 'p. 35, §22.4',
+    paragraphs: [
+      'Clause 22.4 asks only for notice: the Supplier shall give the Customer notice of a Change of Control within 30 days.',
+      'Schedule 2 reads differently: a Change of Control requires the Customer’s prior written consent.',
+    ],
+    highlight: 1,
+    passage: 'requires the Customer’s prior written consent',
+  },
+  {
+    id: 'n8',
+    name: 'Fairholt Engineering – Master Agreement 6',
+    column: 'Exit without cause',
+    source: 'p. 35, §16.2',
+    paragraphs: [
+      'Either party may end this Agreement without cause on 90 days’ written notice.',
+      'The Supplier shall keep insurance of not less than £5,000,000 per occurrence.',
+    ],
+    highlight: 0,
+    passage: 'may end this Agreement without cause on 90 days’ written notice',
+  },
+  {
+    id: 'n31',
+    name: 'Westbrook Energy – Master Agreement',
+    column: 'Exit without cause',
+    source: 'p. 31, §16.2',
+    paragraphs: [
+      'Either party may end this Agreement without cause on 60 days’ written notice.',
+      'This Agreement is governed by the laws of England and Wales.',
+    ],
+    highlight: 0,
+    passage: 'may end this Agreement without cause on 60 days’ written notice',
+  },
+]
+
+/**
+ * The fixed sample answers of the table's chat, by id. Which one a message gets is the store's own
+ * matching (feat.review-table-chat.scope.message-order), and the words are the design's, with the
+ * book's own corrections: Stop stands on the reading row, and no line promises table versions.
+ */
+export const SAMPLE_CHAT_ANSWERS: Record<string, ChatAnswer> = {
+  intro: {
+    step: 'Read the review table',
+    // the counts sentence is drawn from the table's own counts (SAMPLE_CHAT_COUNTS, moved by a change)
+    body: [
+      [
+        'The table is open beside this chat: {documents} documents and {columns} columns. {verified} {verifiedIsOne} verified, {needReview} need review and {flagged} {flaggedIsOne} flagged.',
+      ],
+      [
+        '{newDocuments} new documents arrived in the data room since the last sync. Syncing reads only those, and keeps every verified answer as it is.',
+      ],
+      ['Ask about what the table shows, or tell me to add, change or remove a column.'],
+    ],
+    suggestions: [
+      'Which contracts need consent on a change of control?',
+      'Sync the 3 new documents',
+      'Add a column for termination for convenience',
+    ],
+    intro: true,
+  },
+  'table-read': {
+    step: 'Read the review table',
+    body: [
+      [
+        'I looked across all ',
+        '59',
+        ' rows. Most agreements can’t be ended without cause. Only 9 let either party walk away, such as ',
+        cite('Fairholt Engineering', 'n8'),
+        ' and ',
+        cite('Westbrook Energy', 'n31'),
+        '.',
+      ],
+      ['Ask me to add a column if you want this tracked in the table.'],
+    ],
+    suggestions: ['Which contracts need consent on a change of control?'],
+  },
+  'change-of-control': {
+    step: 'Read 59 documents',
+    body: [
+      [
+        '14 agreements need the customer’s consent before a change of control, including ',
+        cite('Silverline Payroll', 'n6'),
+        ', ',
+        cite('Dunmore Electrical', 'n9'),
+        ' and ',
+        cite('Blackwater Data Centres', 'n38'),
+        '. The other 45 need notice only.',
+      ],
+      [
+        'Garnet Cloud is not settled yet. ',
+        cite('Clause 22.4', 'n4'),
+        ' asks only for notice, but Schedule 2 reads differently. A lawyer still needs to choose between the two readings.',
+      ],
+    ],
+    suggestions: ['What still needs review?', 'Add a column for termination for convenience'],
+  },
+  review: {
+    step: 'Read the review table',
+    body: [
+      [
+        '65 answers need review. The one that matters most for the deal is Garnet Cloud: ',
+        cite('clause 22.4 says notice only', 'n4'),
+        ', but ',
+        cite('Schedule 2 reads differently', 'n4'),
+        '.',
+      ],
+      ['Three are assigned to you, so they come first.'],
+    ],
+    action: 'Start review',
+    suggestions: [],
+  },
+  'add-column': {
+    step: 'Added a column',
+    body: [
+      [
+        'Added ',
+        'Termination for convenience',
+        ', asking: “Can either party end the agreement without cause, and on what notice?”',
+      ],
+      ['It is filling in row by row on the right. Check two or three answers before you rely on the column.'],
+    ],
+    suggestions: ['What still needs review?'],
+    effect: {
+      kind: 'add-column',
+      name: 'Termination for convenience',
+      question: 'Can either party end the agreement without cause, and on what notice?',
+    },
+  },
+  sync: {
+    step: 'Synced the data room',
+    body: [
+      [
+        'Syncing 3 new documents now. They appear at the bottom of the table and every column runs on them. Verified answers on the other rows stay as they are.',
+      ],
+    ],
+    suggestions: ['Which contracts need consent on a change of control?'],
+    effect: { kind: 'sync', documents: 3 },
+  },
+  'confirm-add': {
+    // adds documents by name: the confirm card first (kind.review-chat-change.adds-documents-by-name)
+    step: 'Read the review table',
+    body: [['I found 3 documents. Adding them reads every column on them and keeps every verified answer as it is.']],
+    suggestions: [],
+    card: {
+      id: 'add-documents',
+      question: 'Add 3 documents to Northwind acquisition: material contracts?',
+      options: [
+        { label: 'Add 3 documents', recommended: true },
+        { label: 'Cancel' },
+      ],
+    },
+  },
+  'offer-card': {
+    step: 'Read the review table',
+    body: [['No column of the table answers that. I can add one and read every document.']],
+    suggestions: [],
+    card: {
+      id: 'add-a-column',
+      question: 'Add a Non-compete column?',
+      name: 'Non-compete',
+      prompt: 'Which of these have a non-compete?',
+      options: [
+        { label: 'Add column', recommended: true },
+        { label: 'Not now' },
+      ],
+    },
+  },
+  'confirm-sync': {
+    step: 'Read the review table',
+    body: [['3 new documents arrived in the data room since the last sync. Syncing reads only those, and keeps every verified answer as it is.']],
+    suggestions: [],
+    card: {
+      id: 'add-documents',
+      question: 'Add 3 documents to Northwind acquisition: material contracts?',
+      options: [
+        { label: 'Add 3 documents', recommended: true },
+        { label: 'Cancel' },
+      ],
+    },
+  },
+  'reading-them-now': {
+    step: 'Read the review table',
+    body: [['Reading them now, then answering.']],
+    suggestions: [],
+    waitsForReading: true,
+  },
+}
+
 /* ── people ───────────────────────────────────────────────────────────────── */
 
 export const SAMPLE_PEOPLE: ReviewTablePerson[] = [
@@ -356,8 +690,10 @@ export interface SampleStore {
   instructions: ReviewTableInstruction[]
   templates: ReviewTableTemplate[]
   readings: ReviewTableReading[]
-  /** Clavia's replies in a table's chat, oldest first, per table. */
-  chatReplies: Record<string, string[]>
+  /** The chat turns of a table, oldest first (feat.review-table-chat). */
+  chatTurns: Record<string, ChatTurn[]>
+  /** What a table's chat says its table holds; a chat change moves it. */
+  chatCounts: Record<string, ReviewTableChatCounts>
   meId: string
 }
 
@@ -402,8 +738,15 @@ export function createSampleStore(): SampleStore {
   const readings: ReviewTableReading[] = [
     { id: 'rd-1', tableId: 'rt-northwind', status: 'done', done: 11, total: 11 },
   ]
-  const chatReplies: Record<string, string[]> = {
-    'rt-northwind': ['I read 11 documents and filled in every column.'],
+  // the chat's own sample: every table starts with its intro turn, and the counts the intro says
+  const chatCounts: Record<string, ReviewTableChatCounts> = {}
+  const chatTurns: Record<string, ChatTurn[]> = {}
+  for (const t of SAMPLE_TABLES) {
+    chatCounts[t.id] = { ...SAMPLE_CHAT_COUNTS }
+    chatTurns[t.id] = [
+      { id: 'intro', who: 'me', text: `Let’s work on the ${t.name} review table.` },
+      { id: 'intro-a', who: 'clavia', answer: SAMPLE_CHAT_ANSWERS.intro },
+    ]
   }
   return {
     tables: SAMPLE_TABLES.map((t) => ({ ...t, sources: [...t.sources] })),
@@ -418,7 +761,8 @@ export function createSampleStore(): SampleStore {
     instructions,
     templates: SAMPLE_TEMPLATES.map((t) => ({ ...t, fields: t.fields.map((f) => ({ ...f })) })),
     readings,
-    chatReplies,
+    chatTurns,
+    chatCounts,
     meId: SAMPLE_ME_ID,
   }
 }

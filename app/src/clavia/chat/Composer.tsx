@@ -312,6 +312,7 @@ function caretPoint(el: HTMLTextAreaElement, at: number): { top: number; left: n
 export default function Composer({
   mini = false,
   className = '',
+  initialText = '',
   rows,
   placeholder,
   ariaLabel,
@@ -330,6 +331,13 @@ export default function Composer({
   /** No longer read: Send always stands, greyed while there is nothing to send. */
   keepSend?: boolean
   className?: string
+  /**
+   * Words the box starts holding, as the textarea's `rows` sets its starting height. Read once, when
+   * the box mounts: a host that wants the box to hold something else gives it a new `key`, as the
+   * review table's chat does when it opens beside a document
+   * (feat.review-table-chat "Ask about this document (⌘J)": "About <document>: ").
+   */
+  initialText?: string
   /** The box's starting height in text lines, the textarea's and the copilot box's alike; defaults to
    *  one line (dec.2026-11-29.new-chat-box-holds-one-line). */
   rows?: number
@@ -361,7 +369,7 @@ export default function Composer({
   // what the box holds: words, and where an agent answers the pills inside them (input/richDoc.ts).
   // The doc is the one truth, so a pill is the item that was put there, wherever its words go; the
   // plain text (a pill as `@<label>`) is read from it for everything that reads words
-  const [doc, setDoc] = useState<Doc>([])
+  const [doc, setDoc] = useState<Doc>(() => (initialText ? fromPlain(initialText) : []))
   const text = useMemo(() => plainText(doc), [doc])
   // an edit made on the words alone keeps the pills it did not touch, by place, never by label
   const setText = useCallback((next: string) => setDoc((d) => editPlain(d, next)), [])

@@ -93,6 +93,24 @@
 .tb-cb i { width: 8px; height: 1.8px; border-radius: 1px; background: #fff; }
 .tb-cb:disabled { cursor: default; opacity: .55; }
 .tb-ft { display: flex; justify-content: flex-end; margin: 0 -16px; padding: 12px 16px; border-top: 1px solid #f0ede7; }
+/* folded after Apply (screen.template-blanks-card.reopen): one line, the chevron opens the rows to read only */
+.tb.is-folded { padding-bottom: 0; }
+.tb.is-done:not(.is-folded) { padding-bottom: 4px; }
+.tb.is-done .tb-r.is-off .tb-vt { color: var(--text-soft, #4a4745); }
+.tb.is-done .tb-cb, .tb.is-done .tb-cb:disabled { opacity: .45; }
+.tb.is-done .tb-ph-t { cursor: default; }
+.tb-sum { width: 100%; min-height: 46px; border: 0; padding: 0; background: none; font: inherit; text-align: left; color: var(--text, #201f1e); cursor: pointer; grid-template-columns: minmax(0, 1fr) auto; }
+.tb-sum-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-sum-t b { font-weight: 500; }
+.tb-sum-t span { color: var(--text-soft, #4a4745); }
+.tb-chev { display: grid; place-items: center; color: var(--text-faint, #8f8a85); transition: transform .2s ease, color .12s ease; }
+.tb-sum:hover .tb-chev { color: var(--text, #201f1e); }
+.tb-sum[aria-expanded="true"] .tb-chev { transform: rotate(180deg); }
+.tb-sum:focus-visible { outline: 2px solid var(--line-strong, #d9d4cb); outline-offset: 2px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .tb-chev { transition: none; } }
+/* a card in its own message row (LB-1556): under Clavia's words, as wide as the reply */
+.tc-card-in-row { margin-top: 12px; }
+.tc-card-in-row .tb { margin-bottom: 0; }
 /* the card over a server chat's box (LB-1556): the message column's width, as the box under it */
 .tc-server-card { padding: 0 24px; }
 .tc-server-card > * { margin-inline: auto; max-width: 760px; }
@@ -196,6 +214,13 @@ textarea.tc-ctx-in::placeholder { color: var(--text-faint); }
 .cv-copilot-chat .tc-made .artifact { border: 1px solid var(--line); }
 .cv-copilot-chat .tc-made .artifact:hover { border-color: var(--line-strong); }
 .cv-copilot-chat .tc-made .artifact-open { border: 1px solid var(--line); }
+/* the same reset reaches the blanks and grouping cards once they sit in Clavia's message row: their lines come back */
+.cv-copilot-chat .tc-card-in-row .tb { border: 1px solid var(--line, #e6e2dc); }
+.cv-copilot-chat .tc-card-in-row .tb-hd { border-bottom: 1px solid #f0ede7; }
+.cv-copilot-chat .tc-card-in-row .tb-ft, .cv-copilot-chat .tc-card-in-row .tg-out { border-top: 1px solid #f0ede7; }
+.cv-copilot-chat .tc-card-in-row .tq-foot { border-top: 1px solid #f0ede8; }
+.cv-copilot-chat .tc-card-in-row .tg-g { border-top: 1px solid #f0ede7; }
+.cv-copilot-chat .tc-card-in-row .tg-g:first-child { border-top: 0; }
 @media (max-width: 720px) { .tc-made-lost { padding: 0 16px 8px; } }
 /* the card message may also carry an inline thumbnail: should the copilot ever draw its own card in the row, ours is
    the one shown, so a row never holds two cards (hp.copilot-fills-the-row) */

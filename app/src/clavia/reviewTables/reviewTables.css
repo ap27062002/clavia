@@ -692,6 +692,566 @@
   }
 }
 
+/* ── the chat column beside a table (LB-1989) ─────────────────────────────────
+   Ported from the design's own rules (prototype/review-tables/review-tables.html,
+   `aside.sx` and `#rv`): the same numbers, on the app's own tokens. */
+
+.rt-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 12px 20px 0;
+}
+.rt-page > .rt-cr-back {
+  flex: none;
+  margin: 0 0 6px -6px;
+}
+.rt-split {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  background: linear-gradient(180deg, #fff 0, #eff0f2 100%);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* the table in its rounded card, on the right */
+.rt-card {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  margin: 10px 10px 10px 0;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+.rt-page.sxs .rt-card {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: -0.5px 0 0 rgba(24, 26, 30, 0.12);
+}
+.rt-card .rv {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+.rt-card .pd-top {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 12px 0 8px;
+  flex: none;
+  background: #fff;
+  border-bottom: 0.5px solid var(--line);
+}
+.rt-card .rv-ib {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--text-faint);
+  transition: background 0.15s, color 0.15s;
+}
+.rt-card .rv-ib:hover {
+  background: var(--cv-hover);
+  color: var(--text);
+}
+.rt-card .rv-ib svg {
+  width: 16px;
+  height: 16px;
+}
+.rt-card .rv-h2 {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rt-card .rv-wrap {
+  flex: 1;
+  min-height: 0;
+  margin: 0 20px 12px;
+  overflow: auto;
+  border: 0.5px solid #e2e2e0;
+  border-radius: 12px;
+  background: #fff;
+}
+.rt-card .rt {
+  display: flex;
+  flex-direction: column;
+  min-width: max-content;
+  font-size: 13.5px;
+}
+.rt-card .rt-h,
+.rt-card .rt-r {
+  display: flex;
+  align-items: stretch;
+}
+.rt-card .rt-h {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+}
+.rt-card .rt-cell {
+  min-width: 160px;
+  padding: 10px 14px;
+  border-bottom: 0.5px solid #ececec;
+  border-right: 0.5px solid #f0f0f0;
+  display: flex;
+  align-items: center;
+  color: var(--text);
+}
+.rt-card .rt-h .rt-cell {
+  min-height: 56px;
+  padding: 9px 14px;
+  border-bottom: 0.5px solid #e4e4e4;
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+.rt-card .rt-r:hover .rt-cell {
+  background: #fafafa;
+}
+.rt-card .rt-nm {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #fff;
+  min-width: 220px;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+.rt-card .rv-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  margin: 0 20px;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+
+/* the chat column */
+.sx {
+  flex: none;
+  width: clamp(380px, 36%, 520px);
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fbfbfa;
+  box-shadow: 0.5px 0 0 rgba(24, 26, 30, 0.1);
+  position: relative;
+  z-index: 1;
+}
+.sx-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 12px 0 24px;
+  flex: none;
+}
+.sx-h b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sx-h button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--text-faint);
+}
+.sx-h button:hover {
+  background: #ececeb;
+  color: var(--text);
+}
+.sx-h svg {
+  width: 16px;
+  height: 16px;
+}
+.sx-f {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.sx-u {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: #ececea;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text);
+}
+.sx-a {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text);
+  animation: sxin 0.3s ease;
+}
+@keyframes sxin {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sx-a p {
+  margin: 0 0 10px;
+}
+.sx-a p:last-child {
+  margin: 0;
+}
+.sx-st {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+.sx-st svg {
+  width: 13px;
+  height: 13px;
+}
+.sx-st.run i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4f8a63;
+  animation: sxp 1s ease-in-out infinite;
+}
+.sx-st.run.stopped i {
+  animation: none;
+  background: #c49a4a;
+}
+@keyframes sxp {
+  50% {
+    opacity: 0.25;
+  }
+}
+.sx-c {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: #c9c9c9;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.sx-c:hover {
+  text-decoration-color: var(--text);
+}
+.sx-sg {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+.sx-sg small {
+  font-size: 12px;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+}
+.sx-sg button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 0.5px solid #e6e6e4;
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--text-soft);
+}
+.sx-sg button:hover {
+  color: var(--text);
+}
+.sx-sg button > span {
+  display: grid;
+  place-items: center;
+  color: var(--text-faint);
+}
+.sx-sg button svg {
+  width: 13px;
+  height: 13px;
+}
+.sx-act {
+  display: inline-flex;
+  margin-top: 12px;
+  height: 30px;
+  padding: 0 12px;
+  align-items: center;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.05);
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* the reading row: Reading N of M, its bar and Stop (legal-review-reading.start.r.the-reading-row-with-stop) */
+.sx-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+.sx-bp {
+  width: 72px;
+  height: 4px;
+  border-radius: 4px;
+  background: #ebebea;
+  overflow: hidden;
+}
+.sx-bp i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #4f8a63;
+  transition: width 0.3s ease;
+}
+.sx-bn {
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.sx-stop {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+  box-shadow: inset 0 0 0 0.5px #d6d6d6;
+}
+.sx-stop:hover {
+  background: var(--cv-hover);
+  color: var(--text);
+}
+
+/* the offer and confirm cards (kind.review-table-card) */
+.sx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+  padding: 10px 12px 8px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgba(24, 26, 30, 0.12), 0 1px 2px rgba(24, 26, 30, 0.04);
+}
+.sx-cq {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--text);
+}
+.sx-copt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px;
+  border-radius: 9px;
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.sx-copt:hover {
+  background: #f7f5f1;
+}
+.sx-rec {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+/* a chat change's own line, with Undo (kind.review-chat-change) */
+.sx-done {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+.sx-done button {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--text);
+  box-shadow: inset 0 0 0 0.5px #d6d6d6;
+}
+.sx-done button:hover {
+  background: var(--cv-hover);
+}
+
+/* the ask box: the app's own Composer, in this column's own padding */
+.sx-d {
+  flex: none;
+  padding: 0 16px 12px;
+}
+.sx-d .sx-ask {
+  display: block;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  border-radius: 16px;
+}
+.sx-d .sx-ask textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  max-height: 160px;
+  font-size: 14.5px;
+  line-height: 22px;
+}
+.sx-d .sx-ask .askbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sx-d .sx-ask .send {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* the document a citation opens, over the table's place */
+.sx-doc {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  animation: sxin 0.25s ease;
+}
+.sx-dh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 16px 0 14px;
+  flex: none;
+  border-bottom: 0.5px solid var(--line);
+}
+.sx-dh .bk {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px 0 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-faint);
+}
+.sx-dh .bk:hover {
+  background: var(--cv-hover);
+  color: var(--text);
+}
+.sx-dh .bk svg {
+  width: 15px;
+  height: 15px;
+}
+.sx-dh b {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sx-dh small {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+.rvm-doc {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 32px;
+  background: radial-gradient(1200px 480px at 50% -140px, rgba(222, 228, 236, 0.35), rgba(222, 228, 236, 0) 70%),
+    linear-gradient(180deg, #f4f5f6 0, #f6f6f7 100%);
+}
+.rq-paper {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 56px 60px 64px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 0 0 0.5px rgba(24, 26, 30, 0.1), 0 1px 2px rgba(24, 26, 30, 0.04), 0 24px 48px -28px rgba(24, 26, 30, 0.14);
+  font-size: 13.5px;
+  line-height: 22px;
+  color: var(--text-soft);
+}
+.rq-paper p {
+  margin: 0 0 12px;
+}
+.rvm-doc .hlx {
+  display: block;
+  padding: 8px 12px;
+  margin: 0 -12px 12px;
+  border-radius: 8px;
+  background: #f5f5f4;
+  color: var(--text);
+}
+.rvm-doc .hlx mark {
+  background: none;
+  color: var(--text);
+  box-shadow: inset 0 -6px 0 rgba(193, 154, 79, 0.25);
+}
+
+@media (max-width: 1100px) {
+  .sx {
+    width: clamp(340px, 40%, 460px);
+  }
+}
+
+
 /* ── the Start-from-a-template modal and the start flow (LB-1987) ───────────── */
 /* Ported from the prototype (prototype/review-tables/review-tables.html): the modal shell
    (`.acx*`), the template picker (`.bl-*`, `.tp-*`) and the start flow (`.qf*`, `.tq*`). Every size,

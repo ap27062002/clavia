@@ -2,7 +2,8 @@
 // LB-1556: a Templates flow's chat is Clavia's on the server. The copilot is faked: what is checked is what this
 // screen owns — the runtime context naming the flow, the first message going once with its files attached, the cards
 // read back from the conversation drawn with the app's own card components, Build these sent as the person's answer,
-// and Apply calling Change apply-placeholders, taking the card away with no line left and opening the Draft beside the chat.
+// and Apply calling Change apply-placeholders with the card's message, sending the person's answer, folding the card
+// in its message and opening the Draft beside the chat.
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -35,6 +36,8 @@ const shared = vi.hoisted(() => ({
   gets: {} as Record<string, unknown>,
   getKeys: [] as string[],
   header: undefined as { quickLink?: { name: string; open: () => void }; outputs?: { label: string; open: () => void }[] } | undefined,
+  // the box's say over typed words, as the screen hands it to CopilotDock
+  beforeSend: undefined as ((text: string) => boolean) | undefined,
 }))
 
 vi.mock('@unifyapps/app-builder-sdk/copilot.css', () => ({}))
@@ -92,12 +95,18 @@ vi.mock('@/data/templateCall', () => ({
       if (got === undefined) return new Promise(() => undefined)
       return got
     }
+    if (params.artifactId === 'doc_bad') throw new Error('These blanks were already applied.')
     shared.calls.push(params)
     return { key: 'tpl-new', name: 'Mutual NDA', version: 1 }
   },
 }))
 vi.mock('@/clavia/assistant/agent', () => ({ CLAVIA_AGENT_ID: 'agent-1', CLAVIA_COPILOT: {}, CLAVIA_REPLY_ACTIONS: {} }))
-vi.mock('@/clavia/chat/CopilotDock', () => ({ default: () => createElement('div', { 'data-testid': 'composer' }) }))
+vi.mock('@/clavia/chat/CopilotDock', () => ({
+  default: ({ beforeSend }: { beforeSend?: (text: string) => boolean }) => {
+    shared.beforeSend = beforeSend
+    return createElement('div', { 'data-testid': 'composer' })
+  },
+}))
 vi.mock('@/clavia/chat/chatStart', () => ({ CONVERSATION_PLACEHOLDER: 'Write a message…' }))
 vi.mock('@/clavia/chat/ClaviaAvatars', () => ({ default: () => null }))
 vi.mock('@/clavia/chat/CaseChatHeader', async () => {
@@ -211,6 +220,7 @@ beforeEach(() => {
   shared.getKeys = []
   shared.history = []
   shared.olderReads = []
+  shared.beforeSend = undefined
   useClaviaChange.setState({ started: {}, ended: {}, lit: {} })
   shared.templateRead = keptRead('case-9', { owner: true, seeDraft: true, change: true })
   sessionStorage.clear()
@@ -264,7 +274,7 @@ describe('TemplateServerThread (LB-1556)', () => {
     expect(shared.sent).toEqual([])
     expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-made' } })
     expect(host.querySelector('.tb')).toBeNull()
-    // and no "Applied N placeholders" line (LB-2138)
+    // a card applied while no answer was sent (LB-2138) has no counts to fold with: no "Applied" line
     expect(host.textContent).not.toContain('Applied')
   })
 
@@ -284,29 +294,113 @@ describe('TemplateServerThread (LB-1556)', () => {
     expect(shared.sent).toEqual([])
   })
 
-  // LB-2138 (conv.template-drafting.r.after-apply-the-card-leaves-no-line): after Apply the card goes away and leaves no
-  // folded "Applied N placeholders" line above the box
-  it('the placeholders card shows the file’s values; Apply calls Change, leaves no Applied line and opens the Draft beside', async () => {
+  // conv.template-drafting.r.after-apply-the-card-folds: Apply names the card's message, sends the
+  // person's answer once, and the card folds in its message to the Applied line, which opens the rows to read
+  it('the placeholders card shows the file’s values; Apply calls Change, sends the answer, folds and opens the Draft beside', async () => {
     shared.chatId = 'case-1'
     shared.messages = [PLACEHOLDERS]
+    shared.rows = ['m10']
     await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-1' }, 'tpl-ses-upload')
-    expect(host.querySelector('.tb')?.textContent).toContain('Acme Holdings Ltd')
+    // the card sits in the message that posted it
+    expect(host.querySelector('[data-message-id="m10"] .tb')?.textContent).toContain('Acme Holdings Ltd')
     expect(host.textContent).not.toContain('Northwind')
     await act(async () => button('Apply 1 Placeholder')!.click())
     expect(shared.calls).toEqual([
       {
         op: 'apply-placeholders',
         artifactId: 'doc_1',
+        cardMessageId: 'm10',
         rows: [ROWS[0], ROWS[1]],
         target: { mode: 'new', draftName: 'Mutual NDA' },
         caseId: 'case-1',
       },
     ])
-    expect(host.querySelector('.tb')).toBeNull()
-    expect(host.querySelector('details')).toBeNull()
-    expect(host.textContent).not.toContain('Applied')
+    expect(shared.sent).toEqual([{ message: 'Placeholders: 1 applied, 1 kept as written' }])
     expect(button('Apply 1 Placeholder')).toBeUndefined()
+    const fold = host.querySelector('[data-message-id="m10"] .tb.is-folded')
+    expect(fold?.textContent).toBe('Applied 1 placeholder · 1 kept as written')
+    const sum = fold!.querySelector('button')!
+    await act(async () => sum.click())
+    expect(sum.getAttribute('aria-expanded')).toBe('true')
+    const rows = [...host.querySelectorAll('[data-message-id="m10"] .tb-group .tb-r')]
+    expect(rows.map((r) => [r.querySelector('.tb-vt')?.textContent, r.querySelector('.tb-ph-t')?.textContent, r.classList.contains('is-off')])).toEqual([
+      ['Acme Holdings Ltd', 'Counterparty', false],
+      ['30 days', 'Notice period', true],
+    ])
+    // read only: every tick is off, no name can be typed in
+    expect(rows.every((r) => (r.querySelector('.tb-cb') as HTMLButtonElement).disabled)).toBe(true)
+    expect(host.querySelector('[data-message-id="m10"] [contenteditable="plaintext-only"]')).toBeNull()
     expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-new' } })
+  })
+
+  it('with every row ticked the answer and the line leave out the kept part', async () => {
+    shared.chatId = 'case-2'
+    shared.messages = [card(10, 'Mutual NDA', { kind: 'placeholders', artifactId: 'doc_1', rows: ROWS.map((r) => ({ ...r, on: true })), target: { mode: 'new' } })]
+    await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-2' }, 'tpl-ses-upload')
+    await act(async () => button('Apply 2 Placeholders')!.click())
+    expect(shared.sent).toEqual([{ message: 'Placeholders: 2 applied' }])
+    expect(host.querySelector('.tb.is-folded')?.textContent).toBe('Applied 2 placeholders')
+  })
+
+  it('a refused Apply sends nothing and keeps the card', async () => {
+    shared.chatId = 'case-3'
+    shared.messages = [card(10, 'Mutual NDA', { kind: 'placeholders', artifactId: 'doc_bad', rows: ROWS, target: { mode: 'new' } })]
+    await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-3' }, 'tpl-ses-upload')
+    await act(async () => button('Apply 1 Placeholder')!.click())
+    expect(shared.sent).toEqual([])
+    expect(button('Apply 1 Placeholder')).toBeDefined()
+    expect(host.textContent).not.toContain('Applied')
+  })
+
+  it('reopened, the card folds again with the rows the server kept on it', async () => {
+    shared.chatId = 'case-4'
+    const applied = { on: 1, kept: 1, rows: [{ name: 'Client', value: 'Acme Holdings Ltd', on: true }, { name: 'Notice period', value: '30 days', on: false }], at: '2026-12-04T09:00:00Z' }
+    shared.messages = [
+      { messageId: 'p1', messageType: 'Fan', createdTime: 1, text: 'Turn this into a template.' },
+      card(10, 'Mutual NDA', { kind: 'placeholders', artifactId: 'doc_1', rows: ROWS, target: { mode: 'new' }, applied }),
+      { messageId: 'p2', messageType: 'Fan', createdTime: 12, text: 'Placeholders: 1 applied, 1 kept as written' },
+      card(20, 'Mutual NDA Template', { kind: 'template', templateKey: 'tpl-made', artifactId: 'doc_1', version: 1 }),
+    ]
+    shared.rows = ['m10', 'm20']
+    await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-4' }, 'tpl-ses-upload')
+    expect(button('Apply 1 Placeholder')).toBeUndefined()
+    const fold = host.querySelector('[data-message-id="m10"] .tb.is-folded')
+    expect(fold?.textContent).toBe('Applied 1 placeholder · 1 kept as written')
+    await act(async () => fold!.querySelector('button')!.click())
+    // the renamed row, as the person left it
+    expect([...host.querySelectorAll('[data-message-id="m10"] .tb-ph-t')].map((x) => x.textContent)).toEqual(['Client', 'Notice period'])
+    expect(shared.sent).toEqual([])
+  })
+
+  it('reopened, an older card with no applied folds from the person’s answer', async () => {
+    shared.chatId = 'case-6'
+    shared.messages = [
+      { messageId: 'p1', messageType: 'Fan', createdTime: 1, text: 'Turn this into a template.' },
+      PLACEHOLDERS,
+      card(11, 'Mutual NDA', { kind: 'template', templateKey: 'tpl-made', artifactId: 'doc_1', version: 1 }),
+      { messageId: 'p2', messageType: 'Fan', createdTime: 12, text: 'Placeholders: 1 applied, 1 kept as written' },
+    ]
+    await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-6' }, 'tpl-ses-upload')
+    expect(host.querySelector('.tb.is-folded')?.textContent).toBe('Applied 1 placeholder · 1 kept as written')
+  })
+
+  // conv.template-drafting.r.typed-apply-words-apply: typed apply words apply the list as it is, the words themselves
+  // are the answer; other words go to Clavia
+  it('typed apply words apply the card and go as the answer; other words do not apply', async () => {
+    shared.chatId = 'case-7'
+    shared.messages = [PLACEHOLDERS]
+    await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-7' }, 'tpl-ses-upload')
+    expect(shared.beforeSend?.('use Client instead')).toBe(false)
+    expect(shared.calls).toEqual([])
+    let took: boolean | undefined
+    await act(async () => {
+      took = shared.beforeSend?.('looks good')
+      await new Promise((r) => setTimeout(r, 20))
+    })
+    expect(took).toBe(true)
+    expect(shared.calls).toEqual([expect.objectContaining({ op: 'apply-placeholders', artifactId: 'doc_1', cardMessageId: 'm10' })])
+    expect(shared.sent).toEqual([{ message: 'looks good' }])
+    expect(host.querySelector('.tb.is-folded')?.textContent).toBe('Applied 1 placeholder · 1 kept as written')
   })
 
   // LB-2139 (conv.template-drafting.r.how-the-name-is-set): Apply makes the new template under its type and "Template";

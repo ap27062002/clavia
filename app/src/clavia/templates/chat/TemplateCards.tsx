@@ -32,8 +32,8 @@ export function MadeCardButton({ card, onOpen }: { card: MadeCard; onOpen: (temp
   )
 }
 
-/** Each card's slot in its own message row, and the cards with no row after the wait. */
-function useRowSlots(root: RefObject<HTMLElement | null>, ids: readonly string[]) {
+/** Each card's slot in its own message row, and the cards with no row after the wait (`grace`, 0 for at once). */
+export function useRowSlots(root: RefObject<HTMLElement | null>, ids: readonly string[], grace: number = PLACE_GRACE_MS) {
   const [slots, setSlots] = useState<ReadonlyMap<string, HTMLElement>>(new Map())
   const [lost, setLost] = useState<readonly string[]>([])
   const key = ids.join('\n')
@@ -69,7 +69,7 @@ function useRowSlots(root: RefObject<HTMLElement | null>, ids: readonly string[]
       missing.forEach((id) => {
         if (!since.has(id)) since.set(id, now)
       })
-      const gone = missing.filter((id) => now - (since.get(id) ?? now) >= PLACE_GRACE_MS)
+      const gone = missing.filter((id) => now - (since.get(id) ?? now) >= grace)
       setLost((prev) => (prev.join('\n') === gone.join('\n') ? prev : gone))
     }
     scan()
@@ -81,12 +81,12 @@ function useRowSlots(root: RefObject<HTMLElement | null>, ids: readonly string[]
     })
     watch.observe(el, { childList: true, subtree: true })
     // the wait runs out with no change to wake the scan, so look once more after it
-    const late = window.setTimeout(scan, PLACE_GRACE_MS + 50)
+    const late = window.setTimeout(scan, grace + 50)
     return () => {
       watch.disconnect()
       window.clearTimeout(late)
     }
-  }, [root, key])
+  }, [root, key, grace])
   return { slots, lost }
 }
 

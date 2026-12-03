@@ -3,7 +3,7 @@ id: conv.template-drafting
 kind: conventions
 title: How Clavia drafts and changes a template, in every template flow
 status: draft
-old_ids: [conv.template-drafting.r.drafts-the-person-can-see-are-read -> conv.template-drafting.r.only-published-templates-are-read, conv.template-drafting.x.graces-own-draft-is-read -> conv.template-drafting.x.graces-own-draft-is-not-read, conv.template-drafting.r.the-plan-is-a-chat-message -> conv.template-drafting.r.the-plan-is-made-but-not-shown, conv.template-drafting.x.the-plan-message-for-a-mutual-nda -> conv.template-drafting.x.the-plan-behind-a-mutual-nda, conv.template-drafting.r.after-apply-the-card-folds -> conv.template-drafting.r.after-apply-the-card-leaves-no-line]
+old_ids: [conv.template-drafting.r.drafts-the-person-can-see-are-read -> conv.template-drafting.r.only-published-templates-are-read, conv.template-drafting.x.graces-own-draft-is-read -> conv.template-drafting.x.graces-own-draft-is-not-read, conv.template-drafting.r.the-plan-is-a-chat-message -> conv.template-drafting.r.the-plan-is-made-but-not-shown, conv.template-drafting.x.the-plan-message-for-a-mutual-nda -> conv.template-drafting.x.the-plan-behind-a-mutual-nda, conv.template-drafting.r.after-apply-the-card-leaves-no-line -> conv.template-drafting.r.after-apply-the-card-folds, conv.template-drafting.x.no-applied-line-after-apply -> conv.template-drafting.x.the-applied-line-after-apply-and-a-reload]
 ---
 
 # How Clavia drafts and changes a template, in every template flow
@@ -2364,23 +2364,35 @@ sources:
   - pm:request-2026-11-26-templates.md "Untick or rename them in the list above, then Apply. Or say “apply” and I'll use the list as it is."
 ```
 
-#### conv.template-drafting.r.after-apply-the-card-leaves-no-line · After Apply, the card leaves no line in the chat
-**When** the blanks card is applied, **the system shall** post the person's message "Placeholders: N applied, M kept as written" and take the card away without leaving anything of it in the chat: no folded "Applied N placeholders · M kept as written" line, then or when the chat is opened again from History; the template it made opens beside the chat with its placeholders (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside).
+#### conv.template-drafting.r.after-apply-the-card-folds · After Apply, the card folds in its message
+**When** the blanks card is applied, **the system shall** post the person's message "Placeholders: N applied, M kept as written" (", M kept as written" only when M is above 0), fold the card in place inside Clavia's message to "Applied N placeholders · M kept as written" (the "· M kept as written" part only when M is above 0) with a chevron that opens the applied list to read (screen.template-blanks-card.reopen), keep that line when the chat is opened again (drawn from the rows saved on the card), and Clavia's reply shows the template made.
 
 ```rule
-id: conv.template-drafting.r.after-apply-the-card-leaves-no-line
+id: conv.template-drafting.r.after-apply-the-card-folds
 ears: event
-uses: [kind.template-card.blanks, screen.template-blanks-card.apply, conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside]
+uses: [kind.template-card.blanks, screen.template-blanks-card.apply, screen.template-blanks-card.reopen]
 cases: []
 states: []
 status: decided
-decision: dec.2026-12-03.after-apply-the-blanks-card-leaves-no-line
+decision: dec.2026-12-04.after-apply-the-blanks-card-folds-in-its-message
 questions: []
-examples: [conv.template-drafting.x.blanks-card-other-words, conv.template-drafting.x.no-applied-line-after-apply]
+examples: [conv.template-drafting.x.blanks-card-other-words, conv.template-drafting.x.the-applied-line-after-apply-and-a-reload]
 sources:
+  - pm:request-2026-12-04-templates-applied-line-back.md "we removed the Applied line but we will be bringing it back and showing it correctly just like in prototype"
+  - pm:request-2026-12-04-templates-applied-line-back.md "Build now, from the chat"
+  - pm:request-2026-12-04-templates-applied-line-back.md "The line stays when the chat is opened again, drawn from the rows saved on the card."
   - pm:request-2026-11-26-templates.md "After Apply: the person's message "
-  - pm:request-2026-12-03-templates-no-applied-line.md "After Apply, the placeholders card does not leave a folded line in the chat. The template still opens"
+  - pm:request-2026-11-26-templates.md "and can be reopened to read."
 ```
+
+Built in the frontend by this change (gap rule-differs:conv.template-drafting.r.after-apply-the-card-folds.applied-line-back):
+Apply names the card's message (fe:clavia/templates/chat/serverChat.ts "{ cardMessageId: card.id }"), sends the
+person's message once every card is applied (fe:clavia/templates/chat/TemplateServerThread.tsx "sendMessage({ message: typed ?? appliedMessage(n.on, n.kept) })"),
+and draws the folded line in the reply that showed the card, from `pageInputs.applied` when the card has it, else from
+the person's message with the rows proposed (fe:clavia/templates/chat/serverCards.ts "export function foldsOf("). On
+QA on 2026-12-04 Apply answered with `applied {on, kept, rows}` but the card message read back had no `applied`, so
+after a reload the line's counts come from the person's message and the rows it opens are the ones proposed, not the
+renamed ones, until the server keeps `applied` on the card message.
 
 #### conv.template-drafting.r.a-ticked-row-is-an-ordinary-field · A ticked row becomes an ordinary field
 **When** the blanks card is applied, **the system shall** make each ticked row a placeholder with the chosen name, an ordinary field of the template with no "suggested" mark and no Keep All afterwards, and leave each unticked row as written.
@@ -4104,7 +4116,7 @@ proof: none
 
 ```example
 id: conv.template-drafting.x.blanks-card-other-words
-rules: [conv.template-drafting.r.typed-apply-words-apply, conv.template-drafting.r.after-apply-the-card-leaves-no-line, conv.template-drafting.r.a-ticked-row-is-an-ordinary-field]
+rules: [conv.template-drafting.r.typed-apply-words-apply, conv.template-drafting.r.after-apply-the-card-folds, conv.template-drafting.r.a-ticked-row-is-an-ordinary-field]
 case: bad-input
 states: [legal-template.s.draft]
 given:
@@ -4113,24 +4125,25 @@ when: Grace types "use Client instead", then types "looks good"
 then:
   - to "use Client instead", Clavia says "Untick or rename them in the list above, then Apply. Or say “apply” and I'll use the list as it is." and nothing changes
   - "looks good" applies the list as it is; Grace's message reads "Placeholders: 7 applied, 2 kept as written"
-  - the card goes away, and no "Applied 7 placeholders · 2 kept as written" line is left in the chat
+  - the card folds in place, inside Clavia's message, to "Applied 7 placeholders · 2 kept as written", and its chevron opens the applied list to read
   - the 7 are ordinary fields with no "suggested" mark and no Keep All; the 2 unticked stay as written
   - read back: open the template from the list; its Fields tab lists the 7
 proof: none
 ```
 
 ```example
-id: conv.template-drafting.x.no-applied-line-after-apply
-rules: [conv.template-drafting.r.after-apply-the-card-leaves-no-line]
+id: conv.template-drafting.x.the-applied-line-after-apply-and-a-reload
+rules: [conv.template-drafting.r.after-apply-the-card-folds]
 case: n/a: a rule of every template flow, not a case
 states: [legal-template.s.draft]
 given:
   - in Grace's Upload chat, the blanks card for "Acme NDA.docx" shows 10 rows, 7 ticked
-when: Grace presses Apply 7 Placeholders
+when: Grace presses Apply 7 Placeholders, then opens the folded line with its chevron
 then:
-  - the card goes away, and nothing of it stays above the box: no line starting "Applied", and nothing to open again
-  - the template it made opens beside the chat, its 7 placeholders in the wording and its Fields tab
-  - read back: Grace reloads the chat, and opens it again from History; no "Applied" line shows there either, and the template beside the chat still has its 7 placeholders
+  - Grace's message reads "Placeholders: 7 applied, 3 kept as written"
+  - the card folds in place, inside Clavia's message, to "Applied 7 placeholders · 3 kept as written" with a chevron; the chevron opens the applied list to read, the 7 ticked and the 3 kept as written, and nothing in it can be changed
+  - Clavia's reply shows the template made, with its 7 placeholders
+  - read back: Grace reloads the chat, and opens it again from History; the same line "Applied 7 placeholders · 3 kept as written" shows in Clavia's message, and its chevron opens the same list
 proof: none
 ```
 

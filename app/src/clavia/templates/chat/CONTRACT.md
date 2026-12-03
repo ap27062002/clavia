@@ -56,23 +56,42 @@ card. `pageInputs.kind`:
 | kind | posted by | pageInputs | the app |
 |---|---|---|---|
 | `grouping` | Group Files (`post`, always in Extract; in Upload for several files or agreements) | `groups [{name, typeLabel, files, sources, note, otherSidesPaper?}]`, `leftOut [{file, part?, reason, bringBack: none\|use-it\|use-it-anyway\|choose-contract}]`, `mode`, `message` ("I'd make N templates from …") | GroupingCard. Build these and Use it / Use it anyway / Choose contract send the person's answer as a chat message ("Build these", "Use it anyway: <file>"); the skill builds nothing until it ("build nothing until the person presses Build these or says yes", SKILL.md) |
-| `placeholders` | Change `propose-placeholders` with the chat's `caseId` | `artifactId` (the working doc), `rows [{name, key, example, find[], on, group, marked, count, also[]}]`, `target {mode: new\|version, draftName, type, language, jurisdiction, placeholderStyle, how, file?, templateKey?}`, `templateKey` | BlanksCard, one group per card: value = `find[0]` (the file's own text), name, tick = `on`, N× = `count`, +N = `also`. `example` is made up and never shown as a value |
+| `placeholders` | Change `propose-placeholders` with the chat's `caseId` | `artifactId` (the working doc), `rows [{name, key, example, find[], on, group, marked, count, also[]}]`, `target {mode: new\|version, draftName, type, language, jurisdiction, placeholderStyle, how, file?, templateKey?}`, `templateKey`; once applied, `applied {on, kept, rows [{name, value?, find?, on}], at}` (written by Apply onto this message, uacode #68529) | BlanksCard, one group per card, drawn in this message's row: value = `find[0]` (the file's own text), name, tick = `on`, N× = `count`, +N = `also`. `example` is made up and never shown as a value. With `applied` it no longer waits: it folds to the Applied line (`foldsOf`, `appliedOf` reads it defensively) |
 | `template` | Change `create` (Describe) and `apply-placeholders` | `templateKey`, `artifactId`, `version` | opens the template beside the chat (CanvasType.Template by key; PageShell reads it) |
 
 Describe's questions are Clavia's own question card (the copilot's clarifications), not a server card.
 
 ## How the app answers
 
-- Apply: Change `apply-placeholders` `{artifactId, rows, target, key (version only), caseId}` through
+- Apply: Change `apply-placeholders` `{artifactId, cardMessageId, rows, target, key (version only), caseId}` through
   `LEGAL_TEMPLATE_CHANGE` (templates-api.md "Change": "`apply-placeholders` … from the blanks card's Apply"; "Apply sends
-  `target` back as the card gave it, with `caseId`"). For a new template of a known type the app sets `target.draftName` to the type's short name and
-  "Template" ("Mutual NDA Template", LB-2139, `applyTargetOf`); the server's `uniqueName` adds the number. Not built yet (the book's
-  gap rule-differs:conv.template-drafting.r.how-the-name-is-set.lb-2139): `create` (Describe) and a typed apply do not
-  go through `applyTargetOf` and still take the name Clavia or the file gives, until the backend half of LB-2139. The
-  blanks card's heading shows the type's name only for a new template; a new version and Other keep the card's title. Answer `data {key, name, artifactId, version, fields}`; the server
-  also posts a `template` card. A second Apply of the same doc is refused `conflict` "These blanks were already applied.";
-  a version over unsaved draft changes is `has_unpublished_changes` (resend with `replace: true`; not wired, see below).
-- A placeholders card waits until a `template` card names its `artifactId` (Apply makes the template on that doc).
+  `target` back as the card gave it, with `caseId`"). `cardMessageId` is the id of the chat message that carries the
+  card: on success the server writes `pageInputs.applied = {on, kept, rows, at}` onto that message (uacode #68529);
+  without it Apply works as before and nothing is kept. QA, 4 Dec: Apply answered with `data.applied {on, kept, rows
+  [{key, name, value, on}]}` (`data.kept` is empty: M is counted from the card's unticked rows), but the card message
+  read back afterwards had no `applied`, so after a reload the line falls back to the person's message. For a new template of a known type the app sets
+  `target.draftName` to the type's short name and "Template" ("Mutual NDA Template", LB-2139, `applyTargetOf`); the
+  server's `uniqueName` adds the number. Not built yet (the book's gap
+  rule-differs:conv.template-drafting.r.how-the-name-is-set.lb-2139): `create` (Describe) does not go through
+  `applyTargetOf` and still takes the name Clavia gives, until the backend half of LB-2139. The blanks card's heading
+  shows the type's name only for a new template; a new version and Other keep the card's title. Answer `data {key,
+  name, artifactId, version, fields}`. A second Apply of the same doc is refused `conflict` "These blanks were already
+  applied."; a version over unsaved draft changes is `has_unpublished_changes` (resend with `replace: true`; not wired,
+  see below).
+- After every card of the Apply answered, the app sends the person's answer once: "Placeholders: N applied, M kept as
+  written" (", M kept as written" only when M > 0; N and M summed over the cards), or the typed words themselves when
+  the person typed "apply", "go ahead", "build it", "make it", "looks good", "yes" or "ok" while the card waited (the box
+  hands its words to the card first: `CopilotDock beforeSend`, conv.template-drafting.r.typed-apply-words-apply). Clavia
+  answers it and does not apply again: it shows the template made with `show_made_template` ("Made <name> · N fields").
+  A refusal sends nothing; its words show as a toast; a card already applied stays applied and folds.
+- The folded card (conv.template-drafting.r.after-apply-the-card-folds, screen.template-blanks-card.reopen):
+  the placeholders cards of one reply fold into one line, "Applied N placeholders · M kept as written", in the newest
+  card's message; the chevron opens the rows to read only. Counts and rows come from the server's `applied`; for an
+  older card with none, the counts come from the person's "Placeholders: N applied…" message and the rows are the ones
+  proposed (in the visit itself, the rows the person left). A card applied while no answer was sent (LB-2138, 3-4 Dec)
+  shows no line.
+- A placeholders card waits until it has `applied`, or a `template` card names its `artifactId` (Apply makes the
+  template on that doc).
 - A grouping card waits until the person says anything after it.
 - The copilot does not hand its messages out, so the conversation is read back. A card is posted by a tool and can land
   after the reply's words, and a read can answer no messages while a turn runs (QA, 1 Dec). So the read repeats every
@@ -90,6 +109,3 @@ Describe's questions are Clavia's own question card (the copilot's clarification
   refusal carries only `{code, error}` ("<name>'s draft holds changes that are in no version yet. Replace them with the
   file's wording?", `legal_templates.py` apply-placeholders), with no one named; the question, Yes (`replace: true`) and
   No (Make a new template · Stop here) wait for the server to name who made the changes.
-- Apply does not also send "Placeholders: N applied, M kept as written" into the chat: the book makes Apply the
-  person's answer (screen.template-blanks-card.apply), but the backend's Apply is the screen's call, and Clavia's
-  `apply_template_placeholders` would apply the same card a second time.

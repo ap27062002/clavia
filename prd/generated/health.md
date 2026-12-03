@@ -4,7 +4,7 @@
 
 | feature | rules | rules with a proof row | open one-way questions (main) | open one-way questions (edge) | agreed | draft | stale | pass | fail | not run | last run |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| (no feature) | 230 | 2 | 2 | 0 | 13 | 12 | 1 | 0 | 0 | 26 | never |
+| (no feature) | 230 | 3 | 2 | 0 | 13 | 12 | 1 | 0 | 0 | 26 | never |
 | feat.chat-ask | 56 | 38 | 0 | 0 | 10 | 39 | 1 | 0 | 0 | 50 | never |
 | feat.chat-canvas | 68 | 58 | 1 | 0 | 4 | 46 | 0 | 0 | 0 | 50 | never |
 | feat.chat-composer | 39 | 33 | 2 | 0 | 34 | 0 | 16 | 0 | 0 | 50 | never |
@@ -59,12 +59,12 @@
 | feat.template-extract | 33 | 32 | 0 | 0 | 17 | 0 | 7 | 0 | 0 | 24 | never |
 | feat.template-page | 74 | 73 | 0 | 0 | 34 | 2 | 10 | 0 | 0 | 46 | never |
 | feat.template-review | 66 | 66 | 1 | 0 | 64 | 1 | 6 | 0 | 0 | 71 | never |
-| feat.template-upload | 45 | 42 | 0 | 0 | 18 | 1 | 24 | 0 | 0 | 43 | never |
+| feat.template-upload | 45 | 42 | 0 | 0 | 18 | 2 | 24 | 0 | 0 | 44 | never |
 | feat.template-word-and-download | 6 | 6 | 0 | 0 | 21 | 0 | 3 | 0 | 0 | 24 | never |
 | feat.templates-library | 113 | 112 | 0 | 0 | 41 | 18 | 29 | 0 | 0 | 88 | never |
 | feat.templates-list | 8 | 8 | 0 | 0 | 7 | 0 | 3 | 0 | 0 | 10 | never |
 | feat.use-template | 7 | 7 | 0 | 0 | 13 | 0 | 3 | 0 | 0 | 16 | never |
 | feat.web-review-redline | 18 | 1 | 4 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | never |
-| **total** | **3406** | **1618** | **67** | **24** | **1049** | **282** | **168** | **0** | **0** | **1499** | **never** |
+| **total** | **3406** | **1619** | **67** | **24** | **1049** | **283** | **168** | **0** | **0** | **1500** | **never** |
 
-1618 of 3406 rules have a proof row. 0 of 1499 proof rows pass now.
+1619 of 3406 rules have a proof row. 0 of 1500 proof rows pass now.

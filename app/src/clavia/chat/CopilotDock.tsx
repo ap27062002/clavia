@@ -141,6 +141,7 @@ export default function CopilotDock({
   home = false,
   fresh = false,
   keepTools,
+  beforeSend,
 }: {
   placeholder?: string
   hidden?: boolean
@@ -154,6 +155,8 @@ export default function CopilotDock({
   home?: boolean
   /** a new chat (no conversation to resume): with `home`, it opens on Clavia's home from the first paint */
   fresh?: boolean
+  /** the screen's say over typed words before they go: true when it took them (a template chat's apply words) */
+  beforeSend?: (text: string) => boolean
 }) {
   const { sendMessage, stopResponse } = useCopilotActions()
   const { isGenerating, chatId } = useCopilotStatus()
@@ -213,6 +216,7 @@ export default function CopilotDock({
           const refusal = sendRefusal({ generating: isGenerating, asking: asked, panel: !!chatOf(dock.current)?.querySelector(PANEL) })
           if (refusal === 'busy') toast(STILL_ANSWERING)
           if (refusal) return false
+          if (beforeSend?.(text)) return
           const files = extra?.attachments
           // a template ask as New Chat's first message runs Templates' Describe (area F, legal-template.start-describing)
           if (opening && describeFromNewChat(text, files ?? [], navigate)) return
