@@ -14,7 +14,7 @@ The six places a row's document can come from, stored on the row in `source` (le
 It is set once, when the row is added, and never changed; it says where the file is read from. On the table's
 Add files menu, Upload files and Upload folder both give `upload`, and Add from Repository, SharePoint, Google
 Drive, OneDrive and Dropbox give the others (dec.2026-12-02.add-files-has-seven-ways); the Create page's
-+ menu keeps its four; the chat adds documents from the Repository or from files sent to it. A duplicated
++ menu holds two, Upload files and Add from Repository (dec.2026-12-03.the-create-pages-plus-menu-has-two-items); the chat adds documents from the Repository or from files sent to it. A duplicated
 table copies its rows with their sources (legal-review-table.duplicate). Since dec.2026-12-02.the-source-column-is-back
 the list's Source column names every way a table's documents came in, each by its word in the "Source column"
 part of its label below, in the order first used (for example Uploaded, SharePoint), and never Mixed; the

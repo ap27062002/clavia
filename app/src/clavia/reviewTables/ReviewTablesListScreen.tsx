@@ -11,12 +11,15 @@
 // (legal-review-table.r.every-control-shows-only-to-who-may).
 //
 // Everything it reads comes from app/src/data/reviewTables.ts, which answers from SAMPLE DATA: there
-// is no backend (decided by Harshal Kotti, 2 Dec 2026). What the later tickets own — the table itself
-// (LB-1988), the Create page (LB-1987), the delete dialog (LB-1988) — is named where its control is
-// and opens nothing yet.
+// is no backend (decided by Harshal Kotti, 2 Dec 2026). New review table's two ways open the template
+// picker (LB-1987) and the question-first Create page (LB-1987); what the later tickets own — the
+// table itself (LB-1988) and the delete dialog (LB-1988) — is named where its control is and opens
+// nothing yet.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
+import TemplatePickerDialog from './TemplatePickerDialog'
+import type { TemplateChip } from './templatePicker'
 import PopMenu, { type GlyphKey, type MenuEntry } from '@/clavia/chat/PopMenu'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { Face } from '@/clavia/shared/Face'
@@ -163,6 +166,9 @@ export default function ReviewTablesListScreen() {
   const ownerMenu = useMenuAnchor()
   const addMenu = useMenuAnchor()
   const newMenu = useMenuAnchor()
+  // Start from a template opens the template picker first, never the Create page straight away
+  // (screen.review-tables-list.new-start-from-a-template: it opens screen.review-template-picker)
+  const [picker, setPicker] = useState(false)
 
   const { loading, error, data: list } = useList(view, ownerIds, search, lastUpdated)
 
@@ -268,11 +274,12 @@ export default function ReviewTablesListScreen() {
                   role="menuitem"
                   onClick={() => {
                     newMenu.close()
-                    // Start from a template opens the Create page (screen.review-create-page, LB-1987);
-                    // the field-by-field template picker it will open first is a later ticket
-                    if (n.key === 'tpl') navigate('/review-tables/new')
-                    // the question-first Start in chat page is not built yet
-                    else toast.info('Start in chat opens the question page.')
+                    // Start from a template opens the template picker first, then the Create page with
+                    // the picked fields as a chip (screen.review-template-picker, LB-1987); Start in
+                    // chat opens the Create page question-first
+                    // (dec.2026-12-02.start-in-chat-is-question-first)
+                    if (n.key === 'tpl') setPicker(true)
+                    else navigate('/review-tables/new', { state: { question: true } })
                   }}
                 >
                   <span className="rt-newic">
@@ -501,6 +508,17 @@ export default function ReviewTablesListScreen() {
             ))}
           </div>
         </div>
+      )}
+      {picker && (
+        <TemplatePickerDialog
+          onClose={() => setPicker(false)}
+          onAddColumns={(templateChips: TemplateChip[]) => {
+            setPicker(false)
+            // Add columns opens the Create page with the template as a chip
+            // (legal-review-table.start-from-a-template.r.the-picked-fields-become-a-chip)
+            navigate('/review-tables/new', { state: { templateChips } })
+          }}
+        />
       )}
     </div>
   )

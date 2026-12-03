@@ -40,11 +40,11 @@ legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else, feat.r
 | screen.review-create-page.back | screens/part-10-review-tables.md | reads | seed: the back link to the list | n/a: no code of its own; it is drawn with the page |
 | screen.review-create-page.ask-box | screens/part-10-review-tables.md | reads | seed: the ask box's words and drop target | n/a: no code of its own; it is drawn with the page |
 | screen.review-create-page.chip-remove | screens/part-10-review-tables.md | reads | seed: a chip's × takes the chip off | n/a: no code of its own; it is drawn with the page |
-| screen.review-create-page.plus-menu | screens/part-10-review-tables.md | reads | seed: the + menu's four ways | n/a: no code of its own; it is drawn with the page |
+| screen.review-create-page.plus-menu | screens/part-10-review-tables.md | changes | seed: the + menu holds two items after dec.2026-12-03.the-create-pages-plus-menu-has-two-items | t.08 |
 | screen.review-create-page.upload-files | screens/part-10-review-tables.md | reads | seed: Upload files opens the computer's chooser | n/a: no code of its own; it is drawn with the page |
-| screen.review-create-page.repository | screens/part-10-review-tables.md | reads | seed: Repository opens the Repository picker and its documents come back as one chip | n/a: the picker is another ticket's screen |
-| screen.review-create-page.sharepoint | screens/part-10-review-tables.md | reads | seed: SharePoint shows off with no company connection | n/a: the folder pickers are LB-1988's |
-| screen.review-create-page.google-drive | screens/part-10-review-tables.md | reads | seed: Google Drive shows off with no company connection | n/a: the folder pickers are LB-1988's |
+| screen.review-create-page.repository | screens/part-10-review-tables.md | changes | seed: the item reads Add from Repository after dec.2026-12-03.the-create-pages-plus-menu-has-two-items | t.10 |
+| screen.review-create-page.sharepoint | screens/part-10-review-tables.md | changes | seed: the item leaves this menu (dec.2026-12-03.the-create-pages-plus-menu-has-two-items) | t.09 |
+| screen.review-create-page.google-drive | screens/part-10-review-tables.md | changes | seed: the item leaves this menu (dec.2026-12-03.the-create-pages-plus-menu-has-two-items) | t.09 |
 | screen.review-create-page.drop-files | screens/part-10-review-tables.md | reads | seed: files dragged onto the box show as chips | n/a: no code of its own; it is drawn with the page |
 | screen.review-create-page.send | screens/part-10-review-tables.md | reads | seed: Send is on once there is text or a chip | t.03 |
 | feat.review-table-start.scope.create-page | part-10-review-tables/feature-review-table-start.md | changes | seed: the Create page's scope row: its back link, quill, heading, ask box with chips, + menu of four ways, drag and Send | t.01, t.02 |
@@ -67,6 +67,7 @@ legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else, feat.r
 | legal-review-chat.send-from-the-create-page.r.send-opens-a-new-chat | part-10-review-tables/legal-review-chat/send-from-the-create-page.md | reads | added by reader: which table start the send begins | n/a: the table screen is LB-1988's |
 | legal-review-chat.send-from-the-create-page.r.typed-words-are-kept-as-a-draft | part-10-review-tables/legal-review-chat/send-from-the-create-page.md | reads | added by reader: what was typed is kept as a draft | n/a: the draft is kept when the page is built; LB-1988 completes it |
 | legal-review-chat.send-from-the-create-page.k.empty-input | part-10-review-tables/legal-review-chat/send-from-the-create-page.md | reads | added by reader: the empty-input case Send is off for | t.03 |
+| screen.review-add-files-menu | screens/part-10-review-tables.md | changes | added by reader: its `where` cell named the Create page's four sources, which dec.2026-12-03.the-create-pages-plus-menu-has-two-items changes | t.11 |
 
 ## 3. Code read
 | file | version read | highest on disk | read | what it does here |
@@ -78,17 +79,22 @@ legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else, feat.r
 | fe:data/reviewTables.ts | n/a | n/a | yes | the sample store: `createReviewTable` makes a table and writes its history row; `addRow` takes a document name and no kind |
 | fe:data/reviewTablesSample.ts | n/a | n/a | yes | the sample data the store answers from; every answer is sample data |
 | fe:clavia/shared/EmptyState.tsx | n/a | n/a | yes | the app's one empty state, which the page's states are drawn with |
+| fe:clavia/reviewTables/CreateReviewTablePage.tsx | n/a | n/a | yes | added by reader: the Create page built by #1244, whose + menu draws the four rows this slice changes |
 
 ## 4. What the code does now
 | id | claim | book id | source | agree |
 |---|---|---|---|---|
-| t.01 | The Create page is nowhere: the list's New review table menu answers its Start from a template item with a toast that the page comes with LB-1987, and nothing draws a back link, a heading, an ask box, chips or a + menu. | screen.review-create-page | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "Start from a template opens the Create page with LB-1987." | no |
+| t.01 | The Create page is nowhere: the list's New review table menu answers its Start from a template item with a toast that the page comes with LB-1987, and nothing draws a back link, a heading, an ask box, chips or a + menu. | screen.review-create-page | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "if (n.key === 'tpl') navigate('/review-tables/new')" | no |
 | t.02 | No route reaches a Create page: the Shell registers the Review Tables list and no page under it. | screen.review-create-page | fe:App.tsx "import ReviewTablesListScreen from '@/clavia/reviewTables/ReviewTablesListScreen'" | no |
 | t.03 | The sample store can already make a table and write its history row, so the page's Send has a store call to make; nothing calls it yet. | legal-review-chat.send-from-the-create-page | fe:data/reviewTables.ts "store.history.push({ id: nextId('his'), tableId: t.id" | no |
 | t.04 | Nothing in the app refuses a file by its kind: the store's `addRow` takes a document name and adds it, so a file that is not PDF, DOC or DOCX is refused nowhere before upload. | legal-review-chat.send-from-the-create-page.r.the-create-page-refuses-other-types | fe:data/reviewTables.ts "documentName: string," | no |
 | t.05 | The store answers from sample data with no backend behind it, and keeps every change in memory for the session. | none | fe:data/reviewTablesSample.ts "export const SAMPLE_DATA = true" | not-in-book |
 | t.06 | The app's own empty state is what a Review Tables page's states are drawn with, as the list draws its own. | screen.review-create-page | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "title=\"The review tables could not be read\"" | yes |
 | t.07 | The Review Tables rail item and its page are for the Legal side only, and the Create page's route keeps that. | legal-review-table.r.for-the-legal-team-only | fe:clavia/railNav.ts "{ to: '/review-tables', label: 'Review Tables', icon: 'review-tables', legalOnly: true }," | yes |
+| t.08 | The Create page's + menu draws four rows, Upload files, Repository, SharePoint and Google Drive, where the prototype draws two: Upload files and Add from Repository. | screen.review-create-page.plus-menu | fe:clavia/reviewTables/CreateReviewTablePage.tsx "menuRow('upload', 'Upload files', UPLOAD)" | no |
+| t.09 | The SharePoint and Google Drive items are drawn in the Create page's + menu, off, reading the Connect-in-Settings words, where the book now keeps them only under Add files. | screen.review-create-page.sharepoint | fe:clavia/reviewTables/CreateReviewTablePage.tsx "menuRow('sharepoint', 'SharePoint'" | no |
+| t.10 | The + menu's second item reads Repository, where the prototype's own second item and the book's Add files row read Add from Repository. | screen.review-create-page.repository | fe:clavia/reviewTables/CreateReviewTablePage.tsx "menuRow('repository', 'Repository', REPOSITORY)" | no |
+| t.11 | The Add files menu row's `where` cell named the Create page's four sources as the menu it keeps; the Create page now holds two. | screen.review-add-files-menu | fe:clavia/reviewTables/CreateReviewTablePage.tsx "className=\"rt-cr-menu\" role=\"menu\"" | no |
 
 ## 5. Hidden links
 
@@ -115,6 +121,10 @@ legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else, feat.r
 | d.03 | t.03 | legal-review-chat.send-from-the-create-page | Send starts the table start that fits what was sent | the store can make a table but no screen calls it | missing-in-book |
 | d.04 | t.04 | legal-review-chat.send-from-the-create-page.r.the-create-page-refuses-other-types | a file that is not PDF, DOC or DOCX is refused before it is uploaded | the store takes any document name and refuses nothing | wrong-fact |
 | d.05 | t.05 | none | no book row names the sample store | every read and write answers from sample data held in memory | missing-in-book |
+| d.06 | t.08 | screen.review-create-page.plus-menu | after dec.2026-12-03.the-create-pages-plus-menu-has-two-items the + menu holds Upload files and Add from Repository | the menu draws four rows | wrong-fact |
+| d.07 | t.09 | screen.review-create-page.sharepoint | after dec.2026-12-03.the-create-pages-plus-menu-has-two-items the folder items are only under Add files | both folder items are drawn on the Create page, off | wrong-fact |
+| d.08 | t.10 | screen.review-create-page.repository | after dec.2026-12-03.the-create-pages-plus-menu-has-two-items the item reads Add from Repository | it reads Repository | wrong-fact |
+| d.09 | t.11 | screen.review-add-files-menu | after dec.2026-12-03.the-create-pages-plus-menu-has-two-items the Create page's + menu holds two sources | the code draws the Create page's own menu | wrong-fact |
 
 ## 7. Already true?
 Answer: no

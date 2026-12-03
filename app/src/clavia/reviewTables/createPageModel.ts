@@ -4,10 +4,22 @@
 // other-types (PDF, DOC and DOCX only, refused before upload), .r.chips-show-what-was-chosen (one chip
 // per added file), .r.send-is-on-with-text-or-a-chip, and legal-review-row.add-from-the-computer.t.only-
 // pdf-doc-and-docx for the refusal's exact words.
-import type { ReviewTableSource } from '@/data/reviewTables'
+import type { ReviewTableColumn, ReviewTableSource } from '@/data/reviewTables'
 
 /** The three kinds the page takes, as the book names them (PDF, DOC and DOCX only). */
 export const ADD_FILE_TYPES = ['.pdf', '.doc', '.docx'] as const
+
+/**
+ * The + menu's two ways, as the book's row now names them
+ * (screen.review-create-page.plus-menu, dec.2026-12-03.the-create-pages-plus-menu-has-two-items):
+ * the prototype's own two items. SharePoint and Google Drive left this menu.
+ */
+export const PLUS_MENU_WAYS = [
+  { key: 'upload', label: 'Upload files' },
+  { key: 'repository', label: 'Add from Repository' },
+] as const
+
+export type PlusMenuWay = (typeof PLUS_MENU_WAYS)[number]['key']
 
 /** The refusal's words, exactly as legal-review-row.add-from-the-computer.t.only-pdf-doc-and-docx has them. */
 export const REFUSED_FILE_WORDS = 'Only PDF, DOC and DOCX files can be added.'
@@ -24,6 +36,10 @@ export type ChipSource = 'template' | 'computer' | 'repository' | 'sharepoint' |
 export interface AskChip {
   name: string
   source: ChipSource
+  /** A template chip's picked fields, as the picker handed them over (screen.review-template-picker). */
+  fields?: string[]
+  /** The picked fields with their question and answer type, as the picker's Edit field card left them. */
+  columns?: { name: string; question: string; type: ReviewTableColumn['type'] }[]
 }
 
 /** One file on its way in, from the computer, a drop, or one of the pickers. */
@@ -31,6 +47,14 @@ export interface AddingFile {
   name: string
   source: ChipSource
 }
+
+/**
+ * How long the start's own steps wait between them: reading the documents, then the read list, then
+ * the columns (the prototype's 900ms `tStep` steps). Tests set it to 0.
+ */
+let STEP_MS = 900
+export const setCreateFlowStepMs = (ms: number) => void (STEP_MS = ms)
+export const createFlowStepMs = () => STEP_MS
 
 /** The kind of a file from its name, or undefined when it is not one the page takes. */
 export function fileKindOf(name: string): 'pdf' | 'doc' | 'docx' | undefined {

@@ -153,3 +153,25 @@ describe('+ Add filter › Last updated', () => {
     expect(barButton('Last updated')).toBeTruthy()
   })
 })
+
+describe('the New review table menu', () => {
+  const newRow = (label: string) =>
+    [...document.body.querySelectorAll<HTMLButtonElement>('.rt-newrow')].find((b) => b.textContent?.startsWith(label))!
+
+  it('opens Start from a template on the template picker, never the Create page straight away', async () => {
+    await click([...host.querySelectorAll<HTMLButtonElement>('button.pb-new')][0]!)
+    await click(newRow('Start from a template'))
+    // the picker, not the Create page (screen.review-tables-list.new-start-from-a-template)
+    expect(document.body.querySelector('.rt-acx-h b')?.textContent).toBe('Start from a template')
+    expect(document.body.querySelector('.rt-tpl-hd b')?.textContent).toBe('Renewal basics')
+  })
+
+  it('Add columns in the picker opens the Create page with the template as a chip', async () => {
+    await click([...host.querySelectorAll<HTMLButtonElement>('button.pb-new')][0]!)
+    await click(newRow('Start from a template'))
+    await click(document.body.querySelector('.rt-tpl-row[aria-label="Expiry"]'))
+    await click([...document.body.querySelectorAll<HTMLButtonElement>('.rt-acx-f button')].find((b) => b.textContent?.startsWith('Add'))!)
+    // the picker closed and the Create page was asked for (its own test covers what it shows)
+    expect(document.body.querySelector('.rt-acx-h')).toBe(null)
+  })
+})

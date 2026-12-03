@@ -139,7 +139,7 @@ sources:
 ```
 
 #### legal-review-row.add-from-a-folder-service.r.without-a-company-connection-the-item-is-off · With no company connection, the item shows off
-**While** the company has no SharePoint (or Google Drive) connection, **the system shall** show that item under Add files and on the Create page's + menu, off, reading "Connect SharePoint in Settings" (or "Connect Google Drive in Settings"), with a hover saying the platform team connects it until Settings can, and refuse such an add on the server.
+**While** the company has no SharePoint (or Google Drive) connection, **the system shall** show that item under Add files, off, reading "Connect SharePoint in Settings" (or "Connect Google Drive in Settings"), with a hover saying the platform team connects it until Settings can, and refuse such an add on the server.
 
 ```rule
 id: legal-review-row.add-from-a-folder-service.r.without-a-company-connection-the-item-is-off

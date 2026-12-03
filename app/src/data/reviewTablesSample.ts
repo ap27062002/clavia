@@ -240,6 +240,11 @@ export const SAMPLE_ROLES: ReviewTableShare[] = [
   { tableId: 'rt-leases', personId: 'grace', role: 'view' },
 ]
 
+/**
+ * The four templates the design's picker draws, each with six fields, as the design has them
+ * (prototype/review-tables/review-tables.html, `TPLS`). Sample data, as every name here is
+ * (screen.review-template-picker.template: one per template the person sees).
+ */
 export const SAMPLE_TEMPLATES: ReviewTableTemplate[] = [
   {
     id: 'tpl-renewals',
@@ -248,17 +253,93 @@ export const SAMPLE_TEMPLATES: ReviewTableTemplate[] = [
       { name: 'Expiry', question: 'When does the current term end?', type: 'date' },
       { name: 'Auto-renewal', question: 'Does it renew on its own, and on how much notice?', type: 'text' },
       { name: 'Notice period', question: 'How much notice is needed to stop a renewal?', type: 'text' },
+      { name: 'Price increases', question: 'Can the price go up at renewal?', type: 'text' },
+      { name: 'Termination for convenience', question: 'Can either side end it early without cause?', type: 'text' },
+      { name: 'Renewal owner', question: 'Who on our side owns the renewal?', type: 'text' },
     ],
   },
   {
-    id: 'tpl-nda',
-    name: 'NDA review',
+    id: 'tpl-supplier',
+    name: 'Supplier basics',
     fields: [
-      { name: 'Counterparty', question: 'Who is the other party to this NDA?', type: 'text' },
-      { name: 'NDA type', question: 'Is the NDA mutual or one-way?', type: 'text' },
-      { name: 'Renewal date', question: 'When does the NDA next renew or end?', type: 'date' },
+      { name: 'Liability cap', question: 'What is the cap on the supplier’s liability?', type: 'text' },
+      { name: 'Indemnities', question: 'What does the supplier indemnify us for?', type: 'text' },
+      { name: 'Service levels', question: 'What service levels apply, and what are the credits?', type: 'text' },
+      { name: 'Data protection', question: 'Is there a DPA or equivalent terms?', type: 'yes-no' },
+      { name: 'Subcontracting', question: 'Can the supplier subcontract, and on what terms?', type: 'text' },
+      { name: 'Insurance', question: 'What insurance must the supplier carry?', type: 'text' },
     ],
   },
+  {
+    id: 'tpl-control',
+    name: 'Change of control',
+    fields: [
+      { name: 'Change of control', question: 'What happens to this agreement if the company is acquired?', type: 'single' },
+      { name: 'Assignment', question: 'Can the agreement be assigned without consent?', type: 'text' },
+      { name: 'Consent needed', question: 'Is the other side’s consent needed for a change of control?', type: 'yes-no' },
+      { name: 'Notice of change', question: 'Who must be told about a change of control, and when?', type: 'text' },
+      { name: 'Termination right', question: 'Does a change of control let either side end it?', type: 'text' },
+    ],
+  },
+  {
+    id: 'tpl-basics',
+    name: 'Contract basics',
+    fields: [
+      { name: 'Counterparty', question: 'Who is the other party?', type: 'text' },
+      { name: 'Agreement type', question: 'What kind of agreement is this?', type: 'single' },
+      { name: 'Effective date', question: 'When does the agreement start?', type: 'date' },
+      { name: 'Governing law', question: 'Which law governs the agreement?', type: 'text' },
+      { name: 'Liability cap', question: 'What is the cap on liability?', type: 'text' },
+      { name: 'Signed', question: 'Is the agreement signed by both sides?', type: 'yes-no' },
+    ],
+  },
+]
+
+/** One document a start reads, as the design draws its rows: name, pages and the date it was signed. */
+export interface SampleStartDocument {
+  id: string
+  name: string
+  /** Where it was found, for the question-first flow's line and rows. */
+  where: string
+  pages: number
+  signedOn: string
+}
+
+/** The six documents the Create page's start reads (the design's `TDOCS`). Sample data. */
+export const SAMPLE_START_DOCUMENTS: SampleStartDocument[] = [
+  { id: 's1', name: 'Brightwell Systems — Supplier Agreement', where: 'Supplier contracts', pages: 14, signedOn: '3 Mar 2025' },
+  { id: 's2', name: 'Halden Freight — Logistics Services Agreement', where: 'Supplier contracts', pages: 11, signedOn: '18 Jun 2024' },
+  { id: 's3', name: 'Kestrel Data — Hosting Agreement', where: 'Supplier contracts', pages: 9, signedOn: '1 Oct 2025' },
+  { id: 's4', name: 'Orion Health — Data Services Agreement', where: 'Supplier contracts', pages: 16, signedOn: '12 Jan 2026' },
+  { id: 's5', name: 'Pinecrest — Staffing Agreement', where: 'Supplier contracts', pages: 8, signedOn: '27 Aug 2025' },
+  { id: 's6', name: 'Calder Analytics — Analytics Subscription', where: 'Supplier contracts', pages: 7, signedOn: '5 May 2025' },
+]
+
+/** The six NDAs the question-first start finds (the design's `DOCS`). Sample data. */
+export const SAMPLE_QUESTION_DOCUMENTS: SampleStartDocument[] = [
+  { id: 'd1', name: 'Mutual NDA – Birch Labs', where: 'Signed NDAs: FY26', pages: 9, signedOn: '14 Jan 2025' },
+  { id: 'd2', name: 'Mutual NDA – Halden Freight', where: 'Signed NDAs: FY26', pages: 7, signedOn: '2 Feb 2025' },
+  { id: 'd3', name: 'One-way NDA – Kestrel Data', where: 'Signed NDAs: FY26', pages: 6, signedOn: '20 Feb 2025' },
+  { id: 'd4', name: 'Mutual NDA – Gulf Systems', where: 'Signed NDAs: FY26', pages: 8, signedOn: '19 Nov 2026' },
+  { id: 'd5', name: 'Mutual NDA – Orion Health', where: 'Customer DPAs', pages: 10, signedOn: '30 Jun 2025' },
+  { id: 'd6', name: 'One-way NDA – Calder Analytics', where: 'Signed NDAs: FY26', pages: 5, signedOn: '1 Mar 2025' },
+]
+
+/** A column the question-first start proposes, before the table exists. */
+export interface SampleProposedColumn {
+  key: string
+  name: string
+  question: string
+  type: ReviewTableColumn['type']
+}
+
+/** The columns every question's table starts from (the design's `BASE`). Sample data. */
+export const SAMPLE_START_COLUMNS: SampleProposedColumn[] = [
+  { key: 'cp', name: 'Counterparty', question: 'Who is the other party to this NDA?', type: 'text' },
+  { key: 'ty', name: 'NDA type', question: 'Is the NDA mutual or one-way?', type: 'single' },
+  { key: 'ren', name: 'Renewal date', question: 'When does the NDA next renew or end?', type: 'date' },
+  { key: 'aut', name: 'Renews automatically', question: 'Does the NDA renew automatically?', type: 'yes-no' },
+  { key: 'nt', name: 'Notice to stop', question: 'How much notice stops it renewing?', type: 'text' },
 ]
 
 /** The columns, rows, answers, comments, history and instructions a table holds. */

@@ -27,6 +27,9 @@ import {
   createSampleStore,
   SAMPLE_CURRENT_USER,
   SAMPLE_DATA,
+  SAMPLE_QUESTION_DOCUMENTS,
+  SAMPLE_START_COLUMNS,
+  SAMPLE_START_DOCUMENTS,
   type ReviewTableComment,
   type ReviewTableAnswer,
   type ReviewTableColumn,
@@ -816,17 +819,85 @@ export async function replyInChat(tableId: string, text: string): Promise<string
 /* ── the start page (LB-1987) ─────────────────────────────────────────────── */
 
 export interface StartInChatAnswer {
-  found: { name: string; ticked: boolean }[]
-  columns: { name: string; question: string }[]
+  /** What the search found, every one ticked at first (screen.review-found-documents). */
+  found: { id: string; name: string; where: string; pages: number; signedOn: string; ticked: boolean }[]
+  /** The columns Clavia proposes, the last one holding the person's own question. */
+  columns: { key: string; name: string; question: string; type: ReviewTableColumn['type'] }[]
+  /** The line over the list, as legal-review-table.start-from-a-question.t.found-n-documents has it. */
+  line: string
 }
 
-/** The question-first start page's replies. Its screen is LB-1987. */
+/**
+ * The question-first start's answer (legal-review-table.start-from-a-question): the documents found,
+ * every one ticked, and the columns proposed. Its screen is LB-1987; the reading behind it is a
+ * later ticket, so this answers from the sample. The line reads Found 6 NDAs in 2 vaults, as the
+ * design's own words are sample data (accepted: sample names and numbers).
+ */
 export async function startFromQuestion(question: string): Promise<StartInChatAnswer> {
   if (!question.trim()) throw new ReviewTablesNotYet('the Start in chat page', 'LB-1987')
+  const found = SAMPLE_QUESTION_DOCUMENTS.map((d) => ({ ...d, ticked: true }))
+  const vaults = new Set(found.map((d) => d.where)).size
   return {
-    found: store.documents.slice(0, 3).map((d) => ({ name: d.name, ticked: true })),
-    columns: store.templates[0]?.fields.map((f) => ({ name: f.name, question: f.question })) ?? [],
+    found,
+    columns: [
+      ...SAMPLE_START_COLUMNS.map((c) => ({ ...c })),
+      { key: 'tq', name: question.replace(/[.!]+$/, ''), question, type: 'text' as const },
+    ],
+    line: `Found ${found.length} NDAs in ${vaults} vaults`,
   }
+}
+
+/**
+ * The documents a Create page's start reads (screen.review-create-page after Send): the six the
+ * design draws, cut to four for a computer upload, as `tDocs()` does. Sample data.
+ */
+export async function startDocumentsFor(sources: readonly ReviewTableSource[]): Promise<
+  { id: string; name: string; pages: number; signedOn: string; ticked: boolean }[]
+> {
+  await latency()
+  if (sources.includes('Repository')) {
+    return SAMPLE_START_DOCUMENTS.map((d) => ({ id: d.id, name: d.name, pages: d.pages, signedOn: d.signedOn, ticked: true }))
+  }
+  if (sources.includes('Uploaded')) {
+    return SAMPLE_START_DOCUMENTS.slice(0, 4).map((d) => ({ id: d.id, name: d.name, pages: d.pages, signedOn: d.signedOn, ticked: true }))
+  }
+  return []
+}
+
+/**
+ * The columns a Create page's start proposes: the template chips' picked fields, then one holding the
+ * person's own words (legal-review-table.start-from-a-template.r.start-template-templates-columns-
+ * added-first: the templates' columns come first). A chip carries its picked fields as the picker
+ * left them; without them the template's own fields are read.
+ */
+export async function startColumnsFor(
+  chips: readonly {
+    name: string
+    fields?: string[]
+    columns?: { name: string; question: string; type: ReviewTableColumn['type'] }[]
+  }[],
+  templates: readonly ReviewTableTemplate[],
+  words: string,
+): Promise<{ key: string; name: string; question: string; type: ReviewTableColumn['type'] }[]> {
+  const out: { key: string; name: string; question: string; type: ReviewTableColumn['type'] }[] = []
+  for (const chip of chips) {
+    const template = templates.find((t) => t.name === chip.name)
+    const picked =
+      chip.columns ??
+      (template?.fields ?? [])
+        .filter((f) => !chip.fields || chip.fields.includes(f.name))
+        .map((f) => ({ name: f.name, question: f.question, type: f.type }))
+    for (const field of picked) {
+      if (out.some((c) => c.name === field.name)) continue
+      out.push({ key: `${chip.name}-${out.length}`, name: field.name, question: field.question, type: field.type })
+    }
+  }
+  // the templates' columns come first, the request's own after them
+  // (legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first)
+  if (words.trim()) {
+    out.push({ key: 'tq', name: words.trim().replace(/[.!]+$/, ''), question: words.trim(), type: 'text' })
+  }
+  return out
 }
 
 /* ── the last write of every action ───────────────────────────────────────── */
