@@ -2,7 +2,7 @@
  "id": "",
  "properties": {
   "name": "<app>-carry-in-loop",
-  "description": "Carry the PM answers saved on main into the book: take every saved answer not yet carried in (5 at most), carry them in with one agent turn, check the book, and open one pull request with what was carried in, what went back to the PM, and the new questions. Ends in about a minute when nothing waits or another carry-in pull request is open.",
+  "description": "Carry the PM answers a ticket lists into the book. The ticket names carry-in-loop and lists each question and its saved answer. The loop checks those answers are on main, carries them in with one agent turn, checks the book, and opens one pull request that lists what was carried in, what went back to the PM, and the new questions. Each question goes from answered to verified.",
   "goal": "Every saved PM answer on main is in the book through one merged pull request, or sent back to the PM with a reason, and every new question it causes is open in the book for the dashboard.",
   "kind": "PIPELINE",
   "control": "ENGINE",
@@ -10,7 +10,8 @@
   "input": {
    "task": {
     "type": "text",
-    "description": "not needed: the run reads main. A ticket's text may come here and is ignored"
+    "required": true,
+    "description": "the ticket text, as the router sends it: it names carry-in-loop and lists the questions to carry in. Plain words with no list carries the oldest saved answers"
    },
    "dryRun": {
     "type": "text",
@@ -34,7 +35,7 @@
     {
      "type": "STAGE",
      "name": "start",
-     "command": "set -e\nmkdir -p .loop\ngit fetch -q origin main\ngit checkout -q --detach origin/main\nset +e\npython3 .claude/skills/pm-loop/scripts/carry_in_loop.py start --size 5",
+     "command": "set -e\nmkdir -p .loop\ngit fetch -q origin main\ngit checkout -q --detach origin/main\ncat > .loop/ticket.txt <<'EOF_CARRY_IN_TICKET'\n{{task}}\nEOF_CARRY_IN_TICKET\nset +e\npython3 .claude/skills/pm-loop/scripts/carry_in_loop.py start --ticket .loop/ticket.txt",
      "parse": ".loop/start.json",
      "limits": {
       "timeoutMillis": 900000
@@ -64,7 +65,7 @@
      },
      "when": "start.ready == true",
      "limits": {
-      "timeoutMillis": 2700000
+      "timeoutMillis": 3600000
      }
     },
     {

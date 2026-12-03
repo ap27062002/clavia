@@ -1,16 +1,18 @@
 ---
 name: carry-in-loop
-description: AI Factory loop for an app repo. Carries the PM answers saved on main into the book. Takes every saved answer not carried in yet (10 at most per run), carries them in with one agent turn, checks the book, and opens one pull request that lists what was carried in, what went back to the PM, and the new questions. Ends in about a minute when nothing waits or another carry-in pull request is open. Started by a "Carry in PM answers" ticket, or by hand.
+description: AI Factory loop for an app repo. Carries the PM answers a ticket lists into the book. The ticket says "Run this ticket with carry-in-loop" and lists each question with its saved answer. The loop checks those answers are on main, carries them in with one agent turn, checks the book, and opens one pull request that lists what was carried in, what went back to the PM, and the new questions. Each question goes from answered to verified.
 ---
 
 # carry-in-loop
 
 Runs on AI Factory, in a fresh checkout of the app repo. Its definition is `loop.json` next to
-this file. pm-loop's `paste` files the ticket that starts it, after the PM's answers pull request.
+this file. pm-loop's `paste` files the ticket in Dev Todo, beside the PM's answers pull request.
+AI Factory's router picks it up by itself, about every 30 minutes. The ticket's text names this
+loop and lists every question to carry in (`carry_in_loop.py ticket` writes it).
 
 In three sentences:
-1. `start`, a script, picks the saved answers on main that the book does not hold yet; it ends the
-   run when none wait, or when another `carry-in/*` pull request is not merged yet.
+1. `start`, a script, takes the questions the ticket lists. It fails while one of their answers is
+   not on main yet, or a carry-in pull request is open, so the router runs the ticket again later.
 2. `carry`, one agent turn, carries them in by pm-loop's card `agents/carry-in.md`, and writes each
    new question into the book, where the dashboard shows it after the merge.
 3. `finish`, a script, checks every answer and the book, then the loop opens one pull request to
@@ -18,8 +20,8 @@ In three sentences:
 
 | step | what it does |
 |---|---|
-| `start` | checks out main's tip, then `carry_in_loop.py start`: up to 5 answers and their brief, or why the run ends. It asks GitHub for open `carry-in/` pull requests and fails when it cannot ask |
-| `carry` | the agent turn (`carry.md`), 45 minutes at most |
+| `start` | checks out main's tip, then `carry_in_loop.py start --ticket`: the ticket's answers (15 at most) and their brief. It asks GitHub for open `carry-in/` pull requests and fails when it cannot ask |
+| `carry` | the agent turn (`carry.md`), 60 minutes at most |
 | `finish` | `carry_in_loop.py finish`: `carry_in.py check` on the batch `start` wrote, `build.py`, `check.py --changed-since origin/main`, and the pull request text. A crash fails the run |
 | `pr_branch`, `create_pr` | one pull request; a draft when the book check blocks on the pages it changes, since the app's PR check would refuse it |
 
@@ -45,5 +47,7 @@ These need the owner's AI Factory login once. After that a ticket starts each ru
 
 ## Open questions
 
-- Should the loop also run on a timer, such as every hour? Each idle run ends in about a minute
-  with no agent turn, so a timer would remove the ticket step for the PM.
+- The router takes only Dev Category UI or UI+BE today, so `paste` sets UI+BE. A Dev Category for
+  book work would say what it is. The router's owner decides.
+- The router marks a ticket blocked after 3 failed runs in a row. A PM who waits over about an
+  hour to merge the answers pull request will see it blocked; moving it back to Dev Todo runs it.

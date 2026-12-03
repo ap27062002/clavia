@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """The two script steps of carry-in-loop, the AI Factory loop that carries saved PM answers into the book.
 
-    python3 carry_in_loop.py start [--size 5]   -> .loop/start.json
-    python3 carry_in_loop.py finish             -> .loop/finish.json
+    python3 carry_in_loop.py ticket --pr <link>                 the ticket's title and text, as JSON
+    python3 carry_in_loop.py start [--ticket <file>] [--size 15]  -> .loop/start.json
+    python3 carry_in_loop.py finish                             -> .loop/finish.json
+
+`ticket` runs in pm-loop's `paste`, on the answers branch. Its text names carry-in-loop, so the
+router picks this loop, and lists every question and answer to carry in.
 
 Run from the app repo's root, on main's tip. The book and work folders come from product-book.json.
 
-`start` takes the oldest saved answers on main that are not in the book yet (`carry_in.py start`).
-It is `ready` only when some wait and no carry-in pull request is open. It asks GitHub (`gh pr
+`start` takes the saved answers on main that are not in the book yet (`carry_in.py start`): the
+ones the ticket lists, or with no ticket the oldest. It fails while a listed answer is not on main
+(its answers pull request is not merged) or a carry-in pull request is open, so the router runs the
+ticket again later. It asks GitHub (`gh pr
 list`) for open pull requests whose branch starts with `carry-in/`. Branches are not enough: a repo
 that squash-merges and keeps merged branches would look busy for ever. When GitHub cannot be
 asked, `start` fails, so two pull requests never carry the same answers.
@@ -36,6 +42,8 @@ import settings  # noqa: E402
 BOOK_SCRIPTS = os.path.join(HERE, "..", "..", "write-prd", "book", "scripts")
 BRANCH = "carry-in/"
 OUT = ".loop"
+LIST_HEAD = "Questions to carry in"
+MAX = 15  # answers one run carries: about 3.5 minutes each, inside the carry step's 60 minutes
 
 
 class Fault(Exception):
@@ -70,19 +78,61 @@ def open_carry_in_prs():
     return ["#%s %s" % (p["number"], p["headRefName"]) for p in prs if p["headRefName"].startswith(BRANCH)]
 
 
-def start(size):
+def ticket_ids(path):
+    """The question ids a carry-in ticket lists, from the file of text the router passes in; [] for no ticket."""
+    if not path or not os.path.isfile(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        return ticket_ids_from(fh.read())
+
+
+def ticket_ids_from(text):
+    """The question ids under the ticket's "Questions to carry in" line."""
+    part = text.split(LIST_HEAD, 1)[1] if LIST_HEAD in text else ""
+    return sorted(set(re.findall(r"^\s*[-*]\s*`?(q\.[\w.-]+)", part, re.M)))
+
+
+def start(size, ticket=None):
     book, pm = folders()
     busy = open_carry_in_prs()
     if busy:
-        return {"ready": False, "why": "a carry-in pull request is open: %s" % ", ".join(busy)}
+        # a fault, not "nothing to do": the router puts the ticket back in its queue and runs it again later
+        raise Fault("a carry-in pull request is open: %s. Merge it first" % ", ".join(busy))
+    only = ticket_ids(ticket) or None
+    if only:
+        items, _ = next_questions.all_items(book, pm)
+        unsaved = sorted(i["id"] for i in items if i["id"] in only and not i["row"])
+        if unsaved:
+            raise Fault("the answers for %s are not on main yet. Merge the answers pull request first"
+                        % ", ".join(unsaved))
     # the oldest `size` answers, or all of them when fewer wait; the rest wait for the next run
-    batch = carry_in.start(book, pm, size=size) or carry_in.start(book, pm, size=size, all_=True)
+    batch = (carry_in.start(book, pm, size=size, only=only) or
+             carry_in.start(book, pm, size=size, all_=True, only=only))
     if not batch:
-        return {"ready": False, "why": "no saved answer waits to be carried in"}
+        return {"ready": False, "why": "every question on this ticket is verified already" if only
+                else "no saved answer waits to be carried in"}
     # the brief's last line tells a session to run `carry_in.py check`; here `finish` runs it
     brief = "\n".join(ln for ln in carry_in.brief(book, pm, batch).splitlines() if not ln.startswith("When done, run:"))
     return {"ready": True, "waiting": len(batch), "brief": brief,
             "running": next_questions.read_state(pm)["running"]}
+
+
+def ticket_text(pr):
+    """The title and text of the ticket that starts carry-in-loop for the answers saved on this branch."""
+    book, pm = folders()
+    items, _ = next_questions.all_items(book, pm)
+    rows = sorted((i for i in items if i["row"]), key=lambda i: (i["row"]["date"], i["id"]))
+    if not rows:
+        raise Fault("no saved answer waits to be carried in on this branch")
+    who = sorted({i["row"]["by"] for i in rows})
+    lines = ["Run this ticket with carry-in-loop.", "",
+             "carry-in-loop carries the saved PM answers below into the book, checks them, and opens one pull "
+             "request. Each question then goes from answered to verified.",
+             "The answers are saved by this pull request: %s. Merge it before this ticket runs." % pr, "",
+             LIST_HEAD + " (%d)" % len(rows)]
+    lines += ['- %s: "%s" (%s, %s)' % (i["id"], i["row"]["answer"], i["row"]["by"], i["row"]["date"]) for i in rows]
+    return {"title": "Carry in PM answers from %s, %s" % (", ".join(who), rows[-1]["row"]["date"]),
+            "text": "\n".join(lines), "count": len(rows)}
 
 
 def finish():
@@ -125,12 +175,18 @@ def finish():
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("step", choices=["start", "finish"])
-    ap.add_argument("--size", type=int, default=5)
+    ap.add_argument("step", choices=["start", "finish", "ticket"])
+    ap.add_argument("--size", type=int, default=MAX)
+    ap.add_argument("--ticket", help="start: the file holding the ticket text the router passed in")
+    ap.add_argument("--pr", help="ticket: the answers pull request's link")
     a = ap.parse_args(argv)
     code = 0
     try:
-        out = start(a.size) if a.step == "start" else finish()
+        if a.step == "ticket":
+            out = ticket_text(a.pr or "")
+            print(json.dumps(out, indent=1))
+            return 0
+        out = start(a.size, a.ticket) if a.step == "start" else finish()
     except (Fault, carry_in.Refused) as e:
         out, code = {"ready": False, "ready_for_pr": False, "error": str(e)}, 1
     os.makedirs(OUT, exist_ok=True)

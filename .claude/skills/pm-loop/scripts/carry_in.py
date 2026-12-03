@@ -52,12 +52,14 @@ def open_ids(book, pm, B):
     return sorted(ids)
 
 
-def start(book, pm, size=5, all_=False):
+def start(book, pm, size=5, all_=False, only=None):
+    """`only`: carry in just these question ids (a carry-in-loop ticket's list), when they wait."""
     state = next_questions.read_state(pm)
     if state["running"]:
         raise Refused(f"a batch is running: {state['running']['ids']}. Run `carry_in.py check` first")
     items, _ = next_questions.all_items(book, pm)
-    waiting = [i for i in items if i["row"] and not next_questions.is_returned(i, state)]
+    waiting = [i for i in items if i["row"] and not next_questions.is_returned(i, state)
+               and (only is None or i["id"] in only)]
     waiting.sort(key=lambda i: (i["row"]["date"], i["id"]))
     if not waiting or (len(waiting) < size and not all_):
         return None
