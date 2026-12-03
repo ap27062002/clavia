@@ -2465,6 +2465,40 @@ then:
 proof: none
 ```
 
+#### legal-review-table.r.the-role-check-says-review-tables · The role check says Review Tables, not the Repository
+**While** the Review Tables page is checking whether the signed-in person is on the Legal side, **the system shall** say "Opening Review Tables…"; **when** that check cannot be read, **the system shall** say "Review Tables could not be opened" with a Try again line, naming Review Tables as the Repository's own gate names the Repository, so the shared Legal-only gate takes the page's own name and the Repository keeps "Opening the Repository…" and "The Repository could not be opened" (LB-2006).
+
+```rule
+id: legal-review-table.r.the-role-check-says-review-tables
+ears: state
+uses: [legal-review-table.c.may-see]
+cases: []
+states: []
+status: unknown
+decision: none
+questions: [q.legal-review-table-the-role-check-says-review-tables]
+examples: [legal-review-table.x.the-role-check-on-review-tables]
+proofs: []
+sources:
+  - fe:clavia/repository/LegalOnly.tsx "Opening the Repository…"
+  - fe:clavia/repository/LegalOnly.tsx "The Repository could not be opened"
+```
+
+```example
+id: legal-review-table.x.the-role-check-on-review-tables
+rules: [legal-review-table.r.the-role-check-says-review-tables]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Matt Rivera, a Legal Senior, opens the Review Tables address
+when: the page is checking his Legal role, and then the check cannot be read
+then:
+  - the page says "Opening Review Tables…" while it checks
+  - when the check fails it says "Review Tables could not be opened" with a Try again line
+  - the Repository's own page still says "Opening the Repository…"
+proof: none
+```
+
 ### Messages
 
 #### legal-review-table.r.messages-appear-as-in-intake · Messages appear as in Intake
@@ -2689,4 +2723,18 @@ level: edge
 who: [product]
 status: answered
 answer: pm:request-2026-12-02-review-tables-new-design.md "stored on the table. A way is added at the end the first time it brings a row in, and stays listed even when its rows are all removed. A duplicate copies the list.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, a one-way door decided as dec.2026-12-02.the-ways-in-are-kept-on-the-table, carried into legal-review-table.f.sources and legal-review-table.r.the-source-column-lists-every-way
+```
+
+```question
+id: q.legal-review-table-the-role-check-says-review-tables
+blocks: [legal-review-table.r.the-role-check-says-review-tables]
+ask: What should the Review Tables page say while it checks a person's Legal role, and when that check fails? The shared Legal-only gate says "Opening the Repository…" while it waits and "The Repository could not be opened" when it fails, on every Legal page it guards.
+options: [say it as the Repository does, naming Review Tables: "Opening Review Tables…" and "Review Tables could not be opened" (recommended) | one plain line for every Legal-only page, such as "Opening…" and "This page could not be opened" | keep the Repository words as they are]
+recommended: say it as the Repository does, naming Review Tables: "Opening Review Tables…" and "Review Tables could not be opened"
+default_if_no_answer: say it as the Repository does, naming Review Tables: "Opening Review Tables…" and "Review Tables could not be opened"
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
 ```

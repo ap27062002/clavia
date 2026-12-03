@@ -609,7 +609,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Tell a person they have been given review table rows](part-10-review-tables/legal-review-row/tell-the-assignee.md) | legal-review-row.tell-the-assignee | action | draft | 6 | 1 | 3 |
 | [Take review table rows back from the person they are assigned to](part-10-review-tables/legal-review-row/unassign.md) | legal-review-row.unassign | action | draft | 5 | 0 | 1 |
 | [Upload a better copy of a review table document Clavia could not read](part-10-review-tables/legal-review-row/upload-a-better-copy.md) | legal-review-row.upload-a-better-copy | action | draft | 6 | 1 | 2 |
-| [Review table](part-10-review-tables/legal-review-table/00-about.md) | legal-review-table | thing | draft | 74 | 0 | 6 |
+| [Review table](part-10-review-tables/legal-review-table/00-about.md) | legal-review-table | thing | draft | 75 | 1 | 7 |
 | [Archive a review table](part-10-review-tables/legal-review-table/archive.md) | legal-review-table.archive | action | draft | 12 | 0 | 1 |
 | [Delete a review table for good](part-10-review-tables/legal-review-table/delete.md) | legal-review-table.delete | action | draft | 8 | 0 | 1 |
 | [Duplicate a review table](part-10-review-tables/legal-review-table/duplicate.md) | legal-review-table.duplicate | action | draft | 10 | 0 | 2 |

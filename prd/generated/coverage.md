@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 43. Actions: 407. Rules: 3732 (conflict 5, decided 3040, removed 303, today 204, unknown 180). Ripple rows: 395. Part-way rows: 97. Questions: 1791.
+Things: 43. Actions: 407. Rules: 3733 (conflict 5, decided 3040, removed 303, today 204, unknown 181). Ripple rows: 395. Part-way rows: 97. Questions: 1792.
 
 ## Per part
 
@@ -23,7 +23,7 @@ Things: 43. Actions: 407. Rules: 3732 (conflict 5, decided 3040, removed 303, to
 | part-6-vault | 236 | 14 | 145 |
 | part-7-contracts | 60 | 18 | 48 |
 | part-9-settings | 166 | 11 | 77 |
-| part-10-review-tables | 901 | 9 | 227 |
+| part-10-review-tables | 902 | 10 | 228 |
 | screens | 0 | 0 | 9 |
 | conventions | 229 | 0 | 22 |
 
@@ -498,7 +498,7 @@ Things: 43. Actions: 407. Rules: 3732 (conflict 5, decided 3040, removed 303, to
 | part-10-review-tables/legal-review-row/tell-the-assignee.md | 6 | 1 | 3 |
 | part-10-review-tables/legal-review-row/unassign.md | 5 | 0 | 1 |
 | part-10-review-tables/legal-review-row/upload-a-better-copy.md | 6 | 1 | 2 |
-| part-10-review-tables/legal-review-table/00-about.md | 74 | 0 | 6 |
+| part-10-review-tables/legal-review-table/00-about.md | 75 | 1 | 7 |
 | part-10-review-tables/legal-review-table/archive.md | 12 | 0 | 1 |
 | part-10-review-tables/legal-review-table/delete.md | 8 | 0 | 1 |
 | part-10-review-tables/legal-review-table/duplicate.md | 10 | 0 | 2 |
