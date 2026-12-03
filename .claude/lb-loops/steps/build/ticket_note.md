@@ -5,7 +5,7 @@ FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Write what goes on the Atlas ticket: ONE comment, the ticket's links with the PR added, and its next status. Read-only.
 The run moved the ticket to "In Dev" when it started. This step always runs, so it must move the ticket out of "In Dev":
-a PR -> "Dev Review"; a PM answer needed, or a ticket this loop cannot build -> "Dev Blocked"; no PR and nothing to ask -> "Dev Todo".
+a PR -> "Dev Review"; no PR -> "Dev Blocked". Never "Dev Todo": the router builds a Dev Todo ticket again within minutes.
 READ: FACTS (this run's values).
 
 DO:
@@ -27,13 +27,13 @@ DO:
       Body: "No PR: <verdict>." Then from Decision, in plain words: the backend change and who owns it, the ticket
       or PR that already covers it, or the merged PR or commit that already does it. Last: "Moved to Dev Blocked."
    B. Book gaps is not empty? -> case PM. status "Dev Blocked".
-   C. Slice step, Design step or Build from FACTS has stop true? -> case STOPPED.
-      status "Dev Blocked" when its summary says needs-backend, a one-way door or a PM question. Else "Dev Todo".
+   C. Slice step, Design step or Build from FACTS has stop true? -> case STOPPED. status "Dev Blocked".
       Body: "No PR: the build stopped." Then the stop reason in plain words and what a person does next.
-   D. prUrl is ""? -> case NONE (Parent plan mode "parent": case PARENT, as in 2). status "Dev Todo".
+      Last: "Moved to Dev Blocked: a new run would stop the same way. Move it to Dev Todo to retry once that is fixed."
+   D. prUrl is ""? -> case NONE (Parent plan mode "parent": case PARENT, as in 2). status "Dev Blocked".
       Body: "No PR: the run stopped at <gate>." <gate>: the first step in FACTS that failed or was skipped
       (setup, decide, slice, design, build, verify, regression, review, checks). Then the reason in plain words,
-      and "Moved back to Dev Todo for the next build run."
+      and "Moved to Dev Blocked: a new run would stop the same way. Move it to Dev Todo to retry once that is fixed."
    E. CI is green (ci_wait green true, or ci_wait_again green true after a fix)? -> case READY. status "Dev Review".
    F. Otherwise -> case NOT-READY. status "Dev Review".
       The PR is open but CI is red or not finished; pr-verify reviews it from Dev Review.
@@ -63,5 +63,5 @@ DO:
 ANSWER (this shape, your values):
 {"case":"READY","status":"Dev Review","addLink":true,"links":[{"url":"https://example.com/spec","title":"Spec"},{"url":"https://github.com/unify-apps/legal-brain/pull/950","title":"PR #950: Reset clears every request filter"}],"body":"🤖 legal-brain-build-loop: PR ready for review: https://github.com/unify-apps/legal-brain/pull/950.\nCause: Reset cleared only the status filter.\nFix: Reset clears every filter, as request.filter.r.reset-clears-all says.\nChecked on the dev server: set status and owner, pressed Reset, both cleared.\nHow to test: 1. Open Requests. 2. Set Status and Owner. 3. Press Reset: both clear.\nCI: green.\n(AI Factory run e_6b0d)"}
 
-STOP: never move a ticket to any status other than "Dev Review", "Dev Blocked" or "Dev Todo".
+STOP: never move a ticket to any status other than "Dev Review" or "Dev Blocked".
 Never leave status "" except case PARENT or LATE. Never drop a link.
