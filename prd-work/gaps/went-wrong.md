@@ -149,3 +149,5 @@ slice: gaps
 | write-prd | K65 | todo.951239 |
 | write-prd | - | none |
 | write-prd | ids.py ACTION / NOT_PART | todo.731622 |
+| write-prd | code reader | todo.120290 |
+| dev-loop | plan-feature | todo.855656 |

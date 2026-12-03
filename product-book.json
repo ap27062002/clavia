@@ -180,7 +180,18 @@
       "pranshu",
       "hitansh",
       "variants",
-      "blank"
+      "blank",
+      "arrow",
+      "icon",
+      "icons",
+      "trash",
+      "unread",
+      "ripple",
+      "pairings",
+      "expired",
+      "receipt",
+      "underlined",
+      "quill"
     ]
   }
 }

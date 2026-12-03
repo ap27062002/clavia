@@ -1,0 +1,1843 @@
+{
+ "fetched_at": "2026-12-02T17:46:21.006441+00:00",
+ "issues": [
+  {
+   "key": "LB-1308",
+   "title": "A requester's paper shows with _ signs, and the count reads 0",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:06:53.919Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.add"
+   }
+  },
+  {
+   "key": "LB-1309",
+   "title": "A very long word in a message scrolls the page side to side",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.788Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.intake-requester-view.very-long-answer"
+   }
+  },
+  {
+   "key": "LB-1310",
+   "title": "A request a legal admin raises goes to Unassigned",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:43:22.257Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.intake-submit.a-legal-admin-submits-and-holds-it"
+   }
+  },
+  {
+   "key": "LB-1311",
+   "title": "Submit with AI changes the other side's name to one from its list",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T11:38:06.814Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-intake-settings.legal-intake-create-request.r.the-conversation-submits-through-this-run"
+   }
+  },
+  {
+   "key": "LB-1312",
+   "title": "Submit with AI makes no draft for a requester",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.771Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.intake-submit.a-requesters-chat-draft-copies-who-started-it-r"
+   }
+  },
+  {
+   "key": "LB-1313",
+   "title": "A picked Mutual NDA is not kept on the request, and Templates is gone",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:43:22.241Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.intake-submit.a-ticked-template-is-not-changed-by-the-submit"
+   }
+  },
+  {
+   "key": "LB-1314",
+   "title": "A plain lawyer cannot add a skill on Settings",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.754Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.flow.settings-app.create-name-with-a-colon-and-a-quote"
+   }
+  },
+  {
+   "key": "LB-1315",
+   "title": "Saving a skill with an empty description is not stopped",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T20:29:17.918Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.flow.settings-app.edit-with-an-empty-description-is-refused"
+   }
+  },
+  {
+   "key": "LB-1316",
+   "title": "An uploaded skill file with no description is added at once",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:19:08.176Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.flow.settings-app.upload-md-with-a-name-and-no-description-opens-the-dialog"
+   }
+  },
+  {
+   "key": "LB-1317",
+   "title": "Requester can read a lawyer's chat by its id",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.734Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "chat-thread.r.only-the-starter-may-read-it"
+   }
+  },
+  {
+   "key": "LB-1318",
+   "title": "Legal Admin can read a lawyer's chat by its id",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.716Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "chat-thread.r.only-the-starter-may-read-it"
+   }
+  },
+  {
+   "key": "LB-1319",
+   "title": "Requester holds the right to change the name of a lawyer's chat",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.684Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "chat-thread.r.only-the-starter-may-read-it"
+   }
+  },
+  {
+   "key": "LB-1320",
+   "title": "Requester can read a lawyer's chat they were never given",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.666Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "chat-thread.r.only-the-starter-may-read-it"
+   }
+  },
+  {
+   "key": "LB-1321",
+   "title": "Second lawyer can read another lawyer's chat by its id",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.649Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "chat-thread.r.only-the-starter-may-read-it"
+   }
+  },
+  {
+   "key": "LB-1322",
+   "title": "A deleted document's first version can still be read by its id",
+   "status": "In QA",
+   "updatedAt": "2026-12-02T09:26:18.886Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.every-version-editable.a-deleted-documents-v1-copy-cannot-be-opened"
+   }
+  },
+  {
+   "key": "LB-1323",
+   "title": "A lawyer's tracked change on the first version gives no result",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.632Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.edit-in-place.r.who-may"
+   }
+  },
+  {
+   "key": "LB-1324",
+   "title": "Ask PM: requester's activity read carries legal's routing line",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T22:01:11.517Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-activity.r.the-routing-line-is-kept-and-not-shown"
+   }
+  },
+  {
+   "key": "LB-1325",
+   "title": "Routing line is recorded as the requester, not as Clavia",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:06:53.938Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-intake-settings.legal-intake-create-request.r.writes-two-lines"
+   }
+  },
+  {
+   "key": "LB-1326",
+   "title": "Legal Admin can take a person off a deal team",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:54:33.721Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.intake-work.legal-admin-who-is-neither-may-not-remove"
+   }
+  },
+  {
+   "key": "LB-1327",
+   "title": "Side view open and close jumps, and Close leaves focus nowhere",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.613Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.chat-canvas.canvas-open-and-close-move-once"
+   }
+  },
+  {
+   "key": "LB-1328",
+   "title": "R and D key hints in the chat name menu do nothing",
+   "status": "Dev Review",
+   "updatedAt": "2026-12-01T21:24:30.874Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "chat-thread.rename.t.menu-item"
+   }
+  },
+  {
+   "key": "LB-1329",
+   "title": "A second press on the chat title does not close its menu",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T18:06:35.806Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.chat-threads.title-transition-menu-opens-and-closes"
+   }
+  },
+  {
+   "key": "LB-1330",
+   "title": "Ask PM: Escape on the New Request menu loses focus",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T20:29:17.945Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.intake-list.keyboard-menus"
+   }
+  },
+  {
+   "key": "LB-1331",
+   "title": "Escape in the paper list closes the whole new request form; standard keys on Intake, Playbooks and Chat",
+   "status": "Dev Review",
+   "updatedAt": "2026-12-02T02:00:26.084Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "feat.intake-submit.step.fill-form"
+   }
+  },
+  {
+   "key": "LB-1332",
+   "title": "Tab leaves the new request form for the page behind it",
+   "status": "Dev Review",
+   "updatedAt": "2026-11-30T13:35:13.524Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "feat.intake-submit.scope.form-fields"
+   }
+  },
+  {
+   "key": "LB-1333",
+   "title": "History row's more button stays hidden when the row has focus",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T13:35:13.507Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "screen.history-screen.row; screen.history-screen.row-more"
+   }
+  },
+  {
+   "key": "LB-1334",
+   "title": "The page's own back button takes about 31 Tabs to reach",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.594Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "screen.playbook-create-screen.back"
+   }
+  },
+  {
+   "key": "LB-1335",
+   "title": "Home on a Playbooks link page goes to the chat home",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T11:53:12.982Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+   }
+  },
+  {
+   "key": "LB-1336",
+   "title": "Ask PM: Row menu items on Playbooks cannot be reached with keys",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T13:35:13.477Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.playbooks-archive-and-delete.list-row-menu-keyboard"
+   }
+  },
+  {
+   "key": "LB-1337",
+   "title": "A lawyer who does not own a request can take people off its deal team",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:54:33.734Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.intake-work.member-who-is-not-assignee-may-not-remove"
+   }
+  },
+  {
+   "key": "LB-1338",
+   "title": "Test of Admin changing a description could not start",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.309Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.playbooks-build.legal-admin-describes-anothers"
+   }
+  },
+  {
+   "key": "LB-1339",
+   "title": "A row with the requester test's key exists after a refused create",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T13:35:13.462Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.create.r.only-the-legal-team-creates"
+   }
+  },
+  {
+   "key": "LB-1340",
+   "title": "Requester still reads a list of rules after it is put away",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.559Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.playbooks-list.archived-row-leaves-the-requester"
+   }
+  },
+  {
+   "key": "LB-1341",
+   "title": "A lawyer's list read returns another lawyer's private draft",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.540Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.r.who-may-see-a-playbook"
+   }
+  },
+  {
+   "key": "LB-1342",
+   "title": "A requester's list read returns a lawyer's private draft",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.520Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.r.who-may-see-a-playbook"
+   }
+  },
+  {
+   "key": "LB-1343",
+   "title": "A second lawyer can open another lawyer's draft by its key",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.502Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.r.who-may-see-a-playbook"
+   }
+  },
+  {
+   "key": "LB-1344",
+   "title": "Legal Admin's change of who can view is taken",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:42:20.389Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view"
+   }
+  },
+  {
+   "key": "LB-1345",
+   "title": "Requester still reads a list of rules after being taken off it",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.486Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.r.who-may-see-a-playbook"
+   }
+  },
+  {
+   "key": "LB-1346",
+   "title": "Requester can read a list of rules shared with nobody",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.468Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.r.who-may-see-a-playbook"
+   }
+  },
+  {
+   "key": "LB-1347",
+   "title": "A new request's thread opens with 3 lines, not submit then Clavia's",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.446Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.intake-submit.the-two-lines-carry-the-new-requests-id-r"
+   }
+  },
+  {
+   "key": "LB-1348",
+   "title": "Ask PM: what the requester's tracker shows for a cancelled request",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T22:04:37.072Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.intake-work.cancel-takes-requester-out-of-wait"
+   }
+  },
+  {
+   "key": "LB-1349",
+   "title": "Ask PM: a note posted in one tab never shows in another",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T13:35:13.345Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.intake-work.second-tab-sees-note"
+   }
+  },
+  {
+   "key": "LB-1350",
+   "title": "A Playbook's link page has no name menu with Clone",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.325Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.part-2-playbooks-screens.details-clone-who-may"
+   }
+  },
+  {
+   "key": "LB-1351",
+   "title": "Ask PM: should Open RQ-n land on the Documents tab or on Overview",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.339Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.part-4-requests-screens.deep-link-open-request-lands-on-this-document"
+   }
+  },
+  {
+   "key": "LB-1352",
+   "title": "Change owner is missing from a Playbook's title menu",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.424Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over"
+   }
+  },
+  {
+   "key": "LB-1353",
+   "title": "The owner cannot hand over a live Playbook",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.405Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.change-owner.r.the-old-owner-keeps-no-special-rights"
+   }
+  },
+  {
+   "key": "LB-1354",
+   "title": "Going back after building a Playbook by hand does not list it",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T13:41:32.137Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.create.x.ana-builds-by-hand"
+   }
+  },
+  {
+   "key": "LB-1355",
+   "title": "A Playbook made in one tab does not show in another",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.386Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.playbooks-list.second-tab-new-playbook"
+   }
+  },
+  {
+   "key": "LB-1356",
+   "title": "A Legal Admin who is not the owner can set the link name by a call",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:42:20.404Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view"
+   }
+  },
+  {
+   "key": "LB-1357",
+   "title": "Requester can read legal's review of their request's document",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.366Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.run-playbook.r.no-results-for-non-legal"
+   }
+  },
+  {
+   "key": "LB-1358",
+   "title": "Deleting a list of rules writes no history row",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:42:20.485Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-writes-one-history-row"
+   }
+  },
+  {
+   "key": "LB-1359",
+   "title": "Put away list's chat: wrong refused words, and Clavia claims a change",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:02:23.323Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import"
+   }
+  },
+  {
+   "key": "LB-1360",
+   "title": "Changing only who can view writes a new version",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:42:20.345Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.set-audience.r.an-audience-change-alone-takes-no-version"
+   }
+  },
+  {
+   "key": "LB-1361",
+   "title": "Making a list of rules live writes no history row",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:42:20.446Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook-version.lb-playbook-publish.r.each-publish-writes-one-history-row"
+   }
+  },
+  {
+   "key": "LB-1362",
+   "title": "Restoring a version writes no history row",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:42:20.516Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.lb-playbook-restore-version.r.a-restore-writes-one-history-row"
+   }
+  },
+  {
+   "key": "LB-1363",
+   "title": "New Chat shows two loading marks and the menu while it opens",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:12:10.047Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.chat-ask.home-loading-one-loader-no-jump"
+   }
+  },
+  {
+   "key": "LB-1364",
+   "title": "Ask PM: is a short loading note fine when going back to the newest",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T15:25:39.264Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.every-version-editable.back-to-the-newest-draws-once"
+   }
+  },
+  {
+   "key": "LB-1365",
+   "title": "Ask PM: should a fast channel read flash its loading mark",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.354Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.intake-channels.channel-read-holds-a-loading-mark"
+   }
+  },
+  {
+   "key": "LB-1366",
+   "title": "Ask PM: is a short empty moment fine when switching versions",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T15:25:04.839Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.intake-documents.transition-switch-version-keeps-file-until-drawn"
+   }
+  },
+  {
+   "key": "LB-1367",
+   "title": "Request list filter bar moves right when the counts arrive",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:47:26.856Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-request.r.the-intake-list-counts-what-the-server-counts"
+   }
+  },
+  {
+   "key": "LB-1368",
+   "title": "Submit Request turns back on just before the form closes",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:47:26.871Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.intake-submit.submit-button-says-uploading-then-submitting"
+   }
+  },
+  {
+   "key": "LB-1369",
+   "title": "Sign-in loading spinner has no 'Loading' name for screen readers",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T08:06:15.843Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.part-1-chat-screens.login-loading-providers-held"
+   }
+  },
+  {
+   "key": "LB-1370",
+   "title": "Document panel shows a second loading line before the file",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.368Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.part-4-requests-screens.loading-opening-line"
+   }
+  },
+  {
+   "key": "LB-1371",
+   "title": "Ask Clavia on a request takes 3 seconds to show its box",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.343Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.request-doc-playbook-ask.ask-empty-chat-draws-at-once"
+   }
+  },
+  {
+   "key": "LB-1372",
+   "title": "Two errors logged while the settings page loads",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.385Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.settings-app.loading-profile-boxes-off-until-the-row-answers"
+   }
+  },
+  {
+   "key": "LB-1373",
+   "title": "Retry after a failed name change in the header does not save",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T18:14:16.613Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.playbooks-build.header-rename-fails"
+   }
+  },
+  {
+   "key": "LB-1374",
+   "title": "Version rows do not show who wrote each version",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T13:35:13.263Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.playbooks-publish.admin-publish-stamps-admin-as-author-r"
+   }
+  },
+  {
+   "key": "LB-1375",
+   "title": "A chat editor cannot reach Restore version on screen",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T16:01:23.562Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.lb-playbook-restore-version.r.restore-writes-the-old-clauses-into-the-draft"
+   }
+  },
+  {
+   "key": "LB-1376",
+   "title": "The Publish Changes button can be pressed when nothing changed",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:42:20.360Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.playbooks-publish.reload-after-publish"
+   }
+  },
+  {
+   "key": "LB-1377",
+   "title": "Apply in the request's side panel writes nothing",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.316Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.request-doc-playbook-ask.apply-keeps-the-versions-r"
+   }
+  },
+  {
+   "key": "LB-1378",
+   "title": "A document's chat opens empty in a second tab",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.292Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.ask-in-pane.r.where-the-chat-is-kept"
+   }
+  },
+  {
+   "key": "LB-1379",
+   "title": "Ask PM: skill name and description are cut short with no word",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T21:31:12.968Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.settings-app.large-input-create-boxes-stop-at-100-and-1024"
+   }
+  },
+  {
+   "key": "LB-1380",
+   "title": "A skill one person adds is not seen by anyone else",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.273Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.settings-app.legal-admin-adds-a-skill-r"
+   }
+  },
+  {
+   "key": "LB-1381",
+   "title": "Changing another's skill says it is gone, not that it is not yours",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T21:59:51.857Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.settings-app.legal-admin-cannot-change-a-lawyers-skill"
+   }
+  },
+  {
+   "key": "LB-1382",
+   "title": "A requester cannot add a skill",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.256Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.settings-app.requester-adds-a-skill"
+   }
+  },
+  {
+   "key": "LB-1383",
+   "title": "Test setup: the clause add check stopped, its Playbook key was taken",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.403Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.playbooks-build.add-keeps-playbook-row"
+   }
+  },
+  {
+   "key": "LB-1384",
+   "title": "Test setup: the clause edit check stopped, its Playbook key was taken",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.421Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook-clause.edit.r.only-the-edited-fields-are-written"
+   }
+  },
+  {
+   "key": "LB-1385",
+   "title": "Test setup: the wrong file type check stopped by a running upload",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.471Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.repository-add.a-file-not-pdf-doc-or-docx-is-refused"
+   }
+  },
+  {
+   "key": "LB-1386",
+   "title": "Test setup: the one file upload check stopped by a running upload",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.504Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.repository-add.a-lawyer-upload-makes-one-in-process-import"
+   }
+  },
+  {
+   "key": "LB-1387",
+   "title": "Test setup: the mixed file upload check stopped by a running upload",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.574Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.repository-add.a-mixed-pick-keeps-only-the-pdf"
+   }
+  },
+  {
+   "key": "LB-1388",
+   "title": "Test setup: the requester Retry check stopped by a running upload",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.594Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.repository-add.a-requester-may-not-retry"
+   }
+  },
+  {
+   "key": "LB-1389",
+   "title": "Test setup: the send again once check stopped by a running upload",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.640Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.repository-add.a-retry-is-a-new-import-and-is-sent-once"
+   }
+  },
+  {
+   "key": "LB-1390",
+   "title": "Test setup: the Retry while running check stopped by a running upload",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.659Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.repository-add.a-retry-while-the-batch-runs-is-refused"
+   }
+  },
+  {
+   "key": "LB-1391",
+   "title": "Test setup: the no file upload check stopped by a running upload",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.723Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.repository-add.an-upload-with-no-file-is-refused"
+   }
+  },
+  {
+   "key": "LB-1392",
+   "title": "Test setup: the Retry all check stopped by a running upload",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.748Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.repository-add.retry-all-runs-the-left-files-as-a-new-batch"
+   }
+  },
+  {
+   "key": "LB-1393",
+   "title": "Cancel pressed offline gives no reason and is sent later",
+   "status": "Dev Blocked",
+   "updatedAt": "2026-12-02T00:09:16.944Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.repository-add.offline-cancel"
+   }
+  },
+  {
+   "key": "LB-1394",
+   "title": "Ask PM: A failed ZIP download leaves the Downloading message up",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T16:09:03.590Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.repository-download-and-delete.failed-download-or-zip-call-says-why-and-keeps-the-list"
+   }
+  },
+  {
+   "key": "LB-1395",
+   "title": "A document link that never existed says it was deleted",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.239Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.flow.repository-details.not-found-made-up-address"
+   }
+  },
+  {
+   "key": "LB-1396",
+   "title": "Ask PM: pressing Download ZIP twice saves two files",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T19:55:14.180Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.flow.repository-download-and-delete.a-second-zip-press-starts-nothing"
+   }
+  },
+  {
+   "key": "LB-1397",
+   "title": "Words for a document address that never existed",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.222Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.flow.repository-download-and-delete.address-of-an-id-that-never-existed"
+   }
+  },
+  {
+   "key": "LB-1398",
+   "title": "Download ZIP message does not say how many documents",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:43:43.041Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.flow.repository-download-and-delete.collapsed-group-zip-equals-open-group-zip"
+   }
+  },
+  {
+   "key": "LB-1399",
+   "title": "Ask PM: Title menu items cannot be reached with keys alone",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.770Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.playbooks-archive-and-delete.title-menu-keyboard"
+   }
+  },
+  {
+   "key": "LB-1400",
+   "title": "Show progress on the upload card has no focus ring",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:08:51.252Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "dec.2026-11-19.focus-after-the-card-hides; legal-repository-import.r.hiding-the-card"
+   }
+  },
+  {
+   "key": "LB-1401",
+   "title": "Upload menu on Repository cannot be moved through with keys",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:10:40.181Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.the-keys-the-request-does-not-give"
+   }
+  },
+  {
+   "key": "LB-1402",
+   "title": "Escape on the Download menu loses focus",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T13:51:09.239Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.the-keys-the-request-does-not-give"
+   }
+  },
+  {
+   "key": "LB-1403",
+   "title": "Ask PM: Group menu on Repository cannot be moved through with keys",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T16:06:00.643Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.the-keyboard-way; legal-repository-document.r.the-keys-the-request-does-not-give"
+   }
+  },
+  {
+   "key": "LB-1404",
+   "title": "End date filter menu cannot be moved through with keys",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:15:16.299Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.the-keys-the-request-does-not-give"
+   }
+  },
+  {
+   "key": "LB-1405",
+   "title": "Row menu on Repository cannot be moved through with keys",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T13:44:42.526Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.the-keys-the-request-does-not-give"
+   }
+  },
+  {
+   "key": "LB-1406",
+   "title": "Ask PM: Repository search box shows no focus mark",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T16:08:27.006Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.the-keyboard-way"
+   }
+  },
+  {
+   "key": "LB-1407",
+   "title": "Escape in the skills search closes all of Settings",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T13:41:32.119Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "screen.settings.skills-search"
+   }
+  },
+  {
+   "key": "LB-1408",
+   "title": "Tab leaves the Settings window after the last box on General",
+   "status": "Dev Review",
+   "updatedAt": "2026-12-01T21:29:22.024Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "screen.settings.k.keyboard; screen.settings.general-company-name"
+   }
+  },
+  {
+   "key": "LB-1409",
+   "title": "Ask PM: New Chat's empty box is two text rows tall at 768 px",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T12:14:04.107Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "proof.new-chat-composer-stays-one-row-at-two-widths"
+   }
+  },
+  {
+   "key": "LB-1410",
+   "title": "Side view leaves an empty column at 768 px, and chat is thin at 1024",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:52:17.131Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "canvas.r.on-a-narrow-window-it-covers-the-conversation; canvas.set-width.r.neither-side-may-be-squeezed-away"
+   }
+  },
+  {
+   "key": "LB-1411",
+   "title": "Long version name runs out of the older version line",
+   "status": "Duplicate",
+   "updatedAt": "2026-12-02T16:49:49.522Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "screen.request-page.rename-version"
+   }
+  },
+  {
+   "key": "LB-1412",
+   "title": "Long document title runs out of its row over the version tag",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:01:19.765Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "proof.a-long-nda-in-the-view-and-the-panel"
+   }
+  },
+  {
+   "key": "LB-1413",
+   "title": "Long request title makes the requester page too wide",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.188Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.intake-requester-view.more-than-fifty-messages"
+   }
+  },
+  {
+   "key": "LB-1414",
+   "title": "Long note runs past the Activity column",
+   "status": "Duplicate",
+   "updatedAt": "2026-12-02T16:49:49.538Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.intake-work.long-title-and-long-note"
+   }
+  },
+  {
+   "key": "LB-1415",
+   "title": "Ask PM: A chat begun with one long word leaves it out of its name",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.784Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "proof.long-chat-names-stay-in-their-rows-at-two-widths"
+   }
+  },
+  {
+   "key": "LB-1416",
+   "title": "Side view title runs under its header buttons",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:06:08.894Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "canvas.r.on-a-narrow-window-it-covers-the-conversation"
+   }
+  },
+  {
+   "key": "LB-1417",
+   "title": "A long name with no spaces runs out of the Delete question",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:49:14.717Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "proof.playbook-delete-confirm-dialog-words"
+   }
+  },
+  {
+   "key": "LB-1418",
+   "title": "At 768 px the chat gate and Clone sit under the side view",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:05:24.426Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.playbooks-archive-and-delete.gate-narrow"
+   }
+  },
+  {
+   "key": "LB-1419",
+   "title": "The Playbooks list draws 50 rows first, not 25",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:46:36.058Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time"
+   }
+  },
+  {
+   "key": "LB-1420",
+   "title": "At 768 px the side tabs sit under the Ask about bar",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T14:09:14.692Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.ask-in-pane.r.slash-opens-the-skill-library"
+   }
+  },
+  {
+   "key": "LB-1421",
+   "title": "Ask PM: what a document page shows while it opens",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.798Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.repository-details.loading-page-open"
+   }
+  },
+  {
+   "key": "LB-1422",
+   "title": "Ask PM: Download says nothing until ready, and two presses save two",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T15:24:24.600Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.repository-download-and-delete.download-press-says-something-at-once"
+   }
+  },
+  {
+   "key": "LB-1423",
+   "title": "Ask PM: should the stored documents list wait before its loading words",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.813Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.repository-list.loading-first-read-under-300ms-does-not-flash"
+   }
+  },
+  {
+   "key": "LB-1424",
+   "title": "Test of a refused file leaving nothing could not start",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.852Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.repository-add.a-file-not-added-is-gone-once-the-card-closes"
+   }
+  },
+  {
+   "key": "LB-1425",
+   "title": "Test of a requester reading upload progress could not start",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.868Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.repository-add.a-requester-may-not-read-an-upload"
+   }
+  },
+  {
+   "key": "LB-1426",
+   "title": "Test of another lawyer trying my file again could not start",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.882Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.repository-add.another-lawyer-may-not-retry-my-file"
+   }
+  },
+  {
+   "key": "LB-1427",
+   "title": "Test of others reading my upload progress could not start",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.898Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.repository-add.only-the-uploader-reads-the-progress"
+   }
+  },
+  {
+   "key": "LB-1428",
+   "title": "Test of two lawyers uploading at once could not start",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.912Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.api.repository-add.two-people-upload-at-once-get-a-batch-each"
+   }
+  },
+  {
+   "key": "LB-1429",
+   "title": "Ask PM: Upload card shows a read error after seconds, not one minute",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T17:08:16.926Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "dec.2026-11-19.an-error-while-the-card-is-hidden"
+   }
+  },
+  {
+   "key": "LB-1430",
+   "title": "Document details miss Signed date and put Source before Last updated",
+   "status": "Canceled",
+   "updatedAt": "2026-12-01T13:31:54.153Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.nine-document-fields-in-order; screen.repository-details.renewal"
+   }
+  },
+  {
+   "key": "LB-1431",
+   "title": "Long date range is cut on the menu row with no full text",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:34:26.356Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.a-custom-range-includes-both-ends; legal-repository-document.r.dates-read-d-mon-yyyy"
+   }
+  },
+  {
+   "key": "LB-1432",
+   "title": "Ask PM: Back from a document returns to the top of Repository",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T07:03:21.043Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.the-details-page-opens-in-place"
+   }
+  },
+  {
+   "key": "LB-1433",
+   "title": "Gmail | Open it in Clavia links the request, not the requester view",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T09:17:45.200Z",
+   "assignees": [
+    "Laksh Sachdeva"
+   ],
+   "customFields": {
+    "Book id": "legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link; legal-request.post-request-created-message.r.the-only-mail-with-the-link"
+   }
+  },
+  {
+   "key": "LB-1434",
+   "title": "Chat Input",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T13:13:37.357Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "feat.chat-composer"
+   }
+  },
+  {
+   "key": "LB-1435",
+   "title": "Chat composer | Improve prompt | The ask box \u203a Improve Prompt | Improve Prompt turns a half-written ask into the five-part shape",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T13:13:37.378Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-thread-improve-an-ask"
+   }
+  },
+  {
+   "key": "LB-1436",
+   "title": "Chat composer | Inline tagging | The ask box \u203a Tag | Typing @ in an ask tags a person in the thread or a resource",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T13:13:37.408Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-thread-tag-in-an-ask"
+   }
+  },
+  {
+   "key": "LB-1437",
+   "title": "Chat composer | One chip | The ask box \u203a Add | The Add menu brings in files from the Repository and every cloud drive",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T13:13:37.433Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-thread-attach-context"
+   }
+  },
+  {
+   "key": "LB-1438",
+   "title": "Chat composer | Prompt library | The ask box \u203a Prompts | People use, keep, share and delete prompts from a prompt library",
+   "status": "Dev Blocked",
+   "updatedAt": "2026-11-29T11:52:06.354Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-thread-use-the-prompt-library"
+   }
+  },
+  {
+   "key": "LB-1439",
+   "title": "Chat composer | Prompt library | The ask box \u203a Prompts | Editing a firm prompt saves the person's own copy in its place",
+   "status": "Dev Blocked",
+   "updatedAt": "2026-11-29T11:52:06.369Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-thread-use-the-prompt-library-edge"
+   }
+  },
+  {
+   "key": "LB-1440",
+   "title": "May a template keep a Word file when no SharePoint is connected",
+   "status": "Done",
+   "updatedAt": "2026-11-30T12:09:03.719Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-template-a-word-file-with-no-sharepoint"
+   }
+  },
+  {
+   "key": "LB-1441",
+   "title": "Templates shows in the menu for everyone, between Playbooks and Intake",
+   "status": "Done",
+   "updatedAt": "2026-11-30T05:17:48.964Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "chat-thread.r.a-hidden-section-address-opens-new-chat; feat.templates-list.scope.menu-item"
+   }
+  },
+  {
+   "key": "LB-1442",
+   "title": "Templates list",
+   "status": "In QA",
+   "updatedAt": "2026-12-01T16:03:48.588Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "feat.templates-list"
+   }
+  },
+  {
+   "key": "LB-1443",
+   "title": "Templates list | Clone | Clone dialog \u203a Clone | Any Legal role can clone a template into a new draft they own",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:51:27.503Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-template-clone"
+   }
+  },
+  {
+   "key": "LB-1444",
+   "title": "Templates list | Clone | Clone dialog \u203a Clone | A template never published can be cloned by its owner only",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:51:27.472Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-template-clone-edge"
+   }
+  },
+  {
+   "key": "LB-1445",
+   "title": "Templates library",
+   "status": "In QA",
+   "updatedAt": "2026-12-02T10:36:18.704Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "feat.templates-library"
+   }
+  },
+  {
+   "key": "LB-1446",
+   "title": "Templates library | Archive | Templates list \u203a Archive | The owner or a Legal Admin can archive a template, with Undo",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:51:27.417Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-template-archive"
+   }
+  },
+  {
+   "key": "LB-1447",
+   "title": "Templates library | Archive | Templates list \u203a Archive | A change sent to a template after it is archived is refused",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:51:27.384Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-template-archive-edge"
+   }
+  },
+  {
+   "key": "LB-1448",
+   "title": "Templates library | Delete | Delete dialog \u203a Delete | The owner or a Legal Admin can delete a template, with Undo",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:51:27.351Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-template-delete"
+   }
+  },
+  {
+   "key": "LB-1449",
+   "title": "Templates library | Delete | Delete dialog \u203a Delete | A delete that stops part way is tried again, or the template returns",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:51:27.336Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-template-delete-edge"
+   }
+  },
+  {
+   "key": "LB-1450",
+   "title": "Templates library | Edit in word or in clavia | Settings | A Legal Admin picks whether every template is edited in Word or Clavia",
+   "status": "In QA",
+   "updatedAt": "2026-12-01T04:56:47.794Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-intake-settings-set-template-edit-mode"
+   }
+  },
+  {
+   "key": "LB-1451",
+   "title": "Templates library | Edit in word or in clavia | Settings | Switching where templates are edited keeps work in progress safe",
+   "status": "In QA",
+   "updatedAt": "2026-12-01T04:56:47.826Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-intake-settings-set-template-edit-mode-edge"
+   }
+  },
+  {
+   "key": "LB-1452",
+   "title": "Templates library | Publish | One template's page \u203a Publish | The Publish button shows the template's state and what Publish will do",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:51:27.273Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-template-version-open-publish-box"
+   }
+  },
+  {
+   "key": "LB-1453",
+   "title": "Templates library | Publish | One template's page \u203a Publish | The Publish box words fit a restored draft and one waiting suggestion",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:51:27.243Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-template-version-open-publish-box-edge"
+   }
+  },
+  {
+   "key": "LB-1454",
+   "title": "Templates library | Publish | Publish box \u203a Publish v1 | Publish puts a template's latest version in use for new drafts",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:51:27.222Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-template-version-publish"
+   }
+  },
+  {
+   "key": "LB-1455",
+   "title": "Templates library | Publish | Publish box \u203a Publish v1 | Publish refuses a taken name or Word in use, and never half lands",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:51:27.187Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-template-version-publish-edge"
+   }
+  },
+  {
+   "key": "LB-1456",
+   "title": "Templates library | Restore | Templates list \u203a Restore | An archived template can be restored, and always comes back a draft",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:51:27.160Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-template-restore"
+   }
+  },
+  {
+   "key": "LB-1457",
+   "title": "Templates library | Restore | Templates list \u203a Restore | A restore of a template that is not archived changes nothing",
+   "status": "In QA",
+   "updatedAt": "2026-11-30T17:51:27.142Z",
+   "assignees": [
+    "Rishi Patel",
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-template-restore-edge"
+   }
+  }
+ ]
+}
