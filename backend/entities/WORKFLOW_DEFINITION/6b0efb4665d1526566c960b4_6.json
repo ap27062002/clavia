@@ -1,0 +1,796 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b0efb4665d1526566c960b4",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b0efb4665d1526566c960b4",
+  "version": 6,
+  "cachedAt": "2026-12-03T20:51:26.588Z",
+  "source": "qa-export",
+  "ref": {
+    "id": "6b0efb4665d1526566c960b4",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1796143942252,
+    "deleted": false,
+    "deployedVersion": 7,
+    "deploymentState": {
+      "deployedAt": 1796198751313,
+      "deployedBy": 197540,
+      "deployedDefinitionId": "6b0fd15fe314c55c7064c99a",
+      "status": "DEPLOYED",
+      "version": 7,
+      "workflowVersion": 6
+    },
+    "description": "Answers one cell of a review table: reads the column's question off the table, asks the Clavia Tables agent about the document's file, and saves {value, confidence, reasoning} into the cell with a guarded update; comments are kept.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_doc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_doc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_doc",
+        "id": "next@n_doc@n_art",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_art",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_art",
+        "id": "next@n_art@n_ask",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ask",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ask",
+        "id": "next@n_ask@n_found",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_found",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_found",
+        "id": "if@n_found@n_agent",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_agent",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_found",
+        "id": "next@n_found@n_nf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_agent",
+        "id": "next@n_agent@n_parse",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_parse",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_parse",
+        "id": "next@n_parse@n_parsed",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_parsed",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_parsed",
+        "id": "if@n_parsed@n_dry",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dry",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_parsed",
+        "id": "next@n_parsed@n_failed",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_failed",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dry",
+        "id": "if@n_dry@n_answer",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_answer",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_dry",
+        "id": "next@n_dry@n_save",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_save",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_save",
+        "id": "next@n_save@n_landed",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_landed",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_landed",
+        "id": "if@n_landed@n_stop",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_landed",
+        "id": "next@n_landed@n_conflict",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_conflict",
+        "type": "next"
+      }
+    ],
+    "id": "6b0efb4665d1526566c960b4",
+    "lastModifiedBy": 197540,
+    "lastPlatformUpdateBy": 197540,
+    "lastPlatformUpdateOn": 1796198751317,
+    "lcName": "legal review | answer cell",
+    "modifiedTime": 1796198751317,
+    "name": "Legal Review | Answer Cell",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "documentIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "answer": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "type": "string"
+              },
+              "columnId": {
+                "type": "string"
+              },
+              "save": {
+                "type": "boolean",
+                "description": "false: answer only and return it in `answer`; the cell is not written (Verify uses this)"
+              }
+            },
+            "required": [
+              "documentId",
+              "columnId"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 395,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_doc",
+        "index": 2,
+        "inputs": {
+          "object_type": "legal_review_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "The document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 395,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_art",
+        "index": 3,
+        "inputs": {
+          "object_type": "e_artifact_detail",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_doc.outputs.properties.reviewTableId }}",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Its review table",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_ask",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "userQuery": {
+                "type": "string"
+              },
+              "attachments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "artifact": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "columnId": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the question for the tables agent, and the document as its attachment\nMap doc = asMap(binding.hasVariable('document') ? document : null)\nMap props = asMap(doc.properties)\nMap pi = asMap(asMap(asMap(binding.hasVariable('artifact') ? artifact : null).properties).pageInputs)\nString colId = str(binding.hasVariable('columnId') ? columnId : null)\nMap col = asList(pi.columns).collect { asMap(it) }.find { str(it.id) == colId }\nif (!col) return [ok: false, message: 'not-found: column ' + colId, userQuery: '', attachments: []]\nMap f = asMap(props.file)\nif (!str(f.source)) return [ok: false, message: 'invalid: the document has no file', userQuery: '', attachments: []]\nString q = 'Question: ' + str(col.question) + '\\nData type: ' + (str(col.dataType) ?: 'free-text') + '\\nColumn: ' + str(col.name)\nif (asList(col.options)) q += '\\nOptions: ' + asList(col.options).collect { str(asMap(it).label ?: it) }.join(', ')\nMap fd = [name: str(f.name) ?: str(props.documentName), source: str(f.source), sourceType: str(f.sourceType) ?: 'CLOUD_STORAGE',\n          fileType: str(f.fileType) ?: 'pdf', size: (num(f.size) ?: 0) as long]\nif (str(f.path)) fd.path = str(f.path)\nreturn [ok: true, message: '', userQuery: q, attachments: [[fileDetails: fd]]]",
+          "captureStdOutput": false,
+          "parameters": {
+            "document": "{{ n_doc.outputs }}",
+            "artifact": "{{ n_art.outputs }}",
+            "columnId": "{{ n_start.outputs.columnId }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The question and the file",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 447,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_found",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ask.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Column and file exist?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_found@_rr-1@n",
+        "id": "n_nf",
+        "index": 6,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "message": "{{ n_ask.outputs.result.message }}",
+            "documentIds": []
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_found@_rr-1@y",
+        "id": "n_agent",
+        "index": 7,
+        "inputs": {
+          "automationId": "68050ca67df58855654804a0",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "aiAgentId": "clavia_tables_agent",
+            "userQuery": "{{ n_ask.outputs.result.userQuery }}",
+            "attachments": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_ask.outputs.result.attachments }}",
+              "items": "{{ n_ask.outputs.result.attachments[0] }}"
+            },
+            "skipApprovalBeforeToolExecution": true,
+            "citations": false
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Ask the tables agent",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_found@_rr-1@y",
+        "id": "n_parse",
+        "index": 8,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "updates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "cell": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "guardProperty": {
+                "type": "string"
+              },
+              "guardOp": {
+                "type": "string"
+              },
+              "guardValue": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "columnId": {
+                "type": "string"
+              },
+              "response": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef cellGuard = { Map prevCell, String colId ->\n    Object ts = prevCell?.updatedAt\n    ts != null ? [guardProperty: 'properties.cells.' + colId + '.updatedAt', guardOp: 'EQUAL', guardValue: ts as long]\n               : [guardProperty: 'properties.cells.' + colId + '.updatedAt', guardOp: 'MISSING', guardValue: 0L] }\n\n// the agent's JSON answer becomes the cell; comments on the old cell are kept\nMap doc = asMap(binding.hasVariable('document') ? document : null)\nMap props = asMap(doc.properties)\nString colId = str(binding.hasVariable('columnId') ? columnId : null)\nMap prev = asMap(asMap(props.cells)[colId])\nMap resp = asMap(binding.hasVariable('response') ? response : null)\nString text = str(asMap(asList(resp.publicResponse)[0]).text) ?: str(asMap(asList(resp.agentResponses)[0]).text)\nMap guard = cellGuard(prev, colId)\nif (!text) return [ok: false, message: 'failed: the agent returned no answer', updates: [], cell: [:]] + guard\nMap ans = [:]\ntry {\n    int a = text.indexOf('{'); int b = text.lastIndexOf('}')\n    ans = asMap(new groovy.json.JsonSlurper().parseText(a >= 0 && b > a ? text.substring(a, b + 1) : text))\n} catch (Exception e) { return [ok: false, message: 'failed: the agent answer was not JSON: ' + text.take(200), updates: [], cell: [:]] + guard }\nlong now = nowMs()\nDouble conf = num(ans.confidence)\nMap cell = [value: str(ans.value), confidence: conf == null ? 0 : Math.max(0d, Math.min(1d, conf)), reasoning: str(ans.reasoning),\n            state: 'not-verified', comments: asList(prev.comments), updatedAt: now]\nreturn [ok: true, message: 'answered', cell: cell, updates: [[actionType: 'SET', fieldName: 'properties.cells.' + colId, setValue: cell],\n                                                 [actionType: 'SET', fieldName: 'properties.lastUpdatedAt', setValue: now]]] + guard",
+          "captureStdOutput": false,
+          "parameters": {
+            "document": "{{ n_doc.outputs }}",
+            "columnId": "{{ n_start.outputs.columnId }}",
+            "response": "{{ n_agent.outputs }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The answer as a cell",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 447,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_found@_rr-1@y",
+        "id": "n_parsed",
+        "index": 9,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_parse.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Got an answer?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_parsed@n_found@_rr-1@y@n",
+        "id": "n_failed",
+        "index": 10,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "message": "{{ n_parse.outputs.result.message }}",
+            "documentIds": []
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 447,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_parsed@n_found@_rr-1@y@y",
+        "id": "n_dry",
+        "index": 11,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_start.outputs.save }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "false"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Answer only?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dry@n_parsed@n_found@_rr-1@y@y@y",
+        "id": "n_answer",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "message": "answered (not saved)",
+            "documentIds": [
+              "{{ n_start.outputs.documentId }}"
+            ],
+            "answer": "{{ n_parse.outputs.result.cell }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1306,
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dry@n_parsed@n_found@_rr-1@y@y@n",
+        "id": "n_save",
+        "index": 13,
+        "inputs": {
+          "numberOfRecordsToUpdate": "SINGLE",
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.documentId }}"
+                }
+              },
+              {
+                "property": "{{ n_parse.outputs.result.guardProperty }}",
+                "filter": {
+                  "operator": "{{ n_parse.outputs.result.guardOp }}",
+                  "value": "{{ n_parse.outputs.result.guardValue }}"
+                }
+              }
+            ]
+          },
+          "object_type": "legal_review_document",
+          "skipIfBlank": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_parse.outputs.result.updates }}",
+            "items": {
+              "actionType": "{{ n_parse.outputs.result.updates[0].actionType }}",
+              "fieldName": "{{ n_parse.outputs.result.updates[0].fieldName }}",
+              "setValue": "{{ n_parse.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Save the cell (guarded)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 447,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dry@n_parsed@n_found@_rr-1@y@y@n",
+        "id": "n_landed",
+        "index": 14,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_save.outputs.result }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Landed?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_landed@n_dry@n_parsed@n_found@_rr-1@y@y@n@n",
+        "id": "n_conflict",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "message": "conflict: the document changed while answering; rerun",
+            "documentIds": []
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_landed@n_dry@n_parsed@n_found@_rr-1@y@y@n@y",
+        "id": "n_stop",
+        "index": 16,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "message": "answered",
+            "documentIds": [
+              "{{ n_start.outputs.documentId }}"
+            ],
+            "answer": "{{ n_parse.outputs.result.cell }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197540,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 6,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

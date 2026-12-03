@@ -1,0 +1,670 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b0efb4a65d1526566c97817",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b0efb4a65d1526566c97817",
+  "version": 5,
+  "cachedAt": "2026-12-03T20:51:26.588Z",
+  "source": "qa-export",
+  "ref": {
+    "id": "6b0efb4a65d1526566c97817",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1796143946838,
+    "deleted": false,
+    "deployedVersion": 6,
+    "deploymentState": {
+      "deployedAt": 1796154426984,
+      "deployedBy": 197540,
+      "deployedDefinitionId": "6b0f24366fda946077664874",
+      "status": "DEPLOYED",
+      "version": 6,
+      "workflowVersion": 5
+    },
+    "description": "Adds one document row per file to a review table, numbering on from the last row, updates the table's document count, and answers every column on the new rows.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_art",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_art",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_art",
+        "id": "next@n_art@n_docs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_docs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_docs",
+        "id": "next@n_docs@n_mk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mk",
+        "id": "next@n_mk@n_each",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_each",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_each",
+        "id": "loop@n_each@n_create",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_create",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_create",
+        "id": "next@n_create@n_each",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_each",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_each",
+        "id": "next@n_each@n_count",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_count",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_count",
+        "id": "next@n_count@n_again",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_again",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_again",
+        "id": "next@n_again@n_new",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_new",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_new",
+        "id": "next@n_new@n_eachCol",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eachCol",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_eachCol",
+        "id": "loop@n_eachCol@n_fill",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fill",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_fill",
+        "id": "next@n_fill@n_eachCol",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eachCol",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_eachCol",
+        "id": "next@n_eachCol@n_stop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      }
+    ],
+    "id": "6b0efb4a65d1526566c97817",
+    "lastModifiedBy": 197540,
+    "lastPlatformUpdateBy": 197540,
+    "lastPlatformUpdateOn": 1796154427059,
+    "lcName": "legal review | add documents",
+    "modifiedTime": 1796154427059,
+    "name": "Legal Review | Add Documents",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "documentIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": []
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tableId": {
+                "type": "string"
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "description": "Platform file objects {name, source, sourceType, fileType, size}"
+              }
+            },
+            "required": [
+              "tableId",
+              "files"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 395,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_art",
+        "index": 2,
+        "inputs": {
+          "object_type": "e_artifact_detail",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.tableId }}",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "The review table",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1150,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_docs",
+        "index": 3,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_reviewTableId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.tableId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_review_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 500,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "includeTotalCount": false,
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Its documents",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_mk",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "records": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "count": {
+                "type": "integer"
+              },
+              "pageInputs": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "firstNumber": {
+                "type": "integer"
+              },
+              "columnIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tableId": {
+                "type": "string"
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "documents": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "artifact": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nString tableId = str(binding.hasVariable('tableId') ? tableId : null)\nList files = asList(binding.hasVariable('files') ? files : null).collect { asMap(it) }\nList docs = asList(binding.hasVariable('documents') ? documents : null).collect { asMap(asMap(it).properties) }\nint next = (docs.collect { (num(it.number) ?: 0) as int }.max() ?: 0) + 1\nlong now = nowMs()\nList recs = []\nfiles.eachWithIndex { Map f, int i ->\n    String name = str(f.name) ?: ('Document ' + (next + i))\n    recs << [reviewTableId: tableId, documentName: name.replaceAll(/\\.[A-Za-z0-9]+$/, ''), number: next + i, file: f, cells: [:], lastUpdatedAt: now]\n}\nMap pi = [:] + asMap(asMap(asMap(binding.hasVariable('artifact') ? artifact : null).properties).pageInputs)\npi.documentCount = docs.size() + recs.size()\nreturn [records: recs, count: recs.size(), pageInputs: pi, firstNumber: next,\n        columnIds: asList(pi.columns).collect { str(asMap(it).id) }.findAll { it }]",
+          "captureStdOutput": false,
+          "parameters": {
+            "tableId": "{{ n_start.outputs.tableId }}",
+            "files": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_start.outputs.files }}",
+              "items": "{{ n_start.outputs.files[0] }}"
+            },
+            "documents": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_docs.outputs.objects }}",
+              "items": "{{ n_docs.outputs.objects[0] }}"
+            },
+            "artifact": "{{ n_art.outputs }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The rows to add",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceVersion": 463,
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_each",
+        "index": 5,
+        "inputs": {
+          "repeatMode": "SINGLE",
+          "listSource": "{{ n_mk.outputs.result.records }}",
+          "captureIterations": false
+        },
+        "skip": false,
+        "subTitle": "Loop",
+        "title": "Each file",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 2959,
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_each@_rr-1@l",
+        "id": "n_create",
+        "index": 6,
+        "inputs": {
+          "useRawPayload": true,
+          "rawPayload": "{{ n_each.outputs.item }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_review_document",
+          "inlineRefresh": false,
+          "skipIfBlank": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Create the document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_count",
+        "index": 7,
+        "inputs": {
+          "recordId": "{{ n_start.outputs.tableId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "e_artifact_detail",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.pageInputs",
+              "setValue": "{{ n_mk.outputs.result.pageInputs }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Update the document count",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1150,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_again",
+        "index": 8,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_reviewTableId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.tableId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_review_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 500,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "includeTotalCount": false,
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "The table's documents, with the new rows",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_new",
+        "index": 9,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "count": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "firstNumber": {
+                "type": "integer"
+              },
+              "documents": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the rows this run created: every document of the table numbered from firstNumber on\nint first = (num(binding.hasVariable('firstNumber') ? firstNumber : null) ?: 0) as int\nList docs = asList(binding.hasVariable('documents') ? documents : null).collect { asMap(it) }\nList ids = docs.findAll { ((num(asMap(it.properties).number) ?: 0) as int) >= first }.collect { str(it.id) }\nreturn [ids: ids, count: ids.size()]",
+          "captureStdOutput": false,
+          "parameters": {
+            "firstNumber": "{{ n_mk.outputs.result.firstNumber }}",
+            "documents": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_again.outputs.objects }}",
+              "items": "{{ n_again.outputs.objects[0] }}"
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The rows just added",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceVersion": 463,
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_eachCol",
+        "index": 10,
+        "inputs": {
+          "repeatMode": "SINGLE",
+          "listSource": "{{ n_mk.outputs.result.columnIds }}",
+          "captureIterations": false
+        },
+        "skip": false,
+        "subTitle": "Loop",
+        "title": "Each column",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_eachCol@_rr-1@l",
+        "id": "n_fill",
+        "index": 11,
+        "inputs": {
+          "automationId": "6b0efb4765d1526566c965ea",
+          "runtimeConnections": {},
+          "synchronous": false,
+          "triggerWorkflowWithRuntimeType": "DEFAULT",
+          "parameters": {
+            "tableId": "{{ n_start.outputs.tableId }}",
+            "columnId": "{{ n_eachCol.outputs.item }}",
+            "documentIds": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_new.outputs.result.ids }}",
+              "items": "{{ n_new.outputs.result.ids[0] }}"
+            }
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Answer the column on the new rows",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_stop",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "message": "added",
+            "documentIds": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_new.outputs.result.ids }}",
+              "items": "{{ n_new.outputs.result.ids[0] }}"
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197540,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 5,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}
