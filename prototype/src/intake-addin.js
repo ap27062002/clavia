@@ -332,26 +332,3 @@ function rqLegalBrain(r, close, which, ctx = {}) {
   paint();
   return pane;
 }
-
-/* the add-in as one pane, opened from the quill on the rail: the playbook view first, Ask Clavia
-   as the other tab along the foot, as in the Word plugin */
-function rqLegalPane(r, close, ctx) {
-  const wrap = h('aside', { class: 'lb-wrap' });
-  let tab = 'playbooks';
-  const build = (w) => rqLegalBrain(r, close, w, ctx);
-  let pb = build('playbooks'), ak = build('ask');
-  const PB_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 4v16"/><path d="M12.5 8.5h4M12.5 12h4M12.5 15.5h2.5"/></svg>';
-  const bar = h('div', { class: 'jv-ptabs lb-tabs2' });
-  const paintTabs = () => {
-    bar.replaceChildren(...[['playbooks', 'Playbook'], ['ask', 'Ask Clavia']].map(([k, label]) => {
-      const b = h('button', { type: 'button', 'aria-selected': String(tab === k), onclick: () => { if (tab === k) return; tab = k; if (k === 'ask') { const n = build('ask'); ak.replaceWith(n); ak = n; } show(); } });
-      if (k === 'ask') b.append(typeof quillEl === 'function' ? quillEl('static', { cls: 'jv-tab-q' }) : h('span')); else b.innerHTML = PB_IC;
-      b.append(h('span', {}, label)); return b;
-    }));
-  };
-  const show = () => { pb.hidden = tab !== 'playbooks'; ak.hidden = tab !== 'ask'; paintTabs(); };
-  wrap.append(pb, ak, bar); show();
-  /* shown again: the selection may have changed, so Ask looks again */
-  new MutationObserver(() => { if (!wrap.hidden && tab === 'ask') { const n = build('ask'); ak.replaceWith(n); ak = n; } }).observe(wrap, { attributes: true, attributeFilter: ['hidden'] });
-  return wrap;
-}

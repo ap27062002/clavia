@@ -918,7 +918,7 @@ function renderRdoc(a) {
   /* in the editor the add-in sits under its tabs and toolbar, beside the page, as in Word */
   const outer = edit ? h('div', { class: 'ed-host' }, edit.api.head, h('div', { class: 'ed-main' }, wrap, edit.api.rail)) : null;
   if (edit) new MutationObserver(() => edit.api.syncRail()).observe(wrap, { attributes: true, attributeFilter: ['class'] });
-  if (edit) edit.api.addin({ name: 'Legal Brain', isOpen: () => !wrap.classList.contains('is-shut'),
+  if (edit) edit.api.addin({ name: 'Playbooks', icon: 'playbook', isOpen: () => !wrap.classList.contains('is-shut'),
     set: (open) => wrap.classList.toggle('is-shut', !open) });
 
   const paintDoc = () => {

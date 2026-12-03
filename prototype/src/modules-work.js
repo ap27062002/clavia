@@ -3138,7 +3138,7 @@ function intakePage(r, opts = {}) {
         other: c.v !== vi + 1, onV: 'v' + c.v, replies: (c.thread || []).filter(x => !x.sys).map(x => ({ by: x.who, at: Date.parse(x.when) || Date.now(), text: x.text })) }));
       const lbctx = { blocks: () => v.blocks, goTo: (t) => edApi && edApi.goTo(t), apply: (head, text) => edApi && edApi.redline(head, text),
         undo: (id) => edApi && edApi.undoRedline(id), comment: (head) => edApi && edApi.comment(head), selection: () => edApi && edApi.selection() };
-      const em = edMount({ title: titleOf(d), agreement: r.template, comments: cmSeed, blocks: v.blocks, mode: live ? 'reviewing' : 'viewing', panes: [{ name: 'Legal Brain', build: (close) => rqLegalPane(r, close, lbctx) }],
+      const em = edMount({ title: titleOf(d), agreement: r.template, comments: cmSeed, blocks: v.blocks, mode: live ? 'reviewing' : 'viewing', panes: [{ name: 'Playbooks', icon: 'playbook', build: (close) => rqLegalBrain(r, close, 'playbooks', lbctx) }, { name: 'Ask Clavia', build: (close) => rqLegalBrain(r, close, 'ask', lbctx) }],
         ask: (text, where) => { mxLog(r, { ev: 'event', what: `asked Clavia about ${where} of ${titleOf(d)}: ${text}` }); pbToast('Sent to Clavia'); },
         onChange: live ? (blocks) => {
           v.blocks = blocks; v.edited = { by: USER.name, when: mxNow() };
