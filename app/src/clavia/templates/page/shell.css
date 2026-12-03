@@ -145,3 +145,8 @@
   .mx-tpl.tpl-shell > .mx-tpl-resize, .mx-tpl.tpl-shell > .tpl-knob { display: none; }
   .mx-tpl.tpl-shell > .mx-tpl-comments { display: none; }
 }
+/* the template's name in the chat panel's header (BesideName in .tpl-beside-name-slot): typed over where it is written
+   by who may rename it, plain text that takes no caret for everyone else (screen.template-page.beside-name) */
+.tpl-beside-name-slot { display: contents; }
+.tpl-beside-name-slot .deck-title-name:not([contenteditable]) { cursor: default; }
+.tpl-beside-name-slot .deck-title-name:not([contenteditable]):hover { background: none; }

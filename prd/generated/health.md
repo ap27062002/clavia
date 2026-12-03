@@ -27,7 +27,7 @@
 | feat.intake-triage | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.intake-work | 132 | 122 | 4 | 5 | 111 | 3 | 4 | 0 | 0 | 118 | never |
 | feat.playbooks-archive-and-delete | 66 | 31 | 1 | 0 | 29 | 3 | 8 | 0 | 0 | 40 | never |
-| feat.playbooks-build | 68 | 14 | 0 | 0 | 8 | 3 | 0 | 0 | 0 | 11 | never |
+| feat.playbooks-build | 68 | 15 | 0 | 0 | 8 | 4 | 0 | 0 | 0 | 12 | never |
 | feat.playbooks-list | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.playbooks-publish | 43 | 11 | 1 | 0 | 3 | 8 | 1 | 0 | 0 | 12 | never |
 | feat.repository-add | 121 | 110 | 6 | 1 | 112 | 0 | 0 | 0 | 0 | 112 | never |
@@ -57,7 +57,7 @@
 | feat.template-describe | 61 | 57 | 0 | 0 | 28 | 1 | 11 | 0 | 0 | 40 | never |
 | feat.template-edit-with-chat | 56 | 55 | 0 | 0 | 45 | 2 | 6 | 0 | 0 | 53 | never |
 | feat.template-extract | 33 | 32 | 0 | 0 | 21 | 0 | 3 | 0 | 0 | 24 | never |
-| feat.template-page | 73 | 72 | 0 | 0 | 34 | 1 | 10 | 0 | 0 | 45 | never |
+| feat.template-page | 74 | 73 | 0 | 0 | 34 | 2 | 10 | 0 | 0 | 46 | never |
 | feat.template-review | 66 | 66 | 1 | 0 | 65 | 1 | 5 | 0 | 0 | 71 | never |
 | feat.template-upload | 45 | 42 | 0 | 0 | 27 | 1 | 15 | 0 | 0 | 43 | never |
 | feat.template-word-and-download | 6 | 6 | 0 | 0 | 21 | 0 | 3 | 0 | 0 | 24 | never |
@@ -65,6 +65,6 @@
 | feat.templates-list | 8 | 8 | 0 | 0 | 7 | 0 | 3 | 0 | 0 | 10 | never |
 | feat.use-template | 7 | 7 | 0 | 0 | 13 | 0 | 3 | 0 | 0 | 16 | never |
 | feat.web-review-redline | 18 | 1 | 4 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | never |
-| **total** | **3400** | **1616** | **80** | **29** | **1075** | **280** | **143** | **0** | **0** | **1498** | **never** |
+| **total** | **3401** | **1618** | **80** | **29** | **1075** | **282** | **143** | **0** | **0** | **1500** | **never** |
 
-1616 of 3400 rules have a proof row. 0 of 1498 proof rows pass now.
+1618 of 3401 rules have a proof row. 0 of 1500 proof rows pass now.

@@ -807,6 +807,7 @@
 - proof.playbook-create-only-on-the-legal-side-matrix · agreed · not run · screen not run, api not run, stored not run
 - proof.playbook-create-refused-when-legal-access-is-empty · agreed · not run · screen not run, api not run, stored not run
 - proof.playbook-first-turn-stores-the-chat-for-every-device · agreed · not run · screen not run, stored not run
+- proof.playbook-header-keeps-its-own-rename-way · draft · not run · screen not run, stored not run
 - proof.playbook-sheet-reads-with-the-opening-frame-and-no-fade-in · agreed · not run · screen not run
 - proof.playbook-url-case-fallback-admits-a-related-chat · draft · not run · screen not run, stored not run
 - proof.playbook-url-case-fallback-refuses-an-unrelated-chat · draft · not run · screen not run
@@ -1295,6 +1296,7 @@
 - proof.tp-a-save-that-fails-leaves-the-draft-and-suggestions-as-they-were · agreed · not run · screen not run, stored not run
 - proof.tp-a-selected-field-lights-every-place-and-steps-k-of-n · stale · not run · screen not run
 - proof.tp-a-style-pick-restyles-every-placeholder-in-the-wording-and-the-downloaded-docx · agreed · not run · screen not run, run not run, stored not run
+- proof.tp-a-switch-to-another-window-leaves-the-name-beside-the-chat-as-it-was · draft · not run · screen not run, stored not run
 - proof.tp-an-archived-template-takes-no-change-of-any-kind-and-the-server-refuses · agreed · not run · screen not run, api not run, stored not run
 - proof.tp-an-editor-adds-a-field-straight-in-the-draft-and-a-commenters-bracket-goes-nowhere · agreed · not run · screen not run, api not run, stored not run
 - proof.tp-an-editor-beside-the-chat-gets-what-an-editor-may-use · agreed · not run · screen not run, stored not run

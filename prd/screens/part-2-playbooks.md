@@ -412,6 +412,7 @@ repeated under each one (LB-291).
 | screen.template-comments.thread-resolve | Resolve thread | [answers/legal-template-comment-resolve.md](../answers/legal-template-comment-resolve.md) |
 | screen.template-delete-dialog.delete | Delete, shown as dangerous | [answers/legal-template-delete.md](../answers/legal-template-delete.md) |
 | screen.template-page.archive | Archive | [answers/legal-template-archive.md](../answers/legal-template-archive.md) |
+| screen.template-page.beside-name | the template's name, typed over where it is written (Rename, its tooltip; Name, its label) | [answers/legal-template-update.md](../answers/legal-template-update.md) |
 | screen.template-page.create-draft | Create Draft | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
 | screen.template-page.detail-jurisdiction-option | a jurisdiction or a region, with its flag | [answers/legal-template-set-detail.md](../answers/legal-template-set-detail.md) |
 | screen.template-page.detail-language-option | a language | [answers/legal-template-set-detail.md](../answers/legal-template-set-detail.md) |

@@ -15,6 +15,7 @@ import EmptyState from '@/clavia/shared/EmptyState'
 import { PageContext, usePage, type PageCtx, type SideTab } from '@/clavia/templates/page/context'
 import PageHeader from '@/clavia/templates/page/header/PageHeader'
 import BesideActions from '@/clavia/templates/page/header/BesideActions'
+import BesideName from '@/clavia/templates/page/header/BesideName'
 import { useBesideChat } from '@/clavia/templates/chat/beside'
 import { BackButton, CloseButton } from '@/clavia/templates/page/header/HeadButtons'
 import SidePanel from '@/clavia/templates/page/SidePanel'
@@ -209,6 +210,7 @@ export default function PageShell(props: { templateId?: string } = {}) {
         // beside a chat the panel (area F) is the card, with the one header: its mark, name, full screen and ×, and the
         // page's version picker, Comments and Publish drawn into it (BesideActions); the page draws no header row
         <div className="tpl-beside-page" data-kind="template">
+          <BesideName />
           <BesideActions />
           <VersionBand />
           <div className="artifact-shell">{page}</div>

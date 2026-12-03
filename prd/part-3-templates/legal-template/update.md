@@ -6,7 +6,7 @@ verb: update
 title: Type into a template's wording, or rename it
 feature: feat.template-page.scope.wording
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
-started_from: [screen.template-page.wording, screen.template-page.title, screen.template-page.rename]
+started_from: [screen.template-page.wording, screen.template-page.title, screen.template-page.rename, screen.template-page.beside-name]
 started_by: []
 touches: [legal-template-suggestion.l.template, legal-template-comment.l.template]
 writes_fields: [legal-template.f.blocks, legal-template.f.title, legal-template.f.last-updated, legal-template-suggestion.f.text-changed-since]
@@ -35,7 +35,8 @@ There is no Open in Word and no Word mode: a template is changed only in Clavia
 Editors type straight into it (dec.2026-11-27.editors-edit-the-draft-directly); there is no Save button,
 and each change saves a moment after typing stops, into the draft
 (legal-template.r.every-change-goes-into-the-draft). Typing in the title renames the template, as Name ▾
-→ Rename does. A Commenter and everyone else read only. Typing a name in brackets makes a placeholder
+→ Rename does, and as typing over the name in the header of the template beside its conversation
+does (screen.template-page.beside-name). A Commenter and everyone else read only. Typing a name in brackets makes a placeholder
 (legal-template-field.add). The editor has no Track changes, for anyone: every change typed here goes
 straight into the draft (legal-template.update.r.no-track-changes-in-the-clavia-editor, dec.2026-12-02.no-track-changes-in-the-clavia-editor).
 Nothing of it is built (`ours: no-code-yet`).
@@ -366,6 +367,26 @@ sources:
   - pm:answers.md "the old name comes back and nothing is saved"
 ```
 
+#### legal-template.update.r.switching-window-keeps-the-name · A switch to another window leaves the name as it was
+**While** the name in the header of the template beside its conversation is being typed and the person switches to another window, so the field loses the focus without a press on the page, **the system shall** leave the name as it was and save nothing, and the words already typed **shall** be in the field again when the person comes back.
+
+```rule
+id: legal-template.update.r.switching-window-keeps-the-name
+ears: complex
+uses: [legal-template.f.title, legal-template.c.may-change]
+cases: []
+states: [legal-template.s.draft, legal-template.s.published]
+level: edge
+status: decided
+decision: dec.2026-12-02.switching-window-leaves-the-name-as-it-was
+questions: []
+examples: [legal-template.update.x.grace-switches-window-mid-name]
+sources:
+  - pm:request-2026-12-02-template-beside-chat-rename-answers.md "leave the name as it was and save nothing, as the playbook's name field does"
+```
+
+A press on the page settles the field (screen.template-page.beside-name); a switch to another window is no press, so the name stays unsaved and the typing is not thrown away. The playbook's name field beside its chat already reads the focus the same way.
+
 #### legal-template.update.r.two-people-in-one-paragraph · Two people typing in one paragraph
 **When** two people's saves of the same paragraph, both typed in Clavia, arrive one after the other, **the system shall** keep each paragraph's own last save, show it to the other at once, and save the other paragraphs of each person as they are.
 
@@ -573,6 +594,20 @@ proof: none
 ```
 
 ```example
+id: legal-template.update.x.grace-switches-window-mid-name
+rules: [legal-template.update.r.switching-window-keeps-the-name]
+case: changed-while-open
+states: [legal-template.s.draft]
+given:
+  - Grace owns the Draft "SoW (US)" and its page is open beside its conversation
+when: she types "SoW (US, resellers)" over the name in the header and, before pressing Enter, switches to another window and comes back
+then:
+  - the field still reads "SoW (US, resellers)", nothing was saved and no message shows
+  - read back: she presses Enter; the name is saved and the message says "Renamed"
+proof: none
+```
+
+```example
 id: legal-template.update.x.grace-and-roger-in-clause-7
 rules: [legal-template.update.r.two-people-in-one-paragraph]
 case: same-time
@@ -676,6 +711,8 @@ proof: none
 |---|---|---|---|---|---|
 | legal-template.update.t.renamed | screen.template-page.rename | Renamed | the draft's name changes; a template that is not Published has its new name checked at Publish (legal-template.update.r.when-a-new-name-is-checked), and a Published template's new name waits for its next Publish (legal-template.update.r.renaming-a-published-template) | legal-template.update.r.typing-in-the-title-renames | n/a: no code yet |
 | legal-template.update.t.name-exists | screen.template-page.rename | A template with that name already exists. | a Published template renamed to another Published template's name keeps its old name | legal-template.update.r.renaming-a-published-template | n/a: no code yet |
+| legal-template.update.t.renamed-beside-the-chat | screen.template-page.beside-name | Renamed | the same rename as legal-template.update.t.renamed, typed over the name in the header of the template beside its conversation | legal-template.update.r.typing-in-the-title-renames | n/a: no code yet |
+| legal-template.update.t.name-exists-beside-the-chat | screen.template-page.beside-name | A template with that name already exists. | as legal-template.update.t.name-exists: the template keeps its old name, and the header shows it again | legal-template.update.r.renaming-a-published-template | n/a: no code yet |
 
 ## 8. Open questions
 

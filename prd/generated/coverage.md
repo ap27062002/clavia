@@ -9,16 +9,16 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 43. Actions: 407. Rules: 3727 (conflict 5, decided 3012, removed 303, today 205, unknown 202). Ripple rows: 395. Part-way rows: 97. Questions: 1789.
+Things: 43. Actions: 407. Rules: 3728 (conflict 5, decided 3013, removed 303, today 205, unknown 202). Ripple rows: 395. Part-way rows: 97. Questions: 1790.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 32 |
-| part-1-chat | 568 | 76 | 354 |
+| part-1-chat | 568 | 76 | 355 |
 | part-2-playbooks | 196 | 7 | 96 |
-| part-3-templates | 521 | 2 | 140 |
+| part-3-templates | 522 | 2 | 140 |
 | part-4-requests | 854 | 66 | 640 |
 | part-6-vault | 236 | 14 | 145 |
 | part-7-contracts | 60 | 18 | 48 |
@@ -98,7 +98,7 @@ Things: 43. Actions: 407. Rules: 3727 (conflict 5, decided 3012, removed 303, to
 | part-1-chat/chat-thread/summarise-every-open-request.md | 7 | 1 | 5 |
 | part-1-chat/chat-thread/tag-in-an-ask.md | 8 | 0 | 0 |
 | part-1-chat/chat-thread/take-a-correction.md | 2 | 0 | 0 |
-| part-1-chat/chat-thread/template-thread.md | 5 | 0 | 4 |
+| part-1-chat/chat-thread/template-thread.md | 5 | 0 | 5 |
 | part-1-chat/chat-thread/translate-a-template.md | 6 | 1 | 4 |
 | part-1-chat/chat-thread/unlock-a-locked-file.md | 11 | 0 | 7 |
 | part-1-chat/chat-thread/update-a-request-from-chat.md | 9 | 3 | 6 |
@@ -208,7 +208,7 @@ Things: 43. Actions: 407. Rules: 3727 (conflict 5, decided 3012, removed 303, to
 | part-3-templates/legal-template/start-reworking-with-chat.md | 10 | 0 | 1 |
 | part-3-templates/legal-template/start-uploading.md | 9 | 0 | 0 |
 | part-3-templates/legal-template/take-a-new-version-from-a-file.md | 12 | 0 | 5 |
-| part-3-templates/legal-template/update.md | 19 | 0 | 7 |
+| part-3-templates/legal-template/update.md | 20 | 0 | 7 |
 | part-3-templates/legal-template/upload-build-and-reply.md | 6 | 0 | 0 |
 | part-3-templates/legal-template/upload-group-and-name.md | 8 | 0 | 2 |
 | part-3-templates/legal-template/upload-read-template-files.md | 6 | 0 | 0 |

@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-3-temp
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`), Requester (`actor.requester`).
-- **Started from:** "Rename" on One template's page (ours: Name ▾, first; Enter keeps, Escape puts the old name back); "the template's name, as the title of the document" on One template's page (ours: the top of the wording; Enter moves to the first paragraph); "the wording, laid out as its .docx file; its editor has no Track changes button (legal-template.update.r.no-track-changes-in-the-clavia-editor)" on One template's page (ours: the middle of the page, page by page).
-- **Where the code starts it:** `screen.template-page.wording`, `screen.template-page.title`, `screen.template-page.rename`.
-- **Its own rules:** 19 (14 decided, 5 removed).
+- **Started from:** "the template's name, typed over where it is written (Rename, its tooltip; Name, its label)" on One template's page (ours: the header of the template beside its conversation, after the template's mark, in Name ▾'s place on the full page; a press puts the caret in it, Enter or a press elsewhere keeps the name and says Renamed (legal-template.update.t.renamed), Escape puts the old name back, and an emptied name puts the old one back (legal-template.update.r.a-blank-name-puts-the-old-one-back); on full screen the name is a menu, and its Rename hands back to the same name to type over; plain text for anyone who may not change the draft, on an Archived template and while an older version is on show (legal-template.update.r.read-only-takes-no-typing)); "Rename" on One template's page (ours: Name ▾, first; Enter keeps, Escape puts the old name back); "the template's name, as the title of the document" on One template's page (ours: the top of the wording; Enter moves to the first paragraph); "the wording, laid out as its .docx file; its editor has no Track changes button (legal-template.update.r.no-track-changes-in-the-clavia-editor)" on One template's page (ours: the middle of the page, page by page).
+- **Where the code starts it:** `screen.template-page.wording`, `screen.template-page.title`, `screen.template-page.rename`, `screen.template-page.beside-name`.
+- **Its own rules:** 20 (15 decided, 5 removed).
 - **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
 - **At a glance:** legal-template-comment.l.template → keep; legal-template-suggestion.l.template → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -31,7 +31,8 @@ There is no Open in Word and no Word mode: a template is changed only in Clavia
 Editors type straight into it (dec.2026-11-27.editors-edit-the-draft-directly); there is no Save button,
 and each change saves a moment after typing stops, into the draft
 (legal-template.r.every-change-goes-into-the-draft). Typing in the title renames the template, as Name ▾
-→ Rename does. A Commenter and everyone else read only. Typing a name in brackets makes a placeholder
+→ Rename does, and as typing over the name in the header of the template beside its conversation
+does (screen.template-page.beside-name). A Commenter and everyone else read only. Typing a name in brackets makes a placeholder
 (legal-template-field.add). The editor has no Track changes, for anyone: every change typed here goes
 straight into the draft (legal-template.update.r.no-track-changes-in-the-clavia-editor, dec.2026-12-02.no-track-changes-in-the-clavia-editor).
 Nothing of it is built (`ours: no-code-yet`).
@@ -140,6 +141,12 @@ Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: there is
 - Example legal-template.update.x.grace-empties-the-name: Given Grace owns "SoW (US)". When she clears the title and clicks into clause 1. Then the title reads "SoW (US)" again and nothing is saved.
 - Example legal-template.update.x.grace-renames-from-name-menu: Given Grace owns the Draft "Mutual NDA"; "Mutual NDA (UK)" is Published. When Grace picks Name ▾ → Rename, types "Mutual NDA (UK)" and presses Enter. Then the message says "Renamed"; nothing is refused, since a draft may hold any name; read back: Grace reloads the list; the row reads "Mutual NDA (UK)", and only Publish will refuse the name.
 
+#### legal-template.update.r.switching-window-keeps-the-name · A switch to another window leaves the name as it was
+**While** the name in the header of the template beside its conversation is being typed and the person switches to another window, so the field loses the focus without a press on the page, **the system shall** leave the name as it was and save nothing, and the words already typed **shall** be in the field again when the person comes back.
+- Status: decided.
+- Uses the test [legal-template.c.may-change](../part-3-templates/legal-template/00-about.md) (may change the draft directly): the person owns the template, is a Legal Admin, or is on its share list as Editor (in chat share, Admin or Contributor), and the template is not read only (legal-template.c.is-read-only). Then their typing, renames, field changes, details and Clavia's changes on their ask go straight into the draft, in Clavia only (legal-template.r.wording-changes-in-clavia-only, dec.2026-12-03.templates-have-no-open-in-word). Since 27 Nov an Editor changes the draft directly, like the owner and Legal Admins (dec.2026-11-27.editors-edit-the-draft-directly)
+- Example legal-template.update.x.grace-switches-window-mid-name: Given Grace owns the Draft "SoW (US)" and its page is open beside its conversation. When she types "SoW (US, resellers)" over the name in the header and, before pressing Enter, switches to another window and comes back. Then the field still reads "SoW (US, resellers)", nothing was saved and no message shows; read back: she presses Enter; the name is saved and the message says "Renamed".
+
 #### legal-template.update.r.two-people-in-one-paragraph · Two people typing in one paragraph
 **When** two people's saves of the same paragraph, both typed in Clavia, arrive one after the other, **the system shall** keep each paragraph's own last save, show it to the other at once, and save the other paragraphs of each person as they are.
 - Status: decided; answered: q.legal-template-update-same-time.
@@ -201,6 +208,8 @@ None: no history rule names this action.
 
 - screen.template-page.rename shows: Renamed. What really happens: the draft's name changes; a template that is not Published has its new name checked at Publish (legal-template.update.r.when-a-new-name-is-checked), and a Published template's new name waits for its next Publish (legal-template.update.r.renaming-a-published-template) (rule [legal-template.update.r.typing-in-the-title-renames](../part-3-templates/legal-template/update.md)).
 - screen.template-page.rename shows: A template with that name already exists.. What really happens: a Published template renamed to another Published template's name keeps its old name (rule [legal-template.update.r.renaming-a-published-template](../part-3-templates/legal-template/update.md)).
+- screen.template-page.beside-name shows: Renamed. What really happens: the same rename as legal-template.update.t.renamed, typed over the name in the header of the template beside its conversation (rule [legal-template.update.r.typing-in-the-title-renames](../part-3-templates/legal-template/update.md)).
+- screen.template-page.beside-name shows: A template with that name already exists.. What really happens: as legal-template.update.t.name-exists: the template keeps its old name, and the header shows it again (rule [legal-template.update.r.renaming-a-published-template](../part-3-templates/legal-template/update.md)).
 
 ## 9. Rules on other pages that decide part of this
 
