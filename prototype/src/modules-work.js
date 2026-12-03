@@ -3097,10 +3097,18 @@ function intakePage(r, opts = {}) {
     page.replaceChildren(...v.blocks.map(b => h({ h1: 'h1', h2: 'h2' }[b.t] || 'p', { class: ({ h1: 'doc-h1', h2: 'doc-h2' }[b.t] || 'doc-p') + ' rqp-rl', html: b.v })));
     cmpAt = 0;
   };
+  /* the document is the editor (editor.js) wherever a version is kept as blocks: the latest is edited
+     there, older ones read in it, and what is changed is saved back into the version */
+  let edApi = null, edLogged = false;
+  const dropEditor = () => {
+    if (edApi) { edApi.close(); edApi = null; }
+    scroll.querySelector('.rqp-ed')?.remove(); scroll.classList.remove('is-editor'); page.hidden = false;
+  };
   const paintDoc = () => {
     if (!docs.length) return;
     verBtn.hidden = false; cmpBar.hidden = true; page.classList.remove('is-working', 'is-wc'); scroll.classList.remove('is-working', 'is-wc');
     const d = docs[di], v = d.versions[vi];
+    dropEditor();
     paintCmtN?.();
     /* two controls: which document, and which version of it */
     docBtn.dataset.tip = titleOf(d);
@@ -3123,6 +3131,21 @@ function intakePage(r, opts = {}) {
       page.replaceChildren(h('div', { class: 'rqp-nopv' }, mxTile('file', mxExt(v.file)), h('b', {}, v.file), h('span', {}, 'There is no preview for this kind of file. Download it to read it.')));
     } else if (v.cmp) {
       paintComparison(v);
+    } else if (typeof edMount === 'function' && v.blocks) {
+      const live = vi === latestIn(d);
+      const cmSeed = (typeof mxWComments === 'function' ? mxWComments(r) : []).filter(c => c.doc === d.id).map(c => ({
+        by: c.by, at: Date.parse(c.when) || Date.now(), text: c.text, quote: c.quote || '', to: c.to || '', assignee: c.assignee || '', done: c.status === 'closed',
+        other: c.v !== vi + 1, onV: 'v' + c.v, replies: (c.thread || []).filter(x => !x.sys).map(x => ({ by: x.who, at: Date.parse(x.when) || Date.now(), text: x.text })) }));
+      const lbctx = { blocks: () => v.blocks, goTo: (t) => edApi && edApi.goTo(t), apply: (head, text) => edApi && edApi.redline(head, text),
+        undo: (id) => edApi && edApi.undoRedline(id), comment: (head) => edApi && edApi.comment(head), selection: () => edApi && edApi.selection() };
+      const em = edMount({ title: titleOf(d), agreement: r.template, comments: cmSeed, blocks: v.blocks, mode: live ? 'reviewing' : 'viewing', panes: [{ name: 'Legal Brain', build: (close) => rqLegalPane(r, close, lbctx) }],
+        ask: (text, where) => { mxLog(r, { ev: 'event', what: `asked Clavia about ${where} of ${titleOf(d)}: ${text}` }); pbToast('Sent to Clavia'); },
+        onChange: live ? (blocks) => {
+          v.blocks = blocks; v.edited = { by: USER.name, when: mxNow() };
+          if (!edLogged) { edLogged = true; mxLog(r, { ev: 'version', what: `edited v${vi + 1} of ${titleOf(d)}`, ref: { doc: d.id, v: vi + 1 } }); }
+          r.updated = mxNow(); save();
+        } : null });
+      edApi = em.api; page.hidden = true; scroll.classList.add('is-editor'); scroll.append(em.el);
     } else {
       page.classList.remove('rqp-html');
       page.replaceChildren(...(v.blocks || []).map(b => h({ h1: 'h1', h2: 'h2', p: 'p', meta: 'p' }[b.t] || 'p', { class: { h1: 'doc-h1', h2: 'doc-h2', p: 'doc-p', meta: 'doc-meta rqp-meta-line' }[b.t] || 'doc-p', html: b.v })));
@@ -4040,10 +4063,8 @@ function intakePage(r, opts = {}) {
         h('div', { class: 'rqp-bar-l' }, h('button', { class: 'rqp-back rqp-back--ic', type: 'button', 'data-tip': 'Back to the request', 'aria-label': 'Back to the request', onclick: () => showPanel(false) },
           h('span', { html: ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>', 15) })), docBtn, verBtn),
         h('div', { class: 'rqp-bar-r' },
-          cmtBtn,
-          tool('Download', h('span', { html: ICON('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17v1.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V17"/>') }), () => { giveFile(); pbToast('Downloading'); }, 'rqp-tool--icon'),
+          tool('Export', h('span', { html: ICON('<path d="M12 15V4M7.5 8.500 12 4l4.500 4.500"/><path d="M4.500 17v1.500A1.500 1.500 0 0 0 6 20h12a1.500 1.500 0 0 0 1.500-1.500V17"/>') }), () => { if (edApi) edApi.openExport(); else { giveFile(); pbToast('Exported'); } }, 'rqp-tool--word rqp-tool--export'),
           tool('Email with Outlook', h('img', { src: 'assets/brand/outlook.svg', alt: '' }), emailDoc, 'rqp-tool--icon'),
-          tool('Open in Word', h('img', { src: 'assets/brand/word.svg', alt: '' }), giveFile, 'rqp-tool--word'),
           /* the document folds away, and the request takes the whole page */
           h('button', { class: 'rqp-fold', type: 'button', 'aria-label': 'Close the document', 'data-tip': 'Close',
             html: ICON('<path d="M6 6l12 12M18 6 6 18"/>', 16),
@@ -4379,3 +4400,9 @@ function projectChat(p, c) {
           : 'This project has nothing attached yet. Add a vault or a playbook to it, and I will answer from what they hold.') },
     ] });
 }
+
+
+/* ── Legal Brain, as an add-in beside the document ───────────────
+   Opened from its icon on the editor's rail, like a Word add-in's pane. Two tabs:
+   the playbooks (the one this request is read against first, any other
+   one can be switched to) and Ask Clavia about the request. */

@@ -516,3 +516,11 @@
    widens as you walk into it reads as a different window */
 .pe-card.is-sharing { max-height: min(84vh, 620px); }
 .pe-card.is-sharing .pe-sh-screen { min-height: 352px; }
+
+/* the clause variant of the prompt editor: which agreement type it belongs to */
+.pe-typel { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; color: var(--text-soft); font-size: var(--font-size-sm); }
+.pe-combo { position: relative; }
+.pe-type { width: 100%; box-sizing: border-box; height: 36px; padding: 0 10px; border: .5px solid var(--line-field); border-radius: var(--radius); background: var(--surface); font: inherit; font-size: var(--font-size-md); color: var(--text); }
+.pe-type:focus { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: -1px; }
+.pe-ac { z-index: calc(var(--z-dialog) + 6); }
+.pe-ai[hidden] { display: none; }

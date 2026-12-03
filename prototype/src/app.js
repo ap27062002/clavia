@@ -1983,6 +1983,8 @@ function clearArtifactHash() {
   location.hash = state.view || 'artifacts';
 }
 function openByHash(hash) {
+  /* the in-house editor, on its own */
+  if (hash === 'editor' && typeof edOpen === 'function') { if (!ED) edOpen(); return true; }
   /* a connector's own page: the link an admin is sent */
   if (/^connect\/(snowflake|bigquery)$/.test(hash)) {
     if (!state.view || state.view === 'thread') go('home');

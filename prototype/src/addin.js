@@ -907,14 +907,22 @@ function adRungSource(a, m, topic) {
   };
 }
 
+/* the document is the editor (editor.js); the playbook panel sits beside it */
 function renderRdoc(a) {
   const wrap = h('div', { class: 'jv ad' });
   const page = h('div', { class: 'doc-page' });
-  const scroll = h('div', { class: 'doc-scroll ad-doc' }, page);
+  const edit = typeof edEmbed === 'function' ? edEmbed(a) : null;
+  const scroll = edit ? edit.api.scroll : h('div', { class: 'doc-scroll ad-doc' }, page);
   const panel = h('div', { class: 'jv-panel ad-panel' });
   wrap.append(scroll, panel);
+  /* in the editor the add-in sits under its tabs and toolbar, beside the page, as in Word */
+  const outer = edit ? h('div', { class: 'ed-host' }, edit.api.head, h('div', { class: 'ed-main' }, wrap, edit.api.rail)) : null;
+  if (edit) new MutationObserver(() => edit.api.syncRail()).observe(wrap, { attributes: true, attributeFilter: ['class'] });
+  if (edit) edit.api.addin({ name: 'Legal Brain', isOpen: () => !wrap.classList.contains('is-shut'),
+    set: (open) => wrap.classList.toggle('is-shut', !open) });
 
   const paintDoc = () => {
+    if (edit) { edit.api.reload(edFromRdoc(a)); return; }
     page.replaceChildren(...a.versions[0].blocks.map(b => {
       const tag = { h1: 'h1', h2: 'h2', meta: 'p', quote: 'blockquote', ul: 'ul', p: 'p' }[b.t] || 'p';
       const cls = { h1: 'doc-h1', h2: 'doc-h2', meta: 'doc-meta', quote: 'doc-quote',
@@ -933,6 +941,7 @@ function renderRdoc(a) {
   /* the panel and the page are one screen: a position you open takes
      you to the clause it is about */
   const goTo = (head) => {
+    if (edit) return edit.api.goTo(head);
     const hit = [...page.querySelectorAll('.doc-h2')]
       .find(x => x.textContent.trim().toLowerCase() === String(head || '').trim().toLowerCase());
     if (!hit) return;
@@ -943,6 +952,11 @@ function renderRdoc(a) {
 
   let q = '', openRow = null;
   const fold = adFold(wrap);
+  /* in the editor the panel is closed with an X; the rail's Legal Brain icon brings it back */
+  if (edit) {
+    fold.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
+    fold.dataset.tip = 'Close'; fold.setAttribute('aria-label', 'Close the panel');
+  }
   const n = (k) => a.marks.filter(m => m.dot === k).length;
   /* ── the reason, as one paragraph ─────────────────────────
      It was a table: the three positions, then the wording that went
@@ -1202,7 +1216,7 @@ function renderRdoc(a) {
 
   paintDoc();
   paint();
-  return { body: wrap, where: () => 'the document' };
+  return { body: outer || wrap, where: () => 'the document' };
 }
 
 /* ══════════════ TWO VERSIONS, IN THE SAME PANEL ══════════════

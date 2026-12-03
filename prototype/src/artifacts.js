@@ -411,12 +411,18 @@ const DOC = defineArtifact({
 
 function renderDoc(a) {
   const blocks = bodyOf(a, 'blocks');
-  const page = h('div', { class: 'doc-page' });
-  const scroll = h('div', { class: 'doc-scroll' }, page);
+  /* a draft made from a template (it carries fields) opens in the editor; every other document is as it was */
+  const useEd = !!(a.fields && a.fields.length) && typeof edOpen === 'function' && typeof edFromBlocks === 'function';
+  const lastV = (a.vi ?? a.versions.length - 1) === a.versions.length - 1;
+  const edit = useEd ? edOpen({ ...edFromBlocks(blocks, { title: a.name || a.title || 'Document', meta: true }), host: true, mode: lastV ? 'editing' : 'viewing',
+    ask: typeof sendComment === 'function' ? (text, where) => sendComment(a, where, text) : null,
+    onChange: (nb) => { blocks.splice(0, blocks.length, ...nb); } }) : null;
+  const page = edit ? edit.page : h('div', { class: 'doc-page' });
+  const scroll = edit ? h('div', { class: 'ed-host ed-draft' }, edit.head, h('div', { class: 'ed-main' }, edit.scroll, edit.rail)) : h('div', { class: 'doc-scroll' }, page);
 
   /* which section the reader is in, so a comment can name it */
   let here = 'the document';
-  page.addEventListener('click', (e) => {
+  if (!edit) page.addEventListener('click', (e) => {
     const b = e.target.closest('.doc-h2, .doc-h1, .doc-p, .doc-ul, .doc-quote');
     if (!b) return;
     let n = b, label = null;
@@ -448,6 +454,7 @@ function renderDoc(a) {
   };
 
   const paint = () => {
+    if (edit) return;
     page.replaceChildren(...blocks.map(blockEl));
     page.dataset.readonly = String((a.vi ?? a.versions.length - 1) !== a.versions.length - 1);
     /* ── where each change came from ──────────────────────────
@@ -511,6 +518,7 @@ function renderDoc(a) {
      changing a span, the block it sits in is read back the same way a
      keystroke in the page reads it back */
   const syncBlock = (el) => {
+    if (edit) { edit.touch(); return; }
     const b = el.closest('.doc-p, .doc-h1, .doc-h2, .doc-quote, .doc-ul');
     if (!b) return;
     const i = [...page.children].indexOf(b);
@@ -555,7 +563,21 @@ function renderDoc(a) {
     boxes.push(box);
   }
 
-  const wrap = h('div', { class: 'doc-fl' }, pane, scroll);
+  /* in the editor the fields sit below its header, beside the page, as an add-in pane does */
+  if (edit) {
+    /* a left add-in: its own icon on a rail down the left, the pane opens beside it and can be put away */
+    const main = scroll.querySelector('.ed-main');
+    const tog = h('button', { class: 'ed-fhang', type: 'button', hidden: false, 'data-tip': 'Fields', 'aria-label': 'Fields', 'aria-expanded': 'true',
+      html: '<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 4.500h7M5.500 8h7M5.500 11.500h7"/><circle cx="3" cy="4.500" r=".6" fill="currentColor"/><circle cx="3" cy="8" r=".6" fill="currentColor"/><circle cx="3" cy="11.500" r=".6" fill="currentColor"/></svg>' });
+    const shut = (open) => { pane.hidden = !open; tog.hidden = open; tog.setAttribute('aria-expanded', String(open)); };
+    tog.addEventListener('mousedown', (e) => e.preventDefault());
+    tog.addEventListener('click', () => shut(pane.hidden));
+    const x = h('button', { class: 'ff-x', type: 'button', 'aria-label': 'Close fields', title: 'Close',
+      html: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3.500 3.500l9 9M12.500 3.500l-9 9"/></svg>', onclick: () => shut(false) });
+    pane.firstChild.append(x);
+    main.prepend(pane); main.append(tog); tog.hidden = true;
+  }
+  const wrap = h('div', { class: 'doc-fl' }, ...(edit ? [scroll] : [pane, scroll]));
   requestAnimationFrame(fitAll);
   if (typeof ResizeObserver === 'function') new ResizeObserver(fitAll).observe(wrap);
   return { body: wrap, where: () => here };
@@ -2694,6 +2716,7 @@ function selectionToolbar(root) {
       if (!sel || sel.isCollapsed) return hide();
       const node = sel.anchorNode;
       if (!node || !root.contains(node)) return hide();
+      if (node.parentElement?.closest('.ed-page')) return hide();   // the editor has its own strip
       if (!node.parentElement?.closest('[contenteditable]')) return hide();
       const range = sel.getRangeAt(0);
       if (!range.toString().trim()) return hide();
