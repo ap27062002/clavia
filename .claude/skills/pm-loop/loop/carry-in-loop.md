@@ -18,16 +18,14 @@ In three sentences:
 
 | step | what it does |
 |---|---|
-| `checkout` | records the checkout |
-| `start` | `carry_in_loop.py start`: the batch and its brief, or why the run ends |
-| `carry` | the agent turn (`carry.md`) |
-| `finish` | `carry_in_loop.py finish`: `carry_in.py check`, `build.py`, `check.py --changed-since origin/main`, and the pull request text |
-| `pr_branch`, `create_pr` | one pull request when any answer was carried in or sent back; its text lists the book check's blocking lines for the reviewer |
-| `ticket_comment` | the counts, on the ticket that started the run |
+| `start` | checks out main's tip, then `carry_in_loop.py start`: up to 5 answers and their brief, or why the run ends. It asks GitHub for open `carry-in/` pull requests and fails when it cannot ask |
+| `carry` | the agent turn (`carry.md`), 45 minutes at most |
+| `finish` | `carry_in_loop.py finish`: `carry_in.py check` on the batch `start` wrote, `build.py`, `check.py --changed-since origin/main`, and the pull request text. A crash fails the run |
+| `pr_branch`, `create_pr` | one pull request; a draft when the book check blocks on the pages it changes, since the app's PR check would refuse it |
 
-Its merged pull request moves each question from answered to verified (skills/LINE.md, "Question
-states"). It never merges and never moves a ticket: AI Factory moves the ticket that started it. A run that stops leaves the answers saved on main, so
-the next run picks them up again.
+Only one run at a time (`overlapPolicy: SKIP`, `maxActiveRuns: 1`). A run that stops leaves the
+answers saved on main, so the next run picks them up again. A draft pull request stays open until a
+person fixes or closes it, and every run waits on it until then.
 
 ## Measured
 
@@ -39,7 +37,8 @@ answers. No run on AI Factory has happened yet.
 
 These need the owner's AI Factory login once. After that a ticket starts each run, with no login:
 1. Make a loop named `carry-in-loop` on the app's repo on AI Factory.
-2. Copy this folder, put the loop id in `loop.json` `id`, and fill every `<...>` value.
+2. Copy this folder, put the loop id in `loop.json` `id`, and fill every `<...>` value. Name it
+   `<app>-carry-in-loop`: AI Factory keys loops by name, so two apps may not share one.
 3. `UA_AT=<your _at cookie> python3 loops/scripts/factory.py push <that folder> --validate-only`,
    then without `--validate-only`.
 4. The router owner sends "Carry in PM answers" tickets of the app's board to this loop.

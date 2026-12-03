@@ -13,7 +13,7 @@ DO:
 4. Run every command in the foreground. Wait for it. Never end your turn while a command runs.
 5. Write pages with your file tools, never with a shell heredoc.
 6. Never edit `carry-in.json`, never commit, never push. The next steps do that.
-7. Skip the card's last step, `carry_in.py check`. The next step runs it.
+7. Never run `carry_in.py check`, even where the card says so. The next step runs it.
 8. IF an answer cannot go in (it needs a fact only the PM has): leave its question open and say why in `left`.
 
 ANSWER (only this JSON, these keys, your values; the example is another run's):

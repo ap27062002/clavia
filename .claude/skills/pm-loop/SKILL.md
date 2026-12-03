@@ -281,7 +281,7 @@ real ticket is fixed by hand).
 | `scripts/save_answer.py` | `session` -- saves one answer as a `<book>/data/answers.json` row and prints the next card |
 | `scripts/carry_in.py` | `session` -- starts one background batch, then checks each answer in it was carried in |
 | `agents/carry-in.md` | card for the background run that carries a batch of answers into the book |
-| `scripts/carry_in_loop.py` | carry-in-loop's two script steps: `start` picks up to 10 saved answers on main, `finish` checks them and writes the pull request text |
+| `scripts/carry_in_loop.py` | carry-in-loop's two script steps: `start` picks up to 5 saved answers on main, `finish` checks them and writes the pull request text |
 | `loop/carry-in-loop.md`, `loop/loop.json`, `loop/carry.md` | carry-in-loop on AI Factory: its page, its definition, and its one agent step |
 | `scripts/test_answer_session.py` | 40 questions, old flow against the new one, with planted faults |
 | `scripts/is_ready.py` | `is-ready` -- the 9 ready points, by script where one exists |

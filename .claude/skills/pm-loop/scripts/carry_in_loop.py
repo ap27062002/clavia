@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
 """The two script steps of carry-in-loop, the AI Factory loop that carries saved PM answers into the book.
 
-    python3 carry_in_loop.py start [--size 10]   -> .loop/start.json
-    python3 carry_in_loop.py finish --run <id>   -> .loop/finish.json
+    python3 carry_in_loop.py start [--size 5]   -> .loop/start.json
+    python3 carry_in_loop.py finish             -> .loop/finish.json
 
-Run from the app repo's root. The book and work folders come from product-book.json.
+Run from the app repo's root, on main's tip. The book and work folders come from product-book.json.
 
-`start` takes the saved answers on main that are not in the book yet (`carry_in.py start`). It is
-`ready` only when some wait and no other carry-in pull request is open: a branch `carry-in/*` on
-origin that main does not hold. Otherwise it says why, and the loop ends in about a minute. A run
-that finds nothing to do is not a fault, so a ticket filed early or twice does no harm.
+`start` takes the oldest saved answers on main that are not in the book yet (`carry_in.py start`).
+It is `ready` only when some wait and no carry-in pull request is open. It asks GitHub (`gh pr
+list`) for open pull requests whose branch starts with `carry-in/`. Branches are not enough: a repo
+that squash-merges and keeps merged branches would look busy for ever. When GitHub cannot be
+asked, `start` fails, so two pull requests never carry the same answers.
 
-`finish` runs `carry_in.py check` while the batch is still running, then the book's `build.py` and
-`check.py --changed-since origin/main`. It writes the pull request's title and text, and the ticket
-comment, from those results, so no agent writes them. A blocking line does not stop the pull request:
-a book often has old ones on the pages an answer touches, so the text lists them for the reviewer.
+`finish` runs `carry_in.py check` on the batch `start` wrote, even when the agent already ran it.
+Then it runs the book's `build.py` and `check.py --changed-since origin/main`. A crash of either
+fails the step; a blocking line opens the pull request as a draft, since the app's PR check would
+refuse it. It writes the pull request's title and text, so no agent writes them.
+
+Every fault writes `{"error": ...}` and exits 1, so the loop fails loudly instead of ending as DONE.
 """
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -31,6 +35,11 @@ import settings  # noqa: E402
 
 BOOK_SCRIPTS = os.path.join(HERE, "..", "..", "write-prd", "book", "scripts")
 BRANCH = "carry-in/"
+OUT = ".loop"
+
+
+class Fault(Exception):
+    pass
 
 
 def folders():
@@ -39,46 +48,66 @@ def folders():
     return book, os.path.join(work, "pm")
 
 
-def git(*args):
-    r = subprocess.run(["git", *args], capture_output=True, text=True)
-    return r.returncode, r.stdout.strip()
+def repo_name():
+    """owner/name of origin, from its URL (https or ssh)."""
+    url = subprocess.run(["git", "config", "remote.origin.url"], capture_output=True, text=True).stdout.strip()
+    m = re.search(r"github\.com[:/]([^/]+/[^/]+?)(?:\.git)?$", url)
+    if not m:
+        raise Fault("origin is not a GitHub repo: %r" % url)
+    return m.group(1)
 
 
-def open_carry_in_branches():
-    """carry-in/* branches on origin whose last commit main does not hold yet."""
-    code, out = git("ls-remote", "--heads", "origin", BRANCH + "*")
-    if code != 0:
-        return []
-    left = []
-    for line in out.splitlines():
-        sha, ref = line.split("\t")
-        name = ref[len("refs/heads/"):]
-        git("fetch", "-q", "origin", name)
-        if git("merge-base", "--is-ancestor", sha, "origin/main")[0] != 0:
-            left.append(name)
-    return left
+def open_carry_in_prs():
+    """Open pull requests whose branch starts with carry-in/. Fails closed: no answer means a fault."""
+    r = subprocess.run(["gh", "pr", "list", "-R", repo_name(), "--state", "open", "--limit", "200",
+                        "--json", "number,headRefName"], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise Fault("could not list open pull requests: %s" % (r.stderr.strip()[:300] or r.returncode))
+    try:
+        prs = json.loads(r.stdout)
+    except ValueError:
+        raise Fault("gh pr list did not answer JSON: %r" % r.stdout[:200])
+    return ["#%s %s" % (p["number"], p["headRefName"]) for p in prs if p["headRefName"].startswith(BRANCH)]
 
 
 def start(size):
     book, pm = folders()
-    busy = open_carry_in_branches()
+    busy = open_carry_in_prs()
     if busy:
-        return {"ready": False, "why": "another carry-in pull request is open: %s" % ", ".join(busy)}
+        return {"ready": False, "why": "a carry-in pull request is open: %s" % ", ".join(busy)}
     # the oldest `size` answers, or all of them when fewer wait; the rest wait for the next run
     batch = carry_in.start(book, pm, size=size) or carry_in.start(book, pm, size=size, all_=True)
     if not batch:
         return {"ready": False, "why": "no saved answer waits to be carried in"}
-    return {"ready": True, "waiting": len(batch), "brief": carry_in.brief(book, pm, batch)}
+    # the brief's last line tells a session to run `carry_in.py check`; here `finish` runs it
+    brief = "\n".join(ln for ln in carry_in.brief(book, pm, batch).splitlines() if not ln.startswith("When done, run:"))
+    return {"ready": True, "waiting": len(batch), "brief": brief,
+            "running": next_questions.read_state(pm)["running"]}
 
 
-def finish(run):
+def finish():
     book, pm = folders()
+    try:
+        with open(os.path.join(OUT, "start.json")) as fh:
+            started = json.load(fh)
+    except (OSError, ValueError):
+        raise Fault("no .loop/start.json: start did not run")
     state = next_questions.read_state(pm)
-    res = carry_in.check(book, pm) if state["running"] else {"carried": [], "returned": {}, "new_questions": []}
-    subprocess.run([sys.executable, os.path.join(BOOK_SCRIPTS, "build.py"), book], capture_output=True)
-    r = subprocess.run([sys.executable, os.path.join(BOOK_SCRIPTS, "check.py"), book, "--changed-since", "origin/main"],
+    if not state["running"]:
+        # the agent ran `check` itself, or cleared the batch: put back the one `start` wrote
+        state["running"] = started.get("running")
+        next_questions.write_state(pm, state)
+    if not state["running"]:
+        raise Fault("start.json holds no batch")
+    res = carry_in.check(book, pm)
+    b = subprocess.run([sys.executable, os.path.join(BOOK_SCRIPTS, "build.py"), book], capture_output=True, text=True)
+    if b.returncode != 0:
+        raise Fault("build.py failed: %s" % b.stderr.strip()[-300:])
+    c = subprocess.run([sys.executable, os.path.join(BOOK_SCRIPTS, "check.py"), book, "--changed-since", "origin/main"],
                        capture_output=True, text=True)
-    blocking = [ln for ln in r.stdout.splitlines() if " block " in ln and not ln.split(" block ")[1].startswith("0")]
+    blocking = [ln for ln in c.stdout.splitlines() if re.match(r"^\S+ block [1-9]", ln)]
+    if c.returncode not in (0, 1) or (c.returncode == 1 and not blocking):
+        raise Fault("check.py failed: %s" % (c.stderr.strip()[-300:] or c.returncode))
     carried, returned, new = res["carried"], res["returned"], res["new_questions"]
     lines = ["Carries saved PM answers into the book. Made by carry-in-loop.", "",
              "Carried in (%d):" % len(carried)] + ["- %s" % q for q in carried]
@@ -86,29 +115,29 @@ def finish(run):
     lines += ["- %s: %s" % (q, v["reason"]) for q, v in returned.items()]
     lines += ["", "New questions, shown on the dashboard after the merge (%d):" % len(new)] + ["- %s" % q for q in new]
     if blocking:
-        lines += ["", "Book check blocking lines on the pages this changes, old ones too (%d):" % len(blocking)] + ["- %s" % b[:200] for b in blocking]
-    comment = ("Carried in %d answers, sent back %d, found %d new questions. Pull request on branch %s%s."
-               % (len(carried), len(returned), len(new), BRANCH, run))
-    return {"ready_for_pr": bool(carried or returned or new), "carried": len(carried),
-            "returned": len(returned), "new_questions": len(new), "blocking": len(blocking),
-            "title": "Carry in %d PM answers" % len(carried), "body": "\n".join(lines), "comment": comment}
+        lines += ["", "Draft: the book check blocks on the pages this changes, so the app's PR check would refuse it. "
+                  "Fix these lines, then mark it ready (%d):" % len(blocking)] + ["- %s" % x[:200] for x in blocking]
+    title = "Carry in %d PM answers" % len(carried)
+    return {"ready_for_pr": bool(carried or returned or new), "draft": "true" if blocking else "false",
+            "carried": len(carried), "returned": len(returned), "new_questions": len(new), "blocking": len(blocking),
+            "title": ("Draft, book check blocks: " if blocking else "") + title, "body": "\n".join(lines)}
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("step", choices=["start", "finish"])
-    ap.add_argument("--size", type=int, default=10)
-    ap.add_argument("--run", default="", help="the loop run id, for the branch name in the ticket comment")
+    ap.add_argument("--size", type=int, default=5)
     a = ap.parse_args(argv)
+    code = 0
     try:
-        out = start(a.size) if a.step == "start" else finish(a.run)
-    except carry_in.Refused as e:
-        out = {"ready": False, "ready_for_pr": False, "why": str(e)}
-    os.makedirs(".loop", exist_ok=True)
-    with open(os.path.join(".loop", a.step + ".json"), "w") as fh:
+        out = start(a.size) if a.step == "start" else finish()
+    except (Fault, carry_in.Refused) as e:
+        out, code = {"ready": False, "ready_for_pr": False, "error": str(e)}, 1
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, a.step + ".json"), "w") as fh:
         json.dump(out, fh, indent=1)
     print(json.dumps(out, indent=1))
-    return 0
+    return code
 
 
 if __name__ == "__main__":
