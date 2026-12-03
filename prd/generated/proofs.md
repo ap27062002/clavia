@@ -1153,7 +1153,7 @@
 - proof.describe-a-69-character-name-typed-fast · agreed · not run · screen not run
 - proof.describe-a-consultancy-version-asks-about-the-clash-with-clause-7 · agreed · not run · screen not run
 - proof.describe-a-consulting-agreement-is-filed-under-other · agreed · not run · screen not run
-- proof.describe-a-dpa-for-us-sets-processor-and-not-the-united-states · agreed · not run · screen not run
+- proof.describe-a-dpa-for-us-sets-processor-and-not-the-united-states · stale · not run · screen not run
 - proof.describe-a-legal-admin-describes-a-mutual-nda · stale · not run · screen not run, stored not run
 - proof.describe-a-lost-connection-while-it-builds-makes-one-template · stale · not run · screen not run, stored not run
 - proof.describe-a-mutual-nda-from-the-create-page · stale · not run · screen not run, stored not run
@@ -1212,7 +1212,7 @@
 - proof.tec-a-short-form-keeps-liability-ip-data-and-law · agreed · not run · screen not run, stored not run
 - proof.tec-a-stored-chat-whose-read-fails-opens-anyway · agreed · not run · screen not run, stored not run
 - proof.tec-a-template-with-no-conversation-gets-an-empty-chat · agreed · not run · screen not run, stored not run
-- proof.tec-add-a-clause-runs-six-steps-and-moves-no-owner-or-share · agreed · not run · screen not run, stored not run
+- proof.tec-add-a-clause-runs-six-steps-and-moves-no-owner-or-share · stale · not run · screen not run, stored not run
 - proof.tec-an-archived-template-offers-no-edit-with-chat · agreed · not run · screen not run, api not run, stored not run
 - proof.tec-an-editors-ask-changes-the-draft-and-saves-a-version · agreed · not run · screen not run, stored not run
 - proof.tec-an-editors-reply-after-drafting-names-who-publishes · stale · not run · screen not run, stored not run
@@ -1221,7 +1221,7 @@
 - proof.tec-an-unclear-section-is-asked-not-guessed · agreed · not run · screen not run, stored not run
 - proof.tec-change-clauses-asks-scope-and-names-knock-ons · agreed · not run · screen not run, stored not run
 - proof.tec-clavia-never-publishes-shares-or-changes-the-owner · agreed · not run · screen not run, stored not run
-- proof.tec-french-beside-the-english-clause-by-clause · agreed · not run · screen not run
+- proof.tec-french-beside-the-english-clause-by-clause · stale · not run · screen not run
 - proof.tec-in-word-mode-the-chat-adds-a-field-live-into-the-open-word-file · stale · not run · screen not run, stored not run
 - proof.tec-make-a-document-and-an-unrelated-ask-do-nothing · agreed · not run · screen not run, stored not run
 - proof.tec-make-this-work-for-germany-changes-this-one · stale · not run · screen not run, stored not run
@@ -1261,7 +1261,7 @@
 - proof.extract-msas-checks-and-grouping-card · agreed · not run · screen not run, stored not run, run not run
 - proof.extract-msas-draft-read-back · agreed · not run · screen not run, stored not run
 - proof.extract-msas-plan-and-wording-card · stale · not run · screen not run, stored not run
-- proof.extract-msas-skip-builds-what-most-agreed · agreed · not run · screen not run, stored not run
+- proof.extract-msas-skip-builds-what-most-agreed · stale · not run · screen not run, stored not run
 - proof.extract-msas-use-it-anyway-and-said-so · stale · not run · screen not run, stored not run
 - proof.extract-non-legal-is-refused · agreed · not run · screen not run, api not run, stored not run
 - proof.extract-nothing-usable-builds-nothing · agreed · not run · screen not run, stored not run
@@ -1269,7 +1269,7 @@
 - proof.extract-refused-from-the-open-dialog · agreed · not run · screen not run, stored not run
 - proof.extract-renamed-file-and-taken-name · agreed · not run · screen not run, stored not run
 - proof.extract-something-else-followed-or-asked-again · agreed · not run · screen not run, stored not run
-- proof.extract-two-laws-two-templates · agreed · not run · screen not run, stored not run
+- proof.extract-two-laws-two-templates · stale · not run · screen not run, stored not run
 - proof.extract-unreadable-and-lone-amendment-left-out · agreed · not run · screen not run, stored not run
 - proof.journey-ben-extracts-an-msa · stale · not run · screen not run, stored not run
 - proof.tpl-extract-one-signed-contract-makes-one-draft-the-person-owns · agreed · not run · screen not run, stored not run

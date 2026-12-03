@@ -86,7 +86,7 @@ The worked example of case 2 is legal-template.describe-run-the-steps.x.a-poc-ag
 case 16 is legal-template.describe-read-the-ask.x.an-msa-for-germany, a new German MSA made beside the India, US and UK ones; legal-template.start-reworking-with-chat.x.an-msa-for-germany asks
 the same in the UK MSA's own chat and changes that one. Case 7 asked in a
 template's conversation is reworked there (legal-template.rework-change-what-it-says.r.case-precedent-plus-changes). A type Clavia does not know gets its
-points from research and shows them in the plan message (case 2,
+points from research and names them in the reply after drafting (case 2,
 conv.template-drafting.r.type-knowledge-is-worked-examples).
 
 The edge cases, each as the request names it, and the one rule that says what Clavia does:

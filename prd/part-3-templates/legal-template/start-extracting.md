@@ -33,7 +33,7 @@ A Legal user opens New Template → Extract from signed contracts, adds one or m
 (from the computer, the Repository, DocuSign or another connected source), may add a note, and
 presses Continue in Chat. Clavia reads the contracts, checks each is signed by every party and on the
 company's own paper, places amendments with their contracts, and always shows the grouping card
-first, even for one template. For each template it researches, writes the plan message with how many
+first, even for one template. For each template it researches, makes its plan (not posted) with how many
 contracts have each section, and asks what is open: above all, where the signed versions differ,
 which wording to keep ("What most of them agreed" is recommended), and whether to make a new
 template or a new version of one the company keeps. After the blanks card it builds each template as
@@ -41,7 +41,7 @@ a Draft at v1, wording clause by clause by the chosen rule, with signatures, cer
 envelope ids removed, and replies with what it kept where the contracts differed. Nothing of this is
 built (`ours: no-code-yet`).
 
-Shared rules live on `conv.template-drafting`: the steps, the grouping card, the plan message, the
+Shared rules live on `conv.template-drafting`: the steps, the grouping card, the plan (made but not posted), the
 question card's template words, the blanks card and its field groups, the details, the check and the
 reply's ending. Under plan §A Q4(b), "What most of them agreed" here wins over the older chat rule
 that a template from precedents follows the newest one; that rule's page changes in part-1.
@@ -123,7 +123,7 @@ sources:
 ### How Extract thinks
 
 #### legal-template.start-extracting.r.runs-all-six-steps-with-contract-counts · Extract runs all six steps, and its plan counts contracts
-**When** Extract runs, **the system shall** run all six steps of conv.template-drafting.r.every-flow-runs-its-steps, understand, research, plan, decide, draft and check, and its plan also shows how many of the contracts have each section (legal-template.extract-group-and-ask.r.the-plan-counts-contracts-per-section).
+**When** Extract runs, **the system shall** run all six steps of conv.template-drafting.r.every-flow-runs-its-steps, understand, research, plan, decide, draft and check, and its plan also counts how many of the contracts have each section, shown in the reply after drafting (legal-template.extract-group-and-ask.r.the-plan-counts-contracts-per-section).
 
 ```rule
 id: legal-template.start-extracting.r.runs-all-six-steps-with-contract-counts
@@ -132,11 +132,12 @@ uses: [legal-template.f.blocks]
 cases: []
 states: []
 status: decided
-decision: dec.2026-11-26.clavias-template-drafting-is-decided
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
 examples: [legal-template.extract-check-the-contracts.x.four-msas]
 sources:
-  - pm:request-2026-11-26-templates.md "All six; the plan also shows how many contracts have each section"
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "The reply after drafting is the one place the plan's lists appear"
+  - pm:request-2026-11-26-templates.md "how many contracts have each section"
   - pm:request-2026-11-26-templates.md "Confirmed, write as decided"
 ```
 

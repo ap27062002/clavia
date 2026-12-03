@@ -44,13 +44,13 @@ A Legal user (a Legal Admin, Senior or Junior) describes the document they want 
 words, with files, or both. They start from New Template → Describe a template (the Create New
 Template page), by asking for a template in New Chat, or by picking "Turn it into a template" after a
 redline. Clavia runs every step of conv.template-drafting.r.every-flow-runs-its-steps in that chat:
-it works out what is asked; it settles where to look, and reads; it writes the plan as a chat message;
+it works out what is asked; it settles where to look, and reads; it makes its plan, which it does not post, and says in one line what it found;
 it asks what the evidence does not settle, with question cards; it drafts; and it checks the draft. It then makes one template, a Draft at v1 owned by the person, opens it
 beside the chat and replies with what it did. Nothing of this is built (`ours: no-code-yet`).
 
 Every rule shared by Describe, Upload, Extract and Edit with Chat lives once on
 `conv.template-drafting` (the six steps, the cases Clavia works out first, the 13 points, the order of
-sources, never making things up, the plan message, the question card's template words, the check,
+sources, never making things up, the plan it makes but does not post, the question card's template words, the check,
 the reply, suggestions, field groups A, B and C, how details and names are set). This page holds what is
 Describe's own: how it starts, how it reads the ask, what it bases the template on, which questions it
 asks (with the question sets it is given as worked examples), how it names the template, what it does

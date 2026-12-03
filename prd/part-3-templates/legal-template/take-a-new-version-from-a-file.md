@@ -406,7 +406,7 @@ given:
 when: Grace opens New Template → Describe a template, types "A mutual NDA for early partnership talks", presses Send, and picks "A new version of Mutual NDA" on the card
 then:
   - after step 1, before any Basis or Stance card, the card reads "You already keep Mutual NDA. Make a new template, or a new version of Mutual NDA?" with "A new template, alongside it" marked Recommended, since her ask does not say to update Mutual NDA, the same card Upload and Extract ask
-  - no Basis card and no Stance card come; the plan message reads Kept from your templates and Changed for the ask, then the question cards
+  - no Basis card and no Stance card come; Clavia says in one line that it starts from Mutual NDA v4, posts no plan, then asks the question cards; after drafting the reply names what it kept from v4 and what changed
   - the step reads "Saved a new version of Mutual NDA in its draft · 6 fields"; no new template is made
   - read back: after a reload, Mutual NDA's Details read "v5 · v4 published", its Versions list shows v5 marked as made by Clavia, Intake still offers v4, the Templates list holds no second NDA, and Mutual NDA's conversation is still the chat it was made in
 proof: none

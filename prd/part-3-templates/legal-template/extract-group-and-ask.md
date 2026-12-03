@@ -69,7 +69,7 @@ sources:
 ### The plan and the questions
 
 #### legal-template.extract-group-and-ask.r.the-plan-counts-contracts-per-section · The plan says how many contracts have each section
-**When** the grouping is confirmed, **the system shall**, for each template, research market samples and the law of its jurisdiction besides the contracts, write the plan message (conv.template-drafting.r.the-plan-is-a-chat-message), and say for each item how many contracts have it, as its source after the dash (conv.template-drafting.r.the-plan-sources): an In item "— in all 3 contracts" or "— in 2 of 3", and a section in none of them under To decide, offered as **+ Add**, a decision, with what it rests on: "— in none of them; 3 market MSAs read", or "— in none of them; standard drafting, no sample read" if Clavia read no market sample (conv.template-drafting.r.market-wording-only-when-samples-were-read); then ask, each only when it applies and at most four at a time, the wording question, the new-or-version question (legal-template.take-a-new-version-from-a-file) and the shape cards (conv.template-drafting.r.shape-is-asked-only-when-clavia-cannot-tell: language, jurisdiction, clause numbering, schedules).
+**When** the grouping is confirmed, **the system shall**, for each template, research market samples and the law of its jurisdiction besides the contracts, make the plan without posting it (conv.template-drafting.r.the-plan-is-made-but-not-shown), say in one line what it read, and give each item how many contracts have it, as its source, shown after the dash in the reply after drafting (conv.template-drafting.r.the-plan-sources): an In item "— in all 3 contracts" or "— in 2 of 3", and a section in none of them under To decide, offered as **+ Add**, a decision, with what it rests on: "— in none of them; 3 market MSAs read", or "— in none of them; standard drafting, no sample read" if Clavia read no market sample (conv.template-drafting.r.market-wording-only-when-samples-were-read); then ask, each only when it applies and at most four at a time, the wording question, the new-or-version question (legal-template.take-a-new-version-from-a-file) and the shape cards (conv.template-drafting.r.shape-is-asked-only-when-clavia-cannot-tell: language, jurisdiction, clause numbering, schedules).
 
 ```rule
 id: legal-template.extract-group-and-ask.r.the-plan-counts-contracts-per-section
@@ -78,10 +78,11 @@ uses: [legal-template.f.blocks, legal-template.f.jurisdiction]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
 examples: [legal-template.extract-check-the-contracts.x.four-msas]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "This replaces the 26 Nov rule that the plan is a chat message posted before the first question, in Describe, Extract and a change of scope in Edit with Chat alike"
   - pm:request-2026-11-26-templates.md "Its items also say how many contracts have each section:"
   - pm:request-2026-11-26-templates.md "(offered as **+ Add**, a decision). Then, each only when it applies, at most four at a time (shape cards of §B3.4 group 6 included):"
   - pm:request-2026-12-01-templates-plan-status-and-source.md "**Every section has exactly one status:** In · To decide (asked next) · Leaving out (with the reason)."

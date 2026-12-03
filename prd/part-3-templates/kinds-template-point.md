@@ -14,7 +14,7 @@ Whatever the case, Clavia holds an answer to each of these thirteen points befor
 person or from a source the person confirmed (conv.template-drafting.r.settles-every-point-before-drafting).
 Each point's need says when it is asked: **Always** points are asked when they are not clear; **when
 relevant** points only when this case or type needs them; a point that allows **a named default** uses
-it only when Clavia names the default in the plan message. The label column carries the need; the
+it only when the reply after drafting names it (conv.template-drafting.r.settles-every-point-before-drafting). The label column carries the need; the
 second table gives the typical questions.
 
 The list is closed: the request names thirteen points

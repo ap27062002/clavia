@@ -4,7 +4,7 @@
 
 | feature | rules | rules with a proof row | open one-way questions (main) | open one-way questions (edge) | agreed | draft | stale | pass | fail | not run | last run |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| (no feature) | 227 | 2 | 2 | 0 | 13 | 12 | 1 | 0 | 0 | 26 | never |
+| (no feature) | 230 | 2 | 2 | 0 | 13 | 12 | 1 | 0 | 0 | 26 | never |
 | feat.chat-ask | 56 | 38 | 0 | 0 | 10 | 39 | 1 | 0 | 0 | 50 | never |
 | feat.chat-canvas | 68 | 58 | 3 | 2 | 4 | 46 | 0 | 0 | 0 | 50 | never |
 | feat.chat-composer | 39 | 33 | 2 | 0 | 34 | 0 | 16 | 0 | 0 | 50 | never |
@@ -54,9 +54,9 @@
 | feat.review-tables-list | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.settings-app | 46 | 41 | 2 | 2 | 21 | 17 | 0 | 0 | 0 | 38 | never |
 | feat.settings-intake | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
-| feat.template-describe | 61 | 57 | 0 | 0 | 28 | 1 | 11 | 0 | 0 | 40 | never |
-| feat.template-edit-with-chat | 56 | 55 | 0 | 0 | 45 | 2 | 6 | 0 | 0 | 53 | never |
-| feat.template-extract | 33 | 32 | 0 | 0 | 21 | 0 | 3 | 0 | 0 | 24 | never |
+| feat.template-describe | 61 | 57 | 0 | 0 | 27 | 1 | 12 | 0 | 0 | 40 | never |
+| feat.template-edit-with-chat | 56 | 55 | 0 | 0 | 43 | 2 | 8 | 0 | 0 | 53 | never |
+| feat.template-extract | 33 | 32 | 0 | 0 | 19 | 0 | 5 | 0 | 0 | 24 | never |
 | feat.template-page | 74 | 73 | 0 | 0 | 34 | 2 | 10 | 0 | 0 | 46 | never |
 | feat.template-review | 66 | 66 | 1 | 0 | 65 | 1 | 5 | 0 | 0 | 71 | never |
 | feat.template-upload | 45 | 42 | 0 | 0 | 27 | 1 | 15 | 0 | 0 | 43 | never |
@@ -65,6 +65,6 @@
 | feat.templates-list | 8 | 8 | 0 | 0 | 7 | 0 | 3 | 0 | 0 | 10 | never |
 | feat.use-template | 7 | 7 | 0 | 0 | 13 | 0 | 3 | 0 | 0 | 16 | never |
 | feat.web-review-redline | 18 | 1 | 4 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | never |
-| **total** | **3401** | **1618** | **80** | **29** | **1075** | **282** | **142** | **0** | **0** | **1499** | **never** |
+| **total** | **3404** | **1618** | **80** | **29** | **1070** | **282** | **147** | **0** | **0** | **1499** | **never** |
 
-1618 of 3401 rules have a proof row. 0 of 1499 proof rows pass now.
+1618 of 3404 rules have a proof row. 0 of 1499 proof rows pass now.

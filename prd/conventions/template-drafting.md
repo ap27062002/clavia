@@ -3,7 +3,7 @@ id: conv.template-drafting
 kind: conventions
 title: How Clavia drafts and changes a template, in every template flow
 status: draft
-old_ids: [conv.template-drafting.r.drafts-the-person-can-see-are-read -> conv.template-drafting.r.only-published-templates-are-read, conv.template-drafting.x.graces-own-draft-is-read -> conv.template-drafting.x.graces-own-draft-is-not-read]
+old_ids: [conv.template-drafting.r.drafts-the-person-can-see-are-read -> conv.template-drafting.r.only-published-templates-are-read, conv.template-drafting.x.graces-own-draft-is-read -> conv.template-drafting.x.graces-own-draft-is-not-read, conv.template-drafting.r.the-plan-is-a-chat-message -> conv.template-drafting.r.the-plan-is-made-but-not-shown, conv.template-drafting.x.the-plan-message-for-a-mutual-nda -> conv.template-drafting.x.the-plan-behind-a-mutual-nda]
 ---
 
 # How Clavia drafts and changes a template, in every template flow
@@ -14,14 +14,14 @@ templates, Extract from signed contracts, and Edit with Chat (legal-template.sta
 legal-template.start-uploading, legal-template.start-extracting, legal-template.start-editing-with-chat and
 legal-template.start-reworking-with-chat). They are what Clavia never does, how it thinks before it drafts (its
 steps, its cases, the points it settles, where its knowledge comes from, never making things up), the
-plan message, how it asks, how it drafts and checks, its reply, its card, the suggestions under a reply,
+plan it makes but does not show, how it asks, how it drafts and checks, its reply, its card, the suggestions under a reply,
 how it decides what becomes a field, and how it sets a template's details.
 
 All of it comes from Hitansh Chandra's request of 26 Nov 2026 for the PM team, Part B
 (pm:request-2026-11-26-templates.md "This part says what Clavia does in each way it touches a template: Describe, Upload, Extract and Edit with Chat."),
 so every rule is `decided` under dec.2026-10-27.pm-is-the-reference, or `unknown` or `conflict` with a
 question where the request does not settle it. The points the request first marked "proposed" (the
-six steps, the cases, the thirteen points, the order of sources, the plan as a chat message, the check
+six steps, the cases, the thirteen points, the order of sources, the plan as a chat message (since 2026-12-03 made but not shown, dec.2026-12-03.the-plan-is-made-but-not-shown), the check
 before showing) were confirmed as decided at the PM's answer, and dec.2026-11-26.clavias-template-drafting-is-decided
 carries that answer. Nothing here is built. Each flow page holds what is its own and says `see` for
 these; the steps, cases, points, sources, cards, suggestion kinds, value groups and checks are closed
@@ -596,22 +596,135 @@ sources:
 ```
 
 #### conv.template-drafting.r.settles-every-point-before-drafting · Every point is settled before drafting
-**While** a flow has not yet drafted, **the system shall** have Clavia hold an answer to every point of kind.template-point that applies, from the person or from a source the person confirmed: an Always point is asked when it is not clear; a When relevant point only when this case or type needs it; a point that allows a named default uses that default only when Clavia names it in the plan message. In Upload, the file kept as it is answers the points about its content, and nothing about the content is asked (conv.template-drafting.r.upload-asks-nothing-about-content).
+**While** a flow has not yet drafted, **the system shall** have Clavia hold an answer to every point of kind.template-point that applies, from the person or from a source the person confirmed: an Always point is asked when it is not clear; a When relevant point only when this case or type needs it; a point that allows a named default uses that default only when Clavia names it in the reply after drafting, under Added beyond your answers. In Upload, the file kept as it is answers the points about its content, and nothing about the content is asked (conv.template-drafting.r.upload-asks-nothing-about-content).
 
 ```rule
 id: conv.template-drafting.r.settles-every-point-before-drafting
 ears: state
-uses: [kind.template-point, conv.template-drafting.r.the-plan-is-a-chat-message, conv.template-drafting.r.upload-asks-nothing-about-content]
+uses: [kind.template-point, conv.template-drafting.r.the-plan-is-made-but-not-shown, conv.template-drafting.r.upload-asks-nothing-about-content]
 cases: []
 states: []
 status: decided
-decision: dec.2026-11-26.clavias-template-drafting-is-decided
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
 examples: [conv.template-drafting.x.a-dpa-settles-its-points]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "This replaces the 26 Nov rule that the plan is a chat message posted before the first question, in Describe, Extract and a change of scope in Edit with Chat alike"
   - pm:request-2026-11-26-templates.md "Whatever the case, Clavia has an answer to each point below before it drafts: from the person, or from a source the person confirmed."
-  - pm:request-2026-11-26-templates.md "**Always** points are asked if not clear; **when relevant** only if this case or type needs it; **a default may be used** only when Clavia names it in the plan message."
+  - pm:request-2026-11-26-templates.md "**Always** points are asked if not clear; **when relevant** only if this case or type needs it"
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "The reply after drafting is the one place the plan's lists appear: what was built from the answers, what was added beyond them and from where"
   - pm:request-2026-11-26-templates.md "Confirmed, write as decided"
+```
+
+#### conv.template-drafting.r.answers-are-drafted-as-picked · Every answer is drafted exactly as picked
+**When** Clavia drafts or changes wording after the person answered a question (on a card, or typed), in any template flow and for any type, **the system shall** write each answer into the wording exactly as picked, and add nothing that goes further than it, narrows it or goes against it ("deemed accepted if the client does not answer" after "Only on written sign-off") unless it first asks the person on a card and they pick it; what an answer settled is listed under Built from your answers in the words the draft uses, and a position Clavia added on its own is never listed there.
+
+```rule
+id: conv.template-drafting.r.answers-are-drafted-as-picked
+ears: event
+uses: [kind.template-check.plan-and-decisions, conv.template-drafting.r.the-reply-after-drafting, kind.template-step.draft]
+cases: []
+states: []
+status: decided
+decision: dec.2026-12-03.answers-are-drafted-as-picked
+questions: []
+examples: [conv.template-drafting.x.written-sign-off-has-no-deemed-acceptance]
+sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "This should be common for all typeas and all cases, rihght?"
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "in every template type and every flow. Clavia adds nothing that goes further than, or against, an answer without asking first."
+```
+
+```example
+id: conv.template-drafting.x.written-sign-off-has-no-deemed-acceptance
+rules: [conv.template-drafting.r.answers-are-drafted-as-picked]
+case: n/a: a rule of every template flow, not a case
+states: [legal-template.s.draft]
+given:
+  - Grace describes an SoW that stands alone and answers "Only on written sign-off" to "How are deliverables accepted?"
+when: Clavia drafts it
+then:
+  - the acceptance clause says the client accepts each deliverable by written sign-off, and no clause says a deliverable is accepted when the client does not answer
+  - the reply reads, under Built from your answers, "The client accepts each deliverable by written sign-off. Silence is not acceptance."
+  - read back: reopen the template from the list; its wording holds no deemed acceptance
+proof: none
+```
+
+#### conv.template-drafting.r.no-new-tables · Clavia writes no new table into a template
+**When** Clavia writes wording in any template flow, **the system shall** write no table in it: a schedule, a list of deliverables, milestones or rates is written as a numbered list, each value a field ("1. Deliverable: [Deliverable 1 name]. Description: [Deliverable 1 description]."); a table that the template Clavia starts from holds (its basis, a template file uploaded in Upload, or the template being changed in Edit with Chat) is kept, and each deal value in a kept table becomes a field (conv.template-drafting.r.never-keeps-deal-values); a signed contract in Extract is not a template, so a table in it is written as a numbered list; asked to add a table, Clavia writes a numbered list and says in one line that it can't add tables to a template ("I can't add tables to a template, so I wrote the rates as a numbered list.").
+
+```rule
+id: conv.template-drafting.r.no-new-tables
+ears: event
+uses: [kind.template-step.draft, conv.template-drafting.r.never-keeps-deal-values]
+cases: []
+states: []
+status: decided
+decision: dec.2026-12-03.no-new-tables
+questions: []
+examples: [conv.template-drafting.x.sow-schedules-are-numbered-lists, conv.template-drafting.x.an-uploaded-rate-table-is-kept, conv.template-drafting.x.a-table-in-a-signed-contract-becomes-a-list, conv.template-drafting.x.asked-to-add-a-table]
+sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "Both right (Recommended)"
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "Only a template Clavia starts from (basis, uploaded template file, template being edited) keeps its tables."
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "(1) A table in a signed contract in Extract is not a template's table, so it becomes a numbered list. (2) Asked to add a table, Clavia writes a numbered list and says in one line it can't add tables to a template."
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "No tables within templates can be creataed by agent, only if an existing template already has then it can redact othersie no"
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "It keeps a table only when the template it starts from already has one"
+```
+
+```example
+id: conv.template-drafting.x.sow-schedules-are-numbered-lists
+rules: [conv.template-drafting.r.no-new-tables]
+case: n/a: a rule of every template flow, not a case
+states: [legal-template.s.draft]
+given:
+  - Grace describes an SoW; the company keeps no SoW template, so nothing Clavia starts from holds a table
+when: Clavia drafts Schedule 1 (deliverables) and Schedule 2 (milestones)
+then:
+  - each schedule is a numbered list, each value a field, such as "1. Milestone: [Milestone 1 name]. Due: [Milestone 1 due date]. Fee: [Milestone 1 fee]."
+  - no line of the wording is a table, and no line holds "|" or "---" as table marks
+  - read back: reopen the template; the schedules read as numbered lists and can be edited like any other wording
+proof: none
+```
+
+```example
+id: conv.template-drafting.x.an-uploaded-rate-table-is-kept
+rules: [conv.template-drafting.r.no-new-tables]
+case: n/a: a rule of every template flow, not a case
+states: [legal-template.s.draft]
+given:
+  - Grace uploads her blank "Services Agreement" template file, whose Schedule 2 is a rate table with a day rate in each row
+when: Upload builds the template
+then:
+  - Schedule 2 stays a table, and each day rate in it becomes a field on the blanks card
+  - no other part of the wording is turned into a table
+proof: none
+```
+
+```example
+id: conv.template-drafting.x.a-table-in-a-signed-contract-becomes-a-list
+rules: [conv.template-drafting.r.no-new-tables]
+case: n/a: a rule of every template flow, not a case
+states: [legal-template.s.draft]
+given:
+  - Grace extracts a template from three signed MSAs; Northwind's holds its service levels as a table
+when: Extract builds the template
+then:
+  - the service levels are a numbered list, each value a field; the template holds no table
+proof: none
+```
+
+```example
+id: conv.template-drafting.x.asked-to-add-a-table
+rules: [conv.template-drafting.r.no-new-tables]
+case: bad-input
+states: [legal-template.s.draft]
+given:
+  - in the conversation of "Consulting Agreement", which holds no table, Grace types "add a rate card as a table"
+when: Clavia changes the draft
+then:
+  - the rate card is added as a numbered list, each rate a field
+  - the reply says "I can't add tables to a template, so I wrote the rates as a numbered list."
+  - read back: the template after a reload holds no table
+proof: none
 ```
 
 #### conv.template-drafting.r.copy-dont-recall · Copy, don't recall
@@ -829,8 +942,9 @@ decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [conv.template-drafting.x.publicity-is-asked-for-a-launch-nda]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "After research it says in one line what it found, then asks on the card."
   - pm:request-2026-11-26-templates.md "**Nothing is assumed.** Whenever Clavia has the smallest doubt — about what is wanted, a position, the wording, a source — it asks, with a card. Points that are optional can be skipped by the person, but they are still asked when they matter even slightly."
-  - pm:request-2026-11-26-templates.md "shows its plan in the chat, and asks every open point; nothing is assumed and nothing is made up (B2)."
+  - pm:request-2026-11-26-templates.md "and asks every open point; nothing is assumed and nothing is made up (B2)."
 ```
 
 #### conv.template-drafting.r.every-reason-has-a-source · Every reason has a source
@@ -1048,80 +1162,85 @@ sources:
   - pm:answers.md "only what the person may open, for this run, and nothing kept by the model after it"
 ```
 
-### The plan, as a message in the chat
+### The plan, made but not shown
 
-#### conv.template-drafting.r.the-plan-is-a-chat-message · The plan is an ordinary chat message, right before the first question
-**When** research ends in Describe, Extract or an Edit with Chat change of scope, **the system shall** have Clavia write the plan as an ordinary chat message, laid out in short labelled lists, right before its first question, with nothing to press: the questions follow straight away, and the person can change the plan at any time by typing ("keep the non-compete", "add a section on audit"); no new screen or card is drawn for it. Its lists are the three statuses of conv.template-drafting.r.the-plan-labels, and the draft holds what it says (conv.template-drafting.r.the-draft-matches-the-plan).
+#### conv.template-drafting.r.the-plan-is-made-but-not-shown · Clavia makes the plan but never posts it; the reply after drafting shows its lists
+**When** research ends in Describe, Extract or an Edit with Chat change of scope, **the system shall** have Clavia make the plan (every section it considered under one of the statuses of conv.template-drafting.r.the-plan-labels, each with its source) and never post it as a message: Clavia says in one line what its research found and what the draft will start from ("You have no SoW template and no signed SoWs, so I'll draft from 3 market SoWs."), then asks its questions on the card straight away, or drafts at once when nothing is left to ask; the person can still change what will be drafted at any time by typing ("keep the non-compete", "add a section on audit"), which changes the plan without any message showing it; no screen or card is drawn for the plan, and no later round of questions repeats any part of it. The plan's lists appear once, in the reply after drafting (conv.template-drafting.r.the-reply-after-drafting), and the draft holds what the plan says (conv.template-drafting.r.the-draft-matches-the-plan).
 
 ```rule
-id: conv.template-drafting.r.the-plan-is-a-chat-message
+id: conv.template-drafting.r.the-plan-is-made-but-not-shown
 ears: event
-uses: [kind.template-step.plan, conv.template-drafting.r.the-plan-labels, conv.template-drafting.r.plan-items-name-their-basis, conv.template-drafting.r.every-section-has-one-status, conv.template-drafting.r.from-your-ask-and-not-checked, conv.template-drafting.r.the-draft-matches-the-plan]
+uses: [kind.template-step.plan, conv.template-drafting.r.the-plan-labels, conv.template-drafting.r.plan-items-name-their-basis, conv.template-drafting.r.every-section-has-one-status, conv.template-drafting.r.from-your-ask-and-not-checked, conv.template-drafting.r.the-draft-matches-the-plan, conv.template-drafting.r.the-reply-after-drafting]
 cases: []
 states: []
 status: decided
-decision: dec.2026-11-26.clavias-template-drafting-is-decided
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
-examples: [conv.template-drafting.x.the-plan-message-for-a-mutual-nda, conv.template-drafting.x.the-plan-changed-by-typing]
+examples: [conv.template-drafting.x.the-plan-behind-a-mutual-nda, conv.template-drafting.x.the-plan-changed-by-typing]
 sources:
-  - pm:request-2026-11-26-templates.md "**No new screen or card.** After research, Clavia writes the plan as an ordinary chat message, laid out in short labelled lists, right before its first question."
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "In the ideal flow, there is no plan shown to the user, right? Its just pmanning in the backedn, thehnasking question needed clarification and then when draftef fianlly, it shows what include from where and what not, what to check etc, this way things dont seem repeated"
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "Clavia still works out its plan (every section In, To decide or Left out, each with its source), but never posts it."
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "After research it says in one line what it found, then asks on the card."
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "The reply after drafting is the one place the plan's lists appear"
   - pm:request-2026-11-26-templates.md "There is nothing to press: the questions follow straight away, and the person can change the plan at any time by typing ("
-  - pm:request-2026-11-26-templates.md "A chat message in labelled lists (§B2.5); changes typed in the chat"
-  - pm:request-2026-11-26-templates.md "Confirmed, write as decided"
 ```
 
 #### conv.template-drafting.r.plan-items-name-their-basis · Each plan item names what it rests on
-**When** Clavia writes the plan message, **the system shall** follow each In item with one or more of the sources of conv.template-drafting.r.the-plan-sources, in a few words after a dash ("Purpose — your Mutual NDA v4", "Confidentiality period — your answer: 3 years"), follow each Leaving out item with its reason the same way, and keep the full reasons and their links in the working steps above the message.
+**When** Clavia makes the plan, **the system shall** give each In item one or more of the sources of conv.template-drafting.r.the-plan-sources and each Left out item its reason; in the reply after drafting, each item under Added beyond your answers names its source and each item under Left out its reason, in a few words after a dash ("Purpose — your Mutual NDA v4", "Non-compete — not in your templates or the market NDAs"), and the full reasons and their links stay in the working steps above the reply.
 
 ```rule
 id: conv.template-drafting.r.plan-items-name-their-basis
 ears: event
-uses: [chat-turn.f.steps, conv.template-drafting.r.every-reason-has-a-source, conv.template-drafting.r.the-plan-sources]
+uses: [chat-turn.f.steps, conv.template-drafting.r.every-reason-has-a-source, conv.template-drafting.r.the-plan-sources, conv.template-drafting.r.the-reply-after-drafting]
 cases: []
 states: []
 status: decided
-decision: dec.2026-12-01.plan-items-have-a-status-and-a-source
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
-examples: [conv.template-drafting.x.the-plan-message-for-a-mutual-nda]
+examples: [conv.template-drafting.x.the-plan-behind-a-mutual-nda]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "what was added beyond them and from where, what was left out and why"
   - pm:request-2026-11-26-templates.md "Each item that rests on something names it in a few words after a dash ("
   - pm:request-2026-11-26-templates.md "the full reasons and links are in the working steps above the message."
   - pm:request-2026-12-01-templates-plan-status-and-source.md "names one or more sources** after a dash"
   - pm:request-2026-12-01-templates-plan-status-and-source.md "short words in the plan, full reasons and links in the working steps"
 ```
 
-#### conv.template-drafting.r.the-plan-labels · The plan's labels are the three statuses
-**When** Clavia writes the plan message, **the system shall** lay its items under three labels, one per status: **In** · **To decide (asked next)** · **Leaving out**, each showing only when it has items, then the lines of conv.template-drafting.r.from-your-ask-and-not-checked. The earlier labels Kept from your templates, Standard for <type>, Required in <jurisdiction>, Changed for <jurisdiction or variant> and Added for <jurisdiction or variant> are no longer groups: what they said is now the source after the dash on an In item (conv.template-drafting.r.the-plan-sources), so "Kept from your templates" reads "— your <template> vN", "Standard for <type>" reads "— N market <type>s read" or "— standard drafting, no sample read", "Required in <jurisdiction>" reads "— required under <law>", and "Changed for" or "Added for" read "— changed from vN: …" or "— added for <jurisdiction or variant>".
+#### conv.template-drafting.r.the-plan-labels · The plan's three statuses, and where each shows after drafting
+**When** Clavia makes the plan, **the system shall** give each item one status, In (it will be drafted), To decide (asked on the card) or Left out (with the reason), and show none of them as a label in the chat, since the plan is never posted (conv.template-drafting.r.the-plan-is-made-but-not-shown); after drafting, an In item resting on an answer or on the ask shows under **Built from your answers**, any other In item under **Added beyond your answers**, and a Left out item under **Left out** (conv.template-drafting.r.the-reply-after-drafting). The earlier labels Kept from your templates, Standard for <type>, Required in <jurisdiction>, Changed for <jurisdiction or variant> and Added for <jurisdiction or variant> are no longer groups: what they said is now the source after the dash on an In item (conv.template-drafting.r.the-plan-sources), so "Kept from your templates" reads "— your <template> vN", "Standard for <type>" reads "— N market <type>s read" or "— standard drafting, no sample read", "Required in <jurisdiction>" reads "— required under <law>", and "Changed for" or "Added for" read "— changed from vN: …" or "— added for <jurisdiction or variant>".
 
 ```rule
 id: conv.template-drafting.r.the-plan-labels
 ears: event
-uses: [conv.template-drafting.r.the-plan-is-a-chat-message, conv.template-drafting.r.every-section-has-one-status, conv.template-drafting.r.the-plan-sources]
+uses: [conv.template-drafting.r.the-plan-is-made-but-not-shown, conv.template-drafting.r.every-section-has-one-status, conv.template-drafting.r.the-plan-sources, conv.template-drafting.r.the-reply-after-drafting]
 cases: []
 states: []
 status: decided
-decision: dec.2026-12-01.plan-items-have-a-status-and-a-source
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
-examples: [conv.template-drafting.x.the-plan-message-for-a-mutual-nda, legal-template.describe-read-the-ask.x.an-msa-for-germany]
+examples: [conv.template-drafting.x.the-plan-behind-a-mutual-nda, legal-template.describe-read-the-ask.x.an-msa-for-germany]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "Clavia still works out its plan (every section In, To decide or Left out, each with its source), but never posts it."
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "Built from your answers · Added beyond your answers · Left out · Please check"
   - pm:request-2026-12-01-templates-plan-status-and-source.md "**Every section has exactly one status:** In · To decide (asked next) · Leaving out (with the reason)."
   - pm:request-2026-11-26-templates.md "Labels used, only when they have items:"
 ```
 
 #### conv.template-drafting.r.every-section-has-one-status · Every section Clavia considered has exactly one status in the plan
-**When** Clavia writes the plan message, **the system shall** put every section it considered for the template, from any source it read, under exactly one status: In (it will be drafted), To decide (asked next), or Leaving out (with the reason); no section Clavia considered is missing from the plan, and none shows under two statuses.
+**When** Clavia makes the plan, **the system shall** put every section it considered for the template, from any source it read, under exactly one status: In (it will be drafted), To decide (asked on the card), or Left out (with the reason); no section Clavia considered is missing from the plan, none has two statuses, and so each shows once in the reply after drafting, under Built from your answers, Added beyond your answers or Left out.
 
 ```rule
 id: conv.template-drafting.r.every-section-has-one-status
 ears: event
-uses: [conv.template-drafting.r.the-plan-labels, kind.template-step.plan]
+uses: [conv.template-drafting.r.the-plan-labels, kind.template-step.plan, conv.template-drafting.r.the-reply-after-drafting]
 cases: []
 states: []
 status: decided
-decision: dec.2026-12-01.plan-items-have-a-status-and-a-source
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
-examples: [conv.template-drafting.x.the-plan-message-for-a-mutual-nda]
+examples: [conv.template-drafting.x.the-plan-behind-a-mutual-nda]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "Clavia still works out its plan (every section In, To decide or Left out, each with its source), but never posts it."
   - pm:request-2026-12-01-templates-plan-status-and-source.md "**Every section has exactly one status:** In · To decide (asked next) · Leaving out (with the reason). Nothing Clavia considered may be missing from the plan."
 ```
 
@@ -1137,7 +1256,7 @@ states: []
 status: decided
 decision: dec.2026-12-01.plan-items-have-a-status-and-a-source
 questions: []
-examples: [conv.template-drafting.x.the-plan-message-for-a-mutual-nda, legal-template.describe-read-the-ask.x.an-msa-for-germany, conv.template-drafting.x.no-market-sample-read-says-standard-drafting]
+examples: [conv.template-drafting.x.the-plan-behind-a-mutual-nda, legal-template.describe-read-the-ask.x.an-msa-for-germany, conv.template-drafting.x.no-market-sample-read-says-standard-drafting]
 sources:
   - pm:request-2026-12-01-templates-plan-status-and-source.md "The complete source list:"
   - pm:request-2026-12-01-templates-plan-status-and-source.md "Your ask, typed in the chat — "
@@ -1146,7 +1265,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.market-wording-only-when-samples-were-read · "Market standard" is said only when market samples were read in this run
-**If** Clavia read no market sample in this run and the person chose to go on without them (Draft from standard drafting, conv.template-drafting.r.market-samples-are-required-retry-then-ask), **then the system shall** have it say neither "market standard" nor "market" of anything, in the plan, a working step, a card's basis or the reply, and name such an item "standard drafting, no sample read" instead; the cards named for the market read for what was read: Describe's Basis card offers "Standard drafting" and "Both: ours where we have it, standard drafting for the rest" (legal-template.describe-base-and-draft.r.basis-options), and Extract's wording card leaves its Market standard option out, having no sample wording or count to show (legal-template.extract-group-and-ask.r.the-wording-options-show-wording-and-basis). This wording only ever applies after the person agreed to go on; Clavia never reaches it on its own. When it did read samples, the words name how many it read ("3 market NDAs read").
+**If** Clavia read no market sample in this run and the person chose to go on without them (Draft from standard drafting, conv.template-drafting.r.market-samples-are-required-retry-then-ask), **then the system shall** have it say neither "market standard" nor "market" of anything, in a working step, its research line, a card's basis or the reply, and name such an item "standard drafting, no sample read" instead; the cards named for the market read for what was read: Describe's Basis card offers "Standard drafting" and "Both: ours where we have it, standard drafting for the rest" (legal-template.describe-base-and-draft.r.basis-options), and Extract's wording card leaves its Market standard option out, having no sample wording or count to show (legal-template.extract-group-and-ask.r.the-wording-options-show-wording-and-basis). This wording only ever applies after the person agreed to go on; Clavia never reaches it on its own. When it did read samples, the words name how many it read ("3 market NDAs read").
 
 ```rule
 id: conv.template-drafting.r.market-wording-only-when-samples-were-read
@@ -1155,10 +1274,11 @@ uses: [kind.template-source.market-samples, kind.template-source.clavias-draftin
 cases: []
 states: []
 status: decided
-decision: dec.2026-12-01.plan-items-have-a-status-and-a-source
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: [q.legal-template-market-standard-option-when-no-sample-was-read]
 examples: [conv.template-drafting.x.no-market-sample-read-says-standard-drafting, conv.template-drafting.x.a-section-added-after-the-plan-is-named, conv.template-drafting.x.the-basis-card-after-going-on-without-samples]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "This replaces the 26 Nov rule that the plan is a chat message posted before the first question, in Describe, Extract and a change of scope in Edit with Chat alike"
   - pm:request-2026-12-01-templates-plan-status-and-source.md "market sample wording may be used only when samples were actually read in this run; otherwise the source says "
   - pm:request-2026-12-01-templates-plan-status-and-source.md "Draft from standard drafting anyway, or wait?"
   - pm:request-2026-12-01-templates-plan-status-and-source.md "It never drafts silently without them."
@@ -1166,7 +1286,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.market-samples-are-required-retry-then-ask · Reading market samples is required: Clavia tries again, then asks before drafting
-**If** Clavia cannot read market samples in a run that writes a plan (Describe, Extract, an Edit with Chat change of scope), whatever the reason (web search turned off by a Legal Admin, the search service down, nothing reliable for a niche type or country), **then the system shall** have Clavia try once more, and if it still cannot, stop before it writes the plan, shows a card offering a market option or drafts anything, and ask a needed, fixed-choice question card (kind.template-card.market-samples-not-read): "I couldn't read market samples (<reason>). Draft from standard drafting anyway, or wait?", with the options **Draft from standard drafting** and **Wait**. Draft from standard drafting goes on, the items resting on Clavia's own drafting named "standard drafting, no sample read" (conv.template-drafting.r.market-wording-only-when-samples-were-read). Wait drafts nothing and writes no plan; the chat stays where it is, and Clavia says "Nothing is drafted yet. Say "try again" when you want me to read market samples again."; when the person types "try again", Clavia reads market samples again, goes on as usual if it can, and asks this card again if it cannot. Clavia never drafts without market samples unless the person chose to go on. A type Clavia does not know, for which nothing reliable is found at all (no samples, company documents or law), is asked the Nothing reliable found card instead (conv.template-drafting.r.no-invented-document-types), whose Draft from general principles is the choice to go on.
+**If** Clavia cannot read market samples in a run that makes a plan (Describe, Extract, an Edit with Chat change of scope), whatever the reason (web search turned off by a Legal Admin, the search service down, nothing reliable for a niche type or country), **then the system shall** have Clavia try once more, and if it still cannot, stop before it says what its research found, asks its questions, shows a card offering a market option or drafts anything, and ask a needed, fixed-choice question card (kind.template-card.market-samples-not-read): "I couldn't read market samples (<reason>). Draft from standard drafting anyway, or wait?", with the options **Draft from standard drafting** and **Wait**. Draft from standard drafting goes on, the items resting on Clavia's own drafting named "standard drafting, no sample read" (conv.template-drafting.r.market-wording-only-when-samples-were-read). Wait drafts nothing and asks nothing more; the chat stays where it is, and Clavia says "Nothing is drafted yet. Say "try again" when you want me to read market samples again."; when the person types "try again", Clavia reads market samples again, goes on as usual if it can, and asks this card again if it cannot. Clavia never drafts without market samples unless the person chose to go on. A type Clavia does not know, for which nothing reliable is found at all (no samples, company documents or law), is asked the Nothing reliable found card instead (conv.template-drafting.r.no-invented-document-types), whose Draft from general principles is the choice to go on.
 
 ```rule
 id: conv.template-drafting.r.market-samples-are-required-retry-then-ask
@@ -1176,10 +1296,11 @@ cases: [call-fails]
 states: []
 level: edge
 status: decided
-decision: dec.2026-12-01.plan-items-have-a-status-and-a-source
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: [q.legal-template-market-standard-option-when-no-sample-was-read, q.legal-template-upload-check-when-no-market-sample-was-read]
 examples: [conv.template-drafting.x.no-market-sample-read-says-standard-drafting, conv.template-drafting.x.the-search-service-is-down-and-grace-waits, conv.template-drafting.x.the-basis-card-after-going-on-without-samples]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "This replaces the 26 Nov rule that the plan is a chat message posted before the first question, in Describe, Extract and a change of scope in Edit with Chat alike"
   - pm:request-2026-12-01-templates-plan-status-and-source.md "This should not happen, it should specifically read market standards, how can it not read?"
   - pm:request-2026-12-01-templates-plan-status-and-source.md "Reading market samples is required."
   - pm:request-2026-12-01-templates-plan-status-and-source.md "If it fails, Clavia tries again; if it still can't, it stops and asks:"
@@ -1193,27 +1314,29 @@ would. Whether Upload, which writes no plan and only checks its file against mar
 card too is q.legal-template-upload-check-when-no-market-sample-was-read: the answer says reading is
 required, and Upload's own rule says it asks nothing about the content.
 
-#### conv.template-drafting.r.from-your-ask-and-not-checked · The From your ask and Not checked lines
-**When** Clavia writes the plan message, **the system shall** add, after the three statuses, the line **From your ask:** with each value the ask settled and how it is used, written in or kept as a field ("Northwind (field) · 3 years · starts 1 Dec 2026"), and the line **Not checked:** with each source Clavia could not read in this run and why ("your Repository — no signed NDAs in it"); market samples appear under Not checked only after the person chose Draft from standard drafting on the card of conv.template-drafting.r.market-samples-are-required-retry-then-ask ("market samples — web search is off; you chose to go on"), since without that choice no plan is written; each line shows only when it has items.
+#### conv.template-drafting.r.from-your-ask-and-not-checked · What the ask settled, and what Clavia could not read
+**When** Clavia makes the plan, **the system shall** keep each value the ask settled and how it is used, written in or kept as a field, and each source it could not read in this run and why; the line Clavia says after research names what it read and what it could not ("You have no SoW template and no signed SoWs, so I'll draft from 3 market SoWs."), and the reply after drafting lists each value the ask settled under **Built from your answers** ("Northwind (field) · 3 years · starts 1 Dec 2026", each with "you asked") and each source not read under **Please check** ("your Repository — no signed NDAs in it"); market samples are named as not read only after the person chose Draft from standard drafting on the card of conv.template-drafting.r.market-samples-are-required-retry-then-ask ("market samples — web search is off; you chose to go on"), since without that choice nothing is drafted; each shows only when it has items.
 
 ```rule
 id: conv.template-drafting.r.from-your-ask-and-not-checked
 ears: event
-uses: [conv.template-drafting.r.the-plan-labels, kind.template-source]
+uses: [conv.template-drafting.r.the-plan-labels, kind.template-source, conv.template-drafting.r.the-reply-after-drafting]
 cases: []
 states: []
 status: decided
-decision: dec.2026-12-01.plan-items-have-a-status-and-a-source
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
-examples: [conv.template-drafting.x.the-plan-message-for-a-mutual-nda, conv.template-drafting.x.no-market-sample-read-says-standard-drafting]
+examples: [conv.template-drafting.x.the-plan-behind-a-mutual-nda, conv.template-drafting.x.no-market-sample-read-says-standard-drafting]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "After research it says in one line what it found, then asks on the card."
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "what was built from the answers, what was added beyond them and from where, what was left out and why, and what to check"
   - pm:request-2026-12-01-templates-plan-status-and-source.md "the values the ask settled and how each is used (written in, or kept as a field/blank)"
   - pm:request-2026-12-01-templates-plan-status-and-source.md "It never drafts silently without them."
   - pm:request-2026-12-01-templates-plan-status-and-source.md "any source Clavia could not read in this run (e.g. repository empty, web search off). Each shows only when it has items."
 ```
 
-#### conv.template-drafting.r.the-draft-matches-the-plan · The draft holds exactly the plan's In sections, and any change is named
-**When** Clavia drafts after a plan, **the system shall** draft exactly the plan's In sections, as the plan stands after the person's answers and typed changes; any section added or dropped after the plan was written is named in the reply after drafting, under **Also added:** or **Also taken out:**, each with its cause: "you asked" (typed), "your answer: …" (a question card), or Clavia's own call with its source or reason ("Also added: Obligations — standard drafting, no sample read"); each line shows only when it has items.
+#### conv.template-drafting.r.the-draft-matches-the-plan · The draft holds exactly the plan's In sections, and the reply names every section
+**When** Clavia drafts after a plan, **the system shall** draft exactly the plan's In sections, as the plan stands after the person's answers and typed changes, and before replying compare the draft's sections with the plan; the reply after drafting names every drafted section once: under **Built from your answers** when it rests on an answer, a typed change or the ask ("you asked", "your answer: …"), otherwise under **Added beyond your answers** with its source or reason, including a section Clavia found it needed while drafting ("Obligations — standard drafting, no sample read; needed for the confidentiality duty to work"); every section considered and not drafted is named under **Left out** with its reason; a section an answer took out is named under Left out with the cause "your answer: …" ("Liability cap section — your answer: no cap"), while the answer itself is under Built from your answers ("Liability cap: no cap"); no section is drafted that the reply does not name.
 
 ```rule
 id: conv.template-drafting.r.the-draft-matches-the-plan
@@ -1222,10 +1345,11 @@ uses: [kind.template-check.plan-and-decisions, conv.template-drafting.r.the-repl
 cases: []
 states: []
 status: decided
-decision: dec.2026-12-01.plan-items-have-a-status-and-a-source
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
 examples: [conv.template-drafting.x.a-section-added-after-the-plan-is-named, conv.template-drafting.x.the-plan-changed-by-typing]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "when draftef fianlly, it shows what include from where and what not, what to check etc"
   - pm:request-2026-12-01-templates-plan-status-and-source.md "Clavia drafts exactly the plan's "
   - pm:request-2026-12-01-templates-plan-status-and-source.md "Anything added or dropped after the plan is named in the draft reply with its cause: you typed it, your answer to a question, or Clavia's own call with the reason"
 ```
@@ -1249,20 +1373,22 @@ sources:
   - pm:request-2026-11-26-templates.md "<Section> is required by <law>. Without it the template may not hold in <jurisdiction>."
 ```
 
-#### conv.template-drafting.r.after-drafting-the-lists-come-back-with-suggestions · After drafting, the plan's lists come back, and every left-out or changed section is a suggestion
-**When** Clavia has drafted, **the system shall** bring the plan's lists back in its reply (conv.template-drafting.r.the-reply-after-drafting), and offer every section left out or changed as a suggestion under the reply, so reverting it is one click.
+#### conv.template-drafting.r.after-drafting-the-lists-come-back-with-suggestions · After drafting, the reply shows the plan's lists, and a left-out section can be a suggestion
+**When** Clavia has drafted, **the system shall** show the plan's lists in its reply, the only place they appear (conv.template-drafting.r.the-reply-after-drafting), and offer a section left out or changed as a suggestion under the reply, so putting it back is one click, except one an answer of the person left out or changed: a suggestion never goes against an answer (conv.template-drafting.r.suggestions-it-never-makes).
 
 ```rule
 id: conv.template-drafting.r.after-drafting-the-lists-come-back-with-suggestions
 ears: event
-uses: [chat-turn.f.suggest, chat-turn.press-a-suggestion, conv.template-drafting.r.revert-suggestions-and-the-cap-of-three]
+uses: [chat-turn.f.suggest, chat-turn.press-a-suggestion, conv.template-drafting.r.revert-suggestions-and-the-cap-of-three, conv.template-drafting.r.suggestions-it-never-makes]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
 examples: [conv.template-drafting.x.put-back-the-non-compete]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "The reply after drafting is the one place the plan's lists appear"
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "a suggestion never goes against an answer."
   - pm:request-2026-11-26-templates.md "**After drafting**, the same lists come back in the reply (§B2.9), and every section left out or changed is offered as a **suggestion** under the reply ("
   - pm:request-2026-11-26-templates.md "so reverting is one click."
 ```
@@ -1290,7 +1416,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.origins-show-only-in-the-chat · Where a section came from shows only in the chat
-**The system shall** show where a section came from only in the chat (the working steps, the plan, the reply), never on the template page.
+**The system shall** show where a section came from only in the chat (the working steps and the reply after drafting), never on the template page.
 
 ```rule
 id: conv.template-drafting.r.origins-show-only-in-the-chat
@@ -1299,10 +1425,11 @@ uses: [conv.template-drafting.r.every-section-knows-its-origin]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
 examples: [conv.template-drafting.x.the-template-page-shows-no-origins]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "This replaces the 26 Nov rule that the plan is a chat message posted before the first question, in Describe, Extract and a change of scope in Edit with Chat alike"
   - pm:request-2026-11-26-templates.md "Where a section came from is shown **only in the chat**, never on the template page."
 ```
 
@@ -1328,7 +1455,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.the-basis-is-written-above-the-card · The basis of each recommendation is written above the card
-**When** Clavia shows a card, **the system shall** write in the message just above it one line per question giving the basis of its recommendation, keep the option labels short, and show a Recommended option only when it has a basis.
+**When** Clavia shows a card, **the system shall** write in the message just above it one line per question, in the card's order, each starting with the question's topic: the basis of its recommendation when a source read in this run supports one, or, with no such source, what the answer changes in the draft ("Sits under: decides whether the SoW carries its own liability, IP and governing law, or points to your MSA."), with no Recommended option; Clavia never writes that nothing it read settles a question. The option labels stay short, and a Recommended option shows only when it has a basis.
 
 ```rule
 id: conv.template-drafting.r.the-basis-is-written-above-the-card
@@ -1337,10 +1464,11 @@ uses: [conv.template-drafting.r.every-reason-has-a-source, conv.template-draftin
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.the-template-chat-says-each-thing-once-in-plain-words
 questions: []
-examples: [conv.template-drafting.x.counts-before-questions]
+examples: [conv.template-drafting.x.counts-before-questions, conv.template-drafting.x.a-question-with-no-source-says-what-it-changes]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "a question with no source gets a line saying what its answer changes (never"
   - pm:request-2026-11-26-templates.md "In the message just above the card, one line per question: "
   - pm:request-2026-11-26-templates.md "The option labels stay short. A Recommended option appears only when it has a basis."
   - pm:request-2026-11-26-templates.md "The basis of each recommended answer is written in the message just above the card"
@@ -1383,7 +1511,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.never-drafts-until-the-ask-is-clear · Clavia never drafts or builds until the ask is clear
-**While** the ask is unclear or a question that must be answered has no answer, **the system shall** not draft or build: Clavia asks at most four questions at a time (chat-turn.r.question-card-at-most-four-at-a-time) and more rounds when more are needed, and a typed skip of a question that must be answered gets "I need this one before I can draft it." (chat-turn.r.question-card-typed-skip-skips-only-skippable).
+**While** the ask is unclear or a question that must be answered has no answer, **the system shall** not draft or build: Clavia asks at most four questions at a time (chat-turn.r.question-card-at-most-four-at-a-time) and more rounds when more are needed, with no cap on how many questions there are in all, and a typed skip of a question that must be answered gets "I need this one before I can draft it." (chat-turn.r.question-card-typed-skip-skips-only-skippable).
 
 ```rule
 id: conv.template-drafting.r.never-drafts-until-the-ask-is-clear
@@ -1392,10 +1520,14 @@ uses: [chat-turn.r.question-card-at-most-four-at-a-time, chat-turn.r.question-ca
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.the-template-chat-says-each-thing-once-in-plain-words
 questions: []
 examples: [conv.template-drafting.x.i-need-this-one, conv.template-drafting.x.six-questions-in-two-rounds]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "No total limit (Recommended)"
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "Up to 4 on a card at once. If more are needed, Clavia asks them in the next round, as many rounds as needed."
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "If more than 4 our needed we can do that in the next round"
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "At most four questions on a card at once."
   - pm:request-2026-11-26-templates.md "At most four questions at a time; more rounds if needed; Clavia never drafts until the ask is clear."
   - pm:request-2026-11-26-templates.md "**At most four questions at a time; if more are needed, another round follows. Clavia never drafts or builds until the ask is clear.**"
   - pm:request-2026-11-26-templates.md "If more are needed, Clavia asks another round. It never drafts or builds until the ask is clear."
@@ -1420,19 +1552,23 @@ sources:
 ```
 
 #### conv.template-drafting.r.says-how-many-questions-first · Clavia says how many questions there are, and which are needed
-**When** Clavia is about to show a card, **the system shall** say first how many questions there are: "One question before I draft it." for one; "Two questions before I draft it." up to "Four questions before I draft it." for two to four, followed by which can be skipped ("Only the first is needed; skip the rest and they stay as fields."), naming the needed ones correctly when more than one is needed ("The first two are needed; …"); when none of them is needed, what follows the count is conv.template-drafting.r.when-no-question-is-needed.
+**When** Clavia is about to show a card, **the system shall** say first how many questions there are: "One question before I draft it." for one; "Two questions before I draft it." up to "Four questions before I draft it." for two to four, followed by which can be skipped ("Only the first is needed; skip the rest and they stay as fields."), naming the needed ones correctly when more than one is needed ("The first two are needed; …"); when none of them is needed, what follows the count is conv.template-drafting.r.when-no-question-is-needed. The count line is said once in the turn, before the lines of conv.template-drafting.r.the-basis-is-written-above-the-card, and never again after them or on the card; in a round with more questions to come it names the total and what follows ("Four of six questions before I draft it. Two more come next."), and when an answer changes how many are left, the next round's count line gives the new number; a later round of questions shows only its count line, its basis lines and the card.
 
 ```rule
 id: conv.template-drafting.r.says-how-many-questions-first
 ears: event
-uses: [chat-turn.r.question-card-one-question-at-a-time, conv.template-drafting.r.a-skipped-value-stays-a-field]
+uses: [chat-turn.r.question-card-one-question-at-a-time, conv.template-drafting.r.a-skipped-value-stays-a-field, conv.template-drafting.r.the-basis-is-written-above-the-card]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.the-template-chat-says-each-thing-once-in-plain-words
 questions: []
-examples: [conv.template-drafting.x.counts-before-questions]
+examples: [conv.template-drafting.x.counts-before-questions, conv.template-drafting.x.six-questions-in-two-rounds]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "Four of six… (Recommended)"
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "If an answer changes how many are left, the next round's count line gives the new number."
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "this way things dont seem repeated"
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "If more than 4 our needed we can do that in the next round"
   - pm:request-2026-11-26-templates.md "One question before I draft it."
   - pm:request-2026-11-26-templates.md "Four questions before I draft it."
   - pm:request-2026-11-26-templates.md "Only the first is needed; skip the rest and they stay as fields."
@@ -1641,19 +1777,21 @@ sources:
 ```
 
 #### conv.template-drafting.r.the-reply-after-drafting · The reply after drafting
-**When** Clavia has drafted a template through all six steps, **the system shall** reply, in this order: what it made and its counts ("Drafted <name>: N sections and M fields.", which in Describe goes on to say what was written in and that the rest are fields, as legal-template.start-describing.r.the-reply-says-what-it-was-based-on says); What I used; Decided; Left out; Also added and Also taken out, for sections changed since the plan, each only when it has items (conv.template-drafting.r.the-draft-matches-the-plan); Please check; the ending of conv.template-drafting.r.the-reply-ends-with-the-next-step; then the card and the suggestions.
+**When** Clavia has drafted a template through all six steps, **the system shall** reply, in this order: one sentence saying what it made, its counts and what the template is ("Your Statement of Work is ready: 15 sections and 24 fields. It stands alone, with a fixed fee invoiced at each milestone, and each deliverable accepted only on written sign-off."; in Describe it also says what it was based on, as legal-template.start-describing.r.the-reply-says-what-it-was-based-on says); who else can see the draft, when anyone can; **Built from your answers:** each answer, typed change and value of the ask, one line each, in the draft's words (a skipped question is not an answer: what it left, a field or Clavia's default, goes under Added beyond your answers with the source "you skipped it: …"); **Added beyond your answers:** each section or position not from an answer, one line each with its source; **Left out:** each section considered and not drafted, with its reason; **Please check:** what the check found and could not fix (conv.template-drafting.r.checks-the-draft-and-lists-please-check); each list only when it has items (conv.template-drafting.r.the-draft-matches-the-plan); the ending of conv.template-drafting.r.the-reply-ends-with-the-next-step; then the card and the suggestions. The earlier labels What I used, Decided, Also added and Also taken out are not used: what Clavia used is the source on each line, what was decided is Built from your answers, and what changed after planning is in Added beyond your answers or Left out.
 
 ```rule
 id: conv.template-drafting.r.the-reply-after-drafting
 ears: event
-uses: [conv.template-drafting.r.the-reply-shape, conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside, conv.template-drafting.r.up-to-three-suggestions]
+uses: [conv.template-drafting.r.the-reply-shape, conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside, conv.template-drafting.r.up-to-three-suggestions, conv.template-drafting.r.answers-are-drafted-as-picked]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.the-reply-has-four-lists
 questions: []
 examples: [conv.template-drafting.x.the-reply-after-drafting-an-msa-for-germany, legal-template.start-describing.x.a-mutual-nda-from-the-create-page, conv.template-drafting.x.a-section-added-after-the-plan-is-named]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "Lets do it, i liked the ideal chat flow"
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "Built from your answers · Added beyond your answers · Left out · Please check, and opens with one sentence saying what the template is."
   - pm:request-2026-11-26-templates.md "Drafted **MSA (Germany)**: 14 sections and 11 fields."
   - pm:request-2026-11-26-templates.md "Then the card and the suggestions."
   - pm:request-2026-11-26-templates.md "**After drafting**, the same lists come back in the reply (§B2.9)"
@@ -1661,7 +1799,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.type-knowledge-is-worked-examples · What Clavia knows about each type is a set of worked examples
-**The system shall** give Clavia the per-type points (conv.template-drafting.x.points-for-an-nda, .x.points-for-an-msa, .x.points-for-a-dpa, .x.points-for-a-sow, .x.points-for-an-order-form, .x.points-for-a-notice-of-non-renewal) as worked examples, not a fixed list: every recommended answer and its basis come from what Clavia reads in the run, it asks the main and necessary points and any point that matters even slightly for this contract, optional ones can be skipped, and the points, the cards and the suggestions are chosen afresh for each contract, request and way of drafting; a type Clavia does not know gets its points from research (kind.template-case.unfamiliar-type), shown in the plan message.
+**The system shall** give Clavia the per-type points (conv.template-drafting.x.points-for-an-nda, .x.points-for-an-msa, .x.points-for-a-dpa, .x.points-for-a-sow, .x.points-for-an-order-form, .x.points-for-a-notice-of-non-renewal) as worked examples, not a fixed list: every recommended answer and its basis come from what Clavia reads in the run, it asks the main and necessary points and any point that matters even slightly for this contract, optional ones can be skipped, and the points, the cards and the suggestions are chosen afresh for each contract, request and way of drafting; a type Clavia does not know gets its points from research (kind.template-case.unfamiliar-type), named in the reply after drafting.
 
 ```rule
 id: conv.template-drafting.r.type-knowledge-is-worked-examples
@@ -1670,13 +1808,14 @@ uses: [kind.template-point, kind.template-case.unfamiliar-type, conv.template-dr
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
 examples: [conv.template-drafting.x.points-for-an-nda, conv.template-drafting.x.points-for-an-msa, conv.template-drafting.x.points-for-a-dpa, conv.template-drafting.x.points-for-a-sow, conv.template-drafting.x.points-for-an-order-form, conv.template-drafting.x.points-for-a-notice-of-non-renewal]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "This replaces the 26 Nov rule that the plan is a chat message posted before the first question, in Describe, Extract and a change of scope in Edit with Chat alike"
   - pm:request-2026-11-26-templates.md "These guide Clavia; they are not a fixed list. At run time, every recommended answer and its basis come from what Clavia actually reads (§B2.3), not from this table."
   - pm:request-2026-11-26-templates.md "Clavia asks the **main and necessary** points, and **any point that matters even slightly** for this contract; optional ones can be skipped. Nothing is assumed. The points, the cards and the suggestions are chosen afresh for each contract, request and way of drafting."
-  - pm:request-2026-11-26-templates.md "Found in research (case 2) and shown in the plan message"
+  - pm:request-2026-11-26-templates.md "Found in research (case 2)"
 ```
 
 ### Working steps, the reply, the card and suggestions
@@ -1700,21 +1839,53 @@ sources:
 ```
 
 #### conv.template-drafting.r.the-reply-shape · The shape of a reply that made something
-**When** Clavia's reply makes or changes a template, **the system shall** lead with what was made and its counts, then say what was written in from the answers, what was left as fields, and anything left out and why.
+**When** Clavia's reply makes or changes a template, **the system shall** lead with one sentence saying what was made, its counts and what it is, then say what was built from the answers, what was added beyond them and from where (the fields among them, each named as one), and anything left out and why, under the labels of conv.template-drafting.r.the-reply-after-drafting when the reply follows drafting.
 
 ```rule
 id: conv.template-drafting.r.the-reply-shape
 ears: event
-uses: [conv.template-drafting.r.a-skipped-value-stays-a-field]
+uses: [conv.template-drafting.r.a-skipped-value-stays-a-field, conv.template-drafting.r.the-reply-after-drafting]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.the-reply-has-four-lists
 questions: []
 examples: [conv.template-drafting.x.a-consulting-agreement-reply]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "opens with one sentence saying what the template is."
   - pm:request-2026-11-26-templates.md "Leads with what was made and the counts: "
   - pm:request-2026-11-26-templates.md "Then what was written in from the answers, what was left as fields, anything left out and why."
+```
+
+#### conv.template-drafting.r.fields-are-named-as-shown · Clavia names a field as the app shows it
+**When** Clavia names a field in a reply, a card's basis line, a card option or a suggestion, **the system shall** name it as the app shows it, in the template's bracket style ("[Courts with exclusive jurisdiction]"), never by its key ("dispute_resolution_courts"), and name no tool and no internal value.
+
+```rule
+id: conv.template-drafting.r.fields-are-named-as-shown
+ears: event
+uses: [legal-template.f.field-list, conv.template-drafting.r.placeholder-names]
+cases: []
+states: []
+status: decided
+decision: dec.2026-12-03.the-template-chat-says-each-thing-once-in-plain-words
+questions: []
+examples: [conv.template-drafting.x.the-courts-field-by-its-name]
+sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "a field is named as the app shows it (never by its key)"
+```
+
+```example
+id: conv.template-drafting.x.the-courts-field-by-its-name
+rules: [conv.template-drafting.r.fields-are-named-as-shown]
+case: n/a: a rule of every template flow, not a case
+states: [legal-template.s.draft]
+given:
+  - Clavia drafted an SoW whose courts stay a field, shown in the Fields panel as "Courts with exclusive jurisdiction"
+when: the reply lists it under Please check
+then:
+  - it reads "[Courts with exclusive jurisdiction] is a field; name the city if it is always the same."
+  - nowhere in the chat is the field called "dispute_resolution_courts"
+proof: none
 ```
 
 #### conv.template-drafting.r.the-reply-ends-with-the-next-step · The reply ends with the next step
@@ -2613,7 +2784,7 @@ given:
 when: Grace asks Clavia for "a mutual NDA for our sales team"
 then:
   - the working steps name Mutual NDA (UK) v4, signed NDAs and market NDAs, and no playbook
-  - no card offers a playbook position, and no reason in the plan or the reply cites the playbook
+  - no card offers a playbook position, and no reason in a card's basis or the reply cites the playbook
 proof: none
 ```
 
@@ -2822,7 +2993,7 @@ when: Clavia researches
 then:
   - it reads the 20 most recently signed of the 312, and no other
   - the research step reads "Read 20 of 312 signed NDAs"
-  - every count in the plan and the reply is out of those 20, as "14 of 20 signed NDAs say 3 years"
+  - every count in a card's basis and the reply is out of those 20, as "14 of 20 signed NDAs say 3 years"
   - read back: the reply's working steps, opened again after a reload, still read "Read 20 of 312 signed NDAs"
 proof: none
 ```
@@ -2837,7 +3008,7 @@ given:
   - of 12 signed NDAs Grace can open, 9 say 3 years and 2 say 5
 when: Grace asks for "a mutual NDA for early partnership talks"
 then:
-  - the exclusions go into the plan as kept, naming "your Mutual NDA (UK) v4, clause 4", with no question
+  - the exclusions go into the plan as In, and the reply names them under Added beyond your answers as "your Mutual NDA (UK) v4, clause 4", with no question
   - Confidentiality period is asked, its basis line reading "your UK NDA says 3 years; 9 of 12 signed NDAs say 3 years, 2 say 5."
   - what the company agrees in practice is said from the count it read, as "9 of 12 signed NDAs use three years"
   - no client of those 12 contracts is named in the reply
@@ -3012,7 +3183,7 @@ given:
 when: Clavia plans
 then:
   - Our side (processor or controller) is asked, as an Always point that is not clear
-  - Balance is not asked; the plan message names it: balanced, the named default
+  - Balance is not asked; the reply after drafting names it under Added beyond your answers: balanced, the named default
   - Commercial positions are not asked, as a DPA does not need them
   - nothing is drafted until each point that applies has an answer
 proof: none
@@ -3024,7 +3195,7 @@ rules: [conv.template-drafting.r.copy-dont-recall, conv.template-drafting.r.star
 case: n/a: a rule of every template flow, not a case
 states: [legal-template.s.published]
 given:
-  - "Mutual NDA (UK)" v4 holds a confidentiality clause, tagged ★ in the plan
+  - "Mutual NDA (UK)" v4 holds a confidentiality clause, tagged ★ in Clavia's plan (not shown)
   - Grace answered 5 years for the confidentiality period
 when: Clavia drafts the new NDA
 then:
@@ -3147,11 +3318,11 @@ rules: [conv.template-drafting.r.every-reason-has-a-source]
 case: n/a: a rule of every template flow, not a case
 states: []
 given:
-  - the plan says Liability cap "— Your Mutual NDA (UK) v4, clause 6"
+  - the reply after drafting says Liability cap "— Your Mutual NDA (UK) v4, clause 6"
 when: Grace clicks that source
 then:
   - "Mutual NDA (UK)" v4 opens at clause 6
-  - every other claim of the plan ("market standard", "required in Germany") also names what it rests on, in one of the shapes "Your Mutual NDA (UK) v4, clause 6" · "9 of 12 signed NDAs" · "Common Paper Mutual NDA" · "German Civil Code § 307, read 26 Nov 2026"
+  - every other claim of the reply ("market standard", "required in Germany") also names what it rests on, in one of the shapes "Your Mutual NDA (UK) v4, clause 6" · "9 of 12 signed NDAs" · "Common Paper Mutual NDA" · "German Civil Code § 307, read 26 Nov 2026"
 proof: none
 ```
 
@@ -3237,42 +3408,39 @@ then:
 proof: none
 ```
 
-### The plan message
+### The plan, made but not shown
 
 ```example
-id: conv.template-drafting.x.the-plan-message-for-a-mutual-nda
-rules: [conv.template-drafting.r.the-plan-is-a-chat-message, conv.template-drafting.r.plan-items-name-their-basis, conv.template-drafting.r.the-plan-labels, conv.template-drafting.r.every-section-has-one-status, conv.template-drafting.r.the-plan-sources, conv.template-drafting.r.from-your-ask-and-not-checked]
+id: conv.template-drafting.x.the-plan-behind-a-mutual-nda
+rules: [conv.template-drafting.r.the-plan-is-made-but-not-shown, conv.template-drafting.r.plan-items-name-their-basis, conv.template-drafting.r.the-plan-labels, conv.template-drafting.r.every-section-has-one-status, conv.template-drafting.r.the-plan-sources, conv.template-drafting.r.from-your-ask-and-not-checked]
 case: n/a: a rule of every template flow, not a case
 states: []
 given:
   - Grace asks for "a mutual NDA with Northwind, 3 years, starting 1 Dec 2026"; Clavia bases it on your Mutual NDA v4, and read 12 signed NDAs and 3 market NDAs; no section is required by the law of the jurisdiction; every source she picked could be read
+  - Clavia's plan holds In: Purpose, Confidential information, Return or destruction, Exclusions, Disclosure required by law, No licence, Injunctive relief, Governing law, Boilerplate; To decide: Non-solicitation of staff, Liability cap; Left out: Non-compete
 when: research ends
 then:
-  - an ordinary chat message, with nothing to press, reads, line by line
-  - "Here is what I'll put in the **Mutual NDA**, from your Mutual NDA v4, 12 signed NDAs and 3 market NDAs:"
-  - "**In:** Purpose — your Mutual NDA v4 · Confidential information — your Mutual NDA v4 · Return or destruction — your Mutual NDA v4; 11 of 12 signed NDAs · Exclusions — 3 market NDAs read · Disclosure required by law — 3 market NDAs read · No licence — 3 market NDAs read · Injunctive relief — 3 market NDAs read · Governing law — your Mutual NDA v4 · Boilerplate — your Mutual NDA v4"
-  - "**To decide (asked next):** Non-solicitation of staff · Liability cap"
-  - "**Leaving out:** Non-compete — not in your templates or the market NDAs; usually not part of an NDA."
-  - "**From your ask:** Northwind (field) · 3 years (written in) · starts 1 Dec 2026 (field)"
-  - "Tell me if you want anything added or taken out. First question below."
-  - every section Clavia considered is under exactly one of In, To decide and Leaving out, and each In item names at least one source after its dash; Confidentiality period is not asked, since the ask settled it
-  - there is no "Not checked:" line, since every source could be read; when one could not, it reads, for example, "**Not checked:** your Repository — no signed NDAs in it"
-  - the full reasons and links are in the working steps above the message, and the first question card follows at once
+  - no message shows the plan: there is no "Here is what I'll put in", no In, To decide or Left out list, and no "First question below"
+  - Clavia says one line, "I'll base it on your Mutual NDA v4, and I read 12 of your signed NDAs and 3 market NDAs.", then the count line, one basis line per question, and the card with Non-solicitation of staff and Liability cap
+  - Confidentiality period is not asked, since the ask settled it
+  - after drafting, the reply names each planned section once: "**Built from your answers:** Northwind (field) — you asked · 3 years (written in) — you asked · starts 1 Dec 2026 (field) — you asked", then the answers to the two questions; "**Added beyond your answers:** Purpose — your Mutual NDA v4 · Return or destruction — your Mutual NDA v4; 11 of 12 signed NDAs · Exclusions — 3 market NDAs read · …"; "**Left out:** Non-compete — not in your templates or the market NDAs; usually not part of an NDA."
+  - every source could be read, so nothing under Please check says a source was not read; when one could not, Please check names it, for example "your Repository — no signed NDAs in it"
+  - the full reasons and links are in the working steps above the reply
 proof: none
 ```
 
 ```example
 id: conv.template-drafting.x.the-plan-changed-by-typing
-rules: [conv.template-drafting.r.the-plan-is-a-chat-message, conv.template-drafting.r.the-draft-matches-the-plan]
+rules: [conv.template-drafting.r.the-plan-is-made-but-not-shown, conv.template-drafting.r.the-draft-matches-the-plan]
 case: n/a: a rule of every template flow, not a case
 states: []
 given:
-  - the plan above is shown, with Non-compete under Leaving out, and the first question card is up
+  - Clavia's plan (not shown) holds Non-compete under Left out, and the first question card is up; no message shows the plan
 when: Grace types "keep the non-compete"
 then:
-  - Clavia changes the plan, and the non-compete section is among those it will draft
+  - Clavia changes the plan, and the non-compete section is among those it will draft; no message repeats the plan or shows the change
   - no screen opens and no plan card is drawn
-  - after drafting, the reply reads "**Also added:** Non-compete — you asked"
+  - after drafting, the reply reads, under Built from your answers, "Non-compete — you asked"
 proof: none
 ```
 
@@ -3282,14 +3450,14 @@ rules: [conv.template-drafting.r.the-draft-matches-the-plan, conv.template-draft
 case: n/a: a rule of every template flow, not a case
 states: [legal-template.s.draft]
 given:
-  - the plan for a Mutual NDA listed under In: Parties, Purpose, Confidential information, Term, Governing law, Signatures, each "— your Mutual NDA v4"; Clavia read no market sample in this run
-  - while drafting, Clavia finds the definition of Confidential information needs an obligations section to work, which the plan did not list
+  - the plan for a Mutual NDA held under In: Parties, Purpose, Confidential information, Term, Governing law, Signatures, each resting on your Mutual NDA v4; Clavia read no market sample in this run, after Grace chose Draft from standard drafting
+  - while drafting, Clavia finds the definition of Confidential information needs an obligations section to work, which the plan did not hold
   - Grace answered Liability cap "No cap" on its card, so the plan's Liability cap item was dropped
 when: Clavia replies after drafting
 then:
   - the draft holds the six In sections and Obligations, and no Liability cap section
-  - after Left out, the reply reads "**Also added:** Obligations — standard drafting, no sample read; needed for the confidentiality duty to work" and "**Also taken out:** Liability cap — your answer: no cap"
-  - no section is in the draft that is neither In the plan nor named under Also added, and no In section is missing without being named under Also taken out
+  - the reply reads, under Built from your answers, "Liability cap: no cap"; under Added beyond your answers, "Obligations — standard drafting, no sample read; needed for the confidentiality duty to work"; and, under Left out, "Liability cap section — your answer: no cap"
+  - no section is in the draft that the reply does not name, and no section the plan held is missing without being named under Left out
   - "market" is not said of Obligations, since no market sample was read
 proof: none
 ```
@@ -3303,10 +3471,10 @@ given:
   - Grace asks for "a mutual NDA" with web search turned off by a Legal Admin; the company keeps no published NDA and the Repository holds no signed NDA
 when: research reaches the market samples
 then:
-  - Clavia tries once more, then stops before writing any plan and asks "I couldn't read market samples (web search is off). Draft from standard drafting anyway, or wait?" with Draft from standard drafting and Wait
-  - Grace picks Draft from standard drafting, and only then does Clavia write the plan
-  - the In items read "Exclusions — standard drafting, no sample read", "Obligations — standard drafting, no sample read" and so on; none says "market standard" or "Standard for an NDA"
-  - the plan ends with "**Not checked:** your Repository — no signed NDAs in it · market samples — web search is off; you chose to go on"
+  - Clavia tries once more, then stops before saying what its research found or asking anything, and asks "I couldn't read market samples (web search is off). Draft from standard drafting anyway, or wait?" with Draft from standard drafting and Wait
+  - Grace picks Draft from standard drafting, and only then does Clavia go on to its questions; no message shows the plan
+  - after drafting, the lines under Added beyond your answers read "Exclusions — standard drafting, no sample read", "Obligations — standard drafting, no sample read" and so on; none says "market standard" or "Standard for an NDA"
+  - Please check names "your Repository — no signed NDAs in it · market samples — web search is off; you chose to go on"
   - after drafting, those sections are marked "Drafted by Clavia — check" (conv.template-drafting.r.every-section-knows-its-origin), and the reply says "Based on standard drafting, no market sample read."
 proof: none
 ```
@@ -3321,9 +3489,9 @@ given:
 when: research reaches the market samples, and Grace picks Wait on the card
 then:
   - Clavia tries once more; it still cannot, so it asks "I couldn't read market samples (the search service is down). Draft from standard drafting anyway, or wait?"
-  - after Wait, Clavia says "Nothing is drafted yet. Say "try again" when you want me to read market samples again."; no plan is written and no template is made
-  - an hour later Grace types "try again"; the service is back, the step reads "Read 3 market samples", and the plan's items say "3 market NDAs read" where they rest on them
-  - read back: reopening the chat from History shows the card, Grace's Wait, Clavia's line, then the plan; the Templates list held no new template until the draft was made
+  - after Wait, Clavia says "Nothing is drafted yet. Say "try again" when you want me to read market samples again."; nothing more is asked and no template is made
+  - an hour later Grace types "try again"; the service is back, the step reads "Read 3 market samples", and the reply after drafting says "3 market NDAs read" where a line rests on them
+  - read back: reopening the chat from History shows the card, Grace's Wait, Clavia's line, then the questions; the Templates list held no new template until the draft was made
 proof: none
 ```
 
@@ -3348,7 +3516,7 @@ rules: [conv.template-drafting.r.a-required-section-taken-out-warns-once]
 case: n/a: a rule of every template flow, not a case
 states: []
 given:
-  - the plan for "Customer Agreement (EU)" lists "Data protection — required under the GDPR" under In
+  - the plan for "Customer Agreement (EU)" holds Data protection under In, required under the GDPR
 when: Grace types "take out the data protection section", and later asks for another change
 then:
   - the section is taken out, and Clavia's reply says "Data protection is required by the GDPR. Without it the template may not hold in the European Union."
@@ -3362,11 +3530,11 @@ rules: [conv.template-drafting.r.after-drafting-the-lists-come-back-with-suggest
 case: n/a: a rule of every template flow, not a case
 states: []
 given:
-  - Clavia drafted "Mutual NDA", leaving out the non-compete, and set the confidentiality period at 3 years at Grace's answer where her UK NDA says 5
+  - Clavia drafted "Mutual NDA", leaving out the non-compete (not in her templates or the market NDAs), and set the confidentiality period at 3 years at Grace's answer where her UK NDA says 5
 when: the reply is posted
 then:
-  - the reply repeats what was kept, decided and left out
-  - "Put back the non-compete section" and "Use 5 years instead" are suggestions under it
+  - the reply lists what was built from her answers, what was added beyond them and what was left out
+  - "Put back the non-compete section" is a suggestion under it; "Use 5 years instead" is not, since it goes against her answer
   - pressing "Put back the non-compete section" sends it as Grace's message, and Clavia puts the section back
 proof: none
 ```
@@ -3414,6 +3582,23 @@ then:
   - the same message holds one basis line per question, such as "Confidentiality period: your UK NDA says 3 years; 9 of 12 signed NDAs say 3 years, 2 say 5."
   - the card asks who shares first (needed), then the others by how much they change the wording
   - the card is the existing question card: step dots, a Recommended option, Something else, Skip and Next
+  - the count line is said once, before the basis lines; it is not repeated after them or on the card
+proof: none
+```
+
+```example
+id: conv.template-drafting.x.a-question-with-no-source-says-what-it-changes
+rules: [conv.template-drafting.r.the-basis-is-written-above-the-card]
+case: empty-input
+states: []
+given:
+  - Grace asks for "an SoW template"; the company keeps no SoW or MSA template, and the Repository holds no signed SoW
+  - Clavia read 3 market SoWs; none of them says whether an SoW sits under a master agreement
+when: Clavia shows the card, whose first question is "Which agreement does it sit under?"
+then:
+  - the line for it reads "Sits under: decides whether the SoW carries its own liability, IP and governing law, or points to your MSA. You have no published MSA."
+  - neither option is marked Recommended
+  - no line says that nothing Clavia read settles the question
 proof: none
 ```
 
@@ -3462,14 +3647,16 @@ proof: none
 
 ```example
 id: conv.template-drafting.x.six-questions-in-two-rounds
-rules: [conv.template-drafting.r.never-drafts-until-the-ask-is-clear]
+rules: [conv.template-drafting.r.never-drafts-until-the-ask-is-clear, conv.template-drafting.r.says-how-many-questions-first]
 case: too-many
 states: []
 given:
   - six positions are open for "MSA (Germany)"
 when: Grace answers the first card of four
 then:
-  - a second round asks the other two before anything is drafted
+  - the first round's count line reads "Four of six questions before I draft it. Two more come next."
+  - a second round asks the other two before anything is drafted; its message is the count line ("Two questions before I draft it.") and one basis line per question, then the card, and nothing of the plan
+  - had one of Grace's first answers closed one of the two, the second round's count line would read "One question before I draft it."
   - once every needed answer is in, Clavia drafts at once
 proof: none
 ```
@@ -3556,14 +3743,14 @@ given:
   - clause 11 (indemnity) has no source and one point of German law on it could not be confirmed
 when: Clavia replies after drafting
 then:
-  - "Drafted **MSA (Germany)**: 14 sections and 11 fields."
-  - "**What I used:** your UK MSA v6 (base), your US and India MSAs (compared), 4 market German MSAs, the German Civil Code §§ 305–310."
-  - "**Decided:** German courts in Munich; German and English side by side; liability cap 12 months of fees, with the carve-outs German law requires."
-  - "**Left out:** stamp duty (Indian law only), third-party rights exclusion (UK statute)."
+  - "Your **MSA (Germany)** is ready: 14 sections and 11 fields. It is based on your UK MSA v6, under German law, in German and English side by side."
+  - "**Built from your answers:** German courts in Munich · German and English side by side · liability cap of 12 months of fees."
+  - "**Added beyond your answers:** the liability carve-outs German law requires — German Civil Code §§ 305–310 · the rest of the wording — your UK MSA v6, compared with your US and India MSAs and 4 market German MSAs read."
+  - "**Left out:** stamp duty (Indian law only) · third-party rights exclusion (UK statute)."
   - "**Please check:** clause 11 (indemnity) — drafted by Clavia from market practice; I couldn't confirm one point of German law on it."
   - "It is a draft. Tell me what to change, and publish it when it reads right."
   - then the card for "MSA (Germany)" and the suggestions
-  - reopening the plan shows each section's origin, clause 11 as "Drafted by Clavia — check"
+  - the reply and the working steps show each section's origin, clause 11 as "Drafted by Clavia — check"
 proof: none
 ```
 
@@ -3577,8 +3764,8 @@ given:
   - she answered governing law England and Wales and skipped the others
 when: Clavia replies
 then:
-  - it leads with "Drafted **Consulting agreement**: 6 sections and 4 fields."
-  - then it says governing law is written in and the rest are fields, and what was left out and why
+  - it leads with one sentence: "Your **Consulting agreement** is ready: 6 sections and 4 fields. It is governed by English law, with the other positions left as fields."
+  - then, under Built from your answers, governing law England and Wales; under Added beyond your answers, each question Grace skipped as "<topic>: a field — you skipped it"; under Left out, what was left out and why
   - it says "Consulting agreements aren't one of your contract types, so I filed this under Other. If you need the type, ask a Legal Admin to add it in Settings."
   - it ends "It is a draft. Tell me what to change, and publish it when it reads right."
   - read back: the Templates list shows "Consulting agreement" with Type Other
@@ -3694,7 +3881,7 @@ case: n/a: a rule of every template flow, not a case
 states: []
 given:
   - the Notice of Non-renewal points are Which agreement and clause it relies on · How it is delivered (matching the notice clause) · The end date · No reasons given
-  - a type Clavia does not know has no such list; its points are found in research (case 2) and shown in the plan message
+  - a type Clavia does not know has no such list; its points are found in research (case 2) and named in the reply after drafting
 when: Grace asks for a notice of non-renewal
 then:
   - Clavia settles each of these points before drafting, the positions coming from its research in this run

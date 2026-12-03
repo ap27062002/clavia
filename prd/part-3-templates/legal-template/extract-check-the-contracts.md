@@ -251,11 +251,11 @@ when: she presses Continue in Chat with no note
 then:
   - the steps read "Read 6 signed contracts" (one row each, with the other party), "Checked signatures · 3 signed, 1 not signed by all parties", "Grouped them into 1 template", "Compared the wording · differences found"; the Repository contracts are not checked again
   - the grouping card shows one template, "Master Services Agreement": Northwind (with Amendment No. 1), Harbor Retail, Brightwell; Left out: Kestrel MSA, on the other side's paper, with Use it; Acme MSA, not signed by all parties, with Use it anyway; nothing is built yet
-  - after Build these, the plan's In list says "Services — in all 3 contracts", "Fees — in all 3 contracts" and "Service levels — in 2 of 3", and its To decide list says "Order of precedence — in none of them; 3 market MSAs read", offered as + Add
+  - after Build these, Clavia says in one line what it read and posts no plan; its plan holds under In "Services — in all 3 contracts", "Fees — in all 3 contracts" and "Service levels — in 2 of 3", and under To decide "Order of precedence — in none of them; 3 market MSAs read", offered on the card as + Add; the In counts show in the reply after drafting
   - one card asks "Where the signed versions differ, which wording should Master Services Agreement keep?" with a row for Liability cap ("12 months of fees — 2 of 3 contracts" Recommended; the most recently signed, 24 months; Market standard) and one for Notice period; Grace skips it, so what most agreed is kept
   - the blanks card shows one group; the Customer row reads "Northwind Ltd" with +2, "Also Harbor Retail Ltd, Brightwell plc" on hover, ticked
   - the step reads "Built Master Services Agreement from 3 contracts · 11 fields"; no signature image, certificate page or envelope id is in the wording
-  - the reply reads "Built Master Services Agreement as a draft." then "Where the signed versions differed, I kept what most of them agreed:", "Liability cap: 12 months of fees (2 of 3 contracts). Harbor Retail had 24 months.", "Notice period: 30 days (2 of 3). Brightwell had 60 days.", "Left out: Kestrel MSA (on the other side's paper), Acme MSA (not signed by all parties).", "Open it beside this chat to check it, or ask me to change it."
+  - the reply opens "Your Master Services Agreement is ready: 14 sections and 11 fields, built from 3 signed contracts. It is a customer MSA on your paper."; then "Added beyond your answers:" with "Wording where they differ: you skipped it: what most of them agreed" and "Where the signed versions differed, I kept what most of them agreed:", "Liability cap: 12 months of fees (2 of 3 contracts). Harbor Retail had 24 months.", "Notice period: 30 days (2 of 3 contracts). Brightwell had 60 days.", then "Services — in all 3 contracts", "Fees — in all 3 contracts", "Service levels — in 2 of 3" and the other sections; "Left out:" with "Kestrel MSA (contract): on the other side's paper.", "Acme MSA (contract): not signed by every party." and "Order of precedence (section): you skipped it; in none of them."; then Please check, and "Open it beside this chat to check it, or ask me to change it."
   - read back: the Templates list after a reload shows "Master Services Agreement" at the top, Draft v1, owner Grace, shared with no one; its Activity reads "Grace created the template (built from 3 signed contracts)"
 proof: none
 ```
@@ -326,7 +326,7 @@ given:
 when: Ben presses Continue in Chat and Clavia checks the contracts
 then:
   - the grouping card lists Harbor under Left out with the reason "it is no longer in the Repository" and no button to bring it back, and the working steps read "Read 2 signed contracts"
-  - Harbor's wording is never read, counted or quoted, in the plan, the cards or the reply
+  - Harbor's wording is never read, counted or quoted, in the plan, the cards or the reply after drafting
   - read back: the template built, opened after a reload, holds no wording taken from Harbor
 proof: none
 ```

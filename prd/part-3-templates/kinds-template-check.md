@@ -39,7 +39,7 @@ What each check looks for:
 
 | check | what it checks |
 |---|---|
-| kind.template-check.plan-and-decisions | Every decision applied, every included section present, every left-out section gone; a section added or dropped since the plan is named in the reply (conv.template-drafting.r.the-draft-matches-the-plan) |
+| kind.template-check.plan-and-decisions | Every decision applied exactly as picked, with nothing that goes further than or against an answer (conv.template-drafting.r.answers-are-drafted-as-picked); every included section present, every left-out section gone; in the flows that make a plan (Describe, Extract, an Edit with Chat change of scope, there in the part the change touched), every drafted section named once in the reply, and every section left out named under Left out (conv.template-drafting.r.the-draft-matches-the-plan), while Upload and a small change in Edit with Chat keep their own replies; no new table in the wording (conv.template-drafting.r.no-new-tables) |
 | kind.template-check.drafting | Defined terms used and defined, cross-references, numbering, party names |
 | kind.template-check.deal-values | None left in the wording (conv.template-drafting.r.never-keeps-deal-values) |
 | kind.template-check.fields | Every blank is a field, named once, none unused |
