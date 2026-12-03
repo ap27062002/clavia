@@ -141,7 +141,7 @@ def slice_problems(book, pm, run, qids, B):
         lines[sdir] = [x for _cid, blocking, _n, items in mdcheck.run(sdir, book, dec_dir,
                                                                       standing_path=standing if os.path.exists(standing) else None)
                        if blocking for x in items]
-        decs[sdir] = mdc.slice_decisions(sdir, dec_dir, B)
+        decs[sdir] = next_questions.slice_decisions(mdc, sdir, dec_dir, B)
     out = {}
     for qid in qids:
         bad = [] if holders.get(qid) else ["no slice's questions.md holds it now"]

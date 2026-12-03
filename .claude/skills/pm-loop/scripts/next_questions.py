@@ -95,6 +95,14 @@ def slice_folders(pm):
     return out
 
 
+def slice_decisions(mdc, sdir, dec_dir, B):
+    """make-decisions' list of the slice's decision pages. A slice made before its cases step has no
+    cases.md and no decision pages yet, so its list is empty."""
+    if not os.path.exists(os.path.join(sdir, "cases.md")):
+        return []
+    return mdc.slice_decisions(sdir, dec_dir, B)
+
+
 def answered_by_person(decs, qid, sid, mdc):
     """A page of the slice's list answers the question for a person: a person's book decision (reused),
     or, from before one page per question, the slice's own page decided by a person."""
@@ -123,7 +131,7 @@ def slice_items(book, pm, B=None):
                 continue
             sid = mdc.slice_id_of(sdir, md.front_matter(mdc.read(path)))
             if sdir not in decs:
-                decs[sdir] = mdc.slice_decisions(sdir, dec_dir, B)
+                decs[sdir] = slice_decisions(mdc, sdir, dec_dir, B)
             if qid not in returned and answered_by_person(decs[sdir], qid, sid, mdc):
                 continue
             if qid not in items:

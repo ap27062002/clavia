@@ -1,6 +1,6 @@
 {
-  "claude_md": "311131a484eb356858761a4aeb693d34e4228c4880513ffe5cd1130784e12395",
-  "commit": "a90136ece6861594489e2805ac3613692a6bcabf",
+  "claude_md": "4b7b3c5613388792561dc93cffea500e0d57cf2daf40d9bfddc3bff30ea346cd",
+  "commit": "a3c8ea17ae2727030f5327dfe41949c3c7828248",
   "files": {
     "scripts/add_finding.py": "3fedd586f7f53512b060b777503fe75e45854ba01ed102d5d6ced05b8dd63b3e",
     "scripts/check_cards.py": "0fa5c61c96ecfc5fdda039ece70762a81f6ace34a94eb32d8c63bbf81965eea5",
@@ -176,12 +176,12 @@
     "skills/pm-loop/agents/carry-in.md": "29de910d9b05d764222db5d9965624f853caf1c5a18f459fe63961af27097f8b",
     "skills/pm-loop/scripts/add_feature.py": "bb794336345de49da5a136a55e2d4cbd61151eb3f3ea3fb6235e4115c689188e",
     "skills/pm-loop/scripts/answer.py": "9f7c26680ce4fc30ab1e2ce6c52d5af30e156af4d6d0bd925d1051a3a12ae989",
-    "skills/pm-loop/scripts/carry_in.py": "08662d7fa361129b22f773e3997f3c9f107f193594af2609720922d3e05fdf17",
+    "skills/pm-loop/scripts/carry_in.py": "43bfd909d36c4f7db53545178469b41f061ff47e7aef89666094d67d66b8ff14",
     "skills/pm-loop/scripts/common.py": "7ad9c109d9052280f75d6383e8fc7f3e69d152080c22ebb238df4f624ff138d2",
     "skills/pm-loop/scripts/groups.py": "40cb9441b5d90912735f708214dee3f82aef1edbf5a87a1400db758427f14ed3",
     "skills/pm-loop/scripts/intake.py": "543f58b779e387933e915255e18a1e904ea66d2fce3554f4d76826f7b1c3f9e5",
     "skills/pm-loop/scripts/is_ready.py": "d37bff40422f2b0ebe85874c01019723fbf345438073a52a0edafa0b86a9f3d2",
-    "skills/pm-loop/scripts/next_questions.py": "a7c5a32c28b7eaf2f6254264a2be49df0e704eed71ba6bc749db03bbbb53fe40",
+    "skills/pm-loop/scripts/next_questions.py": "233ef92b547c4b7f6ee9129b255b58bf2d36ffe8e3092f60dae2f2fe52b6cf68",
     "skills/pm-loop/scripts/pm_question.py": "bf53ba8614642937bbe93f79ce2e482b89e24daee77992dcc197ce8c00347efe",
     "skills/pm-loop/scripts/question_card.py": "5019580da547fe7aa5e0a4afddd3f5ecf5a2076335af524f02ac2ec9f567a47e",
     "skills/pm-loop/scripts/read_ticket.py": "0848bac2ea2acfb4acac10e503d565d525f0c8f14fab1ecd5d51c533ba05042c",
@@ -342,7 +342,7 @@
   },
   "note": "Made by scripts/copy_to_app.py in the product-book plugin. Never edit the copy: change the plugin repo, and its GitHub Action opens a PR here.",
   "repo": "unify-apps/product-book",
-  "version": "0.74.0",
+  "version": "0.75.0",
   "workflows": {
     ".github/workflows/product-book-check.yml": "28d79c9c4dea751af5c2507596067cc11624bb091d3e52d793d665e63af36e59"
   }
