@@ -1,0 +1,50 @@
+# Puts the book's dashboard live at https://book-06ad8793d6f7ed30.vercel.app after every change to the book on
+# main, and once a day, so it is fresh after each nightly run. The name is random so strangers cannot guess it;
+# the page also asks search engines not to list it. Share the link only with the team.
+# The Vercel project is book-06ad8793d6f7ed30 in the UnifyApps team. Run it by hand from the Actions tab too.
+name: Book site deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'prd/**'
+      - '.claude/skills/write-prd/book/**'
+      - '.github/workflows/book-site-deploy.yml'
+  # and once a day, so words like "last night" stay true on a day the book does not change
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+
+# a newer push replaces a deploy still running
+concurrency:
+  group: book-site-deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_7lx7z2ikWw69H6a5YOQH3RrB
+      VERCEL_PROJECT_ID: prj_Wdu326x1wdecjCA5448fAX0tcGc8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the page reads the nightly commits for its dates
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install -g vercel@66.6.0
+      - run: python3 .claude/skills/write-prd/book/scripts/book_site.py prd --out "$RUNNER_TEMP/site"  # the builder refuses a folder inside the repo
+      - name: Ask search engines not to list it
+        run: |
+          printf 'User-agent: *\nDisallow: /\n' > "$RUNNER_TEMP/site/robots.txt"
+          echo '{"headers":[{"source":"/(.*)","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"}]}]}' > "$RUNNER_TEMP/site/vercel.json"
+      - run: vercel deploy "$RUNNER_TEMP/site" --prod --yes --token "$VERCEL_TOKEN"
