@@ -1,6 +1,6 @@
 ---
 name: carry-in-loop
-description: AI Factory loop for an app repo. Carries the PM answers a ticket lists into the book. The ticket says "Run this ticket with carry-in-loop" and lists each question with its saved answer. The loop checks those answers are on main, carries them in with one agent turn, checks the book, and opens one pull request that lists what was carried in, what went back to the PM, and the new questions. Each question goes from answered to verified.
+description: AI Factory loop for an app repo. Carries the PM answers a ticket lists into the book. The ticket says "Run this ticket with <app.slug>-carry-in-loop" and lists each question with its saved answer. The loop checks those answers are on main, carries them in with one agent turn, checks the book, and opens one pull request that lists what was carried in, what went back to the PM, and the new questions. Each question goes from answered to verified.
 ---
 
 # carry-in-loop
@@ -25,7 +25,7 @@ In three sentences:
 | `finish` | `carry_in_loop.py finish`: `carry_in.py check` on the batch `start` wrote, `build.py`, `check.py --changed-since origin/main`, and the pull request text. A crash fails the run |
 | `pr_branch`, `create_pr` | one pull request; a draft when the book check blocks on the pages it changes, since the app's PR check would refuse it |
 
-Only one run at a time (`overlapPolicy: SKIP`, `maxActiveRuns: 1`). A run that stops leaves the
+Only one run at a time (`overlapPolicy: SKIP`, `maxActiveRuns: 1`), 2 hours at most. A run that stops leaves the
 answers saved on main, so the next run picks them up again. A draft pull request stays open until a
 person fixes or closes it, and every run waits on it until then.
 
@@ -40,7 +40,8 @@ answers. No run on AI Factory has happened yet.
 These need the owner's AI Factory login once. After that a ticket starts each run, with no login:
 1. Make a loop named `carry-in-loop` on the app's repo on AI Factory.
 2. Copy this folder, put the loop id in `loop.json` `id`, and fill every `<...>` value. Name it
-   `<app>-carry-in-loop`: AI Factory keys loops by name, so two apps may not share one.
+   `<app.slug>-carry-in-loop`, the name the ticket says: the router matches names whole.
+   Set `app.repo` in product-book.json: the sandbox's git remote is not github.com.
 3. `UA_AT=<your _at cookie> python3 loops/scripts/factory.py push <that folder> --validate-only`,
    then without `--validate-only`.
 4. The router owner sends "Carry in PM answers" tickets of the app's board to this loop.
@@ -49,5 +50,6 @@ These need the owner's AI Factory login once. After that a ticket starts each ru
 
 - The router takes only Dev Category UI or UI+BE today, so `paste` sets UI+BE. A Dev Category for
   book work would say what it is. The router's owner decides.
-- The router marks a ticket blocked after 3 failed runs in a row. A PM who waits over about an
-  hour to merge the answers pull request will see it blocked; moving it back to Dev Todo runs it.
+- The router runs a failed ticket again in about 3 minutes, and marks it blocked after 3 failures
+  in a row (AI Factory runs, 4 December 2026). So a ticket filed before its answers pull request
+  merges is blocked in 10 to 20 minutes. Moving it back to Dev Todo after the merge runs it.

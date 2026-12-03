@@ -22,6 +22,12 @@ Book -> Atlas, by feature (`plan-feature`, `titles`, `fill`). Every slice ticket
   swaps it for the real key before the child's call is sent.
   The feature ticket and each work ticket list the targets the feature page names under "5. Targets",
   each with its number (`common.feature_targets`), so the person who builds it knows the numbers.
+  A slice that must wait for other slices names them in <work>/gaps/blocked-by.json ({slice id: [slice ids]},
+  written by the same ticket-titler agent). Its ticket gets a "Blocked by" list of their keys at the top, the
+  shape AI Factory reads, and is filed as Dev Blocked while one of them is not done. AI Factory's Dev Blocked
+  loop moves it to Dev Todo once they are all done. A loop, a slice blocked by itself, or a blocker with no
+  ticket is refused. `blocked-by --issue <key> --keys <keys> --existing <rows>` sets the list on one existing
+  ticket, keeping every other line.
   A slice that waits on an open one-way question (`waits_on` in slices_for.py's output) is filed as
   PM Todo, and its body has a "Waits on the PM" section that lists the questions. A slice in
   `too_big` is never filed: each command prints it on stderr with the reason (`common.too_big_words`).
@@ -514,6 +520,86 @@ def with_notes(text, notes=NOTES_PART):
     return f"{text}\n\n{BOOK_TEXT_VERSION}{book_text_version(text)}\n\n{notes}"
 
 
+# ---- Blocked by: the tickets this one waits for -------------------------------------------
+#
+# AI Factory picks every Dev Todo ticket, in no order. Its Dev Blocked loop reads a "Blocked by" list of
+# ticket keys, one per line, and moves the ticket to Dev Todo once every key is done (ai-frontend-engineer,
+# skills/loops/blocked.mjs `blockers`). So a ticket that waits is filed in Dev Blocked with that list at
+# the top of its text. The list sits outside the book's text, so the book text version never names it.
+
+BLOCKED_BY_HEAD = "**Blocked by**"
+BLOCKED_BY_END = "Build these first. AI Factory moves this ticket to Dev Todo once they are all done."
+BLOCKED_BY_MOST = 8  # AI Factory reads at most 8 keys
+TICKET_KEY = re.compile(r"[A-Z][A-Z0-9]{1,9}-\d{1,6}")
+IS_KEY_LINE = re.compile(r"[A-Z][A-Z0-9]{1,9}-\d{1,6}|\{\{key:[^}]+\}\}")
+# AI Factory starts and releases only tickets with one of these Dev Category options; any other would wait for ever
+FACTORY_DEV_CATEGORIES = ("UI", "UI+BE")
+# statuses AI Factory counts as done (loop-specs.mjs DONE_LIST), by name in lower case
+DONE_STATUS_NAMES = {"in qa", "qa passed", "in uat", "uat passed", "dev testing", "ready for release",
+                     "ready to release", "released", "done", "closed", "canceled", "duplicate"}
+
+
+def factory_watches(dev_category):
+    """True when AI Factory's Dev Blocked loop watches a ticket with this Dev Category value (a name or a list)."""
+    names = {common.ATLAS_DEV_CATEGORY_OPTION.get(k) for k in FACTORY_DEV_CATEGORIES}
+    values = dev_category if isinstance(dev_category, list) else [dev_category]
+    return any(v in names for v in values if v)
+
+
+def blocker_done(row):
+    """True when a ticket as read is done for a ticket that waits on it. A ticket not read is not done."""
+    return bool(row) and ((row.get("status") or "").lower() in DONE_STATUS_NAMES
+                          or common.ticket_status_key(row) in ("in-qa", "done"))
+
+
+def split_blocked_by(text):
+    """(the keys of the Blocked by list at the top of text, the text without that list)."""
+    lines = (text or "").splitlines()
+    if not lines or _bare(lines[0]) != "Blocked by":
+        return [], text or ""
+    keys, n = [], 1
+    while n < len(lines) and (not _bare(lines[n]) or IS_KEY_LINE.fullmatch(_bare(lines[n]))):
+        if _bare(lines[n]):
+            keys.append(_bare(lines[n]))
+        n += 1
+    if n < len(lines) and _bare(lines[n]) == _bare(BLOCKED_BY_END):
+        n += 1
+    return keys, "\n".join(lines[n:]).lstrip("\n")
+
+
+def with_blocked_by(keys, text):
+    """text with the Blocked by list on top, one key per line, ended by a sentence AI Factory reads as its end."""
+    if not keys:
+        return text
+    return "\n".join([BLOCKED_BY_HEAD] + [f"- {k}" for k in keys] + ["", BLOCKED_BY_END, "", text])
+
+
+def check_blocked_by(key, keys):
+    if key and key in keys:
+        raise ShapeError(f"{key} is blocked by itself")
+    if len(keys) > BLOCKED_BY_MOST:
+        raise ShapeError(f"{key or 'a ticket'} is blocked by {len(keys)} tickets; AI Factory reads at most {BLOCKED_BY_MOST}")
+
+
+def blocked_by_call(row, keys, rows_by_key):
+    """The update_issues call that sets one existing ticket's Blocked by list to `keys`, None when nothing
+    changes. Keeps every other line. A Dev Todo ticket with a blocker not done moves to Dev Blocked, when its
+    Dev Category is one AI Factory watches (UI, UI+BE): no one would move any other back.
+    `rows_by_key` holds the blockers as read, for their status."""
+    check_blocked_by(row["key"], keys)
+    stored = row.get("description")
+    if not isinstance(stored, str) and stored is not None:
+        raise ShapeError(f"{row['key']}: read its text whole, as markdown (list_issues with fullValues)")
+    have, rest = split_blocked_by(stored or "")
+    item = {"issue": row["key"]}
+    if have != list(keys):
+        item["description"] = with_blocked_by(keys, rest)
+    if (common.ticket_status_key(row) == "dev-todo" and factory_watches(common.ticket_field(row, "ATLAS_DEV_CATEGORY_FIELD"))
+            and any(not blocker_done(rows_by_key.get(k)) for k in keys)):
+        item["status"] = common.ATLAS_STATUS["dev-blocked"]
+    return {"tool": "update_issues", "args": {"updates": [item]}} if len(item) > 1 else None
+
+
 def split_notes(text):
     """(the book's text, the Notes part or '') of one stored body. The first line that says only
     `Notes`, in any emphasis, starts it, so a person's own notes heading counts too. On a body with a
@@ -552,6 +638,8 @@ def text_change(row, text):
     if "description" not in row:
         return {"unread": "it was read with no description"}
     stored = stored_text(row["description"])
+    if stored is not None:
+        stored = split_blocked_by(stored)[1]
     if stored is None:
         if "sha256" in row["description"]:
             return {"unread": f"the tracker gave only a hash of its {row['description'].get('length')} characters; "
@@ -797,7 +885,7 @@ def feature_label(feature):
 
 
 def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_prefix, gaps_by_id,
-                       titles, update=False, book=None, group_title=None, rewrite=()):
+                       titles, update=False, book=None, group_title=None, rewrite=(), blocked_by=None):
     """{"creates": [...], "updates": [...], "text_changes": [...]} for one feature page: the feature ticket, and one work
     ticket per slice under it, titled `Feature | Scope | Screen › Control | What` (`ticket_title`).
     A ticket is matched by its Book id field (the feature id, or `slice.<id>`), so a rerun updates.
@@ -805,7 +893,10 @@ def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_p
     (`feature_priority`); a rerun leaves an existing one alone.
     With `group_title`, `feature` is `common.NO_FEATURE`: one group ticket by that title holds the
     slices whose rows name no feature, with no Feature option, owners or targets.
-    Refuses (ShapeError) while any slice has no good title in `titles`, and names them."""
+    `blocked_by` is {slice id: [slice ids it waits for]} (<work>/gaps/blocked-by.json). A ticket that waits on
+    one not done yet is filed in Dev Blocked, with a Blocked by list of their keys (`with_blocked_by`).
+    Refuses (ShapeError) while any slice has no good title in `titles`, and names them, and while a
+    Blocked by list names the slice itself, makes a loop, or names a slice with no ticket and not in this plan."""
     missing = titles_todo(result["slices"], gaps_by_id, titles)
     if missing:
         raise ShapeError(f"{len(missing)} slice(s) of {feature} have no good title in titles.json: "
@@ -816,17 +907,39 @@ def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_p
     label = None if group_title else common.ATLAS_FEATURE_OPTION.get(feature)
     name = group_title or feature_label(feature)
     creates, updates, text_changes = [], [], []
+    blocked_by = {sid: list(b) for sid, b in (blocked_by or {}).items()}
+    waits = check_no_loop(blocked_by)
+    in_plan = {s["slice"] for s in result["slices"]}
+    by_key = {r.get("key"): r for r in existing_rows}
 
-    def file(want, book_id, parent, assignees):
+    def key_of(sid):
+        bid = common.book_id_of("slice", sid)
+        if bid in by_book_id:
+            return by_book_id[bid]["key"]
+        if sid in in_plan:
+            return new_key(f"{idempotency_prefix}:{bid}")
+        raise ShapeError(f"{sid} has no ticket and is not in this plan, so a ticket blocked by it cannot name it. "
+                         "File its feature first, or take it out of blocked-by.json")
+
+    def file(want, book_id, parent, assignees, blocked=None):
         row = by_book_id.get(book_id)
         if row:
             diff = dict(changed_fields(row, want), **text_update(row, want["description"], rewrite, text_changes),
                         **people_fields(assignees, watchers, row))
+            if isinstance(row.get("description"), str):
+                have, rest = split_blocked_by(row["description"])
+                keep = have if blocked is None else list(blocked)
+                if "description" in diff or have != keep:
+                    diff["description"] = with_blocked_by(keep, diff.get("description") or rest)
+            elif "description" in row and not isinstance(row.get("description"), str) and blocked:
+                text_changes.append({"issue": row["key"], "sent": False, "lost": [], "added": [], "unread": True,
+                                     "why": "its Blocked by list may change; read it as markdown with `list_issues`"})
             if diff:
                 updates.append(dict(issue=row["key"], **diff))
             return row["key"]
         key = f"{idempotency_prefix}:{book_id}"
-        item = dict(want, description=with_notes(want["description"]), team=common.ATLAS_TEAM_ID, idempotencyKey=key,
+        item = dict(want, description=with_blocked_by(blocked or [], with_notes(want["description"])),
+                    team=common.ATLAS_TEAM_ID, idempotencyKey=key,
                     **people_fields(assignees, watchers))
         if parent:
             item["parent"] = parent
@@ -851,7 +964,17 @@ def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_p
     for s in sorted(result["slices"], key=lambda s: (common.feature_of(rows_of[s["slice"]]) or "", s["slice"])):
         book_id = common.book_id_of("slice", s["slice"])
         rows = rows_of[s["slice"]]
+        row = by_book_id.get(book_id)
+        # a slice blocked-by.json does not name keeps the list its ticket has (a person or `blocked-by` set it)
+        blocked = ([key_of(b) for b in blocked_by[s["slice"]]] if s["slice"] in blocked_by else None)
+        waits_for = blocked if blocked is not None else (
+            split_blocked_by(row["description"])[0] if row and isinstance(row.get("description"), str) else [])
+        check_blocked_by((row or {}).get("key") or s["slice"], waits_for)
+        category = common.ticket_field(row, "ATLAS_DEV_CATEGORY_FIELD") if row else dev_category_for(s)
         status_key = common.status_for_slice(s["needs_pm"])
+        if (status_key == "dev-todo" and factory_watches(category)
+                and any(not blocker_done(by_key.get(k)) for k in waits_for)):
+            status_key = "dev-blocked"
         want = {
             "project": project_id,
             "title": ticket_title(label or name, common.feature_of(rows),
@@ -862,7 +985,6 @@ def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_p
                                     ATLAS_SEVERITY_FIELD=common.ATLAS_SEVERITY_OPTION[s["severity"]],
                                     ATLAS_AREA_FIELD=common.area_option_for(rows)),
         }
-        row = by_book_id.get(book_id)
         move_status = row is None or (update and status_moves(row, status_key))
         check_slice_shape(book_id=book_id, title=titles[s["slice"]], body=want["description"], has_project=True,
                           status=status_key if move_status else None, needs_pm=s["needs_pm"])
@@ -875,19 +997,42 @@ def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_p
             links = common.book_links(sorted({common.book_page_of(book, r["book_id"]) or "unknown" for r in rows}), book)
             if links:
                 want["links"] = links
-        file(want, book_id, feature_ref, common.assignees_for(rows))
+        file(want, book_id, feature_ref, common.assignees_for(rows), blocked)
     return {"creates": creates, "updates": updates, "text_changes": text_changes}
+
+
+def check_no_loop(blocked_by):
+    """Refuses a slice blocked by itself, or slices that wait on each other in a loop: none could ever start."""
+    for sid, waits in blocked_by.items():
+        if sid in waits:
+            raise ShapeError(f"{sid} is blocked by itself")
+    done, path = set(), []
+
+    def visit(sid):
+        if sid in path:
+            loop = path[path.index(sid):] + [sid]
+            raise ShapeError("these slices wait on each other, so none could start: " + " -> ".join(loop))
+        if sid in done:
+            return
+        path.append(sid)
+        for b in blocked_by.get(sid, []):
+            visit(b)
+        path.pop()
+        done.add(sid)
+
+    for sid in sorted(blocked_by):
+        visit(sid)
 
 
 def tree_batches(plan):
     """The tree plan as tool calls, parents before children: each create_issues call holds
-    only items whose parent already exists or was made by an earlier call. Then the updates."""
+    only items whose parent and blockers already exist or were made by an earlier call. Then the updates."""
     made, waiting, calls = set(), list(plan["creates"]), []
     while waiting:
-        ready = [c for c in waiting if not PLACEHOLDER.fullmatch(c.get("parent") or "")
-                 or PLACEHOLDER.fullmatch(c["parent"]).group(1) in made]
+        # a create waits for every ticket it names by placeholder: its parent and the tickets it is blocked by
+        ready = [c for c in waiting if set(PLACEHOLDER.findall(json.dumps(c))) <= made]
         if not ready:
-            raise ShapeError("a planned ticket names a parent this plan never makes")
+            raise ShapeError("a planned ticket names a parent or a blocker this plan never makes")
         for i in range(0, len(ready), CREATES_PER_CALL):
             calls.append({"tool": "create_issues", "args": {"issues": ready[i:i + CREATES_PER_CALL]}})
         made |= {c["idempotencyKey"] for c in ready}
@@ -1066,7 +1211,9 @@ def ticket_choices(t, create):
     a create with no type, or a build with no dev_category, is refused. An update sets only
     the keys t names, so a field a person changed is never reset to a default."""
     defaults = {"severity": "normal",
-                "status": "awaiting-pm" if t.get("kind") == "question" else "dev-todo",
+                "status": "awaiting-pm" if t.get("kind") == "question" else
+                          "dev-blocked" if t.get("blocked_by") and t.get("dev_category") in FACTORY_DEV_CATEGORIES
+                          else "dev-todo",
                 "dev_category": "Product" if t.get("kind") == "question" else None}
     out, errors = {}, []
     for key, setting in TICKET_CHOICES.items():
@@ -1099,7 +1246,14 @@ def ticket_call(t, book=None, row=None, rewrite=(), changes=None):
         raise ShapeError(f"{t['issue']}: an update replaces the ticket's text, so pass --existing with the ticket as read")
     picked = ticket_choices(t, create)
     item = {"title": t["title"], "project": common.atlas_setting("PM_LOOP_PROJECT_ID")}
-    item.update({"description": with_notes(body)} if create else text_update(row, body, rewrite, [] if changes is None else changes))
+    blocked = list(t.get("blocked_by") or [])
+    check_blocked_by(t.get("issue"), blocked)
+    item.update({"description": with_blocked_by(blocked, with_notes(body))} if create
+                else text_update(row, body, rewrite, [] if changes is None else changes))
+    if not create and isinstance(row.get("description"), str):
+        have, rest = split_blocked_by(row["description"])
+        if "description" in item or ("blocked_by" in t and have != blocked):
+            item["description"] = with_blocked_by(blocked if "blocked_by" in t else have, item.get("description") or rest)
     for k in ("priority", "parent"):
         if t.get(k):
             item[k] = t[k]
@@ -1264,6 +1418,22 @@ def cmd_ask_pm(args):
         print(json.dumps(calls, indent=2))
     except ShapeError as e:
         sys.exit(f"refused: {e}")
+
+
+def cmd_blocked_by(args):
+    rows = read_json(args.existing)
+    keys = [k.strip() for k in args.keys.split(",") if k.strip()]
+    bad = [k for k in keys if not TICKET_KEY.fullmatch(k)]
+    if bad:
+        sys.exit(f"refused: not ticket keys: {bad}")
+    try:
+        call = blocked_by_call(_row_of(rows, args.issue), keys, {r.get("key"): r for r in rows})
+    except ShapeError as e:
+        sys.exit(f"refused: {e}")
+    missing = [k for k in keys if k not in {r.get("key") for r in rows}]
+    if missing:
+        print(f"{args.issue}: not in --existing, so counted as not done: {', '.join(missing)}", file=sys.stderr)
+    print(json.dumps(call, indent=2) if call else f"{args.issue}: nothing to change", file=sys.stdout)
 
 
 def cmd_unblock(args):
@@ -1512,15 +1682,17 @@ def cmd_plan_feature(args):
         sys.exit(f"refused: {refusal}")
     gaps_by_id = {r["id"]: r for r in common.gaps_rows(args.work, book=args.book)}
     titles = read_titles(titles_path(args))
+    blocked_by = read_titles(args.blocked_by or os.path.join(args.work, "gaps", "blocked-by.json"))
     try:
         plan = plan_feature_calls(args.feature, feature_result(args), existing, args.project_id,
                                   args.idempotency_prefix or f"feature:{args.feature}", gaps_by_id,
-                                  titles, update=args.update, book=args.book, rewrite=keys_named(args.rewrite))
+                                  titles, update=args.update, book=args.book, rewrite=keys_named(args.rewrite),
+                                  blocked_by=blocked_by)
         if refusal:
             group = plan_feature_calls(common.NO_FEATURE, feature_result(args, common.NO_FEATURE), existing,
                                        args.project_id, f"feature:{common.NO_FEATURE}", gaps_by_id, titles,
                                        update=args.update, book=args.book, group_title=args.no_feature_group,
-                                       rewrite=keys_named(args.rewrite))
+                                       rewrite=keys_named(args.rewrite), blocked_by=blocked_by)
             plan = {k: plan[k] + group[k] for k in ("creates", "updates", "text_changes")}
         say_text_changes(plan["text_changes"])
         print(json.dumps(tree_batches(plan), indent=2))
@@ -1574,6 +1746,7 @@ def main():
                                       "fields description, customFields and project, whole (`fullValues`)")
     f.add_argument("--live-fields", required=True)
     f.add_argument("--titles", help="the slice titles file; default <work>/gaps/titles.json")
+    f.add_argument("--blocked-by", help="{slice id: [slice ids it waits for]}; default <work>/gaps/blocked-by.json")
     f.add_argument("--idempotency-prefix")
     f.add_argument("--update", action="store_true")
     f.add_argument("--no-feature-group", metavar="NAME",
@@ -1614,6 +1787,14 @@ def main():
     ask.add_argument("--existing", required=True, help="rows from the list tool, whole (`fullValues`), as markdown, one of them this ticket")
     ask.add_argument("--rewrite", help=REWRITE_HELP)
     ask.set_defaults(func=cmd_ask_pm)
+
+    b = sub.add_parser("blocked-by", help="set the Blocked by list of one existing ticket; Dev Todo -> Dev Blocked "
+                                          "while one of them is not done")
+    b.add_argument("--issue", required=True)
+    b.add_argument("--keys", required=True, help="ticket keys, comma separated, in build order; '' takes the list away")
+    b.add_argument("--existing", required=True, help="rows from list_issues with description (markdown, whole): "
+                                                     "this ticket and the tickets it waits for")
+    b.set_defaults(func=cmd_blocked_by)
 
     u = sub.add_parser("unblock", help="Dev Blocked -> In Dev, same owner, once the block is gone")
     u.add_argument("--issue", required=True)

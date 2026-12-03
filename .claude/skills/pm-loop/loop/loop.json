@@ -1,7 +1,7 @@
 {
  "id": "",
  "properties": {
-  "name": "<app>-carry-in-loop",
+  "name": "<app.slug>-carry-in-loop",
   "description": "Carry the PM answers a ticket lists into the book. The ticket names carry-in-loop and lists each question and its saved answer. The loop checks those answers are on main, carries them in with one agent turn, checks the book, and opens one pull request that lists what was carried in, what went back to the PM, and the new questions. Each question goes from answered to verified.",
   "goal": "Every saved PM answer on main is in the book through one merged pull request, or sent back to the PM with a reason, and every new question it causes is open in the book for the dashboard.",
   "kind": "PIPELINE",
@@ -35,7 +35,7 @@
     {
      "type": "STAGE",
      "name": "start",
-     "command": "set -e\nmkdir -p .loop\ngit fetch -q origin main\ngit checkout -q --detach origin/main\ncat > .loop/ticket.txt <<'EOF_CARRY_IN_TICKET'\n{{task}}\nEOF_CARRY_IN_TICKET\nset +e\npython3 .claude/skills/pm-loop/scripts/carry_in_loop.py start --ticket .loop/ticket.txt",
+     "command": "mkdir -p .loop\nif ! git fetch -q origin +refs/heads/main:refs/remotes/origin/main || ! git checkout -q --detach origin/main; then\n  printf '{\"ready\": false, \"error\": \"could not fetch and check out main\"}\\n' > .loop/start.json; exit 1\nfi\ncat > .loop/ticket.txt <<'EOF_CARRY_IN_TICKET'\n{{task}}\nEOF_CARRY_IN_TICKET\npython3 .claude/skills/pm-loop/scripts/carry_in_loop.py start --ticket .loop/ticket.txt",
      "parse": ".loop/start.json",
      "limits": {
       "timeoutMillis": 900000
@@ -127,7 +127,7 @@
    }
   ],
   "stopWhen": {
-   "maxWallClockMillis": 5400000,
+   "maxWallClockMillis": 7200000,
    "maxPasses": 1,
    "maxCostUsd": 10,
    "noProgressPasses": 1

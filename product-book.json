@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Legal Brain",
-    "slug": "legal-brain"
+    "slug": "legal-brain",
+    "repo": "unify-apps/legal-brain"
   },
   "folders": {
     "book": "prd",
@@ -70,7 +71,7 @@
         "part-7-contracts": "Contracts",
         "part-8-projects": "Projects",
         "part-9-settings": "Settings",
-      "part-10-review-tables": "Review Tables"
+        "part-10-review-tables": "Review Tables"
       }
     },
     "priority_by_severity": {

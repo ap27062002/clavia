@@ -66,7 +66,9 @@ One feature page at a time. This is the only way slice tickets are filed. With n
 set, the tickets are filed the same way, with no Feature field.
 1. `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py titles --work <work> --book <book> --feature <feat.x>`
    lists the slices with no good title. 1 agent with `<plugin>/skills/dev-loop/agents/ticket-titler.md`
-   writes them into `<work>/gaps/titles.json`; commit that file.
+   writes them into `<work>/gaps/titles.json`, and the slices that must wait for others into
+   `<work>/gaps/blocked-by.json`; commit both files. A waiting ticket gets a "Blocked by" list of
+   keys and is filed in Dev Blocked. AI Factory moves it to Dev Todo once those tickets are done.
 2. `sync_atlas.py plan-feature --work <work> --book <book> --feature <feat.x> --project-id <id>
    --existing <existing.json> --live-fields <live-fields.json>` prints the calls: the feature ticket,
    then one work ticket per slice right under it, titled `Feature | Scope | Screen › Control | What`

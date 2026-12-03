@@ -143,15 +143,16 @@ The question is then **answered**. It is **verified** once the loop's pull reque
 3. **One pull request.** Commit `<book>/data/answers.json` only, push, and open one pull request to
    main. Its text lists the answers saved, and each pick not saved with the reason.
 4. **One ticket.** `python3 <plugin>/skills/pm-loop/scripts/carry_in_loop.py ticket --pr <link>` prints its
-   title and text. The text says "Run this ticket with carry-in-loop", so AI Factory's router picks
-   that loop, and lists every question to carry in with its answer, who gave it and when. The loop
+   title and text. The text says "Run this ticket with <app.slug>-carry-in-loop", so AI Factory's
+   router picks that loop, and lists every question to carry in with its answer, who gave it and when. The loop
    carries exactly that list. `create_issue` on `atlas.team_id` and `atlas.project_id`, status
    `atlas.statuses.dev-todo`, Dev Category `atlas.options.dev_category.UI+BE` (the router takes only
    UI or UI+BE today), with that title and text (Atlas wants TipTap: a paragraph per line, a bullet
    list for the questions). Until the pull request merges, each run fails with "merge the answers
    pull request first", and the router tries again later.
-5. **Tell the PM, in one line.** Merge the pull request soon: AI Factory picks the ticket up by
-   itself and carries the answers in. The router marks a ticket blocked after 3 failed runs in a row.
+5. **Tell the PM, in one line.** Merge the pull request now: AI Factory picks the ticket up by
+   itself. A ticket that runs 3 times before the merge, about 10 to 20 minutes, goes to Dev Blocked;
+   moving it back to Dev Todo after the merge runs it.
 
 ### `is-ready <TICKET>`
 1. `fetch_issue_details <TICKET>` for its Book id (a `slice.<id>`).

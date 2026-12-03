@@ -25,6 +25,8 @@ In the commands below, `<plugin>` is the plugin folder (`.claude` in an app repo
    - A row sent back goes to a fresh writer once, with the reason, and then to a fresh reviewer. Sent back a second time, the developer decides: agree it with `--by <their name>`, or drop it and write a new row. There is no third agent round.
    - `proofs.py missing` lists every rule with no agreed row and every row still a draft.
 5. **Ticket text.** The ticket-maker writes the ticket JSON. Run `python3 S/sync_atlas.py ticket --ticket <file> --book <book>` and make exactly the call it prints. Never type a ticket into the tracker by hand.
+   - A ticket that cannot start before other tickets are done names their keys in `blocked_by`. It is filed in Dev Blocked with a "Blocked by" list, and AI Factory moves it to Dev Todo once they are done.
+   - For a ticket already filed: `python3 S/sync_atlas.py blocked-by --issue <key> --keys <keys> --existing <rows>`.
 6. **Build.** The developer builds, or the agent they run. The ticket does not say how. The builder never writes the proof rows.
 7. **PR check.** `python3 S/check_pr.py <book> --files <a file of changed paths, or a comma list> --body <pr body file> --ticket <id>`. It needs the PR to name the ticket, stay inside the reach (or say why on a line `outside reach: <path>: <why>`), and have every proof row agreed.
 

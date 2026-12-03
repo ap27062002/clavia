@@ -9,6 +9,9 @@ No script calls the tracker. Each script prints the call, and the agent makes it
 stateDiagram-v2
     [*] --> PMTodo: sync_atlas.py plan-feature or ticket (needs the PM)
     [*] --> DevTodo: sync_atlas.py plan-feature or ticket (no PM needed)
+    [*] --> DevBlocked: sync_atlas.py plan-feature or ticket (Blocked by tickets not done)
+    DevTodo --> DevBlocked: sync_atlas.py blocked-by (a ticket it waits for is not done)
+    DevBlocked --> DevTodo: AI Factory's Dev Blocked loop (every Blocked by ticket is done)
 
     PMTodo --> DevTodo: answer.py record (build ticket, no dev yet)
     PMTodo --> Done: answer.py record (question ticket, answer in the book)

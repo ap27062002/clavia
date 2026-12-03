@@ -57,12 +57,21 @@ def folders():
 
 
 def repo_name():
-    """owner/name of origin, from its URL (https or ssh)."""
-    url = subprocess.run(["git", "config", "remote.origin.url"], capture_output=True, text=True).stdout.strip()
-    m = re.search(r"github\.com[:/]([^/]+/[^/]+?)(?:\.git)?$", url)
-    if not m:
-        raise Fault("origin is not a GitHub repo: %r" % url)
-    return m.group(1)
+    """owner/name of the app repo: `app.repo` in product-book.json, else read from `app.repo_file_url`.
+    Never from origin's address: in AI Factory's sandbox origin is a local gateway, not github.com."""
+    s = settings.load()
+    name = s.get("app.repo")
+    if not name:
+        m = re.search(r"github\.com/([^/]+/[^/]+)", s.get("app.repo_file_url") or "")
+        name = m.group(1) if m else None
+    if not name or not re.fullmatch(r"[\w.-]+/[\w.-]+", name):
+        raise Fault("set app.repo (owner/name, like unify-apps/taskboard) in product-book.json")
+    return name
+
+
+def loop_name():
+    """The loop's name on AI Factory, which the ticket must say in full: the router matches names whole."""
+    return "%s-carry-in-loop" % (settings.load().get("app.slug") or "app")
 
 
 def open_carry_in_prs():
@@ -125,9 +134,9 @@ def ticket_text(pr):
     if not rows:
         raise Fault("no saved answer waits to be carried in on this branch")
     who = sorted({i["row"]["by"] for i in rows})
-    lines = ["Run this ticket with carry-in-loop.", "",
-             "carry-in-loop carries the saved PM answers below into the book, checks them, and opens one pull "
-             "request. Each question then goes from answered to verified.",
+    lines = ["Run this ticket with %s." % loop_name(), "",
+             "%s carries the saved PM answers below into the book, checks them, and opens one pull "
+             "request. Each question then goes from answered to verified." % loop_name(),
              "The answers are saved by this pull request: %s. Merge it before this ticket runs." % pr, "",
              LIST_HEAD + " (%d)" % len(rows)]
     lines += ['- %s: "%s" (%s, %s)' % (i["id"], i["row"]["answer"], i["row"]["by"], i["row"]["date"]) for i in rows]
