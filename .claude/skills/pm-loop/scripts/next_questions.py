@@ -145,10 +145,11 @@ def slice_items(book, pm, B=None):
 
 def all_items(book, pm, B=None):
     """Book questions (write-prd's `collect`), then slice questions whose id the book does not use.
-    B is the parsed book, when the caller already has it."""
+    A slice question the book already holds, open or answered, is the book's: the book's answer settles it,
+    and `save_answer.py` refuses a second one. B is the parsed book, when the caller already has it."""
     B = B if B is not None else parse(book)
     items, titles = pm_questions.collect(book, B)
-    seen = {i["id"] for i in items}
+    seen = {i["id"] for i in items} | set(B["questions"])
     return items + [i for i in slice_items(book, pm, B) if i["id"] not in seen], titles
 
 
