@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**875 confirmed, 0 still to check, 712 dropped.**
+**876 confirmed, 0 still to check, 712 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 3 |
 | privacy | 17 |
 | part-way | 1 |
-| normal | 854 |
+| normal | 855 |
 
 | kind | rows |
 |---|---|
 | missing-action | 283 |
 | marked-not-built | 15 |
 | missing-screen-control | 63 |
-| rule-differs | 464 |
+| rule-differs | 465 |
 | privacy | 2 |
 | access | 28 |
 | stale-code | 9 |
@@ -203,6 +203,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1398-the-zip-says-how-many | 1 |
 | slice.lb-1403-group-menu-keys | 1 |
 | slice.lb-1406-search-box-focus-ring | 1 |
+| slice.lb-1408-settings-tab-stays-inside | 1 |
 | slice.lb-1418-gate-side-view-steps-aside | 1 |
 | slice.lb-1670-versions-list-no-draft-and-dates | 3 |
 | slice.lb-1711-extract-context-hint | 2 |
@@ -560,7 +561,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-3-templates | 172 |
 | part-4-requests | 226 |
 | part-6-vault | 101 |
-| part-9-settings | 28 |
+| part-9-settings | 29 |
 | screens | 54 |
 | unplaced | 6 |
 
@@ -600,7 +601,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (854)
+## Confirmed: normal (855)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -1390,6 +1391,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.settings.a-page-not-a-modal | rule-differs | screen.settings | Settings is a modal over the page the person was on, with six tabs, General, Usage, Memory, Connectors, Skills and Get App & Extension, laid out as the enterprise chat app lays out its Settings; every control is drawn, none does anything yet, and nothing is saved (Atlas LB-780) | Settings is its own page at /settings, with a side list of General and Members, Channels, Request details and Routing rules, and Connectors with a page per connector | fe:App.tsx "/settings/*" | slice.lb-780-settings-modal |
 | rule-differs:screen.settings.connectors-connect.does-nothing | rule-differs | screen.settings.connectors-connect | Connect shows only on SharePoint, when the person has no active SharePoint connection of their own, and opens the platform's connect page (as on the + menu, Atlas LB-478); Outlook and DocuSign have no button | Connect shows on Outlook, SharePoint and DocuSign and does nothing | fe:clavia/settings/SettingsTabs.tsx "{ name: 'DocuSign', icon: 'docusign' }," | slice.settings-connectors-real-state |
 | rule-differs:screen.settings.connectors-connected.always-on | rule-differs | screen.settings.connectors-connected | Connectors has three rows, Outlook, SharePoint and DocuSign; a row shows Connected only when its connection is really there: the organization's Outlook or DocuSign connection the settings row names, active, or the person's own active SharePoint connection. Outlook and DocuSign not connected read Not connected with Ask your admin to set this up. | the first row, Microsoft SharePoint Graph, is drawn as connected whatever the workspace holds, and no other row reads any connection | fe:clavia/settings/SettingsTabs.tsx "Access SharePoint data via Microsoft Graph." | slice.settings-connectors-real-state |
+| rule-differs:screen.settings.k.keyboard.lb-1408 | rule-differs | screen.settings.k.keyboard | Tab moves through them, leaving a box with Tab saves it, and Escape closes the modal | after the last box on General (#sm-notes) Tab leaves the Settings window and lands on the page body, though the window marks aria-modal=true and traps no Tab (Atlas LB-1408) | fe:clavia/shared/ClaviaDialog.tsx "if (e.key !== 'Escape') return" | slice.lb-1408-settings-tab-stays-inside |
 | rule-differs:screen.settings.skills-create-submit.lb-1379 | rule-differs | screen.settings.skills-create-submit | control (words shown): Create a skill, Give your skill a name and help agents understand when to use it.; Skill name (with the hint `e.g. Lead Qualifier`) and Description, each label followed by a red required mark *, Cancel and Create skill, off until both boxes hold text; Creating… while it saves; a refusal in red under the boxes; where: a dialog over Settings; action: skill.create-skill; who sees it: actor.lawyer, actor.legal-admin, actor.requester; source: fe:clavia/settings/SkillsTab.tsx "Give your skill a name and help agents understand when to use it." · pm:answers.md "they should surely have the asterisk mark" | the Skill name and Description boxes stop at 100 and 1024 characters with no line saying the text was cut (Atlas LB-1379) | fe:clavia/settings/SkillsTab.tsx "maxLength={NAME_MAX}" | slice.lb-1379-skill-name-and-description-counts |
 | rule-differs:screen.settings.skills-search.escape-empties-the-box | rule-differs | screen.settings.skills-search | the search box filters the list as the person types; Escape empties the box | the Settings modal takes Escape on the window before the box sees it, so Escape with words in the box closes all of Settings instead of emptying the box (Atlas LB-1407, QA run 2026-11-28) | fe:clavia/settings/SkillsTab.tsx "if (e.key === 'Escape' && query) {" | slice.settings-skills-search-escape |
 | rule-differs:screen.settings.skills-search.lb-1303 | rule-differs | screen.settings.skills-search | control (words shown): Search skills (the aria-label), a magnifier; once clicked, a box Search skills; where: Skills, at the top right; action: no action: filters the list as the person types, every word in any order in a skill's name or description; No skills match your search when none does. Escape empties the box; who sees it: actor.lawyer, actor.legal-admin, actor.requester; source: fe:clavia/settings/SkillsTab.tsx "No skills match your search" · fe:data/skills.ts "The search box: every word, in any order, in the name or the description." | with no skills at all and words in the search box, the empty cell shows 'No skills yet' instead of 'No skills match your search' (Atlas LB-1303) | fe:clavia/settings/SkillsTab.tsx "skills.length === 0 ? 'No skills yet' : 'No skills match your search'" | slice.lb-1303-skills-search-no-match-on-empty-list |

@@ -6,6 +6,7 @@
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import Ring, { RingWords } from '@/clavia/shared/Ring'
 import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
+import { useFocusTrap } from '@/clavia/shared/useFocusTrap'
 import { Markdown } from '@/clavia/chat/Markdown'
 import { failureMessage } from '@/data/callable'
 import {
@@ -127,6 +128,10 @@ function CreateSkillDialog({
 }) {
   const act = useSkillAction()
   const sending = useRef(false)
+  // a window opened from Settings is portaled outside the Settings window's own box, so it takes
+  // its own Tab trap or the Settings window answers its Tab (LB-1408, the standard window keys of LB-1331)
+  const box = useRef<HTMLFormElement>(null)
+  useFocusTrap(box)
   const [name, setName] = useState(initial?.name ?? '')
   const [description, setDescription] = useState(initial?.description ?? '')
   const [busy, setBusy] = useState(false)
@@ -155,6 +160,7 @@ function CreateSkillDialog({
     <ClaviaDialog label="Create a skill" className="sk-dlg sk-create" dimClassName="sm-dim" busy={busy} onClose={onClose}>
       {(close) => (
         <form
+          ref={box}
           onSubmit={(e) => {
             e.preventDefault()
             if (ready) void create(close)
@@ -237,6 +243,9 @@ function CreateSkillDialog({
 /** The skill editor: Files on the left, SKILL.md on the right with a preview and a code view. */
 function SkillEditor({ skill, onClose }: { skill: Skill; onClose: () => void }) {
   const act = useSkillAction()
+  // portaled outside the Settings window's own box, so it takes its own Tab trap (LB-1408)
+  const box = useRef<HTMLDivElement>(null)
+  useFocusTrap(box)
   const [draft, setDraft] = useState(skill.markdown)
   const [view, setView] = useState<'preview' | 'code'>('preview')
   const [open, setOpen] = useState<Record<string, boolean>>({})
@@ -275,7 +284,7 @@ function SkillEditor({ skill, onClose }: { skill: Skill; onClose: () => void }) 
   return (
     <ClaviaDialog label={skill.name} className="sk-dlg sk-editor" dimClassName="sm-dim" busy={busy} onClose={onClose}>
       {(close) => (
-        <>
+        <div ref={box} className="sk-ed-trap">
           <header className="sk-ed-h">
             <button type="button" className="sm-x" aria-label="Back to skills" onClick={close}>
               <Svg d={I.back} width={2} />
@@ -389,7 +398,7 @@ function SkillEditor({ skill, onClose }: { skill: Skill; onClose: () => void }) 
               </button>
             )}
           </footer>
-        </>
+        </div>
       )}
     </ClaviaDialog>
   )
@@ -397,6 +406,9 @@ function SkillEditor({ skill, onClose }: { skill: Skill; onClose: () => void }) 
 
 function DeleteSkillDialog({ skill, onClose }: { skill: Skill; onClose: () => void }) {
   const act = useSkillAction()
+  // portaled outside the Settings window's own box, so it takes its own Tab trap (LB-1408)
+  const box = useRef<HTMLDivElement>(null)
+  useFocusTrap(box)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
   const remove = async (close: () => void) => {
@@ -414,7 +426,7 @@ function DeleteSkillDialog({ skill, onClose }: { skill: Skill; onClose: () => vo
   return (
     <ClaviaDialog label="Delete Skill" role="alertdialog" className="sk-dlg sk-confirm" dimClassName="sm-dim" busy={busy} onClose={onClose}>
       {(close) => (
-        <>
+        <div ref={box} className="sk-confirm-trap">
           <div className="sk-confirm-b">
             <h2>Delete Skill</h2>
             <p>Are you sure you want to delete this skill?</p>
@@ -432,7 +444,7 @@ function DeleteSkillDialog({ skill, onClose }: { skill: Skill; onClose: () => vo
               {busy ? 'Deleting…' : 'Delete'}
             </button>
           </footer>
-        </>
+        </div>
       )}
     </ClaviaDialog>
   )
