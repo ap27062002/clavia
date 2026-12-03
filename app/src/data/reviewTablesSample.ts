@@ -54,12 +54,20 @@ export interface ReviewTableColumn {
   name: string
   question: string
   type: 'text' | 'single' | 'multi' | 'yes-no' | 'date' | 'number' | 'currency'
+  /** A column tried on the first 5 documents before it is run on the rest (legal-review-column.preview). */
+  preview?: boolean
+  /** Who made the column: a person, or Clavia from the words (legal-review-column.add, .generate). */
+  madeBy?: 'person' | 'clavia'
 }
 
 export interface ReviewTableRow {
   id: string
   tableId: string
   documentId: string
+  /** Who is to review this row (legal-review-row.f.assignee); absent draws no face. */
+  assigneeId?: string
+  /** The row's file gave no text Clavia could read, so every cell of it is Unreadable. */
+  unreadable?: boolean
 }
 
 export interface ReviewTableDocument {
@@ -70,6 +78,25 @@ export interface ReviewTableDocument {
   source: ReviewTableSource
 }
 
+/** A signed document in the sample Repository that Add from Repository may tick (screen.review-repository-picker.add). */
+export interface ReviewTableRepositoryDocument {
+  id: string
+  name: string
+  counterparty: string
+  type: string
+  status: string
+  /** ISO date it was created on, as the picker's Created at column prints it. */
+  createdAt: string
+}
+
+/** A re-run's reading waiting under a verified or hand-edited answer (legal-review-answer.accept-rerun). */
+export interface ReviewTableWaiting {
+  value: string
+  why: string
+  quote: string
+  source: string
+}
+
 export interface ReviewTableAnswer {
   id: string
   tableId: string
@@ -78,6 +105,20 @@ export interface ReviewTableAnswer {
   value: string
   verified: boolean
   flagged: boolean
+  /** Clavia's low-confidence mark; Needs review is not a fourth state (legal-review-answer.r.needs-review-is-not-a-fourth-state). */
+  needsReview?: boolean
+  /** An empty answer says why it is empty (kind.legal-review-cell-status.not-found / .not-applicable). */
+  emptyKind?: 'not-found' | 'not-applicable'
+  /** A re-run's different reading waiting with Accept and Reject. */
+  waiting?: ReviewTableWaiting
+  /** Clavia's reasoning, with a citation number per fact. */
+  reasoning?: string
+  /** The clause the answer was taken from, as "p. 12, §14.4". */
+  citation?: string
+  /** Who verified it, as the sample prints it; absent when not verified. */
+  verifiedBy?: string
+  /** Who flagged it. */
+  flaggedBy?: string
 }
 
 export interface ReviewTableComment {
@@ -697,9 +738,24 @@ export interface SampleStore {
   meId: string
 }
 
+/** The signed documents Add from Repository offers: everything the person may open. */
+export const SAMPLE_REPOSITORY_DOCUMENTS: ReviewTableRepositoryDocument[] = [
+  { id: 'repo-1', name: 'Northwind — Share Purchase Agreement.docx', counterparty: 'Northwind', type: 'SPA', status: 'Active', createdAt: '2026-11-04' },
+  { id: 'repo-2', name: 'Brightwell — Master Services Agreement.docx', counterparty: 'Brightwell', type: 'MSA', status: 'Active', createdAt: '2026-10-22' },
+  { id: 'repo-3', name: 'Helix — Subscription agreement.pdf', counterparty: 'Helix', type: 'Subscription', status: 'Active', createdAt: '2026-10-02' },
+  { id: 'repo-4', name: 'Orbis — Services agreement.pdf', counterparty: 'Orbis', type: 'Services', status: 'Active', createdAt: '2026-09-18' },
+  { id: 'repo-5', name: 'Calder — Mutual NDA.pdf', counterparty: 'Calder', type: 'NDA', status: 'Active', createdAt: '2026-09-02' },
+  { id: 'repo-6', name: 'Vantage — Licence agreement.docx', counterparty: 'Vantage', type: 'Licence', status: 'Expired', createdAt: '2026-06-11' },
+]
+
 const COLUMN_SEED: { tableId: string; name: string; question: string; type: ReviewTableColumn['type'] }[] = [
   { tableId: 'rt-northwind', name: 'Our side', question: 'Which side of this contract are we on: Buyer or Seller?', type: 'single' },
   { tableId: 'rt-northwind', name: 'Renewal date', question: 'On what date does the current term end or renew?', type: 'date' },
+  { tableId: 'rt-northwind', name: 'Auto-renewal', question: 'Does the agreement renew automatically, and on how much notice?', type: 'text' },
+  { tableId: 'rt-northwind', name: 'Liability cap', question: 'What is the cap on each party’s liability, and what does it leave out?', type: 'currency' },
+  { tableId: 'rt-northwind', name: 'Assignment needs consent', question: 'Do we need the counterparty’s consent to assign this agreement?', type: 'yes-no' },
+  { tableId: 'rt-northwind', name: 'Change of control', question: 'What does a change of control of the supplier require: notice only or consent?', type: 'multi' },
+  { tableId: 'rt-northwind', name: 'Governing law', question: 'Which law governs this agreement?', type: 'text' },
   { tableId: 'rt-supplier', name: 'Auto-renews?', question: 'Does the contract renew automatically unless someone gives notice?', type: 'yes-no' },
   { tableId: 'rt-supplier', name: 'Notice period', question: 'How much notice must be given to stop the renewal?', type: 'number' },
   { tableId: 'rt-ndas', name: 'Counterparty', question: 'Who is the other party to this NDA?', type: 'text' },
@@ -708,6 +764,10 @@ const COLUMN_SEED: { tableId: string; name: string; question: string; type: Revi
 const DOCUMENT_SEED: { tableId: string; name: string; source: ReviewTableSource }[] = [
   { tableId: 'rt-northwind', name: 'Northwind — Share Purchase Agreement.docx', source: 'Repository' },
   { tableId: 'rt-northwind', name: 'Northwind — Disclosure Letter.docx', source: 'SharePoint' },
+  { tableId: 'rt-northwind', name: 'Brightwell — Master Services Agreement.docx', source: 'Repository' },
+  { tableId: 'rt-northwind', name: 'Brightwell — Order Form.pdf', source: 'SharePoint' },
+  { tableId: 'rt-northwind', name: 'Helix — Subscription agreement.pdf', source: 'Repository' },
+  { tableId: 'rt-northwind', name: 'Orbis — Services agreement.pdf', source: 'SharePoint' },
   { tableId: 'rt-supplier', name: 'Halden Packaging — Supply Agreement.pdf', source: 'SharePoint' },
   { tableId: 'rt-dpas', name: 'Harbor Retail — Data Processing Addendum.pdf', source: 'Repository' },
   { tableId: 'rt-ndas', name: 'Birch Labs — Mutual NDA.pdf', source: 'Uploaded' },
@@ -715,24 +775,84 @@ const DOCUMENT_SEED: { tableId: string; name: string; source: ReviewTableSource 
   { tableId: 'rt-acme', name: 'Acme Corp — Customer MSA.docx', source: 'Uploaded' },
 ]
 
+/** Who each row is assigned to, by document name, so the Name cell draws a face (legal-review-row.f.assignee). */
+const ASSIGNEE_SEED: Record<string, string> = {
+  'Northwind — Share Purchase Agreement.docx': 'roger',
+  'Brightwell — Order Form.pdf': 'matt',
+  'Helix — Subscription agreement.pdf': 'grace',
+}
+
+/** A row whose file gave no text Clavia could read: every cell of it is Unreadable. */
+const UNREADABLE_SEED = new Set(['Orbis — Services agreement.pdf'])
+
+/** The answers the table screen draws, with the reasoning and citation the cell card shows. */
+const ANSWER_SEED: (Omit<ReviewTableAnswer, 'id' | 'tableId'> & { tableId: string })[] = [
+  { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-1', value: 'Buyer', verified: true, flagged: false, verifiedBy: 'Roger Bennett', reasoning: 'The agreement names us as the Buyer in the parties clause. 1', citation: 'p. 1, §1.1' },
+  { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-2', value: '30 Jun 2027', verified: false, flagged: false, needsReview: true, reasoning: 'The initial term runs for thirty-six months from the effective date, and Amendment 2 extended it. 1', citation: 'p. 3, §2.1' },
+  { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-3', value: 'Yes · 60 days’ notice', verified: false, flagged: false, reasoning: 'The term renews for successive periods of twelve months unless either party gives notice. 1', citation: 'p. 3, §2.2' },
+  { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-4', value: '100% of annual fees', verified: false, flagged: false, reasoning: 'Each party’s aggregate liability is limited to the fees paid in the prior twelve months. 1', citation: 'p. 14, §14.4' },
+  { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-5', value: 'Yes', verified: false, flagged: false, reasoning: 'Neither party may assign without the other’s prior written consent. 1', citation: 'p. 11, §11.1' },
+  { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-6', value: 'Notice only', verified: false, flagged: false, reasoning: 'The supplier must notify us in writing within thirty days after a change of control. 1', citation: 'p. 12, §12.3' },
+  { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-7', value: 'England and Wales', verified: false, flagged: false, reasoning: 'The agreement is governed by the laws of England and Wales. 1', citation: 'p. 17, §18.1' },
+  { tableId: 'rt-northwind', rowId: 'row-2', columnId: 'col-1', value: 'Buyer', verified: true, flagged: false, verifiedBy: 'Grace Coleman', reasoning: 'The disclosure letter is made by us as Buyer. 1', citation: 'p. 1, §1' },
+  { tableId: 'rt-northwind', rowId: 'row-2', columnId: 'col-3', value: 'Not applicable', verified: false, flagged: false, emptyKind: 'not-applicable', reasoning: 'The disclosure letter does not renew; it stands with the agreement. 1', citation: 'p. 2, §4' },
+  { tableId: 'rt-northwind', rowId: 'row-3', columnId: 'col-1', value: 'Buyer', verified: false, flagged: false, reasoning: 'The parties clause names us as the Customer. 1', citation: 'p. 1, §1' },
+  { tableId: 'rt-northwind', rowId: 'row-3', columnId: 'col-2', value: '1 Mar 2027', verified: true, flagged: false, verifiedBy: 'Roger Bennett', reasoning: 'The current term ends on 1 March 2027 unless notice is given. 1', citation: 'p. 4, §3.2' },
+  { tableId: 'rt-northwind', rowId: 'row-3', columnId: 'col-4', value: '150% of annual fees', verified: false, flagged: true, flaggedBy: 'Matt Rivera', needsReview: false, reasoning: 'Liability is capped at 150% of the fees paid in the prior twelve months, with a super-cap for data breach. 1', citation: 'p. 14, §14.4' },
+  { tableId: 'rt-northwind', rowId: 'row-3', columnId: 'col-5', value: 'No', verified: false, flagged: false, reasoning: 'Either party may assign to an affiliate without consent. 1', citation: 'p. 11, §11.1' },
+  { tableId: 'rt-northwind', rowId: 'row-4', columnId: 'col-2', value: '31 Mar 2029', verified: false, flagged: false, reasoning: 'The order form states a thirty-six month term from 1 April 2026. 1', citation: 'p. 2, §3' },
+  { tableId: 'rt-northwind', rowId: 'row-4', columnId: 'col-4', value: 'Per MSA', verified: false, flagged: false, reasoning: 'The order form sets no cap of its own; the MSA’s cap applies. 1', citation: 'p. 2, §6' },
+  { tableId: 'rt-northwind', rowId: 'row-5', columnId: 'col-2', value: '14 Feb 2027', verified: false, flagged: false, needsReview: true, reasoning: 'The subscription runs for twelve months from 14 February 2026. 1', citation: 'p. 2, §4.1' },
+  { tableId: 'rt-northwind', rowId: 'row-5', columnId: 'col-5', value: 'Yes', verified: false, flagged: false, reasoning: 'Consent is needed, not to be unreasonably withheld. 1', citation: 'p. 8, §9.2' },
+  { tableId: 'rt-supplier', rowId: 'row-7', columnId: 'col-8', value: 'Yes', verified: false, flagged: true, flaggedBy: 'Matt Rivera', reasoning: 'The agreement renews automatically for successive twelve-month terms. 1', citation: 'p. 3, §5.1' },
+  { tableId: 'rt-supplier', rowId: 'row-7', columnId: 'col-9', value: '60 days', verified: false, flagged: false, needsReview: true, reasoning: 'Notice must be given at least sixty days before the end of the term. 1', citation: 'p. 3, §5.2' },
+]
+
 /**
  * A fresh copy of the sample store. It is copied, never shared: a change saved through
  * app/src/data/reviewTables.ts lives in memory for the session only and never reaches this file.
  */
 export function createSampleStore(): SampleStore {
-  const columns: ReviewTableColumn[] = COLUMN_SEED.map((c, i) => ({ id: `col-${i + 1}`, ...c }))
+  const columns: ReviewTableColumn[] = COLUMN_SEED.map((c, i) => ({
+    id: `col-${i + 1}`,
+    ...c,
+    madeBy: i < 2 ? 'clavia' : 'person',
+  }))
   const documents: ReviewTableDocument[] = DOCUMENT_SEED.map((d, i) => ({ id: `doc-${i + 1}`, ...d }))
-  const rows: ReviewTableRow[] = documents.map((d, i) => ({ id: `row-${i + 1}`, tableId: d.tableId, documentId: d.id }))
-  const answers: ReviewTableAnswer[] = [
-    { id: 'ans-1', tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-1', value: 'Buyer', verified: true, flagged: false },
-    { id: 'ans-2', tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-2', value: '1 Mar 2027', verified: false, flagged: false },
-    { id: 'ans-3', tableId: 'rt-supplier', rowId: 'row-3', columnId: 'col-3', value: 'Yes', verified: false, flagged: true },
-  ]
+  const rows: ReviewTableRow[] = documents.map((d, i) => ({
+    id: `row-${i + 1}`,
+    tableId: d.tableId,
+    documentId: d.id,
+    ...(ASSIGNEE_SEED[d.name] ? { assigneeId: ASSIGNEE_SEED[d.name] } : {}),
+    ...(UNREADABLE_SEED.has(d.name) ? { unreadable: true } : {}),
+  }))
+  const answers: ReviewTableAnswer[] = ANSWER_SEED.map((a, i) => ({ id: `ans-${i + 1}`, ...a }))
+  // a re-run that read a verified answer differently leaves its reading waiting with Accept and Reject
+  answers.push({
+    id: 'ans-waiting',
+    tableId: 'rt-northwind',
+    rowId: 'row-5',
+    columnId: 'col-3',
+    value: 'Yes · 30 days’ notice',
+    verified: true,
+    flagged: false,
+    verifiedBy: 'Grace Coleman',
+    reasoning: 'The agreement renews for successive twelve-month terms unless notice is given. 1',
+    citation: 'p. 2, §4.2',
+    waiting: {
+      value: 'No',
+      why: 'A later amendment removed the automatic renewal.',
+      quote: 'This Agreement shall not renew automatically at the end of the Term.',
+      source: 'p. 6, §4.3',
+    },
+  })
   const comments: ReviewTableComment[] = [
     { id: 'cmt-1', tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-2', authorId: 'roger', body: 'Check this against the renewal clause.', at: '2026-12-02T14:00:00Z' },
+    { id: 'cmt-2', tableId: 'rt-northwind', rowId: 'row-3', columnId: 'col-4', authorId: 'matt', body: 'The cap looks wrong against the order form.', at: '2026-12-02T14:30:00Z' },
   ]
   const history: ReviewTableHistoryRow[] = [
     { id: 'his-1', tableId: 'rt-northwind', actorId: 'roger', what: 'made the table', at: '2026-12-02T14:05:00Z' },
+    { id: 'his-2', tableId: 'rt-northwind', actorId: 'roger', what: 'verified it', at: '2026-12-02T14:20:00Z' },
   ]
   const instructions: ReviewTableInstruction[] = []
   const readings: ReviewTableReading[] = [

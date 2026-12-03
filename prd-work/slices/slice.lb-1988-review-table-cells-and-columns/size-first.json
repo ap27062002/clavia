@@ -1,0 +1,18 @@
+{
+ "build items": 0,
+ "data moves": 0,
+ "layers": 0,
+ "rows to cover": 22,
+ "rows that need no build": 0,
+ "rows to build": 22,
+ "proofs": 0,
+ "feature": "feat.review-table-screen",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-10-review-tables",
+ "rows per task at most": 3,
+ "range": [
+  8,
+  22
+ ]
+}

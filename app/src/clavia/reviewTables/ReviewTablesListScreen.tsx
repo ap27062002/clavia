@@ -12,9 +12,9 @@
 //
 // Everything it reads comes from app/src/data/reviewTables.ts, which answers from SAMPLE DATA: there
 // is no backend (decided by Harshal Kotti, 2 Dec 2026). New review table's two ways open the template
-// picker (LB-1987) and the question-first Create page (LB-1987); what the later tickets own — the
-// table itself (LB-1988) and the delete dialog (LB-1988) — is named where its control is and opens
-// nothing yet.
+// picker (LB-1987) and the question-first Create page (LB-1987); a row opens its table
+// (screen.review-table, LB-1988), and the delete dialog (LB-1988) is named where its control is and
+// opens nothing yet.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -502,7 +502,7 @@ export default function ReviewTablesListScreen() {
               <Row
                 key={r.id}
                 row={r}
-                onOpen={() => toast.info(`${r.name} opens with LB-1988.`)}
+                onOpen={() => navigate(`/review-tables/${r.id}`)}
                 formatDay={(iso) => date(new Date(iso), { day: 'numeric', month: 'short' })}
               />
             ))}

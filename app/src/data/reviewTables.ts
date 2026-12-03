@@ -30,6 +30,7 @@ import {
   SAMPLE_CURRENT_USER,
   SAMPLE_DATA,
   SAMPLE_QUESTION_DOCUMENTS,
+  SAMPLE_REPOSITORY_DOCUMENTS,
   SAMPLE_START_COLUMNS,
   SAMPLE_START_DOCUMENTS,
   type ChatAnswer,
@@ -50,6 +51,7 @@ import {
   type ReviewTablePerson,
   type ReviewTableReading,
   type ReviewTableRecord,
+  type ReviewTableRepositoryDocument,
   type ReviewTableRole,
   type ReviewTableRow,
   type ReviewTableShare,
@@ -64,6 +66,7 @@ export {
   SAMPLE_CURRENT_USER,
   SAMPLE_DATA,
   SAMPLE_PEOPLE,
+  SAMPLE_REPOSITORY_DOCUMENTS,
   SAMPLE_TABLES,
   SAMPLE_TEMPLATES,
 } from './reviewTablesSample'
@@ -81,6 +84,7 @@ export type {
   ReviewTableAnswer,
   ReviewTableColumn,
   ReviewTableDocument,
+  ReviewTableRepositoryDocument,
   ReviewTableHistoryRow,
   ReviewTableInstruction,
   ReviewTablePerson,
@@ -516,17 +520,139 @@ export async function addRow(
   })
 }
 
-/** Remove a row from the table. The row's document stays where it came from. */
-export async function removeRow(tableId: string, rowId: string): Promise<boolean> {
+/**
+ * Add documents from the Repository: each ticked document becomes one row at the end, read for every
+ * column (legal-review-row.add-from-the-repository, legal-review-row.add-as-rows).
+ */
+export async function addRowsFromRepository(tableId: string, docIds: string[]): Promise<number> {
+  return held(() => {
+    const t = store.tables.find((x) => x.id === tableId)
+    if (!t) return 0
+    let added = 0
+    for (const id of docIds) {
+      const doc = SAMPLE_REPOSITORY_DOCUMENTS.find((d) => d.id === id)
+      if (!doc) continue
+      const row: ReviewTableRow = { id: nextId('row'), tableId, documentId: nextId('doc') }
+      store.documents.push({ id: row.documentId, tableId, name: doc.name, source: 'Repository' })
+      store.rows.push(row)
+      added += 1
+    }
+    if (!added) return 0
+    if (!t.sources.includes('Repository')) t.sources.push('Repository')
+    t.documents = store.rows.filter((r) => r.tableId === tableId).length
+    touch(tableId, 'added a document')
+    return added
+  })
+}
+
+/** What a remove took out, so Undo can put it all back within 10 seconds. */
+export interface RemovedRows {
+  kind: 'rows'
+  tableId: string
+  rows: ReviewTableRow[]
+  /** Where each row stood in the store, so Undo puts it back in the table's own order. */
+  positions: number[]
+  documents: ReviewTableDocument[]
+  answers: ReviewTableAnswer[]
+  comments: ReviewTableComment[]
+  history: ReviewTableHistoryRow[]
+}
+
+export interface RemovedColumn {
+  kind: 'column'
+  tableId: string
+  column: ReviewTableColumn
+  /** Its place among the table's columns, so Undo puts it back there. */
+  index: number
+  answers: ReviewTableAnswer[]
+  comments: ReviewTableComment[]
+  history: ReviewTableHistoryRow[]
+  /** Each column that mentioned the removed one, with the prompt it had before the mention became text. */
+  mentions: { columnId: string; question: string }[]
+}
+
+export type RemovedThing = RemovedRows | RemovedColumn
+
+/**
+ * Remove one row from the table at once, with everything of it: its answers, their comments and history.
+ * The row's document stays where it came from (legal-review-row.remove.r.removes-at-once-and-the-document-
+ * stays-where-it-came-from). Returns what it took, for Undo.
+ */
+export async function removeRow(tableId: string, rowId: string): Promise<RemovedRows | null> {
   return held(() => {
     const at = store.rows.findIndex((r) => r.tableId === tableId && r.id === rowId)
-    if (at < 0) return false
-    const [gone] = store.rows.splice(at, 1)
-    if (gone) store.documents = store.documents.filter((d) => d.id !== gone.documentId)
+    if (at < 0) return null
+    const row = store.rows[at]!
+    const documents = store.documents.filter((d) => d.id === row.documentId)
+    const answers = store.answers.filter((a) => a.rowId === rowId)
+    const comments = store.comments.filter((c) => c.rowId === rowId)
+    store.rows = store.rows.filter((r) => r.id !== rowId)
+    store.documents = store.documents.filter((d) => d.id !== row.documentId)
     store.answers = store.answers.filter((a) => a.rowId !== rowId)
+    store.comments = store.comments.filter((c) => c.rowId !== rowId)
     const t = store.tables.find((x) => x.id === tableId)
     if (t) t.documents = store.rows.filter((r) => r.tableId === tableId).length
     touch(tableId, 'removed a row')
+    return { kind: 'rows', tableId, rows: [{ ...row }], positions: [at], documents, answers, comments, history: [] }
+  })
+}
+
+/** Remove several rows at once, as the selection bar's Remove does. */
+export async function removeRows(tableId: string, rowIds: string[]): Promise<RemovedRows | null> {
+  return held(() => {
+    const gone: RemovedRows = { kind: 'rows', tableId, rows: [], positions: [], documents: [], answers: [], comments: [], history: [] }
+    for (const id of rowIds) {
+      const at = store.rows.findIndex((r) => r.tableId === tableId && r.id === id)
+      if (at < 0) continue
+      const row = store.rows[at]!
+      gone.rows.push({ ...row })
+      gone.positions.push(at)
+      gone.documents.push(...store.documents.filter((d) => d.id === row.documentId))
+      gone.answers.push(...store.answers.filter((a) => a.rowId === id))
+      gone.comments.push(...store.comments.filter((c) => c.rowId === id))
+      store.rows = store.rows.filter((r) => r.id !== id)
+      store.documents = store.documents.filter((d) => d.id !== row.documentId)
+      store.answers = store.answers.filter((a) => a.rowId !== id)
+      store.comments = store.comments.filter((c) => c.rowId !== id)
+    }
+    if (!gone.rows.length) return null
+    const t = store.tables.find((x) => x.id === tableId)
+    if (t) t.documents = store.rows.filter((r) => r.tableId === tableId).length
+    touch(tableId, 'removed a row')
+    return gone
+  })
+}
+
+/** Put back what a remove took, within its 10 seconds (legal-review-row.remove.r.undo-puts-the-rows-back). */
+export async function undoRemove(removed: RemovedThing): Promise<boolean> {
+  return held(() => {
+    if (removed.kind === 'rows') {
+      // back where each stood, so the table reads in its own order again
+      for (const [i, row] of removed.rows.entries()) {
+        store.rows.splice(Math.min(removed.positions[i] ?? store.rows.length, store.rows.length), 0, { ...row })
+      }
+      store.documents.push(...removed.documents.map((d) => ({ ...d })))
+      store.answers.push(...removed.answers.map((a) => ({ ...a })))
+      store.comments.push(...removed.comments.map((c) => ({ ...c })))
+      const t = store.tables.find((x) => x.id === removed.tableId)
+      if (t) t.documents = store.rows.filter((r) => r.tableId === removed.tableId).length
+      touch(removed.tableId, 'put a row back')
+      return true
+    }
+    const columns = store.columns.filter((c) => c.tableId === removed.tableId)
+    const at = Math.max(0, Math.min(removed.index, columns.length))
+    store.columns = [
+      ...store.columns.filter((c) => c.tableId !== removed.tableId),
+      ...[...columns.slice(0, at), { ...removed.column }, ...columns.slice(at)],
+    ]
+    store.answers.push(...removed.answers.map((a) => ({ ...a })))
+    store.comments.push(...removed.comments.map((c) => ({ ...c })))
+    // a mention that became plain text is a mention again
+    for (const m of removed.mentions) {
+      const col = store.columns.find((c) => c.id === m.columnId)
+      if (col) col.question = m.question
+    }
+    touch(removed.tableId, 'put a column back')
     return true
   })
 }
@@ -535,6 +661,39 @@ export async function removeRow(tableId: string, rowId: string): Promise<boolean
 
 export async function listColumns(tableId: string): Promise<ReviewTableColumn[]> {
   return store.columns.filter((c) => c.tableId === tableId).map((c) => ({ ...c }))
+}
+
+/** One table's screen data: what the grid draws, in one read (LB-1988). */
+export interface ReviewTableScreenData {
+  table: ReviewTableRecord
+  rows: ReviewTableRow[]
+  columns: ReviewTableColumn[]
+  documents: ReviewTableDocument[]
+  answers: ReviewTableAnswer[]
+  comments: ReviewTableComment[]
+  history: ReviewTableHistoryRow[]
+  people: ReviewTablePerson[]
+}
+
+/** Everything the table screen draws for one table, in one read. The screen is LB-1988. */
+export async function getReviewTableScreen(tableId: string): Promise<ReviewTableScreenData | null> {
+  const t = store.tables.find((x) => x.id === tableId)
+  if (!t) return null
+  return {
+    table: { ...t, sources: [...t.sources] },
+    rows: store.rows.filter((r) => r.tableId === tableId).map((r) => ({ ...r })),
+    columns: store.columns.filter((c) => c.tableId === tableId).map((c) => ({ ...c })),
+    documents: store.documents.filter((d) => d.tableId === tableId).map((d) => ({ ...d })),
+    answers: store.answers.filter((a) => a.tableId === tableId).map((a) => ({ ...a })),
+    comments: store.comments.filter((c) => c.tableId === tableId).map((c) => ({ ...c })),
+    history: store.history.filter((h) => h.tableId === tableId).map((h) => ({ ...h })),
+    people: store.people.map((p) => ({ ...p })),
+  }
+}
+
+/** The person a row is assigned to, or null (legal-review-row.f.assignee). */
+export function assigneeOf(row: ReviewTableRow): ReviewTablePerson | null {
+  return row.assigneeId ? (store.people.find((p) => p.id === row.assigneeId) ?? null) : null
 }
 
 export async function addColumn(
@@ -566,14 +725,31 @@ export async function editColumn(
   })
 }
 
-export async function removeColumn(tableId: string, columnId: string): Promise<boolean> {
+/**
+ * Delete a column and all its answers at once, verified ones included, and with no ask
+ * (legal-review-column.remove.r.goes-at-once-with-undo). A mention of it in another column's prompt
+ * becomes that column's name as plain text. Returns what it took, for the 10-second Undo.
+ */
+export async function removeColumn(tableId: string, columnId: string): Promise<RemovedColumn | null> {
   return held(() => {
-    const at = store.columns.findIndex((c) => c.tableId === tableId && c.id === columnId)
-    if (at < 0) return false
-    store.columns.splice(at, 1)
+    const columns = store.columns.filter((c) => c.tableId === tableId)
+    const index = columns.findIndex((c) => c.id === columnId)
+    if (index < 0) return null
+    const column = columns[index]!
+    const answers = store.answers.filter((a) => a.columnId === columnId)
+    const comments = store.comments.filter((c) => c.columnId === columnId)
+    const mentions: { columnId: string; question: string }[] = []
+    for (const c of columns) {
+      if (c.id === columnId) continue
+      const after = c.question.replace(new RegExp(`@${columnId}(?![A-Za-z0-9])`, 'g'), column.name)
+      if (after !== c.question) mentions.push({ columnId: c.id, question: c.question })
+      c.question = after
+    }
+    store.columns = store.columns.filter((c) => c.id !== columnId)
     store.answers = store.answers.filter((a) => a.columnId !== columnId)
+    store.comments = store.comments.filter((c) => c.columnId !== columnId)
     touch(tableId, 'removed a column')
-    return true
+    return { kind: 'column', tableId, column: { ...column }, index, answers, comments, history: [], mentions }
   })
 }
 
@@ -597,6 +773,11 @@ export async function listAnswers(tableId: string): Promise<ReviewTableAnswer[]>
   return store.answers.filter((a) => a.tableId === tableId).map((a) => ({ ...a }))
 }
 
+/** Who is signed in, as the sample prints a name in History and on a mark. */
+function nameOf(personId: string | undefined): string {
+  return store.people.find((p) => p.id === personId)?.name ?? 'Someone'
+}
+
 export async function setAnswer(
   tableId: string,
   rowId: string,
@@ -606,67 +787,124 @@ export async function setAnswer(
   return held(() => {
     const found = store.answers.find((a) => a.tableId === tableId && a.rowId === rowId && a.columnId === columnId)
     if (found) {
+      // saving a changed answer makes it Verified by the person, removes any flag and ends Needs review
+      // (legal-review-answer.edit.r.saving-changed-answer-new-answer-replaces)
       found.value = value
+      found.verified = true
+      found.flagged = false
+      found.needsReview = false
+      found.verifiedBy = nameOf(store.meId)
       touch(tableId, 'edited an answer')
       return { ...found }
     }
-    const answer: ReviewTableAnswer = { id: nextId('ans'), tableId, rowId, columnId, value, verified: false, flagged: false }
+    const answer: ReviewTableAnswer = {
+      id: nextId('ans'),
+      tableId,
+      rowId,
+      columnId,
+      value,
+      verified: true,
+      flagged: false,
+      verifiedBy: nameOf(store.meId),
+    }
     store.answers.push(answer)
     touch(tableId, 'edited an answer')
     return { ...answer }
   })
 }
 
+/** Verify an answer: Verified by the person, a flag cleared, Needs review ended (legal-review-answer.verify). */
 export async function verifyAnswer(tableId: string, answerId: string, verified = true): Promise<ReviewTableAnswer | null> {
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
     a.verified = verified
-    touch(tableId, verified ? 'verified an answer' : 'unverified an answer')
+    if (verified) {
+      a.flagged = false
+      a.flaggedBy = undefined
+      a.needsReview = false
+      a.verifiedBy = nameOf(store.meId)
+      touch(tableId, 'verified an answer')
+    } else {
+      a.verifiedBy = undefined
+      touch(tableId, 'unverified an answer')
+    }
     return { ...a }
   })
 }
 
+/** Flag an answer: Flagged, any verification removed, Needs review ended (legal-review-answer.flag). */
 export async function flagAnswer(tableId: string, answerId: string, flagged = true): Promise<ReviewTableAnswer | null> {
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
     a.flagged = flagged
-    touch(tableId, flagged ? 'flagged an answer' : 'unflagged an answer')
+    if (flagged) {
+      a.verified = false
+      a.verifiedBy = undefined
+      a.needsReview = false
+      a.flaggedBy = nameOf(store.meId)
+      touch(tableId, 'flagged an answer')
+    } else {
+      a.flaggedBy = undefined
+      touch(tableId, 'unflagged an answer')
+    }
     return { ...a }
   })
 }
 
-/** Accept a re-run's reading, making it the answer (legal-review-answer.accept-rerun). */
+/**
+ * Accept a re-run's reading, making it the answer: Not yet verified, with the new reading's own
+ * reasoning, a flag kept (legal-review-answer.accept-rerun.r.accept-makes-the-new-reading-the-answer).
+ */
 export async function acceptRerun(tableId: string, answerId: string, value: string): Promise<ReviewTableAnswer | null> {
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
     a.value = value
+    a.verified = false
+    a.verifiedBy = undefined
+    a.needsReview = true
+    a.waiting = undefined
     touch(tableId, 'accepted a new reading')
     return { ...a }
   })
 }
 
-/** Reject a re-run's reading: the answer and its verification stay. */
+/** Reject a re-run's reading: the answer and its verification stay, the reading is dropped. */
 export async function rejectRerun(tableId: string, answerId: string): Promise<ReviewTableAnswer | null> {
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
+    a.waiting = undefined
     touch(tableId, 'rejected a new reading')
     return { ...a }
   })
 }
 
-/** Re-run one answer, or a whole column: a reading that goes to `stopped` here is the later ticket's. */
-export async function rerunAnswer(tableId: string, answerId: string): Promise<ReviewTableReading | null> {
+/**
+ * Re-run one answer. A re-run that reads a verified or hand-edited answer differently leaves the new
+ * reading waiting with Accept and Reject (legal-review-answer.reread.r.a-changed-verified-or-edited-
+ * answer-waits); otherwise the answer takes the new reading and Needs review.
+ */
+export async function rerunAnswer(tableId: string, answerId: string): Promise<ReviewTableAnswer | null> {
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
     const reading: ReviewTableReading = { id: nextId('rd'), tableId, status: 'done', done: 1, total: 1 }
     store.readings.push(reading)
+    if (a.verified) {
+      a.waiting = {
+        value: '1 Apr 2027',
+        why: 'The re-run read the amended clause differently.',
+        quote: 'The Term renews for successive periods of twelve (12) months unless notice is given.',
+        source: 'p. 4, §3.2',
+      }
+    } else {
+      a.needsReview = true
+    }
     touch(tableId, 're-ran an answer')
-    return { ...reading }
+    return { ...a }
   })
 }
 
@@ -983,7 +1221,7 @@ export async function applyChatChange(tableId: string, effect: ChatEffect): Prom
 
 /** Undo a chat change: the column goes with its answers, the synced rows go (kind.review-chat-change). */
 export async function undoChatChange(tableId: string, done: ChatChangeDone): Promise<boolean> {
-  if (done.kind === 'add-column') return done.columnId ? removeColumn(tableId, done.columnId) : false
+  if (done.kind === 'add-column') return done.columnId ? (await removeColumn(tableId, done.columnId)) !== null : false
   for (const rowId of done.rowIds ?? []) await removeRow(tableId, rowId)
   return true
 }

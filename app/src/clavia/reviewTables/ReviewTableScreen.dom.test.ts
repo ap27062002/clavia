@@ -1,0 +1,291 @@
+// @vitest-environment happy-dom
+// The table screen's own behaviour (LB-1988), each against the book row that decides it:
+//   - every cell state draws (reading, Not run, Needs review, Verified, Flagged, Not applicable, unreadable);
+//   - the cell card opens on a cell and its Verify / Flag / Run again act on the answer;
+//   - Accept and Reject show under a waiting re-run reading;
+//   - the column menu holds the book's items and no Move left / Move right;
+//   - Delete column and Remove from table go at once with an Undo that stays 10 seconds.
+import { act, createElement } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+const { default: ReviewTableScreen } = await import('./ReviewTableScreen')
+const { resetReviewTables, setReviewTablesLatency, reviewTablesStore } = await import('@/data/reviewTables')
+
+let root: Root
+let host: HTMLElement
+
+const settle = async () => {
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 10))
+  })
+}
+
+const mount = async () => {
+  root = createRoot(host)
+  await act(async () => {
+    root.render(
+      createElement(
+        MemoryRouter,
+        { initialEntries: ['/review-tables/rt-northwind'] },
+        createElement(Routes, null, createElement(Route, { path: '/review-tables/:tableId', element: createElement(ReviewTableScreen) })),
+      ),
+    )
+  })
+  await settle()
+}
+
+const click = async (el: HTMLElement | null) => {
+  expect(el).toBeTruthy()
+  await act(async () => el!.click())
+  await settle()
+}
+
+/** A click on a cell waits before it opens the card, so a double-click can edit in the cell instead. */
+const clickCell = async (el: HTMLElement | null) => {
+  expect(el).toBeTruthy()
+  await act(async () => el!.click())
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 300))
+  })
+  await settle()
+}
+
+const cells = () => [...host.querySelectorAll<HTMLElement>('.rt .c.cell')]
+const header = () => host.querySelector('.rvh .rv-h2')?.textContent
+const columnHead = (name: string) => [...host.querySelectorAll<HTMLElement>('.rt .h [data-col]')].find((c) => c.textContent?.includes(name))
+const text = () => host.textContent ?? ''
+
+beforeEach(async () => {
+  ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+  resetReviewTables()
+  setReviewTablesLatency(0)
+  host = document.createElement('div')
+  document.body.appendChild(host)
+  await mount()
+})
+
+afterEach(async () => {
+  await act(async () => root.unmount())
+  host.remove()
+  document.body.innerHTML = ''
+})
+
+describe('the table screen (LB-1988)', () => {
+  it('draws the header, the grid, every column head and the footer', () => {
+    expect(header()).toBe('Northwind acquisition: material contracts')
+    expect(columnHead('Our side')).toBeTruthy()
+    expect(columnHead('Renewal date')).toBeTruthy()
+    expect(cells().length).toBeGreaterThan(0)
+    // the footer's progress line and its counts (feat.review-table-review.scope.progress-line)
+    expect(text()).toContain('answers verified')
+    expect(text()).toContain('documents ·')
+    expect(text()).toContain('columns')
+    expect(host.querySelector('.rv-foot .vpb')).toBeTruthy()
+  })
+
+  it('draws the cell states the sample holds: Verified, Flagged, Needs review, Not applicable and unreadable', () => {
+    expect(host.querySelector('.rt .vok')).toBeTruthy()
+    expect(host.querySelector('.rt .fgk')).toBeTruthy()
+    expect(host.querySelector('.rt .nrd')).toBeTruthy()
+    expect(text()).toContain('Not applicable')
+    expect(host.querySelector('.rt .c.cell.ucell')).toBeTruthy()
+  })
+
+  it('opens the cell card on a click, with the column name and the answer', async () => {
+    await clickCell(cells()[0]!)
+    expect(host.querySelector('.rv-side.pop')).toBeTruthy()
+    expect(host.querySelector('.rv-side.pop .cp-h b')?.textContent).toBe('Our side')
+    expect(host.querySelector('.rv-side.pop .cp-v')?.textContent).toBe('Buyer')
+    // the reasoning, with its citation number
+    expect(host.querySelector('.rv-side.pop .rsn')?.textContent).toContain('1')
+  })
+
+  it('verifies and flags from the card', async () => {
+    await clickCell(cells()[0]!) // Our side, row 1: already Verified
+    const verify = host.querySelector<HTMLElement>('.rv-side.pop .ci[aria-label="Unverify"]')
+    expect(verify).toBeTruthy()
+    await click(verify)
+    expect(reviewTablesStore().answers.find((a) => a.id === 'ans-1')?.verified).toBe(false)
+
+    const flag = host.querySelector<HTMLElement>('.rv-side.pop .ci[aria-label="Flag"]')
+    await click(flag)
+    expect(reviewTablesStore().answers.find((a) => a.id === 'ans-1')?.flagged).toBe(true)
+    // Flag gives the comment box focus, reading Say why you flagged it (optional)
+    // (legal-review-answer.flag.r.flag-opens-the-comment-box)
+    const box = host.querySelector<HTMLTextAreaElement>('.rv-side.pop .cbox textarea')
+    expect(box?.getAttribute('placeholder')).toBe('Say why you flagged it (optional)')
+    expect(document.activeElement).toBe(box)
+  })
+
+  it('turns the answer into its field in the cell on a double-click, without opening the card', async () => {
+    const cell = cells().find((c) => c.textContent?.includes('30 Jun 2027'))!
+    await act(async () => {
+      cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    })
+    await settle()
+    // legal-review-answer.edit.r.double-click-edits-in-place
+    const field = cell.querySelector<HTMLInputElement>('input')
+    expect(field?.value).toBe('30 Jun 2027')
+    expect(host.querySelector('.rv-side.pop')).toBeNull()
+  })
+
+  it('shows Accept and Reject under a waiting re-run reading, and Accept makes it the answer', async () => {
+    // the sample holds one waiting reading on Helix's Auto-renewal
+    const waiting = reviewTablesStore().answers.find((a) => a.waiting)!
+    const cell = [...host.querySelectorAll<HTMLElement>('.rt .c.cell')].find((c) => c.textContent?.includes('Yes · 30 days'))
+    await clickCell(cell ?? cells()[0]!)
+    const accept = [...host.querySelectorAll<HTMLElement>('.rv-side.pop .altbox button')].find((b) => b.textContent === 'Accept')
+    expect(accept).toBeTruthy()
+    expect(text()).toContain('New reading from a re-run')
+    await click(accept)
+    expect(reviewTablesStore().answers.find((a) => a.id === waiting.id)?.value).toBe('No')
+    expect(reviewTablesStore().answers.find((a) => a.id === waiting.id)?.waiting).toBeUndefined()
+  })
+
+  it('opens the column menu in the book\u2019s order, with no Move left or Move right', async () => {
+    await click(columnHead('Our side'))
+    const items = [...document.body.querySelectorAll<HTMLElement>('.menu [role="menuitem"]')].map((b) => b.textContent)
+    expect(items).toEqual([
+      'Edit question',
+      'Run again',
+      'Verify all in this column',
+      'Sort A to Z',
+      'Sort Z to A',
+      'Clear sort',
+      'Filter by this column',
+      'Hide column',
+      'Delete column',
+    ])
+    expect(items).not.toContain('Move left')
+    expect(items).not.toContain('Move right')
+  })
+
+  it('deletes a column at once and shows an Undo that puts it back', async () => {
+    const before = reviewTablesStore().columns.length
+    await click(columnHead('Our side'))
+    const del = [...document.body.querySelectorAll<HTMLElement>('.menu [role="menuitem"]')].find((b) => b.textContent === 'Delete column')!
+    await click(del)
+    expect(reviewTablesStore().columns.length).toBe(before - 1)
+    const undo = host.querySelector<HTMLElement>('.rv-toast .rv-tu')
+    expect(undo?.textContent).toBe('Undo')
+    await click(undo)
+    expect(reviewTablesStore().columns.length).toBe(before)
+  })
+
+  it('removes a row at once from its ⋯ and shows an Undo that puts it back', async () => {
+    const before = reviewTablesStore().rows.length
+    await click(host.querySelector<HTMLElement>('.rt .r[data-row] .rmb'))
+    const remove = [...document.body.querySelectorAll<HTMLElement>('.menu [role="menuitem"]')].find((b) => b.textContent === 'Remove from table')!
+    await click(remove)
+    expect(reviewTablesStore().rows.length).toBe(before - 1)
+    await click(host.querySelector<HTMLElement>('.rv-toast .rv-tu'))
+    expect(reviewTablesStore().rows.length).toBe(before)
+  })
+
+  it('closes the cell card on Escape and on a press outside (legal-review-answer.r.a-click-opens-the-card, legal-review-table.r.escape-closes-the-topmost-first)', async () => {
+    const pressOutside = async () => {
+      await act(async () => document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })))
+      await settle()
+    }
+    await clickCell(cells()[0]!)
+    expect(host.querySelector('.rv-side.pop')).toBeTruthy()
+    await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+    await settle()
+    expect(host.querySelector('.rv-side.pop')).toBeNull()
+    await clickCell(cells()[0]!)
+    expect(host.querySelector('.rv-side.pop')).toBeTruthy()
+    await pressOutside()
+    expect(host.querySelector('.rv-side.pop')).toBeNull()
+  })
+
+  it('closes the column card and the Add columns dialog on Escape', async () => {
+    const escape = async () => {
+      await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+      await settle()
+    }
+    await click(columnHead('Our side'))
+    await click([...document.body.querySelectorAll<HTMLElement>('.menu [role="menuitem"]')].find((b) => b.textContent === 'Edit question')!)
+    expect(host.querySelector('.ced.cf2')).toBeTruthy()
+    await escape()
+    expect(host.querySelector('.ced.cf2')).toBeNull()
+
+    const add = [...host.querySelectorAll<HTMLElement>('.rv-bar button')].find((b) => b.textContent?.includes('Add columns'))!
+    await click(add)
+    await click([...document.body.querySelectorAll<HTMLElement>('.rv-ac-hm [role="menuitem"]')].find((b) => b.textContent === 'With AI')!)
+    expect(host.querySelector('.acx-bg')).toBeTruthy()
+    await escape()
+    expect(host.querySelector('.acx-bg')).toBeNull()
+  })
+
+  it('opens the Add columns menu with With AI, Manually and From a template', async () => {
+    const add = [...host.querySelectorAll<HTMLElement>('.rv-bar button')].find((b) => b.textContent?.includes('Add columns'))!
+    await click(add)
+    const items = [...document.body.querySelectorAll<HTMLElement>('.rv-ac-hm [role="menuitem"]')].map((b) => b.textContent)
+    expect(items).toEqual(['With AI', 'Manually', 'From a template'])
+  })
+
+  it('opens the column card on Manually, with the seven answer types', async () => {
+    const add = [...host.querySelectorAll<HTMLElement>('.rv-bar button')].find((b) => b.textContent?.includes('Add columns'))!
+    await click(add)
+    const man = [...document.body.querySelectorAll<HTMLElement>('.rv-ac-hm [role="menuitem"]')].find((b) => b.textContent === 'Manually')!
+    await click(man)
+    expect(host.querySelector('.ced.cf2')).toBeTruthy()
+    await click(host.querySelector('.ced.cf2 .cf2-fmt'))
+    const types = [...host.querySelectorAll<HTMLElement>('.ced.cf2 .cf2-tm [role="option"]')].map((b) => b.textContent)
+    expect(types).toEqual(['Free text', 'Single select', 'Multi-select', 'Yes / No', 'Date', 'Number', 'Currency'])
+  })
+
+  it('adds a column through the card, at the end', async () => {
+    const add = [...host.querySelectorAll<HTMLElement>('.rv-bar button')].find((b) => b.textContent?.includes('Add columns'))!
+    await click(add)
+    await click([...document.body.querySelectorAll<HTMLElement>('.rv-ac-hm [role="menuitem"]')].find((b) => b.textContent === 'Manually')!)
+    const prompt = host.querySelector<HTMLTextAreaElement>('.ced.cf2 .cf2-pb textarea')!
+    // React reads a change through its own value tracker, so the field is set the way a person's typing is
+    const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!
+    await act(async () => {
+      setValue.call(prompt, 'What notice must be given?')
+      prompt.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await settle()
+    const save = [...host.querySelectorAll<HTMLElement>('.ced.cf2 .cf button')].find((b) => b.textContent === 'Add')!
+    await click(save)
+    const names = reviewTablesStore().columns.map((c) => c.question)
+    expect(names[names.length - 1]).toBe('What notice must be given?')
+  })
+
+  it('turns a Single select answer into its own option chips, one to pick (legal-review-answer.edit.r.a-select-answer-is-picked-from-its-options)', async () => {
+    // Our side is a Single select column; its answer is Buyer
+    const cell = cells().find((c) => c.textContent?.includes('Buyer'))!
+    await clickCell(cell)
+    const card = host.querySelector('.rv-side.pop')!
+    await click(card.querySelector<HTMLElement>('[aria-label="Edit answer"]'))
+    const chips = [...card.querySelectorAll<HTMLElement>('form.ced2 .eo-list .eo')]
+    expect(chips.length).toBeGreaterThan(0)
+    // no free-text field: the answer is picked, never typed
+    expect(card.querySelector('form.ced2 input')).toBeNull()
+    expect(chips.every((c) => c.getAttribute('aria-checked') === 'true' || c.getAttribute('aria-checked') === 'false')).toBe(true)
+  })
+
+  it('offers Yes and No for a Yes / No answer (legal-review-answer.edit.r.a-yes-no-answer-is-yes-or-no)', async () => {
+    // Assignment needs consent is a Yes / No column; its row-1 answer is Yes
+    const heads = [...host.querySelectorAll<HTMLElement>('.rt .h [data-col]')]
+    const at = heads.findIndex((c) => c.textContent?.includes('Assignment needs consent'))
+    expect(at).toBeGreaterThanOrEqual(0)
+    const row = cells().filter((c) => c.closest('[data-row]') === host.querySelector('.rt .r[data-row]'))
+    await clickCell(row[at]!)
+    const card = host.querySelector('.rv-side.pop')!
+    await click(card.querySelector<HTMLElement>('[aria-label="Edit answer"]'))
+    const labels = [...card.querySelectorAll<HTMLElement>('form.ced2 .eo-list .eo')].map((b) => b.textContent)
+    expect(labels).toEqual(['Yes', 'No'])
+  })
+
+  it('shows the selection bar when rows are ticked, and removes them at once', async () => {
+    await click(host.querySelector<HTMLElement>('.rt .r[data-row] .cb'))
+    expect(host.querySelector('.rv-sel.on')?.textContent).toContain('1 selected')
+    const before = reviewTablesStore().rows.length
+    await click(host.querySelector<HTMLElement>('.rv-sel .srm'))
+    expect(reviewTablesStore().rows.length).toBe(before - 1)
+  })
+})

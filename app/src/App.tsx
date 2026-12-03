@@ -25,7 +25,7 @@ import RepositoryDocumentPage from '@/clavia/repository/RepositoryDocumentPage'
 import LegalOnly from '@/clavia/repository/LegalOnly'
 import ReviewTablesListScreen from '@/clavia/reviewTables/ReviewTablesListScreen'
 import CreateReviewTablePage from '@/clavia/reviewTables/CreateReviewTablePage'
-import ReviewTablePage from '@/clavia/reviewTables/ReviewTablePage'
+import ReviewTableScreen from '@/clavia/reviewTables/ReviewTableScreen'
 import PlaybookDetailsPage from '@/clavia/playbooks/PlaybookDetailsPage'
 import { appBase } from '@/lib/appBase'
 import DraftCanvas from '@/clavia/assistant/DraftCanvas'
@@ -249,7 +249,7 @@ export default function App() {
             />
             {/* The Create New Review Table page: New review table › Start from a template ends on it
                 (screen.review-create-page, LB-1987). Send makes the table in the sample store and
-                opens it; the table screen itself is LB-1988, so its route is a plain placeholder. */}
+                opens it. */}
             <Route
               path="/review-tables/new"
               element={
@@ -262,7 +262,7 @@ export default function App() {
               path="/review-tables/:tableId"
               element={
                 <LegalOnly>
-                  <ReviewTablePage />
+                  <ReviewTableScreen />
                 </LegalOnly>
               }
             />

@@ -33,6 +33,12 @@ export const GLYPHS = {
   ask: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.4c-.5.4-1.3 0-1.3-.6V16.9A2.5 2.5 0 0 1 4 14.5z"/><path d="M8.5 9h7M8.5 12h4.5"/>',
   /* the document menu's Compare (modules-work.js docDots, LB-194): the reference's up/down arrows */
   compare: '<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>',
+  /* The review table's column menu, copied off the prototype's own rows
+     (proto:review-tables/review-tables.html `#rv .rv-cm`) */
+  sortAZ: '<path d="M7 5v14M4 16l3 3 3-3M14 7h6M14 12h4.5M14 17h3"/>',
+  sortZA: '<path d="M7 5v14M4 8l3-3 3 3M14 7h3M14 12h4.5M14 17h6"/>',
+  hideCol: '<path d="M4 4l16 16M9.9 5.7A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.3 7.3C3.9 9 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.4 0 2.7-.4 3.8-.9M10 10.2a2.8 2.8 0 0 0 3.9 3.9"/>',
+  filterCol: '<path d="M4.5 6.5h15M7.5 12h9M10.5 17.5h3"/>',
   /* the document menu's Send for Signature (LB-286): the pen of the header's "Select docs for signature" */
   sign: '<path d="M15.75 3.75l4.5 4.5L9 19.5H4.5V15L15.75 3.75z"/>',
 } as const
@@ -87,6 +93,7 @@ export default function PopMenu({
   onClose,
   align = 'end',
   maxHeight,
+  className,
 }: {
   anchor: HTMLElement
   items: MenuEntry[]
@@ -95,6 +102,8 @@ export default function PopMenu({
   align?: 'start' | 'end'
   /** the tallest it may be before it scrolls, for a list that can run long (a request's documents) */
   maxHeight?: number
+  /** one screen's own look for the card, where the prototype draws it differently (LB-1988's `.rv-cm`) */
+  className?: string
 }) {
   const el = useRef<HTMLDivElement>(null)
   const subEl = useRef<HTMLDivElement>(null)
@@ -187,7 +196,7 @@ export default function PopMenu({
   // transform, and a fixed box inside a transformed one is placed against it, not the window.
   return createPortal(
     <>
-    <div className="cv-app menu" role="menu" ref={el} style={{ position: 'fixed' }} onClick={(e) => e.stopPropagation()}>
+    <div className={`cv-app menu${className ? ` ${className}` : ''}`} role="menu" ref={el} style={{ position: 'fixed' }} onClick={(e) => e.stopPropagation()}>
       {items.map((it, i) =>
         'rule' in it ? (
           <div key={i} className="menu-rule" />
