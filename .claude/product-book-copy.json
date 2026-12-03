@@ -1,6 +1,6 @@
 {
   "claude_md": "93aa7774704a4b2080a6bcb325636761db0cc7fa6e928cce0531ecadc536a7e9",
-  "commit": "3ee5e9fef695350c2480ebcb364a8c2af7b77c14",
+  "commit": "9a9c15b9b10e68bf3a6bfe4ea72c6e1a182ff650",
   "files": {
     "scripts/add_finding.py": "3fedd586f7f53512b060b777503fe75e45854ba01ed102d5d6ced05b8dd63b3e",
     "scripts/check_cards.py": "0fa5c61c96ecfc5fdda039ece70762a81f6ace34a94eb32d8c63bbf81965eea5",
