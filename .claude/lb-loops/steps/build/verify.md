@@ -29,7 +29,12 @@ DO:
 4. IF Browser needed is true:
    a. Pick the user by the qa-users.json "pick" rule (who_may of the action; none: <qaUser from FACTS>).
    b. Do SIGN IN first, before any other command.
+      IF it fails (LOCKED with no fallback, BAD_LOGIN, BLOCKED, missing secret, no Chromium, or QA answers 401 or does not
+      load): stop. Answer {"pass":false,"signin":false,"user":"<user>","checks":[],"failures":["QA sign-in failed: <reason>"],"notRun":["<reason>"],"deleted":[],"bookGaps":[]}.
+      Nothing in the code can fix this, so the loop does not try verify_fix or verify_again.
    c. One pw-check per check: names verify-1, verify-2, ..., clicks in .loop/steps/verify-<n>.mjs. Add `--dump --root main`.
+      Start the dev server once (SETUP); never run dev.sh again inside a check. Fix a script that fails to run at most
+      2 times; still failing: that check fails with the script's error. regression_browser reuses these scripts.
 5. Prototype. IF .loop/design.json has screens (missing file: notRun "no .loop/design.json"):
    a. For each screen state, bring the prototype to the same state:
       `node .claude/lb-loops/scripts/proto.mjs shot "<proto>" design/verify-<n> --root main [--steps .loop/steps/design-<n>.mjs]`.
@@ -46,5 +51,5 @@ DO:
    A failure that shows nothing never passes.
 7. Do QA DATA: delete what you made on QA.
 ANSWER (this shape, your values):
-{"pass":false,"user":"lb-qa-legal-admin: who_may is actor.legal-admin","checks":[{"what":"ask: Reset clears every filter","pass":true,"expected":"Reset clears every filter","source":"request.filter.r.reset-clears-all","screenshot":".loop/proof/verify-1.png"},{"what":"looks: button \"Reset\": height 28px vs 36px","pass":false,"expected":"height 28px as the prototype","source":"proto: #requests","screenshot":".loop/proof/verify-1.png"}],"failures":["looks: button \"Reset\": height 28px vs 36px (.loop/proof/match/verify-1.md)"],"design":{"score":92,"table":".loop/proof/match/verify-1.md","parity":".loop/proof/match/parity.md"},"notRun":[],"deleted":["QA test only - LB-123 request"],"bookGaps":[]}
+{"pass":false,"signin":true,"user":"lb-qa-legal-admin: who_may is actor.legal-admin","checks":[{"what":"ask: Reset clears every filter","pass":true,"expected":"Reset clears every filter","source":"request.filter.r.reset-clears-all","screenshot":".loop/proof/verify-1.png"},{"what":"looks: button \"Reset\": height 28px vs 36px","pass":false,"expected":"height 28px as the prototype","source":"proto: #requests","screenshot":".loop/proof/verify-1.png"}],"failures":["looks: button \"Reset\": height 28px vs 36px (.loop/proof/match/verify-1.md)"],"design":{"score":92,"table":".loop/proof/match/verify-1.md","parity":".loop/proof/match/parity.md"},"notRun":[],"deleted":["QA test only - LB-123 request"],"bookGaps":[]}
 STOP: pass is true only when every check that ran passed, the looks checks too. IF any check fails: pass false, each in failures with what was expected and what showed.
