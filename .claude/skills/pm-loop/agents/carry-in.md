@@ -29,10 +29,9 @@ Do write-prd's Way 2 step 4 ("Ask the PM team, carry the answers in", `skills/wr
 4. **A one-way door gets a decision page.** `<book>/decisions/dec.<date>.<slug>.md`,
    `decided_by: <the PM's name from the row>`, `answers: [<q id>]`, the row quoted in its reason.
    Never `decided_by: agent`.
-5. **An Atlas ticket that carries this question.** Skip this step when the brief says `paste`:
-   the answers are not on main until the PM merges the pull request, so a ticket moved now would
-   send a dev to a book without the answer. After the merge, `/pm-loop` intake lists the ticket
-   in `nothing_owed`. Otherwise (find it with `/pm-loop` intake):
+5. **An Atlas ticket that carries this question.** Skip this step in carry-in-loop: its answers
+   reach main only when a person merges its pull request, so a ticket moved now would send a dev
+   to a book without the answer. In a `session` (find it with `/pm-loop` intake):
    read its history with the tracker's `issue_history` and save it as a file. Run `answer.py record`
    with `--own-words "<the answer>"` or the matching `--pick`, and `--history <that file>`, then the printed
    `sync_atlas.py decision` command and the Atlas writes, in `record`'s printed order. A

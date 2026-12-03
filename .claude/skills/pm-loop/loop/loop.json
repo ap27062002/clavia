@@ -1,0 +1,193 @@
+{
+ "id": "",
+ "properties": {
+  "name": "carry-in-loop",
+  "description": "Carry the PM answers saved on main into the book: take every saved answer not yet carried in (10 at most), carry them in with one agent turn, check the book, and open one pull request with what was carried in, what went back to the PM, and the new questions. Ends in about a minute when nothing waits or another carry-in pull request is open.",
+  "goal": "Every saved PM answer on main is in the book through one merged pull request, or sent back to the PM with a reason, and every new question it causes is open in the book for the dashboard.",
+  "kind": "PIPELINE",
+  "control": "ENGINE",
+  "status": "PAUSED",
+  "input": {
+   "task": {
+    "type": "text",
+    "description": "the ticket text, as the router sends it; not needed"
+   },
+   "key": {
+    "type": "text",
+    "description": "the Atlas ticket key that started the run, when there is one"
+   },
+   "dryRun": {
+    "type": "text",
+    "default": "false",
+    "description": "true: do every step but open no pull request and write no comment"
+   }
+  },
+  "agents": {
+   "coder": "coding_coder_agent"
+  },
+  "defaultScope": [
+   {
+    "kind": "repository",
+    "key": "<AI Factory repository key of the app repo>",
+    "workspace": "<AI Factory workspace id>"
+   }
+  ],
+  "iteration": {
+   "context": "FRESH",
+   "steps": [
+    {
+     "type": "STAGE",
+     "name": "checkout",
+     "command": "set -e\nmkdir -p .loop\nprintf '{\"ready\": true, \"branch\": \"%s\", \"sha\": \"%s\"}\\n' \"$(git rev-parse --abbrev-ref HEAD)\" \"$(git rev-parse HEAD)\" > .loop/checkout.json\ncat .loop/checkout.json",
+     "parse": ".loop/checkout.json",
+     "limits": {
+      "timeoutMillis": 900000
+     },
+     "retries": 1,
+     "proof": {
+      "check": "output.ready == true",
+      "evidence": "the run's own checkout of unify-apps/product-book"
+     }
+    },
+    {
+     "type": "STAGE",
+     "name": "start",
+     "command": "git fetch -q origin main\npython3 .claude/skills/pm-loop/scripts/carry_in_loop.py start --size 10",
+     "parse": ".loop/start.json",
+     "limits": {
+      "timeoutMillis": 900000
+     },
+     "retries": 1,
+     "gitCredential": true
+    },
+    {
+     "type": "AGENT_TURN",
+     "name": "carry",
+     "run": "coder",
+     "retries": 1,
+     "with": "Loop carry-in-loop, step \"carry\". Open .claude/skills/pm-loop/loop/carry.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nBrief:\n{{steps.start.output.brief}}",
+     "outputSchema": {
+      "required": [
+       "summary",
+       "files",
+       "left"
+      ]
+     },
+     "when": "start.ready == true"
+    },
+    {
+     "type": "STAGE",
+     "name": "finish",
+     "command": "python3 .claude/skills/pm-loop/scripts/carry_in_loop.py finish --run {{runId}}",
+     "parse": ".loop/finish.json",
+     "limits": {
+      "timeoutMillis": 1800000
+     },
+     "retries": 1,
+     "when": "start.ready == true && carry.summary != null"
+    },
+    {
+     "type": "STAGE",
+     "name": "pr_branch",
+     "command": "mkdir -p .loop\ngit checkout -q -B carry-in/{{runId}} HEAD || exit 3\nB=$(python3 .claude/scripts/settings.py get folders.book)\nW=$(python3 .claude/scripts/settings.py get folders.work)\ngit add -- \"$B\" \"$W\" && git commit -q -m \"Carry in saved PM answers (carry-in-loop {{runId}})\" || exit 4\nprintf '{\"branch\": \"carry-in/{{runId}}\"}\\n' > .loop/pr-branch.json\ncat .loop/pr-branch.json",
+     "parse": ".loop/pr-branch.json",
+     "limits": {
+      "timeoutMillis": 300000
+     },
+     "retries": 1,
+     "when": "finish.ready_for_pr == true && input.dryRun != 'true'",
+     "gitCredential": true,
+     "push": "carry-in/{{runId}}"
+    },
+    {
+     "type": "ACTION",
+     "name": "create_pr",
+     "when": "pr_branch.branch != null",
+     "action": {
+      "appName": "git_by_unifyapps",
+      "resourceName": "git_by_unifyapps_create_pull_request",
+      "continueOnError": true,
+      "inputs": {
+       "connectionId": "{{scope.workspaceGitConnectionId}}",
+       "sessionId": "{{scope.workspaceSessionId}}",
+       "headBranch": "carry-in/{{runId}}",
+       "baseBranch": "main",
+       "title": "{{steps.finish.output.title}}",
+       "body": "{{steps.finish.output.body}}",
+       "draft": "false"
+      }
+     }
+    },
+    {
+     "type": "ACTION",
+     "name": "ticket_comment",
+     "when": "input.key != null && input.key != '' && input.dryRun != 'true'",
+     "action": {
+      "appName": "mcp_servers",
+      "resourceName": "mcp_servers_invoke_tool",
+      "connectionId": "<Atlas MCP connection id on AI Factory>",
+      "continueOnError": true,
+      "inputs": {
+       "toolName": "create_comments",
+       "record": {
+        "comments": [
+         {
+          "issue": "{{input.key}}",
+          "body": "{{steps.start.output.why}} {{steps.finish.output.comment}}"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ]
+  },
+  "doneWhen": [
+   {
+    "type": "PREDICATE",
+    "expression": "start.ready != true || finish.title != null"
+   }
+  ],
+  "stopWhen": {
+   "maxWallClockMillis": 5400000,
+   "maxPasses": 1,
+   "maxCostUsd": 10,
+   "noProgressPasses": 1
+  },
+  "triggers": [
+   {
+    "id": "t1",
+    "type": "MANUAL",
+    "event": false,
+    "scheduled": false,
+    "watch": false,
+    "loopFinished": false
+   }
+  ],
+  "approvals": [
+   {
+    "action": "push"
+   }
+  ],
+  "observe": {
+   "notify": {
+    "on": [
+     "needs_human",
+     "done",
+     "stopped",
+     "failed"
+    ],
+    "via": [
+     "in_app"
+    ]
+   }
+  },
+  "outputs": {
+   "why": "steps.start.output.why",
+   "carried": "steps.finish.output.carried",
+   "returned": "steps.finish.output.returned",
+   "new_questions": "steps.finish.output.new_questions",
+   "pr": "steps.create_pr.output"
+  }
+ }
+}

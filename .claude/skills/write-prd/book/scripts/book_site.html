@@ -712,7 +712,7 @@ function ansReview(){
 function ansPrompt(){
   var l=A.cards.filter(function(c){return ans.picks[c.id]}), today=new Date().toISOString().slice(0,10), who=ans.name.trim();
   return 'Run the pm-loop skill\u2019s paste for the book '+A.book+' (pm folder '+A.pm+') with these '+l.length+' answers from '+who+', given on the book\u2019s dashboard on '+today+' (--who "'+who+'" --date '+today+').\n'+
-    'Do not ask me anything. Save them, do the work, and give me one pull request to merge. Put any new question on the dashboard, not in this chat.\n\n'+
+    'Do not ask me anything. Save them in one pull request for me to merge, and file the ticket that starts carry-in-loop.\n\n'+
     l.map(function(c,i){var p=ans.picks[c.id], o=c.options.filter(function(x){return x.letter===p.pick})[0];
       return (i+1)+'. '+c.id+'\n   '+(o?'Pick '+o.letter+': "'+o.text+'"':'My own words: "'+p.own.replace(/"/g,'\u201d')+'"')}).join('\n');
 }

@@ -1,6 +1,6 @@
 {
-  "claude_md": "ff6e9f309edf3701daa27c70ade968d1c61a42a130e9762c5cfe4d5ade5023a0",
-  "commit": "26c559147f6d56f6a3dbea77ad681bdb9c75415e",
+  "claude_md": "c01a550f2b183fc95dbb463a4bd0516ad644d8e92bd5a886348fd530f04f87f4",
+  "commit": "f961fe46eb4c2cfbd8baac401c48987cf2ecc301",
   "files": {
     "scripts/add_finding.py": "3fedd586f7f53512b060b777503fe75e45854ba01ed102d5d6ced05b8dd63b3e",
     "scripts/check_cards.py": "0fa5c61c96ecfc5fdda039ece70762a81f6ace34a94eb32d8c63bbf81965eea5",
@@ -172,11 +172,15 @@
     "skills/plan-tasks/scripts/weigh.py": "ca07a72175487ec0d6dac89e33f5eec2ca7377241fe38442186060a9dd8cbc50",
     "skills/plan-tasks/templates/tasks-review.md": "28727848157b85b88ea26c01573193d2f0639accd9ea41f6cba5e984adb71d65",
     "skills/plan-tasks/templates/tasks.md": "6453a26074308e8a6f642cea5baccca8e7f01198df4dbf4969f33bad9cbc829d",
-    "skills/pm-loop/SKILL.md": "673e758ea690f8e436f2d53b19b3717f4a69cefcf61177b667c14ee817e8a695",
-    "skills/pm-loop/agents/carry-in.md": "067e22c8ae26e07c15dfa9cc6f656c5fb7644bc0c6254fa72ce27bf3d1fb4b6a",
+    "skills/pm-loop/SKILL.md": "0a94e5bc913afea3d21ba33378a00fe412096cd5281099c0474227b5f748184d",
+    "skills/pm-loop/agents/carry-in.md": "756302581e1596307b76ff0f97c83ee441093cfb3699b581504e4837c9d991c1",
+    "skills/pm-loop/loop/carry-in-loop.md": "05b4cb348e03a86b75ff45ea3f8388636cafe91787d53c73c823f3334dc57725",
+    "skills/pm-loop/loop/carry.md": "dfd89fe6b2898d83aea51a2108dc4ab7241b1b32ac53ae40c78a761aa100666a",
+    "skills/pm-loop/loop/loop.json": "8c29199609837468142c835dd4bc998863c2b4ea22eea21412d1530ad3cc1dec",
     "skills/pm-loop/scripts/add_feature.py": "bb794336345de49da5a136a55e2d4cbd61151eb3f3ea3fb6235e4115c689188e",
     "skills/pm-loop/scripts/answer.py": "9bdd8acf355b1dabcf503035c44f8b642fa4d508c49e7ef58c5bbe18dc311a40",
     "skills/pm-loop/scripts/carry_in.py": "43bfd909d36c4f7db53545178469b41f061ff47e7aef89666094d67d66b8ff14",
+    "skills/pm-loop/scripts/carry_in_loop.py": "69d1be43f6bb235fb856c7ecb7b623c11e0a98dfdb0d854ed7d83139d2a64d75",
     "skills/pm-loop/scripts/common.py": "7ad9c109d9052280f75d6383e8fc7f3e69d152080c22ebb238df4f624ff138d2",
     "skills/pm-loop/scripts/groups.py": "40cb9441b5d90912735f708214dee3f82aef1edbf5a87a1400db758427f14ed3",
     "skills/pm-loop/scripts/intake.py": "543f58b779e387933e915255e18a1e904ea66d2fce3554f4d76826f7b1c3f9e5",
@@ -271,7 +275,7 @@
     "skills/write-prd/agents/reviewer.md": "3d0fede4a37981405bdd6af0b0731d85013ce3dfe2d7b754f0fe0cb437c1eaca",
     "skills/write-prd/agents/thing-page-writer.md": "14999389f3231a8f6917d6b586eda64dc7f88182b57b971451b6fa38fb397a11",
     "skills/write-prd/book/scripts/answers.py": "f2d3a89b1530657e385201050037d954ed0cef8fa26477f08b30614da502f575",
-    "skills/write-prd/book/scripts/book_site.html": "8c9905e38006c687103dfba8006f7fc699b3ae37c7925d95b39496ca02d1081a",
+    "skills/write-prd/book/scripts/book_site.html": "fec7087ca16e0bcc15db191768db43265d03ad1c5d0f830647b03026fc22ff36",
     "skills/write-prd/book/scripts/book_site.py": "7cc6824778cd4728c8b921844b987eb354223f12c668a5df772d8b5f0e4c24f5",
     "skills/write-prd/book/scripts/build.py": "b5535102a71b6388c070c8f6c0d7ad15d6df8509590f24f3726eb3a56c67817e",
     "skills/write-prd/book/scripts/chart.umd.min.js": "48444a82d4edcb5bec0f1965faacdde18d9c17db3063d042abada2f705c9f54a",
@@ -342,7 +346,7 @@
   },
   "note": "Made by scripts/copy_to_app.py in the product-book plugin. Never edit the copy: change the plugin repo, and its GitHub Action opens a PR here.",
   "repo": "unify-apps/product-book",
-  "version": "0.77.0",
+  "version": "0.78.0",
   "workflows": {
     ".github/workflows/product-book-check.yml": "28d79c9c4dea751af5c2507596067cc11624bb091d3e52d793d665e63af36e59"
   }

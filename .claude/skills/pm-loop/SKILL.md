@@ -128,9 +128,9 @@ Never let an agent answer for the PM. `save_answer.py` refuses `--who agent`, an
 sends back a one-way door whose decision page is not decided by a person.
 
 ### `paste` (answers from the dashboard, one pull request)
-The PM pastes the dashboard's prompt, then leaves. Claude saves the answers, carries them into the
-book, and opens one pull request. Claude never asks the PM anything: a new question goes to the
-dashboard, which shows it after the merge.
+The PM pastes the dashboard's prompt. Claude saves the answers in a pull request and files one
+ticket that starts `carry-in-loop`. Claude never asks the PM anything, and never carries answers in
+here: the loop does that after the merge (`loop/carry-in-loop.md`).
 
 1. **Branch.** `git fetch origin main`, then a new git worktree on a new branch
    `pm-answers/<first name>-<date>-<hhmm>` from `origin/main`. Every step below runs in it, so the
@@ -138,20 +138,14 @@ dashboard, which shows it after the merge.
 2. **Save.** For each answer, check its pick's option text against `question_card.py` first, then
    run `save_answer.py` with `--who` and `--date` from the prompt. A pick whose text changed, or
    that `save_answer.py` refuses, is not saved: keep it for the pull request text. Never ask.
-3. **Tell the PM.** Commit `<book>/data/answers.json` and push the branch. Say in one line: how
-   many were saved, how many were not, and that the pull request link comes here when the work
-   is done. The PM may leave now.
-4. **Carry in.** `carry_in.py start --all`, then one background agent with the brief it prints
-   and the line `paste: skip step 5`. Do not wait for it.
-5. **When it returns**, even with an error: if `<pm>/carry-in.json` still has a `running` batch,
-   run `carry_in.py check` yourself. Never commit `carry-in.json` while a batch is running.
-6. **One pull request.** Commit everything, push, and open one pull request to main. Its text
-   lists: answers carried in, answers sent back with their reasons, picks not saved and why, and
-   new questions, each with its id. Then tell the PM in one line: merge it, and the dashboard
-   shows the new health and any new question after the merge.
-
-Atlas is not written in `paste`. After the merge, `/pm-loop` intake lists each ticket whose
-questions are all answered in `nothing_owed`, and moves it on.
+3. **One pull request.** Commit `<book>/data/answers.json` only, push, and open one pull request to
+   main. Its text lists the answers saved, and each pick not saved with the reason.
+4. **One ticket.** `create_issue` on `atlas.team_id` and `atlas.project_id`, status
+   `atlas.statuses.awaiting-pm`, titled `Carry in PM answers from <who>, <date>`, with the pull
+   request link in its text. Skip it when a ticket with that title prefix is open already.
+5. **Tell the PM, in two lines.** Merge the pull request. Then move the ticket to
+   `atlas.statuses.dev-todo`: `carry-in-loop` carries the answers in, opens its own pull request,
+   and puts any new question on the dashboard.
 
 ### `is-ready <TICKET>`
 1. `fetch_issue_details <TICKET>` for its Book id (a `slice.<id>`).
@@ -285,6 +279,8 @@ real ticket is fixed by hand).
 | `scripts/save_answer.py` | `session` -- saves one answer as a `<book>/data/answers.json` row and prints the next card |
 | `scripts/carry_in.py` | `session` -- starts one background batch, then checks each answer in it was carried in |
 | `agents/carry-in.md` | card for the background run that carries a batch of answers into the book |
+| `scripts/carry_in_loop.py` | carry-in-loop's two script steps: `start` picks up to 10 saved answers on main, `finish` checks them and writes the pull request text |
+| `loop/carry-in-loop.md`, `loop/loop.json`, `loop/carry.md` | carry-in-loop on AI Factory: its page, its definition, and its one agent step |
 | `scripts/test_answer_session.py` | 40 questions, old flow against the new one, with planted faults |
 | `scripts/is_ready.py` | `is-ready` -- the 9 ready points, by script where one exists |
 | `scripts/add_feature.py` | `add-feature` -- the book-first gate before a ticket is filed |
