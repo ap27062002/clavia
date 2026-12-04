@@ -1245,7 +1245,8 @@ function templatesView() {
 function mxTplWord(t, vals = {}) {
   const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const txt = (x) => esc(x).replace(/\{\{([a-z0-9_]+)\}\}/gi, (_, k) => esc(vals[k]?.trim() || mxBlankOut(t, k)));
-  const body = t.body.filter(b => (b.h ?? b.p).trim()).map(b => b.h !== undefined ? `<h2>${txt(b.h)}</h2>` : `<p>${txt(b.p)}</p>`).join('');
+  const body = t.body.filter(b => (b.h ?? b.p).trim() || b.page || b.orig).map(b => typeof tplWordPara === 'function' ? tplWordPara(t, b, vals, esc)
+    : b.h !== undefined ? `<h2>${txt(b.h)}</h2>` : `<p>${txt(b.p)}</p>`).join('');
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">`
     + `<title>${esc(t.name || 'Untitled template')}</title><style>body{font-family:Georgia,serif;font-size:12pt;line-height:1.5}`
     + `h1{font-size:20pt;font-weight:normal;margin:0 0 18pt}h2{font-size:12pt;margin:18pt 0 6pt}p{margin:0 0 10pt}</style></head>`
@@ -1651,9 +1652,9 @@ function templatePage(t, use = false, opt = {}) {
   };
   /* reading a paragraph back off the page: its words, and its blanks by name */
   const read = (el) => [...el.childNodes].map(n => n.nodeType === 3 ? n.data
-    : n.classList?.contains('mx-chip') ? `{{${n.dataset.key}}}` : n.tagName === 'BR' ? '' : read(n)).join('');
+    : n.classList?.contains('mx-chip') ? `{{${n.dataset.key}}}` : n.tagName === 'BR' || (n.tagName === 'DEL' && n.dataset.c) ? '' : read(n)).join('');
   /* a paragraph's words stay plain text (everything else reads them); how they look is kept beside them */
-  const put = (el, b) => { const k = b.h !== undefined ? 'h' : 'p'; fill(el, b[k]); tplLook(el, b, b[k], chip, read); };
+  const put = (el, b) => { const k = b.h !== undefined ? 'h' : 'p'; fill(el, b[k]); tplLook(el, b, b[k], chip, read); if (b.page) el.dataset.page = ''; };
   const store = (el, b) => { b[b.h !== undefined ? 'h' : 'p'] = read(el); tplKeepLook(el, b); };
   let last = null;       // where the caret last was, for a new blank
   const block = (b) => {
@@ -2215,8 +2216,8 @@ function templatePage(t, use = false, opt = {}) {
   /* the tip sits on the canvas above the sheet, not in the document (19 Nov) */
   const docScroll = h('div', { class: 'mx-tpl-doc' }, hint, sheet);
   /* the editor's own toolbar over the template, while it is being kept */
-  const docCol = use || ro || typeof tplBar !== 'function' ? docScroll : h('div', { class: 'tpl-edcol' },
-    tplBar({ t, sheet, docBody, block, keep, store, chip: (k) => { const c = chip(k); return c; }, paint: () => { paintChips(); paintFields(); paintProg(); } }), docScroll);
+  const docCol = use || ro || typeof tplDesk !== 'function' ? docScroll
+    : tplDesk({ t, sheet, docBody, block, keep, store, read, chip, paint: () => { paintChips(); paintFields(); paintProg(); } }, docScroll);
   mxPaginate(sheet, docBody);
   /* a draft started from a request goes back to that request */
   const from = use && MX.templates.from?.tpl === t.id ? MX.templates.from : null;

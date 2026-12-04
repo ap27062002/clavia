@@ -972,3 +972,19 @@ body:has(.ed) .pk-dim { z-index: calc(var(--z-dialog) + 4); }
 .mx-doc.tpl-mg { padding-left: var(--tpl-mx) !important; padding-right: var(--tpl-mx) !important; }
 .mx-doc.tpl-lh .mx-doc-body > * { line-height: var(--tpl-lh); }
 .mx-doc.tpl-cl .mx-doc-body { column-count: var(--tpl-cols); column-gap: 32px; }
+
+/* templates: the page and its Changes / Comments panel under the toolbar */
+.tpl-deskrow { flex: 1; min-height: 0; display: flex; }
+.tpl-deskrow > .mx-tpl-doc { flex: 1; min-width: 0; }
+.tpl-pnl { width: 300px; flex: none; }
+.tpl-pnl .ed-pbody > .tpl-cpanel:not([hidden]) { position: static !important; width: 100% !important; max-width: none; height: auto; flex: 1; min-height: 0; transform: none !important; opacity: 1 !important; visibility: visible !important; border: 0; box-shadow: none; display: flex; flex-direction: column; overflow: auto; }
+.tpl-pnl .tpl-cpanel .tpl-cp-in { width: 100% !important; }
+.tpl-cmt-btn { display: none !important; }
+.tpl-bar .ed-grow { flex: 1; }
+.tpl-bar.is-view .tpl-b { opacity: .45; pointer-events: none; }
+.tpl-mode { margin-left: 6px; }
+.mx-doc [data-block] ins[data-c] { color: var(--ins); text-decoration: underline; text-underline-offset: 2px; background: none; }
+.mx-doc [data-block] del[data-c] { color: var(--del); text-decoration: line-through; }
+.mx-doc [data-page] { border-top: 1px dashed var(--line-strong); padding-top: 18px; margin-top: 18px; }
+.mx-doc.tpl-sz, .mx-tpl .mx-tpl-doc .mx-doc.is-paged.tpl-sz { max-width: var(--tpl-w) !important; }
+@media (max-width: 1300px) { .tpl-pnl { width: 260px; } }

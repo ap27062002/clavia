@@ -122,3 +122,13 @@ Real-time co-editing; saving to a server; tracking of formatting changes; compar
 - In Viewing, no control changes the document.
 - An exported tracked .docx opens in Word with the same changes pending.
 - Every function in 6.2 and 6.3 is reachable from the toolbar at any width.
+
+## 11. Templates
+The template editor carries the same toolbar, modes and Changes / Comments panel.
+- ED-90 Modes: Editing (default), Suggesting, Viewing.
+- ED-91 In Suggesting, changes are tracked **per paragraph**: when the person leaves a paragraph, removed and added words are marked in it and listed in Changes. Accept or reject one, or all.
+- ED-92 Comments tab shows the template's own comments.
+- ED-93 Formatting, colour, highlight, lists, alignment and page breaks are kept and go into "Open in Word".
+- ED-94 Fields stay as fields through every change.
+
+Differences from the document editor: no Playbook tab, tables, headers, footers or footnotes; tracked words export as plain marked text, not as Word's own tracked changes. Open: should drafting from a template use pending suggestions or the accepted wording? Today it uses the new words.
