@@ -995,7 +995,9 @@ export async function rerunAnswer(tableId: string, answerId: string): Promise<Re
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
-    const reading: ReviewTableReading = { id: nextId('rd'), tableId, status: 'done', done: 1, total: 1 }
+    // the re-run's own reading names the one row it read, so a later reading can leave it out
+    // (legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since)
+    const reading: ReviewTableReading = { id: nextId('rd'), tableId, status: 'done', done: 1, total: 1, rows: [a.rowId] }
     store.readings.push(reading)
     if (a.verified) {
       a.waiting = {
@@ -1348,8 +1350,17 @@ export async function startChatReading(tableId: string): Promise<ReviewTableRead
     if (running) return { ...running }
     // N of M counts documents (legal-review-reading.r.progress-counts-documents), and a reading of a
     // chat change reads every document of the table
-    const total = Math.max(1, t.documents)
-    const reading: ReviewTableReading = { id: nextId('rd'), tableId, status: 'running', done: 0, total }
+    const rows = store.rows.filter((r) => r.tableId === tableId).map((r) => r.id)
+    const columns = store.columns.filter((c) => c.tableId === tableId).map((c) => c.id)
+    const reading: ReviewTableReading = {
+      id: nextId('rd'),
+      tableId,
+      status: 'running',
+      done: 0,
+      total: Math.max(1, rows.length),
+      rows,
+      columns,
+    }
     store.readings.push(reading)
     return { ...reading }
   })
@@ -1381,6 +1392,104 @@ export async function stopChatReading(readingId: string): Promise<ReviewTableRea
     if (!r || r.status !== 'running') return r ? { ...r } : null
     r.status = 'stopped'
     return { ...r }
+  })
+}
+
+/* ── Read the other N, the rest a Stop leaves (feat.review-table-reading.scope.stop) ─ */
+
+/** What the chat draws on a stopped reading's row (screen.review-chat-reading-row.read-the-rest). */
+export interface ReadingRest {
+  /** The document count on Read the other N, as the rows stand at this press. */
+  count: number
+  /** False once its rest is read (Done), so no button is drawn for that stopped reading. */
+  offered: boolean
+}
+
+/** The rest taken for a stopped reading, if one is already being read or read. */
+function restTakenFor(stoppedReadingId: string): ReviewTableReading | undefined {
+  // "already being read or read": a rest that is Running or Done holds the rest of that stopped
+  // reading, so a second press starts nothing
+  // (legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice)
+  return store.readings.find(
+    (r) => r.kind === 'read-the-rest' && r.continuesReadingId === stoppedReadingId && r.status !== 'stopped',
+  )
+}
+
+/**
+ * The rows a stopped reading left, as they stand at the press
+ * (legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since): the rows it did not
+ * reach, less the rows removed since the Stop and less the cells another reading has written since.
+ */
+function rowsLeftOf(stopped: ReviewTableReading): ReviewTableRow[] {
+  const here = new Set(store.rows.filter((r) => r.tableId === stopped.tableId).map((r) => r.id))
+  const readSince = new Set<string>()
+  for (const r of store.readings) {
+    if (r.id === stopped.id || r.tableId !== stopped.tableId) continue
+    for (const id of (r.rows ?? []).slice(0, r.done)) readSince.add(id)
+  }
+  return (stopped.rows ?? [])
+    .slice(stopped.done)
+    .filter((id) => here.has(id) && !readSince.has(id))
+    .map((id) => store.rows.find((r) => r.id === id)!)
+}
+
+/**
+ * The columns a stopped reading left, less the columns removed since the Stop
+ * (legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since).
+ */
+function columnsLeftOf(stopped: ReviewTableReading): string[] {
+  const here = new Set(store.columns.filter((c) => c.tableId === stopped.tableId).map((c) => c.id))
+  return (stopped.columns ?? []).filter((id) => here.has(id))
+}
+
+/**
+ * What a stopped reading's row offers: N on Read the other N, and whether the button is still drawn.
+ * A rest already being read or read is not offered again; the button goes once its rest is read
+ * (legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice).
+ */
+export async function readTheRestOf(stoppedReadingId: string): Promise<ReadingRest | null> {
+  const stopped = store.readings.find((r) => r.id === stoppedReadingId)
+  if (!stopped || stopped.status !== 'stopped') return null
+  const taken = restTakenFor(stoppedReadingId)
+  // while the rest runs, its own count is what was started; once it is read the button goes
+  if (taken) return { count: taken.total, offered: taken.status !== 'done' }
+  // nothing left to read: no reading and no button
+  // (legal-review-reading.start.r.a-reading-with-nothing-to-read, the action's k.numeric-range)
+  const left = rowsLeftOf(stopped).length
+  return { count: left, offered: left > 0 }
+}
+
+/**
+ * Press Read the other N: start ONE reading of kind read-the-rest of the stopped reading's columns
+ * for the documents it did not reach, as they stand at the press
+ * (legal-review-reading.read-the-rest.r.reads-what-the-stopped-reading-left). A second press for a
+ * stopped reading whose rest is already being read or read starts no second reading; the stopped
+ * reading itself stays Stopped (legal-review-reading.stop.r.stop-keeps-what-was-read).
+ */
+export async function startReadTheRest(stoppedReadingId: string): Promise<ReviewTableReading | null> {
+  return held(() => {
+    const stopped = store.readings.find((r) => r.id === stoppedReadingId)
+    // only a Stopped reading has a rest: any other id starts nothing
+    if (!stopped || stopped.status !== 'stopped') return null
+    const taken = restTakenFor(stoppedReadingId)
+    if (taken) return { ...taken }
+    const left = rowsLeftOf(stopped)
+    // nothing left to read: no reading is made
+    // (legal-review-reading.start.r.a-reading-with-nothing-to-read, the action's k.numeric-range)
+    if (left.length === 0) return null
+    const reading: ReviewTableReading = {
+      id: nextId('rd'),
+      tableId: stopped.tableId,
+      status: 'running',
+      done: 0,
+      total: left.length,
+      kind: 'read-the-rest',
+      continuesReadingId: stoppedReadingId,
+      rows: left.map((r) => r.id),
+      columns: columnsLeftOf(stopped),
+    }
+    store.readings.push(reading)
+    return { ...reading }
   })
 }
 

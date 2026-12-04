@@ -23,9 +23,11 @@ import {
   applyChatChange,
   chatDocument,
   listChatTurns,
+  readTheRestOf,
   reviewTablesVersion,
   sayInChat,
   startChatReading,
+  startReadTheRest,
   stopChatReading,
   subscribeReviewTables,
   undoChatChange,
@@ -35,6 +37,7 @@ import {
   type ChatCitation,
   type ChatDocument,
   type ChatTurn,
+  type ReadingRest,
   type ReviewTableReading,
   type ReviewTableRecord,
 } from '@/data/reviewTables'
@@ -107,6 +110,11 @@ export default function ReviewTableChat({
   const version = useSyncExternalStore(subscribeReviewTables, reviewTablesVersion)
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const [reading, setReading] = useState<ReviewTableReading | null>(null)
+  // the rest of a stopped reading, drawn beside it, so the stopped reading's own line stays
+  // Stopped after N of M (legal-review-reading.stop.r.the-row-becomes-stopped-after, hp.one-reading-row)
+  const [restRun, setRestRun] = useState<ReviewTableReading | null>(null)
+  // what Read the other N counts and whether it is still offered (legal-review-reading.read-the-rest)
+  const [rest, setRest] = useState<ReadingRest | null>(null)
   const [card, setCard] = useState<ChatCard | null>(null)
   const [change, setChange] = useState<ChatChangeDone | null>(null)
   const feed = useRef<HTMLDivElement>(null)
@@ -133,6 +141,32 @@ export default function ReviewTableChat({
     return () => clearInterval(t)
   }, [reading])
 
+  // the rest runs as its own row beside the stopped reading, which keeps its own line
+  // (hp.one-reading-row, legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice)
+  useEffect(() => {
+    if (!restRun || restRun.status !== 'running') return
+    const t = setInterval(() => {
+      void advanceChatReading(restRun.id).then((r) => r && setRestRun(r))
+    }, TICK_MS)
+    return () => clearInterval(t)
+  }, [restRun])
+
+  // on a stopped reading the row also offers Read the other N, counted as the rows stand at the press
+  // (legal-review-reading.read-the-rest.t.read-the-other-n)
+  useEffect(() => {
+    if (!reading || reading.status !== 'stopped') {
+      setRest(null)
+      return
+    }
+    let live = true
+    void readTheRestOf(reading.id).then((r) => {
+      if (live) setRest(r)
+    })
+    return () => {
+      live = false
+    }
+  }, [reading, version])
+
   // up to 3 suggestions stand under the latest answer only (legal-review-chat.offer-suggestions)
   let latest = -1
   for (let i = turns.length - 1; i >= 0; i -= 1) {
@@ -152,7 +186,9 @@ export default function ReviewTableChat({
     setReading(await startChatReading(table.id))
     window.setTimeout(async () => {
       const reply = await answerInChat(table.id, words)
-      setReading(null)
+      // a stopped reading keeps its row after the answer lands
+      // (legal-review-reading.stop.r.the-row-becomes-stopped-after)
+      setReading((r) => (r && r.status === 'stopped' ? r : null))
       if (reply?.answer.card) setCard(reply.answer.card)
       if (reply?.done) setChange(reply.done)
       await refresh()
@@ -163,6 +199,21 @@ export default function ReviewTableChat({
   const stop = async () => {
     if (!reading) return
     setReading(await stopChatReading(reading.id))
+  }
+
+  // the rest is its own reading, so its own row carries Stop
+  const stopRest = async () => {
+    if (!restRun) return
+    setRestRun(await stopChatReading(restRun.id))
+  }
+
+  // Read the other N: one new reading of the rest, drawn as the row the chat ticks; a second press
+  // while that rest is running or read starts nothing
+  // (legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice)
+  const readRest = async () => {
+    if (!reading) return
+    const next = await startReadTheRest(reading.id)
+    if (next) setRestRun(next)
   }
 
   const answerCard = async (choice: number) => {
@@ -248,6 +299,35 @@ export default function ReviewTableChat({
               </span>
               {reading.status === 'running' && (
                 <button className="sx-stop" type="button" onClick={() => void stop()}>
+                  Stop
+                </button>
+              )}
+              {reading.status === 'stopped' && rest?.offered && (
+                <button className="sx-stop" type="button" onClick={() => void readRest()}>
+                  Read the other {rest.count}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* the rest runs beside the stopped reading, whose own line stays Stopped after N of M
+            (legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice, hp.one-reading-row) */}
+        {restRun && restRun.status !== 'done' && (
+          <div className="sx-a">
+            <div className={`sx-st run${restRun.status === 'stopped' ? ' stopped' : ''}`}>
+              <i />
+              {restRun.status === 'running' ? 'Reading the table…' : `Stopped after ${restRun.done} of ${restRun.total}`}
+            </div>
+            <div className="sx-bar">
+              <span className="sx-bp">
+                <i style={{ width: `${restRun.total ? Math.round((restRun.done / restRun.total) * 100) : 0}%` }} />
+              </span>
+              <span className="sx-bn">
+                {restRun.done} of {restRun.total}
+              </span>
+              {restRun.status === 'running' && (
+                <button className="sx-stop" type="button" onClick={() => void stopRest()}>
                   Stop
                 </button>
               )}

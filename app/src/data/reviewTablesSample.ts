@@ -170,12 +170,37 @@ export interface ReviewTableGrant {
   role: ReviewTableRole
 }
 
+/** What started a reading (legal-review-reading.f.kind); read-the-rest reads what a stopped one left. */
+export type ReviewTableReadingKind =
+  | 'new-column'
+  | 'new-rows'
+  | 'preview'
+  | 'run-preview'
+  | 'preview-again'
+  | 'rerun-column'
+  | 'rerun-row'
+  | 'rerun-rows'
+  | 'rerun-answer'
+  | 'rerun-after-an-instruction'
+  | 'update-changed-files'
+  | 'better-copy'
+  | 'duplicate'
+  | 'read-the-rest'
+
 export interface ReviewTableReading {
   id: string
   tableId: string
   status: 'running' | 'stopped' | 'done'
   done: number
   total: number
+  /** What started it (legal-review-reading.f.kind); a rest carries read-the-rest. */
+  kind?: ReviewTableReadingKind
+  /** The stopped reading a rest continues; absent for any reading that is not a rest. */
+  continuesReadingId?: string
+  /** The rows it reads, in the table's order at the start; `done` counts the first ones read. */
+  rows?: string[]
+  /** The columns it reads, as the table held them at the start (legal-review-reading.f.columns). */
+  columns?: string[]
 }
 
 export interface ReviewTableRecord {

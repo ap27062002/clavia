@@ -184,6 +184,31 @@ describe('the chat column beside a review table', () => {
     expect(table?.documents).toBe(before + 3)
   })
 
+  it('offers Read the other N on a stopped reading, and its press draws the rest beside it', async () => {
+    await draw()
+    await press('Which contracts need consent on a change of control?')
+    await press('Stop')
+    // the stopped row keeps its words and offers the rest, counted from the store's own rows
+    expect(host.textContent).toContain('Stopped after')
+    const rest = [...host.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith('Read the other'))
+    expect(rest, 'no Read the other N on the stopped row').toBeTruthy()
+    await act(async () => {
+      rest!.click()
+    })
+    await settle()
+    // the rest runs as its own row beside the stopped reading, which keeps its own line
+    // (legal-review-reading.stop.r.the-row-becomes-stopped-after, hp.one-reading-row)
+    expect(host.textContent).toContain('Reading the table…')
+    expect(host.textContent).toContain('Stopped after')
+    expect([...host.querySelectorAll('.sx-stop')].map((b) => b.textContent?.trim())).toEqual(['Read the other 6', 'Stop'])
+    // once its rest is read the button goes, and the stopped reading still reads Stopped after N of M
+    // (legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice)
+    await settle(2000)
+    expect(host.textContent).toContain('Stopped after')
+    expect(host.textContent).not.toContain('Read the other')
+    expect(host.textContent).not.toContain('Reading the table…')
+  })
+
   it('answers a question from the table first: a cited document opens beside the chat', async () => {
     const opened: string[] = []
     await act(async () => {

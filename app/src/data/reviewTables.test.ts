@@ -4,20 +4,31 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   REVIEW_TABLES_ARE_SAMPLE_DATA,
+  advanceChatReading,
   archiveReviewTable,
   duplicateReviewTable,
+  listColumns,
   listReviewTables,
+  listRows,
   mayChangeDocuments,
   maySeeArchived,
   maySeeTable,
   mayUseRowItem,
+  readTheRestOf,
+  removeColumn,
+  removeRow,
+  rerunAnswer,
   resetReviewTables,
   restoreReviewTable,
+  reviewTablesStore,
   roleOn,
   sampleCurrentUser,
   setReviewTablesFailure,
   setReviewTablesLatency,
   shareReviewTable,
+  startChatReading,
+  startReadTheRest,
+  stopChatReading,
   unshareReviewTable,
 } from './reviewTables'
 import { SAMPLE_TABLES } from './reviewTablesSample'
@@ -206,6 +217,87 @@ describe('the sample answers as a store does', () => {
     await expect(listReviewTables()).rejects.toThrow('did not answer')
     // one failure only: the next read answers again
     await expect(listReviewTables()).resolves.toBeTruthy()
+  })
+})
+
+describe('Read the other N, the rest a Stop leaves (LB-1894)', () => {
+  /** A reading of rt-northwind stopped after `read` of its rows, as the row a Stop leaves. */
+  const stoppedAfter = async (read: number) => {
+    const started = (await startChatReading('rt-northwind'))!
+    for (let i = 0; i < read; i += 1) await advanceChatReading(started.id)
+    return (await stopChatReading(started.id))!
+  }
+
+  it('offers the rows the stopped reading did not reach, counted as they stand', async () => {
+    const rows = await listRows('rt-northwind')
+    const stopped = await stoppedAfter(2)
+    expect(stopped.status).toBe('stopped')
+    const rest = await readTheRestOf(stopped.id)
+    expect(rest).toEqual({ count: rows.length - 2, offered: true })
+  })
+
+  it('a second press starts no second reading, and the button goes once its rest is read', async () => {
+    const stopped = await stoppedAfter(2)
+    const first = (await startReadTheRest(stopped.id))!
+    expect(first.kind).toBe('read-the-rest')
+    expect(first.continuesReadingId).toBe(stopped.id)
+    // a second press while the rest runs starts nothing: the same reading comes back
+    const second = (await startReadTheRest(stopped.id))!
+    expect(second.id).toBe(first.id)
+    expect(second.status).toBe('running')
+    // read the whole rest, then press again: still nothing new, and the button goes
+    for (let i = 0; i < first.total; i += 1) await advanceChatReading(first.id)
+    const after = await startReadTheRest(stopped.id)
+    expect(after?.id).toBe(first.id)
+    expect(after?.status).toBe('done')
+    expect((await readTheRestOf(stopped.id))?.offered).toBe(false)
+    // the stopped reading itself is untouched: it still reads Stopped after 2 of N
+    const stoppedStill = reviewTablesStore().readings.find((r) => r.id === stopped.id)!
+    expect(stoppedStill.status).toBe('stopped')
+    expect(stoppedStill.done).toBe(2)
+    // one reading per document of the rest: every row it read is named once, and the table has no
+    // second reading of the same rows
+    const rests = reviewTablesStore().readings.filter((r) => r.continuesReadingId === stopped.id)
+    expect(rests).toHaveLength(1)
+  })
+
+  it('leaves out the rows removed since the Stop and the cells another reading has written since', async () => {
+    const rows = await listRows('rt-northwind')
+    const stopped = await stoppedAfter(2)
+    const left = rows.slice(2).map((r) => r.id)
+    // one of the rows left is read again by Matt's re-run of the Pylon row, and another is removed
+    const rerunRow = left[0]!
+    const rerunAnswerId = reviewTablesStore().answers.find((a) => a.rowId === rerunRow)!.id
+    await rerunAnswer('rt-northwind', rerunAnswerId)
+    await removeRow('rt-northwind', left[1]!)
+    const rest = await readTheRestOf(stopped.id)
+    expect(rest?.count).toBe(left.length - 2)
+    const started = (await startReadTheRest(stopped.id))!
+    expect(started.total).toBe(left.length - 2)
+    expect(started.rows).not.toContain(rerunRow)
+    expect(started.rows).not.toContain(left[1])
+  })
+
+  it('leaves out a column removed since the Stop', async () => {
+    const columns = await listColumns('rt-northwind')
+    const stopped = await stoppedAfter(2)
+    expect(stopped.columns).toEqual(columns.map((c) => c.id))
+    // a column removed since the Stop is not read again (legal-review-reading.read-the-rest.r.
+    // leaves-out-what-is-gone-or-read-since)
+    await removeColumn('rt-northwind', columns[0]!.id)
+    const started = (await startReadTheRest(stopped.id))!
+    expect(started.columns).toEqual(columns.slice(1).map((c) => c.id))
+    expect(started.columns).not.toContain(columns[0]!.id)
+  })
+
+  it('a rest with nothing left makes no reading and offers no button', async () => {
+    const rows = await listRows('rt-northwind')
+    const stopped = await stoppedAfter(2)
+    for (const r of rows.slice(2)) await removeRow('rt-northwind', r.id)
+    expect(await readTheRestOf(stopped.id)).toEqual({ count: 0, offered: false })
+    const before = reviewTablesStore().readings.length
+    expect(await startReadTheRest(stopped.id)).toBeNull()
+    expect(reviewTablesStore().readings.length).toBe(before)
   })
 })
 
