@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Clavia for Word. Sideload: Word > Insert > Add-ins > My Add-ins > Upload My Add-in.
+     {{ADDIN_URL}} is filled in by build.mjs (ADDIN_URL=https://… node build.mjs). -->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+           xsi:type="TaskPaneApp">
+  <Id>6d0c1f7e-3a52-4b9e-9f1c-0c1a71a00001</Id>
+  <Version>0.1.0.0</Version>
+  <ProviderName>UnifyApps</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Clavia"/>
+  <Description DefaultValue="Review and redline against your playbooks, and ask Clavia, beside the document."/>
+  <IconUrl DefaultValue="{{ADDIN_URL}}/word-addin/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="{{ADDIN_URL}}/word-addin/icon-64.png"/>
+  <SupportUrl DefaultValue="{{ADDIN_URL}}/"/>
+  <AppDomains><AppDomain>{{ADDIN_URL}}</AppDomain></AppDomains>
+  <Hosts><Host Name="Document"/></Hosts>
+  <DefaultSettings><SourceLocation DefaultValue="{{ADDIN_URL}}/word-addin.html"/></DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="T.Start"/><Description resid="D.Start"/><LearnMoreUrl resid="U.Home"/>
+          </GetStarted>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="Clavia.Group">
+                <Label resid="T.Group"/>
+                <Icon><bt:Image size="16" resid="I.16"/><bt:Image size="32" resid="I.32"/><bt:Image size="80" resid="I.80"/></Icon>
+                <Control xsi:type="Button" id="Clavia.Open">
+                  <Label resid="T.Btn"/>
+                  <Supertip><Title resid="T.Btn"/><Description resid="D.Btn"/></Supertip>
+                  <Icon><bt:Image size="16" resid="I.16"/><bt:Image size="32" resid="I.32"/><bt:Image size="80" resid="I.80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>ClaviaPane</TaskpaneId><SourceLocation resid="U.Pane"/></Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="I.16" DefaultValue="{{ADDIN_URL}}/word-addin/icon-16.png"/>
+        <bt:Image id="I.32" DefaultValue="{{ADDIN_URL}}/word-addin/icon-32.png"/>
+        <bt:Image id="I.80" DefaultValue="{{ADDIN_URL}}/word-addin/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="U.Pane" DefaultValue="{{ADDIN_URL}}/word-addin.html"/>
+        <bt:Url id="U.Home" DefaultValue="{{ADDIN_URL}}/"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="T.Group" DefaultValue="Clavia"/>
+        <bt:String id="T.Btn" DefaultValue="Clavia"/>
+        <bt:String id="T.Start" DefaultValue="Clavia for Word"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="D.Btn" DefaultValue="Open Clavia beside the document."/>
+        <bt:String id="D.Start" DefaultValue="Review against your playbooks and ask Clavia."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

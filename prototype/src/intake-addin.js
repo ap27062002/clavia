@@ -96,8 +96,8 @@ function rqLegalBrain(r, close, which, ctx = {}) {
     const lead = m.dot === 'bad' ? 'The clause falls outside our walk-away position.' : 'The clause does not reach our starting position.';
     return `${lead} Starting position: ${clip(c.preferred_language || c.preferred, 200)}${m.dot === 'bad' && c.walkaway ? ' Walk-away: ' + clip(c.walkaway, 200) : c.fallback_language ? ' Fallback: ' + clip(c.fallback_language, 200) : ''}`;
   };
-  const applyTo = (m, text, pbName, k) => {
-    const id = ctx.apply ? ctx.apply(m.head, text, m.dot === 'gap') : null;
+  const applyTo = (m, text, pbName, k, mode) => {
+    const id = ctx.apply ? ctx.apply(m.head, text, m.dot === 'gap', mode) : null;
     if (id) { mxLog(r, { ev: 'event', what: `applied ${k.toLowerCase()} on ${m.head} from the ${pbName}` }); }
     else toast('Nothing to change here');
     return id;
@@ -127,8 +127,10 @@ function rqLegalBrain(r, close, which, ctx = {}) {
       var pill = h('div', { class: 'lb-aipill' }, quill('static', 'lb-aiq'), inp, send);
       foot.append(pill); setTimeout(() => inp.focus(), 0);
     } else foot.append(h('button', { class: 'lb-lk', type: 'button', onclick: () => { st.ai = true; repaint(); }, html: '' }, quill('static', 'lb-aiq'), h('span', {}, 'Edit with AI')));
-    const ap = h('div', { class: 'lb-apply' }, h('button', { class: 'lb-apply-b', type: 'button', onclick: () => { const id = applyTo(m, text, pb.name, w.k); if (id) { st.applied = { id, k: w.k }; toast(`Applied ${w.k.toLowerCase()} on ${m.head}`, { label: 'Undo', run: () => { ctx.undo && ctx.undo(id); st.applied = null; repaint(); } }); repaint(); } } }, 'Apply'),
-      h('button', { class: 'lb-apply-c', type: 'button', 'aria-label': 'More', html: CHEVD, onclick: (e) => { e.stopPropagation(); menuAt(e.currentTarget, [{ label: 'Apply as a tracked change', run: () => ap.firstChild.click() }]); } }));
+    const doApply = (mode) => { const id = applyTo(m, text, pb.name, w.k, mode); if (id) { st.applied = { id, k: w.k }; toast(`Applied ${w.k.toLowerCase()} on ${m.head}`, { label: 'Undo', run: () => { ctx.undo && ctx.undo(id); st.applied = null; repaint(); } }); repaint(); } };
+    const ap = h('div', { class: 'lb-apply' }, h('button', { class: 'lb-apply-b', type: 'button', onclick: () => doApply('track') }, 'Apply'),
+      h('button', { class: 'lb-apply-c', type: 'button', 'aria-label': 'More', html: CHEVD, onclick: (e) => { e.stopPropagation(); menuAt(e.currentTarget, [
+        { label: 'Apply as tracked change', run: () => doApply('track') }, { label: 'Apply without tracking', run: () => doApply('plain') }, { label: 'Apply with comment', run: () => doApply('comment') }]); } }));
     foot.append(h('span', { class: 'jv-grow' }), ap);
     const view = h('button', { class: 'lb-lk lb-view', type: 'button', onclick: () => clauseSheet(m) }, 'View playbook clause');
     return h('div', { class: 'lb-sg' }, h('div', { class: 'lb-sg-t' }, pos, h('span', { class: 'jv-grow' }), view), body, foot);
@@ -139,7 +141,7 @@ function rqLegalBrain(r, close, which, ctx = {}) {
   };
 
   /* ── Playbooks ───────────────────────────────────────────────────── */
-  const allPb = () => (typeof pbList === 'function' ? pbList() : []).filter(p => p.status !== 'archived');
+  const allPb = () => (typeof pbList === 'function' ? pbList() : []).filter(p => p.status !== 'archived' && (!ctx.only || ctx.only(p)));
   const counts = (marks) => ({ bad: marks.filter(m => m.dot === 'bad').length, warn: marks.filter(m => m.dot === 'warn').length, good: marks.filter(m => m.dot === 'good').length });
   let timer = null;
   const startRun = (pb) => {
@@ -167,7 +169,7 @@ function rqLegalBrain(r, close, which, ctx = {}) {
         const btn = cur ? h('button', { class: 'lb-rb', type: 'button', html: IC('<path d="M20 12a8 8 0 1 1-2.600-5.900"/><path d="M20 4v5h-5"/>', 13) + ' Re-run', onclick: () => { s.shut(); startRun(p); } })
           : run && run.done ? h('button', { class: 'lb-rb', type: 'button', html: IC('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>', 14) + ' View', onclick: () => { s.shut(); S.cur = p.id; r.playbook = p.id; S.view = null; paint(); } })
           : h('button', { class: 'lb-rb', type: 'button', html: IC('<path d="M8 5.500v13l11-6.500z" fill="currentColor"/>', 11) + ' Run', onclick: () => { s.shut(); startRun(p); } });
-        list.append(h('div', { class: 'lb-rrow' }, h('span', { class: 'lb-docsq' }),
+        list.append(h('div', { class: 'lb-rrow' }, h('span', { class: 'lb-docsq', html: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true"><rect x="4.500" y="2.500" width="15" height="19" rx="2.500"/><path d="M8.500 9h7M8.500 12.500h7M8.500 16h7"/></svg>' }),
           h('span', { class: 'lb-rt' }, h('b', {}, p.name, cur ? h('span', { class: 'lb-cur' }, 'Current') : null),
             c ? h('small', { class: 'lb-cts' }, h('i', { class: 'r' }), String(c.bad), h('i', { class: 'a' }), String(c.warn), h('i', { class: 'g' }), String(c.good)) : h('small', {}, clip(p.description || `${(p.clauses || []).length} positions, red lines and fallbacks`, 60))), btn));
       }
@@ -184,7 +186,7 @@ function rqLegalBrain(r, close, which, ctx = {}) {
     const list = h('div', { class: 'jv-plist lb-pl' });
     for (const p of allPb().filter(p => !q || p.name.toLowerCase().includes(q.toLowerCase()))) {
       const run = S.runs[p.id];
-      list.append(h('div', { class: 'lb-prow' }, h('span', { class: 'lb-docsq' }),
+      list.append(h('div', { class: 'lb-prow' }, h('span', { class: 'lb-docsq', html: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true"><rect x="4.500" y="2.500" width="15" height="19" rx="2.500"/><path d="M8.500 9h7M8.500 12.500h7M8.500 16h7"/></svg>' }),
         h('span', { class: 'lb-rt' }, h('b', {}, p.name, S.cur === p.id ? h('span', { class: 'lb-dot' }) : null), h('small', {}, clip(p.description || `${(p.clauses || []).length} positions, red lines and ordered fallbacks`, 70))),
         run && run.done ? h('button', { class: 'lb-rb', type: 'button', html: IC('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>', 14) + ' View', onclick: () => { S.cur = p.id; r.playbook = p.id; S.view = null; paint(); } })
           : h('button', { class: 'lb-rb', type: 'button', html: IC('<path d="M8 5.500v13l11-6.500z" fill="currentColor"/>', 11) + ' Run', onclick: () => startRun(p) })));
@@ -281,8 +283,8 @@ function rqLegalBrain(r, close, which, ctx = {}) {
         const tp = mk.c.topic;
         m.text = `Lead with Strong — it restores our starting position on ${String(tp).toLowerCase()}${mk.dot === 'bad' ? ', which the current wording falls outside of' : mk.dot === 'warn' ? ', which the current wording does not reach' : ''}. Switch to Moderate if you need to give a little: it keeps the fallback you have already agreed.`;
       } else {
-        const s = typeof mxSummary === 'function' ? mxSummary(r) : null;
-        m.text = s ? s.para : 'I have read the request and its documents.';
+        const s = !ctx.answer && typeof mxSummary === 'function' ? mxSummary(r) : null;
+        m.text = ctx.answer ? ctx.answer(text) : s ? s.para : 'I have read the request and its documents.';
       }
       mxLog(r, { ev: 'event', what: `asked Clavia: ${text}` });
       paint(); const th = pane.querySelector('.lb-thread'); if (th) th.scrollTop = th.scrollHeight;
@@ -298,7 +300,7 @@ function rqLegalBrain(r, close, which, ctx = {}) {
         onclick: () => { if (S.thread.length) S.hist.unshift({ title: S.thread.find(x => x.who === 'me').text, thread: S.thread }); S.thread = []; S.chipOff = false; paint(); } }), xBtn());
     wrap.append(bar);
     const th = h('div', { class: 'jv-askthread lb-thread' });
-    if (!S.thread.length) th.append(h('div', { class: 'jv-askhero' }, quill('greet', 'jv-askquill'), h('h2', {}, 'Ask Clavia'), h('p', {}, 'Ask about this contract, or have it flagged and redrafted against the playbook.')));
+    if (!S.thread.length) th.append(h('div', { class: 'jv-askhero' }, (typeof quillEl === 'function' ? quillEl('greet', { cls: 'jv-askquill', then: 'idle' }) : h('span')), h('h2', {}, 'Ask Clavia'), h('p', {}, 'Ask about this contract, or have it flagged and redrafted against the playbook.')));
     for (const m of S.thread) {
       if (m.who === 'me') th.append(h('div', { class: 'jv-amsg jv-you' }, m.quote ? h('div', { class: 'jv-actx' }, `“${clip(m.quote, 90)}”`) : null, h('div', { class: 'jv-abubble' }, m.text)));
       else {
@@ -312,7 +314,7 @@ function rqLegalBrain(r, close, which, ctx = {}) {
       }
     }
     wrap.append(th);
-    const ta = h('textarea', { rows: '1', placeholder: 'Ask, or tell Clavia what to do', 'aria-label': `Ask about ${r.id}` }); ta.value = draft;
+    const ta = h('textarea', { rows: '1', placeholder: 'Ask anything, or hand over a piece of work\u2026', 'aria-label': `Ask about ${r.id}` }); ta.value = draft;
     const go = h('button', { class: 'jv-send lb-go', type: 'button', 'aria-label': 'Send', html: IC('<path d="M12 19V5M5 12l7-7 7 7"/>', 15) });
     const sync = () => { go.classList.toggle('ready', !!ta.value.trim()); go.disabled = !ta.value.trim(); };
     const send = () => { const t = ta.value.trim(); if (!t) return; draft = ''; respond(t, S.chipOff ? null : ctx.selection && ctx.selection()); };
@@ -321,7 +323,7 @@ function rqLegalBrain(r, close, which, ctx = {}) {
     go.addEventListener('click', send); sync();
     const plus = h('button', { class: 'jv-askplus', type: 'button', 'data-tip': 'Add Files', 'aria-label': 'Add files', html: IC('<path d="M12 5v14M5 12h14"/>', 16) });
     const chip = sel && !S.chipOff ? h('div', { class: 'lb-chip' }, h('span', { html: IC('<path d="M5 6h14v9H10l-4 3.500V15H5z"/>', 12) }), h('span', { class: 'lb-chip-t' }, clip(sel.text, 60)), h('button', { type: 'button', 'aria-label': 'Ask about the whole document', onclick: () => { S.chipOff = true; paint(); }, html: X })) : null;
-    wrap.append(h('div', { class: 'jv-askbox' }, h('div', { class: 'jv-askrow lb-row' + (chip ? ' has-chip' : '') }, chip, ta, h('div', { class: 'lb-rowb' }, plus, h('span', { class: 'jv-grow' }), go))));
+    wrap.append(h('div', { class: 'jv-askbox lb-askbox' }, chip, h('div', { class: 'jv-askrow lb-row' }, ta, h('div', { class: 'lb-tools' }, plus, h('span', { class: 'jv-grow' }), h('button', { class: 'lb-mic', type: 'button', 'aria-label': 'Dictate', html: IC('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', 17, 1.300) }), go))));
     pane.replaceChildren(wrap);
     th.scrollTop = th.scrollHeight;
   };
@@ -330,5 +332,7 @@ function rqLegalBrain(r, close, which, ctx = {}) {
   /* the chip follows the selection: look again whenever the pane is shown */
   new MutationObserver(() => { if (!pane.hidden && which === 'ask' && !pane.contains(document.activeElement)) paint(); }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
   paint();
+  /* what a host screen can drive: put a question to the agent, start a playbook read */
+  pane.lb = { S, send: (t) => respond(t, S.chipOff ? null : ctx.selection && ctx.selection()), pbs: allPb, run: (id) => { const pb = allPb().find(p => p.id === id); if (pb) startRun(pb); }, counts };
   return pane;
 }

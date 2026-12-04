@@ -1651,17 +1651,21 @@ function templatePage(t, use = false, opt = {}) {
   };
   /* reading a paragraph back off the page: its words, and its blanks by name */
   const read = (el) => [...el.childNodes].map(n => n.nodeType === 3 ? n.data
-    : n.classList?.contains('mx-chip') ? `{{${n.dataset.key}}}` : n.textContent).join('');
+    : n.classList?.contains('mx-chip') ? `{{${n.dataset.key}}}` : n.tagName === 'BR' ? '' : read(n)).join('');
+  /* a paragraph's words stay plain text (everything else reads them); how they look is kept beside them */
+  const put = (el, b) => { const k = b.h !== undefined ? 'h' : 'p'; fill(el, b[k]); tplLook(el, b, b[k], chip, read); };
+  const store = (el, b) => { b[b.h !== undefined ? 'h' : 'p'] = read(el); tplKeepLook(el, b); };
   let last = null;       // where the caret last was, for a new blank
   const block = (b) => {
     const isH = b.h !== undefined;
-    if (use || ro) { const el = h(isH ? 'h2' : 'p', { class: isH ? 'mx-doc-h' : 'mx-doc-p' }); fill(el, isH ? b.h : b.p); return el; }
-    const el = h(isH ? 'h2' : 'p', { class: isH ? 'mx-doc-h' : 'mx-doc-p', contenteditable: 'plaintext-only', spellcheck: 'false',
+    if (use || ro) { const el = h(isH ? 'h2' : 'p', { class: isH ? 'mx-doc-h' : 'mx-doc-p' }); put(el, b); return el; }
+    const el = h(isH ? 'h2' : 'p', { class: isH ? 'mx-doc-h' : 'mx-doc-p', contenteditable: 'true', 'data-block': '', spellcheck: 'false',
+      onpaste: (e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\s*\n\s*/g, ' ')); },
       'data-ph': isH ? 'Heading' : 'Write here',
       oninput: () => {
         /* a blank typed in the template's own brackets becomes a placeholder, and its field joins the list (19 Nov) */
         const n0 = t.fields.length, got = autoBlank(el);
-        b[isH ? 'h' : 'p'] = read(el); keep();
+        store(el, b); keep();
         if (t.fields.length > n0) tplLog(t, { ev: 'field', what: `added the field ${got.label}` });
         if (got) {
           paintChips(); paintFields(); paintProg();
@@ -1680,7 +1684,7 @@ function templatePage(t, use = false, opt = {}) {
         const ne = block(nb); el.after(ne); ne.focus();
       },
       onblur: () => { const s = getSelection(); if (s.rangeCount && el.contains(s.anchorNode)) last = s.getRangeAt(0).cloneRange(); } });
-    fill(el, isH ? b.h : b.p);
+    put(el, b);
     el.addEventListener('keyup', () => { const s = getSelection(); if (s.rangeCount) last = s.getRangeAt(0).cloneRange(); });
     el.addEventListener('mouseup', () => { const s = getSelection(); if (s.rangeCount) last = s.getRangeAt(0).cloneRange(); });
     el.__b = b;
@@ -1764,7 +1768,7 @@ function templatePage(t, use = false, opt = {}) {
   }
   function removeChip(c) {
     /* the paragraph or heading it sits in: the chip itself is contenteditable="false", so it must not match */
-    const key = c.dataset.key, host = c.parentElement?.closest('[contenteditable="plaintext-only"]');
+    const key = c.dataset.key, host = c.parentElement?.closest('[data-block]');
     if (!host?.__b) return;
     const snap = { body: structuredClone(t.body), fields: structuredClone(t.fields) };
     c.remove();
@@ -1859,7 +1863,7 @@ function templatePage(t, use = false, opt = {}) {
     if (!sel.rangeCount || !sel.isCollapsed) return acClose();
     const n = sel.anchorNode;
     if (!n || n.nodeType !== 3 || !docBody.contains(n)) return acClose();
-    const host = n.parentElement?.closest('[contenteditable="plaintext-only"]');
+    const host = n.parentElement?.closest('[data-block]');
     const m = host && AC_OPEN.exec(n.data.slice(0, sel.anchorOffset));
     if (!m) return acClose();
     const rows = acRows(m[2]);
@@ -1945,7 +1949,7 @@ function templatePage(t, use = false, opt = {}) {
       t.fields.splice(t.fields.indexOf(f), 1);
       /* its blanks go back to being plain words */
       for (const el of [...sheet.querySelectorAll(`.mx-chip[data-key="${f.key}"]`)]) {
-        const host = el.parentElement.closest('[contenteditable="plaintext-only"]'); el.replaceWith(f.label); host.__b[host.tagName === 'H2' ? 'h' : 'p'] = read(host);
+        const host = el.parentElement.closest('[data-block]'); el.replaceWith(f.label); host.__b[host.tagName === 'H2' ? 'h' : 'p'] = read(host);
       }
       keep(); paintFields(); paintProg();
       tplLog(t, { ev: 'field', what: `deleted the field ${f.label}` });
@@ -2087,10 +2091,10 @@ function templatePage(t, use = false, opt = {}) {
     const f = { key, label: 'New field', hint: '' };
     t.fields.push(f);
     const c = chip(key);
-    const host = last && sheet.contains(last.startContainer) ? (last.startContainer.nodeType === 1 ? last.startContainer : last.startContainer.parentElement)?.closest('[contenteditable="plaintext-only"]') || null : null;
+    const host = last && sheet.contains(last.startContainer) ? (last.startContainer.nodeType === 1 ? last.startContainer : last.startContainer.parentElement)?.closest('[data-block]') || null : null;
     if (host && last) { last.collapse(false); last.insertNode(c); }
     else { const p = docBody.querySelector('.mx-doc-p:last-of-type') || docBody.lastElementChild; p.append(' ', c); }
-    const el = c.parentElement.closest('[contenteditable="plaintext-only"]'); el.__b[el.tagName === 'H2' ? 'h' : 'p'] = read(el);
+    const el = c.parentElement.closest('[data-block]'); el.__b[el.tagName === 'H2' ? 'h' : 'p'] = read(el);
     keep(); paintFields(); paintChips(); paintProg();
     fieldsEl.querySelector('.mx-fi:last-child')?.__rename();
   };
@@ -2210,6 +2214,9 @@ function templatePage(t, use = false, opt = {}) {
 
   /* the tip sits on the canvas above the sheet, not in the document (19 Nov) */
   const docScroll = h('div', { class: 'mx-tpl-doc' }, hint, sheet);
+  /* the editor's own toolbar over the template, while it is being kept */
+  const docCol = use || ro || typeof tplBar !== 'function' ? docScroll : h('div', { class: 'tpl-edcol' },
+    tplBar({ t, sheet, docBody, block, keep, store, chip: (k) => { const c = chip(k); return c; }, paint: () => { paintChips(); paintFields(); paintProg(); } }), docScroll);
   mxPaginate(sheet, docBody);
   /* a draft started from a request goes back to that request */
   const from = use && MX.templates.from?.tpl === t.id ? MX.templates.from : null;
@@ -2280,7 +2287,7 @@ function templatePage(t, use = false, opt = {}) {
     };
     paintSide(); paintCounts();
     const page = h('div', { class: 'mx-tpl is-pane has-head-toggle' + (ro ? ' is-ro' : '') + hidden }, aside,
-      h('div', { class: 'mx-tpl-main' }, showBtn, docScroll, rail));
+      h('div', { class: 'mx-tpl-main' }, showBtn, docCol, rail));
     paintStrip();
     page.__sideShown = () => !page.classList.contains('is-side-hidden');
     page.__toggleSide = () => showSide(!page.__sideShown());
@@ -2381,7 +2388,7 @@ function templatePage(t, use = false, opt = {}) {
   }
   /* a new section: a heading and an empty paragraph after the one the caret was in, or at the end */
   function addSection() {
-    const at = last && sheet.contains(last.startContainer) ? (last.startContainer.nodeType === 1 ? last.startContainer : last.startContainer.parentElement)?.closest('[contenteditable="plaintext-only"]') : null;
+    const at = last && sheet.contains(last.startContainer) ? (last.startContainer.nodeType === 1 ? last.startContainer : last.startContainer.parentElement)?.closest('[data-block]') : null;
     const hb = { h: '' }, pb2 = { p: '' };
     const i = at?.__b ? t.body.indexOf(at.__b) + 1 : t.body.length;
     t.body.splice(i, 0, hb, pb2); keep();
@@ -2445,7 +2452,7 @@ function templatePage(t, use = false, opt = {}) {
         use
           ? h('button', { class: 'btn btn--primary', type: 'button', onclick: draft }, 'Create Draft')
           : h('button', { class: 'btn btn--primary', type: 'button', onclick: () => mxOpen('templates', t.id + '/use') }, 'Use Template')),
-      docScroll));
+      docCol));
   paintFields(); paintChips(); paintProg();
   if (!t.name && !use) setTimeout(() => title.focus({ preventScroll: true }), 80);
   return page;

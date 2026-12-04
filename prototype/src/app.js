@@ -64,6 +64,7 @@ const NAV = [
   { id: 'agents',    label: 'Agents',      icon: 'agents' },     // to be defined (15 Oct): the nav item and an empty page for now
   { id: 'repository', label: 'Repository', icon: 'vault' },   // every signed document (repository.js); it took the Vault's place (12 Nov)
   { id: 'review-tables', label: 'Review Tables', icon: 'review-tables' },   // ask the same questions of many documents (review-tables.js, 2 Dec design)
+  { id: 'word',      label: 'Word add-in', icon: 'templates' },   // TEMPORARY: the Clavia add-in beside a Word-like page (word-mock.js)
   ...(SHOW_SKILLS ? [{ id: 'skills',    label: 'Skills',      icon: 'skills' }] : []),      // how we do a piece of work, written down once (skills.js); off for now
   { id: 'requests',  label: 'Contracts',   icon: 'requests' },   // the module once called Requests; ids and routes keep the old name
   /* hidden for now (16 Oct); the view and #horizon still work */
@@ -13694,6 +13695,13 @@ async function boot() {
      product's shell — its own address, and nothing else on the page. */
   const asView = document.body.dataset.view
     || new URLSearchParams(location.search).get('view');
+  if (asView === 'word-addin') {
+    /* scripts after app.js (the panes) must be defined first */
+    if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', r, { once: true }));
+    const go = () => wordAddinBoot();
+    typeof Office !== 'undefined' ? Office.onReady(go) : go();
+    return;
+  }
   if (asView === 'email') {
     document.getElementById('app').replaceWith(emailPage('app-pipeline'));
     return;

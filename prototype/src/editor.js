@@ -36,6 +36,7 @@ const ED_COLOURS = [['Ink', '--text'], ['Grey', '--text-soft'], ['Red', '--dange
   ['Green', '--success'], ['Blue', '--info'], ['Brand', '--brand']];
 const ED_MARGINS = [['Normal', '1" all sides', 1, 1], ['Narrow', '0.5" all sides', .5, .5],
   ['Moderate', '0.75" all sides', .75, .75], ['Wide', '2" left/right', 1, 2]];
+const ED_HI = [['Yellow', '#FFF1A8'], ['Green', '#D3F2D9'], ['Blue', '#D6E6FF'], ['Pink', '#FFDCE5'], ['Orange', '#FFE3C2'], ['None', 'transparent']];
 const ED_COLS = [['One', 1], ['Two', 2], ['Three', 3]];
 const ED_BREAKS = [
   ['page', 'Page break', 'End page and start on new page'],
@@ -94,10 +95,11 @@ const ED_IC = {
   library: '<path d="M3 2.5h3.250v11H3zM6.250 2.500h3.250v11H6.250z"/><path d="M10.100 3.300l2.900 -.7 .9 10.700 -2.900 .7z"/>',
 };
 const ED_MODES = [
-  ['editing', 'pencil', 'Editing', 'Make any changes'],
-  ['reviewing', 'reviewing', 'Reviewing', 'Add comments and suggest changes'],
-  ['viewing', 'viewing', 'Viewing', 'View the file, but make no changes'],
+  ['editing', 'pencil', 'Editing', 'Changes go straight in'],
+  ['reviewing', 'reviewing', 'Suggesting', 'Your edits are tracked for review'],
+  ['viewing', 'viewing', 'Viewing', 'Read only'],
 ];
+const ED_DL = '<svg class="ed-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5V15M7.5 11l4.5 4.5L16.5 11M5.5 19.5h13"/></svg>';
 const edI = (n, s = 16) => `<svg class="ed-i" width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ED_IC[n]}</svg>`;
 
 /* the sample: a services agreement taken from a template, the customer
@@ -182,7 +184,7 @@ const edFromRdoc = a => edFromBlocks(a.versions?.[0]?.blocks || [], { title: a.t
 function edBlocksOf(page) {
   const out = [];
   for (const el of page.children) {
-    if (el.matches('.ed-hf,.ed-toc,.ed-pb,.ed-sb,table,ul,ol')) continue;
+    if (el.matches('.ed-hf,.ed-toc,.ed-pb,.ed-sb,.ed-colb,table,ul,ol')) continue;
     const c = el.cloneNode(true);
     c.querySelectorAll('.ed-cm').forEach(e => e.replaceWith(...e.childNodes));
     c.querySelectorAll('.ed-pg').forEach(e => e.remove());
@@ -210,7 +212,7 @@ function edMount({ title, blocks, mode, ask, onChange, panes, agreement, comment
   /* each add-in is a pane of its own, opened from its own icon on the rail */
   for (const { name, icon, build } of panes || []) {
     const p = build(() => { p.hidden = true; api.syncRail(); });
-    p.hidden = true; main.insertBefore(p, api.rail);
+    p.hidden = true; api.rail.querySelector('.ed-pbody').append(p);
     api.addin({ name, icon, isOpen: () => !p.hidden, set: open => { p.hidden = !open; } });
   }
   el.append(api.head, main);
@@ -285,7 +287,7 @@ function edDocx(page, clean, st = ED_STYLES_X[0]) {
   const author = n => ({ clavia: 'Clavia', them: 'Counterparty', you: me }[n.dataset.a] || 'Reviewer');
   let rid = 0;
   const run = (t, p, del) => t.split('\t').map((part, i) => {
-    const rpr = `${p.b ? '<w:b/>' : ''}${p.i ? '<w:i/>' : ''}${p.u ? '<w:u w:val="single"/>' : ''}${p.s ? '<w:strike/>' : ''}${p.sz ? `<w:sz w:val="${p.sz}"/>` : ''}${p.sup ? '<w:vertAlign w:val="superscript"/>' : ''}`;
+    const rpr = `${p.c ? `<w:color w:val="${p.c}"/>` : ''}${p.hl ? `<w:shd w:val="clear" w:color="auto" w:fill="${p.hl}"/>` : ''}${p.b ? '<w:b/>' : ''}${p.i ? '<w:i/>' : ''}${p.u ? '<w:u w:val="single"/>' : ''}${p.s ? '<w:strike/>' : ''}${p.sz ? `<w:sz w:val="${p.sz}"/>` : ''}${p.sup ? '<w:vertAlign w:val="superscript"/>' : ''}`;
     const tx = part ? `<${del ? 'w:delText' : 'w:t'} xml:space="preserve">${esc(part)}</${del ? 'w:delText' : 'w:t'}>` : '';
     return `<w:r>${rpr ? `<w:rPr>${rpr}</w:rPr>` : ''}${i ? '<w:tab/>' : ''}${tx}</w:r>`;
   }).join('');
@@ -304,6 +306,9 @@ function edDocx(page, clean, st = ED_STYLES_X[0]) {
       if (tag === 'U' || /underline/.test(st.textDecoration || '')) q.u = true;
       if (tag === 'S' || tag === 'STRIKE') q.s = true;
       if (tag === 'SUP') q.sup = true;
+      const hex = v => { const m = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(v || ''); return m && m[4] !== '0' ? m.slice(1, 4).map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase() : ''; };
+      if (hex(st.color)) q.c = hex(st.color);
+      if (st.backgroundColor) q.hl = hex(st.backgroundColor);
       out += runs(n, q, del);
     }
     return out;
@@ -322,6 +327,7 @@ function edDocx(page, clean, st = ED_STYLES_X[0]) {
   for (const el of page.children) {
     if (el.matches('.ed-pb')) { body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>'); continue; }
     if (el.matches('.ed-sb')) continue;
+    if (el.matches('.ed-colb')) { body.push('<w:p><w:r><w:br w:type="column"/></w:r></w:p>'); continue; }
     if (el.matches('.ed-toc')) { for (const p of el.querySelectorAll('p')) body.push(para(p)); continue; }
     if (el.matches('ul,ol')) { el.querySelectorAll('li').forEach((li, i) => body.push(para(li, el.tagName === 'UL' ? '•' : (i + 1) + '.'))); continue; }
     if (el.tagName === 'TABLE') {
@@ -594,10 +600,15 @@ function edOpen(opts) {
   const dock = h('div', 'ed-dock'); dock.hidden = true;
   dock.addEventListener('keydown', e => e.stopPropagation());
   const body = h('div', 'ed-body' + (embed ? ' ad-doc' : ''));
-  const rail = h('div', 'ed-rail');
-  body.append(scroll, dock);
-  if (!embed) body.append(rail);
+  const rail = h('aside', 'ed-pnl');                 // the right panel: Playbook, Changes, Comments
+  const ptabs = h('div', 'ed-ptabs'); ptabs.setAttribute('role', 'tablist');
+  const pbody = h('div', 'ed-pbody'); pbody.append(dock);
+  rail.append(ptabs, pbody);
+  rail.addEventListener('keydown', e => { if (e.target.closest('input,textarea')) e.stopPropagation(); });
   const bar = h('div', 'ed-bar');
+  const col = h('div', 'ed-col'); col.append(bar, scroll);
+  body.append(col);
+  if (!embed) body.append(rail);
   const tabs = h('div', 'ed-tabs');
 
   /* ── undo, our own ─────────────────────────────────────────────── */
@@ -787,9 +798,10 @@ function edOpen(opts) {
   const fit = () => {
     manual = false;
     const w = scroll.clientWidth;
+    if (embed) { root.classList.add('ed-narrow'); scroll.classList.add('ed-narrow'); applyZoom(1); const l = bar.querySelector('[data-r="zoom"]'); if (l) l.textContent = '100%'; return; }   // beside the chat the page reflows
     root.classList.toggle('ed-narrow', embed || w < 900);
     scroll.classList.toggle('ed-narrow', embed || w < 900);
-    const room = embed || w < 900 ? w - 32 : w - 296 - 16 - 48;
+    const room = w - (w < 700 ? 24 : 48);
     applyZoom(Math.max(.25, Math.min(1, Math.floor((room / 816) * 20) / 20)));
   };
 
@@ -1010,48 +1022,52 @@ function edOpen(opts) {
     const cur = list.indexOf(active());
     const go = d => { if (!list.length) return; const nx = list[(cur + d + list.length) % list.length]; idx = ids().indexOf(nx); partsOf(nx)[0]?.scrollIntoView({ block: 'center', behavior: 'smooth' }); soon(); };
     const wrapEl = h('div', 'ed-cg');
-    const head = h('div', 'ed-dock-h', '<b>Changes</b>');
-    const tools = h('div', 'ed-dock-t');
-    const n = h('span', 'ed-dock-n', `${list.length} change${list.length === 1 ? '' : 's'}`);
-    const labels = { all: 'All changes', clavia: 'By Clavia (agent)', them: 'By the counterparty', you: 'By you (manual)' };
-    const fl = h('button', 'ed-cmp-f', `${edI('filter')}<span>${labels[chBy]}</span>${edI('chev', 12)}`); fl.type = 'button'; fl.title = 'Filter';
+    const labels = { all: 'All changes', clavia: 'By Clavia', them: 'By the counterparty', you: 'By you' };
+    const ib = (icon, label, fn, off) => { const b = h('button', 'ed-ib0', edI(icon, 14)); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.disabled = !!off; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };
+    const head = h('div', 'ed-ch-h'), nav = h('div', 'ed-ch-nav');
+    nav.append(ib('left', 'Previous change', () => go(-1), !list.length), h('span', '', list.length ? `${cur < 0 ? 1 : cur + 1} of ${list.length}` : 'No changes'), ib('right', 'Next change', () => go(1), !list.length));
+    const fl = h('button', 'ed-ch-f' + (chBy === 'all' ? '' : ' on'), edI('filter', 14) + (chBy === 'all' ? '' : `<span>${labels[chBy]}</span>`)); fl.type = 'button'; fl.title = 'Filter'; fl.setAttribute('aria-label', 'Filter changes');
     fl.addEventListener('click', () => openMenu(fl, listMenu([
       item('All changes', () => { chBy = 'all'; fillChanges(); }, { check: chBy === 'all' }), mdiv(), mhead('Made by'),
-      ...['clavia', 'them', 'you'].map(k => item(labels[k].replace(/^By /, ''), () => { chBy = k; fillChanges(); }, { check: chBy === k, disabled: !all.some(id => authorOf(id) === k) && chBy !== k })),
+      ...['clavia', 'them', 'you'].map(k => item(labels[k].replace(/^By (the )?/, ''), () => { chBy = k; fillChanges(); }, { check: chBy === k, disabled: !all.some(id => authorOf(id) === k) && chBy !== k })),
     ])));
-    tools.append(fl);
-    const cb = (icon, label, fn, off, title) => { const b = h('button', 'ed-cb', edI(icon, 14) + (label ? `<span>${label}</span>` : '')); b.type = 'button'; b.title = title || label; b.setAttribute('aria-label', title || label); b.disabled = !!off; b.addEventListener('click', fn); return b; };
-    const pager = h('div', 'ed-chpg');
-    pager.append(cb('left', '', () => go(-1), !list.length, 'Previous change'), h('span', 'ed-pn', list.length ? `${cur < 0 ? 0 : cur + 1} of ${list.length}` : 'No changes'), cb('right', '', () => go(1), !list.length, 'Next change'));
-    const row1 = h('div', 'ed-chbar'), row2 = h('div', 'ed-chbar');
-    row1.append(pager, cb('acceptAll', 'Accept all', () => settle(list, true), view || !list.length), cb('rejectAll', 'Reject all', () => settle(list, false), view || !list.length));
-    wrapEl.append(tools, row1);
-    if (view) wrapEl.append(h('div', 'ed-cmp-hint', 'Viewing: changes are read-only. Switch to Editing or Reviewing to accept or reject.'));
-    if (!list.length) wrapEl.append(h('div', 'ed-cmp-empty', chBy === 'all' ? 'No tracked changes.' : 'No changes by this author.'));
+    head.append(nav, h('span', 'ed-grow'), fl);
+    const scr = h('div', 'ed-ch-l');
+    if (view) scr.append(h('div', 'ed-cmp-hint', 'Viewing is read only. Switch to Editing or Suggesting to accept or reject.'));
+    if (!list.length) scr.append(h('div', 'ed-cmp-empty', chBy === 'all' ? 'No tracked changes left.' : 'No changes by this author.'));
     list.forEach(id => {
       const m = meta[id] || {}, nm = nameOf(id);
-      const t = h('div', 'ed-cmp-t' + (ids()[idx] === id ? ' on' : ''));
+      const t = h('div', 'ed-ch' + (ids()[idx] === id ? ' on' : '')); t.tabIndex = 0;
       const ins = partsOf(id).filter(x => x.tagName === 'INS').map(x => x.textContent).join(' ');
       const del = partsOf(id).filter(x => x.tagName === 'DEL').map(x => x.textContent).join(' ');
       const kind = ins && del ? 'Replaced' : ins ? 'Inserted' : 'Deleted';
-      const top = h('div', 'ed-cmp-top');
-      top.innerHTML = `${avatar(nm)}<div class="ed-cmp-who"><b>${esc(nm)}</b><small>${esc(stamp(m.at || Date.now()))}</small></div>`;
-      top.append(h('span', 'ed-grow'), h('em', 'ed-lib-tag', kind));
-      const body = h('div', 'ed-cmp-x');
-      body.innerHTML = (del ? `<del class="ed-chd">${esc(cut(del))}</del> ` : '') + (ins ? `<ins class="ed-chi">${esc(cut(ins))}</ins>` : '');
-      t.append(top, body);
-      if (m.why) t.append(h('div', 'ed-cmp-hint', `Justification: ${esc(m.why)}`));
-      if (mode !== 'viewing') {
-        const row = h('div', 'ed-cmp-r'), rj = h('button', 'ed-cmp-no', 'Reject'), ac = h('button', 'ed-cmp-ok', 'Accept');
-        rj.type = ac.type = 'button';
-        rj.addEventListener('click', e => { e.stopPropagation(); settle([id], false); });
-        ac.addEventListener('click', e => { e.stopPropagation(); settle([id], true); });
-        row.append(rj, ac); t.append(row);
-      }
+      const first = partsOf(id)[0];
+      let ctx = ''; for (let n = first?.previousSibling; n && ctx.length < 60; n = n.previousSibling) { if (n.nodeType === 1 && /^(INS|DEL)$/.test(n.tagName)) break; ctx = n.textContent + ctx; }
+      const words = ctx.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+      const lead = words.length ? (words.length > 4 ? '…' : '') + words.slice(-4).join(' ') + ' ' : '';
+      const top = h('div', 'ed-ch-t');
+      const mins = Math.floor((Date.now() - (m.at || Date.now())) / 60000), short = mins < 1 ? 'now' : mins < 60 ? mins + 'm' : mins < 1440 ? Math.floor(mins / 60) + 'h' : Math.floor(mins / 1440) + 'd';
+      const face = nm === 'Clavia' && typeof quillSVG === 'function' ? `<span class="ed-ch-q"><svg viewBox="4 1 42 42" aria-hidden="true">${quillSVG({ f: '#2f4778', s: '#1f3160', n: '#B08A4E', i: '#2f4778', bg: '#efeeec' })}</svg></span>` : `<span class="ed-ch-q">${esc(initials(nm))}</span>`;
+      top.innerHTML = `${face}<b>${esc(nm)}</b><span class="ed-ch-k">${kind}</span><span class="ed-grow"></span><time title="${esc(stamp(m.at || Date.now()))}">${short}</time>`;
+      if (!view) { const acts = h('span', 'ed-ch-a'); acts.append(ib('check', 'Accept', () => settle([id], true)), ib('close', 'Reject', () => settle([id], false))); top.append(acts); }
+      const bd = h('div', 'ed-ch-x');
+      const clip = t => (t.length > 130 ? t.slice(0, 127) + '…' : t);
+      bd.innerHTML = esc(lead) + (del ? `<del>${esc(clip(del))}</del> ` : '') + (ins ? `<ins>${esc(clip(ins))}</ins>` : '');
+      t.append(top, bd);
+      const where = first ? headingAbove(first) : '';
+      if (where) t.append(h('div', 'ed-ch-w', esc(where)));
+      if (m.why) t.append(h('div', 'ed-ch-y', esc(m.why)));
       t.addEventListener('click', () => { idx = ids().indexOf(id); partsOf(id)[0]?.scrollIntoView({ block: 'center', behavior: 'smooth' }); soon(); });
-      wrapEl.append(t);
+      scr.append(t);
     });
-    dock.replaceChildren(head, wrapEl);
+    wrapEl.append(head, scr);
+    if (list.length && !view) {
+      const foot = h('div', 'ed-ch-foot'), rj = h('button', 'ed-pbtn', 'Reject all'), ac = h('button', 'ed-pbtn pri', 'Accept all');
+      rj.type = ac.type = 'button'; rj.addEventListener('click', () => settle(list, false)); ac.addEventListener('click', () => settle(list, true));
+      foot.append(rj, ac); wrapEl.append(foot);
+    }
+    const keep = dock.querySelector('.ed-ch-l')?.scrollTop || 0;
+    dock.replaceChildren(wrapEl); scr.scrollTop = keep;
   };
   const setChanges = open => {
     if (open) {
@@ -1071,7 +1087,173 @@ function edOpen(opts) {
     if (old) { snap(); old.outerHTML = tocHTML(); soon(); } else insertHTML(tocHTML() + '<p><br></p>');
   };
 
-  const BARS = { home: homeBar, insert: insertBar, layout: layoutBar };
+  /* one row, in the order of the reference: history, zoom, style, type, lists, comment, insert, layout */
+  const tableGrid = () => {
+    const wrap = h('div', 'ed-tblpick'), grid = h('div', 'ed-grid'), read = h('div', 'ed-tbl-n', 'Insert table');
+    for (let r = 1; r <= 8; r++) for (let c = 1; c <= 10; c++) {
+      const cell = h('button', 'ed-cell'); cell.type = 'button'; cell.dataset.r = r; cell.dataset.c = c;
+      cell.setAttribute('aria-label', `${r} by ${c} table`);
+      cell.addEventListener('click', () => { closeMenu(); insertTable(r, c); });
+      grid.append(cell);
+    }
+    grid.addEventListener('mouseover', e => {
+      const t = e.target.closest('.ed-cell'); if (!t) return;
+      const r = +t.dataset.r, c = +t.dataset.c;
+      grid.querySelectorAll('.ed-cell').forEach(x => x.classList.toggle('hit', +x.dataset.r <= r && +x.dataset.c <= c));
+      read.textContent = `${r} × ${c} table`;
+    });
+    wrap.append(read, grid);
+    return wrap;
+  };
+  /* the popovers, as the reference draws them: a row with an icon, what it is set to, and a
+     second panel that opens beside the row */
+  const PI = {
+    lib: '<path d="M12 6.500C10.500 5 8 4.500 4.500 5v13c3.500-.500 6 0 7.500 1.500 1.500-1.500 4-2 7.500-1.500V5C16 4.500 13.500 5 12 6.500zM12 6.500v13"/>',
+    brk: '<path d="M6 9V5.500A1.500 1.500 0 0 1 7.500 4h6L18 8.500V9M6 15v3.500A1.500 1.500 0 0 0 7.500 20h9a1.500 1.500 0 0 0 1.500-1.500V15M4 12h2.500M10 12h4M17.500 12H20"/>',
+    tbl: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M4 14.500h16M12 10v9"/>',
+    hdr: '<rect x="5" y="4" width="14" height="16" rx="2.500"/><path d="M5 9h14"/>',
+    ftr: '<rect x="5" y="4" width="14" height="16" rx="2.500"/><path d="M5 15h14"/>',
+    pgn: '<path d="M9.500 4.500 8 19.500M16 4.500l-1.500 15M5 9h14.500M4.500 15H19"/>',
+    term: '<path d="M4.500 7h15M4.500 12h15M4.500 17h9"/>',
+    fn: '<path d="M4.500 7h11M4.500 12h15M4.500 17h15"/>',
+    mar: '<rect x="4.500" y="4.500" width="15" height="15" rx="2"/><path d="M8.500 4.500v15M15.500 4.500v15M4.500 8.500h15M4.500 15.500h15" stroke-dasharray="1.500 2"/>',
+    ori: '<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6.500A1.500 1.500 0 0 1 10.500 5h3A1.500 1.500 0 0 1 15 6.500V8"/>',
+    size: '<rect x="5" y="4" width="14" height="16" rx="2.500"/><path d="M9 12.500V15h2.500M15 11.500V9h-2.500"/>',
+    col: '<rect x="4.500" y="5" width="15" height="14" rx="2"/><path d="M12 5v14M7 9h2.500M7 12h2.500M14.500 9H17M14.500 12H17"/>',
+    line: '<path d="M11 6.500h9M11 12h9M11 17.500h9M6 5v14M4 7l2-2 2 2M4 17l2 2 2-2"/>',
+  };
+  const pi = n => `<svg class="ed-pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[n]}</svg>`;
+  const flyMenu = rows => {
+    const m = h('div', 'ed-fly'); let sb = null, on = null;
+    const shut = () => { sb?.remove(); sb = null; on?.classList.remove('open'); on = null; };
+    const open = (row, build) => {
+      if (on === row) return;
+      shut(); on = row; row.classList.add('open');
+      sb = h('div', 'ed-menu ed-sub'); sb.append(build()); m.append(sb);
+      const mr = m.getBoundingClientRect(), rr = row.getBoundingClientRect();
+      sb.style.top = (rr.top - mr.top - 6) + 'px';
+      if (mr.right + 8 + sb.offsetWidth > innerWidth - 8) sb.style.right = 'calc(100% + 8px)'; else sb.style.left = 'calc(100% + 8px)';
+      const over = sb.getBoundingClientRect().bottom - (innerHeight - 8); if (over > 0) sb.style.top = (rr.top - mr.top - 6 - over) + 'px';
+    };
+    for (const r of rows) {
+      if (!r) { m.append(mdiv()); continue; }
+      const b = h('button', 'ed-mi ed-fr', `${r.ic ? pi(r.ic) : ''}<span>${esc(r.t)}${r.s ? `<small>${esc(r.s)}</small>` : ''}</span>${r.sub ? '<i class="ed-chv">' + edI('right', 12) + '</i>' : ''}`);
+      b.type = 'button';
+      b.addEventListener('mouseenter', () => (r.sub ? open(b, r.sub) : shut()));
+      b.addEventListener('click', e => { e.stopPropagation(); if (r.sub) return open(b, r.sub); closeMenu(); r.run(); });
+      m.append(b);
+    }
+    return m;
+  };
+  const pick = (n, run, o = {}) => { const b = item(n, run, { sub: o.sub, right: o.key }); b.classList.add('ed-pick'); if (o.on) b.insertAdjacentHTML('beforeend', edI('check', 14)); return b; };
+  const picks = (...rows) => () => listMenu(rows.map(r => r || mdiv()));
+  const colBreak = () => insertHTML('<div class="ed-colb" contenteditable="false"></div><p><br></p>');
+  const termHead = () => [...page.querySelectorAll('[data-h2]')].find(p => /definition/i.test(p.dataset.h2));
+  const defineTerm = () => {
+    if (!saved || saved.collapsed) { if (typeof pbToast === 'function') pbToast('Select the words that name the term first'); return; }
+    const t = saved.toString().trim();
+    const el = h('span', 'ed-term'); el.dataset.term = '1'; el.title = 'Defined term · links to ' + (termHead()?.textContent.trim() || 'Section 1'); el.append(h('b', null, esc('“' + t + '”')));
+    snap(); const rg = saved.cloneRange(); rg.deleteContents(); rg.insertNode(el); soon();
+  };
+  page.addEventListener('click', e => { if (e.target.closest?.('.ed-term') && (e.metaKey || e.ctrlKey || mode === 'viewing')) termHead()?.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+  const addFootnote = () => {
+    if (mode === 'viewing') return;
+    snap();
+    const n = page.querySelectorAll('.ed-fnref').length + 1, ref = h('sup', 'ed-fnref', String(n));
+    if (saved && page.contains(saved.endContainer)) { const r = saved.cloneRange(); r.collapse(false); r.insertNode(ref); }
+    else [...page.querySelectorAll('p')].find(x => !x.dataset.h2 && x.textContent.trim().length > 40)?.append(ref);
+    const p = h('p', 'ed-fnote'); p.innerHTML = `<sup>${n}</sup> Footnote text`;
+    const f = page.querySelector('.ed-hf.ed-ftr'); f ? f.before(p) : page.append(p);
+    p.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const r = document.createRange(); r.setStart(p.lastChild, 1); r.setEnd(p.lastChild, p.lastChild.length); page.focus(); put(r); soon();
+  };
+  const insertMenu = () => flyMenu([
+    { ic: 'lib', t: 'Clause library', sub: picks(pick('Browse the library', () => setLib(true)), pick('Save selection as a clause', () => saveClause())) },
+    null,
+    { ic: 'brk', t: 'Break', sub: picks(pick('Page break', () => insertBreak('page'), { key: '⌘↵' }), pick('Section break', () => insertBreak('next')), pick('Continuous section break', () => insertBreak('cont')), pick('Column break', colBreak)) },
+    { ic: 'tbl', t: 'Table', sub: () => { const w = h('div'); w.append(tableGrid(), mdiv(), pick('Table of contents', putToc)); return w; } },
+    null,
+    { ic: 'hdr', t: 'Header', sub: picks(pick('Blank header', () => setHF('h', '<br>')), pick('Title and date', () => setHF('h', `${FLD.title} · ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`)), pick('Confidential', () => setHF('h', 'CONFIDENTIAL')), pick('Draft — subject to contract', () => setHF('h', 'Draft — subject to contract')), pick('Edit header', () => editHF('h')), null, pick('Remove header', () => setHF('h', null))) },
+    { ic: 'ftr', t: 'Footer', sub: picks(pick('Blank footer', () => setHF('f', '<br>')), pick('Page number', () => setHF('f', `Page ${FLD.page} of ${FLD.pages}`)), pick('Confidential', () => setHF('f', 'CONFIDENTIAL')), pick('Document title', () => setHF('f', FLD.title)), pick('Edit footer', () => editHF('f')), null, pick('Remove footer', () => setHF('f', null))) },
+    { ic: 'pgn', t: 'Page number', sub: picks(pick('Bottom centre', () => { setHF('f', FLD.page); hfEl('f').style.textAlign = 'center'; }), pick('Bottom right', () => { setHF('f', FLD.page); hfEl('f').style.textAlign = 'right'; }), pick('Top right', () => { setHF('h', FLD.page); hfEl('h').style.textAlign = 'right'; }), null, pick('Page 1 of N', () => setHF('f', `Page ${FLD.page} of ${FLD.pages}`), { sub: 'Shows the total' }), pick('Remove page numbers', dropPageNumbers)) },
+    null,
+    { ic: 'term', t: 'Defined term', s: 'Links to Section 1', run: defineTerm },
+    { ic: 'fn', t: 'Footnote', run: addFootnote },
+  ]);
+  const setSheet = () => {
+    const o = refs.orient || 'Portrait', z = refs.paper || 'A4';
+    const w = z === 'A4' ? [794, 1123] : [816, 1056], wide = o === 'Landscape' ? w[1] : w[0];
+    if (embed) { page.style.maxWidth = (o === 'Landscape' ? 940 : Math.round(wide * .83)) + 'px'; }
+    else { page.style.width = wide + 'px'; page.style.minHeight = (o === 'Landscape' ? w[0] : w[1]) + 'px'; }
+    soon();
+  };
+  const layoutMenu = () => {
+    const mg = refs.margins || [1, 1], mName = (ED_MARGINS.find(x => x[2] === mg[0] && x[3] === mg[1]) || ED_MARGINS[0])[0];
+    const o = refs.orient || 'Portrait', z = refs.paper || 'A4', c = refs.cols || 1, l = refs.lh || '1.5';
+    return flyMenu([
+      { ic: 'mar', t: 'Margins', s: mName, sub: picks(...ED_MARGINS.map(([n, , v, hz]) => pick(n, () => setMargins(v, hz), { on: n === mName }))) },
+      { ic: 'ori', t: 'Orientation', s: o, sub: picks(...['Portrait', 'Landscape'].map(n => pick(n, () => { refs.orient = n; setSheet(); }, { on: n === o }))) },
+      { ic: 'size', t: 'Size', s: z, sub: picks(...['A4', 'US Letter'].map(n => pick(n, () => { refs.paper = n; setSheet(); }, { on: n === z }))) },
+      null,
+      { ic: 'col', t: 'Columns', s: (ED_COLS.find(x => x[1] === c) || ED_COLS[0])[0], sub: picks(...ED_COLS.map(([n, v]) => pick(n, () => setCols(v), { on: v === c }))) },
+      { ic: 'line', t: 'Line spacing', s: l, sub: picks(...['1.0', '1.15', '1.5', '2.0'].map(n => pick(n, () => { refs.lh = n; page.style.setProperty('--ed-lh', n); page.classList.add('ed-lh'); soon(); }, { on: n === l }))) },
+    ]);
+  };
+  const XI = {
+    undo: '<path d="M9.5 6.5 5.5 10.5l4 4"/><path d="M5.5 10.5h9a4.5 4.5 0 0 1 0 9H12"/>',
+    redo: '<path d="m14.5 6.5 4 4-4 4"/><path d="M18.5 10.5h-9a4.5 4.5 0 0 0 0 9H12"/>',
+    bold: '<path stroke-width="1.9" d="M7.5 5h5.25a3.25 3.25 0 0 1 0 6.5H7.5zM7.5 11.5h6a3.5 3.5 0 0 1 0 7h-6z"/>',
+    italic: '<path d="M10.5 5h7M6.5 19h7M14 5l-4 14"/>',
+    underline: '<path d="M7.5 5v6.25a4.5 4.5 0 0 0 9 0V5M6 19.5h12"/>',
+    strike: '<path d="M16.25 7.75C15.7 6 14.1 5 12 5c-2.500 0-4.250 1.250-4.250 3.100 0 1.100.550 1.900 1.550 2.400M4.500 12h15M8 15.750C8.550 17.750 10.150 19 12.400 19c2.600 0 4.350-1.300 4.350-3.250 0-.600-.150-1.100-.450-1.500"/>',
+    bullets: '<path d="M10 7h9.500M10 12h9.500M10 17h9.500"/><circle cx="5.750" cy="7" r="1.100" fill="currentColor" stroke="none"/><circle cx="5.750" cy="12" r="1.100" fill="currentColor" stroke="none"/><circle cx="5.750" cy="17" r="1.100" fill="currentColor" stroke="none"/>',
+    numbers: '<path d="M10.500 7h9M10.500 12h9M10.500 17h9"/><path stroke-width="1.300" d="M4.750 5.750 6 5v4.250M5 9.250h2M4.750 14.500c.150-.600.650-1 1.300-1 .750 0 1.250.450 1.250 1.050 0 .400-.200.700-.550 1L4.750 18.500H7.500"/>',
+    align: '<path d="M4.500 6.500h15M4.500 10.500h15M4.500 14.500h15M4.500 18.500h9"/>',
+    link: '<path d="M10.500 13.500a3.500 3.500 0 0 0 5 0l3-3a3.540 3.540 0 0 0-5-5l-.750.750"/><path d="M13.500 10.500a3.500 3.500 0 0 0-5 0l-3 3a3.540 3.540 0 0 0 5 5l.750-.750"/>',
+    comment: '<path d="M4.500 7a2.500 2.500 0 0 1 2.500-2.500h10A2.500 2.500 0 0 1 19.500 7v6.500A2.500 2.500 0 0 1 17 16h-5.500l-4 3.500V16H7a2.500 2.500 0 0 1-2.500-2.500z"/>',
+    plus: '<path d="M12 5.500v13M5.500 12h13"/>',
+    tcol: '<path d="M7 16 12 4.500 17 16M8.800 12h6.400"/><path class="ed-cur" d="M5 20h14"/>',
+    mark: '<path d="m9 14 7.500-8.500 3 2.700L12 16.500H9zM9 14l-1.500 2.500H12"/><path class="ed-cur" d="M5 20h14"/>',
+    layout: '<rect x="4.500" y="4" width="15" height="16" rx="2.500"/><path d="M4.500 9.500h15M10 9.500V20"/>',
+  };
+  const xi = n => `<svg class="ed-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${XI[n]}</svg>`;
+  const xb = (icon, title, fn, c) => { const b = btn(null, xi(icon), fn, { title }); b.setAttribute('aria-label', title); if (c) b.dataset.cmd = c; return b; };
+  const xd = (icon, title, build) => { const b = drop(null, xi(icon), build, { title }); b.setAttribute('aria-label', title); return b; };
+  const addLink = () => {
+    if (!saved || saved.collapsed) { if (typeof pbToast === 'function') pbToast('Select the words to link first'); return; }
+    const keep = saved.cloneRange(), u = window.prompt('Link to');
+    if (u && /^(https?:|mailto:)/i.test(u.trim())) { saved = keep; cmd('createLink', u.trim()); }
+    else if (u && typeof pbToast === 'function') pbToast('Links start with https:// or mailto:');
+  };
+  const colourMenu = anchor => {
+    const m = h('div', 'ed-swm');
+    const row = (title, list, run) => { const g = h('div', 'ed-swg'); for (const [n, v, show] of list) { const b = h('button', 'ed-swb' + (show ? '' : ' none')); b.type = 'button'; b.title = n; b.setAttribute('aria-label', title + ': ' + n); if (show) b.style.background = show; b.addEventListener('click', () => { closeMenu(); run(v, show); }); g.append(b); } m.append(mhead(title), g); };
+    if (anchor.dataset.k === 'hl') row('Highlight', ED_HI.map(([n, v]) => [n, v, v === 'transparent' ? '' : v]), v => { cmd('hiliteColor', v, true); anchor.style.setProperty('--ed-cur', v); });
+    else row('Text colour', ED_COLOURS.map(([n, v]) => [n, v, `var(${v})`]), v => { const c = colour(v); cmd('foreColor', c, true); anchor.style.setProperty('--ed-cur', c); });
+    return m;
+  };
+  const mainBar = () => {
+    const all = homeBar().filter(x => !x.classList.contains('ed-sep'));
+    const z = all[2], stl = all[3], f = all[4], sz = all[5];          // history, zoom, style, font, size, then the rest
+    const align = xd('align', 'Align', () => listMenu([['justifyLeft', 'Left'], ['justifyCenter', 'Centre'], ['justifyRight', 'Right'], ['justifyFull', 'Justify']].map(([c, n]) => item(n, () => cmd(c), {}))));
+    const ins = xd('plus', 'Insert', () => insertMenu());
+    const lay = xd('layout', 'Layout', () => layoutMenu());
+    /* what the row has no button for sits with its nearest neighbour: type under Style, the view under Zoom */
+    const under = (drp, rows) => drp.addEventListener('click', () => { if (menu && menu.anchor === drp) menu.node.append(rows()); });
+    under(stl, () => { const w = h('div'); w.append(mdiv(),
+      item('Font', () => openMenu(stl, listMenu(ED_FONTS.map(n => item(n, () => cmd('fontName', n, true), { check: refs.font === n })))), { right: '›' }),
+      item('Clear formatting', () => cmd('removeFormat'), {})); return w; });
+    under(align, () => { const w = h('div'); w.append(mdiv(), item('Increase indent', () => shiftLevel(1) || cmd('indent'), { right: 'Tab' }), item('Decrease indent', () => shiftLevel(-1) || cmd('outdent'), { right: '⇧Tab' })); return w; });
+    under(z, () => { const w = h('div'); w.append(mdiv(), item(anyOpen() ? 'Hide side panel' : 'Show side panel', togglePanel, {}));
+      if (!embed) w.append(item('Expand editor', () => { root.classList.toggle('ed-full'); fit(); }, {}), item('Document details', () => openMenu(z, details()), {})); return w; });
+    const tc = xd('tcol', 'Text colour', () => colourMenu(tc)); tc.classList.add('ed-colb2'); tc.style.setProperty('--ed-cur', 'var(--text)');
+    const hl = xd('mark', 'Highlight', () => colourMenu(hl)); hl.dataset.k = 'hl'; hl.classList.add('ed-colb2'); hl.style.setProperty('--ed-cur', ED_HI[0][1]);
+    return [xb('undo', 'Undo', undo), xb('redo', 'Redo', redo), sep(), z, sep(), stl, sz, sep(),
+      xb('bold', 'Bold', () => cmd('bold'), 'bold'), xb('italic', 'Italic', () => cmd('italic'), 'italic'), xb('underline', 'Underline', () => cmd('underline'), 'underline'), xb('strike', 'Strikethrough', () => cmd('strikeThrough'), 'strikeThrough'), tc, hl, sep(),
+      xb('bullets', 'Bulleted list', () => cmd('insertUnorderedList'), 'insertUnorderedList'), xb('numbers', 'Numbered list', () => cmd('insertOrderedList'), 'insertOrderedList'), align, sep(),
+      xb('link', 'Link', addLink), xb('comment', 'Comment', startComment), ins, lay, h('span', 'ed-grow'), ...(embed && !modeBtn.dataset.hosted ? [modeBtn] : [])];
+  };
+  const BARS = { home: mainBar };
 
 
   const showTab = t => {
@@ -1081,13 +1263,6 @@ function edOpen(opts) {
     bar.classList.toggle('ed-ro', mode === 'viewing');
     syncTools(); updatePager();
   };
-  [['home', 'Home'], ['insert', 'Insert'], ['layout', 'Layout']].forEach(([k, n]) => {
-    const b = h('button', 'ed-tab', esc(n));
-    b.type = 'button'; b.dataset.t = k; b.setAttribute('role', 'tab');
-    b.addEventListener('click', () => showTab(k));
-    tabs.append(b);
-  });
-  tabs.setAttribute('role', 'tablist');
 
   /* ── mode, as in Word: Editing, Reviewing, Viewing ─────────────── */
   const modeBtn = h('button', 'ed-mode'); modeBtn.type = 'button';
@@ -1096,18 +1271,24 @@ function edOpen(opts) {
   modeBtn.addEventListener('click', () => openMenu(modeBtn, (() => {
     const m = h('div', 'ed-modes');
     ED_MODES.forEach(([k, ic, n, d]) => {
-      const b = h('button', 'ed-mm' + (k === mode ? ' on' : ''), `${edI(ic, 20)}<span><b>${n}</b><small>${d}</small></span>`);
+      const b = h('button', 'ed-mm' + (k === mode ? ' on' : ''), `<i class="ed-mdot" data-m="${k}"></i><span><b>${n}</b><small>${d}</small></span>${k === mode ? edI('check', 14) : ''}`);
       b.type = 'button'; b.addEventListener('click', () => { closeMenu(); setMode(k); });
       m.append(b);
     });
+    const clean = body.classList.contains('ed-clean');
+    const c = h('button', 'ed-mm ed-mm-c', `<span><b>${clean ? 'Show markup' : 'Show clean copy'}</b><small>${clean ? 'Bring the tracked changes back' : 'Hide the markup while you read'}</small></span>`);
+    c.type = 'button'; c.addEventListener('click', () => { closeMenu(); body.classList.toggle('ed-clean'); soon(); });
+    m.append(mdiv(), c);
     return m;
   })()));
   const setMode = k => {
     mode = k; track = k === 'reviewing';
     page.contentEditable = k === 'viewing' ? 'false' : 'true';
     const [, ic, n] = ED_MODES.find(x => x[0] === k);
-    modeBtn.innerHTML = `${edI(ic)}<span>${n}</span>${edI('chev', 12)}`;
+    modeBtn.dataset.m = k;
+    modeBtn.innerHTML = `<i class="ed-mdot" data-m="${k}"></i><span>${n}</span>${edI('chev', 12)}`;
     root.classList.toggle('ed-viewing', k === 'viewing');
+    body.classList.toggle('ed-viewing', k === 'viewing');
     bar.classList.toggle('ed-ro', k === 'viewing');
   };
 
@@ -1115,11 +1296,30 @@ function edOpen(opts) {
   const cmBtn = h('button', 'ed-cmb', `${edI('comment')}<span>Comments</span>`); cmBtn.type = 'button';
   let cmOpen = false;
   const railBtn = (tip, inner, fn) => { const b = h('button', 'ed-rb', inner); b.type = 'button'; b.dataset.tip = tip; b.setAttribute('aria-label', tip); b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', fn); return b; };
-  const cmRail = railBtn('Comments', edI('comment', 18), () => setDock(!cmOpen));
-  const chRail = railBtn('Changes', edI('track', 18), () => setChanges(!refs.chOpen));
-  refs.badge = h('span', 'ed-badge ed-rbadge'); refs.badge.hidden = true; chRail.append(refs.badge);
-  rail.append(chRail, cmRail);
-  const syncRail = () => { cmRail.classList.toggle('on', cmOpen); chRail.classList.toggle('on', !!refs.chOpen); (refs.addins || []).forEach(c => c.btn && c.btn.classList.toggle('on', c.isOpen())); };
+  const ptab = (label, fn) => { const b = h('button', 'ed-ptab', `<span>${label}</span>`); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', fn); return b; };
+  const chRail = ptab('Changes', () => setChanges(true));
+  const cmRail = ptab('Comments', () => setDock(true));
+  refs.badge = h('em', 'ed-pc'); chRail.append(refs.badge);
+  const cmCount = h('em', 'ed-pc'); cmRail.append(cmCount);
+  ptabs.append(chRail, cmRail);
+  const anyOpen = () => cmOpen || !!refs.chOpen || !!refs.libOpen || (refs.addins || []).some(c => c.isOpen());
+  let lastPane = null;
+  const togglePanel = () => {
+    if (anyOpen()) {
+      const a = (refs.addins || []).find(c => c.isOpen());
+      lastPane = a || (cmOpen ? 'cm' : 'ch');
+      if (a) a.set(false); setDock(false);
+    } else if (lastPane === 'cm') setDock(true);
+    else if (lastPane && lastPane.set) { lastPane.set(true); syncRail(); fit(); }
+    else setChanges(true);
+  };
+  const syncRail = () => {
+    const mark = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); };
+    mark(cmRail, cmOpen); mark(chRail, !!refs.chOpen);
+    (refs.addins || []).forEach(c => { if (c.btn) mark(c.btn, c.isOpen()); if (c.holder) c.holder.hidden = !c.isOpen(); });
+    cmCount.textContent = Object.keys(comments).filter(id => !comments[id].done).length || '';
+    rail.classList.toggle('is-off', !anyOpen());
+  };
   cmBtn.title = 'Comments'; cmBtn.setAttribute('aria-label', 'Comments');
   cmBtn.setAttribute('aria-haspopup', 'dialog'); cmBtn.setAttribute('aria-expanded', 'false');
   cmBtn.addEventListener('mousedown', e => e.preventDefault());
@@ -1364,9 +1564,44 @@ function edOpen(opts) {
     if (c.to && !String(c.text).includes('@' + c.to)) t = `<span class="ed-cp-m">@${esc(nameOfC(c.to))}</span> ` + t;
     return t.replace(/@([A-Z][\w’']*(?: [A-Z][\w’']*)?)/g, (m, n) => `<span class="ed-cp-m">@${n}</span>`);
   };
+  /* writing @ in a box lists the people; what is typed after it narrows them, Enter or Tab puts the name in */
+  const mentionize = ta => {
+    let pop = null, at = 0, list = [];
+    const shut = () => { pop?.remove(); pop = null; };
+    const put = n => {
+      const v = ta.value, caret = ta.selectionStart, start = v.lastIndexOf('@', caret - 1);
+      ta.value = v.slice(0, start) + '@' + n + ' ' + v.slice(caret);
+      const pos = start + n.length + 2; ta.focus(); ta.setSelectionRange(pos, pos); shut(); ta.dispatchEvent(new Event('input'));
+    };
+    const paint = () => pop.replaceChildren(...list.map((n, i) => {
+      const b = h('button', 'wd-men-r' + (i === at ? ' is-at' : '')); b.type = 'button';
+      b.addEventListener('mousedown', ev => { ev.preventDefault(); put(n); });
+      b.append(faceEl(n, 'wd-men-av'), h('span', null, esc(n))); return b;
+    }));
+    ta.addEventListener('input', () => {
+      const m = /(?:^|\s)@([A-Za-z][A-Za-z'-]*(?: [A-Za-z'-]*)?)?$/.exec(ta.value.slice(0, ta.selectionStart));
+      if (!m) return shut();
+      const q = (m[1] || '').toLowerCase();
+      list = peopleList().filter(n => !q || n.toLowerCase().split(' ').some(w => w.startsWith(q)) || n.toLowerCase().startsWith(q)).slice(0, 6);
+      if (!list.length) return shut();
+      at = 0;
+      if (!pop) { pop = h('div', 'wd-men'); pop.style.zIndex = 'calc(var(--z-dialog) + 6)'; document.body.append(pop); }
+      paint();
+      const rc = ta.getBoundingClientRect(), h0 = pop.offsetHeight;
+      pop.style.position = 'fixed'; pop.style.left = rc.left + 'px'; pop.style.width = Math.min(260, Math.max(rc.width, 220)) + 'px';
+      pop.style.top = (rc.bottom + 6 + h0 > innerHeight - 8 ? Math.max(8, rc.top - h0 - 6) : rc.bottom + 6) + 'px';
+    });
+    ta.addEventListener('keydown', ev => {
+      if (!pop) return;
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); ev.stopImmediatePropagation(); at = (at + (ev.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length; paint(); }
+      else if (ev.key === 'Enter' || ev.key === 'Tab') { ev.preventDefault(); ev.stopImmediatePropagation(); put(list[at]); }
+      else if (ev.key === 'Escape') { ev.stopImmediatePropagation(); shut(); }
+    }, true);
+    ta.addEventListener('blur', () => setTimeout(shut, 120));
+  };
   /* a reply box: the pill, and — once somebody is @mentioned — a line to hand the thread to them */
   const composer = ({ placeholder, onSend, onCancel }) => {
-    const ta = h('textarea', 'ed-cp-in'); ta.rows = 1; ta.placeholder = placeholder;
+    const ta = h('textarea', 'ed-cp-in'); ta.rows = 1; ta.placeholder = placeholder; mentionize(ta);
     const asg = { on: false };
     const chk = h('button', 'ed-cp-asgt', `<span class="ed-cp-ck"></span>Assign to`); chk.type = 'button'; chk.setAttribute('role', 'checkbox'); chk.setAttribute('aria-checked', 'false');
     const asgWho = h('span', 'ed-cp-asgw');
@@ -1502,7 +1737,6 @@ function edOpen(opts) {
     if (other.length) { dock.append(h('div', 'ed-cp-sec', 'On other versions')); other.forEach(id => dock.append(thread(id, true))); }
   };
   cmBtn.addEventListener('click', () => setDock(!cmOpen));
-  tabs.append(h('span', 'ed-grow'), cmBtn, modeBtn);
 
 
   /* ── the strip on a selection, and Ask Clavia ────────────────────
@@ -1618,12 +1852,12 @@ function edOpen(opts) {
   const updatePager = () => {
     const n = ids().length;
     if (refs.pn) refs.pn.textContent = n ? `${Math.min(idx, n - 1) + 1} of ${n}` : 'No changes';
-    if (refs.badge) { refs.badge.textContent = n > 99 ? '99+' : n; refs.badge.hidden = !n; }
+    if (refs.badge) { refs.badge.textContent = n ? (n > 99 ? '99+' : n) : ''; }
   };
   const buildCards = () => {
     const list = ids();
     if (idx >= list.length) idx = Math.max(0, list.length - 1);
-    if (embed) { marks().forEach(e => e.classList.toggle('on', e.dataset.c === list[idx])); return; }   // the panel beside it holds the reasons
+    marks().forEach(e => e.classList.toggle('on', e.dataset.c === list[idx])); return;   // the Changes tab holds the cards
     side.replaceChildren(...list.map((id, i) => {
       const m = meta[id] || { by: 'You', at: Date.now() };
       const c = h('div', 'ed-card' + (i === idx ? ' on' : ''));
@@ -1682,7 +1916,7 @@ function edOpen(opts) {
   };
   const soon = () => {
     clearTimeout(raf);
-    raf = setTimeout(() => { buildCards(); layoutCards(); updatePager(); syncComments(); fillFields(); layoutGutter(); changed(); if (refs.chOpen) fillChanges(); }, 0);
+    raf = setTimeout(() => { buildCards(); layoutCards(); updatePager(); syncComments(); fillFields(); layoutGutter(); changed(); if (refs.chOpen) fillChanges(); syncRail(); }, 0);
   };
 
   /* ── head: Context, Export, expand, close ──────────────────────── */
@@ -1705,28 +1939,28 @@ function edOpen(opts) {
       `<!doctype html><meta charset="utf-8"><title>${esc(doc.title)}</title><style>${css}</style>${c.innerHTML}`);
   };
   const head = h('div', 'ed-head');
-  if (!embed) head.innerHTML = `<span class="ed-file">${edI('file', 18)}</span><span class="ed-title">${esc(doc.title)}</span>`;
-  const ctx = btn('info', 'Context', () => openMenu(ctx, (() => {
+  if (!embed) head.innerHTML = `<span class="ed-title">${esc(String(doc.title).replace(/\.(docx?|pdf)$/i, ''))}</span><span class="ed-ver">${esc(doc.version || 'v1')}</span>`;
+  const details = () => (() => {
     const n = ids(), mine = n.filter(i => !meta[i] || meta[i].by === 'You').length;
     const d = h('div', 'ed-ctx');
     d.innerHTML = `<div><span>Words</span><b>${words()}</b></div><div><span>Pending changes</span><b>${n.length}</b></div>
       <div><span>By Clavia</span><b>${n.length - mine}</b></div><div><span>By you</span><b>${mine}</b></div>
       <div><span>Track changes</span><b>${track ? 'On' : 'Off'}</b></div>`;
     return d;
-  })()), { cls: 'ed-hb' });
+  })();
   const exp = btn('export', 'Export', () => edExportDialog({ page, title: doc.title }), { cls: 'ed-hb' });
   const full = btn('expand', '', () => { root.classList.toggle('ed-full'); full.innerHTML = edI(root.classList.contains('ed-full') ? 'shrink' : 'expand'); fit(); }, { title: 'Expand', cls: 'ed-ib' });
   const x = btn('close', '', () => api.close(), { title: 'Close', cls: 'ed-ib' });
   const gap = h('span', 'ed-grow');
-  if (!embed) head.append(gap, ctx, exp, full, x);   // an artifact pane already has its own title and Export
+  exp.innerHTML = ED_DL + '<span>Export</span>';
+  if (!embed) head.append(gap, modeBtn, exp, x);   // an artifact pane already has its own title and Export
 
   /* ── put it together ───────────────────────────────────────────── */
   const wrap = h('div', 'ed-pagewrap'); wrap.append(page);
   const gut = h('div', 'ed-gut'); wrap.append(gut);
   stage.append(wrap, side);
   scroll.append(stage);
-  if (embed) root.append(tabs, bar);              // the add-in sits below this, beside the page
-  else { root.append(head, tabs, bar, body); document.body.append(root); }
+  if (!embed) { root.append(head, body); document.body.append(root); }   // embedded, the host places the page and the panel
 
   /* the keys belong to the document while it is open */
   const onKey = e => {
@@ -1734,11 +1968,12 @@ function edOpen(opts) {
     if (e.key === 'Escape') { if (menu) closeMenu(); return; }
     const mod = e.metaKey || e.ctrlKey;
     if (e.key === 'Tab' && page.contains(e.target) && mode !== 'viewing') { if (shiftLevel(e.shiftKey ? -1 : 1)) e.preventDefault(); return; }
+    if (mod && e.key === 'Enter' && page.contains(e.target) && mode !== 'viewing') { e.preventDefault(); insertBreak('page'); return; }
     if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
   };
   root.addEventListener('keydown', onKey);
-  if (embed) scroll.addEventListener('keydown', onKey);
+  if (embed) col.addEventListener('keydown', onKey);
   const onSel = () => {
     if (!selRect() && !askBox.contains(document.activeElement)) hideStrip();
     const s = getSelection();
@@ -1758,20 +1993,22 @@ function edOpen(opts) {
   };
   const api = {
     touch: () => soon(),
-    root, page, scroll: body, head: root, rail, openExport: () => edExportDialog({ page, title: doc.title }), syncRail: () => syncRail(),
+    root, page, scroll: body, head: root, rail, modeBtn, openExport: () => edExportDialog({ page, title: doc.title }), syncRail: () => syncRail(),
     /* the add-in beside the page, listed under the three dots */
     /* an add-in is a pane of its own beside the page, with its own icon on the rail */
     addin(cfg) {
       (refs.addins ||= []).push(cfg);
       refs.addin = { set: () => refs.addins.forEach(c => c.set(false)) };      // closes them all
-      const b = railBtn(cfg.name, '', () => {
-        const open = !cfg.isOpen();
-        if (open) { setDock(false); refs.addins.forEach(c => { if (c !== cfg) c.set(false); }); }
-        cfg.set(open); syncRail(); fit();
+      const b = ptab(cfg.name === 'Playbooks' ? 'Playbook' : cfg.name, () => {
+        setDock(false); refs.addins.forEach(c => { if (c !== cfg) c.set(false); });
+        cfg.set(true); syncRail(); fit();
       });
-      if (cfg.icon) b.innerHTML = edI(cfg.icon, 18);
-      else b.append(typeof quillEl === 'function' ? quillEl('static', { tone: 'paper' }) : h('span'));
-      cfg.btn = b; rail.insertBefore(b, chRail); syncRail();
+      if (cfg.el) {
+        const holder = h('div', 'ed-pwrap ' + (cfg.holderClass || '')); holder.append(cfg.el); pbody.append(holder); cfg.holder = holder;
+      }
+      cfg.btn = b; ptabs.insertBefore(b, chRail);
+      if (refs.addins.length === 1) { setDock(false); cfg.set(true); }
+      syncRail(); fit();
     },
     close() {
       document.removeEventListener('selectionchange', onSel);
@@ -1845,6 +2082,7 @@ function edOpen(opts) {
   setMode(mode);
   showTab('home');
   fit();
+  setTimeout(() => { if (!anyOpen()) setChanges(true); else syncRail(); }, 0);
   soon();
   return api;
 }

@@ -502,7 +502,7 @@ function adFold(wrap) {
     tab.hidden = !on;
     btn.setAttribute('aria-expanded', String(!on));
   };
-  const panel = wrap.querySelector('.ad-panel');
+  const panel = wrap.adPanel || wrap.querySelector('.ad-panel');
   const btn = h('button', { class: 'pbv-icon ad-fold', type: 'button',
     'aria-label': 'Hide the panel', 'data-tip': 'Hide Panel', html: GLYPH,
     onclick: (e) => { e.stopPropagation(); shut(true); } });
@@ -918,8 +918,20 @@ function renderRdoc(a) {
   /* in the editor the add-in sits under its tabs and toolbar, beside the page, as in Word */
   const outer = edit ? h('div', { class: 'ed-host' }, edit.api.head, h('div', { class: 'ed-main' }, wrap, edit.api.rail)) : null;
   if (edit) new MutationObserver(() => edit.api.syncRail()).observe(wrap, { attributes: true, attributeFilter: ['class'] });
-  if (edit) edit.api.addin({ name: 'Playbooks', icon: 'playbook', isOpen: () => !wrap.classList.contains('is-shut'),
-    set: (open) => wrap.classList.toggle('is-shut', !open) });
+  /* the mode sits in the pane's head, beside Export */
+  if (edit) setTimeout(() => {
+    const exp = [...document.querySelectorAll('#artifactPanel button')].find(b => b.textContent.trim() === 'Export');
+    if (!exp || !outer.isConnected) return;
+    edit.api.modeBtn.dataset.hosted = '1'; edit.api.modeBtn.classList.add('ed-mode-h'); exp.before(edit.api.modeBtn);
+    /* the head as the reference draws it: name, version; mode, Export, close */
+    const pane = document.getElementById('artifactPanel'), title = pane.querySelector('.deck-title'), ver = pane.querySelector('.ver-btn');
+    exp.classList.add('ed-exp-h'); exp.innerHTML = ED_DL + '<span>Export</span>';
+    const bar = exp.parentElement; bar.classList.add('ed-ahead');
+    if (title && ver) { title.after(ver); ver.classList.add('ed-ver-h'); }
+    for (const b of bar.querySelectorAll('button')) if (b !== exp && b !== edit.api.modeBtn && b !== ver && !/close/i.test(b.getAttribute('aria-label') || '') && !b.closest('.deck-title')) b.classList.add('ed-gone');
+  }, 80);
+  if (edit) { wrap.classList.add('ed-moved'); wrap.adPanel = panel; edit.api.addin({ name: 'Playbooks', icon: 'playbook', el: panel, holderClass: 'jv ad', isOpen: () => !wrap.classList.contains('is-shut'),
+    set: (open) => wrap.classList.toggle('is-shut', !open) }); }
 
   const paintDoc = () => {
     if (edit) { edit.api.reload(edFromRdoc(a)); return; }

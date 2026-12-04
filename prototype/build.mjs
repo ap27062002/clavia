@@ -103,6 +103,17 @@ writeFileSync(join(dist, 'welcome.html'), html.replace('<body', '<body data-firs
 writeFileSync(join(dist, 'access-email.html'), html.replace('<body', '<body data-view="email"'));
 /* and the wall the request is made from, on an address of its own */
 writeFileSync(join(dist, 'request-access.html'), html.replace('<body', '<body data-view="access"'));
+/* Clavia for Word: the task pane an Office add-in loads, and the manifest that names it.
+   ADDIN_URL is where this build is served (https is required by Word). */
+const addinUrl = (process.env.ADDIN_URL || 'https://clavia-prototype.vercel.app').replace(/\/$/, '');
+writeFileSync(join(dist, 'word-addin.html'),
+  html.replace('<body', '<body data-view="word-addin"')
+      .replace('</head>', '<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>\n</head>')
+      .replace(/<title>[\s\S]*?<\/title>/i, '<title>Clavia for Word</title>'));
+mkdirSync(join(dist, 'word-addin'), { recursive: true });
+writeFileSync(join(dist, 'word-addin', 'manifest.xml'),
+  readFileSync(join(root, 'word-addin', 'manifest.xml'), 'utf8').replaceAll('{{ADDIN_URL}}', addinUrl));
+for (const n of [16, 32, 64, 80]) writeFileSync(join(dist, 'word-addin', `icon-${n}.png`), readFileSync(join(root, 'word-addin', `icon-${n}.png`)));
 /* and the link that leads nowhere */
 writeFileSync(join(dist, 'not-found.html'), html.replace('<body', '<body data-view="404"'));
 /* a connector's setup page at an address of its own, to send to an admin */
