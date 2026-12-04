@@ -51,14 +51,21 @@ import {
   assigneeOf,
   chatViewFilter,
   clearChatViewFilter,
+  COLUMN_LIMIT,
   columnNameRefusal,
+  columnRefusal,
+  discardPreviewColumns,
   editColumn,
   fileKindOf,
   flagAnswer,
   getReviewTableScreen,
+  listColumns,
+  mayChangeColumns,
   mayChangeDocuments,
   maySeeTable,
   mayUseTheChat,
+  nameKey,
+  PREVIEW_SIZE,
   promptStored,
   promptText,
   rejectRerun,
@@ -69,6 +76,7 @@ import {
   rerunAnswer,
   reviewTablesVersion,
   roleOn,
+  runPreviewColumns,
   SAMPLE_REPOSITORY_DOCUMENTS,
   sampleCurrentUser,
   saveAsTemplate,
@@ -78,6 +86,7 @@ import {
   uploadBetterCopy,
   verifyAnswer,
   verifyColumn,
+  type AddColumnRefusal,
   type RemovedThing,
   type ReviewTableAnswer,
   type ReviewTableColumn,
@@ -125,6 +134,20 @@ const OPEN_DELAY_MS = 220
 
 /** A table holds at most this many documents (legal-review-table.r.at-most-10000-documents). */
 const MAX_DOCUMENTS = 10_000
+
+/** How long the toolbar box reads "Previewing N columns…" after a preview starts, so the reading
+ *  state is shown before it ends (legal-review-column.preview.r.while-in-preview). */
+const PREVIEW_READING_MS = 900
+
+/** The first sentence of every past-100 message (legal-review-column.add-several.t.some-left-out). */
+const COLUMN_LIMIT_LEAD = 'A table can have up to 100 columns.'
+
+/** The card's own refusal words, the rule's text for each reason (legal-review-column.add.t.*). */
+const ADD_REFUSAL_WORDS: Record<AddColumnRefusal, string> = {
+  'prompt-required': '',
+  'name-taken': 'is already a column in this table. Give this one another name.',
+  'column-limit': `${COLUMN_LIMIT_LEAD} Remove one first.`,
+}
 
 /** The role note's words, one per role the note is for (screen.review-table.role-note). */
 const ROLE_NOTE: Record<'edit' | 'review' | 'view', string> = {
@@ -243,6 +266,7 @@ function CellBody({
   dim,
   hasComments,
   generating,
+  pending,
   onOpen,
   onEdit,
   editing,
@@ -263,6 +287,9 @@ function CellBody({
   generating: boolean
   /** The words the reading cell says, when the reading has its own (legal-review-row.upload-a-better-copy.t.reading). */
   generatingText?: string
+  /** Its column is a preview column the first 5 documents did not reach, so the cell waits
+      (legal-review-column.preview.r.other-rows-show-not-run-yet). */
+  pending: boolean
   /** The column's answer type, so the field it turns into is that type's field. */
   type: AnswerType
   options: ReviewTableOption[]
@@ -302,7 +329,12 @@ function CellBody({
       <span className="gtx">{generatingText ?? 'Generating output…'}</span>
       <i className="gdot" />
     </div>
-  ) : status === 'not-run' ? (
+  ) : pending ? (
+      // a preview column's cells outside the first 5 rows wait for Run (proto: `.cell.pend > .pdots`)
+      <div className="v">
+        <span className="pdots" aria-hidden="true"><i /><i /><i /></span>
+      </div>
+    ) : status === 'not-run' ? (
       <div className="v skip">
         <p>{P(IC.cond)}Not run</p>
       </div>
@@ -326,9 +358,10 @@ function CellBody({
     )
   return (
     <div
-      className={`c cell${editing ? ' ed' : ''}${dim ? ' dim' : ''}`}
+      className={`c cell${editing ? ' ed' : ''}${dim ? ' dim' : ''}${pending ? ' pend' : ''}`}
       data-cell
       tabIndex={0}
+      title={pending ? 'Not run yet' : undefined}
       onClick={handleClick}
       onDoubleClick={handleDoubleClick}
     >
@@ -428,6 +461,39 @@ export default function ReviewTableScreen() {
   const [running, setRunning] = useState<string[]>([])
   const runTimers = useRef<number[]>([])
   useEffect(() => () => { for (const t of runTimers.current) window.clearTimeout(t) }, [])
+  // the 5 rows of a just-previewed column are still being read, so the toolbar box reads
+  // "Previewing N columns…" with Discard off (legal-review-column.preview.r.while-in-preview)
+  const [previewReading, setPreviewReading] = useState(false)
+  const previewTimer = useRef<number | null>(null)
+  useEffect(() => () => { if (previewTimer.current) window.clearTimeout(previewTimer.current) }, [])
+  // the column a preview just added, so the table moves to it
+  // (legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order)
+  const [focusColumn, setFocusColumn] = useState('')
+  const wrap = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!focusColumn) return
+    wrap.current?.querySelector<HTMLElement>(`.rt .h [data-col="${focusColumn}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [focusColumn, data])
+  const startPreviewReading = (n: number) => {
+    if (!n) return
+    setPreviewReading(true)
+    if (previewTimer.current) window.clearTimeout(previewTimer.current)
+    previewTimer.current = window.setTimeout(() => setPreviewReading(false), PREVIEW_READING_MS)
+  }
+  const doDiscardPreview = async () => {
+    const gone = await discardPreviewColumns(table.id)
+    if (gone) {
+      setPreviewReading(false)
+      say('Discarded the preview')
+    }
+  }
+  const doRunAllPreview = async () => {
+    const ran = await runPreviewColumns(table.id)
+    if (ran) {
+      setPreviewReading(false)
+      say(`${ran} column${ran === 1 ? '' : 's'} filled in for every document.`)
+    }
+  }
 
   const say = useCallback((what: string, removed?: RemovedThing) => {
     if (undoTimer.current) window.clearTimeout(undoTimer.current)
@@ -445,6 +511,9 @@ export default function ReviewTableScreen() {
   }, [])
 
   const columns = useMemo(() => (data?.columns ?? []).filter((c) => !hidden.includes(c.id)), [data, hidden])
+  /** Every preview column of the table, for the toolbar's one box
+   *  (legal-review-column.preview.r.while-in-preview). */
+  const previewColumns = columns.filter((c) => c.preview)
   const answerOf = useCallback(
     (rowId: string, columnId: string) => data?.answers.find((a) => a.rowId === rowId && a.columnId === columnId),
     [data],
@@ -495,6 +564,9 @@ export default function ReviewTableScreen() {
     : count
       ? rows.filter((r) => rowInCount(r, columns, data.answers, comments, count))
       : rows
+  /** Where each row stands in the table's own order: the first PREVIEW_SIZE of it are the rows a
+   *  preview reads (legal-review-table.r.preview-reads-the-first-5-in-the-current-order). */
+  const rowOrder = new Map(rows.map((r, at) => [r.id, at]))
   const dimmed = (rowId: string, columnId: string) =>
     !!count && !viewFilter && !inCount(answerOf(rowId, columnId), count, comments.filter((c) => c.rowId === rowId && c.columnId === columnId).length)
   const commentsHere = (rowId: string, columnId: string) =>
@@ -749,6 +821,22 @@ export default function ReviewTableScreen() {
               {P(IC.redo)}<span className="sy-l">Sync {table.newCount} new</span>
             </button>
           )}
+          {/* one box for every preview column of the table: "Previewing N columns…" with Discard off
+              while the 5 are read, then Discard and Run all
+              (legal-review-column.preview.r.while-in-preview). The people who may change columns see it. */}
+          {mayChangeColumns(table.id, me.id) && previewColumns.length > 0 && (
+            <span className="rv-pvw" role="status">
+              <span>
+                {previewReading
+                  ? `Previewing ${previewColumns.length} column${previewColumns.length === 1 ? '' : 's'}…`
+                  : `${previewColumns.length} column${previewColumns.length === 1 ? '' : 's'} in preview`}
+              </span>
+              <i className="rv-pvw-s" aria-hidden="true">·</i>
+              <button type="button" className="rv-pvw-b" disabled={previewReading} onClick={() => void doDiscardPreview()}>Discard</button>
+              <i className="rv-pvw-s" aria-hidden="true">·</i>
+              <button type="button" className="rv-pvw-b" disabled={previewReading} onClick={() => void doRunAllPreview()}>Run all</button>
+            </span>
+          )}
           <span className="sp" />
           <button className="rv-bx" type="button" aria-label="View options" aria-haspopup="menu" title="View">
             {P('<path d="M4.5 6.5h15M4.5 11.5h12a3 3 0 0 1 0 6H13M14.5 15.5l-2 2 2 2M4.5 17.5h5"/>')}
@@ -821,7 +909,7 @@ export default function ReviewTableScreen() {
       )}
 
       <div className="rv-body">
-        <div className="rv-wrap">
+        <div className="rv-wrap" ref={wrap}>
           <div
             className={`rt${selected.size ? ' has-sel' : ''}`}
             role="table"
@@ -852,6 +940,9 @@ export default function ReviewTableScreen() {
                   <span className="lb">
                     <TypeGlyph type={c.type} />
                     <span className="ln">{c.name}</span>
+                    {/* a preview column's header is tagged Preview
+                        (legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order) */}
+                    {c.preview && <span className="pvw">Preview</span>}
                   </span>
                 </div>
               ))}
@@ -939,6 +1030,9 @@ export default function ReviewTableScreen() {
                       hasComments={commentsHere(r.id, c.id) > 0}
                       generating={running.includes(c.id) || readingRow?.rowId === r.id}
                       generatingText={readingRow?.rowId === r.id ? `Reading ${readingRow.file}…` : undefined}
+                      // a preview column's cells outside the first PREVIEW_SIZE rows wait for Run
+                      // (legal-review-column.preview.r.other-rows-show-not-run-yet)
+                      pending={!!c.preview && (rowOrder.get(r.id) ?? 0) >= PREVIEW_SIZE}
                       status={cellStatus(answerOf(r.id, c.id), false)}
                       answer={answerOf(r.id, c.id)}
                       type={c.type}
@@ -1016,16 +1110,37 @@ export default function ReviewTableScreen() {
           tableId={table.id}
           column={columnCard === 'new' ? null : columnCard}
           columns={data.columns}
+          rowIds={rows.map((r) => r.id)}
           onClose={() => setColumnCard(null)}
           onSaved={(what) => { setColumnCard(null); say(what) }}
+          onPreviewed={(column) => {
+            // the card stays open with its own reading line, as the prototype's does, and the table
+            // moves to the new column
+            startPreviewReading(1)
+            setFocusColumn(column.id)
+            say(`${column.name} previewed on 5 documents. Run it when you are happy.`)
+          }}
         />
       )}
       {dialog && (
         <AddColumnsDialog
           tableId={table.id}
           mode={dialog}
+          rowIds={rows.map((r) => r.id)}
           onClose={() => setDialog(null)}
-          onAdded={(n) => { setDialog(null); say(`Added ${n} column${n > 1 ? 's' : ''}. Clavia is reading every document.`) }}
+          onAdded={(n, leftOut) => {
+            setDialog(null)
+            say(leftOut
+              ? `${COLUMN_LIMIT_LEAD} Added ${n}; ${leftOut} were left out.`
+              : `Added ${n} column${n > 1 ? 's' : ''}. Clavia is reading every document.`)
+          }}
+          onPreviewed={(n, leftOut) => {
+            setDialog(null)
+            startPreviewReading(n)
+            say(leftOut
+              ? `${COLUMN_LIMIT_LEAD} Added ${n}; ${leftOut} were left out.`
+              : `${n} column${n === 1 ? '' : 's'} previewed on 5 documents. Run them when you are happy.`)
+          }}
         />
       )}
       {betterCopy && (
@@ -1312,15 +1427,22 @@ function ColumnCard({
   tableId,
   column,
   columns,
+  rowIds,
   onClose,
   onSaved,
+  onPreviewed,
 }: {
   tableId: string
   column: ReviewTableColumn | null
   /** Every column of the table, so a taken name is caught and a mention names its column. */
   columns: ReviewTableColumn[]
+  /** The rows in the order the person sees them; a preview reads the first PREVIEW_SIZE of them
+   *  (legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order). */
+  rowIds: string[]
   onClose: () => void
   onSaved: (what: string) => void
+  /** A preview column was added: the screen reads it and shows the toolbar's box. */
+  onPreviewed: (column: ReviewTableColumn) => void
 }) {
   const [name, setName] = useState(column?.name ?? '')
   const [question, setQuestion] = useState(() => (column ? promptText(column.question, columns) : ''))
@@ -1328,6 +1450,14 @@ function ColumnCard({
   const [options, setOptions] = useState<ReviewTableOption[]>([])
   const [typeMenu, setTypeMenu] = useState(false)
   const [nameError, setNameError] = useState('')
+  // the refusal line the card shows under the prompt, in the rule's own words
+  const [refusal, setRefusal] = useState('')
+  // a card that has previewed reads its line: reading the first 5, then answers are in them
+  // (legal-review-column.preview.t.reading-the-first-5)
+  const [previewing, setPreviewing] = useState(false)
+  const [previewed, setPreviewed] = useState('')
+  const readTimer = useRef<number | null>(null)
+  useEffect(() => () => { if (readTimer.current) window.clearTimeout(readTimer.current) }, [])
   const canSave = !!question.trim()
   const card = useRef<HTMLElement>(null)
   const nameField = useRef<HTMLInputElement>(null)
@@ -1340,6 +1470,7 @@ function ColumnCard({
   })
 
   const addOption = () => setOptions((o) => [...o, { value: '', colour: nextOptionColour(o.map((x) => x.colour)) }])
+  const columnName = () => name.trim() || question.trim().slice(0, 40)
   /** Keep the card open with the name as typed, the caret on it, and say why the name is refused
    *  (legal-review-column.add.t.name-taken). */
   const refuseName = (message: string) => {
@@ -1363,17 +1494,42 @@ function ColumnCard({
       }
       setNameError('')
       onSaved(reread ? 'Column saved. Clavia is reading it again.' : 'Column saved')
-    } else {
-      // the same check on the way in (legal-review-column.add.r.a-name-already-in-the-table-is-refused)
-      const refusal = typed ? columnNameRefusal(columns, typed) : undefined
-      if (refusal) {
-        refuseName(refusal)
-        return
-      }
-      setNameError('')
-      await addColumn(tableId, typed || stored.slice(0, 40), stored, type)
-      onSaved('Column added. Clavia is reading every document.')
+      return
     }
+    // the same check on the way in (legal-review-column.add.r.a-name-already-in-the-table-is-refused)
+    const refusal = typed ? columnNameRefusal(columns, typed) : undefined
+    if (refusal) {
+      refuseName(refusal)
+      return
+    }
+    setNameError('')
+    // and past 100 columns the add is refused (legal-review-column.add.r.at-100-columns-it-is-refused)
+    if (columnRefusal(tableId, columnName(), question) === 'column-limit') {
+      setRefusal(ADD_REFUSAL_WORDS['column-limit'])
+      return
+    }
+    await addColumn(tableId, columnName(), stored, type)
+    onSaved('Column added. Clavia is reading every document.')
+  }
+  /** Preview: the same Add the card's own button does, tagged Preview and read for the first 5 rows
+   *  (legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order). */
+  const preview = async () => {
+    if (!canSave) return
+    const why = columnRefusal(tableId, columnName(), question)
+    if (why) {
+      setRefusal(why === 'column-limit' ? ADD_REFUSAL_WORDS['column-limit'] : `${name.trim()} ${ADD_REFUSAL_WORDS['name-taken']}`)
+      return
+    }
+    const added = await addColumn(tableId, columnName(), question.trim(), type, { preview: true, rowIds })
+    if (!added) return
+    setPreviewing(true)
+    setPreviewed('')
+    if (readTimer.current) window.clearTimeout(readTimer.current)
+    readTimer.current = window.setTimeout(() => {
+      setPreviewing(false)
+      setPreviewed(added.name)
+    }, PREVIEW_READING_MS)
+    onPreviewed(added)
   }
 
   return (
@@ -1430,9 +1586,23 @@ function ColumnCard({
       <div className="cf2-pb">
         <textarea className="cp" aria-label="Prompt" placeholder="Write the question Clavia asks each document. For example: Does the agreement renew on its own?" value={question} onChange={(e) => setQuestion(e.target.value)} />
       </div>
+      {refusal && <p className="cf2-ref" role="alert">{refusal}</p>}
+      {(previewing || previewed) && (
+        <p className="pvn">
+          {previewing
+            ? 'Reading the first 5 documents…'
+            : 'Answers are in the first 5 rows. Run it on the rest when you are happy.'}
+        </p>
+      )}
       <div className="cf">
         <span className="sp" />
         <button type="button" className="rv-btn bd" onClick={onClose}>Cancel</button>
+        {/* Preview is offered only for a new column, and only in this card and in Add columns
+            (legal-review-column.preview.r.preview-only-from-add-column-and-add-columns); Preview again
+            on a column already in preview is legal-review-column.preview-again, another ticket's */}
+        {!column && !previewed && (
+          <button type="button" className={`rv-btn bd${canSave ? '' : ' off'}`} disabled={!canSave} onClick={() => void preview()}>Preview</button>
+        )}
         <button type="button" className={`rv-btn dark${canSave ? '' : ' off'}`} disabled={!canSave} onClick={() => void save()}>{column ? 'Save' : 'Add'}</button>
       </div>
     </aside>
@@ -1452,18 +1622,30 @@ interface Draft {
 function AddColumnsDialog({
   tableId,
   mode,
+  rowIds,
   onClose,
   onAdded,
+  onPreviewed,
 }: {
   tableId: string
   mode: 'ai' | 'man' | 'tpl'
+  /** The rows in the order the person sees them: Preview on 5 reads the first PREVIEW_SIZE of them. */
+  rowIds: string[]
   onClose: () => void
-  onAdded: (n: number) => void
+  /** How many columns were added, and how many were left out past the 100-column limit. */
+  onAdded: (n: number, leftOut: number) => void
+  /** How many columns were added as preview columns, and how many were left out. */
+  onPreviewed: (n: number, leftOut: number) => void
 }) {
   const [ask, setAsk] = useState('')
   const [drafts, setDrafts] = useState<Draft[]>([])
   const [busy, setBusy] = useState(false)
-  const [preview, setPreview] = useState(false)
+  // the list row that still has a table column's name, in the rule's own words
+  // (legal-review-column.add-several.r.names-must-unique-table-list-already)
+  const [rowRefusal, setRowRefusal] = useState<Record<number, string>>({})
+  // a list that fits none of the columns, in the request's column-limit words
+  // (legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added)
+  const [limitNote, setLimitNote] = useState('')
   // the dialog is a topmost thing: Escape closes it (legal-review-table.r.escape-closes-the-topmost-first)
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -1488,13 +1670,68 @@ function AddColumnsDialog({
     }, 400)
   }
 
-  const addManual = () => setDrafts((d) => [...d, { l: '', t: 'text', q: '', tag: 'You', on: true }])
-  const commit = async () => {
-    const on = drafts.filter((d) => d.on && d.q.trim())
-    for (const d of on) {
-      await addColumn(tableId, d.l.trim() || d.q.trim().slice(0, 40), d.q.trim(), d.t)
+  const addManual = () => {
+    setRowRefusal({})
+    setDrafts((d) => [...d, { l: '', t: 'text', q: '', tag: 'You', on: true }])
+  }
+  /** The checked drafts, in the order they are added; the dialog's own checks of its list hold first
+   *  (legal-review-column.add-several.r.names-must-unique-table-list-already). */
+  const checkedDrafts = () => drafts.filter((d) => d.on && d.q.trim())
+  const draftName = (d: Draft) => d.l.trim() || d.q.trim().slice(0, 40)
+  /**
+   * Add the checked drafts, or preview them: `preview` decides the tag and whether the new columns are
+   * read for the same first PREVIEW_SIZE rows
+   * (legal-review-column.preview.r.preview-on-5-from-the-dialog).
+   *
+   * The dialog's own checks of its list hold first
+   * (legal-review-column.add-several.r.names-must-unique-table-list-already): while a checked draft
+   * still has the name of a column of the table, nothing is added and that row says so. Past
+   * COLUMN_LIMIT only the columns that fit, in the order asked, are added and the rest are said
+   * (.r.past-100-the-columns-that-fit-are-added); when none fits, nothing is added and the list shows
+   * the column-limit line. Returns how many were added and how many were left out.
+   */
+  const addDrafts = async (preview: boolean) => {
+    const checked = checkedDrafts()
+    const columns = await listColumns(tableId)
+    const existing = new Set(columns.map((c) => nameKey(c.name)))
+    const taken: Record<number, string> = {}
+    drafts.forEach((d, i) => {
+      if (!d.on || !d.q.trim()) return
+      const name = draftName(d)
+      if (existing.has(nameKey(name))) taken[i] = `${name} is already a column in this table. Give this one another name.`
+    })
+    if (Object.keys(taken).length) {
+      setRowRefusal(taken)
+      setLimitNote('')
+      return { added: 0, leftOut: checked.length }
     }
-    onAdded(on.length)
+    setRowRefusal({})
+    const fits = checked.slice(0, Math.max(0, COLUMN_LIMIT - columns.length))
+    const leftOut = checked.length - fits.length
+    let added = 0
+    for (const d of fits) {
+      const column = await addColumn(tableId, draftName(d), d.q.trim(), d.t, preview ? { preview: true, rowIds } : {})
+      if (column) added += 1
+    }
+    // none fits: the list stays open with the request's column-limit line, and nothing is added
+    if (!fits.length) {
+      setLimitNote(ADD_REFUSAL_WORDS['column-limit'])
+      return { added: 0, leftOut }
+    }
+    setLimitNote('')
+    return { added, leftOut }
+  }
+  const commit = async () => {
+    const { added, leftOut } = await addDrafts(false)
+    if (!added) return
+    onAdded(added, leftOut)
+  }
+  /** Preview on 5: the checked drafts are preview columns read for the same first 5 rows, and the
+   *  dialog closes (legal-review-column.preview.r.preview-on-5-from-the-dialog). */
+  const previewOn5 = async () => {
+    const { added, leftOut } = await addDrafts(true)
+    if (!added) return
+    onPreviewed(added, leftOut)
   }
 
   return (
@@ -1524,33 +1761,37 @@ function AddColumnsDialog({
               <div className="acx-lh">Columns<em>{drafts.filter((d) => d.on).length}</em></div>
               <div className="mc-list">
                 {drafts.map((d, i) => (
-                  <div className={`mc-it${d.on ? ' on' : ''}`} key={i}>
-                    <label className="acx-ck">
-                      <input type="checkbox" checked={d.on} aria-label={`Include ${d.l || `column ${i + 1}`}`} onChange={() => setDrafts((all) => all.map((x, j) => (j === i ? { ...x, on: !x.on } : x)))} />
-                      <span className="acm-cb">{P(IC.check)}</span>
-                    </label>
-                    <button type="button" className="acx-rw" aria-label={`Edit ${d.l || `column ${i + 1}`}`} onClick={() => setDrafts((all) => all.map((x, j) => (j === i ? { ...x, t: 'text' } : x)))}>
-                      <span className="acx-ti"><TypeGlyph type={d.t} /></span>
-                      <span className="acx-tx">
-                        <span className="t">{d.l || 'Untitled'}</span>
-                        <span className="q">{d.q || 'No prompt yet'}</span>
-                      </span>
-                      <span className="acx-ed">{P(IC.edit)}</span>
-                    </button>
+                  <div className="mc-row" key={i}>
+                    <div className={`mc-it${d.on ? ' on' : ''}`}>
+                      <label className="acx-ck">
+                        <input type="checkbox" checked={d.on} aria-label={`Include ${d.l || `column ${i + 1}`}`} onChange={() => setDrafts((all) => all.map((x, j) => (j === i ? { ...x, on: !x.on } : x)))} />
+                        <span className="acm-cb">{P(IC.check)}</span>
+                      </label>
+                      <button type="button" className="acx-rw" aria-label={`Edit ${d.l || `column ${i + 1}`}`} onClick={() => setDrafts((all) => all.map((x, j) => (j === i ? { ...x, t: 'text' } : x)))}>
+                        <span className="acx-ti"><TypeGlyph type={d.t} /></span>
+                        <span className="acx-tx">
+                          <span className="t">{d.l || 'Untitled'}</span>
+                          <span className="q">{d.q || 'No prompt yet'}</span>
+                        </span>
+                        <span className="acx-ed">{P(IC.edit)}</span>
+                      </button>
+                    </div>
+                    {rowRefusal[i] && <p className="acx-ref" role="alert">{rowRefusal[i]}</p>}
                   </div>
                 ))}
               </div>
+              {limitNote && <p className="acx-ref" role="alert">{limitNote}</p>}
             </>
           )}
         </div>
         <div className="acx-f">
           {drafts.length > 0 && (
-            <button type="button" className="rv-btn bd" onClick={() => setPreview((p) => !p)}>{preview ? 'Preview again' : 'Preview on 5'}</button>
+            <button type="button" className={`rv-btn bd${checkedDrafts().length ? '' : ' off'}`} disabled={!checkedDrafts().length} onClick={() => void previewOn5()}>Preview on 5</button>
           )}
           <span className="sp" />
           <button type="button" className="rv-btn bd" onClick={onClose}>Cancel</button>
-          <button type="button" className={`rv-btn dark${drafts.some((d) => d.on && d.q.trim()) ? '' : ' off'}`} disabled={!drafts.some((d) => d.on && d.q.trim())} onClick={() => void commit()}>
-            Add {drafts.filter((d) => d.on && d.q.trim()).length} column{drafts.filter((d) => d.on && d.q.trim()).length === 1 ? '' : 's'}
+          <button type="button" className={`rv-btn dark${checkedDrafts().length ? '' : ' off'}`} disabled={!checkedDrafts().length} onClick={() => void commit()}>
+            Add {checkedDrafts().length} column{checkedDrafts().length === 1 ? '' : 's'}
           </button>
         </div>
       </div>

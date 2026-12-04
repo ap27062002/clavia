@@ -799,6 +799,67 @@ export async function undoRemove(removed: RemovedThing): Promise<boolean> {
 
 /* ── columns ──────────────────────────────────────────────────────────────── */
 
+/** A preview reads only this many documents, the first of the table's current order
+ *  (legal-review-table.r.preview-reads-the-first-5-in-the-current-order). */
+export const PREVIEW_SIZE = 5
+
+/** A table holds at most this many columns, columns still in preview counted with the rest
+ *  (legal-review-table.r.at-most-100-columns). */
+export const COLUMN_LIMIT = 100
+
+/** Why an add is refused; the card shows the words of the rule
+ *  (legal-review-column.add.r.the-prompt-is-required, .r.a-name-already-in-the-table-is-refused,
+ *  .r.at-100-columns-it-is-refused). */
+export type AddColumnRefusal = 'prompt-required' | 'name-taken' | 'column-limit'
+
+/** Names compare without capitals, without spaces at either end and with doubled spaces inside as one. */
+export function nameKey(name: string): string {
+  return name.trim().replace(/\s+/g, ' ').toLowerCase()
+}
+
+/**
+ * Whether a column may be added to a table, or why it may not. The card runs this before it adds or
+ * previews anything, so Preview refuses what Add refuses
+ * (legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order).
+ */
+export function columnRefusal(tableId: string, name: string, question: string): AddColumnRefusal | null {
+  if (!question.trim()) return 'prompt-required'
+  const columns = store.columns.filter((c) => c.tableId === tableId)
+  if (columns.length >= COLUMN_LIMIT) return 'column-limit'
+  const wanted = nameKey(name)
+  if (wanted && columns.some((c) => nameKey(c.name) === wanted)) return 'name-taken'
+  return null
+}
+
+/** What the sample reads for a new column; there is no model behind it, so a preview's rows take
+ *  one fixed value per answer type, as the prototype's own `genCustom` makes one up per row. */
+const PREVIEW_READING: Record<ReviewTableColumn['type'], string> = {
+  text: 'See the agreement',
+  single: 'Not addressed',
+  multi: 'Not addressed',
+  'yes-no': 'No',
+  date: '1 Jan 2027',
+  number: '30',
+  currency: '£250,000',
+}
+
+/** Read a preview column's rows: the first of the order given, and every row when the table has
+ *  PREVIEW_SIZE rows or fewer (legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole).
+ *  With `whole`, every row given is read, as a Run reads the rows the preview left. */
+function readPreviewRows(tableId: string, column: ReviewTableColumn, rowIds: readonly string[], whole = false): void {
+  for (const rowId of (whole ? rowIds : rowIds.slice(0, PREVIEW_SIZE))) {
+    store.answers.push({
+      id: nextId('ans'),
+      tableId,
+      rowId,
+      columnId: column.id,
+      value: PREVIEW_READING[column.type],
+      verified: false,
+      flagged: false,
+    })
+  }
+}
+
 export async function listColumns(tableId: string): Promise<ReviewTableColumn[]> {
   return store.columns.filter((c) => c.tableId === tableId).map((c) => ({ ...c }))
 }
@@ -836,18 +897,69 @@ export function assigneeOf(row: ReviewTableRow): ReviewTablePerson | null {
   return row.assigneeId ? (store.people.find((p) => p.id === row.assigneeId) ?? null) : null
 }
 
+/**
+ * Add a column at the end of the table, as made by a person
+ * (legal-review-column.add.r.add-adds-at-the-end-and-reads-every-document).
+ *
+ * The `preview` tag comes from the caller, never from the store: only the column card and the Add
+ * columns dialog preview, and a column added from the chat, a suggestion or the first request is read
+ * on every document at once (legal-review-column.preview.r.preview-only-from-add-column-and-add-columns).
+ * A preview column is read for `rowIds` — the first PREVIEW_SIZE of the table's current order, which
+ * the screen passes in, and every row when the table has PREVIEW_SIZE rows or fewer
+ * (legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order, .r.a-table-of-5-rows-or-fewer-is-read-whole).
+ */
 export async function addColumn(
   tableId: string,
   name: string,
   question: string,
   type: ReviewTableColumn['type'],
+  options: { preview?: boolean; rowIds?: readonly string[] } = {},
 ): Promise<ReviewTableColumn | null> {
   return held(() => {
     if (!store.tables.some((t) => t.id === tableId)) return null
     const column: ReviewTableColumn = { id: nextId('col'), tableId, name, question, type }
+    if (options.preview) column.preview = true
     store.columns.push(column)
-    touch(tableId, 'added a column')
+    if (options.preview) readPreviewRows(tableId, column, options.rowIds ?? [])
+    touch(tableId, options.preview ? 'previewed a column' : 'added a column')
     return { ...column }
+  })
+}
+
+/**
+ * Run all, the toolbar preview box's own control: every preview column of the table keeps the answers
+ * of its first PREVIEW_SIZE rows, takes the Preview tag off so it is on every document, and the rows
+ * the preview did not reach are read
+ * (legal-review-column.run-preview.r.run-all-reads-the-rest-for-each). Returns how many columns ran.
+ */
+export async function runPreviewColumns(tableId: string): Promise<number> {
+  return held(() => {
+    const columns = store.columns.filter((c) => c.tableId === tableId && c.preview)
+    for (const c of columns) {
+      delete c.preview
+      const read = new Set(store.answers.filter((a) => a.columnId === c.id).map((a) => a.rowId))
+      const rest = store.rows.filter((r) => r.tableId === tableId && !read.has(r.id)).map((r) => r.id)
+      readPreviewRows(tableId, c, rest, true)
+    }
+    if (columns.length) touch(tableId, 'ran a preview column')
+    return columns.length
+  })
+}
+
+/**
+ * Discard, the toolbar preview box's own control: every preview column of the table goes with its
+ * answers, with no ask first and no Undo
+ * (legal-review-column.discard-preview.r.discard-removes-every-preview-column).
+ */
+export async function discardPreviewColumns(tableId: string): Promise<number> {
+  return held(() => {
+    const gone = store.columns.filter((c) => c.tableId === tableId && c.preview).map((c) => c.id)
+    if (!gone.length) return 0
+    store.columns = store.columns.filter((c) => !gone.includes(c.id))
+    store.answers = store.answers.filter((a) => !gone.includes(a.columnId))
+    store.comments = store.comments.filter((c) => !gone.includes(c.columnId))
+    touch(tableId, 'discarded a preview')
+    return gone.length
   })
 }
 

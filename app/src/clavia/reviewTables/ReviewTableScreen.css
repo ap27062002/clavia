@@ -479,6 +479,8 @@
 .rv-page .acx-ed { display: grid; place-items: center; width: 24px; height: 22px; color: var(--ink-3); opacity: 0; flex: none; }
 .rv-page .acx-ed svg { width: 14px; height: 14px; }
 .rv-page .acx .mc-it:hover .acx-ed { opacity: 1; }
+/* the dialog's own refusal line, under the row it belongs to or under the whole list */
+.rv-page .acx .acx-ref { margin: 4px 8px 0; font-size: 12.5px; line-height: 18px; color: var(--cv-danger, #a4352c); }
 
 /* ── the Undo message (`.rv-toast`) ────────────────────────────────────────── */
 .rv-page .rv-toast {
@@ -631,6 +633,31 @@
 .rpk-mrow.is-cur .rpk-mtk svg { opacity: 1; }
 .rpk-mclear { width: 100%; text-align: left; height: 28px; padding: 0 8px; font-size: 12.5px; color: var(--ink-3); }
 .rpk-mclear:hover { color: var(--ink); }
+
+/* ── a preview column (legal-review-column.preview) ────────────────────────── */
+
+/* the header's Preview tag (proto: `#rv .rt .pvw`) */
+.rv-page .rt .h .pvw { margin-left: 6px; font-size: 11px; color: var(--ink-ph); letter-spacing: .02em; flex: none; }
+/* a preview column's cells outside the first 5 rows (proto: `.c.cell.pend`, `.pdots`) */
+.rv-page .rt .c.cell.pend { cursor: default; }
+.rv-page .pdots { display: inline-flex; gap: 4px; }
+.rv-page .pdots i { width: 3px; height: 3px; border-radius: 50%; background: #cfcfcf; }
+/* the card's line while and after the 5 are read (proto: `.ced .pvn`) */
+.rv-page .ced.cf2 .pvn { margin: 10px 0 0; font-size: 12.5px; line-height: 18px; color: var(--ink-3); }
+/* the card's refusal line, in the rule's own words (legal-review-column.add.t.name-taken, .t.column-limit) */
+.rv-page .ced.cf2 .cf2-ref { margin: 8px 0 0; font-size: 12.5px; line-height: 18px; color: var(--cv-danger, #a4352c); }
+
+/* the toolbar's one preview box (legal-review-column.preview.t.in-preview-box): the prototype draws no
+   box, so this follows the toolbar's own buttons (.flt: height 28, radius 6, gap 4, 13px) */
+.rv-page .rv-bar .rv-pvw {
+  display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 6px 0 8px;
+  border-radius: 6px; font-size: 13px; line-height: 18px; color: var(--rv-bar-ink);
+  box-shadow: inset 0 0 0 .5px var(--line-strong); margin-left: 8px; white-space: nowrap;
+}
+.rv-page .rv-bar .rv-pvw-s { color: var(--ink-ph); }
+.rv-page .rv-bar .rv-pvw-b { height: 22px; padding: 0 7px; border-radius: 5px; font-size: 12.5px; color: var(--rv-bar-ink); }
+.rv-page .rv-bar .rv-pvw-b:hover:not(:disabled) { background: var(--cv-hover); color: var(--ink); }
+.rv-page .rv-bar .rv-pvw-b:disabled { color: var(--ink-ph); cursor: default; }
 
 /* ── a cell whose column is read again (proto: `.gen`, `.gtx`, `.gdot`) ────── */
 .rv-page .rt .c.cell .v.gen { justify-content: space-between; }
