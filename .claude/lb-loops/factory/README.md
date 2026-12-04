@@ -13,6 +13,7 @@ check reads (`routes.json` in `unify-apps/ai-frontend-engineer` lists this folde
 | `legal-brain-pr-verify-loop` | `e_6b0bef4609ddfd3dc55f0372` | by hand, with an LB ticket that has a PR: rebuild it as one commit on its base, checks, one review agent, then a script pushes with a lease and merges, or notes what is left. With `verify: "false"` it only rebases: merges the latest base into the PR's branch, settles the conflicts and pushes, nothing else |
 | `legal-brain-generate-test-loop` | `e_6b0c14743ef01156dc50783d` | by hand: write or refresh the QA cases (scope `since`, a part or features; at most `max` features a run), one draft PR of `prd-work/qa/` |
 | `legal-brain-validate-test-loop` | `e_6b0c14743ef01156dc50783f` | by hand: run the QA cases on the sandbox dev server against QA, as the test users of `qa-users.json` (AI Factory secrets); report, and a draft PR of the run summary |
+| `legal-brain-carry-in-loop` | `e_6b11fbdc331ccc395a015fc0` | the router, for an `LB-` ticket that names it and lists saved PM answers (pm-loop's paste files it), or by hand: carries those answers into the book and opens one PR. Its steps live in the product-book copy, `.claude/skills/pm-loop/loop/` |
 
 All of them run on `unify-apps/legal-brain` in workspace `e_6afc21a42f94fa6a745d5434` and follow the repo's own
 `.claude/commands/lb-*-loop.md`. They default to `dryRun` true.
