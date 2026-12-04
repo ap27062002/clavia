@@ -550,6 +550,30 @@ export const SAMPLE_CHAT_ANSWERS: Record<string, ChatAnswer> = {
     suggestions: [],
     waitsForReading: true,
   },
+  // one of the table's instructions removed (legal-review-instruction.remove.t.removed): {rule} is the
+  // removed instruction's own words, filled in by the store (app/src/data/reviewTables.ts)
+  'instruction-removed': {
+    step: 'Edited the table: removed an instruction',
+    body: [['Removed the instruction {rule}. Answers already in the table don’t change.']],
+    suggestions: [],
+  },
+  'instruction-not-found': {
+    step: 'Read the review table',
+    body: [['I couldn’t find that instruction. Ask “what instructions does this table have?” to see them numbered.']],
+    suggestions: [],
+  },
+  'instruction-not-allowed': {
+    step: 'Read the review table',
+    body: [['Only people who can edit this table can change its instructions.']],
+    suggestions: [],
+  },
+  // an archived table is answered from, never changed
+  // (conv.review-table-chat.r.archived-owner-legal-admins-clavia-still)
+  'instruction-archived': {
+    step: 'Read the review table',
+    body: [['This table is archived. Restore it to change it.']],
+    suggestions: [],
+  },
 }
 
 /* ── people ───────────────────────────────────────────────────────────────── */
@@ -729,6 +753,18 @@ export const SAMPLE_QUESTION_DOCUMENTS: SampleStartDocument[] = [
   { id: 'd6', name: 'One-way NDA – Calder Analytics', where: 'Signed NDAs: FY26', pages: 5, signedOn: '1 Mar 2025' },
 ]
 
+/**
+ * The instructions the sample tables start with, in the order they were saved, so a table's list reads
+ * 1, 2, 3 (legal-review-instruction.f.number). Supplier renewals carries the three instructions of the
+ * worked example, the date rule as instruction 2
+ * (legal-review-instruction.remove.x.grace-removes-the-date-rule). Sample data.
+ */
+const INSTRUCTION_SEED: { tableId: string; text: string }[] = [
+  { tableId: 'rt-supplier', text: 'Treat a 12-month renewal as standard' },
+  { tableId: 'rt-supplier', text: 'Write dates as 30/06/2027' },
+  { tableId: 'rt-supplier', text: 'Name our side as the Customer' },
+]
+
 /** A column the question-first start proposes, before the table exists. */
 export interface SampleProposedColumn {
   key: string
@@ -885,7 +921,10 @@ export function createSampleStore(): SampleStore {
     { id: 'his-1', tableId: 'rt-northwind', actorId: 'roger', what: 'made the table', at: '2026-12-02T14:05:00Z' },
     { id: 'his-2', tableId: 'rt-northwind', actorId: 'roger', what: 'verified it', at: '2026-12-02T14:20:00Z' },
   ]
-  const instructions: ReviewTableInstruction[] = []
+  const instructions: ReviewTableInstruction[] = INSTRUCTION_SEED.map((i, n) => ({
+    id: `ins-${n + 1}`,
+    ...i,
+  }))
   const readings: ReviewTableReading[] = [
     { id: 'rd-1', tableId: 'rt-northwind', status: 'done', done: 11, total: 11 },
   ]

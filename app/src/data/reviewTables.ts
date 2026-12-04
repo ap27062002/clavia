@@ -215,6 +215,18 @@ export function mayChangeDocuments(tableId: string, personId = store.meId): bool
   return role === 'owner' || role === 'edit' || role === 'legal-admin'
 }
 
+/**
+ * Whether the person may change the table's columns and its instructions
+ * (legal-review-table.c.may-change-columns): the table is not read only, and the person is the owner,
+ * a Legal Admin or Edit, never Review or View.
+ */
+export function mayChangeColumns(tableId: string, personId = store.meId): boolean {
+  const t = store.tables.find((x) => x.id === tableId)
+  if (!t || t.status === 'archived') return false
+  const role = roleOn(tableId, personId)
+  return role === 'owner' || role === 'edit' || role === 'legal-admin'
+}
+
 /** Whether the person may open the table's row menu item `item`. */
 export type RowMenuItem = 'open' | 'edit-with-chat' | 'duplicate' | 'archive' | 'restore' | 'delete'
 
@@ -1155,6 +1167,90 @@ export async function setInstruction(tableId: string, text: string): Promise<Rev
   })
 }
 
+/** The words a remove message names an instruction by, without the words that only ask for the remove. */
+const NOT_A_RULE_WORD = new Set([
+  'a', 'an', 'the', 'of', 'to', 'for', 'as', 'and', 'is', 'are', 'it', 'its', 'this', 'that', 'our',
+  'in', 'on', 'from', 'with', 'please', 'remove', 'delete', 'drop', 'stop', 'following', 'follow',
+  'rule', 'rules', 'instruction', 'instructions',
+])
+
+function words(said: string): string[] {
+  return said
+    .toLowerCase()
+    .split(/[^a-z0-9/]+/)
+    .filter((w) => w.length > 2 && !NOT_A_RULE_WORD.has(w))
+}
+
+/** A word as a match reads it: its plural and singular are the same word (dates matches date). */
+function stem(word: string): string {
+  return word.length > 3 ? word.replace(/s$/, '') : word
+}
+
+/**
+ * The instruction a remove message names, by its number ("remove instruction 2") or by its words
+ * ("stop following the date rule"), or null when it names none of them
+ * (legal-review-instruction.f.number). The number counts the table's instructions in their saved
+ * order; the words match one instruction's own words, the fuller match winning.
+ */
+export function instructionFor(
+  instructions: ReviewTableInstruction[],
+  message: string,
+): ReviewTableInstruction | null {
+  const number = /instruction\D{0,12}?(\d+)/i.exec(message)?.[1]
+  if (number) return instructions[Number(number) - 1] ?? null
+  const said = new Set(words(message).map(stem))
+  let best: ReviewTableInstruction | null = null
+  let bestHits = 0
+  for (const i of instructions) {
+    const hits = words(i.text).filter((w) => said.has(stem(w))).length
+    if (hits > bestHits) {
+      best = i
+      bestHits = hits
+    }
+  }
+  return best
+}
+
+/** What a remove of an instruction answered: the rule it took, or why it took none. */
+export interface InstructionRemoveResult {
+  /** archived: an archived table is answered from and never changed */
+  kind: 'removed' | 'not-found' | 'not-allowed' | 'archived'
+  /** the instruction the remove took, its own words in {rule} of the reply */
+  instruction?: ReviewTableInstruction
+}
+
+/**
+ * Remove one of a table's instructions at once, by its number or by its words, with no card and no
+ * Undo: the answers already in the table stay as they are, and later readings no longer follow it
+ * (legal-review-instruction.remove.r.answers-already-in-the-table-dont-change). The instructions
+ * after it number again, so the list always reads 1, 2, 3 — the numbering is their saved order in
+ * listInstructions. Who may is legal-review-table.c.may-change-columns.
+ */
+export async function removeInstruction(
+  tableId: string,
+  message: string,
+  personId = store.meId,
+): Promise<InstructionRemoveResult | null> {
+  return held(() => {
+    const table = store.tables.find((t) => t.id === tableId)
+    if (!table) return null
+    // an archived table is answered from, never changed
+    // (conv.review-table-chat.r.archived-owner-legal-admins-clavia-still)
+    if (table.status === 'archived') return { kind: 'archived' }
+    if (!mayChangeColumns(tableId, personId)) return { kind: 'not-allowed' }
+    const found = instructionFor(
+      store.instructions.filter((i) => i.tableId === tableId),
+      message,
+    )
+    if (!found) return { kind: 'not-found' }
+    store.instructions = store.instructions.filter((i) => i.id !== found.id)
+    // No history row and no table write: saving, changing and removing an instruction shows only in
+    // the chat's messages, which are part-1's, and no record is written
+    // (legal-review-instruction.history.none).
+    return { kind: 'removed', instruction: { ...found } }
+  })
+}
+
 /* ── assigning, sharing and exporting ─────────────────────────────────────── */
 
 /** Give a person a role on a table; only Legal people may be added. */
@@ -1308,6 +1404,12 @@ export async function chatDocument(documentId: string): Promise<ChatDocument | n
 export function chatAnswerIdFor(text: string): string {
   const t = text.toLowerCase()
   if (/sync/.test(t)) return 'sync'
+  // a remove of one of the table's instructions (legal-review-instruction.remove), before the column
+  // words it also carries, since it names a rule and not a column
+  // and it says so: "instruction" or "rule", which a column, a row or a document named in the same
+  // words does not ("remove the Termination column" stays a column change)
+  if (/\b(remove|delete|drop)\b/.test(t) && /instruction|\brule\b/.test(t)) return 'remove-instruction'
+  if (/stop following/.test(t)) return 'remove-instruction'
   // documents named, rather than a column: the confirm card first
   // (kind.review-chat-change.adds-documents-by-name)
   if (/add .*(documents|msas|contracts)|from the repository/.test(t)) return 'confirm-add'
@@ -1325,11 +1427,21 @@ export interface ChatReply {
   done: ChatChangeDone | null
 }
 
+/** Fill the {placeholders} of an answer's words with the values the store has for them. */
+function fillWords(body: ChatBody, fill: Record<string, string> = {}): ChatBody {
+  const put = (s: string) => s.replace(/\{(\w+)\}/g, (m, key: string) => fill[key] ?? m)
+  return body.map((para) => para.map((seg) => (typeof seg === 'string' ? put(seg) : { ...seg })))
+}
+
 /** Write one fixed sample answer as Clavia's turn, under the person's last message. */
-async function sayChatAnswer(tableId: string, answerId: string): Promise<ChatReply | null> {
+async function sayChatAnswer(
+  tableId: string,
+  answerId: string,
+  fill: Record<string, string> = {},
+): Promise<ChatReply | null> {
   const answer = SAMPLE_CHAT_ANSWERS[answerId]
   if (!answer) return null
-  const said = { ...answer, body: answer.body.map((p) => [...p]) }
+  const said = { ...answer, body: fillWords(answer.body, fill) }
   await held(() => {
     const turns = store.chatTurns[tableId] ?? (store.chatTurns[tableId] = [])
     turns.push({ id: nextId('ans'), who: 'clavia', answer: said })
@@ -1349,10 +1461,21 @@ export async function sayInChat(tableId: string, text: string): Promise<ChatTurn
   })
 }
 
-/** Write the fixed sample answer a message gets, under the person's last turn. */
+/**
+ * Write the fixed sample answer a message gets, under the person's last turn. A remove of one of the
+ * table's instructions goes through the store's own write first, so the reply carries the instruction
+ * it took, or why it took none (legal-review-instruction.remove).
+ */
 export async function answerInChat(tableId: string, text: string): Promise<ChatReply | null> {
   if (!store.tables.some((t) => t.id === tableId)) return null
-  return sayChatAnswer(tableId, chatAnswerIdFor(text))
+  const answerId = chatAnswerIdFor(text)
+  if (answerId !== 'remove-instruction') return sayChatAnswer(tableId, answerId)
+  const removed = await removeInstruction(tableId, text)
+  if (!removed) return null
+  if (removed.kind === 'archived') return sayChatAnswer(tableId, 'instruction-archived')
+  if (removed.kind === 'not-allowed') return sayChatAnswer(tableId, 'instruction-not-allowed')
+  if (removed.kind === 'not-found') return sayChatAnswer(tableId, 'instruction-not-found')
+  return sayChatAnswer(tableId, 'instruction-removed', { rule: removed.instruction?.text ?? '' })
 }
 
 /**
