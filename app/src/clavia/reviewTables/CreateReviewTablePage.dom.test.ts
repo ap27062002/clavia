@@ -14,7 +14,10 @@
 //     (legal-review-table.start-from-a-question.r.the-table-is-made-from-what-is-kept);
 //   - opened from Start in chat it is question-first (screen.review-question-page): What do you want
 //     to find out?, one ask box, All sources and the example questions
-//     (legal-review-chat.send-from-the-question-page.r.the-page-asks-what-you-want-to-find-out).
+//     (legal-review-chat.send-from-the-question-page.r.the-page-asks-what-you-want-to-find-out);
+//   - on that page an example question sends at once, three spaces keep Send off, and words left
+//     unsent are kept as a draft in that browser and read back
+//     (legal-review-chat.send-from-the-question-page.r.examples-empty-box-and-draft).
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
@@ -171,6 +174,47 @@ describe('the Create page (Start from a template)', () => {
     expect(send().disabled).toBe(false)
   })
 
+  it('leaves the Create page’s draft alone when Start in chat is opened and left', async () => {
+    await pickFiles(['Brightline MSA.pdf'])
+    await type('supplier MSAs renewing next year')
+    const key = Object.keys(window.localStorage).find((k) => k.startsWith('clavia.reviewTables.createDraft.'))!
+    expect(JSON.parse(window.localStorage.getItem(key) ?? '{}')).toEqual({
+      text: 'supplier MSAs renewing next year',
+      chips: [
+        { name: 'Renewal basics', source: 'template', fields: ['Expiry', 'Auto-renewal'], columns: TEMPLATE.columns },
+        { name: 'Brightline MSA.pdf', source: 'computer' },
+      ],
+    })
+
+    // Start in chat types its own words, then leaves without sending
+    await act(async () => root.unmount())
+    root = createRoot(host)
+    await open()
+    await type('a question that is still a draft')
+    await act(async () => root.unmount())
+    root = createRoot(host)
+    await open([TEMPLATE])
+
+    // the Create page's words and chips are all still there
+    expect(box().value).toBe('supplier MSAs renewing next year')
+    expect(chips()).toEqual(['Renewal basics', 'Brightline MSA.pdf'])
+  })
+
+  it('keeps a Create page draft of chips and no words when Start in chat is opened and left', async () => {
+    // no words typed, so the Create page's draft is its chips alone
+    await pickFiles(['Brightline MSA.pdf'])
+    await act(async () => root.unmount())
+    root = createRoot(host)
+    await open()
+    await type('a question that is still a draft')
+    await act(async () => root.unmount())
+    root = createRoot(host)
+    await open([TEMPLATE])
+
+    expect(box().value).toBe('')
+    expect(chips()).toEqual(['Renewal basics', 'Brightline MSA.pdf'])
+  })
+
   it('with no documents, asks for them in the book’s words', async () => {
     // the template chip is not a document: Send with nothing added asks for documents
     await click(send())
@@ -229,6 +273,23 @@ describe('the question-first page (Start in chat)', () => {
     expect(send().disabled).toBe(true)
     await type('which NDAs renew in the next 90 days?')
     expect(send().disabled).toBe(false)
+  })
+
+  it('keeps words left unsent as a draft in that browser, and reads them back on the next visit', async () => {
+    await type('which NDAs renew in the next 90 days?')
+    const key = Object.keys(window.localStorage).find((k) => k.startsWith('clavia.reviewTables.questionDraft.'))!
+    expect(key).toBeTruthy()
+    expect(JSON.parse(window.localStorage.getItem(key) ?? '{}')).toEqual({ text: 'which NDAs renew in the next 90 days?', chips: [] })
+
+    // leaving without sending, then coming back: the words are still in the box
+    await act(async () => root.unmount())
+    root = createRoot(host)
+    await open()
+    expect(box().value).toBe('which NDAs renew in the next 90 days?')
+
+    // a draft of spaces only is no draft
+    await type('   ')
+    expect(window.localStorage.getItem(key)).toBe(null)
   })
 
   it('sends an example question at once, searching then listing what it found', async () => {

@@ -194,12 +194,15 @@ interface ReadDoc {
   signedOn: string
 }
 
+/** The Create page's draft: its chips and words. */
 const DRAFT_KEY = (personId: string) => `clavia.reviewTables.createDraft.${personId}`
+/** The Start in chat page's own draft: its words, and never the Create page's chips. */
+const QUESTION_DRAFT_KEY = (personId: string) => `clavia.reviewTables.questionDraft.${personId}`
 
 /** The draft kept in this browser for that person (…r.typed-words-are-kept-as-a-draft). */
-function readDraft(personId: string): { text: string; chips: AskChip[] } | null {
+function readDraft(key: string): { text: string; chips: AskChip[] } | null {
   try {
-    const raw = window.localStorage.getItem(DRAFT_KEY(personId))
+    const raw = window.localStorage.getItem(key)
     if (!raw) return null
     const held = JSON.parse(raw) as { text?: string; chips?: AskChip[] }
     return { text: held.text ?? '', chips: Array.isArray(held.chips) ? held.chips : [] }
@@ -208,10 +211,10 @@ function readDraft(personId: string): { text: string; chips: AskChip[] } | null 
   }
 }
 
-function writeDraft(personId: string, text: string, chips: AskChip[]): void {
+function writeDraft(key: string, text: string, chips: AskChip[]): void {
   try {
-    if (!text.trim() && chips.length === 0) window.localStorage.removeItem(DRAFT_KEY(personId))
-    else window.localStorage.setItem(DRAFT_KEY(personId), JSON.stringify({ text, chips }))
+    if (!text.trim() && chips.length === 0) window.localStorage.removeItem(key)
+    else window.localStorage.setItem(key, JSON.stringify({ text, chips }))
   } catch {
     /* a preference only: failing to write it never breaks the page */
   }
@@ -221,11 +224,13 @@ export default function CreateReviewTablePage() {
   const navigate = useNavigate()
   const handed = (useLocation().state ?? null) as { templateChips?: TemplateChip[]; question?: boolean } | null
   const me = sampleCurrentUser()
-  const draft = useRef(readDraft(me.id))
 
   // Start from a template hands its picked fields over; with none the page is question-first, as the
   // prototype's `#review/new` is (`home()` until `rnTpl` sets a template)
   const [mode] = useState<Mode>(() => (handed?.templateChips?.length && !handed.question ? 'create' : 'question'))
+  // each way in keeps its own draft, so visiting one never writes over the other's
+  const draftKey = mode === 'question' ? QUESTION_DRAFT_KEY(me.id) : DRAFT_KEY(me.id)
+  const draft = useRef(readDraft(draftKey))
   const [text, setText] = useState(() => draft.current?.text ?? '')
   const [chips, setChips] = useState<AskChip[]>(() => {
     const fromPicker = (handed?.templateChips ?? []).map((c) => ({
@@ -251,11 +256,12 @@ export default function CreateReviewTablePage() {
   const input = useRef<HTMLInputElement>(null)
   const timers = useRef<number[]>([])
 
-  // anything typed is kept for that person, until it is sent or cleared
+  // anything typed is kept for that person, until it is sent or cleared, on both ways into the page
+  // (legal-review-chat.send-from-the-question-page.r.examples-empty-box-and-draft)
   useEffect(() => {
-    if (stage !== 'ask' || mode !== 'create') return
-    writeDraft(me.id, text, chips)
-  }, [me.id, text, chips, stage, mode])
+    if (stage !== 'ask') return
+    writeDraft(draftKey, text, chips)
+  }, [draftKey, text, chips, stage])
 
   useEffect(() => {
     let live = true
@@ -312,7 +318,7 @@ export default function CreateReviewTablePage() {
     setRefused(false)
     setStage('reading')
     const [read, cols] = await Promise.all([startDocumentsFor(sourcesOf(chips)), startColumnsFor(chips, templates, text)])
-    writeDraft(me.id, '', [])
+    writeDraft(draftKey, '', [])
     setBusy(false)
     runFlow(read, cols, '')
   }
@@ -323,6 +329,7 @@ export default function CreateReviewTablePage() {
     if (!said || busy) return
     setBusy(true)
     setStage('reading')
+    writeDraft(draftKey, '', [])
     const answer = await startFromQuestion(said)
     setBusy(false)
     runFlow(
