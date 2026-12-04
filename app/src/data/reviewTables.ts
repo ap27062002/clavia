@@ -391,6 +391,14 @@ async function held<T>(work: () => T): Promise<T> {
   return v
 }
 
+/**
+ * A table the store no longer holds. Every write that reaches one writes nothing
+ * (legal-review-table.delete.r.a-gone-table-refuses-what-an-open-page-sends).
+ */
+function tableIsGone(tableId: string): boolean {
+  return !store.tables.some((t) => t.id === tableId)
+}
+
 /** Make a table. The question-first start page and the Create page are LB-1987. */
 export async function createReviewTable(name: string, sources: ReviewTableSource[] = []): Promise<ReviewTableRecord> {
   return held(() => {
@@ -477,11 +485,15 @@ export async function deleteReviewTable(tableId: string): Promise<boolean> {
     if (at < 0) return false
     store.tables.splice(at, 1)
     store.rows = store.rows.filter((r) => r.tableId !== tableId)
+    store.documents = store.documents.filter((d) => d.tableId !== tableId)
     store.answers = store.answers.filter((a) => a.tableId !== tableId)
     store.comments = store.comments.filter((c) => c.tableId !== tableId)
     store.history = store.history.filter((h) => h.tableId !== tableId)
     store.instructions = store.instructions.filter((i) => i.tableId !== tableId)
     store.columns = store.columns.filter((c) => c.tableId !== tableId)
+    // a reading running or waiting stops and goes with the table
+    // (legal-review-table.delete.r.what-else-goes-with-the-table)
+    store.readings = store.readings.filter((r) => r.tableId !== tableId)
     delete store.chatTurns[tableId]
     delete store.chatCounts[tableId]
     return true
@@ -949,6 +961,7 @@ export async function setAnswer(
   value: string,
 ): Promise<ReviewTableAnswer | null> {
   return held(() => {
+    if (tableIsGone(tableId)) return null
     const found = store.answers.find((a) => a.tableId === tableId && a.rowId === rowId && a.columnId === columnId)
     if (found) {
       // saving a changed answer makes it Verified by the person, removes any flag and ends Needs review
@@ -1101,8 +1114,9 @@ export async function addComment(
   columnId: string,
   body: string,
   authorId = store.meId,
-): Promise<ReviewTableComment> {
+): Promise<ReviewTableComment | null> {
   return held(() => {
+    if (tableIsGone(tableId)) return null
     const c: ReviewTableComment = {
       id: nextId('cmt'),
       tableId,
@@ -1126,8 +1140,9 @@ export async function listInstructions(tableId: string): Promise<ReviewTableInst
   return store.instructions.filter((i) => i.tableId === tableId).map((i) => ({ ...i }))
 }
 
-export async function setInstruction(tableId: string, text: string): Promise<ReviewTableInstruction> {
+export async function setInstruction(tableId: string, text: string): Promise<ReviewTableInstruction | null> {
   return held(() => {
+    if (tableIsGone(tableId)) return null
     const found = store.instructions.find((i) => i.tableId === tableId)
     if (found) {
       found.text = text

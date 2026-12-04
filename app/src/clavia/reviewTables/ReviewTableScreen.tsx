@@ -548,7 +548,9 @@ export default function ReviewTableScreen() {
       return
     }
     if (!checked.value) return
-    void setAnswer(table.id, rowId, columnId, checked.value).then(() => toast.success('Answer changed'))
+    // a save that reaches a deleted table writes nothing, so it says nothing either
+    // (legal-review-table.delete.r.a-gone-table-refuses-what-an-open-page-sends)
+    void setAnswer(table.id, rowId, columnId, checked.value).then((a) => { if (a) toast.success('Answer changed') })
   }
   /** Run again: every answer of the column is read again, its cells saying Generating output… meanwhile. */
   const runColumn = async (columnId: string) => {
@@ -556,10 +558,12 @@ export default function ReviewTableScreen() {
     if (!column) return
     setRunning((r) => [...r, columnId])
     const answers = data.answers.filter((a) => a.columnId === columnId)
-    await Promise.all(answers.map((a) => rerunAnswer(table.id, a.id)))
+    const read = await Promise.all(answers.map((a) => rerunAnswer(table.id, a.id)))
     const t = window.setTimeout(() => setRunning((r) => r.filter((id) => id !== columnId)), 900)
     runTimers.current.push(t)
-    toast.success(`Clavia is reading every document for ${column.name}.`)
+    // a re-run that reaches a deleted table writes nothing, so it says nothing either
+    // (legal-review-table.delete.r.a-gone-table-refuses-what-an-open-page-sends)
+    if (read.some(Boolean)) toast.success(`Clavia is reading every document for ${column.name}.`)
   }
 
   const runUndo = async () => {
@@ -583,7 +587,7 @@ export default function ReviewTableScreen() {
       onClose={() => setCell(null)}
       onVerify={(on) => {
         const a = answerOf(cell.rowId, cell.columnId)
-        if (a) void verifyAnswer(table.id, a.id, on).then(() => toast.success(on ? 'Verified' : 'Not yet verified'))
+        if (a) void verifyAnswer(table.id, a.id, on).then((x) => { if (x) toast.success(on ? 'Verified' : 'Not yet verified') })
       }}
       onFlag={(on) => {
         const a = answerOf(cell.rowId, cell.columnId)
@@ -595,14 +599,15 @@ export default function ReviewTableScreen() {
       }}
       onAccept={() => {
         const a = answerOf(cell.rowId, cell.columnId)
-        if (a?.waiting) void acceptRerun(table.id, a.id, a.waiting.value).then(() => toast.success('Answer updated'))
+        if (a?.waiting) void acceptRerun(table.id, a.id, a.waiting.value).then((x) => { if (x) toast.success('Answer updated') })
       }}
       onReject={() => {
         const a = answerOf(cell.rowId, cell.columnId)
         if (a) void rejectRerun(table.id, a.id)
       }}
       onSave={(value) => {
-        void setAnswer(table.id, cell.rowId, cell.columnId, value).then(() => {
+        void setAnswer(table.id, cell.rowId, cell.columnId, value).then((a) => {
+          if (!a) return
           setEditingCell(null)
           toast.success('Answer changed')
         })
@@ -1000,7 +1005,7 @@ export default function ReviewTableScreen() {
     items.push({
       label: 'Verify all in this column',
       icon: 'use',
-      run: () => void verifyColumn(table.id, columnId).then((n) => say(`${n} answer${n === 1 ? '' : 's'} verified`)),
+      run: () => void verifyColumn(table.id, columnId).then((n) => { if (n) say(`${n} answer${n === 1 ? '' : 's'} verified`) }),
     })
     items.push({ rule: true })
     items.push({ label: 'Sort A to Z', icon: 'sortAZ', run: () => toast.info('Sorting comes with LB-1989.') })

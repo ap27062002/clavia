@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-review-table.delete.r.a-gone-table-refuses-what-an-open-page-sends.lb-1951",
+  "kind": "rule-differs",
+  "book_id": "legal-review-table.delete.r.a-gone-table-refuses-what-an-open-page-sends",
+  "part": "part-10-review-tables",
+  "target_says": "A call that reaches a deleted table changes nothing: If anything reaches a table after it was deleted (a second delete, a save from a page still open, a reading's next answer), then the system shall write nothing and close that page with \"This review table was deleted.\" (legal-review-table.r.losing-access-closes-the-table-with-its-message).",
+  "code_does": "setAnswer writes a new answer for any tableId, deleted or not, and no delete call reaches deleteReviewTable, so a save onto a gone table is written (Atlas LB-1951)",
+  "source": "fe:data/reviewTables.ts \"const found = store.answers.find\"",
+  "severity": "normal",
+  "slice": "slice.legal-review-table-delete-edge",
+  "feature": "feat.review-table-lifecycle.scope.delete",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1951: read on origin/main 217936b40; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1951",
+  "hint": "",
+  "keep_near": ""
+ }
+]
