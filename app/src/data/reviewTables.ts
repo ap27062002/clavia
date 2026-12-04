@@ -488,17 +488,22 @@ export async function archiveReviewTable(tableId: string): Promise<ReviewTableRe
 
 /** Restore an archived table: Active again, everyone's role back. */
 export async function restoreReviewTable(tableId: string): Promise<ReviewTableRecord | null> {
-  return setStatus(tableId, 'active', 'restored the table')
+  return setStatus(tableId, 'active', 'restored the table', 'archived')
 }
 
 async function setStatus(
   tableId: string,
   status: ReviewTableStatus,
   what: string,
+  from?: ReviewTableStatus,
 ): Promise<ReviewTableRecord | null> {
   return held(() => {
     const t = store.tables.find((x) => x.id === tableId)
     if (!t) return null
+    // a restore that arrives for a table that is not Archived changes nothing: no status write,
+    // no Last updated, no history row, and the table is handed back as it is now
+    // (legal-review-table.restore.r.only-an-archived-table-is-restored)
+    if (from && t.status !== from) return { ...t, sources: [...t.sources] }
     t.status = status
     touch(t.id, what)
     return { ...t, sources: [...t.sources] }

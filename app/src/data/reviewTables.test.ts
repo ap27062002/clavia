@@ -7,7 +7,9 @@ import {
   advanceChatReading,
   archiveReviewTable,
   duplicateReviewTable,
+  getReviewTable,
   listColumns,
+  listHistory,
   listReviewTables,
   listRows,
   mayChangeDocuments,
@@ -170,6 +172,18 @@ describe('the writes stay in memory for the session', () => {
     expect((await listReviewTables({ view: 'archived' })).rows.some((r) => r.id === 'rt-northwind')).toBe(true)
     await restoreReviewTable('rt-northwind')
     expect((await listReviewTables({ view: 'active' })).rows.some((r) => r.id === 'rt-northwind')).toBe(true)
+  })
+
+  it('changes nothing on a restore that arrives for an already Active table', async () => {
+    // a restore that lands after the table is Active again: it is not written a second time
+    // (legal-review-table.restore.r.only-an-archived-table-is-restored)
+    const before = await getReviewTable('rt-northwind')
+    const historyBefore = await listHistory('rt-northwind')
+    const restored = await restoreReviewTable('rt-northwind')
+    // the table comes back as it is now, Active
+    expect(restored?.status).toBe('active')
+    expect((await getReviewTable('rt-northwind'))?.lastUpdated).toBe(before?.lastUpdated)
+    expect(await listHistory('rt-northwind')).toHaveLength(historyBefore.length)
   })
 
   it('duplicates an Active table as a copy owned by who duplicated it', async () => {
