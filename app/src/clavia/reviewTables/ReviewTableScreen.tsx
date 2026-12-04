@@ -48,12 +48,15 @@ import {
   addRow,
   addRowsFromRepository,
   assigneeOf,
+  columnNameRefusal,
   editColumn,
   fileKindOf,
   flagAnswer,
   getReviewTableScreen,
   mayChangeDocuments,
   maySeeTable,
+  promptStored,
+  promptText,
   rejectRerun,
   removeColumn,
   removeRow,
@@ -570,6 +573,7 @@ export default function ReviewTableScreen() {
     <CellCard
       row={rows.find((r) => r.id === cell.rowId)!}
       column={data.columns.find((c) => c.id === cell.columnId)!}
+      columns={data.columns}
       options={optionsOf(cell.columnId)}
       answer={answerOf(cell.rowId, cell.columnId)}
       comments={comments.filter((c) => c.rowId === cell.rowId && c.columnId === cell.columnId)}
@@ -776,7 +780,7 @@ export default function ReviewTableScreen() {
                 <span className="lb">Document</span>
               </div>
               {columns.map((c) => (
-                <div className="c" key={c.id} data-col={c.id} title={c.question} tabIndex={0}
+                <div className="c" key={c.id} data-col={c.id} title={promptText(c.question, data.columns)} tabIndex={0}
                   onClick={(e) => { columnMenu.toggle(e); setColumnMenuFor(c.id) }}>
                   <span className="lb">
                     <TypeGlyph type={c.type} />
@@ -944,6 +948,7 @@ export default function ReviewTableScreen() {
         <ColumnCard
           tableId={table.id}
           column={columnCard === 'new' ? null : columnCard}
+          columns={data.columns}
           onClose={() => setColumnCard(null)}
           onSaved={(what) => { setColumnCard(null); say(what) }}
         />
@@ -1041,6 +1046,7 @@ function useCloseOnEscapeOrOutside(el: { current: HTMLElement | null }, onClose:
 function CellCard({
   row,
   column,
+  columns,
   options,
   answer,
   comments,
@@ -1058,6 +1064,9 @@ function CellCard({
 }: {
   row: ReviewTableRow
   column: ReviewTableColumn
+  /** Every column of the table, so a prompt's mention is drawn as the mentioned column's name
+   *  (legal-review-column.r.a-mention-uses-the-same-rows-answer). */
+  columns: ReviewTableColumn[]
   /** The column's options, each a chip in its colour (legal-review-column.f.options). */
   options: ReviewTableOption[]
   answer: ReviewTableAnswer | undefined
@@ -1108,7 +1117,7 @@ function CellCard({
     <aside ref={card} className="rv-side pop on" aria-label="Answer details">
       <div className="cp-h">
         <span className="cp-ti"><TypeGlyph type={type} /></span>
-        <b title={column.question}>{column.name}</b>
+        <b title={promptText(column.question, columns)}>{column.name}</b>
         {needsReview(answer) && <i className="cp-hd" role="img" aria-label={answer?.waiting ? 'New reading' : 'Needs review'} title={answer?.waiting ? 'New reading' : 'Needs review'} />}
         <span className="sp" />
         {status !== 'not-run' && mayReview && (
@@ -1234,21 +1243,26 @@ function CellCard({
 function ColumnCard({
   tableId,
   column,
+  columns,
   onClose,
   onSaved,
 }: {
   tableId: string
   column: ReviewTableColumn | null
+  /** Every column of the table, so a taken name is caught and a mention names its column. */
+  columns: ReviewTableColumn[]
   onClose: () => void
   onSaved: (what: string) => void
 }) {
   const [name, setName] = useState(column?.name ?? '')
-  const [question, setQuestion] = useState(column?.question ?? '')
+  const [question, setQuestion] = useState(() => (column ? promptText(column.question, columns) : ''))
   const [type, setType] = useState<AnswerType>(column?.type ?? 'text')
   const [options, setOptions] = useState<ReviewTableOption[]>([])
   const [typeMenu, setTypeMenu] = useState(false)
+  const [nameError, setNameError] = useState('')
   const canSave = !!question.trim()
   const card = useRef<HTMLElement>(null)
+  const nameField = useRef<HTMLInputElement>(null)
   // Escape closes the answer-type list first, then the card; a press outside closes the card
   // (legal-review-table.r.escape-closes-the-topmost-first)
   useCloseOnEscapeOrOutside(card, onClose, () => {
@@ -1258,13 +1272,38 @@ function ColumnCard({
   })
 
   const addOption = () => setOptions((o) => [...o, { value: '', colour: nextOptionColour(o.map((x) => x.colour)) }])
+  /** Keep the card open with the name as typed, the caret on it, and say why the name is refused
+   *  (legal-review-column.add.t.name-taken). */
+  const refuseName = (message: string) => {
+    setNameError(message)
+    const field = nameField.current
+    field?.focus()
+    field?.setSelectionRange(field.value.length, field.value.length)
+  }
   const save = async () => {
     if (!canSave) return
+    const typed = name.trim()
+    const stored = promptStored(question.trim(), columns)
     if (column) {
-      await editColumn(tableId, column.id, { name: name.trim() || question.trim().slice(0, 40), question: question.trim(), type })
-      onSaved('Column saved. Clavia is reading it again.')
+      // a name the table already has saves no rename and keeps the old one
+      // (legal-review-column.rename.r.a-taken-or-empty-name); a cleared name keeps the old one too
+      const reread = stored !== column.question || type !== column.type
+      const saved = await editColumn(tableId, column.id, { name: typed || column.name, question: stored, type })
+      if (saved?.nameRefusal) {
+        refuseName(saved.nameRefusal)
+        return
+      }
+      setNameError('')
+      onSaved(reread ? 'Column saved. Clavia is reading it again.' : 'Column saved')
     } else {
-      await addColumn(tableId, name.trim() || question.trim().slice(0, 40), question.trim(), type)
+      // the same check on the way in (legal-review-column.add.r.a-name-already-in-the-table-is-refused)
+      const refusal = typed ? columnNameRefusal(columns, typed) : undefined
+      if (refusal) {
+        refuseName(refusal)
+        return
+      }
+      setNameError('')
+      await addColumn(tableId, typed || stored.slice(0, 40), stored, type)
       onSaved('Column added. Clavia is reading every document.')
     }
   }
@@ -1276,7 +1315,17 @@ function ColumnCard({
         <button type="button" className="cf2-x" aria-label="Close" onClick={onClose}>{P(IC.x)}</button>
       </div>
       <label className="cf2-l">Column name</label>
-      <input className="cf2-in" value={name} placeholder="Name" aria-label="Column name" spellCheck={false} onChange={(e) => setName(e.target.value)} />
+      <input
+        className="cf2-in"
+        ref={nameField}
+        value={name}
+        placeholder="Name"
+        aria-label="Column name"
+        aria-invalid={!!nameError}
+        spellCheck={false}
+        onChange={(e) => { setName(e.target.value); setNameError('') }}
+      />
+      {nameError && <p className="cf2-err" role="alert">{nameError}</p>}
       <label className="cf2-l">Answer type</label>
       <button type="button" className="cf2-fmt" aria-haspopup="listbox" aria-expanded={typeMenu} onClick={() => setTypeMenu((m) => !m)}>
         <TypeGlyph type={type} />

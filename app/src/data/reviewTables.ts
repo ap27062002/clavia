@@ -812,15 +812,78 @@ export async function addColumn(
   })
 }
 
+/** A column's name as names compare: without capitals, without spaces at either end, doubled spaces inside as one. */
+export function columnNameKey(name: string): string {
+  return name.trim().replace(/\s+/g, ' ').toLowerCase()
+}
+
+/** The other column of the table that already has this name, or nothing (legal-review-column.add.r.a-name-already-in-the-table-is-refused). */
+export function columnNameTaken(
+  columns: ReviewTableColumn[],
+  name: string,
+  exceptId?: string,
+): ReviewTableColumn | undefined {
+  const key = columnNameKey(name)
+  return columns.find((c) => c.id !== exceptId && columnNameKey(c.name) === key)
+}
+
+/**
+ * The words a name the table already has is refused with, or nothing when the name is free
+ * (legal-review-column.add.t.name-taken) — the one place the rule's comparison and its words live.
+ */
+export function columnNameRefusal(
+  columns: ReviewTableColumn[],
+  name: string,
+  exceptId?: string,
+): string | undefined {
+  const taken = columnNameTaken(columns, name, exceptId)
+  return taken ? `${name.trim()} is already a column in this table. Give this one another name.` : undefined
+}
+
+/**
+ * A prompt as the screen shows it: each `@<column id>` mention drawn as that column's name now, so a
+ * rename renames every mention at once (legal-review-column.rename.r.renaming-renames-the-mention).
+ */
+export function promptText(question: string, columns: ReviewTableColumn[]): string {
+  return question.replace(/@([A-Za-z0-9-]+)/g, (whole, id: string) => {
+    const column = columns.find((c) => c.id === id)
+    return column ? `@${column.name}` : whole
+  })
+}
+
+/** The reverse of promptText: a shown `@<name>` is stored again as the mention it is, `@<column id>`. */
+export function promptStored(shown: string, columns: ReviewTableColumn[]): string {
+  let out = shown
+  for (const c of [...columns].sort((a, b) => b.name.length - a.name.length)) {
+    const name = c.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    out = out.replace(new RegExp(`@${name}(?![\\w-])`, 'g'), `@${c.id}`)
+  }
+  return out
+}
+
+/**
+ * Change a column's name, question or answer type. A name another column of the table already has, or a
+ * name left empty, saves no rename and keeps the old name (legal-review-column.rename.r.a-taken-or-empty-name).
+ * A refused rename comes back as the unchanged column carrying `nameRefusal`, the words to show
+ * (legal-review-column.add.t.name-taken), so a caller can tell a refusal from a save.
+ */
 export async function editColumn(
   tableId: string,
   columnId: string,
   patch: Partial<Pick<ReviewTableColumn, 'name' | 'question' | 'type'>>,
-): Promise<ReviewTableColumn | null> {
+): Promise<(ReviewTableColumn & { nameRefusal?: string }) | null> {
   return held(() => {
-    const c = store.columns.find((x) => x.tableId === tableId && x.id === columnId)
+    const ofTable = store.columns.filter((x) => x.tableId === tableId)
+    const c = ofTable.find((x) => x.id === columnId)
     if (!c) return null
-    Object.assign(c, patch)
+    let next = patch
+    if (patch.name !== undefined) {
+      const name = patch.name.trim() || c.name
+      const refusal = columnNameRefusal(ofTable, name, columnId)
+      if (refusal) return { ...c, nameRefusal: refusal }
+      next = { ...patch, name }
+    }
+    Object.assign(c, next)
     touch(tableId, 'edited a column')
     return { ...c }
   })

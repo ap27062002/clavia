@@ -307,3 +307,106 @@ describe('the table screen (LB-1988)', () => {
     expect(reviewTablesStore().rows.length).toBe(before - 1)
   })
 })
+
+describe('a column renamed to a taken or empty name (LB-1845)', () => {
+  const nameField = () => host.querySelector<HTMLInputElement>('.ced.cf2 .cf2-in')!
+
+  /** React reads a change through its own value tracker, so the field is set the way a person's typing is. */
+  const typeName = async (value: string) => {
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+    const field = nameField()
+    await act(async () => {
+      setValue.call(field, value)
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await settle()
+  }
+
+  const openEdit = async (name: string) => {
+    await click(columnHead(name))
+    await click([...document.body.querySelectorAll<HTMLElement>('.menu [role="menuitem"]')].find((b) => b.textContent === 'Edit question')!)
+  }
+
+  const save = async () => {
+    await click([...host.querySelectorAll<HTMLElement>('.ced.cf2 .cf button')].find((b) => b.textContent === 'Save')!)
+  }
+
+  it('keeps the card open with the typed name and says the name is taken', async () => {
+    await openEdit('Renewal date')
+    await typeName('  our SIDE ')
+    await save()
+    // legal-review-column.add.t.name-taken
+    const err = host.querySelector('.ced.cf2 .cf2-err')
+    expect(err?.textContent).toBe('our SIDE is already a column in this table. Give this one another name.')
+    expect(host.querySelector('.ced.cf2')).toBeTruthy()
+    expect(nameField().value).toBe('  our SIDE ')
+    // the caret sits at the end of the typed name, so the next letter goes there
+    expect(document.activeElement).toBe(nameField())
+    expect(nameField().selectionStart).toBe(nameField().value.length)
+    expect(reviewTablesStore().columns.find((c) => c.name === 'Renewal date')).toBeTruthy()
+  })
+
+  it('refuses the same taken name on Add, and adds nothing', async () => {
+    const add = [...host.querySelectorAll<HTMLElement>('.rv-bar button')].find((b) => b.textContent?.includes('Add columns'))!
+    await click(add)
+    await click([...document.body.querySelectorAll<HTMLElement>('.rv-ac-hm [role="menuitem"]')].find((b) => b.textContent === 'Manually')!)
+    await typeName('Governing law')
+    const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!
+    const prompt = host.querySelector<HTMLTextAreaElement>('.ced.cf2 .cf2-pb textarea')!
+    await act(async () => {
+      setValue.call(prompt, 'Which law applies?')
+      prompt.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await settle()
+    const before = reviewTablesStore().columns.length
+    await click([...host.querySelectorAll<HTMLElement>('.ced.cf2 .cf button')].find((b) => b.textContent === 'Add')!)
+    // legal-review-column.add.r.a-name-already-in-the-table-is-refused
+    expect(host.querySelector('.ced.cf2 .cf2-err')?.textContent).toBe('Governing law is already a column in this table. Give this one another name.')
+    expect(reviewTablesStore().columns.length).toBe(before)
+  })
+
+  it('saves no rename when the name is cleared, and keeps the old name', async () => {
+    await openEdit('Renewal date')
+    await typeName('')
+    await save()
+    expect(host.querySelector('.ced.cf2')).toBeNull()
+    expect(reviewTablesStore().columns.find((c) => c.name === 'Renewal date')).toBeTruthy()
+  })
+
+  it('shows a prompt\u2019s mention as the column name in the cell card too, not its stored id', async () => {
+    const { editColumn } = await import('@/data/reviewTables')
+    const columns = reviewTablesStore().columns
+    const renewal = columns.find((c) => c.name === 'Renewal date')!
+    const auto = columns.find((c) => c.name === 'Auto-renewal')!
+    await act(async () => {
+      await editColumn('rt-northwind', auto.id, { question: `The last day to give notice: @${renewal.id} minus 30 days.` })
+    })
+    await settle()
+    // legal-review-column.r.a-mention-uses-the-same-rows-answer: the one prompt reads the same on both surfaces
+    expect(columnHead('Auto-renewal')?.getAttribute('title')).toBe('The last day to give notice: @Renewal date minus 30 days.')
+    const cell = cells().find((c) => c.textContent?.includes('Yes \u00b7 60 days'))
+    await clickCell(cell ?? cells()[0]!)
+    const title = host.querySelector<HTMLElement>('.rv-side.pop .cp-h b')?.getAttribute('title')
+    expect(title).toBe('The last day to give notice: @Renewal date minus 30 days.')
+    expect(title).not.toContain(`@${renewal.id}`)
+  })
+
+  it('shows a renamed column at once in its header and in a prompt that mentions it', async () => {
+    await openEdit('Renewal date')
+    await typeName('End date')
+    await save()
+    expect(columnHead('End date')).toBeTruthy()
+    expect(columnHead('Renewal date')).toBeUndefined()
+
+    // a prompt that mentions it draws the new name, and the mention still holds the column
+    const { editColumn } = await import('@/data/reviewTables')
+    const columns = reviewTablesStore().columns
+    const renewal = columns.find((c) => c.name === 'End date')!
+    const notice = columns.find((c) => c.name === 'Auto-renewal')!
+    await act(async () => {
+      await editColumn('rt-northwind', notice.id, { question: `Notice: @${renewal.id} minus 30 days.` })
+    })
+    await settle()
+    expect(columnHead('Auto-renewal')?.getAttribute('title')).toBe('Notice: @End date minus 30 days.')
+  })
+})
