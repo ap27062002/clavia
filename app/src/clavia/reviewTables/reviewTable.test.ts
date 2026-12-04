@@ -14,6 +14,7 @@ import {
   rowInCount,
   nextOptionColour,
   parseDate,
+  repositoryAddWords,
   tableStats,
   verifiedPercent,
 } from './reviewTable'
@@ -184,5 +185,28 @@ describe('a footer count pressed as a filter (feat.review-table-filters.scope.ap
     expect(inCount(answer({ flagged: true }), 'flag')).toBe(true)
     expect(inCount(answer({ flagged: true }), 'ok')).toBe(false)
     expect(inCount(undefined, 'nr')).toBe(false)
+  })
+})
+
+describe('what an Add from Repository says (LB-1825)', () => {
+  // legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out and
+  // legal-review-row.add-as-rows.t.added-n-documents
+  it('says how many were added, and nothing about being left out, when none was', () => {
+    expect(repositoryAddWords(2, 0)).toBe('2 documents added. Clavia is reading every column.')
+    expect(repositoryAddWords(1, 0)).toBe('1 document added. Clavia is reading every column.')
+  })
+
+  it('says how many were left out beside the ones added', () => {
+    expect(repositoryAddWords(2, 1)).toBe('2 documents added. Clavia is reading every column. 1 document was left out.')
+    expect(repositoryAddWords(1, 3)).toBe('1 document added. Clavia is reading every column. 3 documents were left out.')
+  })
+
+  it('says only the left-out count when none could be added', () => {
+    expect(repositoryAddWords(0, 1)).toBe('1 document was left out.')
+    expect(repositoryAddWords(0, 2)).toBe('2 documents were left out.')
+  })
+
+  it('says nothing at all when nothing was added and none was left out', () => {
+    expect(repositoryAddWords(0, 0)).toBe('')
   })
 })

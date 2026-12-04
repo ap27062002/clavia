@@ -559,28 +559,42 @@ export async function addRow(
   })
 }
 
+/** What an add from the Repository made, and how many of the ticked documents it had to leave out. */
+export interface RepositoryAdd {
+  added: number
+  /** Ticked documents the Repository no longer holds (or the person may no longer open), left out of the add. */
+  leftOut: number
+}
+
 /**
  * Add documents from the Repository: each ticked document becomes one row at the end, read for every
- * column (legal-review-row.add-from-the-repository, legal-review-row.add-as-rows).
+ * column (legal-review-row.add-from-the-repository, legal-review-row.add-as-rows). A ticked document the
+ * Repository no longer holds is refused on the server, the others are added, and it is counted so the
+ * person can be told how many were left out
+ * (legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out).
  */
-export async function addRowsFromRepository(tableId: string, docIds: string[]): Promise<number> {
+export async function addRowsFromRepository(tableId: string, docIds: string[]): Promise<RepositoryAdd> {
   return held(() => {
     const t = store.tables.find((x) => x.id === tableId)
-    if (!t) return 0
+    if (!t) return { added: 0, leftOut: 0 }
     let added = 0
+    let leftOut = 0
     for (const id of docIds) {
       const doc = SAMPLE_REPOSITORY_DOCUMENTS.find((d) => d.id === id)
-      if (!doc) continue
+      if (!doc) {
+        leftOut += 1
+        continue
+      }
       const row: ReviewTableRow = { id: nextId('row'), tableId, documentId: nextId('doc') }
       store.documents.push({ id: row.documentId, tableId, name: doc.name, source: 'Repository' })
       store.rows.push(row)
       added += 1
     }
-    if (!added) return 0
+    if (!added) return { added, leftOut }
     if (!t.sources.includes('Repository')) t.sources.push('Repository')
     t.documents = store.rows.filter((r) => r.tableId === tableId).length
     touch(tableId, 'added a document')
-    return added
+    return { added, leftOut }
   })
 }
 

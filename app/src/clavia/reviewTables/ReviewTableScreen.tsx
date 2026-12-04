@@ -32,6 +32,7 @@ import {
   inCount,
   nextOptionColour,
   needsReview,
+  repositoryAddWords,
   rowInCount,
   tableStats,
   verifiedPercent,
@@ -597,8 +598,11 @@ export default function ReviewTableScreen() {
   /** Documents ticked in Add from Repository become rows at the end (legal-review-row.add-from-the-repository). */
   const addFromRepository = async (ids: string[]) => {
     setPicker(false)
-    const added = await addRowsFromRepository(table.id, ids)
-    if (added) say(`${added} document${added === 1 ? '' : 's'} added. Clavia is reading every column.`)
+    // a ticked document gone before the add is left out, the others are added, and the person is told how
+    // many were left out (legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out)
+    const { added, leftOut } = await addRowsFromRepository(table.id, ids)
+    const what = repositoryAddWords(added, leftOut)
+    if (what) say(what)
   }
 
   /**
@@ -2076,7 +2080,9 @@ function RepositoryAddDialog({
               ))}
             </div>
             {rows.length === 0 && (
-              <div className="rk-none">{docs.length ? 'No documents match.' : 'The Repository holds no documents yet.'}</div>
+              // the filters' own words (legal-review-row.add-from-the-repository.r.picker-empty-no-documents-match);
+              // "while no Repository document matches" covers a Repository that holds nothing too
+              <div className="rk-none">No documents match these filters. Clear a filter to see more.</div>
             )}
             {rows.map((d) => (
               <div key={d.id} className="rk-row" role="option" aria-selected={selected.has(d.id)} onClick={() => toggle(d.id)}>
@@ -2096,7 +2102,9 @@ function RepositoryAddDialog({
             <span className="rpk-count">{count} selected</span>
             <span className="sp" />
             <button type="button" className="rv-btn bd" onClick={close}>Cancel</button>
-            <button type="button" className={`rv-btn dark${count && !overLimit ? '' : ' off'}`} disabled={!count || overLimit} onClick={() => onAdd([...selected])}>
+            {/* off with nothing ticked, when the table would go over 10,000 (screen.review-repository-picker.add),
+                and while nothing matches the filters (legal-review-row.add-from-the-repository.r.picker-empty-no-documents-match) */}
+            <button type="button" className={`rv-btn dark${count && !overLimit && rows.length ? '' : ' off'}`} disabled={!count || overLimit || rows.length === 0} onClick={() => onAdd([...selected])}>
               Add {count} row{count === 1 ? '' : 's'}
             </button>
           </div>

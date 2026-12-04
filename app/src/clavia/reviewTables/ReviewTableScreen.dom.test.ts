@@ -374,6 +374,36 @@ describe('the table screen (LB-1988)', () => {
   })
 })
 
+describe('the Add from Repository picker (LB-1825)', () => {
+  const openPicker = async () => {
+    // the host is the app root the dialogs portal into, as the app has it (ClaviaDialog: the
+    // first .cv-app, else the body) — without it the picker lands inside the closing menu
+    host.className = 'cv-app'
+    await click([...host.querySelectorAll<HTMLElement>('.rv-bar button')].find((b) => b.textContent?.includes('Add files')))
+    await click([...document.querySelectorAll<HTMLElement>('.rv-ac-hm .rv-mrow')].find((b) => b.textContent === 'Add from Repository'))
+  }
+  const searchBox = () => document.querySelector<HTMLInputElement>('input[aria-label="Search documents"]')
+  const pickerRows = () => [...document.querySelectorAll<HTMLElement>('.rpk .rk-row:not(.h)')]
+  const addButton = () => document.querySelector<HTMLButtonElement>('.rpk-f button.rv-btn.dark')
+
+  it('shows the filters\u2019 own words and keeps Add N rows off when nothing matches (legal-review-row.add-from-the-repository.r.picker-empty-no-documents-match)', async () => {
+    await openPicker()
+    await click(pickerRows()[0])
+    expect(addButton()?.textContent).toContain('Add 1 row')
+    await act(async () => {
+      const box = searchBox()!
+      // React reads a change through its own value tracker, as the other field tests here do
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(box, 'zzz-no-such-document')
+      box.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await settle()
+    expect(pickerRows()).toHaveLength(0)
+    expect(document.querySelector('.rpk .rk-none')?.textContent).toBe('No documents match these filters. Clear a filter to see more.')
+    expect(addButton()?.disabled).toBe(true)
+    expect(addButton()?.className).toContain('off')
+  })
+})
+
 describe('a column renamed to a taken or empty name (LB-1845)', () => {
   const nameField = () => host.querySelector<HTMLInputElement>('.ced.cf2 .cf2-in')!
 

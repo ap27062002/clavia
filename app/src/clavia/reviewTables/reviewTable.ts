@@ -233,3 +233,15 @@ export function gridTemplate(columns: ReviewTableColumn[], widths: Record<string
 export function documentNameOf(documentId: string, documents: { id: string; name: string }[]): string {
   return documents.find((d) => d.id === documentId)?.name ?? ''
 }
+
+/**
+ * What an Add from Repository says afterwards: how many documents became rows, and — a ticked
+ * document the Repository no longer holds — how many were left out
+ * (legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out,
+ * legal-review-row.add-as-rows.t.added-n-documents). Nothing said means nothing happened.
+ */
+export function repositoryAddWords(added: number, leftOut: number): string {
+  const addedWords = added ? `${added} document${added === 1 ? '' : 's'} added. Clavia is reading every column.` : ''
+  const leftWords = leftOut ? `${leftOut} document${leftOut === 1 ? ' was' : 's were'} left out.` : ''
+  return [addedWords, leftWords].filter(Boolean).join(' ')
+}

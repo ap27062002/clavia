@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-review-row.add-from-the-repository.r.picker-empty-no-documents-match.lb-1825",
+  "kind": "rule-differs",
+  "book_id": "legal-review-row.add-from-the-repository.r.picker-empty-no-documents-match",
+  "part": "part-10-review-tables",
+  "target_says": "The picker says when nothing matches: While no Repository document matches the picker's filters, the system shall show \"No documents match these filters. Clear a filter to see more.\" with Add N rows off.",
+  "code_does": "the Add from Repository picker's empty list draws 'No documents match.' instead of the rule's 'No documents match these filters. Clear a filter to see more.' (Atlas LB-1825)",
+  "source": "fe:clavia/reviewTables/ReviewTableScreen.tsx \"No documents match.\"",
+  "severity": "normal",
+  "slice": "slice.legal-review-row-add-from-the-repository-edge",
+  "feature": "feat.review-table-documents.scope.pickers",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1825: read on origin/main e8ee59898; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1825",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out.lb-1825",
+  "kind": "rule-differs",
+  "book_id": "legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out",
+  "part": "part-10-review-tables",
+  "target_says": "A document gone before the add is left out: If a ticked Repository document is deleted, or the person may no longer open it, by the time Add N rows is pressed, then the system shall refuse it on the server, add the others, and say how many were left out.",
+  "code_does": "addRowsFromRepository skips a ticked document that is not found (if (!doc) continue) and returns only the count added, so a document gone before Add N rows is pressed is silently left out and the person is never told how many (Atlas LB-1825)",
+  "source": "fe:data/reviewTables.ts \"if (!doc) continue\"",
+  "severity": "normal",
+  "slice": "slice.legal-review-row-add-from-the-repository-edge",
+  "feature": "feat.review-table-documents.scope.pickers",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1825: read on origin/main e8ee59898; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1825",
+  "hint": "",
+  "keep_near": ""
+ }
+]

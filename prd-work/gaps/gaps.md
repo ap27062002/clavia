@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**898 confirmed, 0 still to check, 713 dropped.**
+**900 confirmed, 0 still to check, 713 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 3 |
 | privacy | 17 |
 | part-way | 1 |
-| normal | 877 |
+| normal | 879 |
 
 | kind | rows |
 |---|---|
 | missing-action | 283 |
 | marked-not-built | 15 |
 | missing-screen-control | 63 |
-| rule-differs | 487 |
+| rule-differs | 489 |
 | privacy | 2 |
 | access | 28 |
 | stale-code | 9 |
@@ -395,6 +395,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-request-signing | 2 |
 | slice.legal-request-start-channel-agent | 1 |
 | slice.legal-request-working-card-every-wait | 7 |
+| slice.legal-review-row-add-from-the-repository-edge | 2 |
 | slice.legal-review-table-delete-edge | 1 |
 | slice.legal-template-archive | 3 |
 | slice.legal-template-clone | 3 |
@@ -559,7 +560,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | conventions | 3 |
 | part-1-chat | 175 |
-| part-10-review-tables | 28 |
+| part-10-review-tables | 30 |
 | part-2-playbooks | 104 |
 | part-3-templates | 172 |
 | part-4-requests | 226 |
@@ -604,7 +605,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (877)
+## Confirmed: normal (879)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -807,6 +808,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-review-chat.send-from-the-create-page.r.the-create-page-refuses-other-types.lb-1987 | rule-differs | legal-review-chat.send-from-the-create-page.r.the-create-page-refuses-other-types | The Create page refuses a file that is not PDF, DOC or DOCX: If a person adds a file that is not PDF, DOC or DOCX to the Create page's ask box (from its + menu, Upload files, SharePoint or Google Drive, or by dragging it onto the box), then the system shall refuse that file before it is uploaded, show no chip for it and say legal-review-row.add-from-the-computer.t.only-pdf-doc-and-docx; the PDF, DOC and DOCX files of the same pick or drop are added as chips. | no Create page exists: no route, no back link, no heading New review table, no ask box, no chips and no + menu, and nothing refuses a file that is not PDF, DOC or DOCX (Atlas LB-1987) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "Start from a template opens the Create page with LB-1987." | slice.lb-1987-create-new-review-table-page |
 | rule-differs:legal-review-column.add.lb-1988 | rule-differs | legal-review-column.add | the book row legal-review-column.add | the table screen review/0, its cells, column card and Add columns dialog do not exist; its row menu, delete dialog and Edit question only toast a placeholder (Atlas LB-1988) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "the table itself" | slice.lb-1988-review-table-cells-and-columns |
 | rule-differs:legal-review-column.remove.lb-1988 | rule-differs | legal-review-column.remove | the book row legal-review-column.remove | the table screen review/0, its cells, column card and Add columns dialog do not exist; its row menu, delete dialog and Edit question only toast a placeholder (Atlas LB-1988) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "the table itself" | slice.lb-1988-review-table-cells-and-columns |
+| rule-differs:legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out.lb-1825 | rule-differs | legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out | A document gone before the add is left out: If a ticked Repository document is deleted, or the person may no longer open it, by the time Add N rows is pressed, then the system shall refuse it on the server, add the others, and say how many were left out. | addRowsFromRepository skips a ticked document that is not found (if (!doc) continue) and returns only the count added, so a document gone before Add N rows is pressed is silently left out and the person is never told how many (Atlas LB-1825) | fe:data/reviewTables.ts "if (!doc) continue" | slice.legal-review-row-add-from-the-repository-edge |
+| rule-differs:legal-review-row.add-from-the-repository.r.picker-empty-no-documents-match.lb-1825 | rule-differs | legal-review-row.add-from-the-repository.r.picker-empty-no-documents-match | The picker says when nothing matches: While no Repository document matches the picker's filters, the system shall show "No documents match these filters. Clear a filter to see more." with Add N rows off. | the Add from Repository picker's empty list draws 'No documents match.' instead of the rule's 'No documents match these filters. Clear a filter to see more.' (Atlas LB-1825) | fe:clavia/reviewTables/ReviewTableScreen.tsx "No documents match." | slice.legal-review-row-add-from-the-repository-edge |
 | rule-differs:legal-review-row.remove.lb-1988 | rule-differs | legal-review-row.remove | the book row legal-review-row.remove | the table screen review/0, its cells, column card and Add columns dialog do not exist; its row menu, delete dialog and Edit question only toast a placeholder (Atlas LB-1988) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "the table itself" | slice.lb-1988-review-table-cells-and-columns |
 | rule-differs:legal-review-table.delete.r.a-gone-table-refuses-what-an-open-page-sends.lb-1951 | rule-differs | legal-review-table.delete.r.a-gone-table-refuses-what-an-open-page-sends | A call that reaches a deleted table changes nothing: If anything reaches a table after it was deleted (a second delete, a save from a page still open, a reading's next answer), then the system shall write nothing and close that page with "This review table was deleted." (legal-review-table.r.losing-access-closes-the-table-with-its-message). | setAnswer writes a new answer for any tableId, deleted or not, and no delete call reaches deleteReviewTable, so a save onto a gone table is written (Atlas LB-1951) | fe:data/reviewTables.ts "const found = store.answers.find" | slice.legal-review-table-delete-edge |
 | rule-differs:legal-review-table.r.for-the-legal-team-only.lb-1986 | rule-differs | legal-review-table.r.for-the-legal-team-only | Review tables are for the Legal team only: The system shall show Review Tables, in the navigation after the Repository, its list and every table only to people on the Legal side (Legal Admin, Legal Senior, Legal Junior), and to no Non-legal person. | no Review Tables rail item, no /review-tables route and no list page exist: app/src/clavia/railNav.ts ALL_NAV goes Repository, Agents, Contracts, Projects, and app/src/App.tsx has no /review-tables route (Atlas LB-1986) | fe:clavia/railNav.ts "{ to: '/repository', label: 'Repository', icon: 'vault', legalOnly: true }" | slice.lb-1986-review-tables-list-foundation |
