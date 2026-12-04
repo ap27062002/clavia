@@ -144,6 +144,24 @@ describe('the table screen (LB-1988)', () => {
     expect(reviewTablesStore().answers.find((a) => a.id === waiting.id)?.waiting).toBeUndefined()
   })
 
+  it('Rejects a waiting re-run reading with no message, and History reads kept <old> over the re-run <new>', async () => {
+    // legal-review-answer.reject-rerun.r.no-message-after-a-reject, .t.history-kept
+    const waiting = reviewTablesStore().answers.find((a) => a.waiting)!
+    const cell = [...host.querySelectorAll<HTMLElement>('.rt .c.cell')].find((c) => c.textContent?.includes('Yes · 30 days'))
+    await clickCell(cell ?? cells()[0]!)
+    const reject = [...host.querySelectorAll<HTMLElement>('.rv-side.pop .altbox button')].find((b) => b.textContent === 'Reject')
+    await click(reject)
+
+    const answer = reviewTablesStore().answers.find((a) => a.id === waiting.id)!
+    expect(answer.waiting).toBeUndefined()
+    expect(answer.value).toBe('Yes · 30 days’ notice')
+    expect(host.querySelector('.rv-toast')).toBeNull()
+    const newest = reviewTablesStore().history.filter((h) => h.tableId === 'rt-northwind').at(-1)
+    expect(newest?.what).toBe('kept Yes · 30 days’ notice over the re-run No')
+    await click(host.querySelector<HTMLElement>('.rv-side.pop [aria-label="History"]'))
+    expect(text()).toContain('kept Yes · 30 days’ notice over the re-run No')
+  })
+
   it('opens the column menu in the book\u2019s order, with no Move left or Move right', async () => {
     await click(columnHead('Our side'))
     const items = [...document.body.querySelectorAll<HTMLElement>('.menu [role="menuitem"]')].map((b) => b.textContent)

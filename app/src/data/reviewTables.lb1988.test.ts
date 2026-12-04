@@ -14,6 +14,7 @@ import {
   getReviewTableScreen,
   listAnswers,
   listColumns,
+  listHistory,
   listRows,
   rejectRerun,
   removeColumn,
@@ -87,6 +88,14 @@ describe('a re-run waits for Accept or Reject (LB-1988)', () => {
     expect(after?.value).toBe('Buyer')
     expect(after?.verified).toBe(true)
     expect(after?.waiting).toBeUndefined()
+  })
+
+  it("History's newest line for a Reject reads kept <old> over the re-run <new>", async () => {
+    // legal-review-answer.reject-rerun.t.history-kept
+    await rerunAnswer('rt-northwind', 'ans-1')
+    await rejectRerun('rt-northwind', 'ans-1')
+    const newest = (await listHistory('rt-northwind')).at(-1)
+    expect(newest?.what).toBe('kept Buyer over the re-run 1 Apr 2027')
   })
 })
 

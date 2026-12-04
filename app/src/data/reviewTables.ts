@@ -876,8 +876,11 @@ export async function rejectRerun(tableId: string, answerId: string): Promise<Re
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
+    // History's line reads the book's words: kept <old> over the re-run <new>
+    // (legal-review-answer.reject-rerun.t.history-kept)
+    const what = a.waiting ? `kept ${a.value} over the re-run ${a.waiting.value}` : 'rejected a new reading'
     a.waiting = undefined
-    touch(tableId, 'rejected a new reading')
+    touch(tableId, what)
     return { ...a }
   })
 }
