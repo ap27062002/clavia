@@ -1,0 +1,721 @@
+[
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_OPEN",
+    "id": "e_6b115b240b6290789570259c",
+    "automationId": "6b1139e528436a28f768196f",
+    "overridable": [
+      "tableId"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_ROW_INDEX",
+    "id": "e_6b115b250b6290789570259f",
+    "automationId": "6b113a50537a650a2371084a",
+    "overridable": [
+      "tableId",
+      "offset",
+      "limit",
+      "rowIds"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_ANSWERS",
+    "id": "e_6b115b250b629078957025a2",
+    "automationId": "6b113a7d537a650a2371236f",
+    "overridable": [
+      "tableId",
+      "rowIds",
+      "columnIds"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_COLUMN_SLICE",
+    "id": "e_6b115b260b629078957025a8",
+    "automationId": "6b113b29537a650a2371858d",
+    "overridable": [
+      "tableId",
+      "columnId",
+      "cursor",
+      "limit"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_CELL",
+    "id": "e_6b115b260b629078957025b0",
+    "automationId": "6b113b6c537a650a2371934e",
+    "overridable": [
+      "tableId",
+      "rowId",
+      "columnId"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_LIST",
+    "id": "e_6b115b260b629078957025b3",
+    "automationId": "6b113bb0537a650a23719c0d",
+    "overridable": [
+      "view",
+      "ownerIds",
+      "search",
+      "lastUpdated",
+      "lastUpdatedFrom",
+      "lastUpdatedTo",
+      "sort"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_EDIT_ANSWER",
+    "id": "e_6b115b270b629078957025cc",
+    "automationId": "6b11382128436a28f7678886",
+    "overridable": [
+      "tableId",
+      "rowId",
+      "columnId",
+      "value",
+      "emptyKind"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_SAVE_VIEW",
+    "id": "e_6b115b270b629078957025cf",
+    "automationId": "6b1138d5537a650a237013bd",
+    "overridable": [
+      "tableId",
+      "view"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_SET_REVIEW",
+    "id": "e_6b115b280b629078957025d2",
+    "automationId": "6b113917537a650a2370224b",
+    "overridable": [
+      "tableId",
+      "cells",
+      "act"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_VERIFY_COLUMN",
+    "id": "e_6b115b280b629078957025d7",
+    "automationId": "6b1139f4537a650a2370bf39",
+    "overridable": [
+      "tableId",
+      "columnId",
+      "rowIds"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_CHOOSE_READING",
+    "id": "e_6b115b280b629078957025da",
+    "automationId": "6b113a39537a650a2370fb4e",
+    "overridable": [
+      "tableId",
+      "rowId",
+      "columnId",
+      "act",
+      "useTwo",
+      "restore",
+      "restoreAt"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_UNDO",
+    "id": "e_6b115b290b629078957025de",
+    "automationId": "6b11396f28436a28f767c07a",
+    "overridable": [
+      "tableId",
+      "undoToken"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_ADD_DOCUMENTS",
+    "id": "e_6b115b290b629078957025f8",
+    "automationId": "6b113ad0537a650a23715833",
+    "overridable": [
+      "tableId",
+      "files"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_REMOVE_ROWS",
+    "id": "e_6b115b2a0b629078957025fb",
+    "automationId": "6b113b52537a650a23718d11",
+    "overridable": [
+      "tableId",
+      "rowIds"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_ASSIGN",
+    "id": "e_6b115b2a0b629078957025fe",
+    "automationId": "6b113bf628436a28f7690dd9",
+    "overridable": [
+      "tableId",
+      "rowIds",
+      "personId",
+      "keepAssigned"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_ADD_COLUMNS",
+    "id": "e_6b115b2a0b62907895702601",
+    "automationId": "6b113c63537a650a2371c837",
+    "overridable": [
+      "tableId",
+      "columns"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_EDIT_COLUMN",
+    "id": "e_6b115b2b0b62907895702604",
+    "automationId": "6b113cb3537a650a2371e25d",
+    "overridable": [
+      "tableId",
+      "columnId",
+      "patch"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_MOVE_COLUMN",
+    "id": "e_6b115b2b0b62907895702607",
+    "automationId": "6b113d9628436a28f769f68c",
+    "overridable": [
+      "tableId",
+      "columnId",
+      "toIndex"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_REMOVE_COLUMN",
+    "id": "e_6b115b2c0b6290789570260a",
+    "automationId": "6b113d9d537a650a2372e86e",
+    "overridable": [
+      "tableId",
+      "columnId"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_ADD_COMMENT",
+    "id": "e_6b115b2c0b6290789570260d",
+    "automationId": "6b113e3728436a28f76b7443",
+    "overridable": [
+      "tableId",
+      "rowId",
+      "columnId",
+      "words",
+      "threadId",
+      "flagReason"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_RESOLVE_COMMENT",
+    "id": "e_6b115b2c0b6290789570261a",
+    "automationId": "6b113e3b28436a28f76b7ff0",
+    "overridable": [
+      "tableId",
+      "threadId",
+      "open"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_RENAME_TABLE",
+    "id": "e_6b115b2d0b62907895702633",
+    "automationId": "6b113f4a537a650a2376b2a2",
+    "overridable": [
+      "tableId",
+      "name"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_SHARE",
+    "id": "e_6b115b2e0b62907895702636",
+    "automationId": "6b113f04537a650a23761922",
+    "overridable": [
+      "tableId",
+      "people",
+      "generalAccess"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_EXPORT_ROWS",
+    "id": "e_6b115b2e0b62907895702639",
+    "automationId": "6b113f94537a650a23774990",
+    "overridable": [
+      "tableId",
+      "format",
+      "rowIds",
+      "columnIds"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_READING_START",
+    "id": "e_6b115b2f0b6290789570263d",
+    "automationId": "6b11582775f0d76534d0b99d",
+    "overridable": [
+      "tableId",
+      "kind",
+      "columnIds",
+      "rowIds",
+      "alsoVerified"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_READING_STOP",
+    "id": "e_6b115b2f0b62907895702641",
+    "automationId": "6b11582975f0d76534d0b9db",
+    "overridable": [
+      "tableId",
+      "readingId"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_CREATE",
+    "id": "e_6b1165090b6290789570ab87",
+    "automationId": "6b1163eeb0aff84c019d3bc0",
+    "overridable": [
+      "name",
+      "sources",
+      "chatId",
+      "columns",
+      "templateId"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_DUPLICATE",
+    "id": "e_6b11650b0b6290789570ab8c",
+    "automationId": "6b11644a7e045315686109ce",
+    "overridable": [
+      "tableId"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_ARCHIVE",
+    "id": "e_6b11650b0b6290789570ab90",
+    "automationId": "6b116418ef58fe79e0a3488b",
+    "overridable": [
+      "tableId"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_RESTORE",
+    "id": "e_6b11650c0b6290789570abc4",
+    "automationId": "6b11641bef58fe79e0a34a19",
+    "overridable": [
+      "tableId"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_DELETE",
+    "id": "e_6b11650c0b6290789570abc9",
+    "automationId": "6b1164497e045315686109b4",
+    "overridable": [
+      "tableId"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_PEOPLE",
+    "id": "e_6b11650d0b6290789570abd2",
+    "automationId": "6b11637fc713d25d8da5d663",
+    "overridable": [
+      "ids",
+      "search"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_TEMPLATES",
+    "id": "e_6b11a1aa0b6290789577f56a",
+    "automationId": "6b11a0c052d0f03f2988afaa",
+    "overridable": [
+      "search"
+    ],
+    "linkedToSolution": false,
+    "slug": "start",
+    "note": "data sources belong to the app global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_START",
+    "id": "e_6b11a1ab0b6290789577f571",
+    "automationId": "6b11a13e52d0f03f2988db8a",
+    "overridable": [
+      "question",
+      "mode",
+      "today"
+    ],
+    "linkedToSolution": false,
+    "slug": "start",
+    "note": "data sources belong to the app global page and cannot be linked to a solution; ids is not a stored input (create_code_app_data_sources kept the first shape), so mode=ids reads the ids from the question words"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_SEND_COMMENT",
+    "id": "e_6b11a3e40b6290789578187c",
+    "automationId": "6b11a14052d0f03f2988dba7",
+    "overridable": [
+      "tableId",
+      "rowId",
+      "columnId",
+      "words",
+      "threadId",
+      "flagReason",
+      "mentions"
+    ],
+    "linkedToSolution": false,
+    "owner": "collab",
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_EDIT_COMMENT",
+    "id": "e_6b11a3e50b62907895781881",
+    "automationId": "6b11a0b952d0f03f2988af04",
+    "overridable": [
+      "tableId",
+      "threadId",
+      "replyId",
+      "words",
+      "mentions"
+    ],
+    "linkedToSolution": false,
+    "owner": "collab",
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_DELETE_COMMENT",
+    "id": "e_6b11a3e50b629078957818ad",
+    "automationId": "6b11a0b111d71a1b67ac12dc",
+    "overridable": [
+      "tableId",
+      "threadId",
+      "replyId"
+    ],
+    "linkedToSolution": false,
+    "owner": "collab",
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution",
+    "slug": "documents",
+    "name": "LB_REVIEW_TABLE_SYNC",
+    "id": "e_6b11a4540b6290789578212a",
+    "automationId": "6b11a2b352d0f03f298961b8",
+    "overridable": [
+      "tableId",
+      "op",
+      "listings",
+      "files"
+    ],
+    "madeWith": "code-builder create_code_app_data_sources"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution",
+    "slug": "documents",
+    "name": "LB_REVIEW_TABLE_BETTER_COPY",
+    "id": "e_6b11a4540b6290789578215a",
+    "automationId": "6b11a30d11d71a1b67ba599e",
+    "overridable": [
+      "tableId",
+      "rowId",
+      "file",
+      "name",
+      "fileKind"
+    ],
+    "madeWith": "code-builder create_code_app_data_sources"
+  },
+  {
+    "kind": "dataSource",
+    "slug": "chatchanges",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_INSTRUCTION",
+    "id": "e_6b11a3eb0b629078957818ec",
+    "automationId": "6b11a26652d0f03f29894195",
+    "overridable": [
+      "tableId",
+      "act",
+      "number",
+      "rule"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution",
+    "madeWith": "code-builder create_code_app_data_sources"
+  },
+  {
+    "kind": "dataSource",
+    "slug": "chatchanges",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_BULK_EDIT",
+    "id": "e_6b11a3eb0b62907895781904",
+    "automationId": "6b11a30652d0f03f29896f0d",
+    "overridable": [
+      "tableId",
+      "act",
+      "columnId",
+      "value",
+      "rowIds",
+      "all",
+      "named",
+      "expect"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution",
+    "madeWith": "code-builder create_code_app_data_sources"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_RUN_PREVIEW",
+    "id": "e_6b11a59062607739e9bb0316",
+    "automationId": "6b11a3e711d71a1b67be9558",
+    "overridable": [
+      "tableId",
+      "columnIds"
+    ],
+    "linkedToSolution": false,
+    "slug": "columns",
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_DISCARD_PREVIEW",
+    "id": "e_6b11a59162607739e9bb0326",
+    "automationId": "6b11a40c11d71a1b67bf57cc",
+    "overridable": [
+      "tableId",
+      "columnIds"
+    ],
+    "linkedToSolution": false,
+    "slug": "columns",
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_SAVE_TEMPLATE",
+    "id": "e_6b11a59262607739e9bb034d",
+    "automationId": "6b11a44911d71a1b67c0902a",
+    "overridable": [
+      "tableId",
+      "op",
+      "name",
+      "allLegal",
+      "templateId"
+    ],
+    "linkedToSolution": false,
+    "slug": "columns",
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_DRAFT_COLUMNS",
+    "id": "e_6b11a59262607739e9bb0360",
+    "automationId": "6b11a49611d71a1b67c21928",
+    "overridable": [
+      "tableId",
+      "words"
+    ],
+    "linkedToSolution": false,
+    "slug": "columns",
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "slug": "glue",
+    "name": "LB_REVIEW_TABLE_RERUN_RESULT",
+    "id": "e_6b11af2a0b62907895790447",
+    "automationId": "6b11aef152d0f03f29b5aa98",
+    "overridable": [
+      "tableId",
+      "readingId"
+    ],
+    "linkedToSolution": false,
+    "madeWith": "code-builder create_code_app_data_sources",
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "slug": "pm-chat",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_CHAT_POSTS",
+    "id": "e_6b11c6ee62607739e9c303b7",
+    "automationId": "6b11c6c952d0f03f29074159",
+    "overridable": [
+      "tableId",
+      "op",
+      "text"
+    ],
+    "linkedToSolution": false,
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_EXPORT_FILE",
+    "id": "e_6b11c74b0b629078957dbd16",
+    "automationId": "6b11c6a252d0f03f29067aa8",
+    "overridable": [
+      "jobId",
+      "offset"
+    ],
+    "linkedToSolution": false,
+    "slug": "pm-notices",
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  },
+  {
+    "kind": "dataSource",
+    "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+    "name": "LB_REVIEW_TABLE_ROW_FILE",
+    "id": "e_6b11cf0d0b629078957e7735",
+    "automationId": "6b11cedf52d0f03f294319ab",
+    "overridable": [
+      "tableId",
+      "rowId"
+    ],
+    "linkedToSolution": false,
+    "slug": "audit-docview",
+    "note": "data sources belong to the app's global page and cannot be linked to a solution"
+  }
+]

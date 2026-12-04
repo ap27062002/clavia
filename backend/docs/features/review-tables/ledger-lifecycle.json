@@ -1,0 +1,403 @@
+[
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Erase (internal)",
+  "id": "6b11636eb0aff84c019d14f0",
+  "version": 3,
+  "deployedVersion": 3,
+  "linkedToSolution": true,
+  "solution": "e_6af4bf612d067e7ff85c719f",
+  "tests": [
+   {
+    "case": "table still exists",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744"
+    },
+    "result": "CONFLICT: The table still exists, so nothing of it is erased.",
+    "runId": "6b116376b0aff84c019d1673"
+   },
+   {
+    "case": "blank id",
+    "input": {
+     "tableId": ""
+    },
+    "result": "BAD_INPUT: Say which table.",
+    "runId": "6b11637ab0aff84c019d16e7"
+   },
+   {
+    "case": "nothing left to erase",
+    "input": {},
+    "result": "{\"success\":true,\"erased\":true}",
+    "runId": "6b116378b0aff84c019d16a2"
+   },
+   {
+    "case": "erase orphans of a test copy",
+    "input": {},
+    "result": "{\"success\":true,\"erased\":true}",
+    "runId": "6b1164837e045315686112e2"
+   },
+   {
+    "case": "erase orphans of a template test table",
+    "input": {},
+    "result": "{\"success\":true,\"erased\":true}",
+    "runId": "6b1164bf7e04531568612305"
+   },
+   {
+    "case": "live check 2026-12-03: after the UI-path deletes, nothing left",
+    "input": {
+     "tableId": "e_6b1166a062607739e9ae1dfe"
+    },
+    "result": "{\"success\":true,\"erased\":true}",
+    "runId": "6b1167837e0453156861aae0"
+   },
+   {
+    "case": "live check copy",
+    "input": {
+     "tableId": "e_6b1166c162607739e9ae2127"
+    },
+    "result": "{\"success\":true,\"erased\":true}",
+    "runId": "6b1167857e0453156861ad4e"
+   },
+   {
+    "case": "650 rows + 700 answers + waiting reading, after Delete",
+    "input": {},
+    "result": "left 0 every object within 8 s",
+    "runId": "6b116b2f12d27e62fc61ac75"
+   },
+   {
+    "case": "probe after erase",
+    "input": {},
+    "result": "{left:0, erased:true}",
+    "runId": "6b116b597e04531568627384"
+   },
+   {
+    "case": "live delete of RT QA3 table e_6b116c2962607739e9ae8f15 from list",
+    "input": {},
+    "result": "all 12 kinds 0",
+    "runId": null
+   }
+  ],
+  "note": "internal: called by Delete (sync for small tables, async over 500 rows or with readings) and Duplicate (to undo a half-made copy); not a data source",
+  "fix3": "2026-12-03: undoRef (string twin of masked undoToken), rowCount recount, Erase retry/backoff/self re-queue"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table People",
+  "id": "6b11637fc713d25d8da5d663",
+  "version": 4,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "solution": "e_6af4bf612d067e7ff85c719f",
+  "tests": [
+   {
+    "case": "ids (test hook testLegal)",
+    "input": {
+     "ids": [
+      "19752",
+      "531754",
+      "537766"
+     ],
+     "testLegal": true
+    },
+    "result": "{\"success\":true,\"people\":[{\"id\":\"19752\",\"name\":\"harshal.kotti@unifyapps.com\",\"side\":\"non-legal\",\"isLegalAdmin\":false,\"email\":\"harshal.kotti@unifyapps.com\"},{\"id\":\"531754\",\"name\":\"Rohan Vijay\",\"side\":\"",
+    "runId": "6b1163e5b0aff84c019d3429"
+   },
+   {
+    "case": "search \"ro\" (test hook)",
+    "input": {
+     "search": "ro",
+     "testLegal": true
+    },
+    "result": "{\"success\":true,\"people\":[{\"id\":\"531754\",\"name\":\"Rohan Vijay\",\"side\":\"legal\",\"isLegalAdmin\":true},{\"id\":\"531023\",\"name\":\"Rohan Vijay\",\"side\":\"legal\",\"isLegalAdmin\":true},{\"id\":\"525105\",\"name\":\"Rohith\"",
+    "runId": "6b1163e7b0aff84c019d3502"
+   },
+   {
+    "case": "caller not Legal",
+    "input": {
+     "ids": [
+      "19752"
+     ]
+    },
+    "result": "NOT_ALLOWED: Only the legal team can use Review Tables.",
+    "runId": "6b116387b0aff84c019d1a35"
+   },
+   {
+    "case": "search, caller not Legal",
+    "input": {
+     "search": "ro"
+    },
+    "result": "NOT_ALLOWED: Only the legal team can use Review Tables.",
+    "runId": "6b116388c713d25d8da5d8db"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Create",
+  "id": "6b1163eeb0aff84c019d3bc0",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "solution": "e_6af4bf612d067e7ff85c719f",
+  "tests": [
+   {
+    "case": "plain table, sources as list words, chatId kept",
+    "input": {},
+    "result": "{\"success\":true,\"table\":{\"id\":\"e_6b11641062607739e9adb255\",\"name\":\"LC test create plain\",\"ownerId\":\"rttest_lc_owner\",\"status\":\"active\",\"generalAccess\":\"restricted\",\"people\":[],\"sources\":[\"repository\",",
+    "runId": "6b11640f7e0453156860fbfd"
+   },
+   {
+    "case": "from a template plus own columns (template first)",
+    "input": {},
+    "result": "{\"success\":true,\"table\":{\"id\":\"e_6b1163fa62607739e9adb01f\",\"name\":\"LC test from template\",\"ownerId\":\"test_owner_1796289600955\",\"status\":\"active\",\"generalAccess\":\"restricted\",\"people\":[],\"sources\":[],\"",
+    "runId": "6b1163fab0aff84c019d44ef"
+   },
+   {
+    "case": "template not shared with caller",
+    "input": {},
+    "result": "NOT_ALLOWED: That template is not shared with you.",
+    "runId": "6b1163fbb0aff84c019d4596"
+   },
+   {
+    "case": "empty name",
+    "input": {},
+    "result": "BAD_INPUT: Give the table a name.",
+    "runId": "6b1163fcb0aff84c019d45f4"
+   },
+   {
+    "case": "name 101 characters",
+    "input": {},
+    "result": "BAD_INPUT: A table name is at most 100 characters.",
+    "runId": "6b1163feb0aff84c019d46f7"
+   },
+   {
+    "case": "two columns with one name",
+    "input": {},
+    "result": "CONFLICT: x is in the table twice. Give one of them another name.",
+    "runId": "6b1164117e0453156860fcda"
+   },
+   {
+    "case": "unknown source",
+    "input": {},
+    "result": "BAD_INPUT: Fax is not a way documents come into a table.",
+    "runId": "6b1164037e0453156860fa0a"
+   },
+   {
+    "case": "caller not Legal",
+    "input": {},
+    "result": "NOT_ALLOWED: Only the legal team can use Review Tables.",
+    "runId": "6b1164047e0453156860fa1d"
+   },
+   {
+    "case": "live check 2026-12-03 from the app (createReviewTable)",
+    "input": {
+     "name": "RT QA2 lifecycle 1796302496193",
+     "sources": [
+      "Uploaded",
+      "Repository"
+     ]
+    },
+    "result": "table e_6b1166a062607739e9ae1dfe, sources Uploaded, Repository, owner hk3 on the list",
+    "runId": ""
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Archive",
+  "id": "6b116418ef58fe79e0a3488b",
+  "version": 0,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "solution": "e_6af4bf612d067e7ff85c719f",
+  "tests": [
+   {
+    "case": "stranger",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744"
+    },
+    "result": "NOT_ALLOWED: You do not have access to this table.",
+    "runId": "6b11642fef58fe79e0a35e96"
+   },
+   {
+    "case": "Edit person",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_edit"
+    },
+    "result": "NOT_ALLOWED: Only the owner and Legal Admins archive this table.",
+    "runId": "6b116443ef58fe79e0a36454"
+   },
+   {
+    "case": "owner archives",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_owner"
+    },
+    "result": "{\"success\":true,\"changed\":true,\"status\":\"archived\"}",
+    "runId": "6b116431ef58fe79e0a35eeb"
+   },
+   {
+    "case": "archive again",
+    "input": {},
+    "result": "{\"success\":true,\"changed\":false,\"status\":\"archived\"}",
+    "runId": "6b116436ef58fe79e0a360f8"
+   },
+   {
+    "case": "missing table",
+    "input": {},
+    "result": "NOT_FOUND: This table no longer exists.",
+    "runId": "6b11643d7e045315686107e5"
+   },
+   {
+    "case": "live check from the row menu",
+    "input": {
+     "tableId": "e_6b1166a062607739e9ae1dfe"
+    },
+    "result": "toast Archived, row Archived, menu Open / Restore / Delete",
+    "runId": ""
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Restore",
+  "id": "6b11641bef58fe79e0a34a19",
+  "version": 0,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "solution": "e_6af4bf612d067e7ff85c719f",
+  "tests": [
+   {
+    "case": "stranger",
+    "input": {},
+    "result": "NOT_ALLOWED: You do not have access to this table.",
+    "runId": "6b1164377e045315686106be"
+   },
+   {
+    "case": "Legal Admin restores",
+    "input": {},
+    "result": "{\"success\":true,\"changed\":true,\"status\":\"active\"}",
+    "runId": "6b1164397e0453156861073d"
+   },
+   {
+    "case": "restore again",
+    "input": {},
+    "result": "{\"success\":true,\"changed\":false,\"status\":\"active\"}",
+    "runId": "6b11643cef58fe79e0a36244"
+   },
+   {
+    "case": "live check from the row menu",
+    "input": {
+     "tableId": "e_6b1166a062607739e9ae1dfe"
+    },
+    "result": "toast Restored, row Active",
+    "runId": ""
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Delete",
+  "id": "6b1164497e045315686109b4",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "solution": "e_6af4bf612d067e7ff85c719f",
+  "tests": [
+   {
+    "case": "stranger",
+    "input": {},
+    "result": "NOT_ALLOWED: You do not have access to this table.",
+    "runId": "6b1164787e0453156861112c"
+   },
+   {
+    "case": "Edit person",
+    "input": {},
+    "result": "NOT_ALLOWED: Only the owner and Legal Admins delete this table.",
+    "runId": "6b1164797e04531568611185"
+   },
+   {
+    "case": "owner, small table, sync erase",
+    "input": {},
+    "result": "{\"success\":true,\"deleted\":true}",
+    "runId": "6b1164a2ef58fe79e0a37a5a"
+   },
+   {
+    "case": "owner, table with a waiting reading (reading stopped, async erase)",
+    "input": {},
+    "result": "{\"success\":true,\"deleted\":true}",
+    "runId": "6b11648eef58fe79e0a3701c"
+   },
+   {
+    "case": "delete again",
+    "input": {},
+    "result": "NOT_FOUND: This table no longer exists.",
+    "runId": "6b11647d7e045315686111c9"
+   },
+   {
+    "case": "Legal Admin (test run: the Erase call node failed, records erased after by hand)",
+    "input": {},
+    "result": "{\"success\":true,\"deleted\":true}",
+    "runId": "6b1164b07e0453156861200f"
+   },
+   {
+    "case": "live check from the app (deleteReviewTable) both tables, then again",
+    "input": {},
+    "result": "true, true; again: false with toast \"This table no longer exists.\"",
+    "runId": ""
+   },
+   {
+    "case": "delete 650-row table calls Erase (was automationId undefined)",
+    "input": {},
+    "result": "Erase ran, all 0",
+    "runId": "6b116b2f7e04531568626eb8"
+   }
+  ],
+  "note": "test runs x-admin and x-archived (draft v0) ended COMPLETED_WITH_FAILURE: the sync call to Erase failed once with no retry in test mode; leftovers were erased with Erase",
+  "fix3": "2026-12-03: undoRef (string twin of masked undoToken), rowCount recount, Erase retry/backoff/self re-queue"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Duplicate",
+  "id": "6b11644a7e045315686109ce",
+  "version": 2,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "solution": "e_6af4bf612d067e7ff85c719f",
+  "tests": [
+   {
+    "case": "Review person",
+    "input": {},
+    "result": "NOT_ALLOWED: Only the owner, Edit people and Legal Admins duplicate this table.",
+    "runId": "6b11644f7e04531568610a04"
+   },
+   {
+    "case": "Edit person copies (5 rows, 11 columns, mentions remapped)",
+    "input": {},
+    "result": "{\"success\":true,\"table\":{\"id\":\"e_6b11645162607739e9adb856\",\"name\":\"RT TEST writes 2026-12-03 (copy)\",\"ownerId\":\"rttest_edit\",\"status\":\"active\",\"rowCount\":5,\"sources\":[\"computer\",\"repository\",\"upload\"]",
+    "runId": "6b1164507e04531568610aad"
+   },
+   {
+    "case": "second copy numbered (2)",
+    "input": {},
+    "result": "{\"success\":true,\"table\":{\"id\":\"e_6b11646f62607739e9adbb4e\",\"name\":\"RT TEST writes 2026-12-03 (copy) (2)\",\"ownerId\":\"rttest_edit\",\"status\":\"active\",\"rowCount\":5,\"sources\":[\"computer\",\"repository\",\"uplo",
+    "runId": "6b11646e7e0453156861101d"
+   },
+   {
+    "case": "archived table",
+    "input": {},
+    "result": "NOT_ALLOWED: This table is archived. Restore it first, then duplicate it.",
+    "runId": "6b1164adef58fe79e0a37caa"
+   },
+   {
+    "case": "live check from the row menu",
+    "input": {
+     "tableId": "e_6b1166a062607739e9ae1dfe"
+    },
+    "result": "copy e_6b1166c162607739e9ae2127 \"RT QA2 lifecycle renamed (copy)\" on the list",
+    "runId": ""
+   }
+  ]
+ }
+]

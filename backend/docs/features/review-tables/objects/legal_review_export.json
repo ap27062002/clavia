@@ -1,0 +1,151 @@
+{
+  "host": "https://qa.unifyapps.com",
+  "steps": [
+    {
+      "tool": "create_object",
+      "args": {
+        "id": "legal_review_export",
+        "name": "Legal Review Export",
+        "pluralName": "Legal Review Exports",
+        "description": "One emailed export of a review table (legal-review-table.email-export): the rows and columns Export chose, for the person who exported, kept 7 days. The emailed link opens a signed-in app page that builds the file from it. Read and written only through LB | Review Table automations.",
+        "tags": [
+          "legal",
+          "review-tables"
+        ],
+        "fields": {
+          "tableId": {
+            "type": "string",
+            "title": "Table",
+            "help": "design: legal_review_table id",
+            "nameField": true,
+            "sortable": true
+          },
+          "ownerId": {
+            "type": "string",
+            "title": "For",
+            "help": "book: the person who exported (user id); the only one the link opens for",
+            "sortable": true
+          },
+          "format": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Format",
+            "oneOf": [
+              {
+                "const": "xlsx",
+                "title": "Excel"
+              },
+              {
+                "const": "csv",
+                "title": "CSV"
+              },
+              {
+                "const": "pdf",
+                "title": "PDF report"
+              }
+            ]
+          },
+          "rowIds": {
+            "type": "array",
+            "title": "Rows",
+            "help": "the rows Export chose when it was pressed (legal_review_row ids)",
+            "items": {
+              "type": "string"
+            }
+          },
+          "columnIds": {
+            "type": "array",
+            "title": "Columns",
+            "help": "the shown columns in shown order when Export was pressed (legal_review_column ids)",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cells": {
+            "type": "integer",
+            "title": "Cells",
+            "help": "rows x columns"
+          },
+          "status": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Status",
+            "oneOf": [
+              {
+                "const": "emailed",
+                "title": "Emailed"
+              },
+              {
+                "const": "not-emailed",
+                "title": "Not emailed"
+              },
+              {
+                "const": "failed",
+                "title": "Failed"
+              }
+            ],
+            "sortable": true
+          },
+          "why": {
+            "type": "string",
+            "title": "Why",
+            "help": "why the email did not go, or why the file could not be made"
+          },
+          "madeOn": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Made on",
+            "sortable": true
+          },
+          "expiresOn": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Expires on",
+            "help": "madeOn + 7 days (dec.2026-11-30.an-emailed-export-is-a-private-link-for-7-days)",
+            "sortable": true
+          },
+          "openedOn": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Last opened on"
+          }
+        },
+        "required": [
+          "tableId",
+          "ownerId",
+          "format",
+          "status",
+          "madeOn",
+          "expiresOn"
+        ],
+        "indexes": [
+          {
+            "name": "owner_made",
+            "fields": [
+              {
+                "field": "ownerId",
+                "direction": "ASC"
+              },
+              {
+                "field": "madeOn",
+                "direction": "DESC"
+              }
+            ]
+          },
+          {
+            "name": "table",
+            "fields": [
+              {
+                "field": "tableId",
+                "direction": "ASC"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

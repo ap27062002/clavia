@@ -1,0 +1,484 @@
+[
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Tell New People",
+  "id": "6b11a02b52d0f03f29888925",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "book": [
+   "legal-review-table.tell-new-people.r.only-people-newly-added-are-told",
+   "legal-review-table.tell-new-people.r.what-the-notice-holds"
+  ],
+  "note": "Called by Share (async) after Done saves, with the people newly added. Works out who is told and what the notice holds; sends nothing (no in-app notice store, no organisation email sender).",
+  "tests": [
+   {
+    "case": "owner, people on table and one not: only those on the table now, never the owner",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "added": [
+      "531506",
+      "526036",
+      "531503",
+      "999999"
+     ],
+     "by": "19752"
+    },
+    "result": {
+     "success": true,
+     "message": "Nobody was told: there is no in-app notice and no organisation email sender yet.",
+     "sent": false,
+     "why": "NO_CHANNEL",
+     "notices": [
+      {
+       "personId": "531506",
+       "line": "harshal.kotti@unifyapps.com shared RT TEST 2026-12-03 with you.",
+       "link": "https://app-7d0745e1e831-qa.tensor-qa.unifyapps.com/review-tables/e_6b1138ea592ad16c7bbb8d6b"
+      },
+      {
+       "personId": "526036",
+       "line": "harshal.kotti@unifyapps.com shared RT TEST 2026-12-03 with you.",
+       "link": "https://app-7d0745e1e831-qa.tensor-qa.unifyapps.com/review-tables/e_6b1138ea592ad16c7bbb8d6b"
+      }
+     ]
+    },
+    "runId": "6b11a05d52d0f03f29889473"
+   },
+   {
+    "case": "nobody newly added (role change only): nobody told",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "added": []
+    },
+    "result": {
+     "success": true,
+     "message": "Nobody was told: there is no in-app notice and no organisation email sender yet.",
+     "sent": false,
+     "why": "NO_CHANNEL",
+     "notices": []
+    },
+    "runId": "6b11a06e52d0f03f29889dc8"
+   },
+   {
+    "case": "the sharer is never told",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "added": [
+      "531506"
+     ],
+     "by": "531506"
+    },
+    "result": {
+     "success": true,
+     "message": "Nobody was told: there is no in-app notice and no organisation email sender yet.",
+     "sent": false,
+     "why": "NO_CHANNEL",
+     "notices": []
+    },
+    "runId": "6b11a07552d0f03f29889eef"
+   },
+   {
+    "case": "no table: BAD_INPUT",
+    "input": {
+     "added": [
+      "531506"
+     ]
+    },
+    "result": {
+     "success": false,
+     "reason": "BAD_INPUT",
+     "message": "Say which table."
+    },
+    "runId": "6b11a06652d0f03f29889827"
+   },
+   {
+    "case": "unknown table: NOT_FOUND",
+    "input": {
+     "tableId": "e_nope"
+    },
+    "result": {
+     "success": false,
+     "reason": "NOT_FOUND",
+     "message": "This table no longer exists."
+    },
+    "runId": "6b11a06a52d0f03f298899cc"
+   },
+   {
+    "case": "started by deployed Share (run 6b11a0a852d0f03f2988ac97, test lane) as a background child",
+    "input": {
+     "added": [
+      "rttest_tell"
+     ]
+    },
+    "result": "COMPLETED, reached the success return",
+    "runId": "6b11a0a952d0f03f2988acca"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Email Export",
+  "id": "6b11a11011d71a1b67af668e",
+  "version": 0,
+  "deployedVersion": 0,
+  "linkedToSolution": true,
+  "book": [
+   "legal-review-table.email-export.r.over-10000-cells-the-file-is-emailed",
+   "legal-review-table.email-export.r.access-is-checked-when-the-file-is-made",
+   "legal-review-table.email-export.r.how-the-file-reaches-the-person"
+  ],
+  "note": "Called by Export Rows (sync) over 10,000 cells. Asks who may export again, picks the rows and columns, says what it would send to whom; answers FAILED and sends nothing (no organisation email sender, no store for the file behind a 7-day link).",
+  "tests": [
+   {
+    "case": "owner, 4,000 rows x 3 columns = 12,000 cells on RT TEST 10K",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "rows": 4000,
+     "columns": 3,
+     "testAs": "531503"
+    },
+    "result": {
+     "success": false,
+     "reason": "FAILED",
+     "message": "This export is over 10,000 cells, and emailed exports aren’t set up yet. Export fewer rows or columns.",
+     "emailed": false,
+     "pending": {
+      "to": "531503",
+      "format": "xlsx",
+      "rows": 4000,
+      "columns": 3,
+      "cells": 12000,
+      "subject": "Your export of RT TEST 10K 2026-12-03 is ready",
+      "keepDays": 7,
+      "tableLink": "https://app-7d0745e1e831-qa.tensor-qa.unifyapps.com/review-tables/e_6b113c860b629078956a0378"
+     }
+    },
+    "runId": "6b11a16652d0f03f2988e36b"
+   },
+   {
+    "case": "Review person, none of the rows theirs: NOT_ALLOWED",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "testAs": "531506"
+    },
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "You can export only the rows assigned to you."
+    },
+    "runId": "6b11a16b52d0f03f2988e4e8"
+   },
+   {
+    "case": "View (everyone in Legal): NOT_ALLOWED",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "testAs": "999001"
+    },
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "You can’t export this table."
+    },
+    "runId": "6b11a14552d0f03f2988dc1b"
+   },
+   {
+    "case": "3 rows: BAD_INPUT, handed over at once instead",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "rows": 3
+    },
+    "result": {
+     "success": false,
+     "reason": "BAD_INPUT",
+     "message": "An export of 10,000 cells or fewer is handed over at once, not emailed.",
+     "emailed": false,
+     "pending": {}
+    },
+    "runId": "6b11a14652d0f03f2988dc80"
+   },
+   {
+    "case": "format docx: BAD_INPUT",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "format": "docx"
+    },
+    "result": {
+     "success": false,
+     "reason": "BAD_INPUT",
+     "message": "Export as Excel, CSV or a PDF report."
+    },
+    "runId": "6b11a14852d0f03f2988dc9b"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Share",
+  "id": "6b113f04537a650a23761922",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "note": "v2: after the save, starts Tell New People in the background when someone was newly added (hasAdded).",
+  "tests": [
+   {
+    "case": "owner adds rttest_tell as View: saved, Tell New People started with added [rttest_tell]",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "people": [
+      {
+       "personId": "rttest_tell",
+       "role": "view"
+      }
+     ],
+     "testAs": "531503"
+    },
+    "result": {
+     "success": true,
+     "message": "Shared with 1 more"
+    },
+    "runId": "6b11a0a852d0f03f2988ac97"
+   },
+   {
+    "case": "role change only: saved, Tell New People not started",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "people": [
+      {
+       "personId": "rttest_tell",
+       "role": "edit"
+      }
+     ],
+     "testAs": "531503"
+    },
+    "result": {
+     "success": true,
+     "message": "Sharing updated"
+    },
+    "runId": "6b11a0aa52d0f03f2988ad0b"
+   },
+   {
+    "case": "remove: saved, nobody told",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "people": [
+      {
+       "personId": "rttest_tell",
+       "role": null
+      }
+     ],
+     "testAs": "531503"
+    },
+    "result": {
+     "success": true,
+     "message": "Sharing updated"
+    },
+    "runId": "6b11a0ac52d0f03f2988ad5a"
+   },
+   {
+    "case": "View person shares: NOT_ALLOWED",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAs": "526036"
+    },
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Only the owner, Edit people and Legal Admins share this table."
+    },
+    "runId": "6b11a0ae52d0f03f2988ad75"
+   },
+   {
+    "case": "test person rttest_tell2 removed again (deployed lane add was run 6b11a0d452d0f03f2988b3dc)",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b"
+    },
+    "result": {
+     "success": true,
+     "message": "Sharing updated"
+    },
+    "runId": "6b11a1af11d71a1b67b2b576"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Export Rows",
+  "id": "6b113f94537a650a23774990",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "note": "v2: over 10,000 cells calls Email Export and answers what it answers; an Unreadable row exports no answer or citation.",
+  "tests": [
+   {
+    "case": "owner 12,000 cells: Email Export answers FAILED (not set up), nothing sent",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "rows": 4000,
+     "testAs": "531503"
+    },
+    "result": {
+     "success": false,
+     "reason": "FAILED",
+     "message": "This export is over 10,000 cells, and emailed exports aren’t set up yet. Export fewer rows or columns.",
+     "emailed": false
+    },
+    "runId": "6b11a18152d0f03f2988f182"
+   },
+   {
+    "case": "Review person, rows not theirs: NOT_ALLOWED",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "testAs": "531506"
+    },
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "You can export only the rows assigned to you."
+    },
+    "runId": "6b11a18452d0f03f2988f318"
+   },
+   {
+    "case": "owner 3 rows csv: data, Unreadable row has no answer",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "rows": 3
+    },
+    "result": {
+     "success": true,
+     "emailed": false,
+     "data": "3 rows x 3 columns, format csv"
+    },
+    "runId": "6b11a19052d0f03f2988f96c"
+   },
+   {
+    "case": "owner 3 rows pdf: data for the browser PDF report",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "rows": 3,
+     "format": "pdf"
+    },
+    "result": {
+     "success": true,
+     "emailed": false,
+     "data": "3 rows x 3 columns, format pdf"
+    },
+    "runId": "6b11a19a52d0f03f2988fca4"
+   },
+   {
+    "case": "View: NOT_ALLOWED",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "testAs": "999001"
+    },
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "You can’t export this table."
+    },
+    "runId": "6b11a19952d0f03f2988fc85"
+   },
+   {
+    "case": "no rows: BAD_INPUT",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "rowIds": []
+    },
+    "result": {
+     "success": false,
+     "reason": "BAD_INPUT",
+     "message": "There are no rows to export."
+    },
+    "runId": "6b11a19c52d0f03f2988fd6b"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Access",
+  "id": "6b1136de28436a28f766d612",
+  "version": 4,
+  "deployedVersion": 4,
+  "linkedToSolution": true,
+  "note": "Unchanged; re-checked for LB-1940 (roles and General access).",
+  "tests": [
+   {
+    "case": "owner",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531503"
+    },
+    "result": {
+     "success": true,
+     "reason": "",
+     "message": ""
+    },
+    "runId": "6b11a1b852d0f03f2989053f"
+   },
+   {
+    "case": "View on a Restricted table",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "526036"
+    },
+    "result": {
+     "success": true,
+     "reason": "",
+     "message": ""
+    },
+    "runId": "6b11a1b952d0f03f29890704"
+   },
+   {
+    "case": "Legal Admin not on the table: admin",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531754"
+    },
+    "result": {
+     "success": true,
+     "reason": "",
+     "message": ""
+    },
+    "runId": "6b11a1ba52d0f03f29890795"
+   },
+   {
+    "case": "Legal person not on a Restricted table: NOT_ALLOWED",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "525105"
+    },
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "You do not have access to this table."
+    },
+    "runId": "6b11a1c152d0f03f29890a26"
+   },
+   {
+    "case": "Everyone in Legal gives View",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "testAsUserId": "526036"
+    },
+    "result": {
+     "success": true,
+     "reason": "",
+     "message": ""
+    },
+    "runId": "6b11a1bb52d0f03f29890830"
+   },
+   {
+    "case": "Non-legal caller: NOT_ALLOWED",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "testAsUserId": "19752"
+    },
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Only the legal team can use Review Tables."
+    },
+    "runId": "6b11a1bc52d0f03f29890856"
+   }
+  ]
+ }
+]

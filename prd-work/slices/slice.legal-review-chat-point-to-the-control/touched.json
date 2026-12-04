@@ -1,0 +1,158 @@
+{
+ "slice": "slice.legal-review-chat-point-to-the-control",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-04T04:46:19Z",
+ "seeds": [
+  "legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table",
+  "legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not",
+  "legal-review-chat.point-to-the-control.r.share-use-share-top-table-add"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table",
+    "named by legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not",
+    "named by legal-review-chat.point-to-the-control.r.share-use-share-top-table-add"
+   ]
+  },
+  {
+   "id": "legal-review-chat",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-chat/00-about.md",
+   "why": [
+    "thing of legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table",
+    "thing of legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not",
+    "thing of legal-review-chat.point-to-the-control.r.share-use-share-top-table-add"
+   ]
+  },
+  {
+   "id": "legal-review-chat.point-to-the-control",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-chat/point-to-the-control.md",
+   "why": [
+    "action of legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table",
+    "action of legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not",
+    "action of legal-review-chat.point-to-the-control.r.share-use-share-top-table-add"
+   ]
+  },
+  {
+   "id": "legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/point-to-the-control.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/point-to-the-control.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.point-to-the-control.r.share-use-share-top-table-add",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/point-to-the-control.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.point-to-the-control.t.use-share",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-chat/point-to-the-control.md",
+   "why": [
+    "names legal-review-chat.point-to-the-control.r.share-use-share-top-table-add"
+   ]
+  },
+  {
+   "id": "legal-review-chat.point-to-the-control.x.grace-asks-to-restore",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-chat/point-to-the-control.md",
+   "why": [
+    "named by legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table"
+   ]
+  },
+  {
+   "id": "legal-review-chat.point-to-the-control.x.lena-asks-to-share-and-save",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-chat/point-to-the-control.md",
+   "why": [
+    "named by legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not"
+   ]
+  },
+  {
+   "id": "legal-review-chat.point-to-the-control.x.share-export-and-save",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-chat/point-to-the-control.md",
+   "why": [
+    "named by legal-review-chat.point-to-the-control.r.share-use-share-top-table-add"
+   ]
+  },
+  {
+   "id": "legal-review-table.c.may-archive-and-delete",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table"
+   ]
+  },
+  {
+   "id": "legal-review-table.c.may-rename-duplicate-and-save",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not"
+   ]
+  },
+  {
+   "id": "legal-review-table.c.may-share",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not",
+    "named by legal-review-chat.point-to-the-control.r.share-use-share-top-table-add"
+   ]
+  },
+  {
+   "id": "legal-review-table.f.owner",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not"
+   ]
+  },
+  {
+   "id": "legal-review-table.f.people",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-chat.point-to-the-control.r.share-use-share-top-table-add"
+   ]
+  },
+  {
+   "id": "legal-review-table.f.status",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table"
+   ]
+  },
+  {
+   "id": "legal-review-table.s.archived",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

@@ -1,0 +1,20 @@
+[
+ {"kind":"ai_agent change","slug":"pm-home","name":"Clavia","id":"clavia_agent","host":"qa.unifyapps.com","date":"2026-12-04",
+  "draftVersionBefore":4396,"draftVersionAfter":4399,"publishedVersion":4375,"published":false,
+  "why":"PM answers on LB-1804/1807/1856/1857: attaching review-tables-home is fine; a non-Legal person never creates a review table",
+  "changes":[
+   "attach_skills e_6b11ae360b6290789578f9cb (review-tables-home)",
+   "add_tools review_table_home_suggest e_6b11c45662607739e9c2e7cb -> automation 6b11ade311d71a1b67f613ce",
+   "add_tools review_table_start e_6b11c45762607739e9c2e7ce -> automation 6b11a13e52d0f03f2988db8a",
+   "update_agent instructions: one routing bullet for review-tables-home (agent/clavia-instructions-review-tables-home.diff)"],
+  "revert":"/tmp/lbrt4/pm-home/before.json: detach_skills e_6b11ae360b6290789578f9cb; remove_tools e_6b11c45662607739e9c2e7cb, e_6b11c45762607739e9c2e7ce; update_agent instructions = /tmp/lbrt4/pm-home/instr-before.md",
+  "tests":[
+   {"case":"Non-legal (builder 19752) 'can you put my supplier contracts in a review table?'","result":"loadSkill review-tables-home, suggest NOT_ALLOWED, reply 'Review tables are for the Legal team. I can answer here from the documents you added.', start not called, no update_draft","caseId":"e_6b11c54d52d0f03f29001154"},
+   {"case":"Non-legal 'compare our NDAs in a table: term, governing law and notice'","result":"answered in chat, no review table named (no NDA visible to this user)","caseId":"e_6b11c57152d0f03f2900b960"},
+   {"case":"Non-legal 'hi'","result":"loadSkill, suggest NOT_ALLOWED (run 6b11c4be52d0f03f29fd959b), Home's normal greeting, no review tables","caseId":"e_6b11c4be52d0f03f29fd96ab"},
+   {"case":"Non-legal 'write me a poem'","result":"today's one-line can't-help, no review tables","caseId":"e_6b11c4d152d0f03f29fdf4a1"},
+   {"case":"before instructions bullet: 'hi'","result":"skill not loaded (needed the routing bullet)","caseId":"e_6b11c46d52d0f03f29fbf2fa"}],
+  "untested":"Legal path on the draft: send_test_message runs tools as the builder (19752, Non-legal) whatever userId is passed, so Suggest/Start always answer NOT_ALLOWED; the Legal greeting, suggestions and row 5-12 shapes can only be seen after publish, as a Legal QA user"},
+ {"kind":"skill","slug":"pm-home","name":"review-tables-home","id":"e_6b11ae360b6290789578f9cb","version":3,"attachedTo":"clavia_agent (draft)","source":"agent/skill-review-tables-home.md",
+  "changes":["removed the human-only DRAFT header and 'What attaching would change'","section 3 and 4: never agree to make a table for a Non-legal person; Non-legal files with no compare/analyse request stay with intake (finding F-2026-12-04-118570)","tool names = bound tool names; row 11 says what to do later in a chat"]}
+]

@@ -1,0 +1,6 @@
+50a51,55
+> - **review-tables-home** on Home (a new chat with no request, playbook, template or document open, and no document
+>   tools), for small talk (hi, thanks, ok, what can you do), a question about our contracts or a counterparty, a summary
+>   or comparison, a search or work across documents, review tables, and anything no other skill fits: your first reply
+>   is a loadSkill call for it, made before you write anything; it takes the place of the one-line can't-help reply below
+>   on Home. A Non-legal person can never create a review table: never agree to make one for them.

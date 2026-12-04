@@ -1,0 +1,514 @@
+{
+  "id": "legal_review_answer_event",
+  "name": "Legal Review Answer Event",
+  "version": 0,
+  "definition": {
+    "columnCounts": 6,
+    "createdTime": 1796289548716,
+    "deleted": false,
+    "description": "One history line of one review table answer (kinds-legal-review-answer-event).",
+    "id": "legal_review_answer_event",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "answerKey",
+          "tableId",
+          "kind",
+          "by",
+          "at",
+          "detail"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answerKey": {
+            "type": "string",
+            "title": "Answer key",
+            "help": "design: <rowId>:<columnId>",
+            "nameField": true
+          },
+          "tableId": {
+            "type": "string",
+            "title": "Table",
+            "help": "design: legal_review_table id"
+          },
+          "kind": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Kind",
+            "oneOf": [
+              {
+                "const": "found-a-value",
+                "title": "Found a value"
+              },
+              {
+                "const": "found-nothing",
+                "title": "Found nothing"
+              },
+              {
+                "const": "marked-not-applicable",
+                "title": "Marked not applicable"
+              },
+              {
+                "const": "could-not-read",
+                "title": "Could not read"
+              },
+              {
+                "const": "marked-needs-review",
+                "title": "Marked needs review"
+              },
+              {
+                "const": "marked-needs-review-column-changed",
+                "title": "Marked needs review column changed"
+              },
+              {
+                "const": "verified",
+                "title": "Verified"
+              },
+              {
+                "const": "verified-and-removed-the-flag",
+                "title": "Verified and removed the flag"
+              },
+              {
+                "const": "removed-the-verification",
+                "title": "Removed the verification"
+              },
+              {
+                "const": "edited",
+                "title": "Edited"
+              },
+              {
+                "const": "chose-one-of-two",
+                "title": "Chose one of two"
+              },
+              {
+                "const": "flagged",
+                "title": "Flagged"
+              },
+              {
+                "const": "flagged-and-removed-the-verification",
+                "title": "Flagged and removed the verification"
+              },
+              {
+                "const": "removed-the-flag",
+                "title": "Removed the flag"
+              },
+              {
+                "const": "commented",
+                "title": "Commented"
+              },
+              {
+                "const": "replied",
+                "title": "Replied"
+              },
+              {
+                "const": "resolved-a-comment",
+                "title": "Resolved a comment"
+              },
+              {
+                "const": "reopened-a-comment",
+                "title": "Reopened a comment"
+              },
+              {
+                "const": "deleted-a-comment",
+                "title": "Deleted a comment"
+              },
+              {
+                "const": "restored",
+                "title": "Restored"
+              },
+              {
+                "const": "reran-now-reads",
+                "title": "Reran now reads"
+              },
+              {
+                "const": "reran-same",
+                "title": "Reran same"
+              },
+              {
+                "const": "assigned",
+                "title": "Assigned"
+              },
+              {
+                "const": "removed-the-assignment",
+                "title": "Removed the assignment"
+              },
+              {
+                "const": "accepted-rerun",
+                "title": "Accepted rerun"
+              },
+              {
+                "const": "kept-over-rerun",
+                "title": "Kept over rerun"
+              },
+              {
+                "const": "undid-rerun",
+                "title": "Undid rerun"
+              }
+            ],
+            "help": "book: kinds-legal-review-answer-event"
+          },
+          "by": {
+            "type": "string",
+            "title": "By",
+            "help": "design: user id, or clavia"
+          },
+          "at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "At",
+            "help": "design: when",
+            "sortable": true
+          },
+          "detail": {
+            "type": "object",
+            "title": "Detail",
+            "help": "design: values the history line names (old/new value, names)"
+          }
+        },
+        "required": [
+          "answerKey",
+          "tableId",
+          "kind",
+          "at"
+        ]
+      }
+    },
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1796289549824,
+    "lcName": "legal review answer event",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.answerKey",
+              "type": 1
+            },
+            {
+              "field": "properties.at",
+              "type": -1
+            }
+          ],
+          "name": "answer_at",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.tableId",
+              "type": 1
+            },
+            {
+              "field": "properties.at",
+              "type": -1
+            }
+          ],
+          "name": "table_at",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "at"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "answerKey",
+        "tableId",
+        "kind",
+        "by",
+        "at",
+        "detail"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "answerKey",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "",
+      "referenceKeys": [],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "answerKey"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1796289549824,
+    "name": "Legal Review Answer Event",
+    "ownerUserId": 19752,
+    "packaged": false,
+    "pluralName": "Legal Review Answer Events",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answerKey": {
+            "type": "string",
+            "title": "Answer key",
+            "help": "design: <rowId>:<columnId>",
+            "nameField": true
+          },
+          "tableId": {
+            "type": "string",
+            "title": "Table",
+            "help": "design: legal_review_table id"
+          },
+          "kind": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Kind",
+            "oneOf": [
+              {
+                "const": "found-a-value",
+                "title": "Found a value"
+              },
+              {
+                "const": "found-nothing",
+                "title": "Found nothing"
+              },
+              {
+                "const": "marked-not-applicable",
+                "title": "Marked not applicable"
+              },
+              {
+                "const": "could-not-read",
+                "title": "Could not read"
+              },
+              {
+                "const": "marked-needs-review",
+                "title": "Marked needs review"
+              },
+              {
+                "const": "marked-needs-review-column-changed",
+                "title": "Marked needs review column changed"
+              },
+              {
+                "const": "verified",
+                "title": "Verified"
+              },
+              {
+                "const": "verified-and-removed-the-flag",
+                "title": "Verified and removed the flag"
+              },
+              {
+                "const": "removed-the-verification",
+                "title": "Removed the verification"
+              },
+              {
+                "const": "edited",
+                "title": "Edited"
+              },
+              {
+                "const": "chose-one-of-two",
+                "title": "Chose one of two"
+              },
+              {
+                "const": "flagged",
+                "title": "Flagged"
+              },
+              {
+                "const": "flagged-and-removed-the-verification",
+                "title": "Flagged and removed the verification"
+              },
+              {
+                "const": "removed-the-flag",
+                "title": "Removed the flag"
+              },
+              {
+                "const": "commented",
+                "title": "Commented"
+              },
+              {
+                "const": "replied",
+                "title": "Replied"
+              },
+              {
+                "const": "resolved-a-comment",
+                "title": "Resolved a comment"
+              },
+              {
+                "const": "reopened-a-comment",
+                "title": "Reopened a comment"
+              },
+              {
+                "const": "deleted-a-comment",
+                "title": "Deleted a comment"
+              },
+              {
+                "const": "restored",
+                "title": "Restored"
+              },
+              {
+                "const": "reran-now-reads",
+                "title": "Reran now reads"
+              },
+              {
+                "const": "reran-same",
+                "title": "Reran same"
+              },
+              {
+                "const": "assigned",
+                "title": "Assigned"
+              },
+              {
+                "const": "removed-the-assignment",
+                "title": "Removed the assignment"
+              },
+              {
+                "const": "accepted-rerun",
+                "title": "Accepted rerun"
+              },
+              {
+                "const": "kept-over-rerun",
+                "title": "Kept over rerun"
+              },
+              {
+                "const": "undid-rerun",
+                "title": "Undid rerun"
+              }
+            ],
+            "help": "book: kinds-legal-review-answer-event"
+          },
+          "by": {
+            "type": "string",
+            "title": "By",
+            "help": "design: user id, or clavia"
+          },
+          "at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "At",
+            "help": "design: when",
+            "sortable": true
+          },
+          "detail": {
+            "type": "object",
+            "title": "Detail",
+            "help": "design: values the history line names (old/new value, names)"
+          }
+        },
+        "required": [
+          "answerKey",
+          "tableId",
+          "kind",
+          "at"
+        ]
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "review-tables",
+      "UnifyApps Headless"
+    ],
+    "version": 0
+  },
+  "indexes": [
+    {
+      "name": "answer_at",
+      "fields": [
+        {
+          "field": "answerKey",
+          "direction": "asc"
+        },
+        {
+          "field": "at",
+          "direction": "desc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "table_at",
+      "fields": [
+        {
+          "field": "tableId",
+          "direction": "asc"
+        },
+        {
+          "field": "at",
+          "direction": "desc"
+        }
+      ],
+      "status": "SUCCESS"
+    }
+  ],
+  "settings": {
+    "details": {
+      "name": "Legal Review Answer Event",
+      "pluralName": "Legal Review Answer Events",
+      "description": "One history line of one review table answer (kinds-legal-review-answer-event).",
+      "tags": [
+        "legal",
+        "review-tables",
+        "UnifyApps Headless"
+      ]
+    },
+    "data": {
+      "store": "MONGO"
+    },
+    "logging": {
+      "auditable": false,
+      "captureActivity": false,
+      "captureReporting": false,
+      "supportsWebhook": false,
+      "supportsDistinctValues": false
+    },
+    "access": {
+      "external": false,
+      "skipPermissionsFilter": false
+    },
+    "versioning": {
+      "versioningEnabled": false,
+      "deployable": false
+    }
+  }
+}

@@ -1,0 +1,593 @@
+{
+  "id": "legal_review_answer",
+  "name": "Legal Review Answer",
+  "version": 0,
+  "definition": {
+    "columnCounts": 19,
+    "createdTime": 1796289548697,
+    "deleted": false,
+    "description": "Compact grid answer of one cell of a Clavia review table (legal-review-answer, grid half). Key <rowId>:<columnId>.",
+    "id": "legal_review_answer",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "answer_key",
+          "tableId",
+          "rowId",
+          "columnId",
+          "value",
+          "emptyKind",
+          "reviewState",
+          "needsReview",
+          "editedByHand",
+          "hasWaiting",
+          "hasTwo",
+          "num",
+          "date",
+          "cur",
+          "amt",
+          "opts",
+          "yn",
+          "readingId",
+          "updatedAt"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answer_key": {
+            "type": "string",
+            "title": "Answer key",
+            "help": "design: <rowId>:<columnId>, primary key",
+            "primaryKey": true,
+            "uniqueKey": true,
+            "nameField": true
+          },
+          "tableId": {
+            "type": "string",
+            "title": "Table",
+            "help": "design: legal_review_table id"
+          },
+          "rowId": {
+            "type": "string",
+            "title": "Row",
+            "help": "book: legal-review-answer.f.row",
+            "sortable": true
+          },
+          "columnId": {
+            "type": "string",
+            "title": "Column",
+            "help": "book: legal-review-answer.f.column"
+          },
+          "value": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Value",
+            "help": "book: legal-review-answer.f.value (text as written)"
+          },
+          "emptyKind": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Empty kind",
+            "oneOf": [
+              {
+                "const": "none",
+                "title": "None"
+              },
+              {
+                "const": "not-found",
+                "title": "Not found"
+              },
+              {
+                "const": "not-applicable",
+                "title": "Not applicable"
+              }
+            ],
+            "help": "book: legal-review-answer.f.empty-kind"
+          },
+          "reviewState": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Review state",
+            "oneOf": [
+              {
+                "const": "not-yet-verified",
+                "title": "Not yet verified"
+              },
+              {
+                "const": "verified",
+                "title": "Verified"
+              },
+              {
+                "const": "flagged",
+                "title": "Flagged"
+              }
+            ],
+            "help": "book: legal-review-answer.f.review-state"
+          },
+          "needsReview": {
+            "type": "boolean",
+            "title": "Needs review",
+            "help": "book: legal-review-answer.f.needs-review"
+          },
+          "editedByHand": {
+            "type": "boolean",
+            "title": "Edited by hand",
+            "help": "book: legal-review-answer.f.edited-by-hand"
+          },
+          "hasWaiting": {
+            "type": "boolean",
+            "title": "Has waiting reading",
+            "help": "design: detail.waitingReading is set"
+          },
+          "hasTwo": {
+            "type": "boolean",
+            "title": "Has two answers",
+            "help": "design: detail.twoAnswers is set"
+          },
+          "num": {
+            "type": "number",
+            "title": "Number key",
+            "help": "design: typed key for number answers; periods in days"
+          },
+          "date": {
+            "type": "integer",
+            "format": "date",
+            "dateFormat": "epoch",
+            "title": "Date key",
+            "help": "design: typed key for date answers (epoch ms)"
+          },
+          "cur": {
+            "type": "string",
+            "title": "Currency key",
+            "help": "design: typed key, ISO currency code"
+          },
+          "amt": {
+            "type": "number",
+            "title": "Amount key",
+            "help": "design: typed key, currency amount"
+          },
+          "opts": {
+            "type": "array",
+            "title": "Option keys",
+            "help": "design: typed key, picked option keys (pick-one: one)",
+            "items": {
+              "type": "string"
+            }
+          },
+          "yn": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Yes/no key",
+            "oneOf": [
+              {
+                "const": "yes",
+                "title": "Yes"
+              },
+              {
+                "const": "no",
+                "title": "No"
+              }
+            ],
+            "help": "design: typed key for yes-no answers"
+          },
+          "readingId": {
+            "type": "string",
+            "title": "Reading",
+            "help": "design: legal_review_reading id that last wrote it (progress = count by readingId)"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated at",
+            "help": "design: write guard (update only when updatedAt == old)",
+            "sortable": true
+          }
+        },
+        "required": [
+          "answer_key",
+          "tableId",
+          "rowId",
+          "columnId",
+          "emptyKind",
+          "reviewState",
+          "updatedAt"
+        ]
+      }
+    },
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1796289550113,
+    "lcName": "legal review answer",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.tableId",
+              "type": 1
+            },
+            {
+              "field": "properties.columnId",
+              "type": 1
+            },
+            {
+              "field": "properties.rowId",
+              "type": 1
+            }
+          ],
+          "name": "table_col_row",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.tableId",
+              "type": 1
+            },
+            {
+              "field": "properties.rowId",
+              "type": 1
+            },
+            {
+              "field": "properties.columnId",
+              "type": 1
+            }
+          ],
+          "name": "table_row_col",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.readingId",
+              "type": 1
+            }
+          ],
+          "name": "reading",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "date",
+        "updatedAt"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "answer_key",
+        "tableId",
+        "rowId",
+        "columnId",
+        "value",
+        "emptyKind",
+        "reviewState",
+        "needsReview",
+        "editedByHand",
+        "hasWaiting",
+        "hasTwo",
+        "num",
+        "date",
+        "cur",
+        "amt",
+        "opts",
+        "yn",
+        "readingId",
+        "updatedAt"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "answer_key",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "answer_key",
+      "referenceKeys": [],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "answer_key"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [
+        "answer_key"
+      ],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1796289550113,
+    "name": "Legal Review Answer",
+    "ownerUserId": 19752,
+    "packaged": false,
+    "pluralName": "Legal Review Answers",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answer_key": {
+            "type": "string",
+            "title": "Answer key",
+            "help": "design: <rowId>:<columnId>, primary key",
+            "primaryKey": true,
+            "uniqueKey": true,
+            "nameField": true
+          },
+          "tableId": {
+            "type": "string",
+            "title": "Table",
+            "help": "design: legal_review_table id"
+          },
+          "rowId": {
+            "type": "string",
+            "title": "Row",
+            "help": "book: legal-review-answer.f.row",
+            "sortable": true
+          },
+          "columnId": {
+            "type": "string",
+            "title": "Column",
+            "help": "book: legal-review-answer.f.column"
+          },
+          "value": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Value",
+            "help": "book: legal-review-answer.f.value (text as written)"
+          },
+          "emptyKind": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Empty kind",
+            "oneOf": [
+              {
+                "const": "none",
+                "title": "None"
+              },
+              {
+                "const": "not-found",
+                "title": "Not found"
+              },
+              {
+                "const": "not-applicable",
+                "title": "Not applicable"
+              }
+            ],
+            "help": "book: legal-review-answer.f.empty-kind"
+          },
+          "reviewState": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Review state",
+            "oneOf": [
+              {
+                "const": "not-yet-verified",
+                "title": "Not yet verified"
+              },
+              {
+                "const": "verified",
+                "title": "Verified"
+              },
+              {
+                "const": "flagged",
+                "title": "Flagged"
+              }
+            ],
+            "help": "book: legal-review-answer.f.review-state"
+          },
+          "needsReview": {
+            "type": "boolean",
+            "title": "Needs review",
+            "help": "book: legal-review-answer.f.needs-review"
+          },
+          "editedByHand": {
+            "type": "boolean",
+            "title": "Edited by hand",
+            "help": "book: legal-review-answer.f.edited-by-hand"
+          },
+          "hasWaiting": {
+            "type": "boolean",
+            "title": "Has waiting reading",
+            "help": "design: detail.waitingReading is set"
+          },
+          "hasTwo": {
+            "type": "boolean",
+            "title": "Has two answers",
+            "help": "design: detail.twoAnswers is set"
+          },
+          "num": {
+            "type": "number",
+            "title": "Number key",
+            "help": "design: typed key for number answers; periods in days"
+          },
+          "date": {
+            "type": "integer",
+            "format": "date",
+            "dateFormat": "epoch",
+            "title": "Date key",
+            "help": "design: typed key for date answers (epoch ms)"
+          },
+          "cur": {
+            "type": "string",
+            "title": "Currency key",
+            "help": "design: typed key, ISO currency code"
+          },
+          "amt": {
+            "type": "number",
+            "title": "Amount key",
+            "help": "design: typed key, currency amount"
+          },
+          "opts": {
+            "type": "array",
+            "title": "Option keys",
+            "help": "design: typed key, picked option keys (pick-one: one)",
+            "items": {
+              "type": "string"
+            }
+          },
+          "yn": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Yes/no key",
+            "oneOf": [
+              {
+                "const": "yes",
+                "title": "Yes"
+              },
+              {
+                "const": "no",
+                "title": "No"
+              }
+            ],
+            "help": "design: typed key for yes-no answers"
+          },
+          "readingId": {
+            "type": "string",
+            "title": "Reading",
+            "help": "design: legal_review_reading id that last wrote it (progress = count by readingId)"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated at",
+            "help": "design: write guard (update only when updatedAt == old)",
+            "sortable": true
+          }
+        },
+        "required": [
+          "answer_key",
+          "tableId",
+          "rowId",
+          "columnId",
+          "emptyKind",
+          "reviewState",
+          "updatedAt"
+        ]
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "review-tables",
+      "UnifyApps Headless"
+    ],
+    "version": 0
+  },
+  "indexes": [
+    {
+      "name": "table_col_row",
+      "fields": [
+        {
+          "field": "tableId",
+          "direction": "asc"
+        },
+        {
+          "field": "columnId",
+          "direction": "asc"
+        },
+        {
+          "field": "rowId",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "table_row_col",
+      "fields": [
+        {
+          "field": "tableId",
+          "direction": "asc"
+        },
+        {
+          "field": "rowId",
+          "direction": "asc"
+        },
+        {
+          "field": "columnId",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "reading",
+      "fields": [
+        {
+          "field": "readingId",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    }
+  ],
+  "settings": {
+    "details": {
+      "name": "Legal Review Answer",
+      "pluralName": "Legal Review Answers",
+      "description": "Compact grid answer of one cell of a Clavia review table (legal-review-answer, grid half). Key <rowId>:<columnId>.",
+      "tags": [
+        "legal",
+        "review-tables",
+        "UnifyApps Headless"
+      ]
+    },
+    "data": {
+      "store": "MONGO"
+    },
+    "logging": {
+      "auditable": false,
+      "captureActivity": false,
+      "captureReporting": false,
+      "supportsWebhook": false,
+      "supportsDistinctValues": false
+    },
+    "access": {
+      "external": false,
+      "skipPermissionsFilter": false
+    },
+    "versioning": {
+      "versioningEnabled": false,
+      "deployable": false
+    }
+  }
+}

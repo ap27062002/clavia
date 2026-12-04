@@ -1,0 +1,212 @@
+{
+ "slice": "slice.legal-review-instruction-save-edge",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-04T04:46:10Z",
+ "seeds": [
+  "legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+  "legal-review-instruction.save.r.a-rule-it-cannot-follow"
+ ],
+ "rows": [
+  {
+   "id": "conv.review-table-chat.r.clavia-never-verifies-unverifies-flags-removes",
+   "kind": "rule",
+   "page": "conventions/review-table-chat.md",
+   "why": [
+    "named by legal-review-instruction.save.r.a-rule-it-cannot-follow"
+   ]
+  },
+  {
+   "id": "conv.review-table-chat.r.someone-asks-something-role-doesnt-allow",
+   "kind": "rule",
+   "page": "conventions/review-table-chat.md",
+   "why": [
+    "named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only"
+   ]
+  },
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+    "named by legal-review-instruction.save.r.a-rule-it-cannot-follow"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "named by legal-review-instruction.save.r.a-rule-it-cannot-follow"
+   ]
+  },
+  {
+   "id": "legal-review-instruction",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-instruction/00-about.md",
+   "why": [
+    "thing of legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+    "thing of legal-review-instruction.save.r.a-rule-it-cannot-follow"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.change.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/change.md",
+   "why": [
+    "names legal-review-instruction.save.r.owner-edit-and-legal-admin-only"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.change.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/change.md",
+   "why": [
+    "names legal-review-instruction.save.r.owner-edit-and-legal-admin-only"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.r.what-an-instruction-can-change",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-instruction/00-about.md",
+   "why": [
+    "named by legal-review-instruction.save.r.a-rule-it-cannot-follow"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "names legal-review-instruction.save.r.owner-edit-and-legal-admin-only"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "names legal-review-instruction.save.r.owner-edit-and-legal-admin-only"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.save",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-instruction/save.md",
+   "why": [
+    "action of legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+    "action of legal-review-instruction.save.r.a-rule-it-cannot-follow"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.save.k.bad-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/save.md",
+   "why": [
+    "names legal-review-instruction.save.r.a-rule-it-cannot-follow"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.save.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/save.md",
+   "why": [
+    "names legal-review-instruction.save.r.owner-edit-and-legal-admin-only"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.save.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/save.md",
+   "why": [
+    "names legal-review-instruction.save.r.owner-edit-and-legal-admin-only"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.save.r.a-rule-it-cannot-follow",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-instruction/save.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-instruction/save.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.save.t.cant-save-that",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-instruction/save.md",
+   "why": [
+    "named by legal-review-instruction.save.r.a-rule-it-cannot-follow",
+    "names legal-review-instruction.save.r.a-rule-it-cannot-follow"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.save.t.not-allowed",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-instruction/save.md",
+   "why": [
+    "named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+    "names legal-review-instruction.save.r.owner-edit-and-legal-admin-only"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.save.x.lena-asks-for-an-instruction",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-instruction/save.md",
+   "why": [
+    "named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.save.x.matt-saves-the-cap-rule",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-instruction/save.md",
+   "why": [
+    "named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+    "named by legal-review-instruction.save.r.a-rule-it-cannot-follow"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.save.x.verify-them-yourself",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-instruction/save.md",
+   "why": [
+    "named by legal-review-instruction.save.r.a-rule-it-cannot-follow"
+   ]
+  },
+  {
+   "id": "legal-review-table.c.may-change-columns",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only"
+   ]
+  },
+  {
+   "id": "legal-review-table.r.the-server-checks-every-action",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only"
+   ]
+  },
+  {
+   "id": "legal-review-table.share",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-table/share.md",
+   "why": [
+    "named by legal-review-instruction.save.r.a-rule-it-cannot-follow"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

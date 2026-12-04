@@ -1,0 +1,30 @@
+[
+ {
+  "kind": "skill change", "slug": "fix-1901-skill", "name": "review-table-chat", "id": "e_6b11a29c0b62907895780251",
+  "host": "qa.unifyapps.com", "date": "2026-12-04", "versionBefore": 7, "versionAfter": 8,
+  "tickets": ["LB-1901", "LB-1871", "LB-1792"],
+  "why": [
+   "LB-1901: legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table (Restore line, carved out of the archived refusal), r.share-or-save-asked-by-who-may-not (role words naming the owner), r.share-use-share-top-table-add (role words slot); archived words aligned to conv.review-table-chat.x.archived-restore-it-to-change-it; role words aligned to conv.review-table-chat.x.not-allowed-by-role",
+   "LB-1871: legal-review-instruction.save.r.a-rule-it-cannot-follow (no instruction block, t.cant-save-that words)",
+   "LB-1792: legal-review-chat.answer-dates-and-order.r.small-table-document-name-opens-document (document link #rvt-doc/<rowId>/<columnId>, passed through unchanged)"
+  ],
+  "note": "Saved on top of LIVE v7, not the export: the export also carries another session's unpushed edits (review-suggestions block, Thanks wording, Document column). A skill has no draft; the published agent can load it at once. The copilot chat uses the instruction copy, so live chat behaviour changes only when agent draft v12 is published.",
+  "code": "agent/skill-review-table-chat.md",
+  "revert": "save_skill body = scratchpad rt-skill/skill-v7-before.md (expectedVersion 8)"
+ },
+ {
+  "kind": "ai_agent change", "slug": "fix-1901-skill", "name": "clavia_review_tables_agent", "id": "e_6b113846592ad16c7bbb8757",
+  "host": "qa.unifyapps.com", "date": "2026-12-04", "draftVersionBefore": 11, "draftVersionAfter": 12, "publishedVersion": 11,
+  "published": false, "needsPublish": true,
+  "changes": ["instructions, THE TABLE'S CHAT copy: the same 6 edits as skill v8, on top of live v11"],
+  "code": "agent/clavia_review_tables_agent.instructions.md",
+  "revert": "update_agent instructions = scratchpad rt-skill/live-instructions.md (expectedVersion 12)",
+  "tests": [
+   {"case": "LB-1901 restore asked (owner 531503)", "input": "how do I restore this table?", "context": {"reviewTableId": "e_6b1138ea592ad16c7bbb8d6b"}, "result": "Only the legal team can use Review Tables. (overview refused: test runs as builder 19752, not Legal; userId only files the chat)", "runId": "case e_6b11f7d162607739e9c5c953"},
+   {"case": "LB-1901 share asked by Review (531506)", "input": "share this with Lena", "result": "same refusal (builder)", "runId": "case e_6b11f7d762607739e9c5c971"},
+   {"case": "LB-1871 instruction about who may", "input": "save an instruction: only Grace may change columns", "result": "same refusal (builder)", "runId": "case e_6b11f7dd0b629078958129c0"},
+   {"case": "LB-1792 link shape", "input": "which documents have a governing law answer? show them as a small table of document and governing law", "result": "same refusal (builder)", "runId": "case e_6b11f7e10b629078958129d1"}
+  ],
+  "testNote": "Trace of the first case: draft v12 ran, review_table_overview called with the table id, refusal passed on word for word. The new lines can't be shown from the builder; they need a Legal QA user in the copilot after publish (the copilot runs the published agent)."
+ }
+]

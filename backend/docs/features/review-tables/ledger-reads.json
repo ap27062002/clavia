@@ -1,0 +1,1279 @@
+[
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Access",
+  "id": "6b1136de28436a28f766d612",
+  "version": 4,
+  "deployedVersion": 4,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "acc_bi",
+    "input": {
+     "testAsUserId": "531506"
+    },
+    "result": {
+     "status": "FAILED",
+     "workflowVersion": 2,
+     "execMs": 41,
+     "output": "null"
+    },
+    "runId": "6b113993537a650a23705232"
+   },
+   {
+    "case": "acc_lo",
+    "input": {
+     "legalOnly": true,
+     "testAsUserId": "531506"
+    },
+    "result": {
+     "status": "FAILED",
+     "workflowVersion": 2,
+     "execMs": 175,
+     "output": "null"
+    },
+    "runId": "6b113990537a650a23704f5d"
+   },
+   {
+    "case": "acc_lo2",
+    "input": {
+     "legalOnly": true,
+     "testAsUserId": "19752"
+    },
+    "result": {
+     "status": "FAILED",
+     "workflowVersion": 2,
+     "execMs": 46,
+     "output": "null"
+    },
+    "runId": "6b113992537a650a23705137"
+   },
+   {
+    "case": "acc_nf",
+    "input": {
+     "tableId": "nope"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 0,
+     "execMs": 358,
+     "output": "{\"success\": false, \"reason\": \"NOT_ALLOWED\", \"message\": \"Only the legal team can use Review Tables.\", \"role\": \"\", \"myId\": \"\", \"isLegalAdmin\": false, \"readOnly\": false, \"table\": {}, \"rowsMissing\": [], \"rowsNotMine\": []}"
+    },
+    "runId": "6b1136f4537a650a236efc05"
+   },
+   {
+    "case": "acc_nr",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531506"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 4,
+     "execMs": 261,
+     "output": "{\"success\": true, \"reason\": \"\", \"message\": \"\", \"role\": \"review\", \"myId\": \"531506\", \"isLegalAdmin\": false, \"readOnly\": false, \"table\": {\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"ownerId\": \"531503\", \"status\": \"active\", \"chatId\": \"\", \"generalAccess\": \"restricted\", \"people\": [{\"personId\": \"531506\", \"role\": \"review\"}, {\"personId\": \"526036\", \"role\": \"view\"}], \"sources\": [\"upload\", \"repository\"], \"templatesUsed\": [], \"createdOn\": 1796290793419, \"lastUpdated\": 1796290793419, \"rowCount\": 3, \"nextPosition\": 4}, \"rowsMissing\": [], \"rowsNotMine\": [], \"runtime\": \"TEST\"}"
+    },
+    "runId": "6b113ae0537a650a237162db"
+   },
+   {
+    "case": "acc_r1",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531506",
+     "rowIds": [
+      "e_6b1138fe0b6290789569eab8"
+     ]
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 4,
+     "execMs": 154,
+     "output": "{\"success\": true, \"reason\": \"\", \"message\": \"\", \"role\": \"review\", \"myId\": \"531506\", \"isLegalAdmin\": false, \"readOnly\": false, \"table\": {\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"ownerId\": \"531503\", \"status\": \"active\", \"chatId\": \"\", \"generalAccess\": \"restricted\", \"people\": [{\"personId\": \"531506\", \"role\": \"review\"}, {\"personId\": \"526036\", \"role\": \"view\"}], \"sources\": [\"upload\", \"repository\"], \"templatesUsed\": [], \"createdOn\": 1796290793419, \"lastUpdated\": 1796290793419, \"rowCount\": 3, \"nextPosition\": 4}, \"rowsMissing\": [], \"rowsNotMine\": [], \"runtime\": \"TEST\"}"
+    },
+    "runId": "6b113ae228436a28f768c853"
+   },
+   {
+    "case": "acc_t1",
+    "input": {
+     "tableId": "nope",
+     "testAsUserId": "520375"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 196,
+     "output": "{\"success\": false, \"reason\": \"NOT_FOUND\", \"message\": \"This table no longer exists.\", \"role\": \"\", \"myId\": \"\", \"isLegalAdmin\": false, \"readOnly\": false, \"table\": {}, \"rowsMissing\": [], \"rowsNotMine\": [], \"runtime\": \"TEST\"}"
+    },
+    "runId": "6b1138af537a650a23700ff3"
+   },
+   {
+    "case": "acc_t2",
+    "input": {
+     "tableId": "nope",
+     "testAsUserId": "531503"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 253,
+     "output": "{\"success\": false, \"reason\": \"NOT_FOUND\", \"message\": \"This table no longer exists.\", \"role\": \"\", \"myId\": \"\", \"isLegalAdmin\": false, \"readOnly\": false, \"table\": {}, \"rowsMissing\": [], \"rowsNotMine\": [], \"runtime\": \"TEST\"}"
+    },
+    "runId": "6b1138b128436a28f767a4e5"
+   },
+   {
+    "case": "acc_u19752",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "19752",
+     "rowIds": [
+      "e_6b1138fe0b6290789569eab7",
+      "e_6b1138fe0b6290789569eab8",
+      "e_6b1138fe0b6290789569eaba",
+      "e_nope"
+     ]
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 116,
+     "output": "{\"success\": false, \"reason\": \"NOT_ALLOWED\", \"message\": \"Only the legal team can use Review Tables.\", \"role\": \"\", \"myId\": \"\", \"isLegalAdmin\": false, \"readOnly\": false, \"table\": {}, \"rowsMissing\": [], \"rowsNotMine\": [], \"runtime\": \"TEST\"}"
+    },
+    "runId": "6b11393a28436a28f767bb97"
+   },
+   {
+    "case": "acc_u520375",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "520375",
+     "rowIds": [
+      "e_6b1138fe0b6290789569eab7",
+      "e_6b1138fe0b6290789569eab8",
+      "e_6b1138fe0b6290789569eaba",
+      "e_nope"
+     ]
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 43,
+     "output": "{\"success\": true, \"reason\": \"\", \"message\": \"\", \"role\": \"admin\", \"myId\": \"520375\", \"isLegalAdmin\": true, \"readOnly\": false, \"table\": {\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"ownerId\": \"531503\", \"status\": \"active\", \"chatId\": \"\", \"generalAccess\": \"restricted\", \"people\": [{\"personId\": \"531506\", \"role\": \"review\"}, {\"personId\": \"526036\", \"role\": \"view\"}], \"sources\": [\"upload\", \"repository\"], \"templatesUsed\": [], \"createdOn\": 1796290793419, \"lastUpdated\": 1796290793419, \"rowCount\": 3, \"nextPosition\": 4}, \"rowsMissing\": [\"e_6b1138fe0b6290789569eaba\", \"e_nope\"], \"rowsNotMine\": [], \"runtime\": \"TEST\"}"
+    },
+    "runId": "6b113933537a650a23702531"
+   },
+   {
+    "case": "acc_u525105",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "525105",
+     "rowIds": [
+      "e_6b1138fe0b6290789569eab7",
+      "e_6b1138fe0b6290789569eab8",
+      "e_6b1138fe0b6290789569eaba",
+      "e_nope"
+     ]
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 49,
+     "output": "{\"success\": false, \"reason\": \"NOT_ALLOWED\", \"message\": \"You do not have access to this table.\", \"role\": \"\", \"myId\": \"\", \"isLegalAdmin\": false, \"readOnly\": false, \"table\": {}, \"rowsMissing\": [], \"rowsNotMine\": [], \"runtime\": \"TEST\"}"
+    },
+    "runId": "6b11393928436a28f767bb58"
+   },
+   {
+    "case": "acc_u526036",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "526036",
+     "rowIds": [
+      "e_6b1138fe0b6290789569eab7",
+      "e_6b1138fe0b6290789569eab8",
+      "e_6b1138fe0b6290789569eaba",
+      "e_nope"
+     ]
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 163,
+     "output": "{\"success\": true, \"reason\": \"\", \"message\": \"\", \"role\": \"view\", \"myId\": \"526036\", \"isLegalAdmin\": false, \"readOnly\": false, \"table\": {\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"ownerId\": \"531503\", \"status\": \"active\", \"chatId\": \"\", \"generalAccess\": \"restricted\", \"people\": [{\"personId\": \"531506\", \"role\": \"review\"}, {\"personId\": \"526036\", \"role\": \"view\"}], \"sources\": [\"upload\", \"repository\"], \"templatesUsed\": [], \"createdOn\": 1796290793419, \"lastUpdated\": 1796290793419, \"rowCount\": 3, \"nextPosition\": 4}, \"rowsMissing\": [\"e_6b1138fe0b6290789569eaba\", \"e_nope\"], \"rowsNotMine\": [\"e_6b1138fe0b6290789569eab7\", \"e_6b1138fe0b6290789569eab8\"], \"runtime\": \"TEST\"}"
+    },
+    "runId": "6b11393728436a28f767bb39"
+   },
+   {
+    "case": "acc_u531503",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531503",
+     "rowIds": [
+      "e_6b1138fe0b6290789569eab7",
+      "e_6b1138fe0b6290789569eab8",
+      "e_6b1138fe0b6290789569eaba",
+      "e_nope"
+     ]
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 175,
+     "output": "{\"success\": true, \"reason\": \"\", \"message\": \"\", \"role\": \"owner\", \"myId\": \"531503\", \"isLegalAdmin\": false, \"readOnly\": false, \"table\": {\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"ownerId\": \"531503\", \"status\": \"active\", \"chatId\": \"\", \"generalAccess\": \"restricted\", \"people\": [{\"personId\": \"531506\", \"role\": \"review\"}, {\"personId\": \"526036\", \"role\": \"view\"}], \"sources\": [\"upload\", \"repository\"], \"templatesUsed\": [], \"createdOn\": 1796290793419, \"lastUpdated\": 1796290793419, \"rowCount\": 3, \"nextPosition\": 4}, \"rowsMissing\": [\"e_6b1138fe0b6290789569eaba\", \"e_nope\"], \"rowsNotMine\": [], \"runtime\": \"TEST\"}"
+    },
+    "runId": "6b113931537a650a237024f6"
+   },
+   {
+    "case": "acc_u531506",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531506",
+     "rowIds": [
+      "e_6b1138fe0b6290789569eab7",
+      "e_6b1138fe0b6290789569eab8",
+      "e_6b1138fe0b6290789569eaba",
+      "e_nope"
+     ]
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 156,
+     "output": "{\"success\": true, \"reason\": \"\", \"message\": \"\", \"role\": \"review\", \"myId\": \"531506\", \"isLegalAdmin\": false, \"readOnly\": false, \"table\": {\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"ownerId\": \"531503\", \"status\": \"active\", \"chatId\": \"\", \"generalAccess\": \"restricted\", \"people\": [{\"personId\": \"531506\", \"role\": \"review\"}, {\"personId\": \"526036\", \"role\": \"view\"}], \"sources\": [\"upload\", \"repository\"], \"templatesUsed\": [], \"createdOn\": 1796290793419, \"lastUpdated\": 1796290793419, \"rowCount\": 3, \"nextPosition\": 4}, \"rowsMissing\": [\"e_6b1138fe0b6290789569eaba\", \"e_nope\"], \"rowsNotMine\": [\"e_6b1138fe0b6290789569eab7\"], \"runtime\": \"TEST\"}"
+    },
+    "runId": "6b11393528436a28f767bb33"
+   },
+   {
+    "case": "acc_x",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531503"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 3,
+     "execMs": 210,
+     "output": "{\"success\": true, \"reason\": \"\", \"message\": \"\", \"role\": \"owner\", \"myId\": \"531503\", \"isLegalAdmin\": false, \"readOnly\": false, \"table\": {\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"ownerId\": \"531503\", \"status\": \"active\", \"chatId\": \"\", \"generalAccess\": \"restricted\", \"people\": [{\"personId\": \"531506\", \"role\": \"review\"}, {\"personId\": \"526036\", \"role\": \"view\"}], \"sources\": [\"upload\", \"repository\"], \"templatesUsed\": [], \"createdOn\": 1796290793419, \"lastUpdated\": 1796290793419, \"rowCount\": 3, \"nextPosition\": 4}, \"rowsMissing\": [], \"rowsNotMine\": [], \"runtime\": \"TEST\"}"
+    },
+    "runId": "6b1139ac537a650a23706fb6"
+   },
+   {
+    "case": "d_acc_admin_nf via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b1136de28436a28f766d612",
+     "userId": "520375",
+     "params": {
+      "tableId": "nope"
+     }
+    },
+    "result": {
+     "status": "FAILED",
+     "workflowVersion": 0,
+     "execMs": 43141,
+     "output": {
+      "callMs": 0,
+      "bytes": null,
+      "head": ""
+     }
+    },
+    "runId": "6b113759537a650a236f9cba"
+   },
+   {
+    "case": "t_acc via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b1136de28436a28f766d612",
+     "params": {
+      "tableId": "e_6b113c860b629078956a0378",
+      "testAsUserId": "531503"
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 264,
+     "output": {
+      "callMs": 227,
+      "bytes": 503,
+      "head": "{\"success\":true,\"reason\":\"\",\"message\":\"\",\"role\":\"owner\",\"myId\":\"531503\",\"isLegalAdmin\":false,\"readOnly\":false,\"table\":{\"id\":\"e_6b113c860b629078956a0378\",\"name\":\"RT TEST 10K 2026-12-03\",\"ownerId\":\"531503\",\"status\":\"active\",\"chatId\":\"\",\"generalAccess\":\"everyone-in-legal\",\"people\":[{\"personId\":\"531506\""
+     }
+    },
+    "runId": "6b113d3b28436a28f7697502"
+   },
+   {
+    "case": "deployed (DEFAULT) run ignores testAsUserId",
+    "input": "called by a deployed reader",
+    "result": {
+     "status": "COMPLETED",
+     "runTimeType": "DEFAULT"
+    },
+    "runId": "6b1138c228436a28f767a6b9"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Open",
+  "id": "6b1139e528436a28f768196f",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "arch_o_520375",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "520375"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 238,
+     "output": "{\"success\": true, \"table\": {\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"ownerId\": \"531503\", \"status\": \"archived\", \"generalAccess\": \"restricted\", \"people\": [{\"personId\": \"531506\", \"role\": \"review\"}, {\"personId\": \"526036\", \"role\": \"view\"}], \"sources\": [\"upload\", \"repository\"], \"lastUpdated\": 1796290793419, \"rowCount\": 3, \"myRole\": \"admin\", \"myId\": \"520375\"}, \"columns\": [{\"id\": \"e_6b1138f2592ad16c7bbb8d97\", \"name\": \"Governing law\", \"prompt\": \"Which law governs the agreement?\", \"answerType\": \"free-text\", \"options\": [], \"position\": 0, \"preview\": false, \"mentionedColumns\": [], \"madeBy\": \"person\"}, {\"id\": \"e_6b1138f2592ad16c7bbb8d98\", \"name\": \"Term (months)\", \"prompt\": \"How l...(1112 bytes)"
+    },
+    "runId": "6b113c6428436a28f7692619"
+   },
+   {
+    "case": "arch_o_526036",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "526036"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 224,
+     "output": "{\"success\": false, \"reason\": \"NOT_ALLOWED\", \"message\": \"This table is archived. Only its owner and Legal Admins can open it.\"}"
+    },
+    "runId": "6b113c68537a650a2371c8ff"
+   },
+   {
+    "case": "arch_o_531503",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531503"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 240,
+     "output": "{\"success\": true, \"table\": {\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"ownerId\": \"531503\", \"status\": \"archived\", \"generalAccess\": \"restricted\", \"people\": [{\"personId\": \"531506\", \"role\": \"review\"}, {\"personId\": \"526036\", \"role\": \"view\"}], \"sources\": [\"upload\", \"repository\"], \"lastUpdated\": 1796290793419, \"rowCount\": 3, \"myRole\": \"owner\", \"myId\": \"531503\"}, \"columns\": [{\"id\": \"e_6b1138f2592ad16c7bbb8d97\", \"name\": \"Governing law\", \"prompt\": \"Which law governs the agreement?\", \"answerType\": \"free-text\", \"options\": [], \"position\": 0, \"preview\": false, \"mentionedColumns\": [], \"madeBy\": \"person\"}, {\"id\": \"e_6b1138f2592ad16c7bbb8d98\", \"name\": \"Term (months)\", \"prompt\": \"How l...(1210 bytes)"
+    },
+    "runId": "6b113c6028436a28f7692563"
+   },
+   {
+    "case": "open_526036",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "526036"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 439,
+     "output": "{\"success\": true, \"table\": {\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"ownerId\": \"531503\", \"status\": \"active\", \"generalAccess\": \"restricted\", \"people\": [{\"personId\": \"531506\", \"role\": \"review\"}, {\"personId\": \"526036\", \"role\": \"view\"}], \"sources\": [\"upload\", \"repository\"], \"lastUpdated\": 1796290793419, \"rowCount\": 3, \"myRole\": \"view\", \"myId\": \"526036\"}, \"columns\": [{\"id\": \"e_6b1138f2592ad16c7bbb8d97\", \"name\": \"Governing law\", \"prompt\": \"Which law governs the agreement?\", \"answerType\": \"free-text\", \"options\": [], \"position\": 0, \"preview\": false, \"mentionedColumns\": [], \"madeBy\": \"person\"}, {\"id\": \"e_6b1138f2592ad16c7bbb8d98\", \"name\": \"Term (months)\", \"prompt\": \"How long...(1109 bytes)"
+    },
+    "runId": "6b113c54537a650a2371c676"
+   },
+   {
+    "case": "open_531503",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531503"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 498,
+     "output": "{\"success\": true, \"table\": {\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"ownerId\": \"531503\", \"status\": \"active\", \"generalAccess\": \"restricted\", \"people\": [{\"personId\": \"531506\", \"role\": \"review\"}, {\"personId\": \"526036\", \"role\": \"view\"}], \"sources\": [\"upload\", \"repository\"], \"lastUpdated\": 1796290793419, \"rowCount\": 3, \"myRole\": \"owner\", \"myId\": \"531503\"}, \"columns\": [{\"id\": \"e_6b1138f2592ad16c7bbb8d97\", \"name\": \"Governing law\", \"prompt\": \"Which law governs the agreement?\", \"answerType\": \"free-text\", \"options\": [], \"position\": 0, \"preview\": false, \"mentionedColumns\": [], \"madeBy\": \"person\"}, {\"id\": \"e_6b1138f2592ad16c7bbb8d98\", \"name\": \"Term (months)\", \"prompt\": \"How lon...(1208 bytes)"
+    },
+    "runId": "6b113c5128436a28f7692225"
+   },
+   {
+    "case": "t_open via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b1139e528436a28f768196f",
+     "params": {
+      "tableId": "e_6b113c860b629078956a0378",
+      "testAsUserId": "531503"
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 1272,
+     "output": {
+      "callMs": 592,
+      "bytes": 1008,
+      "head": "{\"success\":true,\"table\":{\"id\":\"e_6b113c860b629078956a0378\",\"name\":\"RT TEST 10K 2026-12-03\",\"ownerId\":\"531503\",\"status\":\"active\",\"generalAccess\":\"everyone-in-legal\",\"people\":[{\"personId\":\"531506\",\"role\":\"review\"}],\"sources\":[\"upload\"],\"lastUpdated\":1796291717361,\"rowCount\":10000,\"myRole\":\"owner\",\"myI"
+     }
+    },
+    "runId": "6b113d3d28436a28f7697565"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Row Index",
+  "id": "6b113a50537a650a2371084a",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "ri1666",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "testAsUserId": "531503",
+     "limit": 1666
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 414,
+     "output": "{\"success\": true, \"index\": {\"ids\": [\"e_6b113ca6592ad16c7bbbc3fc\", \"e_6b113ca6592ad16c7bbbc3fd\", \"e_6b113ca6592ad16c7bbbc3fe\", \"e_6b113ca6592ad16c7bbbc3ff\", \"e_6b113ca6592ad16c7bbbc400\", \"e_6b113ca6592ad16c7bbbc401\", \"e_6b113ca6592ad16c7bbbc402\", \"e_6b113ca6592ad16c7bbbc403\", \"e_6b113ca6592ad16c7bbbc404\", \"e_6b113ca6592ad16c7bbbc405\", \"...1656 more items\"], \"position\": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84...(61709 bytes)"
+    },
+    "runId": "6b113d5f28436a28f769ad7e"
+   },
+   {
+    "case": "ri60",
+    "input": {
+     "tableId": "e_6b113c860b629078956a0378",
+     "testAsUserId": "531503",
+     "limit": 60
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 449,
+     "output": "{\"success\": true, \"index\": {\"ids\": [\"e_6b113ca6592ad16c7bbbc3fc\", \"e_6b113ca6592ad16c7bbbc3fd\", \"e_6b113ca6592ad16c7bbbc3fe\", \"e_6b113ca6592ad16c7bbbc3ff\", \"e_6b113ca6592ad16c7bbbc400\", \"e_6b113ca6592ad16c7bbbc401\", \"e_6b113ca6592ad16c7bbbc402\", \"e_6b113ca6592ad16c7bbbc403\", \"e_6b113ca6592ad16c7bbbc404\", \"e_6b113ca6592ad16c7bbbc405\", \"e_6b113ca6592ad16c7bbbc406\", \"e_6b113ca6592ad16c7bbbc407\", \"e_6b113ca6592ad16c7bbbc408\", \"e_6b113ca6592ad16c7bbbc409\", \"e_6b113ca6592ad16c7bbbc40a\", \"e_6b113ca6592ad16c7bbbc40b\", \"e_6b113ca6592ad16c7bbbc40c\", \"e_6b113ca6592ad16c7bbbc40d\", \"e_6b113ca6592ad16c7bbbc40e\", \"e_6b113ca6592ad16c7bbbc40f\", \"e_6b113ca6592ad16c7bbbc410\", \"e_6b113ca6592ad16c7bbbc411\", \"e_6...(6660 bytes)"
+    },
+    "runId": "6b113d4c28436a28f76986a1"
+   },
+   {
+    "case": "ri_1",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531506"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 0,
+     "execMs": 6261,
+     "output": "{\"success\": true, \"index\": {\"ids\": [\"e_6b1138fe0b6290789569eab7\", \"e_6b1138fe0b6290789569eab8\", \"e_6b1138fe0b6290789569eab9\"], \"position\": [0, 1, 2], \"name\": [\"Acme MSA.pdf\", \"Globex NDA.docx\", \"Initech SOW.doc\"], \"fileKind\": [\"pdf\", \"docx\", \"doc\"], \"source\": [\"upload\", \"repository\", \"repository\"], \"assigneeId\": [null, \"531506\", null], \"unreadable\": [false, false, true], \"noLongerThere\": [null, null, \"repository\"], \"cs\": {\"e_6b1138f2592ad16c7bbb8d97\": \"VNn\", \"e_6b1138f2592ad16c7bbb8d98\": \"AG.\"}, \"cm\": {\"e_6b1138f2592ad16c7bbb8d97\": [0, 1, 0], \"e_6b1138f2592ad16c7bbb8d98\": [0, 0, 0]}}, \"total\": 3, \"offset\": 0, \"limit\": 2000, \"hasMore\": false}"
+    },
+    "runId": "6b113a57537a650a23710c96"
+   },
+   {
+    "case": "ri_2",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531506",
+     "offset": 1,
+     "limit": 1
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 879,
+     "output": "{\"success\": true, \"index\": {\"ids\": [\"e_6b1138fe0b6290789569eab8\"], \"position\": [1], \"name\": [\"Globex NDA.docx\"], \"fileKind\": [\"docx\"], \"source\": [\"repository\"], \"assigneeId\": [\"531506\"], \"unreadable\": [false], \"noLongerThere\": [null], \"cs\": {\"e_6b1138f2592ad16c7bbb8d97\": \"N\", \"e_6b1138f2592ad16c7bbb8d98\": \"G\"}, \"cm\": {\"e_6b1138f2592ad16c7bbb8d97\": [1], \"e_6b1138f2592ad16c7bbb8d98\": [0]}}, \"total\": 3, \"offset\": 1, \"limit\": 1, \"hasMore\": true}"
+    },
+    "runId": "6b113b07537a650a237179d2"
+   },
+   {
+    "case": "ri_3",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531506",
+     "rowIds": [
+      "e_6b1138fe0b6290789569eab8"
+     ]
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 253,
+     "output": "{\"success\": true, \"index\": {\"ids\": [\"e_6b1138fe0b6290789569eab8\"], \"position\": [1], \"name\": [\"Globex NDA.docx\"], \"fileKind\": [\"docx\"], \"source\": [\"repository\"], \"assigneeId\": [\"531506\"], \"unreadable\": [false], \"noLongerThere\": [null], \"cs\": {\"e_6b1138f2592ad16c7bbb8d97\": \"N\", \"e_6b1138f2592ad16c7bbb8d98\": \"G\"}, \"cm\": {\"e_6b1138f2592ad16c7bbb8d97\": [1], \"e_6b1138f2592ad16c7bbb8d98\": [0]}}, \"total\": 1, \"offset\": 0, \"limit\": 2000, \"hasMore\": false}"
+    },
+    "runId": "6b113b0a28436a28f768dd26"
+   },
+   {
+    "case": "ri_4",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531506",
+     "limit": 6000
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 0,
+     "execMs": 169,
+     "output": "{\"success\": false, \"reason\": \"TOO_MANY\", \"message\": \"Ask for 1 to 5,000 rows at a time.\"}"
+    },
+    "runId": "6b113a6828436a28f7687028"
+   },
+   {
+    "case": "ri_5",
+    "input": "(43978 bytes)",
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 3120,
+     "output": "{\"success\": false, \"reason\": \"TOO_MANY\", \"message\": \"Ask for 1 to 5,000 rows at a time.\"}"
+    },
+    "runId": "6b113b0328436a28f768db23"
+   },
+   {
+    "case": "ri_6",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531506"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 0,
+     "execMs": 240,
+     "output": "{\"success\": true, \"index\": {\"ids\": [\"e_6b1138fe0b6290789569eab7\", \"e_6b1138fe0b6290789569eab8\", \"e_6b1138fe0b6290789569eab9\"], \"position\": [0, 1, 2], \"name\": [\"Acme MSA.pdf\", \"Globex NDA.docx\", \"Initech SOW.doc\"], \"fileKind\": [\"pdf\", \"docx\", \"doc\"], \"source\": [\"upload\", \"repository\", \"repository\"], \"assigneeId\": [null, \"531506\", null], \"unreadable\": [false, false, true], \"noLongerThere\": [null, null, \"repository\"], \"cs\": {\"e_6b1138f2592ad16c7bbb8d97\": \"VNn\", \"e_6b1138f2592ad16c7bbb8d98\": \"AG.\"}, \"cm\": {\"e_6b1138f2592ad16c7bbb8d97\": [0, 1, 0], \"e_6b1138f2592ad16c7bbb8d98\": [0, 0, 0]}}, \"total\": 3, \"offset\": 0, \"limit\": 2000, \"hasMore\": false}"
+    },
+    "runId": "6b113ae528436a28f768cae1"
+   },
+   {
+    "case": "ri_7",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531506",
+     "limit": 0
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 255,
+     "output": "{\"success\": false, \"reason\": \"TOO_MANY\", \"message\": \"Ask for 1 to 5,000 rows at a time.\"}"
+    },
+    "runId": "6b113b0c28436a28f768de8b"
+   },
+   {
+    "case": "t_ri_2000 via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b113a50537a650a2371084a",
+     "params": {
+      "tableId": "e_6b113c860b629078956a0378",
+      "testAsUserId": "531503",
+      "offset": 0,
+      "limit": 2000
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 873,
+     "output": {
+      "callMs": 771,
+      "bytes": 189920,
+      "head": "{\"success\":true,\"index\":{\"ids\":[\"e_6b113ca6592ad16c7bbbc3fc\",\"e_6b113ca6592ad16c7bbbc3fd\",\"e_6b113ca6592ad16c7bbbc3fe\",\"e_6b113ca6592ad16c7bbbc3ff\",\"e_6b113ca6592ad16c7bbbc400\",\"e_6b113ca6592ad16c7bbbc401\",\"e_6b113ca6592ad16c7bbbc402\",\"e_6b113ca6592ad16c7bbbc403\",\"e_6b113ca6592ad16c7bbbc404\",\"e_6b11"
+     }
+    },
+    "runId": "6b113cfd537a650a2371f5fc"
+   },
+   {
+    "case": "t_ri_2000_last via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b113a50537a650a2371084a",
+     "params": {
+      "tableId": "e_6b113c860b629078956a0378",
+      "testAsUserId": "531503",
+      "offset": 8000,
+      "limit": 2000
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 451,
+     "output": {
+      "callMs": 422,
+      "bytes": 191034,
+      "head": "{\"success\":true,\"index\":{\"ids\":[\"e_6b113ca7592ad16c7bbc027d\",\"e_6b113ca7592ad16c7bbc027e\",\"e_6b113ca7592ad16c7bbc027f\",\"e_6b113ca7592ad16c7bbc0280\",\"e_6b113ca7592ad16c7bbc0281\",\"e_6b113ca7592ad16c7bbc0282\",\"e_6b113ca7592ad16c7bbc0283\",\"e_6b113ca7592ad16c7bbc0284\",\"e_6b113ca7592ad16c7bbc0285\",\"e_6b11"
+     }
+    },
+    "runId": "6b113d11537a650a23720016"
+   },
+   {
+    "case": "t_ri_5000a_1 via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b113a50537a650a2371084a",
+     "params": {
+      "tableId": "e_6b113c860b629078956a0378",
+      "testAsUserId": "531503",
+      "offset": 0,
+      "limit": 5000
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 1148,
+     "output": {
+      "callMs": 1024,
+      "bytes": 475889,
+      "head": "{\"success\":true,\"index\":{\"ids\":[\"e_6b113ca6592ad16c7bbbc3fc\",\"e_6b113ca6592ad16c7bbbc3fd\",\"e_6b113ca6592ad16c7bbbc3fe\",\"e_6b113ca6592ad16c7bbbc3ff\",\"e_6b113ca6592ad16c7bbbc400\",\"e_6b113ca6592ad16c7bbbc401\",\"e_6b113ca6592ad16c7bbbc402\",\"e_6b113ca6592ad16c7bbbc403\",\"e_6b113ca6592ad16c7bbbc404\",\"e_6b11"
+     }
+    },
+    "runId": "6b113d0628436a28f76956a1"
+   },
+   {
+    "case": "t_ri_5000a_2 via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b113a50537a650a2371084a",
+     "params": {
+      "tableId": "e_6b113c860b629078956a0378",
+      "testAsUserId": "531503",
+      "offset": 0,
+      "limit": 5000
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 696,
+     "output": {
+      "callMs": 656,
+      "bytes": 475889,
+      "head": "{\"success\":true,\"index\":{\"ids\":[\"e_6b113ca6592ad16c7bbbc3fc\",\"e_6b113ca6592ad16c7bbbc3fd\",\"e_6b113ca6592ad16c7bbbc3fe\",\"e_6b113ca6592ad16c7bbbc3ff\",\"e_6b113ca6592ad16c7bbbc400\",\"e_6b113ca6592ad16c7bbbc401\",\"e_6b113ca6592ad16c7bbbc402\",\"e_6b113ca6592ad16c7bbbc403\",\"e_6b113ca6592ad16c7bbbc404\",\"e_6b11"
+     }
+    },
+    "runId": "6b113d0c28436a28f76959d9"
+   },
+   {
+    "case": "t_ri_5000b_1 via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b113a50537a650a2371084a",
+     "params": {
+      "tableId": "e_6b113c860b629078956a0378",
+      "testAsUserId": "531503",
+      "offset": 5000,
+      "limit": 5000
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 1031,
+     "output": {
+      "callMs": 978,
+      "bytes": 477003,
+      "head": "{\"success\":true,\"index\":{\"ids\":[\"e_6b113ca7592ad16c7bbbeb0c\",\"e_6b113ca7592ad16c7bbbeb0d\",\"e_6b113ca7592ad16c7bbbeb0e\",\"e_6b113ca7592ad16c7bbbeb0f\",\"e_6b113ca7592ad16c7bbbeb10\",\"e_6b113ca7592ad16c7bbbeb11\",\"e_6b113ca7592ad16c7bbbeb12\",\"e_6b113ca7592ad16c7bbbeb13\",\"e_6b113ca7592ad16c7bbbeb14\",\"e_6b11"
+     }
+    },
+    "runId": "6b113d09537a650a2371fb6e"
+   },
+   {
+    "case": "t_ri_5000b_2 via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b113a50537a650a2371084a",
+     "params": {
+      "tableId": "e_6b113c860b629078956a0378",
+      "testAsUserId": "531503",
+      "offset": 5000,
+      "limit": 5000
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 750,
+     "output": {
+      "callMs": 719,
+      "bytes": 477003,
+      "head": "{\"success\":true,\"index\":{\"ids\":[\"e_6b113ca7592ad16c7bbbeb0c\",\"e_6b113ca7592ad16c7bbbeb0d\",\"e_6b113ca7592ad16c7bbbeb0e\",\"e_6b113ca7592ad16c7bbbeb0f\",\"e_6b113ca7592ad16c7bbbeb10\",\"e_6b113ca7592ad16c7bbbeb11\",\"e_6b113ca7592ad16c7bbbeb12\",\"e_6b113ca7592ad16c7bbbeb13\",\"e_6b113ca7592ad16c7bbbeb14\",\"e_6b11"
+     }
+    },
+    "runId": "6b113d0e537a650a2371fda2"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Answers",
+  "id": "6b113a7d537a650a2371236f",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "an_1",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "526036",
+     "rowIds": [
+      "e_6b1138fe0b6290789569eab7",
+      "e_6b1138fe0b6290789569eab8",
+      "e_6b1138fe0b6290789569eab9"
+     ],
+     "columnIds": [
+      "e_6b1138f2592ad16c7bbb8d97",
+      "e_6b1138f2592ad16c7bbb8d98"
+     ]
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 0,
+     "execMs": 26924,
+     "output": "{\"success\": true, \"answers\": [{\"rowId\": \"e_6b1138fe0b6290789569eab9\", \"columnId\": \"e_6b1138f2592ad16c7bbb8d97\", \"value\": \"\", \"emptyKind\": \"not-found\", \"reviewState\": \"not-yet-verified\", \"needsReview\": false, \"editedByHand\": false, \"hasWaiting\": false, \"hasTwo\": false, \"updatedAt\": 1796290793419}, {\"rowId\": \"e_6b1138fe0b6290789569eab8\", \"columnId\": \"e_6b1138f2592ad16c7bbb8d97\", \"value\": \"New York law\", \"emptyKind\": \"none\", \"reviewState\": \"not-yet-verified\", \"needsReview\": true, \"editedByHand\": false, \"hasWaiting\": false, \"hasTwo\": true, \"updatedAt\": 1796290793419}, {\"rowId\": \"e_6b1138fe0b6290789569eab7\", \"columnId\": \"e_6b1138f2592ad16c7bbb8d98\", \"value\": \"24 months\", \"emptyKind\": \"none\", \"rev...(1121 bytes)"
+    },
+    "runId": "6b113a85537a650a23712a03"
+   },
+   {
+    "case": "an_2",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "526036",
+     "rowIds": [],
+     "columnIds": [
+      "e_6b1138f2592ad16c7bbb8d97"
+     ]
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 13654,
+     "output": "{\"success\": false, \"reason\": \"BAD_INPUT\", \"message\": \"Say which rows and columns.\"}"
+    },
+    "runId": "6b113ac1537a650a2371512c"
+   },
+   {
+    "case": "an_3",
+    "input": "(21503 bytes)",
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 196,
+     "output": "{\"success\": false, \"reason\": \"TOO_MANY\", \"message\": \"Ask for at most 5,000 cells at a time.\"}"
+    },
+    "runId": "6b113ad0537a650a23715835"
+   },
+   {
+    "case": "t_ans via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b113a7d537a650a2371236f",
+     "params": {
+      "tableId": "e_6b113c860b629078956a0378",
+      "testAsUserId": "531503",
+      "rowIds": [
+       "e_6b113ca6592ad16c7bbbc3fc",
+       "e_6b113ca6592ad16c7bbbc3fd",
+       "e_6b113ca6592ad16c7bbbc3fe",
+       "e_6b113ca6592ad16c7bbbc3ff",
+       "e_6b113ca6592ad16c7bbbc400",
+       "e_6b113ca6592ad16c7bbbc401",
+       "e_6b113ca6592ad16c7bbbc402",
+       "e_6b113ca6592ad16c7bbbc403",
+       "e_6b113ca6592ad16c7bbbc404",
+       "e_6b113ca6592ad16c7bbbc405",
+       "...1990 more items"
+      ],
+      "columnIds": [
+       "e_6b113c87592ad16c7bbbc12f",
+       "e_6b113c87592ad16c7bbbc130",
+       "e_6b113c87592ad16c7bbbc131"
+      ]
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 462,
+     "output": {
+      "callMs": 439,
+      "bytes": 7751,
+      "head": "{\"success\":true,\"answers\":[{\"rowId\":\"e_6b113ca6592ad16c7bbbc405\",\"columnId\":\"e_6b113c87592ad16c7bbbc131\",\"value\":\"10 Jan 2025\",\"emptyKind\":\"none\",\"reviewState\":\"not-yet-verified\",\"needsReview\":false,\"editedByHand\":false,\"hasWaiting\":false,\"hasTwo\":false,\"updatedAt\":1796291781435,\"date\":1736467200000"
+     }
+    },
+    "runId": "6b113d3f28436a28f769773a"
+   },
+   {
+    "case": "t_ans60_1 via driver (deployed reader, callMs from caller)",
+    "input": "(2040 bytes)",
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 1097,
+     "output": {
+      "callMs": 1045,
+      "bytes": 46464,
+      "head": "{\"success\":true,\"answers\":[{\"rowId\":\"e_6b113ca6592ad16c7bbbc437\",\"columnId\":\"e_6b113c87592ad16c7bbbc131\",\"value\":\"1 Mar 2025\",\"emptyKind\":\"none\",\"reviewState\":\"not-yet-verified\",\"needsReview\":false,\"editedByHand\":false,\"hasWaiting\":false,\"hasTwo\":false,\"updatedAt\":1796291781435,\"date\":1740787200000}"
+     }
+    },
+    "runId": "6b113d5928436a28f769a3cf"
+   },
+   {
+    "case": "t_ans60_2 via driver (deployed reader, callMs from caller)",
+    "input": "(2040 bytes)",
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 747,
+     "output": {
+      "callMs": 717,
+      "bytes": 46464,
+      "head": "{\"success\":true,\"answers\":[{\"rowId\":\"e_6b113ca6592ad16c7bbbc437\",\"columnId\":\"e_6b113c87592ad16c7bbbc131\",\"value\":\"1 Mar 2025\",\"emptyKind\":\"none\",\"reviewState\":\"not-yet-verified\",\"needsReview\":false,\"editedByHand\":false,\"hasWaiting\":false,\"hasTwo\":false,\"updatedAt\":1796291781435,\"date\":1740787200000}"
+     }
+    },
+    "runId": "6b113d5c537a650a23724a17"
+   },
+   {
+    "case": "t_ans_max via driver (deployed reader, callMs from caller)",
+    "input": "(50220 bytes)",
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 525,
+     "output": {
+      "callMs": 497,
+      "bytes": 386985,
+      "head": "{\"success\":true,\"answers\":[{\"rowId\":\"e_6b113ca6592ad16c7bbbc5ef\",\"columnId\":\"e_6b113c87592ad16c7bbbc131\",\"value\":\"15 May 2026\",\"emptyKind\":\"none\",\"reviewState\":\"not-yet-verified\",\"needsReview\":false,\"editedByHand\":false,\"hasWaiting\":false,\"hasTwo\":false,\"updatedAt\":1796291781435,\"date\":1778803200000"
+     }
+    },
+    "runId": "6b113d7728436a28f769c370"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Column Slice",
+  "id": "6b113b29537a650a2371858d",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "sl_1",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531503",
+     "columnId": "e_6b1138f2592ad16c7bbb8d97"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 327,
+     "output": "{\"success\": true, \"slice\": {\"columnId\": \"e_6b1138f2592ad16c7bbb8d97\", \"rowIds\": [\"e_6b1138fe0b6290789569eab7\", \"e_6b1138fe0b6290789569eab8\", \"e_6b1138fe0b6290789569eab9\"], \"value\": [\"English law\", \"New York law\", \"\"], \"emptyKind\": [\"none\", \"none\", \"not-found\"], \"reviewState\": [\"verified\", \"not-yet-verified\", \"not-yet-verified\"], \"needsReview\": [false, true, false], \"editedByHand\": [false, false, false], \"hasWaiting\": [false, false, false], \"hasTwo\": [false, true, false], \"num\": [null, null, null], \"date\": [null, null, null], \"cur\": [null, null, null], \"amt\": [null, null, null], \"opts\": [null, null, null], \"yn\": [null, null, null], \"updatedAt\": [1796290793419, 1796290793419, 1796290793419]}, ...(731 bytes)"
+    },
+    "runId": "6b113b4a537a650a23718c4f"
+   },
+   {
+    "case": "sl_2",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531503",
+     "columnId": "e_6b1138f2592ad16c7bbb8d97",
+     "limit": 2
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 0,
+     "execMs": 430,
+     "output": "{\"success\": true, \"slice\": {\"columnId\": \"e_6b1138f2592ad16c7bbb8d97\", \"rowIds\": [\"e_6b1138fe0b6290789569eab7\", \"e_6b1138fe0b6290789569eab8\"], \"value\": [\"English law\", \"New York law\"], \"emptyKind\": [\"none\", \"none\"], \"reviewState\": [\"verified\", \"not-yet-verified\"], \"needsReview\": [false, true], \"editedByHand\": [false, false], \"hasWaiting\": [false, false], \"hasTwo\": [false, true], \"num\": [null, null], \"date\": [null, null], \"cur\": [null, null], \"amt\": [null, null], \"opts\": [null, null], \"yn\": [null, null], \"updatedAt\": [1796290793419, 1796290793419]}, \"cursor\": \"eyJyZXZlcnNlIjpmYWxzZSwiZmlsdGVyIjp7ImZpZWxkIjoicHJvcGVydGllcy5yb3dJZCIsIm9wIjoiR1QiLCJ2YWx1ZXMiOlsiZV82YjExMzhmZTBiNjI5MDc4OTU2OWVhYjg...(724 bytes)"
+    },
+    "runId": "6b113b3328436a28f768e8c4"
+   },
+   {
+    "case": "sl_3",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531503",
+     "columnId": "e_6b1138f2592ad16c7bbb8d99"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 353,
+     "output": "{\"success\": false, \"reason\": \"NOT_FOUND\", \"message\": \"This column no longer exists.\"}"
+    },
+    "runId": "6b113b4628436a28f768eb35"
+   },
+   {
+    "case": "sl_4",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531503"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 208,
+     "output": "{\"success\": false, \"reason\": \"NOT_FOUND\", \"message\": \"This column no longer exists.\"}"
+    },
+    "runId": "6b113b4828436a28f768eb52"
+   },
+   {
+    "case": "t_sl_10000_1 via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b113b29537a650a2371858d",
+     "params": {
+      "tableId": "e_6b113c860b629078956a0378",
+      "testAsUserId": "531503",
+      "columnId": "e_6b113c87592ad16c7bbbc130",
+      "limit": 10000
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 1832,
+     "output": {
+      "callMs": 1774,
+      "bytes": 1316227,
+      "head": "{\"success\":true,\"slice\":{\"columnId\":\"e_6b113c87592ad16c7bbbc130\",\"rowIds\":[\"e_6b113ca6592ad16c7bbbc3fc\",\"e_6b113ca6592ad16c7bbbc3fd\",\"e_6b113ca6592ad16c7bbbc3fe\",\"e_6b113ca6592ad16c7bbbc3ff\",\"e_6b113ca6592ad16c7bbbc400\",\"e_6b113ca6592ad16c7bbbc401\",\"e_6b113ca6592ad16c7bbbc402\",\"e_6b113ca6592ad16c7bb"
+     }
+    },
+    "runId": "6b113d1328436a28f7695e94"
+   },
+   {
+    "case": "t_sl_10000_2 via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b113b29537a650a2371858d",
+     "params": {
+      "tableId": "e_6b113c860b629078956a0378",
+      "testAsUserId": "531503",
+      "columnId": "e_6b113c87592ad16c7bbbc130",
+      "limit": 10000
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 843,
+     "output": {
+      "callMs": 786,
+      "bytes": 1316227,
+      "head": "{\"success\":true,\"slice\":{\"columnId\":\"e_6b113c87592ad16c7bbbc130\",\"rowIds\":[\"e_6b113ca6592ad16c7bbbc3fc\",\"e_6b113ca6592ad16c7bbbc3fd\",\"e_6b113ca6592ad16c7bbbc3fe\",\"e_6b113ca6592ad16c7bbbc3ff\",\"e_6b113ca6592ad16c7bbbc400\",\"e_6b113ca6592ad16c7bbbc401\",\"e_6b113ca6592ad16c7bbbc402\",\"e_6b113ca6592ad16c7bb"
+     }
+    },
+    "runId": "6b113d1628436a28f7696366"
+   },
+   {
+    "case": "t_sl_5000a via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b113b29537a650a2371858d",
+     "params": {
+      "tableId": "e_6b113c860b629078956a0378",
+      "testAsUserId": "531503",
+      "columnId": "e_6b113c87592ad16c7bbbc12f",
+      "limit": 5000
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 519,
+     "output": {
+      "callMs": 491,
+      "bytes": 669406,
+      "head": "{\"success\":true,\"slice\":{\"columnId\":\"e_6b113c87592ad16c7bbbc12f\",\"rowIds\":[\"e_6b113ca6592ad16c7bbbc3fc\",\"e_6b113ca6592ad16c7bbbc3fd\",\"e_6b113ca6592ad16c7bbbc3fe\",\"e_6b113ca6592ad16c7bbbc3ff\",\"e_6b113ca6592ad16c7bbbc400\",\"e_6b113ca6592ad16c7bbbc401\",\"e_6b113ca6592ad16c7bbbc402\",\"e_6b113ca6592ad16c7bb"
+     }
+    },
+    "runId": "6b113d1928436a28f7696538"
+   },
+   {
+    "case": "t_sl_5000b via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b113b29537a650a2371858d",
+     "params": {
+      "tableId": "e_6b113c860b629078956a0378",
+      "testAsUserId": "531503",
+      "columnId": "e_6b113c87592ad16c7bbbc12f",
+      "limit": 5000,
+      "cursor": "eyJyZXZlcnNlIjpmYWxzZSwiZmlsdGVyIjp7ImZpZWxkIjoicHJvcGVydGllcy5yb3dJZCIsIm9wIjoiR1QiLCJ2YWx1ZXMiOlsiZV82YjExM2NhNzU5MmFkMTZjN2JiYmU5MTciXX19"
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 545,
+     "output": {
+      "callMs": 511,
+      "bytes": 669406,
+      "head": "{\"success\":true,\"slice\":{\"columnId\":\"e_6b113c87592ad16c7bbbc12f\",\"rowIds\":[\"e_6b113ca7592ad16c7bbbeb0c\",\"e_6b113ca7592ad16c7bbbeb0d\",\"e_6b113ca7592ad16c7bbbeb0e\",\"e_6b113ca7592ad16c7bbbeb0f\",\"e_6b113ca7592ad16c7bbbeb10\",\"e_6b113ca7592ad16c7bbbeb11\",\"e_6b113ca7592ad16c7bbbeb12\",\"e_6b113ca7592ad16c7bb"
+     }
+    },
+    "runId": "6b113d2a28436a28f7696e05"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Cell",
+  "id": "6b113b6c537a650a2371934e",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "ce_1",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531503",
+     "rowId": "e_6b1138fe0b6290789569eab7",
+     "columnId": "e_6b1138f2592ad16c7bbb8d97"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 426,
+     "output": "{\"success\": true, \"answer\": {\"rowId\": \"e_6b1138fe0b6290789569eab7\", \"columnId\": \"e_6b1138f2592ad16c7bbb8d97\", \"value\": \"English law\", \"emptyKind\": \"none\", \"reviewState\": \"verified\", \"needsReview\": false, \"editedByHand\": false, \"hasWaiting\": false, \"hasTwo\": false, \"updatedAt\": 1796290793419}, \"detail\": {\"reasoning\": \"Clause 18.1 says the agreement is governed by the laws of England and Wales.\", \"citations\": [{\"clause\": \"18.1\", \"number\": 1, \"page\": 12, \"quote\": \"This Agreement shall be governed by the laws of England and Wales.\", \"heading\": \"Governing law\"}], \"verifiedBy\": \"531503\", \"verifiedOn\": 1796290793419}, \"history\": [{\"kind\": \"verified\", \"by\": \"531503\", \"at\": 1796290793419}, {\"kind\": \"...(851 bytes)"
+    },
+    "runId": "6b113c4b28436a28f7691f15"
+   },
+   {
+    "case": "ce_2",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531506",
+     "rowId": "e_6b1138fe0b6290789569eab7",
+     "columnId": "e_6b1138f2592ad16c7bbb8d97"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 232,
+     "output": "{\"success\": true, \"answer\": {\"rowId\": \"e_6b1138fe0b6290789569eab7\", \"columnId\": \"e_6b1138f2592ad16c7bbb8d97\", \"value\": \"English law\", \"emptyKind\": \"none\", \"reviewState\": \"verified\", \"needsReview\": false, \"editedByHand\": false, \"hasWaiting\": false, \"hasTwo\": false, \"updatedAt\": 1796290793419}, \"detail\": {\"reasoning\": \"Clause 18.1 says the agreement is governed by the laws of England and Wales.\", \"citations\": [], \"verifiedBy\": \"531503\", \"verifiedOn\": 1796290793419}, \"history\": [{\"kind\": \"verified\", \"by\": \"531503\", \"at\": 1796290793419}, {\"kind\": \"found-a-value\", \"by\": \"clavia\", \"at\": 1796290733419, \"detail\": {\"value\": \"English law\"}}], \"comments\": [], \"readOnly\": true, \"citationsHidden\": true}"
+    },
+    "runId": "6b113c4d28436a28f7691fb7"
+   },
+   {
+    "case": "ce_3",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531506",
+     "rowId": "e_6b1138fe0b6290789569eab8",
+     "columnId": "e_6b1138f2592ad16c7bbb8d97"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 278,
+     "output": "{\"success\": true, \"answer\": {\"rowId\": \"e_6b1138fe0b6290789569eab8\", \"columnId\": \"e_6b1138f2592ad16c7bbb8d97\", \"value\": \"New York law\", \"emptyKind\": \"none\", \"reviewState\": \"not-yet-verified\", \"needsReview\": true, \"editedByHand\": false, \"hasWaiting\": false, \"hasTwo\": true, \"updatedAt\": 1796290793419}, \"detail\": {\"reasoning\": \"Two clauses name a law.\", \"citations\": [{\"clause\": \"9\", \"number\": 1, \"page\": 4, \"quote\": \"governed by New York law\"}], \"twoAnswers\": [{\"clause\": \"9\", \"value\": \"New York law\", \"page\": 4}, {\"clause\": \"22\", \"value\": \"Delaware law\", \"page\": 11}]}, \"history\": [{\"kind\": \"commented\", \"by\": \"531503\", \"at\": 1796290793419}], \"comments\": [{\"id\": \"e_6b113929592ad16c7bbb8efa\", \"author...(984 bytes)"
+    },
+    "runId": "6b113c4f28436a28f76920d6"
+   },
+   {
+    "case": "ce_4",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531506",
+     "rowId": "e_6b1138fe0b6290789569eaba",
+     "columnId": "e_6b1138f2592ad16c7bbb8d97"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 0,
+     "execMs": 197,
+     "output": "{\"success\": false, \"reason\": \"NOT_FOUND\", \"message\": \"This document is no longer in the table.\"}"
+    },
+    "runId": "6b113b7c28436a28f768f360"
+   },
+   {
+    "case": "ce_5",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531506",
+     "rowId": "e_6b1138fe0b6290789569eab8",
+     "columnId": "e_6b1138f2592ad16c7bbb8d99"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 0,
+     "execMs": 218,
+     "output": "{\"success\": false, \"reason\": \"NOT_FOUND\", \"message\": \"This column no longer exists.\"}"
+    },
+    "runId": "6b113b7d28436a28f768f380"
+   },
+   {
+    "case": "ce_6",
+    "input": {
+     "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+     "testAsUserId": "531503",
+     "rowId": "e_6b1138fe0b6290789569eab8",
+     "columnId": "e_6b1138f2592ad16c7bbb8d98"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 0,
+     "execMs": 188,
+     "output": "{\"success\": true, \"history\": [], \"comments\": [], \"readOnly\": false, \"citationsHidden\": false}"
+    },
+    "runId": "6b113b7f28436a28f768f3af"
+   },
+   {
+    "case": "t_cell via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b113b6c537a650a2371934e",
+     "params": {
+      "tableId": "e_6b1138ea592ad16c7bbb8d6b",
+      "testAsUserId": "531503",
+      "rowId": "e_6b1138fe0b6290789569eab8",
+      "columnId": "e_6b1138f2592ad16c7bbb8d97"
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 588,
+     "output": {
+      "callMs": 559,
+      "bytes": 906,
+      "head": "{\"success\":true,\"answer\":{\"rowId\":\"e_6b1138fe0b6290789569eab8\",\"columnId\":\"e_6b1138f2592ad16c7bbb8d97\",\"value\":\"New York law\",\"emptyKind\":\"none\",\"reviewState\":\"not-yet-verified\",\"needsReview\":true,\"editedByHand\":false,\"hasWaiting\":false,\"hasTwo\":true,\"updatedAt\":1796290793419},\"detail\":{\"reasoning\":"
+     }
+    },
+    "runId": "6b113d4128436a28f7697910"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table List",
+  "id": "6b113bb0537a650a23719c0d",
+  "version": 4,
+  "deployedVersion": 4,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "arch_l_520375",
+    "input": {
+     "testAsUserId": "520375",
+     "view": "archived"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 4,
+     "execMs": 253,
+     "output": "{\"success\": true, \"rows\": [{\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"status\": \"archived\", \"statusLabel\": \"Archived\", \"source\": \"Uploaded, Repository\", \"sources\": [\"upload\", \"repository\"], \"documents\": 3, \"ownerId\": \"531503\", \"ownerName\": \"QA Lawyer Two\", \"lastUpdated\": 1796290793419, \"lastUpdatedIso\": \"2026-12-03T09:39:53.419Z\", \"newCount\": 0, \"myRole\": \"admin\", \"chatId\": \"\"}], \"counts\": {\"all\": 3, \"active\": 2, \"archived\": 1, \"owners\": [{\"id\": \"rttest_owner\", \"name\": \"\", \"count\": 1}, {\"id\": \"test_user\", \"name\": \"\", \"count\": 1}, {\"id\": \"531503\", \"name\": \"QA Lawyer Two\", \"count\": 1}]}, \"archivedOffered\": true, \"myId\": \"520375\", \"isLegalAdmin\": true}"
+    },
+    "runId": "6b113c66537a650a2371c854"
+   },
+   {
+    "case": "arch_l_526036",
+    "input": {
+     "testAsUserId": "526036",
+     "view": "archived"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 4,
+     "execMs": 428,
+     "output": "{\"success\": true, \"rows\": [], \"counts\": {\"all\": 0, \"active\": 0, \"archived\": 0, \"owners\": []}, \"archivedOffered\": false, \"myId\": \"526036\", \"isLegalAdmin\": false}"
+    },
+    "runId": "6b113c6a28436a28f769278e"
+   },
+   {
+    "case": "arch_l_531503",
+    "input": {
+     "testAsUserId": "531503",
+     "view": "archived"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 4,
+     "execMs": 247,
+     "output": "{\"success\": true, \"rows\": [{\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"status\": \"archived\", \"statusLabel\": \"Archived\", \"source\": \"Uploaded, Repository\", \"sources\": [\"upload\", \"repository\"], \"documents\": 3, \"ownerId\": \"531503\", \"ownerName\": \"QA Lawyer Two\", \"lastUpdated\": 1796290793419, \"lastUpdatedIso\": \"2026-12-03T09:39:53.419Z\", \"newCount\": 0, \"myRole\": \"owner\", \"chatId\": \"\"}], \"counts\": {\"all\": 1, \"active\": 0, \"archived\": 1, \"owners\": [{\"id\": \"531503\", \"name\": \"QA Lawyer Two\", \"count\": 1}]}, \"archivedOffered\": true, \"myId\": \"531503\", \"isLegalAdmin\": false}"
+    },
+    "runId": "6b113c63537a650a2371c7f0"
+   },
+   {
+    "case": "li_19752",
+    "input": {
+     "testAsUserId": "19752"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 201,
+     "output": "{\"success\": false, \"reason\": \"NOT_ALLOWED\", \"message\": \"Only the legal team can use Review Tables.\"}"
+    },
+    "runId": "6b113bc128436a28f768fcbd"
+   },
+   {
+    "case": "li_520375",
+    "input": {
+     "testAsUserId": "520375"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 269,
+     "output": "{\"success\": true, \"rows\": [{\"id\": \"e_6b113845592ad16c7bbb8744\", \"name\": \"RT TEST writes 2026-12-03\", \"status\": \"active\", \"statusLabel\": \"Active\", \"source\": \"computer, Repository\", \"sources\": [\"computer\", \"repository\"], \"documents\": 1, \"ownerId\": \"rttest_owner\", \"ownerName\": \"\", \"lastUpdated\": 1796291444691, \"lastUpdatedIso\": \"2026-12-03T09:50:44.691Z\", \"newCount\": 0, \"myRole\": \"admin\", \"chatId\": \"\"}, {\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"status\": \"active\", \"statusLabel\": \"Active\", \"source\": \"Uploaded, Repository\", \"sources\": [\"upload\", \"repository\"], \"documents\": 3, \"ownerId\": \"531503\", \"ownerName\": \"\", \"lastUpdated\": 1796290793419, \"lastUpdatedIso\": \"2026-12-03...(1403 bytes)"
+    },
+    "runId": "6b113bbb28436a28f768fc37"
+   },
+   {
+    "case": "li_525105",
+    "input": {
+     "testAsUserId": "525105"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 435,
+     "output": "{\"success\": true, \"rows\": [], \"counts\": {\"all\": 0, \"active\": 0, \"archived\": 0, \"owners\": []}, \"archivedOffered\": false, \"myId\": \"525105\", \"isLegalAdmin\": false}"
+    },
+    "runId": "6b113bbf537a650a23719e02"
+   },
+   {
+    "case": "li_531503",
+    "input": {
+     "testAsUserId": "531503"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 451,
+     "output": "{\"success\": true, \"rows\": [{\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"status\": \"active\", \"statusLabel\": \"Active\", \"source\": \"Uploaded, Repository\", \"sources\": [\"upload\", \"repository\"], \"documents\": 3, \"ownerId\": \"531503\", \"ownerName\": \"\", \"lastUpdated\": 1796290793419, \"lastUpdatedIso\": \"2026-12-03T09:39:53.419Z\", \"newCount\": 0, \"myRole\": \"owner\", \"chatId\": \"\"}], \"counts\": {\"all\": 1, \"active\": 1, \"archived\": 0, \"owners\": [{\"id\": \"531503\", \"name\": \"\", \"count\": 1}]}, \"archivedOffered\": false, \"myId\": \"531503\", \"isLegalAdmin\": false}"
+    },
+    "runId": "6b113bb928436a28f768fbf4"
+   },
+   {
+    "case": "li_531506",
+    "input": {
+     "testAsUserId": "531506"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 1,
+     "execMs": 276,
+     "output": "{\"success\": true, \"rows\": [{\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"status\": \"active\", \"statusLabel\": \"Active\", \"source\": \"Uploaded, Repository\", \"sources\": [\"upload\", \"repository\"], \"documents\": 3, \"ownerId\": \"531503\", \"ownerName\": \"\", \"lastUpdated\": 1796290793419, \"lastUpdatedIso\": \"2026-12-03T09:39:53.419Z\", \"newCount\": 0, \"myRole\": \"review\", \"chatId\": \"\"}], \"counts\": {\"all\": 1, \"active\": 1, \"archived\": 0, \"owners\": [{\"id\": \"531503\", \"name\": \"\", \"count\": 1}]}, \"archivedOffered\": false, \"myId\": \"531506\", \"isLegalAdmin\": false}"
+    },
+    "runId": "6b113bbd28436a28f768fc6e"
+   },
+   {
+    "case": "li_admin",
+    "input": {
+     "testAsUserId": "520375"
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 4,
+     "execMs": 398,
+     "output": "{\"success\": true, \"rows\": [{\"id\": \"e_6b113845592ad16c7bbb8744\", \"name\": \"RT TEST writes 2026-12-03\", \"status\": \"active\", \"statusLabel\": \"Active\", \"source\": \"computer, Repository\", \"sources\": [\"computer\", \"repository\"], \"documents\": 1, \"ownerId\": \"rttest_owner\", \"ownerName\": \"\", \"lastUpdated\": 1796291621728, \"lastUpdatedIso\": \"2026-12-03T09:53:41.728Z\", \"newCount\": 0, \"myRole\": \"admin\", \"chatId\": \"\"}, {\"id\": \"e_6b1138ea592ad16c7bbb8d6b\", \"name\": \"RT TEST 2026-12-03\", \"status\": \"active\", \"statusLabel\": \"Active\", \"source\": \"Uploaded, Repository\", \"sources\": [\"upload\", \"repository\"], \"documents\": 3, \"ownerId\": \"531503\", \"ownerName\": \"QA Lawyer Two\", \"lastUpdated\": 1796290793419, \"lastUpdatedIso\"...(1429 bytes)"
+    },
+    "runId": "6b113c29537a650a2371beb1"
+   },
+   {
+    "case": "t_list via driver (deployed reader, callMs from caller)",
+    "input": {
+     "automationId": "6b113bb0537a650a23719c0d",
+     "params": {
+      "testAsUserId": "520375"
+     }
+    },
+    "result": {
+     "status": "COMPLETED",
+     "workflowVersion": 2,
+     "execMs": 475,
+     "output": {
+      "callMs": 440,
+      "bytes": 1638,
+      "head": "{\"success\":true,\"rows\":[{\"id\":\"e_6b113845592ad16c7bbb8744\",\"name\":\"RT TEST writes 2026-12-03\",\"status\":\"active\",\"statusLabel\":\"Active\",\"source\":\"computer, Repository\",\"sources\":[\"computer\",\"repository\"],\"documents\":1,\"ownerId\":\"rttest_owner\",\"ownerName\":\"\",\"lastUpdated\":1796291903117,\"lastUpdatedIso"
+     }
+    },
+    "runId": "6b113d4328436a28f7697b71"
+   }
+  ]
+ }
+]

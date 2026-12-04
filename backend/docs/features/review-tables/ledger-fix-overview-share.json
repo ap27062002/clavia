@@ -1,0 +1,44 @@
+{
+  "slug": "fix-overview-share",
+  "date": "2026-12-04",
+  "host": "qa.unifyapps.com",
+  "solution": { "id": "e_6af4bf612d067e7ff85c719f", "name": "Legal Brain", "checkedWith": "find_entity_solutions after deploy: Chat Table linked" },
+  "testMethod": "The builder account is not on the legal team, so a real run stops at LB | Review Table Access (NOT_ALLOWED). The changed Groovy step ('Sum it up for the role') was run with run_connector_operation (exact saved code, stubbed gate per role and status), which writes nothing; a real test-lane run proves v5 runs.",
+  "testRowsMade": [],
+  "testRowsDeleted": [],
+  "entries": [
+    {
+      "kind": "automation",
+      "name": "LB | Review Table Chat Table",
+      "id": "6b11a0a752d0f03f2988ac58",
+      "tool": "clavia_review_tables_agent review_table_overview",
+      "versionBefore": 4, "versionAfter": 5,
+      "deployBefore": 2, "deployAfter": 3,
+      "standard": false,
+      "linkedToSolution": true,
+      "file": "automations/review-table-chat-table.ts",
+      "book": [
+        "legal-review-table.c.may-share",
+        "legal-review-table.c.may-rename-duplicate-and-save",
+        "legal-review-table.c.may-archive-and-delete",
+        "legal-review-table.r.what-each-role-can-do",
+        "legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not"
+      ],
+      "change": "you.may.shareArchiveDelete (owner and Legal Admin only) told Clavia that Edit people may not share or save as template. Split into you.may.share and you.may.saveTemplate (owner, Legal Admin or Edit, table not archived) and you.may.archiveDelete (owner or Legal Admin, either status). shareArchiveDelete kept, equal to archiveDelete, for older readers.",
+      "realGateCheck": "LB | Review Table Share v5 (6b113f04537a650a23761922) and LB | Review Table Save Template already allow owner, Legal Admin and Edit and refuse an archived table (mayChange), matching the book. No change to them.",
+      "readersOfShareArchiveDelete": "none in app/ or the agent instructions/skill (they read you.may generally)",
+      "tests": [
+        { "case": "owner active", "result": "share, saveTemplate, archiveDelete, shareArchiveDelete all true", "via": "run_connector_operation" },
+        { "case": "owner archived", "result": "share/saveTemplate false, archiveDelete true", "via": "run_connector_operation" },
+        { "case": "admin active", "result": "all true", "via": "run_connector_operation" },
+        { "case": "admin archived", "result": "share/saveTemplate false, archiveDelete true", "via": "run_connector_operation" },
+        { "case": "edit active", "result": "share true, saveTemplate true, archiveDelete false, shareArchiveDelete false", "via": "run_connector_operation" },
+        { "case": "edit archived", "result": "all four false", "via": "run_connector_operation" },
+        { "case": "review active / archived", "result": "all four false", "via": "run_connector_operation" },
+        { "case": "view active / archived", "result": "all four false", "via": "run_connector_operation" },
+        { "case": "v5 real test-lane run as builder (not legal)", "result": "NOT_ALLOWED Only the legal team can use Review Tables.", "runId": "6b11f9f452d0f03f291b5c02" }
+      ]
+    }
+  ],
+  "frontend": []
+}

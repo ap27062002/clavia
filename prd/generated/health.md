@@ -37,9 +37,9 @@
 | feat.request-doc-playbook-ask | 54 | 51 | 2 | 0 | 69 | 0 | 0 | 0 | 0 | 69 | never |
 | feat.review-table-access | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.review-table-assign | 24 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
-| feat.review-table-chat | 39 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
-| feat.review-table-chat-answers | 59 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
-| feat.review-table-chat-changes | 68 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
+| feat.review-table-chat | 39 | 10 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 8 | never |
+| feat.review-table-chat-answers | 59 | 1 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 | never |
+| feat.review-table-chat-changes | 68 | 3 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 4 | never |
 | feat.review-table-columns | 66 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.review-table-comments | 48 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.review-table-documents | 97 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
@@ -65,6 +65,6 @@
 | feat.templates-list | 8 | 8 | 0 | 0 | 7 | 0 | 3 | 0 | 0 | 10 | never |
 | feat.use-template | 7 | 7 | 0 | 0 | 13 | 0 | 3 | 0 | 0 | 16 | never |
 | feat.web-review-redline | 18 | 1 | 4 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | never |
-| **total** | **3406** | **1619** | **67** | **24** | **1049** | **283** | **168** | **0** | **0** | **1500** | **never** |
+| **total** | **3406** | **1633** | **67** | **24** | **1051** | **295** | **168** | **0** | **0** | **1514** | **never** |
 
-1619 of 3406 rules have a proof row. 0 of 1500 proof rows pass now.
+1633 of 3406 rules have a proof row. 0 of 1514 proof rows pass now.

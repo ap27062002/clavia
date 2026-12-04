@@ -1,0 +1,78 @@
+{
+ "slice": "slice.legal-review-chat-answer-dates-and-order-edge",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-04T04:46:14Z",
+ "seeds": [
+  "legal-review-chat.answer-dates-and-order.r.small-table-document-name-opens-document"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-chat.answer-dates-and-order.r.small-table-document-name-opens-document"
+   ]
+  },
+  {
+   "id": "legal-review-chat",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-chat/00-about.md",
+   "why": [
+    "thing of legal-review-chat.answer-dates-and-order.r.small-table-document-name-opens-document"
+   ]
+  },
+  {
+   "id": "legal-review-chat.answer-dates-and-order",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-chat/answer-dates-and-order.md",
+   "why": [
+    "action of legal-review-chat.answer-dates-and-order.r.small-table-document-name-opens-document"
+   ]
+  },
+  {
+   "id": "legal-review-chat.answer-dates-and-order.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/answer-dates-and-order.md",
+   "why": [
+    "names legal-review-chat.answer-dates-and-order.r.small-table-document-name-opens-document"
+   ]
+  },
+  {
+   "id": "legal-review-chat.answer-dates-and-order.r.small-table-document-name-opens-document",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/answer-dates-and-order.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.answer-dates-and-order.x.renew-before-january",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-chat/answer-dates-and-order.md",
+   "why": [
+    "named by legal-review-chat.answer-dates-and-order.r.small-table-document-name-opens-document"
+   ]
+  },
+  {
+   "id": "legal-review-table.c.may-open-the-document",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-chat.answer-dates-and-order.r.small-table-document-name-opens-document"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "pm:request-2026-11-30-review-tables.md",
+   "why": [
+    "source of legal-review-chat.answer-dates-and-order.r.small-table-document-name-opens-document"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

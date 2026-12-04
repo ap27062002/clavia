@@ -1107,6 +1107,29 @@
 - proof.undo-takes-each-apply-back · agreed · not run · screen not run, stored not run
 - proof.with-no-place-the-clause-goes-at-the-end · agreed · not run · screen not run, stored not run
 
+## feat.review-table-chat
+
+- proof.rt-chat-a-legal-admin-not-on-the-table-is-pointed-to-share-save-archive-and-restore · draft · not run · screen not run, stored not run
+- proof.rt-chat-accept-or-reject-asked-leaves-the-waiting-reading · draft · not run · screen not run, stored not run
+- proof.rt-chat-owner-asks-to-archive-and-delete-and-is-pointed-to-the-list-row · draft · not run · screen not run, stored not run
+- proof.rt-chat-owner-asks-to-share-export-and-save-and-is-pointed-to-the-controls · draft · not run · screen not run, stored not run
+- proof.rt-chat-reminder-chart-and-email-asks-send-and-add-nothing · draft · not run · screen not run, stored not run
+- proof.rt-chat-restore-asked-of-an-archived-table-names-restore · draft · not run · screen not run, stored not run
+- proof.rt-chat-review-is-told-who-can-and-edit-is-pointed-to-share-and-save · draft · not run · screen not run, stored not run
+- proof.rt-chat-verify-unverify-flag-and-unflag-asks-change-no-review-state · draft · not run · screen not run, stored not run
+
+## feat.review-table-chat-answers
+
+- proof.rt-chat-small-table-a-review-person-opens-only-their-own-rows-document · agreed · not run · screen not run
+- proof.rt-chat-small-table-name-opens-the-document-at-the-clause-and-a-value-selects-its-cell · agreed · not run · screen not run
+
+## feat.review-table-chat-changes
+
+- proof.rt-instruction-a-legal-admin-not-on-the-table-saves-changes-and-removes · draft · not run · screen not run, stored not run
+- proof.rt-instruction-a-long-rule-typed-fast-is-saved-whole · draft · not run · screen not run, stored not run
+- proof.rt-instruction-a-review-person-is-refused-and-the-same-person-with-edit-saves · draft · not run · screen not run, api not run, stored not run
+- proof.rt-instruction-who-may-and-verify-rules-are-refused-reading-rules-are-saved · draft · not run · screen not run, stored not run
+
 ## feat.settings-app
 
 - proof.get-app-installs-and-removes-for-each-person · draft · not run · screen not run, run not run, stored not run

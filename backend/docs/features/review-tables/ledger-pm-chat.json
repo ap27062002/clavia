@@ -1,0 +1,166 @@
+[
+ {
+  "kind": "automation",
+  "slug": "pm-chat",
+  "name": "LB | Review Table Sum Up",
+  "id": "6b11c58b52d0f03f290132d9",
+  "host": "qa.unifyapps.com",
+  "date": "2026-12-04",
+  "version": 0,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "linkRow": "e_6b11c8900b629078957de212",
+  "code": "automations/review-table-sum-up.ts",
+  "why": "PM answers on LB-1788 and LB-1800: the server posts one Clavia message when a reading ends (legal-review-chat.sum-up-after-reading), with the answer to the table's question on the first reading",
+  "writes": "legal_review_reading properties.sumUp (JSON string {text,setUp,answer,standsOut,end,verified,needsReview,columns,read,at}); MQTT legal_review_table_<id> kind reading",
+  "tests": [
+   {
+    "case": "table with no column left",
+    "runId": "6b11c5a952d0f03f2901c144",
+    "result": "no post: no column left"
+   },
+   {
+    "case": "happy: first reading of e_6b11b7ec592ad16c7bcaea30, reading e_6b11b7ed592ad16c7bcaeaa1",
+    "runId": "6b11c5d552d0f03f2902966d",
+    "result": "posted, five columns named, end line with needs review count"
+   },
+   {
+    "case": "same reading again",
+    "runId": "6b11c5e752d0f03f2902eb3a",
+    "result": "already summed up, nothing written"
+   },
+   {
+    "case": "bad input: unknown reading",
+    "runId": "6b11c5ea52d0f03f2902fa25",
+    "result": "reading not found"
+   },
+   {
+    "case": "reading of another table",
+    "runId": "6b11c5ec52d0f03f29030558",
+    "result": "reading not found"
+   },
+   {
+    "case": "deployed lane run",
+    "runId": "6b11c5f552d0f03f29032dae",
+    "result": "COMPLETED"
+   },
+   {
+    "case": "end to end in the browser as QA test user: table e_6b11c732592ad16c7bd0aa84, 3 rows x 3 columns, reading e_6b11c73a592ad16c7bd0adcd",
+    "result": "reading done -> sumUp written by Reading Run's call, includes the answer paragraph"
+   }
+  ]
+ },
+ {
+  "kind": "automation change",
+  "slug": "pm-chat",
+  "name": "LB | Review Table Reading Run",
+  "id": "6b11579c8a158724af00a881",
+  "host": "qa.unifyapps.com",
+  "date": "2026-12-04",
+  "version": 4,
+  "deployedVersion": 5,
+  "linkedToSolution": true,
+  "code": "automations/review-table-reading-run.ts (refreshed from the deployed code; the repo copy was stale)",
+  "why": "calls LB | Review Table Sum Up synchronously (onError CONTINUE) just before the final done return; async child runs have no parent id, so the internal guard needs a sync call",
+  "revert": "restore the version before v4 and redeploy"
+ },
+ {
+  "kind": "automation",
+  "slug": "pm-chat",
+  "name": "LB | Review Table Chat Posts",
+  "id": "6b11c6c952d0f03f29074159",
+  "host": "qa.unifyapps.com",
+  "date": "2026-12-04",
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "linkRow": "e_6b11c8910b629078957de226",
+  "code": "automations/review-table-chat-posts.ts",
+  "why": "PM answers on LB-1929 / LB-1930: one shared chat per table. op list = first message + sum-ups; op start keeps the owner's words once as the table's first message (the start checker's empty-chat finding)",
+  "writes": "legal_review_table properties.firstMessage (JSON string {text,by,at}), once",
+  "tests": [
+   {
+    "case": "non-legal MCP account, list",
+    "runId": "6b11c65f52d0f03f29052286",
+    "result": "NOT_ALLOWED"
+   },
+   {
+    "case": "non-legal MCP account, start",
+    "runId": "6b11c66452d0f03f290544b8",
+    "result": "NOT_ALLOWED"
+   },
+   {
+    "case": "non-legal MCP account, bad op",
+    "runId": "6b11c66852d0f03f29055679",
+    "result": "NOT_ALLOWED"
+   },
+   {
+    "case": "browser as QA test user, start on own table",
+    "result": "firstMessage kept; second start keeps the first words"
+   },
+   {
+    "case": "browser as QA test user, start with empty text",
+    "result": "BAD_INPUT 'Say what the table is for.'"
+   },
+   {
+    "case": "browser as QA test user, list on e_6b11b7ec592ad16c7bcaea30",
+    "result": "returns the sum-up"
+   }
+  ]
+ },
+ {
+  "kind": "dataSource",
+  "slug": "pm-chat",
+  "name": "LB_REVIEW_TABLE_CHAT_POSTS",
+  "id": "e_6b11c6ee62607739e9c303b7",
+  "automationId": "6b11c6c952d0f03f29074159",
+  "app": "app-7d0745e1e831 (Clavia Legal App, QA)",
+  "linkedToSolution": false,
+  "note": "data sources belong to the app's global page and cannot be linked to a solution"
+ },
+ {
+  "kind": "unused",
+  "slug": "pm-chat",
+  "name": "LB | Review Table Chat Posts (first try)",
+  "id": "6b11c65852d0f03f290504c3",
+  "dataSourceId": "e_6b11c68e62607739e9c30008",
+  "why": "made before its parameters were indexed; replaced by 6b11c6c952d0f03f29074159. Not used by the app. A person may delete both."
+ },
+ {
+  "kind": "testData",
+  "slug": "pm-chat",
+  "name": "RT PMCHAT sum-up test (Claude, delete me)",
+  "id": "e_6b11c732592ad16c7bd0aa84",
+  "note": "made by this run as the QA test user; safe to delete"
+ },
+ {
+  "kind": "ai_agent change",
+  "slug": "pm-chat",
+  "name": "clavia_review_tables_agent",
+  "id": "e_6b113846592ad16c7bbb8757",
+  "host": "qa.unifyapps.com",
+  "date": "2026-12-04",
+  "draftVersionBefore": 10,
+  "draftVersionAfter": 11,
+  "publishedVersion": 6,
+  "published": false,
+  "why": "LB-1944 PM answer: verify all only after the person strictly confirms, never a Needs review or Flagged cell (legal-review-chat.point-to-the-control.r.verify-all-after-a-strict-confirm)",
+  "changes": [
+   "instructions: the verify-all exception in 'Actions Clavia doesn't do', the verify-all change block kind, and 'Clavia never verifies on its own'"
+  ],
+  "code": "agent/clavia_review_tables_agent.instructions.md",
+  "revert": "update_agent instructions = /tmp/lbrt2/pm-chat/agent-instr-before.md"
+ },
+ {
+  "kind": "skill change",
+  "slug": "pm-chat",
+  "name": "review-table-chat",
+  "id": "e_6b11a29c0b62907895780251",
+  "host": "qa.unifyapps.com",
+  "date": "2026-12-04",
+  "versionBefore": 6,
+  "versionAfter": 7,
+  "why": "same change as the agent instructions (LB-1944). Note: a skill has no draft; the published agent loads it by name, so this reaches the live chat. An app without the verify-all card ignores the block.",
+  "code": "agent/skill-review-table-chat.md",
+  "revert": "save_skill body = /tmp/lbrt2/pm-chat/skill-before.md (expectedVersion 7)"
+ }
+]

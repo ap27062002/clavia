@@ -1,0 +1,823 @@
+[
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Edit Answer",
+  "id": "6b11382128436a28f7678886",
+  "version": 3,
+  "deployedVersion": 3,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "owner edits a date answer",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_owner",
+     "columnId": "End date",
+     "value": "30 Jun 2027"
+    },
+    "result": "success, Verified, edited by hand, undoToken",
+    "runId": "6b113892537a650a23700b54"
+   },
+   {
+    "case": "View person",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b114129537a650a237a3059"
+   },
+   {
+    "case": "review person, row not theirs",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b11412b28436a28f772c0fc"
+   },
+   {
+    "case": "bad date",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b11412d28436a28f772c49b"
+   },
+   {
+    "case": "currency without currency",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b11412f28436a28f772ca87"
+   },
+   {
+    "case": "unreadable row",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b114132537a650a237a4185"
+   },
+   {
+    "case": "number 45 days",
+    "input": {},
+    "result": "success num 45",
+    "runId": "6b114134537a650a237a4284"
+   },
+   {
+    "case": "undo of edit restores old answer (was deleting it in v2)",
+    "input": {},
+    "result": "old value back",
+    "runId": null
+   }
+  ],
+  "fix3": "2026-12-03: undoRef (string twin of masked undoToken), rowCount recount, Erase retry/backoff/self re-queue"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Save View",
+  "id": "6b1138d5537a650a237013bd",
+  "version": 0,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "owner saves sort + 3 filter rules",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_owner"
+    },
+    "result": "success",
+    "runId": "6b113d2628436a28f7696c5f"
+   },
+   {
+    "case": "view person saves Assigned to rule",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_view"
+    },
+    "result": "success",
+    "runId": "6b113f14537a650a23763901"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Set Review",
+  "id": "6b113917537a650a2370224b",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "review person verifies own + other row",
+    "input": {
+     "testAs": "rttest_rev"
+    },
+    "result": "success changed 1 (other row skipped)",
+    "runId": "6b11393628436a28f767bb36"
+   },
+   {
+    "case": "two answers waiting",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b113939537a650a237025ef"
+   },
+   {
+    "case": "View person",
+    "input": {
+     "testAs": "rttest_view"
+    },
+    "result": "NOT_ALLOWED",
+    "runId": "6b11393d28436a28f767bbf0"
+   }
+  ],
+  "fix3": "2026-12-03: undoRef (string twin of masked undoToken), rowCount recount, Erase retry/backoff/self re-queue"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Verify Column",
+  "id": "6b1139f4537a650a2370bf39",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "View person",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b114139537a650a237a4cd3"
+   },
+   {
+    "case": "edit verifies Cap on R1,R2",
+    "input": {},
+    "result": "success changed 1 twoLeft 0",
+    "runId": "6b11413d537a650a237a4f97"
+   },
+   {
+    "case": "again",
+    "input": {},
+    "result": "BAD_INPUT nothing left",
+    "runId": "6b114142537a650a237a5a85"
+   }
+  ],
+  "fix3": "2026-12-03: undoRef (string twin of masked undoToken), rowCount recount, Erase retry/backoff/self re-queue"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Choose Reading",
+  "id": "6b113a39537a650a2370fb4e",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "accept",
+    "input": {},
+    "result": "success",
+    "runId": "6b113a44537a650a237102b2"
+   },
+   {
+    "case": "useTwo",
+    "input": {},
+    "result": "success",
+    "runId": "6b113a7d28436a28f7687c70"
+   },
+   {
+    "case": "restore same value",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b113a9c28436a28f7689313"
+   },
+   {
+    "case": "reject with nothing waiting",
+    "input": {},
+    "result": "CONFLICT",
+    "runId": "6b113a9e537a650a23713b86"
+   },
+   {
+    "case": "review person, row not theirs",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b113aa0537a650a23713c7d"
+   }
+  ],
+  "fix3": "2026-12-03: undoRef (string twin of masked undoToken), rowCount recount, Erase retry/backoff/self re-queue"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Undo",
+  "id": "6b11396f28436a28f767c07a",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "another person",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b11399828436a28f767db7d"
+   },
+   {
+    "case": "after the time",
+    "input": {},
+    "result": "CONFLICT too late",
+    "runId": "6b1139a8537a650a23706a25"
+   },
+   {
+    "case": "undo unverify",
+    "input": {},
+    "result": "success",
+    "runId": "6b1139d3537a650a23709d40"
+   },
+   {
+    "case": "undo twice",
+    "input": {},
+    "result": "CONFLICT undone already",
+    "runId": "6b1139d6537a650a2370a239"
+   },
+   {
+    "case": "undo remove rows (Echo)",
+    "input": {},
+    "result": "success",
+    "runId": "6b113b7428436a28f768f2a9"
+   },
+   {
+    "case": "undo remove column (mention back)",
+    "input": {},
+    "result": "success",
+    "runId": "6b113ddb537a650a23734113"
+   },
+   {
+    "case": "undo resolve comment (cm back, reopened line)",
+    "input": {},
+    "result": "success",
+    "runId": "6b113e85537a650a2374dddb"
+   },
+   {
+    "case": "undo of Remove Rows via undoRef",
+    "input": {},
+    "result": "row back, rowCount recounted = live",
+    "runId": "6b116a707e04531568624251"
+   }
+  ],
+  "fix3": "2026-12-03: undoRef (string twin of masked undoToken), rowCount recount, Erase retry/backoff/self re-queue"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Add Documents",
+  "id": "6b113ad0537a650a23715833",
+  "version": 3,
+  "deployedVersion": 3,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "happy path",
+    "input": {},
+    "result": "success",
+    "runId": "6b113ae328436a28f768c8f8"
+   },
+   {
+    "case": "review person",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b113af828436a28f768d3b9"
+   },
+   {
+    "case": "bad file kind",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b113af928436a28f768d40f"
+   },
+   {
+    "case": "over 10,000 rows",
+    "input": {},
+    "result": "TOO_MANY",
+    "runId": "6b113afc28436a28f768d5a3"
+   },
+   {
+    "case": "glue 2026-12-03: one upload pdf as rttest_edit starts a new-rows reading for the new row",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_edit",
+     "files": [
+      {
+       "name": "Glue test NDA.pdf",
+       "fileKind": "pdf",
+       "source": "upload"
+      }
+     ]
+    },
+    "result": "success rowIds [e_6b115ab5592ad16c7bbf4a04]; Reading Start called with kind new-rows, rowIds [that row] (it answered NOT_ALLOWED: the builder account is not Legal and Reading Start has no testAs hook)",
+    "runId": "6b115ab58a158724af0551bf"
+   },
+   {
+    "case": "file key passed through: row.file saved (2026-12-03)",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_edit",
+     "files": [
+      {
+       "name": "lc probe.pdf",
+       "fileKind": "pdf",
+       "source": "upload",
+       "file": "uploads/lc-probe-key.pdf"
+      }
+     ]
+    },
+    "result": "success; row e_6b1164dc0b6290789570a8c0 has file \"uploads/lc-probe-key.pdf\" (removed after by Remove Rows run 6b1164e17e0453156861332e)",
+    "runId": "6b1164dbef58fe79e0a387ca"
+   },
+   {
+    "case": "two parallel adds",
+    "input": {},
+    "result": "rowCount 9 = live 9",
+    "runId": "6b116a98ef58fe79e0a4c9e1"
+   },
+   {
+    "case": "add 650 rows",
+    "input": {},
+    "result": "rowCount 650",
+    "runId": "6b116b00ef58fe79e0a4e356"
+   }
+  ],
+  "readingStart": "calls LB | Review Table Reading Start 6b11582775f0d76534d0b99d (2026-12-03 glue)",
+  "fix3": "2026-12-03: undoRef (string twin of masked undoToken), rowCount recount, Erase retry/backoff/self re-queue"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Remove Rows",
+  "id": "6b113b52537a650a23718d11",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "View person",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b113b6b28436a28f768f168"
+   },
+   {
+    "case": "happy path (Delta)",
+    "input": {},
+    "result": "success; purge later deleted its answers",
+    "runId": "6b113b6d28436a28f768f1ad"
+   },
+   {
+    "case": "already removed",
+    "input": {},
+    "result": "NOT_FOUND",
+    "runId": "6b113b6f537a650a237193b8"
+   },
+   {
+    "case": "Echo (then undone)",
+    "input": {},
+    "result": "success",
+    "runId": "6b113b7128436a28f768f21c"
+   },
+   {
+    "case": "remove rows returns string undoRef",
+    "input": {},
+    "result": "undoRef string; rowCount = live count",
+    "runId": "6b116a6a7e045315686240b2"
+   }
+  ],
+  "fix3": "2026-12-03: undoRef (string twin of masked undoToken), rowCount recount, Erase retry/backoff/self re-queue"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Assign",
+  "id": "6b113bf628436a28f7690dd9",
+  "version": 3,
+  "deployedVersion": 3,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "gives Review",
+    "input": {},
+    "result": "success gaveReview",
+    "runId": "6b113c0028436a28f7690eea"
+   },
+   {
+    "case": "review person",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b113c0528436a28f7690f6a"
+   },
+   {
+    "case": "unassign",
+    "input": {},
+    "result": "success",
+    "runId": "6b113c2528436a28f769174a"
+   },
+   {
+    "case": "real user 19752",
+    "input": {},
+    "result": "NOT_FOUND/not legal",
+    "runId": "6b113c2328436a28f7691737"
+   }
+  ],
+  "fix3": "2026-12-03: undoRef (string twin of masked undoToken), rowCount recount, Erase retry/backoff/self re-queue"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Add Columns",
+  "id": "6b113c63537a650a2371c837",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "happy path",
+    "input": {},
+    "result": "success",
+    "runId": "6b113c6e28436a28f76927f7"
+   },
+   {
+    "case": "name taken",
+    "input": {},
+    "result": "CONFLICT",
+    "runId": "6b113c7028436a28f7692856"
+   },
+   {
+    "case": "View person",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b113c7228436a28f7692951"
+   },
+   {
+    "case": "over 100",
+    "input": {},
+    "result": "TOO_MANY",
+    "runId": "6b113c8228436a28f7692fe9"
+   },
+   {
+    "case": "glue: one full + one preview column",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_edit",
+     "columns": [
+      "Glue full 1 (free-text)",
+      "Glue prev 1 (number, preview)"
+     ]
+    },
+    "result": "success; Reading Start called twice: new-column [full col]; preview [preview col] with the first rows in position order (4 rows, table has 4) - each NOT_ALLOWED for the builder account",
+    "runId": "6b115a9d8a158724af051bea"
+   },
+   {
+    "case": "glue: preview column only",
+    "input": {
+     "testAs": "rttest_edit",
+     "columns": [
+      "Glue prev 2 (preview)"
+     ]
+    },
+    "result": "success; one Reading Start call, kind preview",
+    "runId": "6b115a9f8a158724af0526db"
+   }
+  ],
+  "readingStart": "calls LB | Review Table Reading Start 6b11582775f0d76534d0b99d (2026-12-03 glue)"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Edit Column",
+  "id": "6b113cb3537a650a2371e25d",
+  "version": 1,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "review person",
+    "input": {
+     "testAs": "rttest_view",
+     "patch": {
+      "name": "Cap 2"
+     }
+    },
+    "result": "NOT_ALLOWED",
+    "runId": "6b113d28537a650a2372089b"
+   },
+   {
+    "case": "name clash \" summary \"",
+    "input": {},
+    "result": "CONFLICT",
+    "runId": "6b113d2a28436a28f7696e34"
+   },
+   {
+    "case": "Cap currency -> free-text",
+    "input": {
+     "testAs": "rttest_edit"
+    },
+    "result": "success rerun:true; more-than rule dropped, is-empty kept, sort kept; cur/amt unset",
+    "runId": "6b113d3e28436a28f7697631"
+   },
+   {
+    "case": "back to currency",
+    "input": {},
+    "result": "success; cur USD amt 1000 again",
+    "runId": "6b113d4f28436a28f7698b80"
+   },
+   {
+    "case": "mentions itself",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b113d5428436a28f7699273"
+   },
+   {
+    "case": "column gone",
+    "input": {},
+    "result": "NOT_FOUND",
+    "runId": "6b113d5728436a28f7699e3a"
+   },
+   {
+    "case": "empty prompt",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b113d5a28436a28f769a850"
+   },
+   {
+    "case": "glue: prompt change -> rerun:true starts a rerun-column reading",
+    "input": {
+     "testAs": "rttest_edit",
+     "columnId": "e_6b115a9d592ad16c7bbf47ff",
+     "patch": {
+      "prompt": "Which law governs the contract?"
+     }
+    },
+    "result": "success rerun:true; Reading Start called kind rerun-column, columnIds [col], alsoVerified true",
+    "runId": "6b115ac08a158724af05623b"
+   },
+   {
+    "case": "glue: rename only -> no reading",
+    "input": {
+     "patch": {
+      "name": "Glue full 1b"
+     }
+    },
+    "result": "success rerun:false; no Reading Start call",
+    "runId": "6b115ac28a158724af0565b9"
+   }
+  ],
+  "readingStart": "calls LB | Review Table Reading Start 6b11582775f0d76534d0b99d (2026-12-03 glue)"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Move Column",
+  "id": "6b113d9628436a28f769f68c",
+  "version": 0,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "owner moves Risk to 0",
+    "input": {},
+    "result": "success, positions 0..8",
+    "runId": "6b113dac537a650a2372f3c2"
+   },
+   {
+    "case": "review person",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b113dc228436a28f76a572c"
+   },
+   {
+    "case": "no toIndex",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b113dc6537a650a23732253"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Remove Column",
+  "id": "6b113d9d537a650a2372e86e",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "review person",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b113dd328436a28f76a87f7"
+   },
+   {
+    "case": "edit removes Summary (Risk mentions it)",
+    "input": {},
+    "result": "success; Risk mention link cleared",
+    "runId": "6b113dd628436a28f76a9539"
+   },
+   {
+    "case": "column gone",
+    "input": {},
+    "result": "NOT_FOUND",
+    "runId": "6b113de128436a28f76aa96f"
+   },
+   {
+    "case": "deployed lane: remove \"Liability cap not\"",
+    "input": {},
+    "result": "success; deployed purge ran after the Undo time",
+    "runId": "6b113fee28436a28f7702f29"
+   }
+  ],
+  "fix3": "2026-12-03: undoRef (string twin of masked undoToken), rowCount recount, Erase retry/backoff/self re-queue"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Add Comment",
+  "id": "6b113e3728436a28f76b7443",
+  "version": 0,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "view person comments",
+    "input": {},
+    "result": "success, row.cm.<Cap>=1",
+    "runId": "6b113e4928436a28f76bac9a"
+   },
+   {
+    "case": "empty words",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b113e4d28436a28f76bbc2d"
+   },
+   {
+    "case": "stranger",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b113e5028436a28f76bc5d5"
+   },
+   {
+    "case": "reply on resolved thread",
+    "input": {},
+    "result": "success, reopened, cm back to 1",
+    "runId": "6b113e6d537a650a23749bfd"
+   },
+   {
+    "case": "second reply",
+    "input": {},
+    "result": "success, 2 replies kept",
+    "runId": "6b113e74537a650a2374b3db"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Resolve Comment",
+  "id": "6b113e3b28436a28f76b7ff0",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "review person not author",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b113e5d28436a28f76bf0e7"
+   },
+   {
+    "case": "author resolves",
+    "input": {},
+    "result": "success, cm 0",
+    "runId": "6b113e6128436a28f76bfd52"
+   },
+   {
+    "case": "resolve twice",
+    "input": {},
+    "result": "CONFLICT",
+    "runId": "6b113e6a28436a28f76c1ca1"
+   },
+   {
+    "case": "owner resolves (then undone)",
+    "input": {},
+    "result": "success",
+    "runId": "6b113e80537a650a2374d573"
+   }
+  ],
+  "fix3": "2026-12-03: undoRef (string twin of masked undoToken), rowCount recount, Erase retry/backoff/self re-queue"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Rename Table",
+  "id": "6b113f4a537a650a2376b2a2",
+  "version": 0,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "edit renames",
+    "input": {},
+    "result": "success",
+    "runId": "6b113f5128436a28f76ee52c"
+   },
+   {
+    "case": "review person",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b113f53537a650a2376c5b4"
+   },
+   {
+    "case": "101 characters",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b113f5528436a28f76eef60"
+   },
+   {
+    "case": "empty keeps name",
+    "input": {},
+    "result": "success",
+    "runId": "6b113f5728436a28f76ef66e"
+   },
+   {
+    "case": "table gone",
+    "input": {},
+    "result": "NOT_FOUND",
+    "runId": "6b113f5928436a28f76ef75f"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Share",
+  "id": "6b113f04537a650a23761922",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "review person shares",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b113f1c537a650a23765157"
+   },
+   {
+    "case": "non-legal real user 19752",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b113f36537a650a23768b81"
+   },
+   {
+    "case": "owner in list",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b113f2128436a28f76e8931"
+   },
+   {
+    "case": "remove rttest_rev + add rttest_new",
+    "input": {},
+    "result": "success; R2 unassigned, rev view erased, Assigned-to rule dropped from rttest_view",
+    "runId": "6b113f39537a650a23768efc"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Export Rows",
+  "id": "6b113f94537a650a23774990",
+  "version": 0,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "owner csv 3 rows x 3 cols (removed row left out)",
+    "input": {},
+    "result": "success data",
+    "runId": "6b113fa0537a650a237759bf"
+   },
+   {
+    "case": "review person, none assigned",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b113fa3537a650a237761e1"
+   },
+   {
+    "case": "View person",
+    "input": {},
+    "result": "NOT_ALLOWED",
+    "runId": "6b113fa5537a650a23776984"
+   },
+   {
+    "case": "bad format",
+    "input": {},
+    "result": "BAD_INPUT",
+    "runId": "6b113fa7537a650a23776d3e"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Purge",
+  "id": "6b113b4528436a28f768eb27",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "after remove rows Delta",
+    "input": {},
+    "result": "answers of Delta deleted",
+    "runId": "6b113b6d28436a28f768f1c0"
+   },
+   {
+    "case": "after undone remove column",
+    "input": {},
+    "result": "nothing deleted (Summary answers kept)",
+    "runId": "6b113dd728436a28f76a967b"
+   }
+  ],
+  "fix3": "2026-12-03: undoRef (string twin of masked undoToken), rowCount recount, Erase retry/backoff/self re-queue"
+ }
+]

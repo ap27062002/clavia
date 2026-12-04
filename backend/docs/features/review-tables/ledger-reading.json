@@ -1,0 +1,467 @@
+[
+ {
+  "kind": "ai_agent",
+  "name": "clavia_review_tables_agent",
+  "id": "e_6b113846592ad16c7bbb8757",
+  "version": "draft",
+  "deployedVersion": null,
+  "published": false,
+  "linkedToSolution": true,
+  "linkRecord": "e_6b1158a20b629078957010a8",
+  "note": "DRAFT only, not published: publishing needs Harshal's yes. Answer Row does not invoke it; it reads its model id and uses its instructions (copy in reading-src/agent-instructions.md) as the system prompt of a direct model call.",
+  "tests": [
+   {
+    "case": "send_test_message on the draft",
+    "input": "one column question on MSA-Orchard",
+    "result": "answered; 10.6 s, 18,231 input tokens, about $0.076 for one call (agent runtime overhead)",
+    "runId": null
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Doc Text",
+  "id": "6b11531dbd4e1d2f5de9bd06",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "linkRecord": "e_6b11589f0b6290789570108b",
+  "file": "automations/review-table-doc-text.ts",
+  "tests": [
+   {
+    "case": "pdf, first read: text with [[Page N]] marks, stored as rowId:fileVersion",
+    "input": {
+     "rowId": "e_6b11534d0b629078956f2227"
+    },
+    "result": "success, pages map, cached=false",
+    "runId": "6b115388c028484190241827"
+   },
+   {
+    "case": "second pdf",
+    "input": {
+     "rowId": "e_6b11534d0b629078956f2228"
+    },
+    "result": "success",
+    "runId": "6b115394c028484190241918"
+   },
+   {
+    "case": "docx (one text, no page split)",
+    "input": {
+     "rowId": "e_6b11534d0b629078956f2229"
+    },
+    "result": "success",
+    "runId": "6b11539bbd4e1d2f5deea775"
+   },
+   {
+    "case": "cache hit",
+    "input": {
+     "rowId": "e_6b11534d0b629078956f2227"
+    },
+    "result": "cached=true, no file read",
+    "runId": "6b1153a883ff8d16e0903e43"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Answer Row",
+  "id": "6b1154d6e214b10c69fef041",
+  "version": 4,
+  "deployedVersion": 4,
+  "linkedToSolution": true,
+  "linkRecord": "e_6b1158a0592ad16c7bbf1fc6",
+  "file": "automations/review-table-answer-row.ts",
+  "tests": [
+   {
+    "case": "fresh row, 3 columns (End date mentions Term)",
+    "input": {
+     "rowId": "e_6b11534d0b629078956f2227"
+    },
+    "result": "3 years (num 1095), Ireland (opts o2), 3 Feb 2029 (date); 2 model calls; details, found-a-value events, cs A; 15.3 s",
+    "runId": "6b1154e7e214b10c69fef3e9"
+   },
+   {
+    "case": "inside a full reading (rows 2 and 3 read, row 1 skipped: first-kind reading, cells answered)",
+    "input": "reading e_6b11586f0b62907895700f50",
+    "result": "row 1 skipped in 0.7 s (readingId set); rows 2 and 3 in 14.8 s and 12.3 s; DPA: Not found + Needs review, Not applicable; Distribution: 3 years, Ireland, 18 May 2029",
+    "runId": "6b1158788a158724af020285"
+   },
+   {
+    "case": "re-run of a verified, hand-edited answer that reads differently",
+    "input": "reading e_6b1158fa0b62907895701397 (rerun-column Term)",
+    "result": "answer kept (2 years, verified), hasWaiting=true, detail.waitingReading = 3 years, rerunOutcome different, letter W, no event; other rows reran-same",
+    "runId": null
+   },
+   {
+    "case": "Stop pressed while the row is read",
+    "input": "reading e_6b11592f0b62907895701489 set stopped after claim",
+    "result": "no answer, detail or event written; G letters put back (W, A, N, x)",
+    "runId": "6b1159308a158724af02c970"
+   }
+  ],
+  "phase2": [
+   {
+    "date": "2026-12-03",
+    "note": "v3: fixed-answer columns (date, number, pick-one, pick-many, yes-no) read with the smaller model e_69b549c736087f520ed91276 (Claude Haiku 4.5), the rest with the chat model (decision #1273); v4: read-the-rest leaves out cells the stopped reading wrote and cells another reading wrote since the Stop",
+    "tests": [
+     {
+      "case": "one row, pick-one + free-text: 2 calls, Haiku + Sonnet",
+      "runId": "6b11a12352d0f03f2988d187",
+      "result": "fresh 1, same 1, calls 2"
+     },
+     {
+      "case": "rest reading, cell written by the stopped reading is left out",
+      "runId": "6b11a43752d0f03f2989e6c2",
+      "result": "calls 0"
+     },
+     {
+      "case": "rest reading, cell written before the Stop by an older reading is read",
+      "runId": "6b11a43b52d0f03f2989e8ae",
+      "result": "same 1, readingId now the rest reading"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Reading Run",
+  "id": "6b11579c8a158724af00a881",
+  "version": 1,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "linkRecord": "e_6b1158a10b6290789570108e",
+  "file": "automations/review-table-reading-run.ts",
+  "tests": [
+   {
+    "case": "kick claims the oldest waiting reading, marks G, hands on to a read run",
+    "input": {
+     "tableId": "e_6b1153430b629078956f2148"
+    },
+    "result": "mode claim",
+    "runId": "6b1158778a158724af020276"
+   },
+   {
+    "case": "read run: 3 rows in one batch of parallel Answer Rows, then Done and kick next",
+    "input": "reading e_6b11586f0b62907895700f50",
+    "result": "state done; 15.0 s for the whole reading",
+    "runId": "6b1158788a158724af02027f"
+   },
+   {
+    "case": "kick with nothing waiting",
+    "input": {
+     "tableId": "e_6b1153430b629078956f2148"
+    },
+    "result": "mode idle (46 ms)",
+    "runId": "6b1158878a158724af021647"
+   },
+   {
+    "case": "FIFO: two queued readings, second kick while the first runs",
+    "input": "readings e_6b1158fa0b62907895701397 then e_6b1158fa0b62907895701398",
+    "result": "first kick claim, second kick busy; first done (changed 1, toChoose 1), then the second ran by itself and is done",
+    "runId": "6b1158fd8a158724af02bb6b"
+   },
+   {
+    "case": "stopped between groups",
+    "input": "reading e_6b11592f0b62907895701489",
+    "result": "no further groups, reading stays stopped",
+    "runId": "6b1159308a158724af02c96b"
+   }
+  ],
+  "phase2": [
+   {
+    "date": "2026-12-03",
+    "note": "v1: the reading keeps readRows (documents fully read), lastPos and failed (cells not read) as it goes and at the end; create_variables node renamed readProgress with typed racc/rpos keys (stricter compiler)",
+    "tests": [
+     {
+      "case": "kick: claims the waiting reading and finishes it",
+      "runId": "6b11a2bc52d0f03f298962fe",
+      "result": "reading e_6b11a2b30b629078957803bb done, readRows 3, lastPos 3, failed 0"
+     },
+     {
+      "case": "live from the app (signed-in hk3 (Legal Admin) from the app, localhost:5990 QA mode): rerun-column",
+      "readingId": "e_6b11a55662607739e9bafbe6",
+      "result": "done, readRows 3, failed 0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Reading Start",
+  "id": "6b11582775f0d76534d0b99d",
+  "version": 1,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "linkRecord": "e_6b1158a1592ad16c7bbf1fce",
+  "file": "automations/review-table-reading-start.ts",
+  "tests": [
+   {
+    "case": "caller not in Legal (Harshal's QA user has no Legal app role)",
+    "input": {
+     "tableId": "e_6b1153430b629078956f2148",
+     "kind": "read-the-rest"
+    },
+    "result": "NOT_ALLOWED 'Only the legal team can use Review Tables.'",
+    "runId": "6b1158518a158724af01ec3a"
+   },
+   {
+    "case": "decision step (platform groovy run): blank kind + 2 rows, one gone, mentions-first order, another reading running",
+    "input": "rs_decide unit",
+    "result": "kind rerun-rows, columns [c3,c1,c2], rows {ids:[r1]}, state waiting",
+    "runId": null
+   },
+   {
+    "case": "decision step: Review role",
+    "input": "rs_decide unit",
+    "result": "NOT_ALLOWED",
+    "runId": null
+   },
+   {
+    "case": "decision step: all rows, nothing running",
+    "input": "rs_decide unit",
+    "result": "rows {all:true}, total = row count, state running",
+    "runId": null
+   }
+  ],
+  "phase2": [
+   {
+    "date": "2026-12-03",
+    "note": "v1: kind read-the-rest with fromReadingId (legal-review-reading.read-the-rest): only a stopped reading; same columns and rows; N = total - readRows; a second press answers the same reading (restReadingId on the stopped one); the data source passes fromReadingId as a parameter (code-builder data sources cannot add a stored template; the platform passes it through)",
+    "tests": [
+     {
+      "case": "not Legal (Harshal QA account)",
+      "runId": "6b11a3e752d0f03f2989b81e",
+      "result": "NOT_ALLOWED Only the legal team can use Review Tables."
+     },
+     {
+      "case": "live (signed-in hk3 (Legal Admin) from the app, localhost:5990 QA mode): rerun-rows started, Stop after 2.5 s",
+      "readingId": "e_6b11a57462607739e9baff2c",
+      "result": "Stop answered stopped, \"Stopped. The answers read so far are kept.\""
+     },
+     {
+      "case": "live: Read the other 3",
+      "readingId": "e_6b11a595592ad16c7bc7ceef",
+      "result": "running, total 3; done, readRows 3, all 12 cells now carry this readingId"
+     },
+     {
+      "case": "live: second press",
+      "result": "same readingId e_6b11a595592ad16c7bc7ceef, nothing new"
+     },
+     {
+      "case": "live: from a done reading",
+      "result": "BAD_INPUT Only a stopped reading has documents left to read."
+     },
+     {
+      "case": "live: no fromReadingId",
+      "result": "NOT_FOUND This reading is no longer there."
+     },
+     {
+      "case": "groovy unit runs (rs_decide): rest ok total 39; existing; review role NOT_ALLOWED; running BAD_INPUT",
+      "result": "all as expected"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Reading Stop",
+  "id": "6b11582975f0d76534d0b9db",
+  "version": 0,
+  "deployedVersion": 0,
+  "linkedToSolution": true,
+  "linkRecord": "e_6b1158a20b629078957010a5",
+  "file": "automations/review-table-reading-stop.ts",
+  "tests": [
+   {
+    "case": "caller not in Legal",
+    "input": {
+     "tableId": "e_6b1153430b629078956f2148",
+     "readingId": "e_6b1158fa0b62907895701397"
+    },
+    "result": "NOT_ALLOWED",
+    "runId": "6b1159248a158724af02c6ce"
+   },
+   {
+    "case": "restore step (platform groovy run): G cells get the answer's letter or none",
+    "input": "st_restore unit",
+    "result": "c1 -> W, c3 -> UNSET, V and A cells untouched",
+    "runId": null
+   },
+   {
+    "case": "decide step: edit may stop; view refused; a done reading is left as it is",
+    "input": "st_decide unit",
+    "result": "yes / NOT_ALLOWED / ended",
+    "runId": null
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Set Review",
+  "id": "6b113917537a650a2370224b",
+  "linkedToSolution": true,
+  "file": "automations/review-table-set-review.ts",
+  "tests": [],
+  "version": 3,
+  "deployedVersion": 4,
+  "phase2": [
+   {
+    "date": "2026-12-03",
+    "note": "v2: all-or-none (a failed write puts back what was written and answers FAILED before History, Undo and the live event); v3: testAs test hook removed",
+    "tests": [
+     {
+      "case": "v2 unverify 2 cells (hook)",
+      "runId": "6b11a1bb52d0f03f29890838",
+      "result": "changed 2"
+     },
+     {
+      "case": "v2 bad act",
+      "runId": "6b11a1c052d0f03f298909b1",
+      "result": "BAD_INPUT"
+     },
+     {
+      "case": "v3 live (signed-in hk3 (Legal Admin) from the app, localhost:5990 QA mode): unverify, flag, unflag",
+      "result": "changed 1 each, Undo token for unverify"
+     },
+     {
+      "case": "v3 bad act from the app",
+      "result": "BAD_INPUT Say verify, unverify, flag or unflag."
+     },
+     {
+      "case": "v3 testAs sent by the Harshal QA account is ignored",
+      "runId": "6b11a66711d71a1b67cad8a1",
+      "result": "NOT_ALLOWED Only the legal team can use Review Tables."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Verify Column",
+  "id": "6b1139f4537a650a2370bf39",
+  "linkedToSolution": true,
+  "file": "automations/review-table-verify-column.ts",
+  "tests": [],
+  "version": 3,
+  "deployedVersion": 4,
+  "phase2": [
+   {
+    "date": "2026-12-03",
+    "note": "v2: all-or-none, one pass (no batches that can land half); v3: testAs test hook removed",
+    "tests": [
+     {
+      "case": "v2 ok (hook)",
+      "runId": "6b11a1ac52d0f03f298901ee",
+      "result": "changed 1"
+     },
+     {
+      "case": "v2 view role (hook)",
+      "runId": "6b11a1af11d71a1b67b2b4a7",
+      "result": "NOT_ALLOWED"
+     },
+     {
+      "case": "v3 live (signed-in hk3 (Legal Admin) from the app, localhost:5990 QA mode): verify 2 + Undo",
+      "result": "changed 2, Undo ok"
+     },
+     {
+      "case": "v3 live: only a waiting cell left",
+      "result": "BAD_INPUT Nothing is left to verify in this column."
+     },
+     {
+      "case": "v3 testAs ignored",
+      "runId": "6b11a66b52d0f03f2990be56",
+      "result": "NOT_ALLOWED"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Choose Reading",
+  "id": "6b113a39537a650a2370fb4e",
+  "linkedToSolution": true,
+  "file": "automations/review-table-choose-reading.ts",
+  "tests": [],
+  "version": 2,
+  "deployedVersion": 3,
+  "phase2": [
+   {
+    "date": "2026-12-03",
+    "note": "v2: testAs test hook removed",
+    "tests": [
+     {
+      "case": "live (signed-in hk3 (Legal Admin) from the app, localhost:5990 QA mode): hand edit, re-run answer -> waiting (different), Accept, Undo, Reject",
+      "result": "accept takes the new reading, Undo puts the hand answer and the waiting reading back, Reject keeps the hand answer"
+     },
+     {
+      "case": "live: no waiting reading",
+      "result": "CONFLICT There is no re-run reading waiting on this answer."
+     },
+     {
+      "case": "live: useTwo 7",
+      "result": "BAD_INPUT That reading is no longer there."
+     },
+     {
+      "case": "testAs ignored",
+      "runId": "6b11a66e11d71a1b67caf984",
+      "result": "NOT_ALLOWED"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Edit Answer",
+  "id": "6b11382128436a28f7678886",
+  "linkedToSolution": true,
+  "file": "automations/review-table-edit-answer.ts",
+  "tests": [],
+  "version": 4,
+  "deployedVersion": 4,
+  "phase2": [
+   {
+    "date": "2026-12-03",
+    "note": "v4: testAs test hook removed",
+    "tests": [
+     {
+      "case": "live (signed-in hk3 (Legal Admin) from the app, localhost:5990 QA mode): edit free text + Undo",
+      "result": "success, Undo ok"
+     },
+     {
+      "case": "live: pick-one with a word not an option",
+      "result": "BAD_INPUT Pick one of the column’s options."
+     },
+     {
+      "case": "live: row gone",
+      "result": "NOT_FOUND This answer is no longer in the table."
+     },
+     {
+      "case": "testAs ignored",
+      "runId": "6b11a67111d71a1b67cb0c83",
+      "result": "NOT_ALLOWED"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "kind": "object-change",
+  "name": "legal_review_reading",
+  "id": "legal_review_reading",
+  "version": 1,
+  "date": "2026-12-03",
+  "note": "added optional fields readRows, lastPos, failed, restOf, restKind, restSince, restReadingId (apply_object_batch, expectedVersion 0 -> 1). Additive; old rows unchanged."
+ },
+ {
+  "kind": "data-source-note",
+  "name": "LB Review Table Reading Start",
+  "id": "e_6b115b2f0b6290789570263d",
+  "note": "unchanged: a code-builder app data source cannot be edited by update_data_sources, and create_code_app_data_sources reuses it. qaApi sends fromReadingId as an extra parameter; proven live (reading e_6b11a595592ad16c7bc7ceef)."
+ }
+]

@@ -1,0 +1,65 @@
+{
+  "slug": "fix-1871-1792",
+  "date": "2026-12-04",
+  "host": "qa.unifyapps.com",
+  "solution": { "id": "e_6af4bf612d067e7ff85c719f", "name": "Legal Brain", "checkedWith": "find_entity_solutions: both automations direct-linked after deploy" },
+  "testMethod": "The builder account (19752) is not on the legal team, so every real run stops at LB | Review Table Access (NOT_ALLOWED). The changed Groovy step was run on QA's own Groovy runtime with run_connector_operation (exact saved code, stubbed gate/table/rows), which writes nothing; real test-lane runs prove the deployed version runs.",
+  "testRowsMade": [],
+  "testRowsDeleted": [],
+  "entries": [
+    {
+      "kind": "automation",
+      "ticket": "LB-1871",
+      "name": "LB | Review Table Instruction",
+      "id": "6b11a26652d0f03f29894195",
+      "versionBefore": 1, "versionAfter": 2,
+      "deployBefore": 2, "deployAfter": 3,
+      "standard": false,
+      "linkedToSolution": true,
+      "file": "automations/review-table-instruction.ts",
+      "book": ["legal-review-instruction.save.r.owner-edit-and-legal-admin-only", "legal-review-instruction.save.r.a-rule-it-cannot-follow"],
+      "change": "the who-may refusal regex (bare share/sharing/access/permission/role/verify) is replaced by a list of who-may and verify-status phrasings (only <someone> may/can <act> <table thing>, let <someone> <act>, give/grant <role or access>, remove <someone>'s access, make <someone> an editor, who may/can <table thing>, permission to <act> <table thing>, mark/set ... verified/approved, verify/approve ... answers/ones/them). Book words kept.",
+      "tests": [
+        { "case": "old v1 code, 4 reading rules", "result": "all BAD_INPUT (the bug)", "via": "run_connector_operation" },
+        { "case": "old v1 code: only Grace may change columns / let Lena add documents / mark answers approved", "result": "all saved (the bug)", "via": "run_connector_operation" },
+        { "case": "v2 edit: 'treat a revenue share above 20% as non-standard'", "result": "ok, saved as 1", "via": "run_connector_operation" },
+        { "case": "v2 edit: 'flag data access clauses that allow offshore transfer'", "result": "ok, saved as 1", "via": "run_connector_operation" },
+        { "case": "v2 edit: 'describe the supplier's role in processing personal data'", "result": "ok, saved as 1", "via": "run_connector_operation" },
+        { "case": "v2 edit: 'verify the cap against Schedule 2'", "result": "ok, saved as 1", "via": "run_connector_operation" },
+        { "case": "v2 edit: 'only Grace may change columns'", "result": "BAD_INPUT, book words t.cant-save-that", "via": "run_connector_operation" },
+        { "case": "v2 edit: 'let Lena add documents'", "result": "BAD_INPUT, book words", "via": "run_connector_operation" },
+        { "case": "v2 edit: 'mark answers approved'", "result": "BAD_INPUT, book words", "via": "run_connector_operation" },
+        { "case": "v2 edit: 'verify every answer you are sure of'", "result": "BAD_INPUT, book words", "via": "run_connector_operation" },
+        { "case": "v2 Review person saves", "result": "NOT_ALLOWED 'Only people who can edit this table can change its instructions.'", "via": "run_connector_operation" },
+        { "case": "v2 real test-lane run as builder (not legal)", "result": "NOT_ALLOWED Only the legal team can use Review Tables.", "runId": "6b11f79752d0f03f291927a9" },
+        { "case": "23 phrasings (12 reading rules saved, 11 who-may/verify refused)", "result": "23/23 as expected", "via": "same patterns in java.util.regex (jshell)" }
+      ]
+    },
+    {
+      "kind": "automation",
+      "ticket": "LB-1792",
+      "name": "LB | Review Table Chat Answers",
+      "id": "6b11a0c052d0f03f2988afd0",
+      "versionBefore": 5, "versionAfter": 6,
+      "deployBefore": 3, "deployAfter": 4,
+      "standard": false,
+      "linkedToSolution": true,
+      "file": "automations/review-table-chat-answers.ts",
+      "book": ["legal-review-chat.answer-dates-and-order.r.small-table-document-name-opens-document"],
+      "change": "rows[].document is '#rvt-doc/<rowId>/<columnId>': the column asked about, else the sort column, else a condition's column, else the table's first answer column",
+      "tests": [
+        { "case": "asked Governing law", "result": "#rvt-doc/r_acme/c_law, #rvt-doc/r_pylon/c_law", "via": "run_connector_operation" },
+        { "case": "sorted by Cap amount desc", "result": "#rvt-doc/r_pylon/c_cap, #rvt-doc/r_acme/c_cap", "via": "run_connector_operation" },
+        { "case": "no column, no sort", "result": "first column: #rvt-doc/r_acme/c_renew, #rvt-doc/r_pylon/c_renew", "via": "run_connector_operation" },
+        { "case": "condition on Renewal date only", "result": "#rvt-doc/r_pylon/c_renew", "via": "run_connector_operation" },
+        { "case": "v6 real test-lane run as builder (not legal)", "result": "NOT_ALLOWED Only the legal team can use Review Tables.", "runId": "6b11f7fb52d0f03f29194612" }
+      ]
+    }
+  ],
+  "frontend": [
+    "app/src/clavia/reviewTables/table/views/chatChanges/index.tsx: instruction refusals show the automation's message as is (no owner sentence, archived words kept)",
+    "app/src/clavia/reviewTables/table/views/chatChanges/change.ts: the client-side not-allowed for instructions has no owner sentence",
+    "app/src/clavia/reviewTables/table/views/chat/changeBlock.ts: linkTarget reads #rvt-doc/<rowId>/<columnId>; 2-part links still work",
+    "app/src/clavia/reviewTables/table/views/chat/TableChatThread.tsx: follow opens the document view with columnId (first citation)"
+  ]
+}

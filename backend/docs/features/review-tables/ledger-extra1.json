@@ -1,0 +1,26 @@
+[
+  {
+    "kind": "automation",
+    "name": "LB | Review Table Share",
+    "id": "6b113f04537a650a23761922",
+    "version": 4,
+    "deployedVersion": 4,
+    "deploymentCounter": 3,
+    "linkedToSolution": true,
+    "ticket": "LB-1959",
+    "bookRules": ["legal-review-row.assign.r.an-assignee-who-loses-the-table", "legal-review-table.share.r.removing-a-review-person-unassigns-their-rows"],
+    "note": "v4 (definition 4 deployed): after the save, every distinct assignee of the table is checked. An assignee keeps their rows only as the owner, a Legal Admin, or Edit/Review on the table, and only on the Legal side; a Review person removed or made View always loses them (as v2). A non-Legal assignee is also taken off the people list and their view erased. A person whose roles cannot be read keeps their rows. History removed-the-assignment carries why: left-review | lost-the-table | left-legal. New test hook testPeople {rttest_id: legal|admin|non-legal}, honoured only for the builder QA account. Test data: test table e_6b1138ea592ad16c7bbb8d6b, test people rttest_omar/rttest_lena/rttest_adm added and removed again; rows eab7/eab9 back to no assignee, people back to [531506 review, 526036 view].",
+    "tests": [
+      {"case": "setup: owner makes rttest_omar Edit (rows assigned with LB | Review Table Assign runs 6b11ad7411d71a1b67f38989, 6b11ad7452d0f03f29b55d06)", "input": {"tableId": "e_6b1138ea592ad16c7bbb8d6b", "people": [{"personId": "rttest_omar", "role": "edit"}], "testAs": "531503"}, "result": {"success": true, "message": "Sharing updated"}, "runId": "6b11ad8111d71a1b67f3cdf4"},
+      {"case": "happy: Edit person removed in Share loses row eab7 (why lost-the-table), off the table; Review person 531506 keeps eab8", "input": {"tableId": "e_6b1138ea592ad16c7bbb8d6b", "people": [{"personId": "rttest_omar", "role": null}], "testAs": "531503"}, "result": {"success": true, "message": "Sharing updated"}, "runId": "6b11ad9711d71a1b67f45aed"},
+      {"case": "Review person now non-Legal: row eab9 unassigned (why left-legal) and taken off the table", "input": {"tableId": "e_6b1138ea592ad16c7bbb8d6b", "generalAccess": "restricted", "testAs": "531503", "testPeople": {"rttest_lena": "non-legal"}}, "result": {"success": true, "message": "Sharing updated"}, "runId": "6b11ada011d71a1b67f48bdb"},
+      {"case": "Legal Admin taken off the share list keeps row eab7 (still opens every table)", "input": {"tableId": "e_6b1138ea592ad16c7bbb8d6b", "people": [{"personId": "rttest_adm", "role": null}], "testAs": "531503", "testPeople": {"rttest_adm": "admin"}}, "result": {"success": true, "message": "Sharing updated"}, "runId": "6b11adaf11d71a1b67f4deb0"},
+      {"case": "General access narrowed Everyone in Legal -> Restricted: assignee with no access left loses row eab7 (why lost-the-table)", "input": {"tableId": "e_6b1138ea592ad16c7bbb8d6b", "generalAccess": "restricted", "testAs": "531503"}, "result": {"success": true, "message": "Sharing updated"}, "runId": "6b11adb311d71a1b67f4f79e"},
+      {"case": "not allowed: View person shares", "input": {"tableId": "e_6b1138ea592ad16c7bbb8d6b", "people": [{"personId": "rttest_x", "role": "edit"}], "testAs": "526036"}, "result": {"success": false, "reason": "NOT_ALLOWED"}, "runId": "6b11adbd11d71a1b67f5350f"},
+      {"case": "bad input: General access public", "input": {"tableId": "e_6b1138ea592ad16c7bbb8d6b", "generalAccess": "public", "testAs": "531503"}, "result": {"success": false, "reason": "BAD_INPUT"}, "runId": "6b11adbe52d0f03f29b565e4"},
+      {"case": "bad input: role owner", "input": {"tableId": "e_6b1138ea592ad16c7bbb8d6b", "people": [{"personId": "rttest_x", "role": "owner"}], "testAs": "531503"}, "result": {"success": false, "reason": "BAD_INPUT"}, "runId": "6b11adbf52d0f03f29b56653"},
+      {"case": "not found: unknown table", "input": {"tableId": "e_nope", "people": [{"personId": "rttest_x", "role": "edit"}], "testAs": "531503"}, "result": {"success": false, "reason": "NOT_FOUND"}, "runId": "6b11adc052d0f03f29b56661"},
+      {"case": "deployed lane: add rttest_omar Edit, assign eab9 (Assign run 6b11adce52d0f03f29b56ea7), remove him: eab9 unassigned, he is off the table", "input": {"tableId": "e_6b1138ea592ad16c7bbb8d6b", "people": [{"personId": "rttest_omar", "role": null}], "testAs": "531503"}, "result": {"status": "COMPLETED", "eab9": "no assignee"}, "runId": "6b11add052d0f03f29b57202"}
+    ]
+  }
+]
