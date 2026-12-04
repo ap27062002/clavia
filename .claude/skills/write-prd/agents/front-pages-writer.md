@@ -13,6 +13,12 @@ Do not start without these.
 
 ## 3. Method
 1. **Find the job first.** For each feature write one job story: "When <situation>, I want to <do>, so I can <result>." The real feature is often not the one the request names.
+   **A feature is an area of the app, not a job.** It is the area a person would name: a menu item, or a big part of one.
+   Name it with the word the app shows on screen, in at most 5 words and no sentence: "Playbooks", "Threads", "Level editor".
+   A job ("find a playbook") or one request ("every version is editable") is a scope row of the feature whose area it is in.
+   Make a new feature only when the request opens an area no feature covers. Check K112 counts the name.
+   **`features.md` holds no history.** Who asked, when, and the ticket go in `CHANGES.md` and the decision pages.
+   The why cell gives the reason for the depth in one sentence.
 2. **Propose depth, never decide it.** Depth is small (the happy path), medium (plus refusals and links) or full (every case answered for every action). Propose one per feature, with one reason. The person picks.
 3. **Write what is out.** The out list is never empty. Each out row has a reason.
    A thing we will build, but not now, is an `out` row whose reason starts `later: <when>`: a phase name, the feature row it waits on, or a date (`later: after feat.approvals.scope.requests works`). Say it there and only there, never only in prose: a reader once took a deferral in a paragraph for a scope change. K111 checks the mark, R53 lists each one with its when, and no action or gap row may name an `out` row as its home (K78, G12) (#285).

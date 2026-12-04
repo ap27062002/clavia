@@ -164,7 +164,9 @@ The question is then **answered**. It is **verified** once the loop's pull reque
    guesses yes.
 
 ### `add-feature "<request>"`
-1. The PM's words go into write-prd's Way 3 ("updating a book",
+1. Find the feature whose area the request is in, and add the request as its scope row. Add a feature
+   only for a new area of the app (write-prd K112).
+   The PM's words go into write-prd's Way 3 ("updating a book",
    `skills/write-prd/SKILL.md`): a change note, `build.py`, `check.py`.
 2. `python3 <plugin>/skills/pm-loop/scripts/add_feature.py check --book <book> --change-note chg.<date>.<slug>` refuses a
    ticket until the change note has no `unknown` row and `check.py` reports 0 blocking.

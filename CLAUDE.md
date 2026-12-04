@@ -178,7 +178,7 @@ The skills' home is `unify-apps/product-book`, not this repo. They are shared wi
 - Anything app-specific goes in `product-book.json`, never in a skill.
 
 <!-- product-book:start. Written by copy_to_app.py; do not edit by hand. -->
-## Working with the product book (from product-book 0.84.0)
+## Working with the product book (from product-book 0.86.0)
 
 This part is written by the product-book skills and updated with each new version. Do not edit
 it here. Change `templates/claude-md.md` in `unify-apps/product-book`. Write this app's own
@@ -195,6 +195,8 @@ finish it. Nobody writes the steps of a loop in a prompt.
   only one step, it runs without asking. It lists again until nothing is left.
 - **`/next-step <words>`** starts a new app, a new feature or a bug fix from your words. It picks
   the step itself, with no list.
+  A request goes into the feature whose area it is in. A new feature is a new area of the app,
+  named in a few words, such as "Playbooks".
 - **`/next-step <ticket key>`** runs the step for that ticket's status.
 
 The other product-book skills are steps inside it. Nobody calls them by name.

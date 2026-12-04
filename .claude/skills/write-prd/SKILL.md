@@ -316,6 +316,7 @@ Done means, by script:
 ## Way 3: updating a book
 
 Use this when a book exists and the app changed, or a feature is being added.
+A request is first a scope row of the feature whose area it is in. A new row in `features.md` is only for a new area of the app, named as the front-pages writer says (K112).
 1. Run the reader into a fresh folder, always with `--previous <the inventory the book was written from>`, so no control id moves to another control. Compare the two inventories.
 2. Write a change note in `<book>/changes/open/chg.<date>.<slug>.md`: added, changed and removed rows by id.
    A note applied in planned parts lists the rows of the later parts under `later: [ids]`. K65 lets them wait while the

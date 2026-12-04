@@ -126,6 +126,11 @@ def start(size, ticket=None):
             "running": next_questions.read_state(pm)["running"]}
 
 
+def person(by):
+    """The name alone, without a note a row may carry: "Ana Diaz (Atlas TB-9 reply, ...)" is "Ana Diaz"."""
+    return (by or "").split(" (")[0].split(",")[0].strip() or "unknown"
+
+
 def ticket_text(pr):
     """The title and text of the ticket that starts carry-in-loop for the answers saved on this branch."""
     book, pm = folders()
@@ -133,13 +138,13 @@ def ticket_text(pr):
     rows = sorted((i for i in items if i["row"]), key=lambda i: (i["row"]["date"], i["id"]))
     if not rows:
         raise Fault("no saved answer waits to be carried in on this branch")
-    who = sorted({i["row"]["by"] for i in rows})
+    who = sorted({person(i["row"]["by"]) for i in rows})
     lines = ["Run this ticket with %s." % loop_name(), "",
              "%s carries the saved PM answers below into the book, checks them, and opens one pull "
              "request. Each question then goes from answered to verified." % loop_name(),
              "The answers are saved by this pull request: %s. Merge it before this ticket runs." % pr, "",
              LIST_HEAD + " (%d)" % len(rows)]
-    lines += ['- %s: "%s" (%s, %s)' % (i["id"], i["row"]["answer"], i["row"]["by"], i["row"]["date"]) for i in rows]
+    lines += ['- %s: "%s" (%s, %s)' % (i["id"], i["row"]["answer"], person(i["row"]["by"]), i["row"]["date"]) for i in rows]
     return {"title": "Carry in PM answers from %s, %s" % (", ".join(who), rows[-1]["row"]["date"]),
             "text": "\n".join(lines), "count": len(rows)}
 
