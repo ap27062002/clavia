@@ -118,8 +118,7 @@ def start(size, ticket=None):
     batch = (carry_in.start(book, pm, size=size, only=only) or
              carry_in.start(book, pm, size=size, all_=True, only=only))
     if not batch:
-        return {"ready": False, "why": "every question on this ticket is verified already" if only
-                else "no saved answer waits to be carried in"}
+        return {"ready": False, "why": why_nothing(book, pm, only)}
     # the brief's last line tells a session to run `carry_in.py check`; here `finish` runs it
     brief = "\n".join(ln for ln in carry_in.brief(book, pm, batch).splitlines() if not ln.startswith("When done, run:"))
     return {"ready": True, "waiting": len(batch), "brief": brief,
@@ -131,11 +130,30 @@ def person(by):
     return (by or "").split(" (")[0].split(",")[0].strip() or "unknown"
 
 
+def why_nothing(book, pm, only):
+    """Why a run has no answer to carry in: each listed question is verified, or was sent back to the PM."""
+    if not only:
+        return "no saved answer waits to be carried in"
+    state = next_questions.read_state(pm)
+    items, _ = next_questions.all_items(book, pm)
+    back = sorted(i["id"] for i in items if i["id"] in only and next_questions.is_returned(i, state))
+    done = sorted(set(only) - {i["id"] for i in items})
+    parts = []
+    if back:
+        parts.append("sent back to the PM, waiting for a new answer on the dashboard: " + ", ".join(back))
+    if done:
+        parts.append("verified already: " + ", ".join(done))
+    return "; ".join(parts) or "no listed answer waits to be carried in"
+
+
 def ticket_text(pr):
     """The title and text of the ticket that starts carry-in-loop for the answers saved on this branch."""
     book, pm = folders()
     items, _ = next_questions.all_items(book, pm)
-    rows = sorted((i for i in items if i["row"]), key=lambda i: (i["row"]["date"], i["id"]))
+    state = next_questions.read_state(pm)
+    # an answer sent back to the PM waits for their next answer, so it is not on the ticket
+    rows = sorted((i for i in items if i["row"] and not next_questions.is_returned(i, state)),
+                  key=lambda i: (i["row"]["date"], i["id"]))
     if not rows:
         raise Fault("no saved answer waits to be carried in on this branch")
     who = sorted({person(i["row"]["by"]) for i in rows})

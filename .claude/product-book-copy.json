@@ -1,6 +1,6 @@
 {
-  "claude_md": "0c1a288186bd8e0facb3a2a07b7afc010e658da7c4a7ab67473b2a010e99f7d4",
-  "commit": "ef038c559efaf8bb7f306590cfc97aa64d6f6218",
+  "claude_md": "c92ed99e76d035eeccd5ddae1839cdad9b223f48cff3801c96b273da3288a14e",
+  "commit": "987d55623ee1633d6def4c3133e44224f87917b0",
   "files": {
     "scripts/add_finding.py": "3fedd586f7f53512b060b777503fe75e45854ba01ed102d5d6ced05b8dd63b3e",
     "scripts/check_cards.py": "0fa5c61c96ecfc5fdda039ece70762a81f6ace34a94eb32d8c63bbf81965eea5",
@@ -180,7 +180,7 @@
     "skills/pm-loop/scripts/add_feature.py": "bb794336345de49da5a136a55e2d4cbd61151eb3f3ea3fb6235e4115c689188e",
     "skills/pm-loop/scripts/answer.py": "9bdd8acf355b1dabcf503035c44f8b642fa4d508c49e7ef58c5bbe18dc311a40",
     "skills/pm-loop/scripts/carry_in.py": "e0663bce7d2165a2eb7b7c39de6f72bbe86dacf513af465a84c896783015cb56",
-    "skills/pm-loop/scripts/carry_in_loop.py": "f86f017b8ecf49a3d457b7dd7b80ecbf6fac3a6102203f30b10fbb0b27713c9c",
+    "skills/pm-loop/scripts/carry_in_loop.py": "4666e367cf33afeceb5c993c579c122f6ce2db67c41767fb9b84fd348a31feb1",
     "skills/pm-loop/scripts/common.py": "7ad9c109d9052280f75d6383e8fc7f3e69d152080c22ebb238df4f624ff138d2",
     "skills/pm-loop/scripts/groups.py": "40cb9441b5d90912735f708214dee3f82aef1edbf5a87a1400db758427f14ed3",
     "skills/pm-loop/scripts/intake.py": "543f58b779e387933e915255e18a1e904ea66d2fce3554f4d76826f7b1c3f9e5",
@@ -271,7 +271,7 @@
     "skills/write-prd/agents/front-pages-writer.md": "48b3310665c511e6ef2d3276ba21de157271c307c82d6314e7cdbd872880d808",
     "skills/write-prd/agents/integrator.md": "3e467bcb1b6a1006a92e7f6a32c1282ea06f4bf54812861d77fe86eadf4b3ade",
     "skills/write-prd/agents/journey-writer.md": "7531829903667f9715853ccc4a5b7b2ef676b2c4fd1f498bd8be21fd631aec7d",
-    "skills/write-prd/agents/planner.md": "079d34aed47ba15fe1ea7429621660edae459ee28e5e97b2832fa0328572c7e6",
+    "skills/write-prd/agents/planner.md": "35795beaeb287945e882d70e4545fd47944e03d3e3bb760d3dbe16aa671dbc32",
     "skills/write-prd/agents/reviewer.md": "3d0fede4a37981405bdd6af0b0731d85013ce3dfe2d7b754f0fe0cb437c1eaca",
     "skills/write-prd/agents/thing-page-writer.md": "14999389f3231a8f6917d6b586eda64dc7f88182b57b971451b6fa38fb397a11",
     "skills/write-prd/book/scripts/answers.py": "f2d3a89b1530657e385201050037d954ed0cef8fa26477f08b30614da502f575",
@@ -346,7 +346,7 @@
   },
   "note": "Made by scripts/copy_to_app.py in the product-book plugin. Never edit the copy: change the plugin repo, and its GitHub Action opens a PR here.",
   "repo": "unify-apps/product-book",
-  "version": "0.86.0",
+  "version": "0.88.0",
   "workflows": {
     ".github/workflows/product-book-check.yml": "28d79c9c4dea751af5c2507596067cc11624bb091d3e52d793d665e63af36e59"
   }
