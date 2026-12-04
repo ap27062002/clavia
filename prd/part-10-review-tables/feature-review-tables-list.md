@@ -1,7 +1,7 @@
 ---
 id: feat.review-tables-list
 kind: feature
-title: Find a review table
+title: Review table list
 part: part-10-review-tables
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-review-tables-list-load-and-cost]
 cost: [q.feat-review-tables-list-load-and-cost]
 ---
 
-# Find a review table
+# Review table list
 
 ## 1. Job
 When I need a review table I or my team made, I want to find it among every table I may see by its status, owner, last change or a word of its name, and open it with or without its chat, so I can get back to the answers without hunting through my chats.
@@ -25,7 +25,7 @@ When I need a review table I or my team made, I want to find it among every tabl
 | feat.review-tables-list.scope.owner-filter | in | Owner, a multi-select menu with its own search: the signed-in person first as <Name> (You), the rest A to Z, each with a count; several ticks mean OR, and the status view, filters and search combine with AND | people look for their own tables and a colleague's | pm:request-2026-11-30-review-tables.md "Multi-select. Several ticks mean OR. The status view, filters and search combine with AND." |
 | feat.review-tables-list.scope.add-filter | in | + Add filter offers Last updated only (This week, This month, Past 3 months, Older, Custom range… with the Templates list's calendar); Clear filters empties the filters and keeps the status view, search and sort | one more filter in this version, kept from the design (round 7, S5) | pm:request-2026-11-30-review-tables.md "Offers **Last updated** only, in this version." · pm:request-2026-11-30-review-tables.md "S5 Keep + Add filter with Last updated." · pm:request-2026-12-02-review-tables-new-design.md "the list's status counts and its + Add filter › Last updated filter;" |
 | feat.review-tables-list.scope.search | in | a search box that matches the table's name and its owner's name, upper and lower case the same, as Intake's search; Escape clears it, and Clear filters does not | the name is what people remember | pm:request-2026-11-30-review-tables.md "Matches the table's **name** and its **owner's name**, upper and lower case the same, as Intake's search does." |
-| feat.review-tables-list.scope.table | in | the six columns, Name, Status, Source, Documents, Owner, Last updated; the N new mark beside the name for who may add documents (no changed mark: legal-review-table.r.the-changed-mark-on-the-list); cut text shows in full on hover; a table just made is highlighted once | the list says which tables have new files waiting (dec.2026-12-02.sync-replaces-the-watched-folder-bar) | pm:request-2026-11-30-review-tables.md "Text that does not fit is cut with" · pm:request-2026-11-30-review-tables.md "When anyone last changed anything in the table (documents, columns, answers, review states, comments)" |
+| feat.review-tables-list.scope.table | in | the six columns, Name, Status, Documents, Source, Owner, Last updated; the N new mark beside the name for who may add documents (no changed mark: legal-review-table.r.the-changed-mark-on-the-list); cut text shows in full on hover; a table just made is highlighted once | the list says which tables have new files waiting (dec.2026-12-02.sync-replaces-the-watched-folder-bar) | pm:request-2026-11-30-review-tables.md "Text that does not fit is cut with" · pm:request-2026-11-30-review-tables.md "When anyone last changed anything in the table (documents, columns, answers, review states, comments)" |
 | feat.review-tables-list.scope.sort | in | Last updated, newest first, by default; every column heading sorts, a second click reverses, and Status sorts Active, Archived | the table touched last is usually the one wanted | pm:request-2026-11-30-review-tables.md "**Default: Last updated, newest first.**" |
 | feat.review-tables-list.scope.open-a-table | in | a row click or Enter opens the table with its chat hidden; a new mark opens it with its Sync in view | a table is often read without its chat | pm:request-2026-11-30-review-tables.md "opens the table **with its chat hidden**" |
 | feat.review-tables-list.scope.row-menu | in | the row ⋯: Open, Edit with Chat (not for View), Duplicate (owner, Edit, Legal Admin; Active tables only), Archive or Restore and Delete (owner, Legal Admin); Rename, Share and Export are in the table itself | every item shows only to who may use it (round 7, S3) | pm:request-2026-11-30-review-tables.md "Each item shows only to the people who may use it:" · pm:request-2026-11-30-review-tables.md "Rename, Share and Export are in the table itself (11, 25, 26)." |

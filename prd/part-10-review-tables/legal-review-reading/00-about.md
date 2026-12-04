@@ -4,7 +4,7 @@ kind: thing
 title: Review table reading
 part: part-10-review-tables
 features: [feat.review-table-reading]
-stored_as: "planned: one record per reading of a table (q.legal-review-table-store)"
+stored_as: "planned: legal_review_reading, one record per reading of a table (dec.2026-12-03.review-tables-are-stored-as-their-own-objects)"
 parent: none
 held_by: []
 runs: no
@@ -69,7 +69,7 @@ legal-review-answer.read and legal-review-answer.reread.
 | legal-review-reading.l.rows | legal-review-row | planned `rows[]` row ids | many | nothing | id only | clear legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | n/a: a row has no archive of its own | n/a: rows are never merged | n/a: a reading is never copied | pm:request-2026-11-30-review-tables.md "the first 5 documents in the table's current order" |
 | legal-review-reading.l.started-by | n/a: a platform user of the tenant, which is not a record of this app and has no page (dec.2026-11-02.no-member-records) | planned starter's user id | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; the id stays | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: a reading is never copied | pm:request-2026-11-30-review-tables.md "A reading started by one person shows its progress to everyone on the table." |
 
-Its two JSON lists hold column and row ids, each path with a link row above; how a reading is stored is open as q.legal-review-table-store.
+Its two JSON lists hold column and row ids, each path with a link row above; a reading is its own object (dec.2026-12-03.review-tables-are-stored-as-their-own-objects).
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-template.r.the-custom-range-calendar.lb-1780",
+  "kind": "rule-differs",
+  "book_id": "legal-template.r.the-custom-range-calendar",
+  "part": "part-3-templates",
+  "target_says": "Last updated: the windows and the custom range: When a person opens Last updated, the system shall give the windows This week, This month, Past 3 months and Older, then Custom range…: a calendar in the menu with weeks from Monday, where the start is clicked first and the end second, its hint going \"Pick a start date\" → \"<start> – pick an end\" → \"<start> – <end>\", with Back and Apply (Apply off until both ends are set), and the filter showing a range of two or more days as \"3–17 Nov\", or \"28 Oct – 3 Nov\" across two months, and a range whose start and end are the same day as that single day, \"3 Dec\", never \"3–3 Dec\".",
+  "code_does": "the range label joins the two ends, so a one-day custom range reads 1–1 Dec on the chip (Atlas LB-1780)",
+  "source": "fe:clavia/templates/list/listModel.ts \"${A.getDate()}–${B.getDate()} ${MONTHS[B.getMonth()]}\"",
+  "severity": "normal",
+  "slice": "slice.lb-1780-one-day-range",
+  "feature": "feat.templates-list.scope.add-filter",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1780: read on origin/main a5d6456bd; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1780",
+  "hint": "",
+  "keep_near": ""
+ }
+]

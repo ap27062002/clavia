@@ -1,0 +1,532 @@
+{
+ "ok": true,
+ "objectType": "legal_comment",
+ "fields": [
+  {
+   "name": "assignee",
+   "type": "string",
+   "required": false,
+   "title": "Assigned to",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "assigneeName",
+   "type": "string",
+   "required": false,
+   "title": "Assigned to (name)",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "at",
+   "type": "integer",
+   "required": false,
+   "title": "Written at",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "author",
+   "type": "object",
+   "required": false,
+   "title": "Person",
+   "properties": [
+    {
+     "name": "email",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "team",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "userId",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    }
+   ],
+   "values": [],
+   "items": []
+  },
+  {
+   "name": "blockId",
+   "type": "string",
+   "required": false,
+   "title": "Paragraph",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "clause",
+   "type": "string",
+   "required": false,
+   "title": "Clause",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "documentId",
+   "type": "string",
+   "required": false,
+   "title": "Document",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "editedAt",
+   "type": "integer",
+   "required": false,
+   "title": "Edited at",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "mentions",
+   "type": "array",
+   "required": false,
+   "title": "Mentioned",
+   "items": [
+    {
+     "name": "name",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "userId",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    }
+   ],
+   "values": [],
+   "properties": []
+  },
+  {
+   "name": "playbookClauseId",
+   "type": "string",
+   "required": false,
+   "title": "Playbook clause",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "playbookId",
+   "type": "string",
+   "required": false,
+   "title": "Playbook",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "quote",
+   "type": "string",
+   "required": false,
+   "title": "Quoted words",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "removed",
+   "type": "boolean",
+   "required": false,
+   "title": "Removed",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "replies",
+   "type": "array",
+   "required": false,
+   "title": "Replies",
+   "items": [
+    {
+     "name": "at",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "author",
+     "type": "object",
+     "required": false,
+     "title": "Person",
+     "properties": [
+      {
+       "name": "email",
+       "type": "string",
+       "required": false,
+       "values": [],
+       "items": [],
+       "properties": []
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "required": false,
+       "values": [],
+       "items": [],
+       "properties": []
+      },
+      {
+       "name": "team",
+       "type": "string",
+       "required": false,
+       "values": [],
+       "items": [],
+       "properties": []
+      },
+      {
+       "name": "userId",
+       "type": "string",
+       "required": false,
+       "values": [],
+       "items": [],
+       "properties": []
+      }
+     ],
+     "values": [],
+     "items": []
+    },
+    {
+     "name": "edited",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "id",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "text",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    }
+   ],
+   "values": [],
+   "properties": []
+  },
+  {
+   "name": "requestId",
+   "type": "string",
+   "required": false,
+   "title": "Request",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "status",
+   "type": "string",
+   "required": false,
+   "title": "Status",
+   "values": [
+    "open",
+    "replied",
+    "resolved"
+   ],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "text",
+   "type": "string",
+   "required": false,
+   "title": "Comment",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "version",
+   "type": "integer",
+   "required": false,
+   "title": "Version",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "word",
+   "type": "object",
+   "required": false,
+   "title": "From Word",
+   "properties": [
+    {
+     "name": "at",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "file",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "id",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "importedBy",
+     "type": "object",
+     "required": false,
+     "properties": [
+      {
+       "name": "name",
+       "type": "string",
+       "required": false,
+       "values": [],
+       "items": [],
+       "properties": []
+      },
+      {
+       "name": "userId",
+       "type": "string",
+       "required": false,
+       "values": [],
+       "items": [],
+       "properties": []
+      }
+     ],
+     "values": [],
+     "items": []
+    },
+    {
+     "name": "key",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "occurrence",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "place",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "version",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    },
+    {
+     "name": "versions",
+     "type": "array",
+     "required": false,
+     "values": [],
+     "items": [],
+     "properties": []
+    }
+   ],
+   "values": [],
+   "items": []
+  },
+  {
+   "name": "templateId",
+   "type": "string",
+   "required": false,
+   "title": "Template",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "reviewTableId",
+   "type": "string",
+   "required": false,
+   "title": "Review table",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "reviewRowId",
+   "type": "string",
+   "required": false,
+   "title": "Review table row",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "reviewColumnId",
+   "type": "string",
+   "required": false,
+   "title": "Review table column",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "reviewAnswerKey",
+   "type": "string",
+   "required": false,
+   "title": "Review table answer",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "flagReason",
+   "type": "boolean",
+   "required": false,
+   "title": "Sent as a flag's reason",
+   "values": [],
+   "items": [],
+   "properties": []
+  },
+  {
+   "name": "rv",
+   "type": "integer",
+   "required": false,
+   "title": "Replies version",
+   "values": [],
+   "items": [],
+   "properties": []
+  }
+ ],
+ "required": [],
+ "store": "MONGO",
+ "searchableFields": [
+  "assignee",
+  "assigneeName",
+  "blockId",
+  "clause",
+  "documentId",
+  "playbookClauseId",
+  "playbookId",
+  "quote",
+  "requestId",
+  "status",
+  "text",
+  "templateId"
+ ],
+ "filterableFields": [
+  "assignee",
+  "assigneeName",
+  "at",
+  "author",
+  "author.name",
+  "author.team",
+  "author.userId",
+  "author.email",
+  "blockId",
+  "clause",
+  "documentId",
+  "editedAt",
+  "mentions",
+  "mentions.name",
+  "mentions.userId",
+  "playbookClauseId",
+  "playbookId",
+  "quote",
+  "removed",
+  "replies",
+  "replies.at",
+  "replies.edited",
+  "replies.author",
+  "replies.author.name",
+  "replies.author.team",
+  "replies.author.userId",
+  "replies.author.email",
+  "replies.id",
+  "replies.text",
+  "requestId",
+  "status",
+  "text",
+  "version",
+  "word",
+  "word.at",
+  "word.file",
+  "word.versions",
+  "word.id",
+  "word.occurrence",
+  "word.place",
+  "word.version",
+  "word.key",
+  "word.importedBy",
+  "word.importedBy.name",
+  "word.importedBy.userId",
+  "templateId",
+  "reviewTableId",
+  "reviewRowId",
+  "reviewColumnId",
+  "reviewAnswerKey",
+  "flagReason",
+  "rv"
+ ],
+ "uniqueKeyFields": [],
+ "reportingEnabled": false,
+ "supportsWebhook": true,
+ "primaryKey": null
+}

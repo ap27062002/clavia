@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.playbook-chat.open-playbook.lb-2021",
+  "kind": "rule-differs",
+  "book_id": "screen.playbook-chat.open-playbook",
+  "part": "part-2-playbooks",
+  "target_says": "control (words shown): Open \\<the playbook's name\\> (the aria-label); where: the chat's header, beside the title and its other controls, while the chat has a playbook of ours (Build with AI's chat reads Clavia's playbook); action: canvas.open-playbook; who sees it: actor.lawyer, actor.legal-admin, as the chat's own sharing already lets them read it; source: fe:clavia/playbooks/PlaybookAgentThread.tsx \"quickLink={{\"",
+  "code_does": "The playbook chat header draws an Outputs and files button beside the Open shortcut; its only item opens the same playbook, so two buttons do the same thing",
+  "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"outputs={[\"",
+  "severity": "normal",
+  "slice": "slice.lb-2021-playbook-chat-one-open-button",
+  "feature": "feat.chat-canvas.scope.two-kinds",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-2021: read on origin/main a81ef8405; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-2021",
+  "hint": "",
+  "keep_near": ""
+ }
+]

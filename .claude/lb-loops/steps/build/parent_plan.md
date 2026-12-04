@@ -1,8 +1,8 @@
 # legal-brain-build-loop: parent_plan
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Say if this ticket is a parent ticket. If so, plan it: the shared part this run builds first, and which sub-tickets start after it, together.
 READ: FACTS; the prd/ pages the parent and its sub-tickets name (their Book id lines); the app/ code those pages point at.
 

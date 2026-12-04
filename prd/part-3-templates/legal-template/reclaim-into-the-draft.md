@@ -14,7 +14,7 @@ writes_history: []
 edits_kinds: []
 reads: []
 ours: no-code-yet
-status: draft
+status: removed
 old_ids: [legal-template.reclaim-as-version -> legal-template.reclaim-into-the-draft, legal-template.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version -> legal-template.reclaim-into-the-draft.r.a-closed-or-idle-session-becomes-a-version, legal-template.reclaim-as-version.r.field-list-is-re-derived-from-the-edited-paragraphs -> legal-template.reclaim-into-the-draft.r.field-list-is-re-derived-from-the-edited-paragraphs, legal-template.reclaim-as-version.x.idle-session-becomes-a-version -> legal-template.reclaim-into-the-draft.x.graces-session-closes, legal-template.reclaim-as-version.x.a-blank-is-renamed-in-word -> legal-template.reclaim-into-the-draft.x.a-blank-is-renamed-in-word, legal-template.reclaim-as-version.k.same-time -> legal-template.reclaim-into-the-draft.k.same-time, legal-template.reclaim-as-version.k.copy -> legal-template.reclaim-into-the-draft.k.copy, legal-template.reclaim-as-version.k.outside -> legal-template.reclaim-into-the-draft.k.outside, legal-template.reclaim-as-version.k.who-may -> legal-template.reclaim-into-the-draft.k.who-may, legal-template.reclaim-as-version.k.time -> legal-template.reclaim-into-the-draft.k.time, legal-template.reclaim-as-version.k.part-done -> legal-template.reclaim-into-the-draft.k.part-done, legal-template.reclaim-as-version.k.changed-while-open -> legal-template.reclaim-into-the-draft.k.changed-while-open, legal-template.reclaim-as-version.k.input-while-busy -> legal-template.reclaim-into-the-draft.k.input-while-busy, legal-template.reclaim-into-the-draft.r.an-editors-session-comes-back-as-suggestions -> legal-template.reclaim-into-the-draft.r.tracked-changes-come-back-as-suggestions, legal-template.reclaim-into-the-draft.x.matts-review-comes-back -> legal-template.reclaim-into-the-draft.x.matts-tracked-change-comes-back]
 ---
 
@@ -25,6 +25,13 @@ old_ids: [legal-template.reclaim-as-version -> legal-template.reclaim-into-the-d
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Removed on 2026-12-03** (dec.2026-12-03.templates-have-no-open-in-word): templates have no Open in Word.
+A template is edited only in Clavia, in Clavia's own .docx editor on the template page or by asking Clavia
+in its chat (legal-template.r.wording-changes-in-clavia-only). No Word session of a template is opened any more, so none closes and nothing is read back from Word;
+timer.editor-idle and actor.editor-connector no longer act on templates (they still serve Intake). Download stays (legal-template.download).
+Open in Word on a request's documents in Intake is not changed. Nothing of it was built. What follows is the
+action as it was.
+
 A Word session exists only while the company edits templates in Word
 (legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode), or one that was open when the
 mode was switched (legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched).
@@ -60,8 +67,8 @@ ears: event
 uses: [legal-template.f.editor-file, legal-template.f.blocks, legal-template.f.last-updated, legal-template.f.versions, legal-template.f.owner, legal-template.f.status, legal-template.f.shared-with, legal-template.f.conversation, legal-document.reclaim-as-version.r.a-session-close-makes-no-version]
 cases: [time, outside]
 states: [legal-template.s.open-in-word]
-status: decided
-decision: dec.2026-11-26.word-edits-go-into-the-draft
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.reclaim-into-the-draft.x.graces-session-closes, legal-template.reclaim-into-the-draft.x.grace-and-roger-close-together]
 sources:
@@ -83,8 +90,8 @@ ears: event
 uses: [legal-template.c.may-suggest, legal-template-suggestion.create, legal-template.f.editor-file, legal-template.f.blocks, legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion]
 cases: []
 states: [legal-template.s.open-in-word]
-status: decided
-decision: dec.2026-11-27.editors-edit-the-draft-directly
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.reclaim-into-the-draft.x.matts-tracked-change-comes-back]
 sources:
@@ -108,8 +115,8 @@ uses: [legal-template.f.field-list, legal-template.f.blocks, legal-template.f.pl
 cases: [bad-input]
 states: []
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: [q.legal-template-reclaim-field-list-rederivation-ambiguity]
 examples: [legal-template.reclaim-into-the-draft.x.a-blank-is-renamed-in-word]
 sources:
@@ -126,8 +133,8 @@ uses: [legal-template.f.editor-file, legal-template-comment.add.r.a-comment-made
 cases: [call-fails, part-done]
 states: [legal-template.s.open-in-word]
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.reclaim-into-the-draft.x.sharepoint-is-down-at-the-close]
 sources:
@@ -142,7 +149,7 @@ uses: [legal-template.f.editor-file, legal-template.f.versions]
 cases: [who-may]
 states: []
 status: removed
-decision: dec.2026-11-26.word-edits-go-into-the-draft
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: []
 sources:
@@ -160,7 +167,7 @@ uses: [legal-template.f.blocks, legal-template.f.field-list]
 cases: [outside]
 states: []
 status: removed
-decision: dec.2026-11-26.word-edits-go-into-the-draft
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: [q.legal-template-reclaim-field-list-rederivation-ambiguity]
 examples: []
 sources:

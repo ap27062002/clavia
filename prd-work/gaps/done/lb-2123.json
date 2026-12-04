@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.templates-list.search.lb-2123",
+  "kind": "rule-differs",
+  "book_id": "screen.templates-list.search",
+  "part": "part-3-templates",
+  "target_says": "control (words shown): a glass, which opens a box Search templates; where: ours: the toolbar, on the right, last; action: no action: searches the list as Intake's search runs (legal-template.r.search-matches-name-type-owner-description-and-language); who sees it: actor.lawyer, actor.legal-admin, actor.requester: everyone signed in; source: pm:request-2026-11-26-templates.md \"A glass that opens a box\"",
+  "code_does": "Coming back to the list puts the saved search back after the first draw, but the box opens only from the first draw's search, so the list is narrowed while the box shows closed",
+  "source": "fe:clavia/templates/list/TemplatesListScreen.tsx \"const [searchOpen, setSearchOpen] = useState(!!state.search)\"",
+  "severity": "normal",
+  "slice": "slice.lb-2123-templates-search-box-open-on-return",
+  "feature": "feat.templates-list.scope.search",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-2123: read on origin/main e011432bc; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-2123",
+  "hint": "",
+  "keep_near": ""
+ }
+]

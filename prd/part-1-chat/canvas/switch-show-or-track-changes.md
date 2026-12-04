@@ -60,12 +60,13 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.canvas-the-chat-editor-is-the-request-pages-editor, q.canvas-track-changes-starts-on-for-which-documents, q.canvas-what-typing-can-do-in-the-page]
+questions: [q.canvas-track-changes-starts-on-for-which-documents, q.canvas-what-typing-can-do-in-the-page]
 examples: [canvas.export-a-document.x.a-redline-leaves-the-app, canvas.switch-show-or-track-changes.x.her-own-edits-show-in-a-second-colour]
 proofs: []
 sources:
   - pm:request-2026-11-18-chat-prd.md "R-1.5 The user's own edits with Track changes on appear in a second author colour (blue)"
   - pm:request-2026-11-18-chat-prd.md "Export parity: what the panel shows is what exports, including the user's tracked edits as a separate author."
+  - pm:answers.md "one editor, the request page's way: it also opens a document sent in the chat, with editing and the playbook on for that document only"
 ```
 
 #### canvas.switch-show-or-track-changes.r.a-document-that-was-never-reviewed-says-nothing-about-changes · A document nobody reviewed says nothing about changes, and never that it matches the playbook
@@ -154,7 +155,7 @@ None: it acts in one person's own panel, and nobody else is part way through it.
 | canvas.switch-show-or-track-changes.k.time | time | n/a: nothing turns on a date or a timer |
 | canvas.switch-show-or-track-changes.k.empty-input | empty-input | n/a: a toggle takes no input |
 | canvas.switch-show-or-track-changes.k.deleted-link | deleted-link | n/a: it reads no stored thing; it changes what the panel shows |
-| canvas.switch-show-or-track-changes.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| canvas.switch-show-or-track-changes.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | canvas.switch-show-or-track-changes.k.input-while-busy | input-while-busy | n/a: a toggle acts at once, with no call to wait for |
 
 ## 7. Screen text that must match

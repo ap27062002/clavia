@@ -7,6 +7,8 @@ status: agreed
 
 # A template's editor file lives in one shared library folder, and a Word save becomes a real version
 
+**Superseded on 2026-12-03** by dec.2026-12-03.templates-have-no-open-in-word: Templates have no Open in Word, no Word mode and no Word file in SharePoint, so what this decided no longer applies. This decision is left standing so that a reader knows what the book said before.
+
 > **Replaced in part on 2026-11-27 by [dec.2026-11-26.word-edits-go-into-the-draft](dec.2026-11-26.word-edits-go-into-the-draft.md).**
 > Hitansh Chandra answered "Into the draft; Publish makes versions (Recommended)" at the Templates plan check.
 > What still holds from this page: one shared library folder, one Word file per template, made once and reused,

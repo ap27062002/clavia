@@ -14,7 +14,7 @@ The six places a row's document can come from, stored on the row in `source` (le
 It is set once, when the row is added, and never changed; it says where the file is read from. On the table's
 Add files menu, Upload files and Upload folder both give `upload`, and Add from Repository, SharePoint, Google
 Drive, OneDrive and Dropbox give the others (dec.2026-12-02.add-files-has-seven-ways); the Create page's
-+ menu keeps its four; the chat adds documents from the Repository or from files sent to it. A duplicated
++ menu holds two, Upload files and Add from Repository (dec.2026-12-03.the-create-pages-plus-menu-has-two-items); the chat adds documents from the Repository or from files sent to it. A duplicated
 table copies its rows with their sources (legal-review-table.duplicate). Since dec.2026-12-02.the-source-column-is-back
 the list's Source column names every way a table's documents came in, each by its word in the "Source column"
 part of its label below, in the order first used (for example Uploaded, SharePoint), and never Mixed; the
@@ -42,5 +42,5 @@ the company's connection. Nothing of it is built (`ours: no-code-yet`).
 | kind.legal-review-source.dropbox | `dropbox` | Dropbox — files or a folder picked in Dropbox's own picker (actor.dropbox-picker), through the company's connection (dec.2026-12-01.the-drives-are-the-organizations-connections); a folder adds every PDF, DOC and DOCX in it, and the folder is watched (dec.2026-12-02.onedrive-and-dropbox-folders-are-watched). The file is kept in the table only. Source column: Dropbox | planned | legal-review-row.add-from-a-folder-service or legal-review-row.add-from-watched-folders | legal-review-row.f.watched-folder and legal-review-row.f.folder-item, for a file from a watched folder | yes | n/a: a source is not a trigger | pm:request-2026-12-02-review-tables-new-design.md "**Add files** has Upload files, Upload folder, Add from Repository, SharePoint, Google Drive, OneDrive and Dropbox. Each of the last four opens its own picker." |
 
 ## 3. Open questions
-None of its own. Where the files of SharePoint, Google Drive, OneDrive and Dropbox rows are kept is q.legal-review-row-file-store,
-on legal-review-row.
+None of its own. The files of SharePoint, Google Drive, OneDrive and Dropbox rows are the table's own copy in the app's file storage
+(dec.2026-12-03.a-review-tables-outside-files-are-its-own-copy), on legal-review-row.

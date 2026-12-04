@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.settings.k.keyboard.lb-1408",
+  "kind": "rule-differs",
+  "book_id": "screen.settings.k.keyboard",
+  "part": "part-9-settings",
+  "target_says": "Tab moves through them, leaving a box with Tab saves it, and Escape closes the modal",
+  "code_does": "after the last box on General (#sm-notes) Tab leaves the Settings window and lands on the page body, though the window marks aria-modal=true and traps no Tab (Atlas LB-1408)",
+  "source": "fe:clavia/shared/ClaviaDialog.tsx \"if (e.key !== 'Escape') return\"",
+  "severity": "normal",
+  "slice": "slice.lb-1408-settings-tab-stays-inside",
+  "feature": "feat.settings-app.scope.general",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1408: read on origin/main 289cebdd3; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1408",
+  "hint": "",
+  "keep_near": ""
+ }
+]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tracker sync numbers for doctor-prd. Runs lead-loop's reconcile twice: once on the working
-copy's gaps.json and once on origin/main's. The tracker comes from tracker.json (or from
+copy's <book>/data/gaps.json and once on origin/main's. The tracker comes from tracker.json (or from
 tracker-*.json when the read was split), made by the fetch-tracker agent. When that read failed,
 every number here is "not checked"."""
 import glob
@@ -66,8 +66,9 @@ def count_sync(root, folders, issues, today):
     no gaps.json (then `problem` says so), and, for the two main checks, when origin/main has no
     gaps.json. `total` is the number of distinct tickets and slices named by the checks."""
     rc = common.reconcile()
-    work = os.path.join(root, folders["work"])
-    if not os.path.isfile(os.path.join(work, "gaps", "gaps.json")):
+    book = os.path.join(root, folders["book"])
+    rows_now = common.rows(book, "gaps")
+    if rows_now is None:
         out = _all_not_checked(CHECKS + ["total"])
         out["problem"] = "no gaps.json"
         if issues is None:
@@ -79,12 +80,10 @@ def count_sync(root, folders, issues, today):
     if issues is None:
         return _all_not_checked(CHECKS + ["total", "tickets_read", "awaiting_pm", "awaiting_pm_oldest_days",
                                           "by_status"])
-    rows_now = rc.common.all_gaps_rows(work)
-    book = os.path.join(root, folders["book"])
     now = rc.build_report(None, rows_now, issues, {}, book=book if os.path.isdir(book) else None)
     lists = {"missing_ticket": now["missing_in_atlas"], "ticket_no_gap_row": now["ticket_no_gap_row"],
              "drift_now": [f"{d['atlas_key']}: {d['rule']}" for d in now["status_drift"]]}
-    main_text = common.show_on_main(root, f"{folders['work']}/gaps/gaps.json")
+    main_text = common.show_on_main(root, f"{folders['book']}/data/gaps.json")
     if main_text is not None:
         main = rc.build_report(None, json.loads(main_text).get("rows", []), issues, {})
         lists["done_open_on_main"] = [d["atlas_key"] for d in main["status_drift"] if d["atlas_status"] == "done"]

@@ -1,7 +1,8 @@
 """Shared by every write-proofs script.
 
 It reuses write-prd's book reader (parse.py, ids.py, md.py). It never reads a book page itself.
-It holds how to read the book's proofs page, the one test store (LINE.md), and the checks on one row's
+It holds how to read the book's proof rows, the one test store (LINE.md): data/proofs.json and runs.json,
+read and changed only through write-prd's proofs_page.py and data.py. It also holds the checks on one row's
 expected cell that feature_proofs.py runs.
 """
 import importlib.util
@@ -17,10 +18,34 @@ if not os.path.isdir(BOOK_SCRIPTS):
     sys.exit(f"write-prd not found at {BOOK_SCRIPTS}. write-proofs needs it beside this skill.")
 sys.path.insert(0, BOOK_SCRIPTS)
 
+import data  # noqa: E402,F401  (write-prd: the one opener of <book>/data/)
 import md  # noqa: E402  (write-prd)
 from ids import shape  # noqa: E402,F401  (write-prd)
 from parse import CORE_VERBS, NO_CASE_YET, PROOFS_COLS, ids_in, parse  # noqa: E402,F401  (write-prd)
 from proofs_page import read_rows as read_book_rows, set_cells  # noqa: E402,F401  (write-prd)
+
+
+def field_faults(book, new_ids, old_ids, inventory=None):
+    """The ticket skill's check_fields on rows about to be agreed (the one field check, ticket/scripts). A new or
+    changed row must name the field each run, api or stored check reads, and each field must be one the
+    automation passes out or the object stores. A row agreed before only has its named fields checked: 96% of old
+    rows name none (2 December 2026). With no inventory.json there is no code to check against, so nothing is."""
+    spec = importlib.util.spec_from_file_location(
+        "ticket_check_fields", os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+            os.path.realpath(__file__)))), "ticket", "scripts", "check_fields.py"))
+    cf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cf)
+    if not inventory:
+        sys.path.append(os.path.join(os.path.dirname(SKILLS), "scripts"))
+        import settings
+        work = settings.load().folder("work") if settings.find() else None
+        inventory = os.path.join(str(work), "inventory.json") if work else None
+    if not inventory or not os.path.isfile(inventory):
+        return []
+    B = parse(book)
+    out = cf.faults(book, inventory, None, sorted(new_ids), B=B, need_fields=True) if new_ids else []
+    out += cf.faults(book, inventory, None, sorted(old_ids), B=B, need_fields=False) if old_ids else []
+    return out
 
 # prove holds the one reading of a row's rules and of its agreed hash (LINE.md lesson 3). Every skill has a
 # common.py, so prove's loads under its own name.
@@ -35,7 +60,7 @@ VAGUE = re.compile(r"\b(correctly|properly|as expected|works|handled|handles|app
                    r"value|thing)|should|fine|ok|successfully|gracefully|etc)\b", re.I)
 # the parts of an "expected" cell: "<oracle>: ...; fail if: ..."
 PART = re.compile(r";\s*(?=(?:screen|stored|api|run|fail if):)")
-# the book's proofs page: its columns live in write-prd's parse.py (LINE.md lesson 2)
+# a proof row's columns, as proofs_page.read_rows gives them: they live in write-prd's parse.py (LINE.md lesson 2)
 BOOK_HEADER = PROOFS_COLS
 
 

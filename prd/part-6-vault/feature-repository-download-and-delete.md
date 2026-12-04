@@ -1,7 +1,7 @@
 ---
 id: feat.repository-download-and-delete
 kind: feature
-title: Download and delete
+title: Repository download and delete
 part: part-6-vault
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-repository-download-and-delete-load-and-cost]
 cost: [q.feat-repository-download-and-delete-load-and-cost]
 ---
 
-# Download and delete
+# Repository download and delete
 
 ## 1. Job
 When I need a copy of a signed document, or of every document of one counterparty or one type, or a document should not be in the Repository at all, I want to download it in the format it was signed in or delete it with a moment to undo, and have documents erased once the company no longer keeps them, so I can share what was signed and keep nothing longer than the company should.

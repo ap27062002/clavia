@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Joins candidates with what the confirm agents wrote, into gaps.json and gaps.md.
+"""Joins candidates with what the confirm agents wrote, into the gap list and gaps.md.
 
-    python3 scripts/join.py <gaps-dir> [--also <main gaps.json>]
+    python3 scripts/join.py <gaps-dir> [--also <book>]
 
 Reads <gaps-dir>/candidates.json and every <gaps-dir>/done/<part>.json.
+The full list's folder (<work>/gaps, the default of find.py) writes its rows to <book>/data/gaps.json through
+write-prd's data.py; its book is read from the folder's path (common.list_book). Any other folder (a scoped
+run's, a night's scratch folder) writes its own <gaps-dir>/gaps.json. gaps.md is always written in <gaps-dir>.
 --also: a scratch folder (one night's rows) is joined alone, but a drop there may say
-"same as" a row of the main gap list; that row is looked up in this file too.
+"same as" a row of the main gap list; that row is looked up in this book's data/gaps.json too.
 A row in done/ replaces the candidate with the same id. A done row with a new id is a gap
 the agent found by itself, and is added. Run it again any time; it rebuilds both files.
 A scoped run's own folder (<gaps>/only-<scope>/, from find.py --only) is joined the same way, with
-<gaps>/gaps.json as --also. Then its checked rows are sent to the full list (to_full_list), because
-every reader of the gap list reads <gaps>/gaps.json.
+the full list as --also. Then its checked rows are sent to the full list (to_full_list), because
+every reader of the gap list reads <book>/data/gaps.json.
 """
 import argparse
 import glob
@@ -19,7 +22,8 @@ import re
 import sys
 from collections import Counter
 
-from common import HAZARD_ID, KINDS, ROW_KEYS, SEVERITIES, cell, load_json, save_json, scope_folder
+from common import (HAZARD_ID, KINDS, ROW_KEYS, SEVERITIES, cell, data, list_book, load_json, save_json,
+                    scope_folder)
 
 SAME_AS = re.compile(r"^\s*same[\s-]as\s+(\S+)", re.IGNORECASE)
 
@@ -66,7 +70,7 @@ def full_list(gaps_dir, cand):
 
 def to_full_list(gaps_dir, main, rows, head):
     """Sends a scoped run's checked rows to the full list, and joins it again (#227). Every reader of the gap list
-    (check-today, dev-loop, lead-loop) reads <gaps>/gaps.json, so a row checked only in the scope's folder reached
+    (check-today, dev-loop, lead-loop) reads <book>/data/gaps.json, so a row checked only in the scope's folder reached
     none of them. The rows go in <gaps>/done/<scope folder>.json, a file of this scope's own, so no other run's
     file is written over. A row a done file of the full list already holds keeps its home there: change it there.
     So a row closed there (`fixed: ...`) stays closed when the scope is joined again."""
@@ -77,19 +81,27 @@ def to_full_list(gaps_dir, main, rows, head):
     new = [r for r in rows if r.get("status") in ("confirmed", "dropped") and r["id"] not in held]
     if new:
         save_json(path, mine + new)
-    if not new and not os.path.isfile(os.path.join(main, "gaps.json")):
+    book = list_book(main)
+    if not new and not (book and os.path.isfile(data.path(book, "gaps"))):
         return []
     return [f"full list: {p}" for p in join(main, head={k: v for k, v in head.items() if k != "only"})]
 
 
 def join(gaps_dir, also=None, head=None):
-    """`head` is for a full list with no candidates.json yet: only scoped runs fed it, so it takes their head."""
+    """`head` is for a full list with no candidates.json yet: only scoped runs fed it, so it takes their head, and
+    keeps it as a candidates.json of no rows, so check.py finds the book and inventory. `also`: the book whose
+    data/gaps.json a "same as" drop may point into."""
     path = os.path.join(gaps_dir, "candidates.json")
-    cand = load_json(path) if os.path.exists(path) or head is None else dict(head, rows=[])
+    if not os.path.exists(path) and head is not None:
+        save_json(path, dict(head, rows=[]))
+    cand = load_json(path)
     main = full_list(gaps_dir, cand)
-    if main and also is None and os.path.isfile(os.path.join(main, "gaps.json")):
-        also = os.path.join(main, "gaps.json")
-    also_rows = {r["id"]: r for r in load_json(also)["rows"]} if also else {}
+    if main and also is None:
+        also = list_book(main)
+    try:
+        also_rows = {r["id"]: r for r in data.load(also, "gaps")} if also else {}
+    except data.DataError as e:
+        return [f"the main gap list cannot be read: {e}"]
     rows = {r["id"]: r for r in cand["rows"]}
     renamed = cand.get("renamed") or {}
     problems, owner, written_as = [], {}, {}
@@ -117,11 +129,15 @@ def join(gaps_dir, also=None, head=None):
             # on the border; the later chunk file wins, not a refused write (todo.19)
             owner[rid] = name
             old = rows.get(rid, {})
+            if r.get("severity") == "money":
+                r = dict(r, severity="one-way-door")   # money left the severity list (data.SEVERITIES): it is a one-way door
             rows[rid] = {k: r.get(k, old.get(k, "")) for k in ROW_KEYS}
             if "feature" not in r and "feature" not in old:
                 del rows[rid]["feature"]    # confirmed before rows named a feature: check.py R3 lists it
             if not rows[rid]["reader"]:
                 del rows[rid]["reader"]     # only a trap row names one
+            if not rows[rid]["fixed_by"]:
+                del rows[rid]["fixed_by"]   # only a fixed row names one
     # a gap two confirmers both found can get dropped twice, each "same as" the
     # other, so neither is ever confirmed; list that instead of losing it (todo.19)
     same_as_unconfirmed = []
@@ -144,7 +160,21 @@ def join(gaps_dir, also=None, head=None):
     head = {k: v for k, v in cand.items() if k != "rows"}
     out = sorted(rows.values(), key=lambda r: (SEVERITIES.index(r["severity"]) if r["severity"] in SEVERITIES else 99,
                                                r["part"], r["kind"], r["id"]))
-    save_json(os.path.join(gaps_dir, "gaps.json"), dict(head, rows=out))
+    book = list_book(gaps_dir)
+    if book:
+        # a row write-back closed (status fixed, fixed_by its change) lives only in data/gaps.json, not in done/:
+        # keep it, so joining again never opens a gap that was fixed
+        try:
+            closed = {r["id"]: r for r in data.load(book, "gaps") if r.get("status") == "fixed"}
+        except data.DataError:
+            closed = {}
+        out = [closed.pop(r["id"], r) for r in out] + list(closed.values())
+        try:
+            data.save(book, "gaps", out)
+        except data.DataError as e:
+            return problems + [f"{data.path(book, 'gaps')} not written: {e}"]
+    else:
+        save_json(os.path.join(gaps_dir, "gaps.json"), dict(head, rows=out))
     with open(os.path.join(gaps_dir, "gaps.md"), "w") as fh:
         fh.write(markdown(head, out))
     if main:
@@ -200,10 +230,13 @@ def markdown(head, rows):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("gaps_dir")
-    ap.add_argument("--also", help="the main gaps.json, when gaps_dir is a scratch folder")
+    ap.add_argument("--also", help="the book whose data/gaps.json is the main gap list, when gaps_dir is a scratch folder")
     args = ap.parse_args()
-    probs = join(os.path.abspath(args.gaps_dir), os.path.abspath(args.also) if args.also else None)
+    gaps_dir = os.path.abspath(args.gaps_dir)
+    probs = join(gaps_dir, os.path.abspath(args.also) if args.also else None)
     for p in probs:
         print("problem:", p)
-    print(f"wrote {args.gaps_dir}/gaps.json and gaps.md")
+    book = list_book(gaps_dir)
+    print(f"wrote {data.path(book, 'gaps') if book else os.path.join(args.gaps_dir, 'gaps.json')} and "
+          f"{os.path.join(args.gaps_dir, 'gaps.md')}")
     sys.exit(1 if probs else 0)

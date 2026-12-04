@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The proof rows of one feature, written into the book's proofs page from the book alone (rules, examples,
-journeys), before any code.
+"""The proof rows of one feature, written into the book's proof rows (data/proofs.json) from the book alone
+(rules, examples, journeys), before any code.
 
     python3 feature_proofs.py list <book> --feature feat.<page> [--slice <slice dir>]
     python3 feature_proofs.py check <book> --feature feat.<page> [--slice <slice dir>]
@@ -45,7 +45,7 @@ Checks:
        expected and oracle, and the sentences of the rules it proves), and it matches now; a row or a rule that
        changed after the row was agreed makes the row stale
   P25  every screen. id a row's action names has a states row for normal, empty, error and deleted-item in the
-       page's `screen | state | rows` table, naming proof rows of the page or n/a: <why>. A screen of another
+       book's data/states.json (screen, state, rows; or na: <why> with no rows), naming proof rows of the book. A screen of another
        feature (its controls start only live actions of other features, one with a rule that needs a row now)
        is left out
   P26  every target the feature page names under "5. Targets" has a row (its id in a row's proves)
@@ -66,26 +66,29 @@ Checks:
        field back after a reload. The row names the field by its id or name in both places. Only an action with
        a rule that needs a row now is asked (#326)
 
-Every command needs <book>/proofs.md. write-prd's build.py makes the empty page when a book has none, so the contents
-page lists it (write-prd K36); rows never change the build. So the writer only adds rows, and `list` only lists.
+The rows live in <book>/data/proofs.json and their runs in data/runs.json. This script reads and changes them only
+through write-prd's proofs_page.py and data.py. A book with no proof rows has none yet; rows never change the
+build (write-prd K36). The writer adds rows with `data.py set`, and `list` only lists.
 
 `agree` needs the fresh reviewer's file (--review): kind proof-review, status done, slice: this feature, a
 reviewed_by, a section 2 row for every row it agrees (the wrong build tried, and how the setup forces the
 condition the row claims; agree checks only that both cells are filled, not that the words are right), and
 rounds as the plugin's scripts/review_rounds.py says (the one rule for a review's rounds): a
 round from 1 to LAST_ROUND with the earlier rounds kept beside it, and no blocking finding. In the last round, a
-blocking finding the main session handed to the person under "Open findings" (with the id add_finding.py gave
-it) does not block: agree names it. It runs every check but P24 (a review is how a stale row
-is agreed again), then sets the feature's rows to agreed and writes the agreed hash into their source, after the
-source's own words. Then it moves the review and its rounds into agreed/ (review_rounds.close), so the next
+blocking finding the main session handed to the person under "Open findings" (with the id of its row in
+<book>/data/findings.json) does not block: agree names it. It runs every check but P24 (a review is how a stale row
+is agreed again), then sets the feature's rows to agreed with agreed {by: the review's reviewed_by, date: today,
+hash}. Then it moves the review and its rounds into agreed/ (review_rounds.close), so the next
 review starts at round 1. A row whose hash is new (a new row, a row from the old slice lock, or one whose test or
-rules changed) gets `last run` = `not run`: its old pass was for another expected. Its `test case` is kept.
+rules changed) is agreed today and its runs are removed from data/runs.json, so its `last run` is `not run`: its
+old pass was for another expected. Its `test case` is kept.
 With --slice, the hash uses the new rule sentences in that slice's chg.md section 3 (a decision changed them; the
 book gets them at write-back). prove's slice_proofs calls a row stale for that slice until it is agreed this way.
 
 doctor-prd's make_health.py calls features_to_write() for /next-step's `proofs` step.
 """
 import argparse
+import datetime
 import importlib.util
 import json
 import os
@@ -93,8 +96,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from common import (BOOK_SCRIPTS, as_list, expected_faults, ids_in, md, parse, parts, prove, read,  # noqa: E402
-                    read_book_rows, set_cells, shape, unquoted)
+from common import (field_faults, BOOK_SCRIPTS, as_list, data, expected_faults, ids_in, md, parse, parts, prove, read,  # noqa: E402
+                    read_book_rows, shape, unquoted)
 
 sys.path.insert(0, BOOK_SCRIPTS)
 import levels  # noqa: E402  (write-prd)
@@ -110,15 +113,17 @@ def _load(name, path):
 
 
 PLUGIN_SCRIPTS = os.path.join(BOOK_SCRIPTS, "..", "..", "..", "..", "scripts")
-# review-pack owns the "Open findings" header (make-decisions uses it too); add_finding.py makes a finding's id;
-# review_rounds.py holds the one rule for a review's rounds (cap, hand-off in the last round, start again)
+# review-pack owns the "Open findings" header (make-decisions uses it too); a finding's id is its row in
+# <book>/data/findings.json; review_rounds.py holds the one rule for a review's rounds (cap, hand-off in the last round, start again)
 _review_pack = _load("review_pack_common", os.path.join(BOOK_SCRIPTS, "..", "..", "..", "review-pack", "scripts", "common.py"))
 OPEN_FINDINGS, OPEN_FINDINGS_HEADER = _review_pack.OPEN_FINDINGS, _review_pack.OPEN_FINDINGS_HEADER
-folder_text = _load("add_finding", os.path.join(PLUGIN_SCRIPTS, "add_finding.py")).folder_text
 review_rounds = _load("review_rounds", os.path.join(PLUGIN_SCRIPTS, "review_rounds.py"))
+# decide-cases owns the one test of whether a slice is light (risk_of); a light slice gets one proof review round
+decide_cases = _load("decide_cases_common_for_proofs", os.path.join(BOOK_SCRIPTS, "..", "..", "..", "decide-cases", "scripts", "common.py"))
 FINDING_ID = re.compile(r"\bF-\d{4}-\d{2}-\d{2}-\w+\b")
-LAST_ROUND = 3   # the proof review runs at most 3 rounds; then an open blocking finding goes to the person
-HAND_HOW = "hand it to the person under 'Open findings', with the id add_finding.py gave it"
+LAST_ROUND = 2   # the proof review runs at most 2 rounds; then an open blocking finding goes to the person
+LIGHT_LAST_ROUND = 1   # a light slice (decide-cases risk_of) gets one review round (rounds follow risk, 2 December 2026)
+HAND_HOW = "hand it to the person under 'Open findings', with the id of its row in data/findings.json"
 # the review's section 2 column that says how each row's setup reaches the exact condition it claims (#280)
 FORCES = "how the setup forces it"
 # words that leave a section 2 cell blank; agree can check only that a cell is filled, never that its words are right
@@ -130,7 +135,6 @@ LONG = "long-content"
 # a long-content row reads the screen at 2 widths at least, named in px ("at 1280 px and 390 px wide")
 WIDTH = re.compile(r"\b(\d{3,4}) ?px\b")
 ACTOR_ID = re.compile(r"(?<![\w.])actor\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
-STATES_HEADER = ["screen", "state", "rows"]
 SOURCE_FROM_BOOK = "n/a: written from the book"
 SCREEN_ID = re.compile(r"(?<![\w.])screen\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 FEATURE_CHECKS = [("P20", "every rule of the feature that needs a row has one"),
@@ -387,11 +391,13 @@ def presses(text, cid, screen, words):
     return bool(re.search(PRESS + r"(?:the\s+)?[\"'“]?" + re.escape(words) + r"(?![\w-])", text, re.I))
 
 
-def unpressed_controls(B, rows, feature, only=None):
+def unpressed_controls(B, rows, feature, only=None, screens=None):
     """P29: the controls in started_from of the feature's actions that no row of the feature presses (presses).
     With --slice (`only`), only the actions of the slice's rules are asked, but a press in any row of the feature
     counts: a control another row already presses needs no second row, so --slice never asks more than the
-    whole-feature check."""
+    whole-feature check. `screens`: with --slice, the screen and control ids the slice's chg.md names; a control
+    is asked only when chg.md names it or its screen. A backend fix changes no control, and a row that presses one
+    with no code yet can never pass, so the slice could never be done (2 December 2026)."""
     out = []
     actions = live_actions(B)
     texts = [unquoted(r.get("action")) for r in rows_of_feature(B, rows, feature).values()]
@@ -406,6 +412,8 @@ def unpressed_controls(B, rows, feature, only=None):
             if c is None:
                 continue    # a timer, an automation or another start, not a control a person presses
             screen, words = cid.rsplit(".", 1)[0], (c.get("control (words shown)") or "").strip()
+            if screens is not None and not {cid, screen} & screens:
+                continue
             if not any(presses(t, cid, screen, words) for t in texts):
                 out.append(f"{cid} ('{words}') starts {a}, and no row's action presses it on {screen}")
     return out
@@ -466,15 +474,13 @@ def untyped_actions(B, rows, feature, only=None):
     return out
 
 
-def read_states(path):
-    """The page's states table: {(screen id, state): rows cell}. {} with no page or no table."""
-    if not os.path.isfile(path):
-        return {}
+def read_states(book):
+    """The book's states rows (data/states.json): {(screen id, state): cell}. The cell is the row's proof ids
+    joined by "; ", or "n/a: <na>" for a row with no proof ids. {} with no states rows."""
     out = {}
-    for tb in md.tables(read(path)):
-        if tb["header"] == STATES_HEADER:
-            for r in tb["rows"]:
-                out[(r["screen"].strip(), r["state"].strip().lower())] = r["rows"].strip()
+    for r in data.load(book, "states"):
+        cell = "; ".join(r["rows"]) if r["rows"] else "n/a: " + (r.get("na") or "").strip()
+        out[(r["screen"].strip(), r["state"].strip().lower())] = cell.strip()
     return out
 
 
@@ -506,7 +512,7 @@ def state_faults(B, feature, rows, mine, states, wanted=STATES):
         for state in wanted:
             cell = states.get((screen, state))
             if cell is None:
-                out.append(f"{screen}: no states row for {state} (the table is screen | state | rows)")
+                out.append(f"{screen}: no states row for {state} (data/states.json: screen, state, rows or na)")
             elif cell.lower().startswith("n/a"):
                 if not cell[3:].strip(" :"):
                     out.append(f"{screen} {state}: n/a with no reason")
@@ -525,10 +531,10 @@ def state_faults(B, feature, rows, mine, states, wanted=STATES):
     return out
 
 
-def run(B, rows, feature, states=None, skip=(), only=None, sentences=None):
+def run(B, rows, feature, states=None, skip=(), only=None, sentences=None, screens=None):
     """{check id: {name, blocking, items}} for one feature. `skip` names checks to leave empty. `only`: the ids one
     slice touches (--slice, prove's slice_ids); then every check asks only the feature's rules among them and the
-    rows that prove them (#268). `sentences`: that slice's new rule sentences (chg.md section 3), for P24."""
+    rows that prove them (#268), and `screens` the screen ids its chg.md names (P29). `sentences`: that slice's new rule sentences (chg.md section 3), for P24."""
     mine = rows_of_feature(B, rows, feature, only)
     p20 = missing_rules(B, rows, feature, only)
     p21, p22, p23, p24 = [], [], [], []
@@ -554,7 +560,7 @@ def run(B, rows, feature, states=None, skip=(), only=None, sentences=None):
              "P25": state_faults(B, feature, rows, mine, states or {}), "P26": missing_targets(B, rows, feature, only),
              "P27": unseen_rules(B, rows, feature, only),
              "P28": state_faults(B, feature, rows, mine, states or {}, (LONG,)),
-             "P29": unpressed_controls(B, rows, feature, only), "P30": untyped_actions(B, rows, feature, only)}
+             "P29": unpressed_controls(B, rows, feature, only, screens), "P30": untyped_actions(B, rows, feature, only)}
     return {cid: {"name": name, "blocking": True, "items": [] if cid in skip else items[cid]}
             for cid, name in FEATURE_CHECKS}
 
@@ -632,11 +638,11 @@ def every_proof_faults(t, path, proof_ids, rnd):
     return out
 
 
-def review_faults(path, feature, proofs=()):
+def review_faults(path, feature, proofs, book, last=LAST_ROUND):
     """(why a review file cannot stand for a fresh review of this feature, the findings it hands to the person).
-    Its rounds follow review_rounds.py, the one rule for a review's rounds: at most LAST_ROUND, earlier rounds
+    Its rounds follow review_rounds.py, the one rule for a review's rounds: at most `last`, earlier rounds
     kept beside it, and a blocking finding blocks unless the last round hands it to the person under "Open
-    findings". Here a handed finding also names the id add_finding.py gave it in <work>/findings/, so the person
+    findings". Here a handed finding also names the id of its row in <book>/data/findings.json, so the person
     sees it. So the loop always has a way out (LINE.md lesson 6)."""
     if not path or not os.path.isfile(path):
         return [f"no review file at {path or '(none given)'}; --review names the fresh reviewer's file"], []
@@ -653,14 +659,14 @@ def review_faults(path, feature, proofs=()):
         out.append(f"{path}: no reviewed_by")
     blocking = [r.get("id", "").strip() for tb in md.tables(t) if "blocking" in tb["header"] and "proof" in tb["header"]
                 for r in tb["rows"] if r["blocking"].strip().lower() == "yes"]
-    faults, passed = review_rounds.round_faults(path, rnd, LAST_ROUND, blocking, handed_findings(t), HAND_HOW)
+    faults, passed = review_rounds.round_faults(path, rnd, last, blocking, handed_findings(t), HAND_HOW)
     out += faults + every_proof_faults(t, path, proofs, rnd)
-    found = folder_text(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(path))), "findings"))
+    found = {r["id"] for r in data.load(book, "findings")}
     to_person = []
     for fid, h in passed.items():
         ids = FINDING_ID.findall(f"{h.get('what', '')} {h.get('why left open', '')}")
         if not ids or not all(i in found for i in ids):
-            out.append(f"{path}: Open findings {fid} needs the id add_finding.py gave it in <work>/findings/, "
+            out.append(f"{path}: Open findings {fid} needs the id of its row in data/findings.json, "
                        "so the person sees it")
         else:
             to_person.append(f"{fid} ({', '.join(ids)}): {h['why left open'].strip()}")
@@ -668,7 +674,7 @@ def review_faults(path, feature, proofs=()):
 
 
 def agreed_cells(B, row, sentences=None):
-    """The cells agree writes into one row: status, the source with its agreed hash, and `last run` = not run
+    """What agree writes into one row, as cells: status, the source with its agreed hash, and `last run` = not run
     when the hash is new (the old run tested something else). `sentences` are a slice's new rule sentences."""
     source = (row.get("source") or "").strip()
     old = prove.AGREED_HASH.search(source)
@@ -680,6 +686,31 @@ def agreed_cells(B, row, sentences=None):
     return cells
 
 
+def agree_rows(book, cells_by_pid, by, date):
+    """Write agree's cells into data/proofs.json: status agreed, the source's own words, and agreed {by, date, hash}.
+    A row whose hash is new is agreed on `date`, and its runs leave data/runs.json, so its `last run` reads not
+    run. Its test case is kept. Returns how many rows changed."""
+    rows, changed, new_hash = data.load(book, "proofs"), 0, set()
+    for r in rows:
+        cells = cells_by_pid.get(r["id"])
+        if not cells:
+            continue
+        h = prove.AGREED_HASH.search(cells["source"]).group(1)
+        words = re.sub(r";?\s*agreed hash [0-9a-f]{16}", "", cells["source"]).strip()
+        old = (r["status"], r.get("source"), r.get("agreed"))
+        r["status"], r["source"] = "agreed", words
+        if "last run" in cells or not r.get("agreed"):
+            r["agreed"] = {"by": by, "date": date, "hash": h}
+            new_hash.add(r["id"])
+        changed += old != (r["status"], r["source"], r["agreed"])
+    data.save(book, "proofs", rows)
+    runs = data.load(book, "runs")
+    kept = [r for r in runs if r["proof"] not in new_hash]
+    if len(kept) != len(runs):
+        data.save(book, "runs", kept)
+    return changed
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["list", "check", "agree"])
@@ -688,6 +719,7 @@ def main(argv=None):
     ap.add_argument("--all", action="store_true",
                     help="check: the rules and targets with no row of every live feature, as JSON")
     ap.add_argument("--review", help="agree: the fresh reviewer's file for this feature")
+    ap.add_argument("--inventory", help="agree: the inventory.json the field check reads (default: <work>/inventory.json)")
     ap.add_argument("--slice", help="list, check, agree: only the rules of the feature this slice folder touches, "
                     "and their rows; their hash uses the new rule sentences of its chg.md section 3")
     a = ap.parse_args(argv)
@@ -697,8 +729,7 @@ def main(argv=None):
     if not a.feature and not (a.command == "check" and a.all):
         ap.error("--feature feat.<page> is needed")
     B = parse(os.path.abspath(a.book))
-    page = os.path.join(a.book, "proofs.md")
-    rows = read_book_rows(page)
+    rows = read_book_rows(a.book)
     if a.all:
         print(json.dumps({f: missing_rules(B, rows, f) + missing_targets(B, rows, f)
                           for f in sorted(levels.feature_pages(B))}, indent=1))
@@ -706,11 +737,7 @@ def main(argv=None):
     if a.feature not in levels.feature_pages(B):
         print(f"no live feature page has id {a.feature}", file=sys.stderr)
         return 2
-    if not os.path.isfile(page):
-        print(f"no {page}: write-prd's build.py makes the empty page. Run "
-              f"python3 <plugin>/skills/write-prd/book/scripts/build.py {a.book}, then this again", file=sys.stderr)
-        return 2
-    only, sentences = None, {}
+    only, sentences, screens, last = None, {}, None, LAST_ROUND
     if a.slice:
         if not os.path.isdir(a.slice):
             print(f"no such slice folder: {a.slice}", file=sys.stderr)
@@ -720,6 +747,13 @@ def main(argv=None):
                   "S1). Name the slice folder, or finish S1 first", file=sys.stderr)
             return 2
         only, sentences = prove.slice_ids(B, a.slice)[0], prove.new_sentences(a.slice)
+        chg = read(os.path.join(a.slice, "chg.md"))
+        screens = {i for i in ids_in(chg) if shape(i) in ("screen", "control")}
+        # the same risk test decide-cases and plan-tasks use: with the slice's answered rows, a one-way row counts
+        cases_p = os.path.join(a.slice, "cases.md")
+        case_rows = decide_cases.read_cases(cases_p)["rows"] if os.path.isfile(cases_p) else None
+        if not decide_cases.risk_of(a.slice, case_rows):
+            last = LIGHT_LAST_ROUND
         if not only & feature_rules(B, a.feature):
             print(f"{a.slice} touches no rule of {a.feature}, so --slice would check and agree nothing. Name a slice "
                   f"of this feature, or the feature its rules belong to", file=sys.stderr)
@@ -727,8 +761,8 @@ def main(argv=None):
     if a.command == "list":
         show_list(B, rows, a.feature, only)
         return 0
-    res = run(B, rows, a.feature, read_states(page), skip=("P24",) if a.command == "agree" else (), only=only,
-              sentences=sentences)
+    res = run(B, rows, a.feature, read_states(a.book), skip=("P24",) if a.command == "agree" else (), only=only,
+              sentences=sentences, screens=screens)
     for cid, r in res.items():
         print(f"{cid} block {len(r['items'])} {' '.join(str(i).split()[0] for i in r['items'][:5])}".rstrip())
         for it in r["items"]:
@@ -737,13 +771,20 @@ def main(argv=None):
         return 1
     if a.command == "agree":
         mine = rows_of_feature(B, rows, a.feature, only)
-        bad, to_person = review_faults(a.review, a.feature, mine)
+        bad, to_person = review_faults(a.review, a.feature, mine, a.book, last)
         if bad:
             print("Not agreed. A fresh review with no blocking finding comes first:")
             print("\n".join(bad))
             return 1
+        new_ids = {p for p, r in mine.items() if r.get("status", "").strip() != "agreed"}
+        fields = field_faults(a.book, new_ids, set(mine) - new_ids, a.inventory)
+        if fields:
+            print("Not agreed. A field these rows read is not one the app gives back or stores:")
+            print("\n".join(fields))
+            return 1
         cells = {pid: agreed_cells(B, r, sentences) for pid, r in mine.items()}
-        n = set_cells(page, cells)
+        by = md.front_matter(read(a.review)).get("reviewed_by", "").strip()
+        n = agree_rows(a.book, cells, by, datetime.date.today().isoformat())
         print(f"agreed {n} rows of {a.feature}")
         for pid in sorted(p for p, c in cells.items() if "last run" in c and rows[p].get("last run", "").strip() != "not run"):
             print(f"  {pid}: last run set to not run; its old run was for another expected or rule")

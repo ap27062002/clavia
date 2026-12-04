@@ -399,8 +399,8 @@ three steps takes about fifteen and a half seconds from the moment somebody pres
 book is a timer because of this: the four schedules do not start any work, and nothing is waiting on
 them but the drawing.
 
-#### chat-thread.ask.r.pills-are-flattened-into-the-text · The pills above the box become words in front of the message, except a skill
-**When** a message is sent with pills set above the box, **the system shall** join the labels of every pill except a skill, in a fixed order, into one line, put that line in front of the typed words, send the two as a single message, and keep no record of what any of those pills was; a skill does not join this line: it rides as its own "/name" chip, whose id is sent with the message instead (chat-thread.ask.r.a-picked-skill-is-loaded).
+#### chat-thread.ask.r.pills-are-flattened-into-the-text · The pills above the box become words in front of the message, except a skill, and the two tools also turn themselves on
+**When** a message is sent with pills set above the box, **the system shall** join the labels of every pill except a skill, in a fixed order, into one line, put that line in front of the typed words, send the two as a single message, and keep no record of what any of those pills was; a skill does not join this line: it rides as its own "/name" chip, whose id is sent with the message instead (chat-thread.ask.r.a-picked-skill-is-loaded). Ticking Web search or Deep research does one thing besides joining that line: **the system shall** turn that tool on for that message as the platform's own `defaultTools`, which the platform reads as that tool being wanted for the message; **the system shall not** carry `defaultTools` on a message the box had no tick for. **The system shall** keep a tick on after the message has gone, so the next message carries the tool again, until the person unticks it in the + menu or takes its chip off.
 
 ```rule
 id: chat-thread.ask.r.pills-are-flattened-into-the-text
@@ -409,27 +409,31 @@ uses: [chat-turn.f.text]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.web-search-and-deep-research-reach-the-agent
 questions: []
 examples: [chat-thread.ask.x.pills-are-flattened-into-the-text]
 proofs: []
 sources:
+  - pm:engineering-2026-12-02-lb-1764.md "Web search and Deep research reach the agent"
+  - pm:engineering-2026-12-02-lb-1764.md "the labels stay in front of the message as today"
+  - pm:engineering-2026-12-02-lb-1764.md "STAYS ON after a send"
   - fe:clavia/chat/Composer.tsx "const m = line.length ? line.map((p) => p.label).join"
-  - fe:clavia/chat/Composer.tsx "const sent = onSend(m ?"
-  - fe:clavia/chat/Composer.tsx "setPills([])"
   - fe:clavia/chat/Composer.tsx "const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, tag: 4, src: 5 }"
-  - pm:request-2026-11-15-new-chat-skill-library.md "the same as Word"
-  - pm:answers.md "clavia loads and answers: a picked skill is loaded and Clavia follows it for that answer (Apoorva Ankit, Atlas LB-840 comment e_6af960e6c1326275f4b399e4 and Slack, 2026-11-15)"
+  - fe:data/composerAttachments.ts "webSearch: on.has('webSearch'),"
+  - fe:data/modelPick.ts "defaultTools?: ComposerExtra['defaultTools']"
+  - fe:clavia/chat/Composer.tsx "// the files went with it; the tools stay on, as there"
 ```
 
 A pill is one of five kinds — something to make, a colleague or agent, a skill, a project, or a
 source such as the web. Four of the five are thrown away once this line is composed, and are no
-thing or field of one. The two source pills are no exception: ticking Web search
-or Deep research puts `Web search` or `Deep research` into that same line of labels and does nothing
-else at all, and both ticks are cleared with the pills once the message has gone
-(`fe:clavia/chat/Composer.tsx "(['web', 'deep'] as const).filter((k) => srcs[k])"`,
-`fe:clavia/chat/Composer.tsx "setSrcs({ web: false, deep: false })"`). What is left of a choice of agent is its name in
-the first few words of what the person is recorded as having said. A skill is the one exception: it
+thing or field of one, and what is left of a choice of agent is its name in the first few words of
+what the person is recorded as having said. The two source pills are the exception beside a skill:
+ticking Web search or Deep research puts `Web search` or `Deep research` into that same line of
+labels, and it also switches that tool on for the message, so the agent really searches the web or
+really runs the research. The tick is not cleared by the send
+(`fe:clavia/chat/Composer.tsx "// the files went with it; the tools stay on, as there"`): it sits on
+the box's chip row until the person unticks it, and every message sent while it is on carries the
+tool again. A skill is the other exception: it
 no longer rides as a written name flattened into that line. Typing "/" now opens the skill library
 (the 14 legal skills attached to Clavia's agent, chat-thread.ask.r.slash-opens-the-skill-library),
 and a pick rides as its own "/name" chip whose id is sent with the message
@@ -860,8 +864,9 @@ given:
 when: Ana types "the Kestrel cap" and presses send
 then:
   - her turn reads as the two pill names, then a dash, then the words she typed
-  - nothing anywhere records that one of them was an agent and the other a source tick
-  - the box is emptied of both pills, and the next message carries neither
+  - the request that send made carries web search on for that message, and no record anywhere says one of the two was an agent and the other a source tick
+  - the box is emptied of the agent pill, while the Web search tick stays on with its chip above the box
+  - she types "and the notice period?" and presses send; that second request carries web search on too
   - read back: the conversation opened again from History shows her turn as that one line of text, with no pill on it
 proof: none
 ```

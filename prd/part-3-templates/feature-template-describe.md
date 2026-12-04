@@ -1,7 +1,7 @@
 ---
 id: feat.template-describe
 kind: feature
-title: Describe a template
+title: Template description
 part: part-3-templates
 depth: full
 status: draft
@@ -10,10 +10,10 @@ load: [target.template-describe-load]
 cost: [cost.template-describe-run]
 ---
 
-# Describe a template
+# Template description
 
 ## 1. Job
-When the company needs a template it does not have, I want to say in my own words what it is for, and have Clavia research it, show me its plan, ask me only the real decisions and draft it, so I get a sound first draft on our terms without anything assumed or made up.
+When the company needs a template it does not have, I want to say in my own words what it is for, and have Clavia research it, ask me only the real decisions, draft it and tell me what went into it, so I get a sound first draft on our terms without anything assumed or made up.
 
 ## 2. In and out
 How Clavia thinks in every flow (the six steps, the cases, the sources, the plan, the check) has one home, conv.template-drafting; the rows below are what Describe adds.
@@ -26,10 +26,10 @@ How Clavia thinks in every flow (the six steps, the cases, the sources, the plan
 | feat.template-describe.scope.new-or-version | in | before step 2, when the company keeps a published template of the type with a close name, the same Existing question Upload and Extract ask, "You already keep <name>. Make a new template, or a new version of <name>?", with the same permission check: a new version is drafted from the kept template into its draft and saves a Clavia version, publishing nothing; a new template goes on to the Basis question. A new jurisdiction (case 16) asks no Existing | Clavia is one agent, so the same situation gets the same question in every flow (dec.2026-12-01.describe-asks-new-or-version-like-upload) | pm:request-2026-12-01-templates-describe-new-or-version.md "as at all places the agent is same, so the behaviour cannot be different" |
 | feat.template-describe.scope.questions | in | step 3, the questions: only positions the company sets once for every deal, at most four at a time, direction or role questions required, a recommended answer with its basis, and none the description already answers; the worked examples per type | the lawyer makes only the real decisions | pm:request-2026-11-26-templates.md "Ask **at most four questions at a time**" · pm:request-2026-11-26-templates.md "A question is **not asked** when the description already answers it." |
 | feat.template-describe.scope.drafting | in | step 4, drafting: the standard sections for the type in the usual order, or the base template's; every answer written in; every skip or Leave it as a field becomes a field | the draft follows the plan and the answers, and nothing else | pm:request-2026-11-26-templates.md "Every answer is **written into the wording**; every skip or" |
-| feat.template-describe.scope.name | in | the name from the description, cut as the request's B7.6 says, or the type's name; One-way NDA for a one-way ask; a taken name gets (2), (3) | a template needs a name before it is listed | pm:request-2026-11-26-templates.md "If a template with that name exists:" |
+| feat.template-describe.scope.name | in | the name is the type's short name and "Template" ("Mutual NDA Template", "One-way NDA Template"), as in every flow; only a template filed under Other is named from the description, cut as the request's B7.6 says; a taken name gets (2), (3) (dec.2026-12-03.new-templates-are-named-by-type) | a template needs a name before it is listed | pm:request-2026-12-03-templates-named-by-type.md "A new template is named by its agreement type and the word Template, for example Mutual NDA Template." |
 | feat.template-describe.scope.files | in | files attached in Describe: PDF, DOC and DOCX only, used as the wording to start from; a filled or signed contract shows the blanks card before drafting; of several files the newest is followed; a file that cannot be read is said, and Clavia goes on from the words. No signature check here | a person often has a document like the one they want | pm:request-2026-11-26-templates.md "No signature check in Describe: files here are only a starting point." |
 | feat.template-describe.scope.reply | in | the reply: what was drafted, how many sections and fields, what is written in and what is a field, what it was based on, that it is a draft; then the card and the suggestions | the person must know what Clavia did and what is theirs to check | pm:request-2026-11-26-templates.md "It is a draft. Tell me what to change, and publish it when it reads right." |
-| feat.template-describe.scope.second-template-in-one-chat | out | a second template from one Describe chat; Clavia makes the first and asks for a new chat for the other | the request keeps one template per Describe chat | pm:request-2026-11-26-templates.md "Describe makes one template per chat." |
+| feat.template-describe.scope.second-template-in-one-chat | in | several templates from one Describe chat, one after the other: an ask that names several makes them in the order asked, each through its own Existing check, plan, questions, draft and reply, and a later ask for a new template makes one in the same chat (legal-template.start-describing.r.several-templates-in-one-chat) | Hitansh Chandra let any template chat make several templates (dec.2026-12-03.several-templates-in-any-template-chat); until then one Describe chat made one | pm:request-2026-12-03-templates-no-open-in-word-and-several-templates-per-chat.md "Multiple templates possible in any chat, even in describe and rework" |
 
 ## 3. How a user does it
 | id | step | screen control | action |

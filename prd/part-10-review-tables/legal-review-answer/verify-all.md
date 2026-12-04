@@ -94,7 +94,7 @@ sources:
 ```
 
 #### legal-review-answer.verify-all.r.all-the-answers-land-or-none · Verify all lands for every answer, or for none
-**If** the write of one answer of a Verify all fails, **then the system shall** do what q.legal-review-answer-many-answers-land-together settles.
+**If** the write of one answer of a Verify all fails, **then the system shall** write none of them, leave every answer of the row as it was, and say the answers could not be changed.
 
 ```rule
 id: legal-review-answer.verify-all.r.all-the-answers-land-or-none
@@ -103,12 +103,13 @@ uses: [legal-review-answer.f.review-state]
 cases: [part-done, call-fails]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-review-answer-many-answers-land-together]
 examples: [legal-review-answer.verify-all.x.one-write-fails, legal-review-answer.verify-all.x.grace-verifies-pylons-row]
 sources:
   - pm:request-2026-11-30-review-tables.md "- **Verify all** verifies every answer left in the row, except those with two possible answers, empty answers (Not found, Not applicable), flagged answers and unreadable cells: "
+  - pm:answers.md "nothing: all land together or none does, and a message says the answers could not be changed"
 ```
 
 #### legal-review-answer.verify-all.r.hidden-columns-and-verify-all · Verify all and the columns a person hid
@@ -223,8 +224,8 @@ default_if_no_answer: nothing: all land together or none does, and a message say
 door: two-way
 level: edge
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-12-03, for the PM team in chat - pm:answers.md "nothing: all land together or none does, and a message says the answers could not be changed". Carried into legal-review-answer.verify-all.r.all-the-answers-land-or-none, legal-review-answer.verify-all-in-a-column.r.all-the-answers-land-or-none and legal-review-answer.change-from-chat.r.all-the-changes-land-or-none
 ```
 ```question
 id: q.legal-review-answer-verify-all-hidden-columns

@@ -50,7 +50,7 @@ export async function dumpBoxes(page, rootSel) {
       out.push({
         kind, text: label.slice(0, 80), icon: isControl ? iconOf(el) : isIcon ? iconOf(el) : '',
         x: Math.round(r.x - r0.x), y: Math.round(r.y - r0.y), w: Math.round(r.width), h: Math.round(r.height),
-        fs: parseFloat(cs.fontSize), fw: Number(cs.fontWeight) || 400, ff: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
+        fs: parseFloat(cs.fontSize), lh: cs.lineHeight, ls: cs.letterSpacing, fw: Number(cs.fontWeight) || 400, ff: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
         color: cs.color, bg: cs.backgroundColor, radius: cs.borderRadius, border: cs.borderTopWidth + ' ' + cs.borderTopColor,
         pad: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].join(' '), gap: cs.gap,
       })

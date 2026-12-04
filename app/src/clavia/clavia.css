@@ -1547,10 +1547,13 @@
    reference (artifacts.css, styles.css, playbooks.css).
  ================================================================ */
 .main {
-  /* the docked artifact takes 70% by default (LB-525, Apoorva's width), the chat keeping at
-     least the 360px the split's drag keeps, beside the 7px split (LB-1410); a dragged width
-     (Shell, ArtifactPanel) wins */
-  --artifact-w: min(70%, calc(100% - 367px));
+  /* the docked artifact opens at its widest, 70% of the room it shares with the chat beside the
+     7px split (LB-525, LB-1410), and a drag holds it between 50% and 70%, the chat keeping 50% to
+     30% (canvas.set-width.r.neither-side-may-be-squeezed-away, LB-2135); a dragged width
+     (Shell, ArtifactPanel) wins, held inside the same shares */
+  --artifact-min: calc((100% - 7px) * 0.5);
+  --artifact-max: calc((100% - 7px) * 0.7);
+  --artifact-w: var(--artifact-max);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 0 0;
   transition: grid-template-columns 260ms var(--ease);
@@ -6471,14 +6474,17 @@ button.pbp-scope:hover { background: var(--cv-hover); }
 
 /* the chat's Comments, as the page's own pane (LB-280): a fourth column of .main, right of the
    conversation and any docked playbook or request, which give it room. The enterprise chat
-   sits its Comments the same way. The docked one gives up a quarter of its width, but never
-   goes under the 380px the canvas always keeps (canvas.set-width), while the chat keeps its 360px
-   (LB-588: a canvas dragged to 380 was squeezed to 285px, its values broken letter by letter). */
-.main[data-comments="open"] { grid-template-columns: minmax(0, 1fr) 0 0 var(--comments-w); }
+   sits its Comments the same way. With Comments open, the room the chat and the canvas share is
+   the main area less the 7px split and the Comments column, and the canvas still takes 50% to 70%
+   of it, the chat the rest, with no pixel floor (canvas.set-width.r.neither-side-may-be-squeezed-away,
+   LB-2135); the split's drag measures the same room (ArtifactPanel). */
+.main[data-comments="open"] {
+  grid-template-columns: minmax(0, 1fr) 0 0 var(--comments-w);
+  --artifact-min: calc((100% - 7px - var(--comments-w)) * 0.5);
+  --artifact-max: calc((100% - 7px - var(--comments-w)) * 0.7);
+}
 .main[data-comments="open"][data-artifact="open"] {
-  grid-template-columns: minmax(0, 1fr) 7px
-    minmax(0, min(max(380px, calc(var(--artifact-w) * 0.75)), calc(100% - 367px - var(--comments-w))))
-    var(--comments-w);
+  grid-template-columns: minmax(0, 1fr) 7px minmax(0, var(--artifact-w)) var(--comments-w);
 }
 .main[data-comments="open"][data-artifact="open"][data-expanded="true"] { grid-template-columns: 0 0 minmax(0, 1fr) var(--comments-w); }
 .main { --comments-w: clamp(280px, 26%, 360px); }

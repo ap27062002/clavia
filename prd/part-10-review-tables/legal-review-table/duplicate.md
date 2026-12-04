@@ -136,8 +136,8 @@ sources:
 ```
 
 A Repository row of the copy links the same Repository document; a file added from the computer,
-SharePoint or Google Drive is the copy's own copy of that file, kept as the original's is
-(q.legal-review-row-file-store). A preview column is copied as an ordinary column read for every document, since the
+SharePoint or Google Drive is the copy's own copy of that file, kept as the original's is, in the app's file storage
+(dec.2026-12-03.a-review-tables-outside-files-are-its-own-copy). A preview column is copied as an ordinary column read for every document, since the
 copy is read from the start: the PM's answer to q.legal-review-column-a-preview-column-in-a-duplicate (group 10, Hitansh
 Chandra, 2026-11-30, who kept the old rule for a duplicate).
 

@@ -179,10 +179,10 @@ given:
 when: Clavia asks its questions
 then:
   - 1, Who shares (needed, fixed choice; skipped if the description says mutual, one-way or both sides), "Who shares confidential information?": Both sides (Recommended) · Only we do · Only they do
-  - "Only we do" makes a One-way NDA named "One-way NDA", with us as discloser; "Only they do" makes "One-way NDA (they disclose)", with them as discloser; type and wording both change
+  - "Only we do" makes a One-way NDA with us as discloser; "Only they do" makes one with them as discloser; both are named "One-way NDA Template" (a second one, "One-way NDA Template (2)"); type and wording both change
   - 2, Governing law, "Which law governs it?": England and Wales · Delaware · New York · Leave it as a field
   - 3, Confidentiality, "How long does confidentiality last?": Three years from each disclosure (Recommended) · Two years · Five years · Leave it as a field
-  - read back: after Only we do, the template's Details show Type One-way NDA and its wording names us as the disclosing party
+  - read back: after Only we do, the template's Details show Type One-way Non-Disclosure Agreement and its wording names us as the disclosing party
 proof: none
 ```
 

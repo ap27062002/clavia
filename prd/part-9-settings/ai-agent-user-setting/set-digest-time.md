@@ -3,13 +3,13 @@ id: ai-agent-user-setting.set-digest-time
 kind: action
 thing: ai-agent-user-setting
 verb: update
-title: Set my daily digest on Clavia's Settings, whether it comes and the time of day it arrives
+title: Set my notifications on Settings › Notifications, where each message comes and when the digest arrives
 feature: feat.intake-channels.scope.digest-time
 who_may: [actor.lawyer, actor.legal-admin, actor.requester]
-started_from: [screen.settings.notifications-digest]
+started_from: [screen.settings.notifications-switch, screen.settings.notifications-send-at]
 started_by: []
 touches: []
-writes_fields: [ai-agent-user-setting.f.digest-time, ai-agent-user-setting.f.digest-in-slack-and-teams, ai-agent-user-setting.f.digest-by-email, ai-agent-user-setting.f.assignment-in-slack-and-teams, ai-agent-user-setting.f.assignment-by-email]
+writes_fields: [ai-agent-user-setting.f.digest-time, ai-agent-user-setting.f.notify-slack, ai-agent-user-setting.f.notify-teams, ai-agent-user-setting.f.notify-gmail, ai-agent-user-setting.f.notify-outlook]
 writes_history: []
 edits_kinds: []
 reads: []
@@ -18,39 +18,36 @@ status: draft
 old_ids: []
 ---
 
-# Set my daily digest on Clavia's Settings, whether it comes and the time of day it arrives
+# Set my notifications on Settings › Notifications, where each message comes and when the digest arrives
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/ai-agent-user-setting-set-digest-time.md](../../answers/ai-agent-user-setting-set-digest-time.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Not built yet (`ours: no-code-yet`). A person sets their daily digest
-(legal-request.send-daily-digest) in their notification settings on Clavia's Settings
-(screen.settings.notifications-digest): whether they get it, and the time it arrives, any time of
-the day, read in their own time zone. Until they pick a time, 9:00 holds. It is one place for Slack
-and Teams, so nothing per-person is set in Slack or in Teams.
+Not built yet (`ours: no-code-yet`). On Settings › Notifications each signed-in person chooses, for
+each plugin kind, Slack, Microsoft Teams, Gmail and Outlook, whether they get two notifications:
+Requests assigned to me (legal-activity.tell-the-assignee) and Daily digest
+(legal-request.send-daily-digest), and when the digest arrives, Send at, one of the 24 whole hours,
+in their own time zone. Everything saves as soon as it changes. Word is never on this page.
 
-The person picks the time, as Nishtha Sharma chose on a card on 2026-11-27. She answered the
-rest the same day: the time is picked on Clavia's Settings
-(dec.2026-11-27.the-digest-time-is-set-on-clavias-settings), any time of the day, not only 8:00 to
-10:00 as her request said (pm:answers.md "Not only 8:00 - 10 :00 am"), and people choose which
-notifications they want in their settings
-(dec.2026-11-27.each-person-chooses-the-daily-digest-in-their-notification-settings), so the
-digest goes only to those who have it on. The prototypes' pickers in Slack's Home tab and in Teams are not taken. Who has the
-settings, and which switches they hold, she also chose; the rules below say it.
+This is the Notifications page of her Settings PRD, dated 2 December
+(pm:request-2026-12-02-settings-plugins.md "Each user chooses, per plugin, whether they get two notifications, and when the daily digest arrives."),
+with her card answers of that day. It replaces her 2026-12-01 switches, one for Slack and Teams and
+one for email, which began on for anyone not matched in chat
+(dec.2026-12-02.one-notification-switch-per-plugin-kind), with one switch per plugin kind, email
+off for everyone at the start (dec.2026-12-02.one-notification-switch-per-plugin-kind); and her
+2026-11-27 any minute of the day with the whole hours (dec.2026-12-02.digest-times-are-hourly). Anyone
+not matched in a chat workspace is sent nothing until they choose an email row.
 
-**By email too, 2026-12-01.** Nishtha Sharma asked for the digest and the assignment message on
-Gmail and Outlook too (pm:request-2026-12-01-digest-and-assignment-by-email.md "I also want digest and assignee messages on gmail and outlook"),
-and picked on a card that each person chooses per channel: each of the two messages has a switch for
-Slack and Teams and a switch for email, and email starts on only for people Clavia cannot find in
-Slack or Teams (dec.2026-12-01.digest-and-assignment-by-email-person-picks). One time serves both
-channels.
+Earlier, still standing: the digest is set in the Clavia app, one place for every plugin
+(dec.2026-11-27.the-digest-time-is-set-on-clavias-settings); everyone signed in has these settings
+(dec.2026-11-27.anyone-signed-in-has-notification-settings); and 9:00 holds until a person picks.
 
 ## 2. Rules
 
-#### ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time · Each person picks their own digest time, any time of the day
-**When** a person picks a time for their daily digest, **the system shall** keep it as that person's digest time, read in their own time zone, and accept any time of the day, from 0:00 to 23:59, and nothing that is not a time of day.
+#### ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time · Each person picks their own digest hour
+**When** a person picks a time for their daily digest, **the system shall** keep it as that person's digest time, read in their own time zone, and accept one of the 24 whole hours of the day, 12:00 AM to 11:00 PM, and nothing else.
 
 ```rule
 id: ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time
@@ -58,44 +55,42 @@ ears: event
 uses: [ai-agent-user-setting.f.digest-time, ai-agent-user-setting.f.id, ai-agent-user-setting.f.user-id]
 cases: [numeric-range, server-check]
 states: []
+level: main
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.ai-agent-user-setting-which-digest-times-are-offered]
-examples: [ai-agent-user-setting.set-digest-time.x.grace-picks-8-30, ai-agent-user-setting.set-digest-time.x.a-time-off-the-list]
+decision: dec.2026-12-02.digest-times-are-hourly
+questions: []
+examples: [ai-agent-user-setting.set-digest-time.x.grace-picks-8-00, ai-agent-user-setting.set-digest-time.x.a-time-off-the-list]
 sources:
+  - pm:request-2026-12-02-settings-plugins.md "Options: every hour of the day, 12:00 AM to 11:00 PM (24 options). Default 9:00 AM."
+  - pm:request-2026-12-02-settings-plugins.md "Yes, hourly (Recommended)"
   - pm:request-2026-11-27-assignment-and-daily-digest.md "Person picks the time"
-  - pm:answers.md "lets keep it any time they can pick throughout the day"
 ```
 
-A person sets only their own time, and nobody picks for somebody else. Her request said 8:00 to
-10:00; her answer of 2026-11-27 widens it to the whole day. How the person in Slack or Teams is
-known as an app user is the same as for the messages, by login email
-(legal-activity.tell-the-assignee.r.no-slack-or-teams-match).
+Her answer of 2026-11-27 allowed any minute of the day (pm:answers.md "lets keep it any time they can
+pick throughout the day"); on 2026-12-02 she took the whole hours instead.
 
-#### ai-agent-user-setting.set-digest-time.r.the-times-offered · Which times are offered
-**When** the picker is shown, **the system shall** let the person pick any time of the day, to the minute, not only 8:00 to 10:00.
+#### ai-agent-user-setting.set-digest-time.r.the-times-offered · Send at is a list of the 24 hours, opening at the picked one
+**When** a person opens Send at, **the system shall** show the 24 hours as a list as wide as the field, 7 at a time and scrolling for the rest, scrolled to the picked time with a tick on it, close the list and save on a pick, and close it unchanged on a click outside.
 
 ```rule
 id: ai-agent-user-setting.set-digest-time.r.the-times-offered
 ears: event
 uses: [ai-agent-user-setting.f.digest-time]
-cases: [numeric-range]
+cases: [outside-value]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.ai-agent-user-setting-which-digest-times-are-offered]
-examples: [ai-agent-user-setting.set-digest-time.x.grace-picks-8-30, ai-agent-user-setting.set-digest-time.x.a-time-off-the-list]
+decision: dec.2026-12-02.digest-times-are-hourly
+questions: []
+examples: [ai-agent-user-setting.set-digest-time.x.grace-picks-8-00]
 sources:
-  - pm:answers.md "lets keep it any time they can pick throughout the day. Not only 8:00 - 10 :00 am"
+  - pm:request-2026-12-02-settings-plugins.md "The list matches the field's width, shows 7 options at a time and scrolls for the rest."
+  - pm:request-2026-12-02-settings-plugins.md "On open it scrolls to the selected time, which carries a tick."
+  - pm:request-2026-12-02-settings-plugins.md "Picking a time closes the list and saves. Clicking outside closes it without change."
 ```
 
-Her answer was none of the offered options, which all stayed between 8:00 and 10:00: it widens the
-range to the whole day. "Any time they can pick" is read as the option
-any minute, over the whole day.
-
 #### ai-agent-user-setting.set-digest-time.r.the-time-before-they-pick · The digest time of a person who never picked one
-**While** a person has never picked a digest time, **the system shall** send their digest at 9:00 in their own time zone.
+**While** a person has never picked a digest time, **the system shall** send their digest at 9:00 AM in their own time zone.
 
 ```rule
 id: ai-agent-user-setting.set-digest-time.r.the-time-before-they-pick
@@ -114,7 +109,7 @@ sources:
 ```
 
 #### ai-agent-user-setting.set-digest-time.r.where-it-is-picked · A person sets their digest on Clavia's Settings, one place for Slack and Teams
-**When** a person wants to set their daily digest, **the system shall** offer it in the Clavia app, on Settings, one place for Slack and Teams, and nowhere in Slack or Teams.
+**When** a person wants to set their notifications, **the system shall** offer them in the Clavia app, on Settings › Notifications, one place for every plugin, and nowhere in Slack or Teams.
 
 ```rule
 id: ai-agent-user-setting.set-digest-time.r.where-it-is-picked
@@ -126,7 +121,7 @@ level: main
 status: decided
 decision: dec.2026-11-27.the-digest-time-is-set-on-clavias-settings
 questions: [q.ai-agent-user-setting-where-the-digest-time-is-picked]
-examples: [ai-agent-user-setting.set-digest-time.x.grace-picks-8-30]
+examples: [ai-agent-user-setting.set-digest-time.x.grace-picks-8-00]
 sources:
   - pm:answers.md "in the Clavia app, on Settings, one place for Slack and Teams, so nothing per-person is set in Teams"
 ```
@@ -149,66 +144,137 @@ level: main
 status: unknown
 decision: none
 questions: [q.ai-agent-user-setting-where-the-digest-time-is-kept]
-examples: [ai-agent-user-setting.set-digest-time.x.grace-picks-8-30]
+examples: [ai-agent-user-setting.set-digest-time.x.grace-picks-8-00]
 sources:
   - pm:request-2026-11-27-assignment-and-daily-digest.md "Person picks the time"
 ```
 
-#### ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets · Which notifications a person turns on or off, and how they start
-**When** a person opens their notification settings on Clavia's Settings, **the system shall** show the daily digest, with its time, and the assignment message (legal-activity.tell-the-assignee), each switchable and each on in Slack and Teams until the person turns it off; the email switch beside each is ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message.
+#### ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets · Two notifications, each with a row per plugin kind
+**When** a person opens Settings › Notifications, **the system shall** show Requests assigned to me, A message when a request is given to you, with four rows, Slack, Microsoft Teams, Gmail and Outlook, each with its logo, name and switch; and Daily digest, One message with where your requests stand, with a first row, a clock, Send at and the time list, then the same four rows; and no row for Word.
 
 ```rule
 id: ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets
 ears: event
-uses: [ai-agent-user-setting.f.digest-time, ai-agent-user-setting.f.digest-in-slack-and-teams, ai-agent-user-setting.f.assignment-in-slack-and-teams]
+uses: [ai-agent-user-setting.f.digest-time, ai-agent-user-setting.f.notify-slack, ai-agent-user-setting.f.notify-teams, ai-agent-user-setting.f.notify-gmail, ai-agent-user-setting.f.notify-outlook]
 cases: [empty-input, outside]
 states: []
 level: main
 status: decided
-decision: dec.2026-11-27.the-digest-and-the-assignment-message-are-switches-on-until-turned-off
-questions: [q.ai-agent-user-setting-which-notifications-a-person-sets]
-examples: [ai-agent-user-setting.set-digest-time.x.grace-picks-8-30, ai-agent-user-setting.set-digest-time.x.matt-never-picked, ai-agent-user-setting.set-digest-time.x.sam-turns-the-message-off]
+decision: dec.2026-12-02.one-notification-switch-per-plugin-kind
+questions: []
+examples: [ai-agent-user-setting.set-digest-time.x.grace-picks-8-00, ai-agent-user-setting.set-digest-time.x.sam-turns-the-message-off, ai-agent-user-setting.set-digest-time.x.matt-never-picked]
 sources:
-  - pm:answers.md "the daily digest (with its time) and the assignment message, both switchable, both on until the person turns one off"
+  - pm:request-2026-12-02-settings-plugins.md "Requests assigned to me"
+  - pm:request-2026-12-02-settings-plugins.md "A message when a request is given to you"
+  - pm:request-2026-12-02-settings-plugins.md "One message with where your requests stand"
+  - pm:request-2026-12-02-settings-plugins.md "One row per notification plugin: Slack, Microsoft Teams, Gmail, Outlook (Word is not a notification channel)."
+  - pm:request-2026-12-02-settings-plugins.md "First row: clock icon, Send at, and a time dropdown."
+  - pm:request-2026-12-02-settings-plugins.md "Yes, per plugin, email off (Recommended)"
 ```
 
-The digest's switch is read by legal-request.send-daily-digest.r.who-gets-a-digest, the assignment
-message's by legal-activity.tell-the-assignee.r.only-while-the-message-is-on. Where the two on or
-off values are stored goes with q.ai-agent-user-setting-where-the-digest-time-is-kept.
+Before 2026-12-02 each message was one switch for Slack and Teams
+(dec.2026-11-27.the-digest-and-the-assignment-message-are-switches-on-until-turned-off), with a switch
+for email beside it from 2026-12-01.
 
-**Review tables add two notices to these switches, and whether the switches reach them is open.** Their
-rows join each digest (legal-request.send-daily-digest.r.a-section-for-review-table-rows), and a person given rows is told in
-the app and by email (legal-review-row.tell-the-assignee). Whether the digest switch covers that
-section and the assignment switch the review-table assignment, or those notices are always sent, or a
-switch of their own is added, is legal-review-row.tell-the-assignee.r.the-switches-may-turn-it-off,
-waiting on q.legal-review-notices-and-the-switches, which the PM team has left for a later round. Until it is answered this page offers the same two
-switches, and no switch of its own for review tables.
-
-#### ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message · Each message has a switch for Slack and Teams and a switch for email
-**When** a person opens their notification settings, **the system shall** give the daily digest and the assignment message each a switch for Slack and Teams and a switch for email, keep each switch as the person last set it, and, until they set it, hold the Slack and Teams switch on and the email switch on only while Clavia cannot find them by their login email in a connected Slack or Teams, worked out each time the message goes.
+#### ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message · Removed: each message had a switch for Slack and Teams and a switch for email
+**When** a person opens their notification settings, **the system shall** give the daily digest and the assignment message each a switch for Slack and Teams and a switch for email.
 
 ```rule
 id: ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message
 ears: event
-uses: [ai-agent-user-setting.f.digest-in-slack-and-teams, ai-agent-user-setting.f.digest-by-email, ai-agent-user-setting.f.assignment-in-slack-and-teams, ai-agent-user-setting.f.assignment-by-email]
+uses: [ai-agent-user-setting.f.digest-time]
+cases: [empty-input]
+states: []
+level: main
+status: removed
+decision: dec.2026-12-02.one-notification-switch-per-plugin-kind
+questions: []
+examples: []
+sources:
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "Person picks per channel (Recommended)"
+```
+
+Removed on 2026-12-02: one switch per plugin kind replaces it, email off for everyone at the start
+(ai-agent-user-setting.set-digest-time.r.one-switch-per-plugin-kind).
+
+#### ai-agent-user-setting.set-digest-time.r.one-switch-per-plugin-kind · Each message goes to each plugin kind whose switch is on, Slack and Teams on and email off at the start
+**When** a message is due to a person, **the system shall** send it in Slack, in Teams, by Gmail and by Outlook for each kind whose switch the person has on and that has a Live plugin, one each, an email going from the oldest live mailbox of that kind; and **while** a person has never set a switch, **the system shall** hold Slack and Microsoft Teams on and Gmail and Outlook off.
+
+```rule
+id: ai-agent-user-setting.set-digest-time.r.one-switch-per-plugin-kind
+ears: event
+uses: [ai-agent-user-setting.f.notify-slack, ai-agent-user-setting.f.notify-teams, ai-agent-user-setting.f.notify-gmail, ai-agent-user-setting.f.notify-outlook]
 cases: [empty-input, who-receives]
 states: []
 level: main
 status: decided
-decision: dec.2026-12-01.digest-and-assignment-by-email-person-picks
+decision: dec.2026-12-02.one-notification-switch-per-plugin-kind
 questions: []
-examples: [ai-agent-user-setting.set-digest-time.x.lena-has-email-on-and-grace-off]
+examples: [ai-agent-user-setting.set-digest-time.x.lena-turns-gmail-on]
 sources:
-  - pm:request-2026-12-01-digest-and-assignment-by-email.md "Person picks per channel (Recommended)"
-  - pm:request-2026-12-01-digest-and-assignment-by-email.md "each person turns Slack/Teams and email on or off for each message"
-  - pm:request-2026-12-01-digest-and-assignment-by-email.md "email is on by default only for people Clavia can't find in Slack or Teams"
+  - pm:request-2026-12-02-settings-plugins.md "Requests assigned to me and Daily digest: on for messaging apps (Slack, Microsoft Teams), off for email (Gmail, Outlook)."
+  - pm:request-2026-12-02-settings-plugins.md "Yes, per plugin, email off (Recommended)"
+  - pm:request-2026-12-02-settings-plugins.md "One row per kind (Recommended)"
+  - pm:request-2026-12-02-settings-plugins.md "emails go from the oldest live mailbox of that kind; Gmail and Outlook both on means one email from each"
 ```
 
-The email goes from legal's connected Outlook or Gmail mailbox, so with no mailbox connected an email
-switch that is on sends nothing (legal-request.send-daily-digest.r.by-email-from-legals-mailbox,
-legal-activity.tell-the-assignee.r.by-email-from-legals-mailbox). A person found in Slack or Teams
-later, with the email switch never touched, gets no more emails from that point; a switch the person
-did touch stays as they left it. The digest time serves both switches.
+#### ai-agent-user-setting.set-digest-time.r.a-kind-with-no-live-plugin · A kind with no live plugin is greyed, says Disconnected by your admin, and keeps the person's choice
+**While** no plugin of a kind is Live, **the system shall** grey that kind's row, show Disconnected by your admin under its name, show its switch off and disabled, and keep the person's choice to bring back once a plugin of that kind is Live again; a kind is Live while any plugin of it is.
+
+```rule
+id: ai-agent-user-setting.set-digest-time.r.a-kind-with-no-live-plugin
+ears: state
+uses: [ai-agent-user-setting.f.notify-slack, ai-agent-user-setting.f.notify-teams, ai-agent-user-setting.f.notify-gmail, ai-agent-user-setting.f.notify-outlook]
+cases: [deleted-link]
+states: []
+level: edge
+status: decided
+decision: dec.2026-12-02.one-notification-switch-per-plugin-kind
+questions: []
+examples: [ai-agent-user-setting.set-digest-time.x.lena-turns-gmail-on]
+sources:
+  - pm:request-2026-12-02-settings-plugins.md "Its row is greyed out"
+  - pm:request-2026-12-02-settings-plugins.md "Disconnected by your admin"
+  - pm:request-2026-12-02-settings-plugins.md "The user's previous choice is kept and comes back when the legal admin reconnects the plugin."
+  - pm:request-2026-12-02-settings-plugins.md "a kind is on while any instance of it is live"
+  - pm:request-2026-12-02-settings-plugins.md "A non-admin's notification for a plugin can be switched on only while a legal admin keeps that plugin connected."
+```
+
+#### ai-agent-user-setting.set-digest-time.r.saves-on-change · Every change saves at once, with no Save button
+**When** a person changes a switch or picks a time, **the system shall** save it at once, with no Save button.
+
+```rule
+id: ai-agent-user-setting.set-digest-time.r.saves-on-change
+ears: event
+uses: [ai-agent-user-setting.f.notify-slack, ai-agent-user-setting.f.notify-teams, ai-agent-user-setting.f.notify-gmail, ai-agent-user-setting.f.notify-outlook, ai-agent-user-setting.f.digest-time]
+cases: [changed-while-open]
+states: []
+level: edge
+status: decided
+decision: dec.2026-12-02.one-notification-switch-per-plugin-kind
+questions: []
+examples: [ai-agent-user-setting.set-digest-time.x.grace-picks-8-00]
+sources:
+  - pm:request-2026-12-02-settings-plugins.md "Settings save as soon as they change; there is no Save button."
+```
+
+#### ai-agent-user-setting.set-digest-time.r.send-at-greyed · Send at is greyed while no live kind has the digest on
+**While** no kind whose switch the person has on for the daily digest has a Live plugin, **the system shall** grey Send at.
+
+```rule
+id: ai-agent-user-setting.set-digest-time.r.send-at-greyed
+ears: state
+uses: [ai-agent-user-setting.f.digest-time, ai-agent-user-setting.f.notify-slack, ai-agent-user-setting.f.notify-teams, ai-agent-user-setting.f.notify-gmail, ai-agent-user-setting.f.notify-outlook]
+cases: [scope]
+states: []
+level: edge
+status: decided
+decision: dec.2026-12-02.digest-times-are-hourly
+questions: []
+examples: [ai-agent-user-setting.set-digest-time.x.lena-turns-gmail-on]
+sources:
+  - pm:request-2026-12-02-settings-plugins.md "The Send at row is greyed out when no plugin has the digest switched on and is live."
+```
 
 #### ai-agent-user-setting.set-digest-time.r.who-has-notification-settings · Who has notification settings
 **When** a person opens Clavia's Settings, **the system shall** show the notification settings to anyone signed in, a person on the Non-Legal side too.
@@ -237,50 +303,50 @@ that is not taken.
 ## 3. Examples
 
 ```example
-id: ai-agent-user-setting.set-digest-time.x.lena-has-email-on-and-grace-off
-rules: [ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message]
+id: ai-agent-user-setting.set-digest-time.x.lena-turns-gmail-on
+rules: [ai-agent-user-setting.set-digest-time.r.one-switch-per-plugin-kind, ai-agent-user-setting.set-digest-time.r.a-kind-with-no-live-plugin, ai-agent-user-setting.set-digest-time.r.send-at-greyed]
 case: empty-input
 states: []
 given:
-  - Slack and legal's Outlook mailbox are connected; Grace, a lawyer, is in Slack with her login email; Lena, a legal admin, has no Slack account with hers
-  - neither has ever set their notifications
-when: each opens their notification settings on Clavia's Settings
+  - Slack and Gmail 2 are Live; Gmail, the older Gmail plugin, is Live too; no Teams or Outlook plugin is Live
+  - Lena, a legal admin, has no Slack account and has never set her notifications
+when: Lena opens Settings › Notifications and turns Gmail on for Daily digest
 then:
-  - Grace sees the daily digest and the assignment message each on for Slack and Teams and off for email
-  - Lena sees each on for Slack and Teams and on for email
-  - Grace turns the digest's email switch on
-  - read back: Grace's next digest comes in Slack and by email; Lena's comes by email only, as she is in no Slack
+  - the rows start with Slack and Microsoft Teams on and Gmail and Outlook off; Microsoft Teams and Outlook are greyed with Disconnected by your admin, off and disabled
+  - Send at is greyed until she turns Gmail on
+  - her next digest is one email from Gmail's mailbox, the oldest live one, and nothing in Slack, where she is not found
+  - read back: once an Outlook plugin goes Live, the Outlook row is no longer greyed and shows off, as she left it
 proof: none
 ```
 
 
 ```example
-id: ai-agent-user-setting.set-digest-time.x.grace-picks-8-30
-rules: [ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time, ai-agent-user-setting.set-digest-time.r.the-times-offered, ai-agent-user-setting.set-digest-time.r.where-it-is-picked, ai-agent-user-setting.set-digest-time.r.where-it-is-kept, ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets]
+id: ai-agent-user-setting.set-digest-time.x.grace-picks-8-00
+rules: [ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time, ai-agent-user-setting.set-digest-time.r.the-times-offered, ai-agent-user-setting.set-digest-time.r.where-it-is-picked, ai-agent-user-setting.set-digest-time.r.where-it-is-kept, ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets, ai-agent-user-setting.set-digest-time.r.saves-on-change]
 case: who-may
 states: []
 given:
-  - Grace, a lawyer, is in Slack with her login email, and has never set her daily digest
-when: Grace opens Settings in Clavia and, in her notification settings, sets the daily digest's time to 8:30
+  - Grace, a lawyer, is in Slack with her login email; Slack is Live; she has never set her notifications
+when: Grace opens Settings › Notifications, opens Send at, and picks 8:00 AM
 then:
-  - Settings shows the daily digest on at 8:30, and the assignment message on, and Grace's digest time is 8:30
+  - the list opens scrolled to 9:00 AM with its tick, shows 7 hours at a time, and closes on her pick; there is no Save button
   - Matt's time is unchanged, and nothing in Slack's Home tab offers a time
-  - read back: Grace closes Settings and opens it again and it shows 8:30; her next digest comes at 8:30 her time, in Slack
+  - read back: Grace closes Settings and opens it again and Send at shows 8:00 AM; her next digest comes at 8:00 her time, in Slack
 proof: none
 ```
 
 ```example
 id: ai-agent-user-setting.set-digest-time.x.a-time-off-the-list
-rules: [ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time, ai-agent-user-setting.set-digest-time.r.the-times-offered]
+rules: [ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time]
 case: numeric-range
 states: []
 given:
-  - Grace's digest time is 8:30
-when: a call that skips the picker asks to set Grace's time to 25:00, then another asks for 7:05, then another for 23:59
+  - Grace's digest time is 8:00 AM
+when: a call that skips the list asks to set Grace's time to 25:00, then another asks for 7:05, then another for 11:00 PM
 then:
-  - 25:00, not a time of day, is refused and Grace's time stays 8:30
-  - 7:05 is kept, then 23:59, the last minute of the day, is kept
-  - read back: Grace's next digest comes at 23:59 her time
+  - 25:00 and 7:05, not whole hours of the day, are refused and Grace's time stays 8:00 AM
+  - 11:00 PM, the last hour, is kept
+  - read back: Grace's next digest comes at 11:00 PM her time
 proof: none
 ```
 
@@ -293,8 +359,8 @@ given:
   - Matt, a lawyer, has never set his daily digest; his Teams profile is in Asia/Kolkata
 when: a working day comes
 then:
-  - Matt's digest comes at 9:00 Kolkata time, the digest being on until he turns it off
-  - read back: Matt's notification settings on Clavia's Settings show the daily digest on at 9:00
+  - Matt's digest comes at 9:00 AM Kolkata time, in Teams, its switch being on until he turns it off
+  - read back: Matt's Settings › Notifications shows Send at 9:00 AM
 proof: none
 ```
 
@@ -319,10 +385,10 @@ rules: [ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-set
 case: empty-input
 states: []
 given:
-  - Sam, a lawyer in Slack, has never set his notifications
-when: Sam opens Settings in Clavia and turns the assignment message off, leaving the daily digest as it is
+  - Sam, a lawyer in Slack, has never set his notifications; Slack is Live
+when: Sam opens Settings › Notifications and turns Slack off under Requests assigned to me, leaving Daily digest as it is
 then:
-  - Settings shows the daily digest on and the assignment message off
+  - Notifications shows Slack off under Requests assigned to me and on under Daily digest
   - read back: Sam closes Settings and opens it again and it shows the same; a request then assigned to him sends him no assignment message, and his next digest lists it
 proof: none
 ```
@@ -332,11 +398,9 @@ None: this action changes no link.
 
 ## 5. People part way through
 None: a person who changes their time after today's digest went gets the new time from the next
-working day, which is legal-request.send-daily-digest.r.one-a-day. The switches for Slack and Teams
-and for email (2026-12-01) are not built, so nobody holds a stored value yet; when they are, every
-person starts with the defaults: Slack and Teams on for both messages, and email on only for people
-Clavia cannot find in a connected Slack or Teams
-(ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message).
+working day, which is legal-request.send-daily-digest.r.one-a-day. The switches are not built, so
+nobody holds a stored value yet; when they are, every person starts with Slack and Microsoft Teams on
+and Gmail and Outlook off, and 9:00 AM (ai-agent-user-setting.set-digest-time.r.one-switch-per-plugin-kind).
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -347,18 +411,18 @@ Clavia cannot find in a connected Slack or Teams
 | ai-agent-user-setting.set-digest-time.k.who-may | who-may | ai-agent-user-setting.set-digest-time.r.who-has-notification-settings |
 | ai-agent-user-setting.set-digest-time.k.time | time | ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time |
 | ai-agent-user-setting.set-digest-time.k.empty-input | empty-input | ai-agent-user-setting.set-digest-time.r.the-time-before-they-pick |
-| ai-agent-user-setting.set-digest-time.k.deleted-link | deleted-link | n/a: it links to nothing; a person Clavia cannot match to an app user by email is legal-activity.tell-the-assignee.r.no-slack-or-teams-match |
+| ai-agent-user-setting.set-digest-time.k.deleted-link | deleted-link | ai-agent-user-setting.set-digest-time.r.a-kind-with-no-live-plugin |
+| ai-agent-user-setting.set-digest-time.k.who-receives | who-receives | ai-agent-user-setting.set-digest-time.r.one-switch-per-plugin-kind |
+| ai-agent-user-setting.set-digest-time.k.scope | scope | ai-agent-user-setting.set-digest-time.r.send-at-greyed |
 | ai-agent-user-setting.set-digest-time.k.server-check | server-check | ai-agent-user-setting.set-digest-time.x.a-time-off-the-list |
 | ai-agent-user-setting.set-digest-time.k.outside-value | outside-value | ai-agent-user-setting.set-digest-time.r.the-times-offered |
 | ai-agent-user-setting.set-digest-time.k.outside-must-not-hold | outside-must-not-hold | legal-request.read-channel-ask.r.what-a-reply-must-not-hold |
-| ai-agent-user-setting.set-digest-time.k.changed-while-open | changed-while-open | n/a: the digest time is one value a person sets for themselves only; a pick from a second open Settings is saved like any other, and the later pick stands, as for the profile boxes (ai-agent-user-setting.save-profile-field.x.two-tabs) |
+| ai-agent-user-setting.set-digest-time.k.changed-while-open | changed-while-open | ai-agent-user-setting.set-digest-time.r.saves-on-change |
 | ai-agent-user-setting.set-digest-time.k.input-while-busy | input-while-busy | n/a: one control sets one value; a second pick while the first is saving is saved after it, and the later pick stands |
 | ai-agent-user-setting.set-digest-time.k.numeric-range | numeric-range | ai-agent-user-setting.set-digest-time.x.a-time-off-the-list |
 
 ## 7. Screen text that must match
-None: the control, screen.settings.notifications-digest, is not built. It holds the daily digest with its
-time and the assignment message, each with a switch for Slack and Teams and one for email; their
-exact words are set when it is built.
+None: not built yet, so no screen text is checked against code. The words the doc gives, drawn in screens/part-9-settings.md, are screen.settings.notifications: Notifications; Requests assigned to me; A message when a request is given to you; Daily digest; One message with where your requests stand; Send at; Slack; Microsoft Teams; Gmail; Outlook; Disconnected by your admin; 9:00 AM.
 
 ## 8. Open questions
 

@@ -112,20 +112,22 @@ sources:
   - pm:request-2026-11-26-templates.md "Clavia researches what was asked, then asks with a card how to go on"
 ```
 
-#### legal-template.upload-group-and-name.r.how-upload-names-a-template · How Upload names a template
-**When** Upload names a template, **the system shall** take the file's name, or the name it was given in the dialog, and drop its extension, its version marks, and words such as "template", "our paper", "standard terms", "final" and "v3" ("Reseller Agreement – Standard Terms v3.docx" → **Reseller Agreement**); a name another Published template already has gets a number (conv.template-drafting.r.a-taken-name-gets-a-number). The grouping card shows each template under the name it will be made with.
+#### legal-template.upload-group-and-name.r.how-upload-names-a-template · How Upload names a template: its type and "Template"
+**When** Upload names a template, **the system shall** name it by its type, the type's short name followed by "Template", as every flow does (conv.template-drafting.r.how-the-name-is-set): "Acme MSA v3.docx", read as an MSA, makes **MSA Template**, whatever the file is called. When one Upload makes several templates, each is named by its own type, and two of one type are **MSA Template** and **MSA Template (2)**, since the first is made before the second. Only a template filed under Other takes its name from the file: the file's name, or the name it was given in the dialog, without its extension, its version marks, and words such as "template", "our paper", "standard terms", "final" and "v3" ("Reseller Agreement – Standard Terms v3.docx" → **Reseller Agreement**). A name already taken gets a number (conv.template-drafting.r.a-taken-name-gets-a-number). The grouping card shows each template under its name, without the number a taken name gets when it is made.
 
 ```rule
 id: legal-template.upload-group-and-name.r.how-upload-names-a-template
 ears: event
-uses: [legal-template.f.title]
+uses: [legal-template.f.title, legal-template.f.type, conv.template-drafting.r.how-the-name-is-set]
 cases: [same-time]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.new-templates-are-named-by-type
 questions: []
-examples: [legal-template.upload-group-and-name.x.reseller-agreement-standard-terms-v3, legal-template.upload-group-and-name.x.two-people-upload-the-same-msa]
+examples: [legal-template.upload-group-and-name.x.reseller-agreement-standard-terms-v3, legal-template.upload-group-and-name.x.two-people-upload-the-same-msa, legal-template.upload-group-and-name.x.two-msa-files-make-two-msa-templates]
 sources:
+  - pm:request-2026-12-03-templates-named-by-type.md "A new template is named by its agreement type and the word Template, for example Mutual NDA Template."
+  - pm:request-2026-12-03-templates-named-by-type.md "Upload and Extract name it the same way."
   - pm:request-2026-11-26-templates.md "Upload: the file name (or the name it was renamed to in the dialog) without extension, version marks and words like"
   - pm:request-2026-11-26-templates.md "Each template in the card is named as it will be made."
 ```
@@ -151,20 +153,21 @@ sources:
 ### The context note
 
 #### legal-template.upload-group-and-name.r.the-note-is-followed-where-it-can-be · The note is followed where it can be
-**When** the person's note asks something Upload can do, **the system shall** do it: "Keep governing law as a field" ticks governing law on the blanks card; "Name them for EMEA" changes the names; "These are our supplier templates" sets which side the wording protects.
+**When** the person's note asks something Upload can do, **the system shall** do it: "Keep governing law as a field" ticks governing law on the blanks card; "Name them for EMEA" changes the names only of templates filed under Other, since any other is named by its type (conv.template-drafting.r.how-the-name-is-set), and the reply says so; "These are our supplier templates" sets which side the wording protects.
 
 ```rule
 id: legal-template.upload-group-and-name.r.the-note-is-followed-where-it-can-be
 ears: event
-uses: [legal-template.f.field-list, legal-template.f.title]
+uses: [legal-template.f.field-list, legal-template.f.title, conv.template-drafting.r.how-the-name-is-set]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.new-templates-are-named-by-type
 questions: []
 examples: [legal-template.upload-group-and-name.x.keep-governing-law-as-a-field]
 sources:
   - pm:request-2026-11-26-templates.md "Clavia follows what the note asks where it can:"
+  - pm:request-2026-12-03-templates-named-by-type.md "The same in Describe, Upload and Extract."
 ```
 
 #### legal-template.upload-group-and-name.r.the-reply-says-what-the-note-did · The reply says what the note made it do, and what it could not
@@ -240,10 +243,10 @@ rules: [legal-template.upload-group-and-name.r.how-upload-names-a-template]
 case: happy
 states: [legal-template.s.draft]
 given:
-  - no template is named "Reseller Agreement"
+  - no template is named "Reseller Agreement"; no contract type fits a reseller agreement at 50% or more, so it is filed under Other
 when: Grace uploads "Reseller Agreement – Standard Terms v3.docx"
 then:
-  - the template is made as "Reseller Agreement"
+  - the template is made as "Reseller Agreement", from the file's name, since it is filed under Other
   - read back: the Templates list after a reload shows "Reseller Agreement"
 proof: none
 ```
@@ -254,11 +257,28 @@ rules: [legal-template.upload-group-and-name.r.how-upload-names-a-template]
 case: same-time
 states: [legal-template.s.draft]
 given:
-  - no Published template is named "Supply Agreement"
-when: Grace and Ravi each upload "Supply Agreement.docx" in their own chats, and both are saved in the same second
+  - no template is named "MSA Template"
+when: Grace and Ravi each upload "Supply MSA.docx", read as an MSA, in their own chats, and both are saved in the same second
 then:
-  - two templates are made, both named "Supply Agreement", since a Draft's name is not taken (conv.template-drafting.r.what-counts-as-a-taken-name), each owned by its uploader
+  - two templates are made, each owned by its uploader; the one saved second is "MSA Template (2)" when the first was already saved under its name (conv.template-drafting.r.what-counts-as-a-taken-name)
+  - if both are saved at the very same moment, both may be "MSA Template"; whichever is published second is then refused at Publish until it is renamed (legal-template.c.name-is-free)
   - read back: the Templates list after a reload shows both
+proof: none
+```
+
+```example
+id: legal-template.upload-group-and-name.x.two-msa-files-make-two-msa-templates
+rules: [legal-template.upload-group-and-name.r.how-upload-names-a-template]
+case: happy
+states: [legal-template.s.draft]
+given:
+  - no template is named "MSA Template" or "DPA Template"
+  - Grace uploads "Acme MSA (US).docx" under New York law, "Acme MSA (UK).docx" under English law, and "Vendor DPA.docx"
+when: she presses Build these on the grouping card, then Apply on the blanks card
+then:
+  - the grouping card lists three templates: "MSA Template", "MSA Template" and "DPA Template", with each one's files
+  - the templates are made as "MSA Template", "MSA Template (2)" and "DPA Template"; no law or file name is in any of the names
+  - read back: the Templates list after a reload shows the three, each with its own Jurisdiction
 proof: none
 ```
 

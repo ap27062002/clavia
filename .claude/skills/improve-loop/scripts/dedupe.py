@@ -32,15 +32,31 @@ def _listed(issue, ids):
 
 
 def decide(existing_issues, slug, ids=None):
-    """("create", None, ids) | ("comment", n, new ids) | ("nothing", n, [])."""
+    """("create", None, ids) | ("comment", n, new ids) | ("nothing", n, []).
+
+    The evidence ids decide first. An agent writes the slug fresh each run, so two runs name
+    one cause two ways: 675 issues filed by 2026-12-01 carried 675 different slugs, and the
+    slug match found 0 repeats. A todo or pr id is the same id every run, so an issue that
+    already lists one of this cause's ids is this cause's issue, whatever its slug says.
+    The slug match stays as the second test, for a cause with no ids.
+    """
     ids = list(ids or [])
+    found = None
     for issue in existing_issues:
-        if common.fingerprint_in(issue.get("body", "")) == slug:
-            new = [i for i in ids if i not in _listed(issue, ids)]
-            if ids and not new:
-                return "nothing", issue["number"], []
-            return "comment", issue["number"], new
-    return "create", None, ids
+        if ids and _listed(issue, ids):
+            found = issue
+            break
+    if found is None:
+        for issue in existing_issues:
+            if common.fingerprint_in(issue.get("body", "")) == slug:
+                found = issue
+                break
+    if found is None:
+        return "create", None, ids
+    new = [i for i in ids if i not in _listed(found, ids)]
+    if ids and not new:
+        return "nothing", found["number"], []
+    return "comment", found["number"], new
 
 
 def main():

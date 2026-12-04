@@ -4,7 +4,7 @@ kind: action
 thing: chat-thread
 verb: domain
 title: Compare two versions, and show their edits as tracked changes on ours
-feature: feat.chat-flows.scope.job-compare-two-versions
+feature: feat.chat-redline-journeys.scope.two-versions-compared
 who_may: [actor.lawyer]
 started_from: [screen.composer.send]
 started_by: [chat-thread.ask]
@@ -28,6 +28,13 @@ old_ids: [canvas.r.a-comparison-puts-their-edits-on-our-version -> chat-turn.sho
 A lawyer sends the version we sent and the one that came back, and asks what changed. Clavia shows the other side's edits as tracked changes on our version, in their name, and the reply names the clauses they touched. This is the job kind.chat-job.compare-two-versions.
 
 Our version with their marks on it is made by chat-turn.show-tracked-changes-on-a-document, which also makes the redline and the edit. Their edits on our version, in their name, are chat-turn.show-tracked-changes-on-a-document.r.a-comparison-puts-their-edits-on-our-version. This page keeps what is about the job as a whole: what Accept means here and the reply says, the clause chips, and the review of their version.
+
+**The job question comes first, and it is the fork of this journey.** Apoorva Ankit's PRD of
+2026-12-02 puts one question in front of both jobs, because the same two files can be two different
+jobs: a comparison, or the older one held as the position. Answered the second way, the journey is
+chat-thread.redline-against-a-signed-agreement, where the yardstick has one rung. Nothing of her
+PRD is built — it records a prototype on made-up data — so no rule added here from it is `today`,
+and her sample version names and clause counts are never rules.
 
 Accept and Reject sit on the same change cards as a redline's (canvas.settle-a-change.r.every-redline-change-is-tracked-and-has-a-card); what they mean on a comparison is the rule below.
 
@@ -92,6 +99,69 @@ sources:
   - pm:request-2026-11-18-chat-prd.md "runs flow 1 on v2 and reports positions not found."
 ```
 
+#### chat-thread.compare-two-versions.r.the-job-question-comes-first · The first question is about the job, because the same two files can be two different jobs
+**When** two agreements arrive together and the message does not settle what is wanted of them, **the system shall** ask first what the job is, before it reads either of them as a position, because the same two files can be a comparison or a redline against the older one.
+
+```rule
+id: chat-thread.compare-two-versions.r.the-job-question-comes-first
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.compare-two-versions.x.the-job-question-is-asked-first]
+proofs: []
+sources:
+  - pm:request-2026-12-02-chat-flows.md "The first question is about the job, because the same two files can be two different jobs"
+```
+
+#### chat-thread.compare-two-versions.r.the-job-card-states-both-outcomes · The job card says what each answer produces, so the person picks an outcome rather than a label
+**When** the job question is asked, **the system shall** state both outcomes on the card: that showing what changed gives a comparison, what moved between the two, with nothing judged, and that holding the older one as the position gives a redline, the newer one marked up against what the older one says.
+
+```rule
+id: chat-thread.compare-two-versions.r.the-job-card-states-both-outcomes
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.compare-two-versions.x.the-job-question-is-asked-first]
+proofs: []
+sources:
+  - pm:request-2026-12-02-chat-flows.md "The card states both outcomes: Yes, show me what changed"
+```
+
+#### chat-thread.compare-two-versions.r.a-comparison-judges-nothing-and-asks-none-of-the-redlines-questions · A comparison judges nothing, and asks none of the redline's questions
+**While** a comparison is the job, **the system shall** show what moved between the two versions, including what is gone from the newer one, and **shall** judge none of it: no playbook is read, no clause reading is settled, and nothing is asked about whose paper it is or which position to draft to.
+
+```rule
+id: chat-thread.compare-two-versions.r.a-comparison-judges-nothing-and-asks-none-of-the-redlines-questions
+ears: state
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.compare-two-versions.x.a-comparison-asks-nothing-else]
+proofs: []
+sources:
+  - pm:request-2026-12-02-chat-flows.md "A comparison, not a redline: what moved between the two, including what is gone from the newer one. No playbook, no mapping, no whose-paper, no posture, and nothing is judged."
+```
+
+**What this settles, and what it leaves open.** q.chat-thread-compare-two-versions-checking-their-edits-against-a-playbook
+asks whether a comparison marks each of their edits that breaks a playbook. Her PRD of 2026-12-02
+says a comparison reads no playbook and judges nothing, so the judging belongs to the review of
+their version, which is already a rule here
+(chat-thread.compare-two-versions.r.reviewing-the-new-version-runs-the-redline-job-on-it). The
+question stays open for what the shared Chat prototype does with the follow-up pills, and the
+answer must not put a playbook back inside the comparison itself. It is flagged for the integrator
+in `prd-work/notes/cf-redline.md`.
+
 ## 3. Examples
 
 ```example
@@ -141,6 +211,37 @@ then:
 proof: none
 ```
 
+```example
+id: chat-thread.compare-two-versions.x.the-job-question-is-asked-first
+rules: [chat-thread.compare-two-versions.r.the-job-question-comes-first, chat-thread.compare-two-versions.r.the-job-card-states-both-outcomes]
+case: outside
+states: []
+given:
+  - a lawyer attaches two agreements with the same counterparty, one of them the version the other side marked up, and asks what changed between them
+when: the message is sent
+then:
+  - one card asks first what the job is, before either file is read as a position
+  - the card says what each answer produces: a comparison that judges nothing, or a redline of the newer one against what the older one says
+  - read back: the receipt holds the job she picked, and what comes back is the thing that card said it would be
+proof: none
+```
+
+```example
+id: chat-thread.compare-two-versions.x.a-comparison-asks-nothing-else
+rules: [chat-thread.compare-two-versions.r.a-comparison-judges-nothing-and-asks-none-of-the-redlines-questions]
+case: outside
+states: []
+given:
+  - the same two versions, and the job question answered as a comparison
+when: the comparison runs
+then:
+  - what moved between the two is shown, including a clause that is gone from the newer one
+  - no playbook is read, no clause reading is settled, and nothing is asked about whose paper it is or which position to draft to
+  - nothing in it says whether a change is good or bad for us
+  - read back: the comparison document holds one entry per clause they touched and the missing clause as a deletion, and the conversation holds no paper, side or position receipt for this run
+proof: none
+```
+
 ## 4. Ripple
 None: the job sets no link row of this book. What it makes is shown in a panel, and no stored thing
 of this book holds its id.
@@ -161,7 +262,7 @@ of this book holds its id.
 | chat-thread.compare-two-versions.k.empty-input | empty-input | canvas.open-an-output-from-its-card.x.no-card-for-a-doc-that-was-never-made |
 | chat-thread.compare-two-versions.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
 | chat-thread.compare-two-versions.k.read-cap | read-cap | n/a: it reads one playbook, the one the person names for the review of their version, and never a list |
-| chat-thread.compare-two-versions.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.compare-two-versions.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 ## 7. Screen text that must match
 None: the words a person sees before Send are the pill's prompt, which kinds-chat-job.md lists, and

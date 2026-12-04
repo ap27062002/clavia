@@ -115,7 +115,7 @@ def main():
     if "wrote " not in (j.stdout + j.stderr):
         out({"ok": False, "slice": sid, "file": path, "reason": "join.py: " + (j.stderr or j.stdout)[-400:]}, 1)
     lines, blocking = [], []
-    for target, extra in ((path, []), ("prd-work/gaps/gaps.json", ["--draft"])):
+    for target, extra in ((path, []), ("prd-work/gaps", ["--draft"])):
         c = subprocess.run([sys.executable, os.path.join(SG, "check.py"), target] + extra, capture_output=True, text=True)
         for ln in c.stdout.splitlines():
             p = ln.split()

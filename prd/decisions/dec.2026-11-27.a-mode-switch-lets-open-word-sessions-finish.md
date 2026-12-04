@@ -7,6 +7,8 @@ status: agreed
 
 # A switch of the edit mode lets open Word sessions finish into the draft; new edits follow the new mode
 
+**Superseded on 2026-12-03** by dec.2026-12-03.templates-have-no-open-in-word: Templates have no Open in Word, no Word mode and no Word file in SharePoint, so what this decided no longer applies. This decision is left standing so that a reader knows what the book said before.
+
 ## 1. Question
 The edit mode is switched part way: one person is in Word on a template, another types its wording in Clavia. What becomes of each?
 

@@ -1,0 +1,43 @@
+[
+ {"kind":"automation","slug":"pm-words","name":"LB | Review Table Bulk Edit","id":"6b11a30652d0f03f29896f0d","host":"qa.unifyapps.com","date":"2026-12-04",
+  "version":4,"deployedVersion":4,"linkedToSolution":true,
+  "code":"automations/review-table-bulk-edit.ts",
+  "why":"PM answer on LB-1812: a bulk edit saves in batches; a batch that fails is sent again once, and answers that still fail are named with a Retry those (legal-review-answer.change-from-chat)",
+  "writes":"legal_review_answer (only the answers that landed), legal_review_row, events + History for what landed; result adds failedRowIds, failed, message",
+  "tests":[
+   {"case":"bad input","runId":"6b11c5e8ae51dd4210a0fb56","result":"BAD_INPUT"},
+   {"case":"table not found","runId":"6b11c5e8182b44562f616144","result":"NOT_FOUND"},
+   {"case":"plan","runId":"6b11c5ea182b44562f61614b","result":"2 items"},
+   {"case":"apply + Undo","runId":"6b11c5eb182b44562f616154","result":"changed 2, failedRowIds [], Undo succeeded"},
+   {"case":"What landed step alone (Groovy)","runId":"run_connector_operation","result":"r2,r3 failed, r1,r4 kept, 'The edit failed for 2 answers.'"}
+  ]},
+ {"kind":"automation","slug":"pm-words","name":"LB | Review Table Start","id":"6b11a13e52d0f03f2988db8a","host":"qa.unifyapps.com","date":"2026-12-04",
+  "version":4,"deployedVersion":5,"linkedToSolution":true,
+  "code":"automations/review-table-start.ts",
+  "why":"PM answer on LB-1858: the found line says 'master agreements', with no 'signed'",
+  "tests":[
+   {"case":"MSAs that renew","runId":"6b11c674182b44562f6165fb","result":"I couldn’t find any master agreements that end or renew in the next 90 days…"},
+   {"case":"Find our master agreements","runId":"6b11c674ae51dd4210a10061","result":"Found 10 master agreements in the Repository"},
+   {"case":"empty question","runId":"6b11c675182b44562f61661e","result":"BAD_INPUT"}
+  ]},
+ {"kind":"automation","slug":"pm-words","name":"LB | Review Table Check Access","id":"6b11c70852d0f03f2908d731","host":"qa.unifyapps.com","date":"2026-12-04",
+  "version":2,"deployedVersion":1,"linkedToSolution":true,"linkRow":"e_6b11c98a62607739e9c34ace",
+  "code":"automations/review-table-check-access.ts",
+  "why":"PM answer on LB-1959: a daily check takes rows back from an assignee who left the Legal side or lost the table (not owner, not Legal Admin, not Edit/Review on it) (legal-review-row r.an-assignee-who-loses-the-table)",
+  "params":"tableId? (empty = every table), dryRun?",
+  "writes":"legal_review_row assigneeId UNSET (batches of 200); legal_review_event removed-the-assignment {from, why, byDailyCheck}; History (batches of 500); MQTT legal_review_table_<id> kind rows",
+  "tests":[
+   {"case":"dry run, every table","runId":"6b11c85252d0f03f2911b0f3","result":"takenBack 3, all on test table A"},
+   {"case":"real run, table A","runId":"6b11c87252d0f03f29126d77","result":"3 taken back: View → lost-the-table, not shared → lost-the-table, non-Legal → left-legal; History written; assignees read back null"},
+   {"case":"real run, table B","runId":"6b11c89252d0f03f29135956","result":"3 kept: Legal Admin not shared, Edit person, owner"},
+   {"case":"unknown tableId","runId":"6b11c8c452d0f03f291484b5","result":"read 0"}
+  ]},
+ {"kind":"automation","slug":"pm-words","name":"LB | Review Table Check Access Daily","id":"6b11c8e452d0f03f291591b9","host":"qa.unifyapps.com","date":"2026-12-04",
+  "version":0,"deployedVersion":1,"linkedToSolution":true,"linkRow":"e_6b11c98b0b629078957dfc83",
+  "code":"automations/review-table-check-access-daily.ts",
+  "why":"PM answer on LB-1959: run the access check once a day",
+  "trigger":"schedule, every 24 hours; calls Check Access {tableId:'', dryRun:false}",
+  "tests":[
+   {"case":"run now","runId":"6b11c8e852d0f03f2915aa12","result":"read 9, takenBack 0, kept 7, unread 1"}
+  ]}
+]

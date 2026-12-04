@@ -33,13 +33,13 @@ A Legal user (a Legal Admin, Senior or Junior) describes the document they want 
 words, with files, or both. They start from New Template → Describe a template (the Create New
 Template page), by asking for a template in New Chat, or by picking "Turn it into a template" after a
 redline. Clavia runs every step of conv.template-drafting.r.every-flow-runs-its-steps in that chat:
-it works out what is asked; it settles where to look, and reads; it writes the plan as a chat message;
+it works out what is asked; it settles where to look, and reads; it makes its plan, which it does not post, and says in one line what it found;
 it asks what the evidence does not settle, with question cards; it drafts; and it checks the draft. It then makes one template, a Draft at v1 owned by the person, opens it
 beside the chat and replies with what it did. Nothing of this is built (`ours: no-code-yet`).
 
 Every rule shared by Describe, Upload, Extract and Edit with Chat lives once on
 `conv.template-drafting` (the six steps, the cases Clavia works out first, the 13 points, the order of
-sources, never making things up, the plan message, the question card's template words, the check,
+sources, never making things up, the plan it makes but does not post, the question card's template words, the check,
 the reply, suggestions, field groups A, B and C, how details and names are set). This page holds what is
 Describe's own: how it starts, how it reads the ask, what it bases the template on, which questions it
 asks (with the question sets it is given as worked examples), how it names the template, what it does
@@ -140,8 +140,8 @@ sources:
   - pm:answers.md "yes: the chat's share is the template's share list, Admin and Contributor as Editor, Commenter as Commenter, and the reply names who can see the draft"
 ```
 
-#### legal-template.start-describing.r.one-template-per-chat · One template per Describe chat
-**When** the ask names more than one template ("an NDA and a DPA"), **the system shall** make only the first one, and say "I'll make the <first> here. For the <second>, please start a new chat."; when a second template is asked for later in a Describe chat that already made one, **the system shall** make nothing more and say "For another template, please start a new chat."
+#### legal-template.start-describing.r.one-template-per-chat · (removed) One template per Describe chat
+Removed on 2026-12-03 by dec.2026-12-03.several-templates-in-any-template-chat: a Describe chat may make several templates, one after the other (legal-template.start-describing.r.several-templates-in-one-chat). As it was: **When** the ask names more than one template ("an NDA and a DPA"), **the system shall** make only the first one, and say "I'll make the <first> here. For the <second>, please start a new chat."; when a second template is asked for later in a Describe chat that already made one, **the system shall** make nothing more and say "For another template, please start a new chat."
 
 ```rule
 id: legal-template.start-describing.r.one-template-per-chat
@@ -149,20 +149,43 @@ ears: event
 uses: [legal-template.f.conversation]
 cases: [bad-input]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.several-templates-in-any-template-chat
 questions: []
-examples: [legal-template.start-describing.x.an-nda-and-a-dpa]
+examples: []
 sources:
   - pm:request-2026-11-26-templates.md "Describe makes one template per chat."
   - pm:request-2026-11-26-templates.md "Makes the **first** one, and says:"
   - pm:request-2026-11-26-templates.md "For another template, please start a new chat."
 ```
 
+#### legal-template.start-describing.r.several-templates-in-one-chat · Several templates in one chat, one after the other
+**When** the ask names more than one template ("an NDA and a DPA"), **the system shall** make each in the same chat, one after the other in the order asked, each through its own Existing check, plan, questions, draft and reply, and start the next one, once the one before is drafted, with "Next, the <second>."; **when** a later ask in the chat asks for a new template, **the system shall** make it in the same chat, and treat any other ask as a change to the template open beside the chat.
+
+```rule
+id: legal-template.start-describing.r.several-templates-in-one-chat
+ears: event
+uses: [legal-template.f.conversation, legal-template.l.conversation]
+cases: []
+states: [legal-template.s.draft]
+status: decided
+decision: dec.2026-12-03.several-templates-in-any-template-chat
+questions: []
+examples: [legal-template.start-describing.x.an-nda-and-a-dpa]
+sources:
+  - pm:request-2026-12-03-templates-no-open-in-word-and-several-templates-per-chat.md "Multiple templates possible in any chat, even in describe and rework"
+  - pm:request-2026-12-03-templates-no-open-in-word-and-several-templates-per-chat.md "makes them one after the other in the same chat, in the order"
+```
+
+Until 2026-12-03 a Describe chat made one template and sent the person to a new chat for the next
+(legal-template.start-describing.r.one-template-per-chat). The chat is the conversation of every template it made, as it is for Upload and Extract, and a
+change asked there goes to the template open beside it
+(legal-template.edit-with-chat-land-the-change.r.changes-go-to-the-template-beside-the-chat).
+
 ### The reply
 
 #### legal-template.start-describing.r.the-reply-says-what-it-was-based-on · The reply of Describe, and its variants
-**When** Describe has made the template, **the system shall** reply in one shape, legal-template.start-describing.t.drafted: first the line of what was made and its counts, the positions written in and the rest fields (conv.template-drafting.r.the-reply-shape); then the lists that come back after drafting, What I used, Decided, Left out, Also added and Also taken out when they have items, and Please check (conv.template-drafting.r.the-reply-after-drafting), since Describe runs all six steps; then the ending of conv.template-drafting.r.the-reply-ends-with-the-next-step; with these variants of the first line: "The blanks are fields someone fills in." when nothing was written in; "Based on <name> vN.", "Based on market standard." or "Based on <name> vN, with market standard where it says nothing." by the basis, with "standard drafting, no market sample read" in place of "market standard" if the run read no market sample (conv.template-drafting.r.market-wording-only-when-samples-were-read); "<name> is a new version in its draft." in place of "Drafted <name>" when the person picked a new version on Existing, the words of Upload's reply (legal-template.upload-build-and-reply.r.the-reply-of-upload); and, for a kind outside the contract types, the Other line of legal-template.describe-read-the-ask.t.filed-under-other; then the template's card and the suggestions (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside, conv.template-drafting.r.up-to-three-suggestions).
+**When** Describe has made the template, **the system shall** reply in one shape, legal-template.start-describing.t.drafted: first one sentence of what was made, its counts and what the template is, with the positions written in and the rest fields (conv.template-drafting.r.the-reply-shape); then the plan's lists, shown here for the first time: Built from your answers, Added beyond your answers and Left out when they have items, and Please check (conv.template-drafting.r.the-reply-after-drafting), since Describe runs all six steps; then the ending of conv.template-drafting.r.the-reply-ends-with-the-next-step; with these variants of the first line: "The blanks are fields someone fills in." when nothing was written in; "Based on <name> vN.", "Based on market standard." or "Based on <name> vN, with market standard where it says nothing." by the basis, with "standard drafting, no market sample read" in place of "market standard" if the run read no market sample (conv.template-drafting.r.market-wording-only-when-samples-were-read); "<name> is a new version in its draft." in place of "Your <name> is ready" when the person picked a new version on Existing, the words of Upload's reply (legal-template.upload-build-and-reply.r.the-reply-of-upload); and, for a kind outside the contract types, the Other line of legal-template.describe-read-the-ask.t.filed-under-other; then the template's card and the suggestions (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside, conv.template-drafting.r.up-to-three-suggestions).
 
 ```rule
 id: legal-template.start-describing.r.the-reply-says-what-it-was-based-on
@@ -171,10 +194,11 @@ uses: [legal-template.f.title, legal-template.f.blocks, legal-template.f.field-l
 cases: []
 states: [legal-template.s.draft]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.the-reply-has-four-lists
 questions: []
 examples: [legal-template.start-describing.x.a-mutual-nda-from-the-create-page, legal-template.describe-base-and-draft.x.basis-from-two-published-ndas, legal-template.describe-read-the-ask.x.an-msa-for-germany]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "Built from your answers · Added beyond your answers · Left out · Please check, and opens with one sentence saying what the template is."
   - pm:request-2026-11-26-templates.md "when nothing was written in;"
   - pm:request-2026-11-26-templates.md "for a kind outside the contract types."
   - pm:request-2026-11-26-templates.md "Card + suggestions (§B4)."
@@ -226,7 +250,7 @@ proof: none
 
 ```example
 id: legal-template.start-describing.x.a-mutual-nda-from-the-create-page
-rules: [legal-template.start-describing.r.who-may, legal-template.start-describing.r.send-opens-a-new-chat, legal-template.start-describing.r.the-owner-is-the-person-and-clavia-shares-it-with-no-one, legal-template.describe-run-the-steps.r.runs-all-six-steps, legal-template.describe-run-the-steps.r.the-working-steps-of-describe, legal-template.describe-run-the-steps.r.case-known-type-we-dont-have, legal-template.describe-read-the-ask.r.a-clear-kind, legal-template.describe-ask-the-questions.r.the-questions-are-the-to-decide-items, legal-template.describe-ask-the-questions.r.the-plan-comes-before-the-first-question, legal-template.describe-use-the-question-sets.r.an-answered-point-is-not-asked, legal-template.describe-base-and-draft.r.sections-follow-the-type-or-the-basis, legal-template.describe-base-and-draft.r.answers-are-written-in-and-skips-are-fields, legal-template.describe-base-and-draft.r.no-basis-means-market-standard-and-stance, legal-template.start-describing.r.the-reply-says-what-it-was-based-on, conv.template-drafting.r.the-reply-after-drafting, legal-template.start-describing.r.makes-one-draft-template, legal-template.describe-read-the-ask.r.not-a-template-ask]
+rules: [legal-template.start-describing.r.who-may, legal-template.start-describing.r.send-opens-a-new-chat, legal-template.start-describing.r.the-owner-is-the-person-and-clavia-shares-it-with-no-one, legal-template.describe-run-the-steps.r.runs-all-six-steps, legal-template.describe-run-the-steps.r.the-working-steps-of-describe, legal-template.describe-run-the-steps.r.case-known-type-we-dont-have, legal-template.describe-read-the-ask.r.a-clear-kind, legal-template.describe-ask-the-questions.r.the-questions-are-the-to-decide-items, legal-template.describe-ask-the-questions.r.one-research-line-comes-before-the-first-question, legal-template.describe-use-the-question-sets.r.an-answered-point-is-not-asked, legal-template.describe-base-and-draft.r.sections-follow-the-type-or-the-basis, legal-template.describe-base-and-draft.r.answers-are-written-in-and-skips-are-fields, legal-template.describe-base-and-draft.r.no-basis-means-market-standard-and-stance, legal-template.start-describing.r.the-reply-says-what-it-was-based-on, conv.template-drafting.r.the-reply-after-drafting, legal-template.start-describing.r.makes-one-draft-template, legal-template.describe-read-the-ask.r.not-a-template-ask]
 case: happy
 states: [legal-template.s.draft]
 given:
@@ -235,11 +259,11 @@ when: Grace opens New Template → Describe a template, types "A mutual NDA for 
 then:
   - a new chat opens with her words as its first message
   - the working steps read "Read what you asked for", "Looked through your templates · none of this kind", "Read 12 signed NDAs in the Repository", "Read 3 market samples", "Planned 11 sections"
-  - the plan message comes, its Leaving out naming the non-compete, then the cards; Who shares is not asked, since "mutual" answers it; there is no Basis card, and Stance is asked: "How balanced should it be?" with "Balanced, so the other side signs quickly" (Recommended) and "Protective of us"
+  - Clavia says in one line what it read (no NDA template of hers, 12 signed NDAs, 3 market samples) and posts no plan, then the count line, the basis lines and the cards; Who shares is not asked, since "mutual" answers it; there is no Basis card, and Stance is asked: "How balanced should it be?" with "Balanced, so the other side signs quickly" (Recommended) and "Protective of us"
   - Grace keeps Balanced, answers Governing law "England and Wales" and skips Confidentiality; the steps read "Drafted 11 sections", "Marked 6 fields to fill in"
-  - the reply reads "Drafted Mutual NDA: 11 sections and 6 fields." with governing law written in and the rest fields, and "Based on market standard."; then What I used (the 12 signed NDAs and the 3 market samples), Decided (governing law England and Wales; balanced), Left out (the non-compete) and Please check, each as conv.template-drafting.r.the-reply-after-drafting says; then "It is a draft. Tell me what to change, and publish it when it reads right."
-  - "Mutual NDA" is a Draft, v1, owned by Grace, shared with no one, open beside the chat
-  - read back: after Grace reloads the Templates list, "Mutual NDA" is at the top, Draft, v1, owner Grace, and its Activity reads "Grace created the template (described)"
+  - the reply opens "Your Mutual NDA Template is ready: 11 sections and 6 fields. It is a balanced mutual NDA for early partnership talks, under English law." with governing law written in and the rest fields, and "Based on market standard."; then Built from your answers (governing law England and Wales; balanced), Added beyond your answers ("Confidentiality period: a field — you skipped it", then each other section, with the 12 signed NDAs or the 3 market samples as its source), Left out (the non-compete) and Please check, each as conv.template-drafting.r.the-reply-after-drafting says; then "It is a draft. Tell me what to change, and publish it when it reads right."
+  - "Mutual NDA Template" is a Draft, v1, owned by Grace, shared with no one, open beside the chat; the name is its type and "Template" (conv.template-drafting.r.how-the-name-is-set)
+  - read back: after Grace reloads the Templates list, "Mutual NDA Template" is at the top, Draft, v1, owner Grace, and its Activity reads "Grace created the template (described)"
 proof: none
 ```
 
@@ -265,7 +289,7 @@ case: who-may
 states: [legal-template.s.draft]
 given:
   - Grace's New Chat is shared with Ravi as Contributor
-when: Grace asks there "make a template for a mutual NDA" and Clavia makes "Mutual NDA"
+when: Grace asks there "make a template for a mutual NDA" and Clavia makes "Mutual NDA Template"
 then:
   - Ravi sees the draft as an Editor from the start, and Clavia's reply names Ravi among those who can see the draft
   - read back: the template's Share dialog shows Grace first, then Ravi as Editor
@@ -274,16 +298,17 @@ proof: none
 
 ```example
 id: legal-template.start-describing.x.an-nda-and-a-dpa
-rules: [legal-template.start-describing.r.one-template-per-chat]
-case: bad-input
+rules: [legal-template.start-describing.r.several-templates-in-one-chat]
+case: happy path
 states: [legal-template.s.draft]
 given:
   - Grace is on the Create New Template page
-when: she sends "An NDA and a DPA for our new partner programme", and later in the same chat types "now make a supplier MSA"
+when: she sends "An NDA and a DPA for our new partner programme", and later in the same chat types "now make a supplier MSA", then "make the term two years" with the supplier MSA beside the chat
 then:
-  - Clavia makes the NDA and says "I'll make the NDA here. For the DPA, please start a new chat."
-  - to the second ask it makes nothing and says "For another template, please start a new chat."
-  - read back: the Templates list after a reload holds one new template from this chat, the NDA
+  - Clavia makes the NDA first, with its own research, questions, draft and reply; then it says "Next, the DPA." and makes the DPA the same way
+  - to "now make a supplier MSA" it makes a third template in the same chat; nobody is sent to a new chat
+  - "make the term two years" changes the supplier MSA, the one beside the chat, and neither the NDA nor the DPA
+  - read back: the Templates list after a reload holds three new Drafts from this chat, and Edit with Chat on any of them opens this chat
 proof: none
 ```
 
@@ -294,8 +319,8 @@ proof: none
 | legal-template.start-describing~legal-template.l.conversation | legal-template.l.conversation | keep | the chat the flow ran in is kept as it is, saved in History and titled after the template, and becomes the template's conversation | legal-template.start-describing.r.makes-one-draft-template | decided | see legal-template.r.the-chat-a-template-was-made-in-is-its-conversation |
 
 ## 5. People part way through
-None: no reach row names a part-way state of a template, and a new template has no Word session yet
-(legal-template.s.open-in-word starts only at legal-template.open-in-editor).
+None: no reach row names a part-way state of a template, and a template has none since 2026-12-03 (no
+Word session: dec.2026-12-03.templates-have-no-open-in-word).
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -321,11 +346,12 @@ None: no reach row names a part-way state of a template, and a new template has 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-template.start-describing.t.another-template | screen.bot-turn | I'll make the <first> here. For the <second>, please start a new chat. / For another template, please start a new chat. | only the first template is made in this chat; a later ask for another makes nothing | legal-template.start-describing.r.one-template-per-chat | yes |
-| legal-template.start-describing.t.drafted | screen.bot-turn | Drafted <name>: N sections and M fields. Liability cap (12 months of fees) and governing law (England and Wales) are written in; the rest are fields someone fills in. / What I used: … / Decided: … / Left out: … / Also added: … / Also taken out: … / Please check: … / It is a draft. Tell me what to change, and publish it when it reads right. | one Draft template at v1 is stored and opens beside the chat; the named positions are in its wording and the other blanks are fields; the lists say what was read, what was decided, what was left out, what was added or taken out since the plan (conv.template-drafting.r.the-draft-matches-the-plan) and what the check could not settle (conv.template-drafting.r.the-reply-after-drafting); nothing is published | legal-template.start-describing.r.the-reply-says-what-it-was-based-on | yes |
-| legal-template.start-describing.t.reply-variants | screen.bot-turn | The blanks are fields someone fills in. · Based on <name> vN. · Based on market standard. · Based on <name> vN, with market standard where it says nothing. · Based on standard drafting, no market sample read. | the line that says what the draft rests on: none written in, a company template's published wording, market standard (only when market samples were read in the run), standard drafting, or both | legal-template.start-describing.r.the-reply-says-what-it-was-based-on | yes |
-| legal-template.start-describing.t.taken-name | screen.bot-turn.artifact-card | <name> (2) | a described template whose name a Published template already has is made with the next free number, "(2)", "(3)" and on, the same in every flow | conv.template-drafting.r.a-taken-name-gets-a-number | yes |
-| legal-template.start-describing.t.counts-before-questions | screen.bot-turn | One question before I draft it. / Two questions before I draft it. Only the first is needed; skip the rest and they stay as fields. | the line above the first card: how many questions, and which must be answered, named rightly when more than one is needed | conv.template-drafting.r.says-how-many-questions-first | yes |
+| legal-template.start-describing.t.another-template | screen.bot-turn | I'll make the <first> here. For the <second>, please start a new chat. / For another template, please start a new chat. | removed on 2026-12-03 (dec.2026-12-03.several-templates-in-any-template-chat): never shown, since a Describe chat makes every template asked; as it stood before: only the first template was made in this chat, and a later ask for another made nothing | legal-template.start-describing.r.one-template-per-chat | n/a: removed |
+| legal-template.start-describing.t.next-template | screen.bot-turn | Next, the <second>. | the template before is drafted, and Clavia starts the next one the ask named, in the same chat | legal-template.start-describing.r.several-templates-in-one-chat | n/a: no code yet |
+| legal-template.start-describing.t.drafted | screen.bot-turn | Your <name> is ready: N sections and M fields. It is <what it is>. Liability cap (12 months of fees) and governing law (England and Wales) are written in; the rest are fields someone fills in. / Built from your answers: … / Added beyond your answers: … / Left out: … / Please check: … / It is a draft. Tell me what to change, and publish it when it reads right. | one Draft template at v1 is stored and opens beside the chat; the named positions are in its wording and the other blanks are fields; the lists say what was built from the answers, what was added beyond them with its source, what was left out and why (conv.template-drafting.r.the-draft-matches-the-plan) and what the check could not settle (conv.template-drafting.r.the-reply-after-drafting); nothing is published | legal-template.start-describing.r.the-reply-says-what-it-was-based-on | yes |
+| legal-template.start-describing.t.reply-variants | screen.bot-turn | The blanks are fields someone fills in. · Based on <name> vN. · Based on market standard. · Based on <name> vN, with market standard where it says nothing. · Based on standard drafting, no market sample read. | the line that says what the draft rests on: none written in, a company template's published wording, market standard (only when market samples were read in the run), standard drafting, or both; said in the reply's opening sentence, after what the template is (dec.2026-12-03.the-reply-has-four-lists) | legal-template.start-describing.r.the-reply-says-what-it-was-based-on | yes |
+| legal-template.start-describing.t.taken-name | screen.bot-turn.artifact-card | <name> (2) | a described template whose name another template already has, of any status (conv.template-drafting.r.what-counts-as-a-taken-name), is made with the next free number, "(2)", "(3)" and on, the same in every flow | conv.template-drafting.r.a-taken-name-gets-a-number | yes |
+| legal-template.start-describing.t.counts-before-questions | screen.bot-turn | One question before I draft it. / Two questions before I draft it. Only the first is needed; skip the rest and they stay as fields. / Four of six questions before I draft it. Two more come next. | the line above each round's card, said once in the turn before the basis lines: how many questions, and which must be answered, named rightly when more than one is needed | conv.template-drafting.r.says-how-many-questions-first | yes |
 | legal-template.start-describing.t.i-need-this-one | screen.bot-turn | I need this one before I can draft it. | typed "skip", "draft it" and the like skip only the questions that can be skipped; the needed one stays on the card | chat-turn.r.question-card-typed-skip-skips-only-skippable | yes |
 
 ## 8. Open questions

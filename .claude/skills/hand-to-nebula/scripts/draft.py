@@ -2,7 +2,7 @@
 
 Run:  python3 draft.py <slice-dir> --book <book-dir> [--force]
 
-It reads <slice-dir>/tasks.md and chg.md (if there), and the book, with the slice's proofs in <book>/proofs.md.
+It reads <slice-dir>/tasks.md and chg.md (if there), and the book, with the slice's proofs in <book>/data/proofs.json.
 It picks the UnifyApps Headless agent of each task from its entity, groups the tasks into one
 brief per agent call, puts the briefs in build order, and copies in every book row
 and proof each brief must quote, word for word.

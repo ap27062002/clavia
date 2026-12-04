@@ -106,6 +106,7 @@ None: no history rule names this action.
 ## 8. Where the screen says something else
 
 - screen.rename-playbook-dialog.rename shows: Another live playbook already has this name. (not built). What really happens: today no rename is refused for a taken name, so nothing is said (rule [obj-lb-playbook.rename.r.how-a-live-name-is-compared](../part-2-playbooks/obj-lb-playbook/rename.md)).
+- screen.playbook-artifact.name shows: Saving… while the rename writes, then the new name, with no Renamed. What really happens: the header's own write mark stands for a rename as it does for every other save of the playbook, so a second word for the rename alone would say the same thing twice on one control (dec.2026-12-02.the-playbooks-header-keeps-its-own-rename-way, dec.2026-11-02.who-may-see-and-change-a-playbook) (rule [obj-lb-playbook.rename.r.rename-writes-the-name](../part-2-playbooks/obj-lb-playbook/rename.md)).
 - screen.playbook-artifact.name shows: Couldn't rename this artifact. Try again.. What really happens: the word is artifact, while the dialog says playbook for the same failure (rule [obj-lb-playbook.rename.r.a-failed-rename-says-so](../part-2-playbooks/obj-lb-playbook/rename.md)).
 
 ## 9. Rules on other pages that decide part of this

@@ -77,6 +77,8 @@
 .sk-field input::placeholder, .sk-field textarea::placeholder { color: var(--sm-text-4); }
 
 .pb-dlg.sk-editor { display: flex; flex-direction: column; width: min(1040px, 100%); height: min(720px, calc(100dvh - 32px)); }
+/* the window's own box inside the dialog, the host of its Tab trap (LB-1408) */
+.sk-ed-trap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .sk-ed-h { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--sm-line); }
 .sk-ed-t { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; font-weight: 600; line-height: 24px; }
 .sk-ed-b { flex: 1; min-height: 0; display: flex; }

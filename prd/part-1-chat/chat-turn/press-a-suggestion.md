@@ -161,7 +161,7 @@ None: it acts in one person's own panel, and nobody else is part way through it.
 | chat-turn.press-a-suggestion.k.time | time | n/a: nothing turns on a date or a timer |
 | chat-turn.press-a-suggestion.k.empty-input | empty-input | q.chat-turn-every-reply-offers-follow-ups |
 | chat-turn.press-a-suggestion.k.deleted-link | deleted-link | q.chat-turn-a-typed-instruction-acts-on-which-output |
-| chat-turn.press-a-suggestion.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.press-a-suggestion.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.press-a-suggestion.k.input-while-busy | input-while-busy | chat-thread.ask.r.one-typed-message-at-a-time |
 
 ## 7. Screen text that must match

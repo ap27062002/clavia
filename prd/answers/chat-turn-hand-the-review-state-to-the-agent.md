@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 
 - **Who may:** Clavia (`actor.clavia`).
 - **Started from:** the action Build a deal review pack from a redline: issues table, deck, memo and email; the action Pull the issues out of a document into a table; the action Write a memo on a document, in the house format.
-- **Its own rules:** 2 (1 decided, 1 unknown).
+- **Its own rules:** 2 (2 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -40,7 +40,7 @@ chat-thread.build-a-deal-review-pack.r.a-pack-stays-as-it-was-built-and-says-not
 
 #### chat-turn.hand-the-review-state-to-the-agent.r.an-issues-list-or-a-memo-is-handed-its-review · An issues list and a memo on a document are handed their review, in the same way as a pack
 **When** an issues list is pulled from a document, or a memo is written on one, **the system shall** hand the Clavia agent the tracked changes of that document's review, each with its state, in the same way a pack is handed its redline's state, so every issue in the list or the memo traces to one change.
-- Status: unknown; open: q.chat-thread-which-playbook-a-summary-memo-or-list-uses, q.chat-turn-hand-the-review-state-a-memo-with-no-review.
+- Status: decided.
 - Example chat-turn.hand-the-review-state-to-the-agent.x.an-issues-list-is-handed-its-review: Given an NDA with no review yet, and the playbook it is checked against. When Ana asks "Pull the issues from this NDA into an issues list.". Then the job reviews the NDA and finds five issues, each a tracked change; the agent is handed those five changes, each with its state; read back: the table has five rows, and each row's redline card opens its own tracked change.
 
 ## 3. What happens to linked things
@@ -69,9 +69,9 @@ None: no history rule names this action.
 - **outside**: n/a, the state goes to the app's own agent and to nothing outside the app.
 - **read-cap**: n/a, it hands every change of one review, and no part of the state is left out.
 - **same-time**: [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat's box refuses a typed message while the reply runs, and says so (decided).
-- **server-check**: [q.chat-thread-a-job-checks-who-may-on-the-server](../part-1-chat/chat-thread/00-about.md). Open question: Each chat job runs for the person who pressed Send, and the PM's answer of 2026-11-18 is that the reads use "the signed-in person's own" permissions everywhere. Must the server check, on every call a job makes, that this person may write in the conversation and may open each thing the job reads, so a call made around the screen is refused too?
+- **server-check**: n/a, settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input.
 - **time**: n/a, it hands the state at the moment the job runs; nothing turns on a date or a timer.
-- **who-may**: [q.chat-thread-who-may-run-a-job](../part-1-chat/chat-thread/00-about.md). Open question: The PRD's user is "an in-house lawyer or legal ops lead", and the composer that starts every job is open to a requester as well as a lawyer (chat-thread.ask). Who may run the chat jobs — the redline, the pack, an edit, a summary, a memo, an issues list and a comparison?
+- **who-may**: [q.chat-thread-who-may-run-a-job](../part-1-chat/chat-thread/00-about.md). Answered question: The PRD's user is "an in-house lawyer or legal ops lead", and the composer that starts every job is open to a requester as well as a lawyer (chat-thread.ask). Who may run the chat jobs — the redline, the pack, an edit, a summary, a memo, an issues list and a comparison?
 
 ## 8. Where the screen says something else
 
@@ -84,10 +84,9 @@ None: no row on its page says the screen and the system disagree.
 
 ## 10. Open questions on the way
 
-- [q.chat-thread-a-job-checks-who-may-on-the-server](../part-1-chat/chat-thread/00-about.md) (one-way door, open): Each chat job runs for the person who pressed Send, and the PM's answer of 2026-11-18 is that the reads use "the signed-in person's own" permissions everywhere. Must the server check, on every call a job makes, that this person may write in the conversation and may open each thing the job reads, so a call made around the screen is refused too? If no answer: wait.
-- [q.chat-thread-who-may-run-a-job](../part-1-chat/chat-thread/00-about.md) (one-way door, open): The PRD's user is "an in-house lawyer or legal ops lead", and the composer that starts every job is open to a requester as well as a lawyer (chat-thread.ask). Who may run the chat jobs — the redline, the pack, an edit, a summary, a memo, an issues list and a comparison? If no answer: wait.
-- [q.chat-turn-hand-the-review-state-a-memo-with-no-review](../part-1-chat/chat-turn/hand-the-review-state-to-the-agent.md) (one-way door, open): A memo on a document carries a redline card (R-8.3), but the memo job may be sent a document with no review yet. The issues list reviews the document first; the memo has no such rule. Does the memo job review the document against a playbook first, as the issues list does, or does it only use a redline already in the conversation? (Left open by the book review, finding r3.03.) If no answer: wait.
+- [q.chat-thread-a-job-checks-who-may-on-the-server](../part-1-chat/chat-thread/00-about.md) (one-way door, answered): Each chat job runs for the person who pressed Send, and the PM's answer of 2026-11-18 is that the reads use "the signed-in person's own" permissions everywhere. Must the server check, on every call a job makes, that this person may write in the conversation and may open each thing the job reads, so a call made around the screen is refused too? If no answer: wait.
+- [q.chat-thread-who-may-run-a-job](../part-1-chat/chat-thread/00-about.md) (one-way door, answered): The PRD's user is "an in-house lawyer or legal ops lead", and the composer that starts every job is open to a requester as well as a lawyer (chat-thread.ask). Who may run the chat jobs — the redline, the pack, an edit, a summary, a memo, an issues list and a comparison? If no answer: wait.
+- [q.chat-turn-hand-the-review-state-a-memo-with-no-review](../part-1-chat/chat-turn/hand-the-review-state-to-the-agent.md) (one-way door, answered): A memo on a document carries a redline card (R-8.3), but the memo job may be sent a document with no review yet. The issues list reviews the document first; the memo has no such rule. Does the memo job review the document against a playbook first, as the issues list does, or does it only use a redline already in the conversation? (Left open by the book review, finding r3.03.) If no answer: wait.
 - [q.chat-thread-build-a-deal-review-pack-nothing-to-build-from](../part-1-chat/chat-thread/build-a-deal-review-pack.md) (two-way door, answered): In the shared Chat prototype asking for a pack, a deck, a table or a memo when the conversation has no review, or a review with no changes, builds nothing. Each says so in its own words and names what to run first: "There's nothing to build a pack from yet. Run a review or comparison first.", "There's nothing to present yet.", "There's nothing to put in a table yet." and "There's nothing to build from yet." Is that what happens? If no answer: it says there is nothing to build from and names the job to run first, as the shared Chat prototype does.
-- [q.chat-thread-which-playbook-a-summary-memo-or-list-uses](../part-1-chat/chat-thread/00-about.md) (two-way door, open): A summary ends with where the contract differs from the playbook, and a memo, an issues list and "Align the whole NDA with our playbook" in an edit all check against one. In the shared Chat prototype they use its one playbook without asking. The PM said on 2026-11-18 that Clavia never picks a playbook by itself and asks in the chat when the person has not named one. Her words are general, but the book carries them on the redline job only (chat-thread.redline-against-a-playbook.r.a-file-with-no-playbook-is-asked-about), and no card saved them for the other jobs. These jobs cannot be built without knowing which playbook they read, which is why this is main. What do they do? If no answer: they ask which playbook in the chat when none was named, as the redline job does.
 
 See also: [the chat-turn page](../part-1-chat/chat-turn/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

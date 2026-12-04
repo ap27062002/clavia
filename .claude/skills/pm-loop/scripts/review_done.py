@@ -1,7 +1,7 @@
 """`/pm-loop review-done` -- Stage 4 of pm-loop (SKILL.md). Tickets moved to Done this week,
 each with the book id it closed and whether the slice is done. The done rule is prove's, the
-same one `record_runs.py` and review-pack use: every agreed row of the slice in the book's
-`proofs.md` has `last run` = `pass <date> <evidence>`, the evidence is a file that exists or a
+same one `record_runs.py` uses: every agreed row of the slice in the book's
+`data/proofs.json` has `last run` (from runs.json) = `pass <date> <evidence>`, the evidence is a file that exists or a
 link, the date is on or after the slice's release, and no rule of the slice waits for a row. A script count decides, never an agent's summary.
 
     python3 review_done.py --tickets tickets.json --work <work> --book <book> [--root <repo root>]
@@ -40,7 +40,7 @@ prove = load_prove()
 
 
 def slice_rows(book, slice_dir):
-    """The slice's rows from the book's proofs page (prove's slice_proofs): the one reader of them."""
+    """The slice's rows from the book's proof rows (prove's slice_proofs): the one reader of them."""
     return prove.slice_proofs(prove.parse(os.path.abspath(book)), book, slice_dir)
 
 
@@ -51,7 +51,7 @@ def not_ready(found):
     if found["no_proof"]:
         return "rules with no agreed row: " + ", ".join(found["no_proof"])
     if not found["proofs"]:
-        return "no agreed row in the book's proofs.md for this slice"
+        return "no agreed row in the book's data/proofs.json for this slice"
     return ""
 
 

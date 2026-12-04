@@ -5,7 +5,7 @@
 // Book: legal-template.r.the-template-page-has-its-own-address, legal-template.r.a-deleted-templates-link-says-so,
 // legal-template.r.a-draft-you-may-not-see-says-ask-the-owner, legal-template.r.the-server-checks-every-action.
 import { useEffect } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import { useTemplateStore, type TemplateStore } from '@/clavia/data/templateStore'
 import type { ContractType, PlaceholderStyle, Template, TemplateBlock, TemplateField, TemplateStatus } from '@/clavia/data/templates'
 import { isTemplateError } from '@/clavia/templates/api/_shared'
@@ -234,19 +234,27 @@ const serverRow = (s: Pick<TemplateStore, 'templates'>, asked: string | undefine
 const refusal = (e: unknown) => (isTemplateError(e) && (e.code === 'not-found' || e.code === 'not-allowed') ? e.code : null)
 
 /**
- * Opens a template page: Read get by the address's key, the answer put where the page draws from. A refusal wins
- * over what the cache still holds, so a template deleted or taken away never opens from cache; its row goes from the
- * store too. A template the server does not know or cannot be asked about, but that the store alone holds, opens from
- * the store as before.
+ * The one Read get of a template, as this person: the page's read, and the template chat's header (LB-1993), which
+ * names a template only when this read of it answers (q.template-chat-header-name-for-unseen-template). One key, so
+ * the two share one call and one answer.
  */
-export function useTemplatePage(asked: string | undefined): PageRead {
-  const q = useQuery({
+export const templateReadQuery = (asked: string | undefined) =>
+  queryOptions({
     queryKey: [TEMPLATE_READS, 'get', asked],
     // `meta` is the provider's: passed on as the SDK's own query does (data/templateCall.ts)
     queryFn: ({ signal, meta }) => callTemplate<GetAnswer>(LEGAL_TEMPLATE_READ, { op: 'get', key: asked }, { signal, meta }),
     enabled: !!asked,
     retry: templateRetry,
   })
+
+/**
+ * Opens a template page: Read get by the address's key, the answer put where the page draws from. A refusal wins
+ * over what the cache still holds, so a template deleted or taken away never opens from cache; its row goes from the
+ * store too. A template the server does not know or cannot be asked about, but that the store alone holds, opens from
+ * the store as before.
+ */
+export function useTemplatePage(asked: string | undefined): PageRead {
+  const q = useQuery(templateReadQuery(asked))
   const data = q.data
   const refused = q.isError ? refusal(q.error) : null
   useEffect(() => {

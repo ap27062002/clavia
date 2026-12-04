@@ -25,29 +25,35 @@ old_ids: [legal-template.edit-with-chat.r.an-editors-ask-lands-as-suggestions ->
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Since chg.2026-11-29.split-edit-with-chat, where Clavia's change lands (the template beside the chat, a new version, both edit modes, the steps a small change shows, a person with the file open in Word, an archived template that takes none, and the owner and share list it leaves alone) is an action of its own, run by legal-template.start-editing-with-chat; it holds what the run writes.
+Since chg.2026-11-29.split-edit-with-chat, where Clavia's change lands (the template beside the chat, a new version, the steps a small change shows, an archived template that takes none, and the owner and share list it leaves alone; the two Word rules were removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word) is an action of its own, run by legal-template.start-editing-with-chat; it holds what the run writes.
 
 ## 2. Rules
 
 ### Where Clavia's change lands
 
 #### legal-template.edit-with-chat-land-the-change.r.changes-go-to-the-template-beside-the-chat · Changes go to the template open beside the chat
-**When** a conversation is the conversation of several templates (one Upload or Extract chat made them), **the system shall** make every change asked there to the template open beside the chat, never to another of them, whichever was made last.
+**When** a conversation is the conversation of several templates (any chat that made more than one: Describe, Rework, Upload or Extract), **the system shall** make every change asked there to the template open beside the chat, never to another of them, whichever was made last; **if** no template is open beside the chat, **then the system shall** ask on one question card "Which template should I change?", one option per template the chat made, newest first, and Something else, and change nothing until it is answered.
 
 ```rule
 id: legal-template.edit-with-chat-land-the-change.r.changes-go-to-the-template-beside-the-chat
-ears: event
+ears: complex
 uses: [legal-template.f.conversation, legal-template.l.conversation]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.several-templates-in-any-template-chat
 questions: []
-examples: [legal-template.edit-with-chat-land-the-change.x.the-order-form-is-beside-the-chat]
+examples: [legal-template.edit-with-chat-land-the-change.x.the-order-form-is-beside-the-chat, legal-template.edit-with-chat-land-the-change.x.nothing-is-beside-the-nda-and-dpa-chat]
 sources:
   - pm:request-2026-11-26-templates.md "and Clavia's changes go to the template open beside the chat. (Fixes the design, which changed the last template made.)"
   - pm:request-2026-11-26-templates.md "When that chat made several templates, it opens with this template beside it, and changes go to it."
+  - pm:request-2026-12-03-templates-no-open-in-word-and-several-templates-per-chat.md "Multiple templates possible in any chat, even in describe and rework"
+  - pm:request-2026-12-03-templates-no-open-in-word-and-several-templates-per-chat.md "Yes need to change"
 ```
+
+Until 2026-12-03 this was stated for one Upload or Extract chat only, as only those made several templates.
+Hitansh Chandra let any template chat make several (dec.2026-12-03.several-templates-in-any-template-chat), and agreed that a change goes to the template
+open beside the chat, with a question when none is.
 
 #### legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change · The template beside the chat shows the change, saved as a new version
 **When** Clavia has made a change, **the system shall** save it as a new version marked as made by Clavia, not in use (legal-template-version.r.each-clavia-change-saves-a-version), bring the template beside the chat back to its latest draft (if an older version was on show), highlight the place that changed and scroll it into view.
@@ -135,8 +141,8 @@ q.legal-template-the-ending-of-an-editors-reply chose that line for it. Since an
 lands as suggestions, that line ended on 27 Nov under dec.2026-11-27.editors-edit-the-draft-directly; the
 B4.2 next step still holds.
 
-#### legal-template.edit-with-chat-land-the-change.r.works-in-both-edit-modes · Edit with Chat works in both edit modes; in Word mode it is Clavia's only way to change the content
-**When** the template's owner, a Legal Admin or an Editor asks for a change in the template's conversation, **the system shall** make it whichever edit mode the company has set; **while** that mode is Word (legal-template.c.wording-is-edited-in-word), where the content is read only in Clavia (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia), it shall still make content changes asked there, the wording, fields and placeholders included (a field in Clavia comes through the chat, not the template's own controls), and sync them live into a Word file someone has open (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word).
+#### legal-template.edit-with-chat-land-the-change.r.works-in-both-edit-modes · (removed) Edit with Chat works in both edit modes; in Word mode it is Clavia's only way to change the content
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: there are no edit modes; a template is changed in Clavia, by hand or by asking Clavia in its chat (legal-template.r.wording-changes-in-clavia-only). As it was: **When** the template's owner, a Legal Admin or an Editor asks for a change in the template's conversation, **the system shall** make it whichever edit mode the company has set; **while** that mode is Word (legal-template.c.wording-is-edited-in-word), where the content is read only in Clavia (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia), it shall still make content changes asked there, the wording, fields and placeholders included (a field in Clavia comes through the chat, not the template's own controls), and sync them live into a Word file someone has open (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word).
 
 ```rule
 id: legal-template.edit-with-chat-land-the-change.r.works-in-both-edit-modes
@@ -144,8 +150,8 @@ ears: complex
 uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-change, legal-template.f.blocks, legal-template.f.field-list]
 cases: []
 states: []
-status: decided
-decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.edit-with-chat-land-the-change.x.matt-adds-a-field-in-word-mode]
 sources:
@@ -194,8 +200,8 @@ sources:
 
 ### People changing the template while Clavia works
 
-#### legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word · Clavia changes the draft at once, with live sync into an open Word file
-**While** someone has the template open in Word (legal-template.s.open-in-word), **when** Clavia is to change its draft, **the system shall** make the change at once, sync it into the open Word file, and have the chat say it is done; a paragraph the person is changing in Word at that moment keeps their words (conv.template-drafting.r.a-persons-words-win-in-the-same-paragraph, B1.6). This replaces the earlier answer that Clavia waits until Word is closed.
+#### legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word · (removed) Clavia changes the draft at once, with live sync into an open Word file
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: nobody opens a template in Word, so Clavia never changes a draft someone has open there. As it was: **While** someone has the template open in Word (legal-template.s.open-in-word), **when** Clavia is to change its draft, **the system shall** make the change at once, sync it into the open Word file, and have the chat say it is done; a paragraph the person is changing in Word at that moment keeps their words (conv.template-drafting.r.a-persons-words-win-in-the-same-paragraph, B1.6). This replaces the earlier answer that Clavia waits until Word is closed.
 
 ```rule
 id: legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word
@@ -204,8 +210,8 @@ uses: [legal-template.f.editor-file, legal-template.f.blocks]
 cases: [in-progress]
 states: [legal-template.s.open-in-word]
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: [q.legal-template-clavia-changes-the-draft-while-open-in-word, q.legal-template-what-the-chat-shows-while-clavia-waits-for-word]
 examples: [legal-template.edit-with-chat-land-the-change.x.roger-is-in-word-while-grace-asks, legal-template.edit-with-chat-land-the-change.x.matt-adds-a-field-in-word-mode]
 sources:
@@ -289,6 +295,21 @@ proof: none
 ```
 
 ```example
+id: legal-template.edit-with-chat-land-the-change.x.nothing-is-beside-the-nda-and-dpa-chat
+rules: [legal-template.edit-with-chat-land-the-change.r.changes-go-to-the-template-beside-the-chat]
+case: happy
+states: [legal-template.s.draft]
+given:
+  - one Describe chat of Grace's made "Mutual NDA" and then "DPA (EU)"; she has closed the template beside the chat
+when: Grace types "make the term two years"
+then:
+  - nothing changes yet; a question card asks "Which template should I change?" with DPA (EU), Mutual NDA and Something else, in that order
+  - she picks Mutual NDA: its term becomes two years, it opens beside the chat, and DPA (EU) is not changed
+  - read back: Grace reloads both templates; Mutual NDA's draft reads two years, DPA (EU)'s draft is as it was
+proof: none
+```
+
+```example
 id: legal-template.edit-with-chat-land-the-change.x.matt-asks-to-shorten-the-indemnity
 rules: [legal-template.edit-with-chat-land-the-change.r.an-editors-ask-changes-the-draft, legal-template.edit-with-chat-change-wording-and-fields.r.ask-reword-a-clause, legal-template.edit-with-chat-land-the-change.r.the-ending-of-an-editors-reply]
 case: happy
@@ -299,7 +320,7 @@ when: Matt types "shorten the indemnity"
 then:
   - Clavia shortens the indemnity in the draft at once; nothing waits as a suggestion, and Clavia saves v5, marked as made by Clavia, not in use (legal-template-version.r.an-editors-ask-of-clavia-saves-a-version)
   - the reply reads "Changed Indemnity: …" and ends "Saved in the draft, not yet published.", since a reword is a B10.3 shape
-  - read back: Roger, reopening Customer MSA, reads the shorter indemnity in the draft with no suggestion on it, and its Versions list ends at v5, made by Clavia, with v4 still in use
+  - read back: Roger, reopening Customer MSA, reads the shorter indemnity in the draft with no suggestion on it, and its Versions list ends at v5, made by Clavia, and Intake still drafts from v4
 proof: none
 ```
 
@@ -360,7 +381,7 @@ Field, detail and suggestion changes are their own actions, each with its own ri
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.edit-with-chat-land-the-change~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | someone has the template open in Word when Clavia changes its draft: the change is made at once and syncs into their open Word file, and a paragraph they are changing at that moment keeps their words | legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word | decided | see legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word |
+| legal-template.edit-with-chat-land-the-change~legal-template.s.open-in-word | legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so Clavia never meets a Word session | nothing: since 2026-12-03 no template is opened in Word | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) | decided | see legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -383,6 +404,7 @@ Field, detail and suggestion changes are their own actions, each with its own ri
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template.edit-with-chat-land-the-change.t.saved-in-the-draft | screen.bot-turn | Saved in the draft, not yet published. | the change is in the draft and saved as a new version marked as made by Clavia, not in use; Intake keeps using the published version until Publish | legal-template.edit-with-chat-land-the-change.r.each-change-is-saved-in-the-draft | yes |
+| legal-template.edit-with-chat-land-the-change.t.which-template | screen.question-card.option | Which template should I change? | asked only when the chat made more than one template and none is open beside it: one option per template the chat made, newest first, and Something else; nothing changes until it is answered | legal-template.edit-with-chat-land-the-change.r.changes-go-to-the-template-beside-the-chat | n/a: no code yet |
 | legal-template.edit-with-chat-land-the-change.t.archived-box | screen.composer.box | This template is archived. Restore it to a draft to change it. | nothing can be sent; Restore in the template's menu (screen.template-page.restore) brings it back as a draft, for its owner or a Legal Admin | legal-template.edit-with-chat-land-the-change.r.an-archived-template-takes-no-change | yes |
 
 ## 8. Open questions

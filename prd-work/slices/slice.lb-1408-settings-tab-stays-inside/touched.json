@@ -1,0 +1,30 @@
+{
+ "slice": "slice.lb-1408-settings-tab-stays-inside",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-03T13:01:46Z",
+ "seeds": [
+  "screen.settings.k.keyboard",
+  "screen.settings.general-company-name"
+ ],
+ "rows": [
+  {
+   "id": "screen.settings.general-company-name",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.k.keyboard",
+   "kind": "screen-case",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

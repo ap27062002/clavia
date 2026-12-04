@@ -4,7 +4,7 @@ kind: thing
 title: Watched folder
 part: part-10-review-tables
 features: [feat.review-table-documents]
-stored_as: planned, one row per folder a table took documents from (q.legal-review-table-store)
+stored_as: planned, legal_review_watched_folder, one row per folder a table took documents from (dec.2026-12-03.review-tables-are-stored-as-their-own-objects)
 parent: none
 held_by: []
 runs: no
@@ -30,7 +30,7 @@ hand-picked files, uploads (an uploaded folder too) and Repository documents nev
 There is no list of watched folders to show or manage and no Stop watching: a folder is watched until
 its table is archived or deleted. Its one action is the folder watcher's notice of a change
 (legal-review-watched-folder.notice-changes, started by actor.folder-watcher); how changes are noticed
-is q.legal-review-watched-folder-how-noticed on that page. **Nothing of it is built**: its rules come
+is legal-review-watched-folder.notice-changes.r.how-changes-are-noticed on that page. **Nothing of it is built**: its rules come
 from the request, and its action page is `ours: no-code-yet`.
 
 ## 2. Fields

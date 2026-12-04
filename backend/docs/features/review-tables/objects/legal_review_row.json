@@ -1,0 +1,577 @@
+{
+  "id": "legal_review_row",
+  "name": "Legal Review Row",
+  "version": 0,
+  "definition": {
+    "columnCounts": 18,
+    "createdTime": 1796289548689,
+    "deleted": false,
+    "description": "One document (row) of a Clavia review table (legal-review-row). cs = colId -> one-letter cell state; cm = colId -> open comment count.",
+    "id": "legal_review_row",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "tableId",
+          "position",
+          "name",
+          "fileKind",
+          "source",
+          "file",
+          "repositoryDocumentId",
+          "watchedFolderId",
+          "folderItemId",
+          "fileVersion",
+          "noLongerInFolder",
+          "noLongerInRepository",
+          "unreadable",
+          "assigneeId",
+          "deleted",
+          "cs",
+          "cm",
+          "updatedAt"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "type": "string",
+            "title": "Table",
+            "help": "book: legal-review-row.f.table (legal_review_table id)"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position",
+            "help": "book: legal-review-row.f.position (append-only from table.nextPosition)",
+            "sortable": true
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "help": "book: legal-review-row.f.name",
+            "sortable": true,
+            "searchable": true,
+            "nameField": true
+          },
+          "fileKind": {
+            "type": "string",
+            "format": "single-select",
+            "title": "File kind",
+            "oneOf": [
+              {
+                "const": "pdf",
+                "title": "Pdf"
+              },
+              {
+                "const": "doc",
+                "title": "Doc"
+              },
+              {
+                "const": "docx",
+                "title": "Docx"
+              }
+            ],
+            "help": "book: legal-review-row.f.file-kind"
+          },
+          "source": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Source",
+            "oneOf": [
+              {
+                "const": "upload",
+                "title": "Upload"
+              },
+              {
+                "const": "repository",
+                "title": "Repository"
+              },
+              {
+                "const": "sharepoint",
+                "title": "Sharepoint"
+              },
+              {
+                "const": "google-drive",
+                "title": "Google drive"
+              },
+              {
+                "const": "onedrive",
+                "title": "Onedrive"
+              },
+              {
+                "const": "dropbox",
+                "title": "Dropbox"
+              }
+            ],
+            "help": "book: legal-review-row.f.source"
+          },
+          "file": {
+            "type": "string",
+            "title": "File",
+            "help": "book: legal-review-row.f.file (the table's own copy; store is q.legal-review-row-file-store)"
+          },
+          "repositoryDocumentId": {
+            "type": "string",
+            "title": "Repository document",
+            "help": "book: legal-review-row.f.repository-document"
+          },
+          "watchedFolderId": {
+            "type": "string",
+            "title": "Watched folder",
+            "help": "book: legal-review-row.f.watched-folder (legal_review_watched_folder id)"
+          },
+          "folderItemId": {
+            "type": "string",
+            "title": "Folder item",
+            "help": "book: legal-review-row.f.folder-item (provider file id)"
+          },
+          "fileVersion": {
+            "type": "string",
+            "title": "File version",
+            "help": "book: legal-review-row.f.file-version (provider version mark)"
+          },
+          "noLongerInFolder": {
+            "type": "boolean",
+            "title": "No longer in the folder",
+            "help": "book: legal-review-row.f.no-longer-in-the-folder"
+          },
+          "noLongerInRepository": {
+            "type": "boolean",
+            "title": "No longer in the Repository",
+            "help": "book: legal-review-row.l.repository-document ripple (row stays, marked No longer in the Repository)"
+          },
+          "unreadable": {
+            "type": "boolean",
+            "title": "Unreadable",
+            "help": "book: legal-review-row.f.unreadable"
+          },
+          "assigneeId": {
+            "type": "string",
+            "title": "Assigned to",
+            "help": "book: legal-review-row.f.assignee (user id)"
+          },
+          "deleted": {
+            "type": "boolean",
+            "title": "Deleted",
+            "help": "design: true while a removed row waits out its 10 s Undo, then purged"
+          },
+          "cs": {
+            "type": "object",
+            "title": "Cell states",
+            "help": "design: colId -> one letter (G A N V F W n x !); absent = Not run. Write by path properties.cs.<colId> with bulk upsert"
+          },
+          "cm": {
+            "type": "object",
+            "title": "Comment counts",
+            "help": "design: colId -> open comment thread count"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated at",
+            "help": "design: last write",
+            "sortable": true
+          }
+        },
+        "required": [
+          "tableId",
+          "position",
+          "name",
+          "fileKind",
+          "source"
+        ]
+      }
+    },
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1796289550498,
+    "lcName": "legal review row",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.tableId",
+              "type": 1
+            },
+            {
+              "field": "properties.position",
+              "type": 1
+            }
+          ],
+          "name": "table_position",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.tableId",
+              "type": 1
+            },
+            {
+              "field": "properties.assigneeId",
+              "type": 1
+            }
+          ],
+          "name": "table_assignee",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.watchedFolderId",
+              "type": 1
+            },
+            {
+              "field": "properties.folderItemId",
+              "type": 1
+            }
+          ],
+          "name": "folder_item",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.repositoryDocumentId",
+              "type": 1
+            }
+          ],
+          "name": "repo_doc",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "updatedAt"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "tableId",
+        "position",
+        "name",
+        "fileKind",
+        "source",
+        "file",
+        "repositoryDocumentId",
+        "watchedFolderId",
+        "folderItemId",
+        "fileVersion",
+        "noLongerInFolder",
+        "noLongerInRepository",
+        "unreadable",
+        "assigneeId",
+        "deleted",
+        "cs",
+        "cm",
+        "updatedAt"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "name",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "",
+      "referenceKeys": [],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "name",
+        "name"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1796289550498,
+    "name": "Legal Review Row",
+    "ownerUserId": 19752,
+    "packaged": false,
+    "pluralName": "Legal Review Rows",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "type": "string",
+            "title": "Table",
+            "help": "book: legal-review-row.f.table (legal_review_table id)"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position",
+            "help": "book: legal-review-row.f.position (append-only from table.nextPosition)",
+            "sortable": true
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "help": "book: legal-review-row.f.name",
+            "sortable": true,
+            "searchable": true,
+            "nameField": true
+          },
+          "fileKind": {
+            "type": "string",
+            "format": "single-select",
+            "title": "File kind",
+            "oneOf": [
+              {
+                "const": "pdf",
+                "title": "Pdf"
+              },
+              {
+                "const": "doc",
+                "title": "Doc"
+              },
+              {
+                "const": "docx",
+                "title": "Docx"
+              }
+            ],
+            "help": "book: legal-review-row.f.file-kind"
+          },
+          "source": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Source",
+            "oneOf": [
+              {
+                "const": "upload",
+                "title": "Upload"
+              },
+              {
+                "const": "repository",
+                "title": "Repository"
+              },
+              {
+                "const": "sharepoint",
+                "title": "Sharepoint"
+              },
+              {
+                "const": "google-drive",
+                "title": "Google drive"
+              },
+              {
+                "const": "onedrive",
+                "title": "Onedrive"
+              },
+              {
+                "const": "dropbox",
+                "title": "Dropbox"
+              }
+            ],
+            "help": "book: legal-review-row.f.source"
+          },
+          "file": {
+            "type": "string",
+            "title": "File",
+            "help": "book: legal-review-row.f.file (the table's own copy; store is q.legal-review-row-file-store)"
+          },
+          "repositoryDocumentId": {
+            "type": "string",
+            "title": "Repository document",
+            "help": "book: legal-review-row.f.repository-document"
+          },
+          "watchedFolderId": {
+            "type": "string",
+            "title": "Watched folder",
+            "help": "book: legal-review-row.f.watched-folder (legal_review_watched_folder id)"
+          },
+          "folderItemId": {
+            "type": "string",
+            "title": "Folder item",
+            "help": "book: legal-review-row.f.folder-item (provider file id)"
+          },
+          "fileVersion": {
+            "type": "string",
+            "title": "File version",
+            "help": "book: legal-review-row.f.file-version (provider version mark)"
+          },
+          "noLongerInFolder": {
+            "type": "boolean",
+            "title": "No longer in the folder",
+            "help": "book: legal-review-row.f.no-longer-in-the-folder"
+          },
+          "noLongerInRepository": {
+            "type": "boolean",
+            "title": "No longer in the Repository",
+            "help": "book: legal-review-row.l.repository-document ripple (row stays, marked No longer in the Repository)"
+          },
+          "unreadable": {
+            "type": "boolean",
+            "title": "Unreadable",
+            "help": "book: legal-review-row.f.unreadable"
+          },
+          "assigneeId": {
+            "type": "string",
+            "title": "Assigned to",
+            "help": "book: legal-review-row.f.assignee (user id)"
+          },
+          "deleted": {
+            "type": "boolean",
+            "title": "Deleted",
+            "help": "design: true while a removed row waits out its 10 s Undo, then purged"
+          },
+          "cs": {
+            "type": "object",
+            "title": "Cell states",
+            "help": "design: colId -> one letter (G A N V F W n x !); absent = Not run. Write by path properties.cs.<colId> with bulk upsert"
+          },
+          "cm": {
+            "type": "object",
+            "title": "Comment counts",
+            "help": "design: colId -> open comment thread count"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated at",
+            "help": "design: last write",
+            "sortable": true
+          }
+        },
+        "required": [
+          "tableId",
+          "position",
+          "name",
+          "fileKind",
+          "source"
+        ]
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "review-tables",
+      "UnifyApps Headless"
+    ],
+    "version": 0
+  },
+  "indexes": [
+    {
+      "name": "table_position",
+      "fields": [
+        {
+          "field": "tableId",
+          "direction": "asc"
+        },
+        {
+          "field": "position",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "table_assignee",
+      "fields": [
+        {
+          "field": "tableId",
+          "direction": "asc"
+        },
+        {
+          "field": "assigneeId",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "folder_item",
+      "fields": [
+        {
+          "field": "watchedFolderId",
+          "direction": "asc"
+        },
+        {
+          "field": "folderItemId",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "repo_doc",
+      "fields": [
+        {
+          "field": "repositoryDocumentId",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    }
+  ],
+  "settings": {
+    "details": {
+      "name": "Legal Review Row",
+      "pluralName": "Legal Review Rows",
+      "description": "One document (row) of a Clavia review table (legal-review-row). cs = colId -> one-letter cell state; cm = colId -> open comment count.",
+      "tags": [
+        "legal",
+        "review-tables",
+        "UnifyApps Headless"
+      ]
+    },
+    "data": {
+      "store": "MONGO"
+    },
+    "logging": {
+      "auditable": false,
+      "captureActivity": false,
+      "captureReporting": false,
+      "supportsWebhook": false,
+      "supportsDistinctValues": false
+    },
+    "access": {
+      "external": false,
+      "skipPermissionsFilter": false
+    },
+    "versioning": {
+      "versioningEnabled": false,
+      "deployable": false
+    }
+  }
+}

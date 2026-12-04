@@ -1,0 +1,34 @@
+{
+ "slice": "slice.lb-2019-template-card-in-the-reply",
+ "rules": [
+  "conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside",
+  "screen.bot-turn.artifact-card",
+  "kind.chat-artifact.template"
+ ],
+ "reach": [
+  {
+   "kind": "row",
+   "what": "conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "kind.chat-artifact.template",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "screen.bot-turn.artifact-card",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/clavia/templates/chat/TemplateServerThread.tsx",
+   "why": "if (madeKey) onMade(madeKey)",
+   "from": "code"
+  }
+ ]
+}

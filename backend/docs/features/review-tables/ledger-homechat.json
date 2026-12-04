@@ -1,0 +1,68 @@
+[
+ {
+  "kind": "automation",
+  "slug": "homechat",
+  "name": "LB | Review Table Home Suggest",
+  "id": "6b11ade311d71a1b67f613ce",
+  "version": 0,
+  "deployedVersion": 1,
+  "definitionVersion": 0,
+  "linkedToSolution": true,
+  "solution": "e_6af4bf612d067e7ff85c719f",
+  "linkRecord": "e_6b11ae040b6290789578f804",
+  "file": "automations/review-table-home-suggest.ts",
+  "book": ["legal-review-chat.home-small-talk.r.the-counterparty-suggestion-is-one-they-may-open"],
+  "what": "read-only tool for the Home greeting's third suggestion: {success, counterparty, documentName, documentType, documentId} of the newest Repository document the caller may open that names a counterparty; counterparty '' when none; NOT_ALLOWED for a Non-legal caller. Not attached to any agent (the draft skill names it).",
+  "tests": [
+   {"case": "Legal Senior", "input": {"testAsUserId": "531506"}, "result": "success, Harrow Vendor Services Inc", "runId": "6b11ade752d0f03f29b576a0"},
+   {"case": "Legal Admin sees every document", "input": {"testAsUserId": "520375"}, "result": "success, Lumen Analytics Ltd", "runId": "6b11ade952d0f03f29b576bf"},
+   {"case": "not Legal (builder 19752)", "input": {}, "result": "NOT_ALLOWED: Only the legal team can use Review Tables.", "runId": "6b11adea11d71a1b67f63baa"},
+   {"case": "another Legal person (general access everyone)", "input": {"testAsUserId": "525105"}, "result": "success, Grantham Retail Holdings PLC", "runId": "6b11adec52d0f03f29b57709"},
+   {"case": "unknown user id", "input": {"testAsUserId": "999999"}, "result": "NOT_ALLOWED", "runId": "6b11adf052d0f03f29b5777c"},
+   {"case": "bad test user id", "input": {"testAsUserId": "not-a-number"}, "result": "NOT_ALLOWED", "runId": "6b11adf152d0f03f29b57793"}
+  ],
+  "untested": "the empty branch (a Legal person who may open no document): every QA Legal person sees general-access documents"
+ },
+ {
+  "kind": "skill",
+  "slug": "homechat",
+  "name": "review-tables-home",
+  "id": "e_6b11ae360b6290789578f9cb",
+  "version": 0,
+  "deployedVersion": null,
+  "linkedToSolution": true,
+  "linkRecord": "e_6b11ae390b6290789578f9d1",
+  "note": "DRAFT agent skill, attached to NO agent (never to clavia_agent, by rule). Its last section says what attaching would change.",
+  "source": "backend/docs/features/review-tables/agent/skill-review-tables-home.md",
+  "tests": []
+ },
+ {
+  "kind": "reused",
+  "slug": "homechat",
+  "items": [
+   {"name": "LB | Review Table Start", "id": "6b11a13e52d0f03f2988db8a", "use": "Home search (mode find) and the columns a request or a card suggestion needs (mode columns)", "probes": [
+    {"case": "row 8 words: review the Orion Logistics contracts", "result": "success, every visible document (no counterparty matched): the app tells row 8 from it", "runId": "6b11ab8952d0f03f29b4f5e8"},
+    {"case": "all our contracts", "result": "success, all visible", "runId": "6b11ab8b52d0f03f29b4f5fc"},
+    {"case": "Which MSAs renew in the next 90 days?", "result": "success, 0 found on QA, title MSAs renewing in the next 90 days, renewal columns", "runId": "6b11ab8c52d0f03f29b4f65c"}
+   ]},
+   {"name": "LB | Review Table Create", "id": "6b1163eeb0aff84c019d3bc0", "use": "the table, with chatId = the Home review chat id (rvh-...)"},
+   {"name": "LB | Review Table List", "use": "the 30-second look-again after a lost Create answer (rows[].chatId)"},
+   {"name": "Add Documents / Add Columns / Remove Column", "use": "rows, first columns (read at once), Undo"}
+  ]
+ },
+ {
+  "kind": "browserCheck",
+  "slug": "homechat",
+  "date": "2026-12-03",
+  "where": "localhost:5990 ?sample=1 as the QA test user (Legal); script /tmp/lbrt2/homechat/check.mjs, result /tmp/lbrt2/homechat/result.json",
+  "shots": [
+   "/tmp/lbrt2/homechat/shots/1-search-card.png",
+   "/tmp/lbrt2/homechat/shots/2-table-beside.png",
+   "/tmp/lbrt2/homechat/shots/3-sent-first-columns-card.png",
+   "/tmp/lbrt2/homechat/shots/4-after-pick.png",
+   "/tmp/lbrt2/homechat/shots/5-after-skip.png",
+   "/tmp/lbrt2/homechat/shots/6-row10-plus.png",
+   "/tmp/lbrt2/homechat/shots/7-row8.png"
+  ]
+ }
+]

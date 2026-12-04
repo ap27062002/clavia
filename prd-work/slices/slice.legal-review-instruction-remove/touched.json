@@ -1,0 +1,354 @@
+{
+ "slice": "slice.legal-review-instruction-remove",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-04T00:09:38Z",
+ "seeds": [
+  "legal-review-instruction.remove",
+  "legal-review-instruction.remove.r.answers-already-in-the-table-dont-change",
+  "legal-review-instruction.remove.r.an-instruction-it-cannot-find",
+  "legal-review-instruction.remove.t.removed",
+  "legal-review-instruction.remove.t.couldnt-find"
+ ],
+ "rows": [
+  {
+   "id": "conv.review-reading.r.every-reading-follows-the-tables-instructions",
+   "kind": "rule",
+   "page": "conventions/review-reading.md",
+   "why": [
+    "named by legal-review-instruction.remove.r.answers-already-in-the-table-dont-change"
+   ]
+  },
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-instruction.remove.r.answers-already-in-the-table-dont-change",
+    "named by legal-review-instruction.remove.r.an-instruction-it-cannot-find"
+   ]
+  },
+  {
+   "id": "kind.review-chat-change.instructions",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-chat-change.md",
+   "why": [
+    "kind calls legal-review-instruction.remove"
+   ]
+  },
+  {
+   "id": "kind.review-table-message.instruction",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-table-message.md",
+   "why": [
+    "kind calls legal-review-instruction.remove"
+   ]
+  },
+  {
+   "id": "legal-review-chat.list-instructions",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-chat/list-instructions.md",
+   "why": [
+    "named by legal-review-instruction.remove.r.an-instruction-it-cannot-find"
+   ]
+  },
+  {
+   "id": "legal-review-instruction",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-instruction/00-about.md",
+   "why": [
+    "thing of a seed",
+    "thing of legal-review-instruction.remove.r.answers-already-in-the-table-dont-change",
+    "thing of legal-review-instruction.remove.r.an-instruction-it-cannot-find",
+    "thing of legal-review-instruction.remove.t.removed",
+    "thing of legal-review-instruction.remove.t.couldnt-find"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.change.k.changed-while-open",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/change.md",
+   "why": [
+    "names legal-review-instruction.remove.r.answers-already-in-the-table-dont-change"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.f.number",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-instruction/00-about.md",
+   "why": [
+    "named by legal-review-instruction.remove.r.answers-already-in-the-table-dont-change",
+    "named by legal-review-instruction.remove.r.an-instruction-it-cannot-find"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.f.rule",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-instruction/00-about.md",
+   "why": [
+    "named by legal-review-instruction.remove.r.answers-already-in-the-table-dont-change"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.history.none",
+   "kind": "history",
+   "page": "part-10-review-tables/legal-review-instruction/00-about.md",
+   "why": [
+    "history rule of legal-review-instruction"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.keep.with-its-table",
+   "kind": "keep",
+   "page": "part-10-review-tables/legal-review-instruction/00-about.md",
+   "why": [
+    "keep rule of legal-review-instruction"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.l.made-by",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-instruction/00-about.md",
+   "why": [
+    "row of legal-review-instruction"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.l.table",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-instruction/00-about.md",
+   "why": [
+    "row of legal-review-instruction"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "seed",
+    "seed action",
+    "action of legal-review-instruction.remove.r.answers-already-in-the-table-dont-change",
+    "action of legal-review-instruction.remove.r.an-instruction-it-cannot-find",
+    "action of legal-review-instruction.remove.t.removed",
+    "action of legal-review-instruction.remove.t.couldnt-find"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.bad-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove",
+    "names legal-review-instruction.remove.r.an-instruction-it-cannot-find"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.changed-while-open",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove",
+    "names legal-review-instruction.remove.r.answers-already-in-the-table-dont-change"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.confirm-first",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove",
+    "names legal-review-instruction.remove.r.answers-already-in-the-table-dont-change"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.copy",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.deleted-link",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove",
+    "names legal-review-instruction.remove.r.an-instruction-it-cannot-find"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.empty-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.input-while-busy",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.locked",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.outside",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.read-cap",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.r.an-instruction-it-cannot-find",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.r.answers-already-in-the-table-dont-change",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.t.couldnt-find",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove",
+    "named by legal-review-instruction.remove.r.an-instruction-it-cannot-find",
+    "names legal-review-instruction.remove.r.an-instruction-it-cannot-find",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.t.removed",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "row of legal-review-instruction.remove",
+    "named by legal-review-instruction.remove.r.answers-already-in-the-table-dont-change",
+    "names legal-review-instruction.remove.r.answers-already-in-the-table-dont-change",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.x.grace-removes-the-date-rule",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "named by legal-review-instruction.remove.r.answers-already-in-the-table-dont-change",
+    "named by legal-review-instruction.remove.r.an-instruction-it-cannot-find"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.remove.x.no-such-rule",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-instruction/remove.md",
+   "why": [
+    "named by legal-review-instruction.remove.r.an-instruction-it-cannot-find"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.save.k.numeric-range",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-instruction/save.md",
+   "why": [
+    "names legal-review-instruction.remove.r.answers-already-in-the-table-dont-change"
+   ]
+  },
+  {
+   "id": "legal-review-instruction.save.x.lena-asks-for-an-instruction",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-instruction/save.md",
+   "why": [
+    "named by legal-review-instruction.remove.r.answers-already-in-the-table-dont-change"
+   ]
+  },
+  {
+   "id": "legal-review-table.c.may-change-columns",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-instruction.remove.r.answers-already-in-the-table-dont-change"
+   ]
+  },
+  {
+   "id": "screen.composer.send",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "control calls legal-review-instruction.remove"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "pm:request-2026-11-30-review-tables.md",
+   "why": [
+    "source of legal-review-instruction.remove.r.an-instruction-it-cannot-find"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

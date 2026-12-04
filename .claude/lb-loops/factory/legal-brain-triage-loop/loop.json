@@ -116,11 +116,23 @@
           "with": "legal-brain-triage-loop needs information before it can triage {{input.report}}. Question: {{steps.read.output.needInfo.ask}} Why: {{steps.read.output.needInfo.why}} (also posted on the ticket when there is one). Reply with the answer and the read step runs again with it; no reply stops the run."
         },
         {
+          "type": "STAGE",
+          "name": "prior",
+          "when": "read.summary != null && read.stop != true",
+          "retries": 1,
+          "gitCredential": true,
+          "parse": ".loop/triage-prior.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop\nK=$(cat <<'EOF_LB_KEY'\n{{steps.read.output.ticket}}\nEOF_LB_KEY\n)\npython3 .claude/lb-loops/scripts/triage-prior.py \"$K\" > /dev/null 2> .loop/triage-prior.log || true\n[ -s .loop/triage-prior.json ] || printf '{\"key\": null, \"openPrs\": [], \"branches\": [], \"mainCommits\": [], \"mergedPrs\": [], \"gh\": false, \"notes\": [\"triage-prior.py did not run\"], \"found\": false}\\n' > .loop/triage-prior.json\ncat .loop/triage-prior.json"
+        },
+        {
           "type": "AGENT_TURN",
           "name": "settled",
           "run": "investigator",
           "retries": 1,
-          "with": "Loop legal-brain-triage-loop, step \"settled\". Open .claude/lb-loops/steps/triage/settled.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nThe report: {{steps.read.output}}",
+          "with": "Loop legal-brain-triage-loop, step \"settled\". Open .claude/lb-loops/steps/triage/settled.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nThe report: {{steps.read.output}}\nPrior work (from .loop/triage-prior.json): {{steps.prior.output}}",
           "outputSchema": {
             "required": [
               "summary",
@@ -280,7 +292,22 @@
           "retries": 1,
           "run": "writer",
           "tools": {
-            "mode": "read-only"
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
           },
           "type": "AGENT_TURN",
           "with": "Loop legal-brain-triage-loop, step \"remember\". Open .claude/lb-loops/steps/triage/remember.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows."

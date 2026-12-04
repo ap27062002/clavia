@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-review-table.restore.r.only-an-archived-table-is-restored.lb-1957",
+  "kind": "rule-differs",
+  "book_id": "legal-review-table.restore.r.only-an-archived-table-is-restored",
+  "part": "part-10-review-tables",
+  "target_says": "Only an Archived table is restored: If a restore arrives for a table that is already Active (two people restored it at once, or a page still showed it Archived), then the system shall change nothing and show the table as it is now.",
+  "code_does": "setStatus sets the status without reading the current one, so a restore of an already Active table still writes a new history row 'restored the table' and a new Last updated instead of changing nothing (Atlas LB-1957)",
+  "source": "fe:data/reviewTables.ts \"t.status = status\"",
+  "severity": "normal",
+  "slice": "slice.legal-review-table-restore-edge",
+  "feature": "feat.review-table-lifecycle.scope.restore",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1957: read on origin/main 217936b40; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1957",
+  "hint": "",
+  "keep_near": ""
+ }
+]

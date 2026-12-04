@@ -44,11 +44,12 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-thread-which-playbook-a-summary-memo-or-list-uses, q.chat-thread-edit-a-document-a-part-it-cannot-follow]
+questions: [q.chat-thread-edit-a-document-a-part-it-cannot-follow]
 examples: [chat-thread.edit-a-document.x.an-instruction-becomes-three-proposals]
 proofs: []
 sources:
   - pm:request-2026-11-18-chat-prd.md "R-4.2 Split a multi-part instruction into typed proposals: Revision (green), New section (blue), Comment (gold)."
+  - pm:answers.md "they ask which playbook in the chat when none was named, as the redline job does"
 ```
 
 ## 3. Examples
@@ -105,7 +106,7 @@ of this book holds its id.
 | chat-thread.edit-a-document.k.time | time | n/a: nothing in the job turns on a date or a timer |
 | chat-thread.edit-a-document.k.empty-input | empty-input | canvas.open-an-output-from-its-card.x.no-card-for-a-doc-that-was-never-made |
 | chat-thread.edit-a-document.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
-| chat-thread.edit-a-document.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.edit-a-document.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 ## 7. Screen text that must match
 None: the words a person sees before Send are the pill's prompt, which kinds-chat-job.md lists, and

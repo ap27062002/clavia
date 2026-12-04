@@ -1406,11 +1406,11 @@ case: state
 states: [legal-repository-document.s.expired]
 given:
   - "Birch Labs NDA" was set to Expired by hand; its End date is 30 Jun 2028
-when: Ana changes its Type from Mutual NDA to MSA
+when: Ana changes its Type from Mutual Non-Disclosure Agreement to Master Services Agreement
 then:
   - no status warning shows; the Type is saved at once and Last updated moves
   - the hand-set Expired is kept
-  - read back: Ana reloads the page; Type reads MSA and Status still reads Expired, set by hand
+  - read back: Ana reloads the page; Type reads Master Services Agreement and Status still reads Expired, set by hand
 proof: none
 ```
 
@@ -1718,10 +1718,10 @@ case: filter
 states: []
 given:
   - the Repository holds MSAs and DPAs, some Active and some Expired
-when: a Legal user ticks Type MSA and Type DPA, then Status Active
+when: a Legal user ticks Type Master Services Agreement and Type Data Processing Agreement, then Status Active
 then:
-  - the list shows every Active document whose type is MSA or DPA
-  - the chips read "Type: MSA +1" and "Status: Active", and "Clear filters" shows
+  - the list shows every Active document whose type is Master Services Agreement or Data Processing Agreement
+  - the chips read "Type: Master Services Agreement +1" and "Status: Active", and "Clear filters" shows
 proof: none
 ```
 
@@ -1979,7 +1979,7 @@ given:
   - documents of type MSA and DPA, one of type Other, and one with no counterparty
 when: a Legal user picks Group, then Type
 then:
-  - groups DPA, MSA and Other show, with no Type column; Other is an ordinary group
+  - groups Data Processing Agreement, Master Services Agreement and Other show, with no Type column; Other is an ordinary group
   - the button reads "Group: Type"
 proof: none
 ```
@@ -2462,11 +2462,11 @@ rules: [legal-repository-document.r.a-field-dropdown-saves-at-once]
 case: empty-input
 states: []
 given:
-  - a document's Type is MSA
-when: a Legal user opens Type, picks MSA, then opens it again and picks DPA
+  - a document's Type is Master Services Agreement
+when: a Legal user opens Type, picks Master Services Agreement, then opens it again and picks Data Processing Agreement
 then:
   - the first pick saves nothing and shows no message
-  - the second saves DPA and shows "Type set to DPA by Ravi Menon."
+  - the second saves Data Processing Agreement and shows "Type set to Data Processing Agreement by Ravi Menon."
 proof: none
 ```
 
@@ -2674,11 +2674,11 @@ rules: [legal-repository-document.r.a-group-header-says-its-name-and-count]
 case: figures
 states: []
 given:
-  - the list is grouped by Type, MSA holds 10 documents, and Mutual NDA comes after it
-when: a Legal user scrolls down inside MSA, then on into Mutual NDA, and points at a group header
+  - the list is grouped by Type, Master Services Agreement holds 10 documents, and Mutual Non-Disclosure Agreement comes after it
+when: a Legal user scrolls down inside Master Services Agreement, then on into Mutual Non-Disclosure Agreement, and points at a group header
 then:
-  - the MSA header stays just under the column titles while its documents scroll under it
-  - the Mutual NDA header takes its place once it reaches the column titles
+  - the Master Services Agreement header stays just under the column titles while its documents scroll under it
+  - the Mutual Non-Disclosure Agreement header takes its place once it reaches the column titles
   - the header under the pointer shows no fill; a document row under the pointer does
 proof: none
 ```
@@ -2875,11 +2875,11 @@ rules: [legal-repository-document.r.the-keys-the-request-does-not-give]
 case: keyboard
 states: []
 given:
-  - a document's Type reads Mutual NDA, and focus is on the Type button of its details page
+  - a document's Type reads Mutual Non-Disclosure Agreement, and focus is on the Type button of its details page
 when: the person presses Enter, then the down arrow twice, then Enter
 then:
-  - Enter opens the dropdown with Mutual NDA ticked; the arrows move to One-way NDA, then MSA
-  - Enter picks MSA, the dropdown closes, Type is saved as MSA, and focus is back on the Type button
+  - Enter opens the dropdown with Mutual Non-Disclosure Agreement ticked; the arrows move to One-way Non-Disclosure Agreement, then Master Services Agreement
+  - Enter picks Master Services Agreement, the dropdown closes, Type is saved as Master Services Agreement, and focus is back on the Type button
 proof: none
 ```
 

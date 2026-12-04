@@ -6,10 +6,10 @@ As a fresh agent that wrote no task, check that `tasks.md` is sized right: count
 ## 2. Reads
 Do not start without these.
 - `<slice-dir>/tasks.md`, `size-first.json`, and the check output of `check.py`.
-- `<slice-dir>/cases.md`, `chg.md`, `limits.md`, and the slice's proof rows in `<book>/proofs.md` (agreed rows whose `proves` names an id the slice touches).
+- `<slice-dir>/cases.md`, `chg.md`, `limits.md`, and the slice's proof rows in `<book>/data/proofs.json` (agreed rows whose `proves` names an id the slice touches).
 - The book pages of the touched actions, and `<book>/part-0-front/features.md`.
 - The code at the sources the rows and items cite, at the highest saved version.
-- `<work>/findings/` or the app's findings folder, if there is one.
+- `<book>/data/findings.json`, if the book has one.
 
 You must not be the planner. Do not read the planner's notes before your own pass.
 

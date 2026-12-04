@@ -15,7 +15,7 @@ edits_kinds: []
 reads: []
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-template.share.x.matt-is-removed-while-in-word -> legal-template.share.x.matt-is-removed-while-he-has-it-open]
 ---
 
 # Share a template as Editor or Commenter
@@ -29,9 +29,8 @@ The owner of a template, a Legal Admin or an Editor on it opens **Share** from t
 page header (dec.2026-11-27.an-editor-shares-from-the-list-too).
 The Share dialog looks as Playbook's does (screen.share-playbook-dialog), with **Copy link**. People are
 added by name, anyone in the company, Legal or Non-legal, as **Editor** (edits the draft directly, in
-Clavia and in Word, and comments, dec.2026-11-27.editors-edit-the-draft-directly) or **Commenter** (sees
-the template and comments in Clavia only, with no Open in Word,
-dec.2026-11-27.a-commenter-sees-the-template-in-clavia-only); a role can be
+Clavia, and comments, dec.2026-11-27.editors-edit-the-draft-directly) or **Commenter** (sees
+the template and comments in Clavia only, dec.2026-11-27.a-commenter-sees-the-template-in-clavia-only); a role can be
 changed and a person removed. The owner is listed first and cannot be removed, and a removal takes
 access away at once. Sharing decides who sees and works on the draft; a Published template is seen by
 everyone whatever the sharing (legal-template.r.a-published-template-is-seen-by-everyone).
@@ -150,7 +149,7 @@ template. Ask its owner to share it." (legal-template.r.a-draft-you-may-not-see-
 ```rule
 id: legal-template.share.r.anyone-in-the-company-with-a-role
 ears: event
-uses: [legal-template.f.shared-with, legal-template.c.may-change, legal-template.c.may-comment, legal-template.c.may-see-the-draft, legal-template.open-in-editor.r.a-commenter-is-not-offered-open-in-word]
+uses: [legal-template.f.shared-with, legal-template.c.may-change, legal-template.c.may-comment, legal-template.c.may-see-the-draft]
 cases: []
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
@@ -161,16 +160,14 @@ sources:
   - pm:request-2026-11-26-templates.md "People are added by name, anyone in the company, Legal or Non-legal, with a role:"
   - pm:request-2026-11-26-templates.md "Lets change the permissions of Editor, they would be able to edit in word as well as Clavia."
   - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
-  - pm:request-2026-11-26-templates.md "The commenter would only be able to see in Clavia, with open in word either not visible or staying disabled."
   - pm:request-2026-11-26-templates.md "**Commenter** — reads the draft and comments, in Clavia only."
 ```
 
 What each role may then do is on the template's page: legal-template.c.may-change for an Editor, who
-edits the draft directly in Clavia and in Word and comments, and
+edits the draft directly in Clavia and comments, and
 legal-template.r.a-commenter-reads-the-draft-and-comments-in-clavia-only for a Commenter, who sees the
-template and comments in Clavia only and is not offered Open in Word
-(legal-template.open-in-editor.r.a-commenter-is-not-offered-open-in-word,
-dec.2026-11-27.a-commenter-sees-the-template-in-clavia-only). The request had an Editor who "suggests
+template and comments in Clavia only (dec.2026-11-27.a-commenter-sees-the-template-in-clavia-only). Nobody
+has Open in Word since 2026-12-03 (dec.2026-12-03.templates-have-no-open-in-word). The request had an Editor who "suggests
 changes (in Clavia and in Word)"; that ended on 27 Nov under dec.2026-11-27.editors-edit-the-draft-directly.
 
 #### legal-template.share.r.the-owner-is-first-and-stays · The owner is listed first and cannot be removed
@@ -232,29 +229,28 @@ When one chat is the conversation of several templates, a share of one is a shar
 a warning that names the others: chat-thread.template-thread.r.one-chat-for-templates-shared-with-different-people
 (dec.2026-11-27.sharing-one-template-of-a-chat-shares-them-all).
 
-#### legal-template.share.r.a-removed-editors-work-in-progress · What happens to a removed Editor's open Word file and earlier tracked changes
-**When** an Editor is removed, or moved to Commenter, while they have the template open in Word, **the system shall** refuse their next change from that Word session, tracked or not, and bring nothing they type after the removal into the draft (legal-template-suggestion.create.r.an-editor-taken-off-the-list-suggests-no-more); what they changed before the removal stays as it came back: their untracked changes are in the draft, and the changes Word tracked keep waiting as suggestions, still named as theirs, for the owner or a Legal Admin to accept or reject (legal-template-suggestion.create.r.a-removed-editors-suggestions-still-wait).
+#### legal-template.share.r.a-removed-editors-work-in-progress · What happens to a removed Editor's open page and earlier work
+**When** an Editor is removed, or moved to Commenter, while they have the template open, **the system shall** refuse their next change and bring nothing they type after the removal into the draft; what they changed before the removal stays in the draft, and a suggestion of theirs still waiting keeps waiting, still named as theirs, for the owner or a Legal Admin to accept or reject (legal-template-suggestion.create.r.a-removed-editors-suggestions-still-wait).
 
 ```rule
 id: legal-template.share.r.a-removed-editors-work-in-progress
 ears: event
-uses: [legal-template.f.shared-with, legal-template-suggestion.f.state, legal-template.f.editor-file, legal-template.f.blocks, legal-template-suggestion.create.r.an-editor-taken-off-the-list-suggests-no-more, legal-template-suggestion.create.r.a-removed-editors-suggestions-still-wait]
+uses: [legal-template.f.shared-with, legal-template-suggestion.f.state, legal-template.f.blocks, legal-template-suggestion.create.r.a-removed-editors-suggestions-still-wait]
 cases: [in-progress]
-states: [legal-template.s.open-in-word, legal-template-suggestion.s.waiting]
+states: [legal-template-suggestion.s.waiting]
 level: edge
 status: decided
 decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
-examples: [legal-template.share.x.matt-is-removed-while-in-word]
+examples: [legal-template.share.x.matt-is-removed-while-he-has-it-open]
 sources:
   - pm:request-2026-11-26-templates.md "The owner is always listed first and cannot be removed. Removing someone takes their access away at once."
   - pm:answers.md "their waiting suggestions stay for the owner or a Legal Admin to settle, nothing they type in Word after the removal comes back; nobody is sent a message; two changes keep both, the later wins for one person"
-  - pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on"
 ```
 
 The request had an Editor in Word in Reviewing, so all their waiting work was suggestions. Since 27 Nov
-an Editor edits the draft directly (dec.2026-11-27.editors-edit-the-draft-directly): only the changes
-Word tracked wait as suggestions after a removal, and the rest are already in the draft.
+an Editor edits the draft directly (dec.2026-11-27.editors-edit-the-draft-directly), and since 2026-12-03
+nobody opens a template in Word (dec.2026-12-03.templates-have-no-open-in-word), so a removed Editor's work is already in the draft.
 
 #### legal-template.share.r.the-shared-chat-warning · Sharing one template of a shared chat warns first, with Share and Cancel
 **While** one chat is the conversation of several templates (chat-thread.template-thread.r.one-chat-for-templates-shared-with-different-people), **when** a person who may share adds someone to one of them, in its Share dialog or on the chat's share, **the system shall** write nothing yet and show in the dialog "Sharing <name> also shares <other names>, made in the same chat." (legal-template.share.t.shared-chat-warning) with Share and Cancel; Share writes the person, with the role picked, to the one list of every one of those templates, and Cancel, Escape or closing the dialog writes nothing to any of them. On the chat's own share, where no one template is being shared, the same warning shows, naming every template made in that chat (its words are legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal).
@@ -387,7 +383,7 @@ given:
 when: Roger opens Share from the header, adds Matt as Editor and Lena as Commenter
 then:
   - the dialog lists Roger first, then Matt (Editor), then Lena (Commenter)
-  - read back: Matt reloads Templates and sees "DPA (EU)" and may change its draft directly, in Clavia and in Word; Lena sees it in Clavia, reads the draft and may comment, and is not offered Open in Word; the template's chat lists Matt as Contributor and Lena as Commenter
+  - read back: Matt reloads Templates and sees "DPA (EU)" and may change its draft directly, in Clavia; Lena sees it in Clavia, reads the draft and may comment; the template's chat lists Matt as Contributor and Lena as Commenter
 proof: none
 ```
 
@@ -520,17 +516,17 @@ proof: none
 ```
 
 ```example
-id: legal-template.share.x.matt-is-removed-while-in-word
+id: legal-template.share.x.matt-is-removed-while-he-has-it-open
 rules: [legal-template.share.r.a-removed-editors-work-in-progress]
 case: in-progress
-states: [legal-template.s.open-in-word, legal-template-suggestion.s.waiting]
+states: []
 given:
-  - Matt Rivera, an Editor of "SaaS MSA", has it open in Word; he has reworded clause 3 with Track changes off, and made 2 changes with Track changes on, which wait as suggestions
-when: Roger removes Matt, and Matt types again in Word
+  - Matt Rivera, an Editor of "SaaS MSA", has it open on its template page; he has reworded clause 3
+when: Roger removes Matt, and Matt types again
 then:
-  - Matt's next change is refused and does not come back into the draft
-  - his clause 3 wording stays in the draft, and the 2 tracked changes stay waiting for Roger or a Legal Admin to settle, named as Matt's
-  - read back: Roger reopens "SaaS MSA"; clause 3 reads as Matt reworded it, Matt's 2 suggestions are marked, and nothing Matt typed after the removal is there
+  - Matt's next change is refused and does not reach the draft
+  - his clause 3 wording stays in the draft
+  - read back: Roger reopens "SaaS MSA"; clause 3 reads as Matt reworded it, and nothing Matt typed after the removal is there
 proof: none
 ```
 
@@ -572,7 +568,7 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.share~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | an Editor removed while in Word has their next change refused, and nothing they type after the removal comes back; their earlier untracked changes stay in the draft, and the changes Word tracked keep waiting as suggestions, for the owner or a Legal Admin to settle | legal-template.share.r.a-removed-editors-work-in-progress | decided | see legal-template.share.r.a-removed-editors-work-in-progress |
+| legal-template.share~legal-template.s.open-in-word | legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a removal meets no Word session | nothing: since 2026-12-03 no template is opened in Word | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) | decided | see legal-template.share.r.a-removed-editors-work-in-progress |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -594,7 +590,7 @@ proof: none
 |---|---|---|---|---|---|
 | legal-template.share.t.link-copied | screen.template-share-dialog.copy-link | Link copied. | the template page's address is copied; a person who may not see the draft gets the no-access page from it | legal-template.share.r.the-dialog-and-copy-link | n/a: no code yet |
 | legal-template.share.t.shared-chat-warning | screen.template-share-dialog.warning-share | Sharing <name> also shares <other names>, made in the same chat. · Share · Cancel | the share, removal or role change asked is held; Share writes it to every template the chat is the conversation of (screen.template-share-dialog.warning-share), and Cancel writes nothing (screen.template-share-dialog.warning-cancel); the words are Hitansh Chandra's of 2026-11-27; the chat's own share and a removal or role change use the words of legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal | legal-template.share.r.the-shared-chat-warning | n/a: no code yet |
-| legal-template.share.t.roles | screen.template-share-dialog.role-option | Editor · Commenter | an Editor edits the draft directly, in Clavia and in Word, and comments; a Commenter sees the template and comments in Clavia only, and is not offered Open in Word; on the template's chat they show as Contributor and Commenter | legal-template.share.r.anyone-in-the-company-with-a-role | n/a: no code yet |
+| legal-template.share.t.roles | screen.template-share-dialog.role-option | Editor · Commenter | an Editor edits the draft directly, in Clavia, and comments; a Commenter sees the template and comments in Clavia only; on the template's chat they show as Contributor and Commenter | legal-template.share.r.anyone-in-the-company-with-a-role | n/a: no code yet |
 
 ## 8. Open questions
 
@@ -651,7 +647,7 @@ all of them (dec.2026-11-27.sharing-one-template-of-a-chat-shares-them-all).
 
 ```question
 id: q.legal-template-share-details
-blocks: [legal-template.share.r.a-removed-editors-work-in-progress, legal-template.share.r.two-changes-at-once-and-no-message, legal-template.share~legal-template.s.open-in-word]
+blocks: [legal-template.share.r.a-removed-editors-work-in-progress, legal-template.share.r.two-changes-at-once-and-no-message]
 ask: Three things the request does not say about Share. What happens to a removed Editor's waiting suggestions and an open Word session? Is anyone told when they are added or removed? What do two changes to one list at once give?
 options: [their waiting suggestions stay for the owner or a Legal Admin to settle, nothing they type in Word after the removal comes back; nobody is sent a message; two changes keep both, the later wins for one person (recommended) | a removed Editor's waiting suggestions are rejected | the person added gets an email with the link]
 recommended: their waiting suggestions stay for the owner or a Legal Admin to settle, nothing they type in Word after the removal comes back; nobody is sent a message; two changes keep both, the later wins for one person

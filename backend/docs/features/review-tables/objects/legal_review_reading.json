@@ -1,0 +1,513 @@
+{
+  "id": "legal_review_reading",
+  "name": "Legal Review Reading",
+  "version": 0,
+  "definition": {
+    "columnCounts": 12,
+    "createdTime": 1796289548733,
+    "deleted": false,
+    "description": "One reading job of a review table (legal-review-reading). Progress = count of answers with this readingId.",
+    "id": "legal_review_reading",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "tableId",
+          "kind",
+          "columns",
+          "rows",
+          "state",
+          "startedBy",
+          "total",
+          "changed",
+          "toChoose",
+          "rereadVerified",
+          "startedOn",
+          "updatedAt"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "type": "string",
+            "title": "Table",
+            "help": "book: legal-review-reading.f.table",
+            "nameField": true
+          },
+          "kind": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Kind",
+            "oneOf": [
+              {
+                "const": "new-column",
+                "title": "New column"
+              },
+              {
+                "const": "new-rows",
+                "title": "New rows"
+              },
+              {
+                "const": "preview",
+                "title": "Preview"
+              },
+              {
+                "const": "run-preview",
+                "title": "Run preview"
+              },
+              {
+                "const": "preview-again",
+                "title": "Preview again"
+              },
+              {
+                "const": "rerun-column",
+                "title": "Rerun column"
+              },
+              {
+                "const": "rerun-row",
+                "title": "Rerun row"
+              },
+              {
+                "const": "rerun-rows",
+                "title": "Rerun rows"
+              },
+              {
+                "const": "rerun-answer",
+                "title": "Rerun answer"
+              },
+              {
+                "const": "rerun-after-an-instruction",
+                "title": "Rerun after an instruction"
+              },
+              {
+                "const": "update-changed-files",
+                "title": "Update changed files"
+              },
+              {
+                "const": "better-copy",
+                "title": "Better copy"
+              },
+              {
+                "const": "duplicate",
+                "title": "Duplicate"
+              },
+              {
+                "const": "read-the-rest",
+                "title": "Read the rest"
+              }
+            ],
+            "help": "book: legal-review-reading.f.kind"
+          },
+          "columns": {
+            "type": "array",
+            "title": "Columns",
+            "help": "book: legal-review-reading.f.columns (column ids, in read order)",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "object",
+            "title": "Rows",
+            "help": "book: legal-review-reading.f.rows: {all:true} or {ids:[rowId,...]}"
+          },
+          "state": {
+            "type": "string",
+            "format": "single-select",
+            "title": "State",
+            "oneOf": [
+              {
+                "const": "waiting",
+                "title": "Waiting"
+              },
+              {
+                "const": "running",
+                "title": "Running"
+              },
+              {
+                "const": "stopped",
+                "title": "Stopped"
+              },
+              {
+                "const": "done",
+                "title": "Done"
+              }
+            ],
+            "help": "book: legal-review-reading.f.state",
+            "sortable": true
+          },
+          "startedBy": {
+            "type": "string",
+            "title": "Started by",
+            "help": "book: legal-review-reading.f.started-by (user id)"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "help": "book: legal-review-reading.f.total"
+          },
+          "changed": {
+            "type": "integer",
+            "title": "Changed",
+            "help": "book: legal-review-reading.f.changed"
+          },
+          "toChoose": {
+            "type": "integer",
+            "title": "To choose",
+            "help": "book: legal-review-reading.f.to-choose"
+          },
+          "rereadVerified": {
+            "type": "boolean",
+            "title": "Re-read verified",
+            "help": "book: legal-review-reading.f.reread-verified"
+          },
+          "startedOn": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Started on",
+            "help": "design: queued at (FIFO order)",
+            "sortable": true
+          },
+          "updatedAt": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated at",
+            "help": "design: last write"
+          }
+        },
+        "required": [
+          "tableId",
+          "kind",
+          "state",
+          "startedOn"
+        ]
+      }
+    },
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1796289549552,
+    "lcName": "legal review reading",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.tableId",
+              "type": 1
+            },
+            {
+              "field": "properties.state",
+              "type": 1
+            },
+            {
+              "field": "properties.startedOn",
+              "type": 1
+            }
+          ],
+          "name": "table_state_started",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "startedOn",
+        "updatedAt"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "tableId",
+        "kind",
+        "columns",
+        "rows",
+        "state",
+        "startedBy",
+        "total",
+        "changed",
+        "toChoose",
+        "rereadVerified",
+        "startedOn",
+        "updatedAt"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "tableId",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "",
+      "referenceKeys": [],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "tableId"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1796289549552,
+    "name": "Legal Review Reading",
+    "ownerUserId": 19752,
+    "packaged": false,
+    "pluralName": "Legal Review Readings",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "type": "string",
+            "title": "Table",
+            "help": "book: legal-review-reading.f.table",
+            "nameField": true
+          },
+          "kind": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Kind",
+            "oneOf": [
+              {
+                "const": "new-column",
+                "title": "New column"
+              },
+              {
+                "const": "new-rows",
+                "title": "New rows"
+              },
+              {
+                "const": "preview",
+                "title": "Preview"
+              },
+              {
+                "const": "run-preview",
+                "title": "Run preview"
+              },
+              {
+                "const": "preview-again",
+                "title": "Preview again"
+              },
+              {
+                "const": "rerun-column",
+                "title": "Rerun column"
+              },
+              {
+                "const": "rerun-row",
+                "title": "Rerun row"
+              },
+              {
+                "const": "rerun-rows",
+                "title": "Rerun rows"
+              },
+              {
+                "const": "rerun-answer",
+                "title": "Rerun answer"
+              },
+              {
+                "const": "rerun-after-an-instruction",
+                "title": "Rerun after an instruction"
+              },
+              {
+                "const": "update-changed-files",
+                "title": "Update changed files"
+              },
+              {
+                "const": "better-copy",
+                "title": "Better copy"
+              },
+              {
+                "const": "duplicate",
+                "title": "Duplicate"
+              },
+              {
+                "const": "read-the-rest",
+                "title": "Read the rest"
+              }
+            ],
+            "help": "book: legal-review-reading.f.kind"
+          },
+          "columns": {
+            "type": "array",
+            "title": "Columns",
+            "help": "book: legal-review-reading.f.columns (column ids, in read order)",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "object",
+            "title": "Rows",
+            "help": "book: legal-review-reading.f.rows: {all:true} or {ids:[rowId,...]}"
+          },
+          "state": {
+            "type": "string",
+            "format": "single-select",
+            "title": "State",
+            "oneOf": [
+              {
+                "const": "waiting",
+                "title": "Waiting"
+              },
+              {
+                "const": "running",
+                "title": "Running"
+              },
+              {
+                "const": "stopped",
+                "title": "Stopped"
+              },
+              {
+                "const": "done",
+                "title": "Done"
+              }
+            ],
+            "help": "book: legal-review-reading.f.state",
+            "sortable": true
+          },
+          "startedBy": {
+            "type": "string",
+            "title": "Started by",
+            "help": "book: legal-review-reading.f.started-by (user id)"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "help": "book: legal-review-reading.f.total"
+          },
+          "changed": {
+            "type": "integer",
+            "title": "Changed",
+            "help": "book: legal-review-reading.f.changed"
+          },
+          "toChoose": {
+            "type": "integer",
+            "title": "To choose",
+            "help": "book: legal-review-reading.f.to-choose"
+          },
+          "rereadVerified": {
+            "type": "boolean",
+            "title": "Re-read verified",
+            "help": "book: legal-review-reading.f.reread-verified"
+          },
+          "startedOn": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Started on",
+            "help": "design: queued at (FIFO order)",
+            "sortable": true
+          },
+          "updatedAt": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated at",
+            "help": "design: last write"
+          }
+        },
+        "required": [
+          "tableId",
+          "kind",
+          "state",
+          "startedOn"
+        ]
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "review-tables",
+      "UnifyApps Headless"
+    ],
+    "version": 0
+  },
+  "indexes": [
+    {
+      "name": "table_state_started",
+      "fields": [
+        {
+          "field": "tableId",
+          "direction": "asc"
+        },
+        {
+          "field": "state",
+          "direction": "asc"
+        },
+        {
+          "field": "startedOn",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    }
+  ],
+  "settings": {
+    "details": {
+      "name": "Legal Review Reading",
+      "pluralName": "Legal Review Readings",
+      "description": "One reading job of a review table (legal-review-reading). Progress = count of answers with this readingId.",
+      "tags": [
+        "legal",
+        "review-tables",
+        "UnifyApps Headless"
+      ]
+    },
+    "data": {
+      "store": "MONGO"
+    },
+    "logging": {
+      "auditable": false,
+      "captureActivity": false,
+      "captureReporting": false,
+      "supportsWebhook": false,
+      "supportsDistinctValues": false
+    },
+    "access": {
+      "external": false,
+      "skipPermissionsFilter": false
+    },
+    "versioning": {
+      "versioningEnabled": false,
+      "deployable": false
+    }
+  }
+}

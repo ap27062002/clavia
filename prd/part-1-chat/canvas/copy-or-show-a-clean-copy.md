@@ -114,7 +114,7 @@ None: it acts in one person's own panel, and nobody else is part way through it.
 | canvas.copy-or-show-a-clean-copy.k.time | time | n/a: nothing turns on a date or a timer |
 | canvas.copy-or-show-a-clean-copy.k.empty-input | empty-input | q.canvas-what-the-copy-items-hold |
 | canvas.copy-or-show-a-clean-copy.k.deleted-link | deleted-link | n/a: it reads no other stored thing; it copies the document in the panel |
-| canvas.copy-or-show-a-clean-copy.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| canvas.copy-or-show-a-clean-copy.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 ## 7. Screen text that must match
 None: the words on its controls are the PRD's, and the rules above say what each does.

@@ -164,9 +164,10 @@ Do this after the action pages and `actors.md` exist. It is "5b" so the other st
 ### Step 6. Build and check
 
 Start one integrator with `agents/integrator.md`. It runs, in order:
-1. `python3 <plugin>/skills/write-prd/book/scripts/test_checks.py` (once, to prove the checks still fire);
-2. `python3 <plugin>/skills/write-prd/book/scripts/build.py <book>`;
-3. `python3 <plugin>/skills/write-prd/book/scripts/check.py <book> --inventory <work>/inventory.json`.
+1. `python3 <plugin>/skills/write-prd/book/scripts/build.py <book>`;
+2. `python3 <plugin>/skills/write-prd/book/scripts/check.py <book> --inventory <work>/inventory.json`.
+
+The checks' own tests run in the product-book repo before every copy, so the app never runs them.
 
 It saves the output to `check/round-<n>.txt` and sends each failing id to the agent that owns it.
 Owners fix. While fixing one page, an owner may run `check.py <book> --changed <path>` for a fast,
@@ -191,7 +192,7 @@ At most 3 review rounds. After that, any blocking finding left goes to the perso
 Its `blocks:` names the rule ids the finding is about, and each of those rules goes back to `unknown` with that question id.
 It is always `door: one-way`, never two-way with a default: the owner chose that such a finding waits (#276). So it holds back each ticket on those rules, because dev-loop's `pick.py` refuses a rule an open one-way question blocks.
 Then add a row under `## Open findings` in the round 3 file: `| <finding> | <q. id>: <what> | <why left open> |`.
-`python3 <plugin>/skills/write-prd/book/scripts/open_findings.py <book> --review <work>/review` checks the hand-off: each blocking finding of the last round has that row, its question is in the book, open and `door: one-way`, and each rule it blocks is `unknown` and names it in `questions:`. The rounds rule (at most 3, a hand-off only in round 3) is `scripts/review_rounds.py`'s, as for write-proofs and make-decisions.
+`python3 <plugin>/skills/write-prd/book/scripts/open_findings.py <book> --review <work>/review` checks the hand-off: each blocking finding of the last round has that row, its question is in the book, open and `door: one-way`, and each rule it blocks is `unknown` and names it in `questions:`. The rounds rule (a hand-off only in the last round) is `scripts/review_rounds.py`'s, as for write-proofs and make-decisions; write-prd's book review keeps 3 rounds.
 
 ### Step 9. Last read of the code
 
@@ -315,6 +316,7 @@ Done means, by script:
 ## Way 3: updating a book
 
 Use this when a book exists and the app changed, or a feature is being added.
+A request is first a scope row of the feature whose area it is in. A new row in `features.md` is only for a new area of the app, named as the front-pages writer says (K112).
 1. Run the reader into a fresh folder, always with `--previous <the inventory the book was written from>`, so no control id moves to another control. Compare the two inventories.
 2. Write a change note in `<book>/changes/open/chg.<date>.<slug>.md`: added, changed and removed rows by id.
    A note applied in planned parts lists the rows of the later parts under `later: [ids]`. K65 lets them wait while the
@@ -537,4 +539,4 @@ If nothing went wrong: `python3 ../check-today/scripts/skills_todo.py none --wor
 - `<slice-id>` is the slice the book change serves. For a whole-book run with no slice, pass `gaps`.
 - **If `../check-today/scripts/skills_todo.py` does not exist** (an older checkout), do not stop. Add the row by hand to `<work>/notes/skills-todo.md`, under `## From line runs`, in the shape `| id | slice | skill | step | what | smallest fix | status |`, with status `open`.
 - A skill problem is: a check that fired wrongly or missed a fault, a reader that missed or invented a row, a card that says two things, a step done by hand.
-- The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).
+- improve-loop closes or files each line every night (LINE.md rule 9); it no longer holds the next slice.

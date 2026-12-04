@@ -32,7 +32,9 @@ def names(cell):
     return FILE_NAME.findall(cell or "")
 
 
-def run(path):
+def slice_tables(path=LINE):
+    """LINE.md's two tables: [(step, reads, writes)] in line order, and the file rows (None with no file table).
+    The one reader of them; the book page reads a slice's station from the same rows."""
     text = open(path, encoding="utf-8").read()
     steps, files = [], None
     for tb in md.tables(text):
@@ -41,6 +43,11 @@ def run(path):
             steps = [(r["step"], r["reads"], r[h[3]]) for r in tb["rows"]]
         if h == ["file", "made by", "also changed by"]:
             files = tb["rows"]
+    return steps, files
+
+
+def run(path):
+    steps, files = slice_tables(path)
     out = []
     order = [s for s, _, _ in steps]
     l1 = [] if steps else ["no step table"]

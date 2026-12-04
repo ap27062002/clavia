@@ -1,0 +1,18 @@
+{
+ "build items": 4,
+ "data moves": 0,
+ "layers": 3,
+ "rows to cover": 3,
+ "rows that need no build": 2,
+ "rows to build": 1,
+ "proofs": 2,
+ "feature": "feat.review-table-chat-answers",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-10-review-tables",
+ "rows per task at most": 3,
+ "range": [
+  6,
+  6
+ ]
+}

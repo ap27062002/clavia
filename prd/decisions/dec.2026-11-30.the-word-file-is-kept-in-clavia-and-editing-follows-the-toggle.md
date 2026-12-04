@@ -7,6 +7,8 @@ status: agreed
 
 # The Word file is always kept in Clavia, and where it is edited always follows the Settings › Templates toggle
 
+**Superseded on 2026-12-03** by dec.2026-12-03.templates-have-no-open-in-word: Templates have no Open in Word, no Word mode and no Word file in SharePoint, so what this decided no longer applies. This decision is left standing so that a reader knows what the book said before.
+
 ## 1. Question
 Engineering wanted the template's Word file always kept in the app's own file storage, even with no SharePoint connected, and editing to fall back to Clavia's own Word editor when SharePoint drops in Word mode. The PM's rules said that with no SharePoint, Open in Word only downloads and keeps no Word file, and that in Word mode the content is read only in Clavia. Is a Word file kept when no SharePoint is connected, and may editing fall back to Clavia's editor when SharePoint drops? (q.legal-template-a-word-file-with-no-sharepoint)
 

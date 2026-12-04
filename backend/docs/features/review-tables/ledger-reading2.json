@@ -1,0 +1,269 @@
+[
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Mark Mentions",
+  "id": "6b11adae11d71a1b67f4d91c",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "linkRecord": "e_6b11b1bd0b62907895794e99",
+  "created": true,
+  "file": "automations/review-table-mark-mentions.ts (source reading-src/markmentions.ts + g/mm_plan.groovy, g/mm_cells.groovy)",
+  "book": [
+   "LB-1882",
+   "legal-review-answer.mark-a-mentioning-answer.r.an-unverified-mentioning-answer-is-marked-needs-review"
+  ],
+  "note": "Shared step: given tableId, rowIds, changed columnIds (and skipColumnIds) marks the not-verified answers of columns that mention them Needs review (guarded update_records SINGLE on answer_key+updatedAt, 3 tries), writes properties.cs.<col>, History marked-needs-review-column-changed by clavia, one MQTT cells event. No data source (internal only). Called by Edit Answer, Choose Reading (not reject) and Answer Row with onError CONTINUE.",
+  "tests": [
+   {
+    "case": "happy",
+    "input": "R1,R2 x Term changed",
+    "result": "marked 1 (R1 End date); verified R2 End date untouched",
+    "runId": "6b11adf352d0f03f29b577aa"
+   },
+   {
+    "case": "bad input",
+    "input": "empty rowIds",
+    "result": "BAD_INPUT",
+    "runId": "6b11ae0052d0f03f29b578c9"
+   },
+   {
+    "case": "already marked",
+    "input": "same call again",
+    "result": "marked 0, already 1",
+    "runId": "6b11ae0152d0f03f29b578e2"
+   },
+   {
+    "case": "skip",
+    "input": "skipColumnIds End date",
+    "result": "marked 0",
+    "runId": "6b11ae0352d0f03f29b578ff"
+   },
+   {
+    "case": "not allowed (outside call)",
+    "input": "deployed run from the tool",
+    "result": "NOT refused: the internal-run guard does not hold; protection is no data source (finding)",
+    "runId": "6b11ae0a52d0f03f29b579d5"
+   },
+   {
+    "case": "live from Edit Answer",
+    "input": "hk3 edits Term to 4 years",
+    "result": "R1 End date marked",
+    "runId": "6b11af9e11d71a1b67ff6a58"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Answer Row",
+  "id": "6b1154d6e214b10c69fef041",
+  "version": 6,
+  "deployedVersion": "definition v6",
+  "linkedToSolution": true,
+  "file": "automations/review-table-answer-row.ts (source reading-src/answerrow.ts + g/ar_write.groovy)",
+  "book": [
+   "LB-1834",
+   "LB-1835",
+   "LB-1882",
+   "LB-1897",
+   "LB-1898",
+   "LB-1918"
+  ],
+  "change": "Answer updated writes an undo record (legal_review_answer_event id=rr_<uuid>, answerKey undo:<token>, until +24h, aKeys/dKeys) and detail.rerunUndo; reran-now-reads History carries detail.undo + reasoning/citations (Restore brings them back); two readings show as 'A or B'; calls Mark Mentions for changed columns.",
+  "tests": [
+   {
+    "case": "updated",
+    "input": "Term 5 years -> agent reads 3 years",
+    "result": "updated 1; undo record + rerunUndo + History undo token; End date marked",
+    "runId": "6b11ae9411d71a1b67fa03c5"
+   },
+   {
+    "case": "updated again",
+    "input": "same",
+    "result": "same",
+    "runId": "6b11af1411d71a1b67fcae4c"
+   },
+   {
+    "case": "updated for UI check",
+    "input": "same",
+    "result": "updated 1; then Undo pressed in the card on localhost:5990 put 5 years back",
+    "runId": "6b11b14952d0f03f29b64d49"
+   },
+   {
+    "case": "stopped reading",
+    "input": "reading state stopped",
+    "result": "skipped: reading is stopped",
+    "runId": "6b11b14052d0f03f29b64c2b"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Undo",
+  "id": "6b11396f28436a28f767c07a",
+  "version": 5,
+  "deployedVersion": "definition v5",
+  "linkedToSolution": true,
+  "file": "automations/review-table-undo.ts",
+  "book": [
+   "LB-1834",
+   "LB-1835"
+  ],
+  "change": "act 'rerun': anyone who may review the row may undo (not only by==me) while the answer's updatedAt is still the re-run's, else CONFLICT; used/too-late checks first; aKeys/dKeys unset missing fields (stored JSON drops nulls).",
+  "tests": [
+   {
+    "case": "not Legal",
+    "input": "testAs non-Legal",
+    "result": "NOT_ALLOWED",
+    "runId": "6b11aebd11d71a1b67fad844"
+   },
+   {
+    "case": "view role",
+    "input": "testAs 900002",
+    "result": "NOT_ALLOWED",
+    "runId": "6b11aed952d0f03f29b5a727"
+   },
+   {
+    "case": "review, row not theirs",
+    "input": "testAs 900001",
+    "result": "NOT_ALLOWED",
+    "runId": "6b11aecb52d0f03f29b5a601"
+   },
+   {
+    "case": "bad input",
+    "input": "no token",
+    "result": "BAD_INPUT",
+    "runId": "6b11aecd52d0f03f29b5a630"
+   },
+   {
+    "case": "changed after re-run",
+    "input": "updatedAt moved",
+    "result": "CONFLICT This answer changed after the re-run",
+    "runId": "6b11aedc52d0f03f29b5a76a"
+   },
+   {
+    "case": "happy",
+    "input": "owner",
+    "result": "old answer back",
+    "runId": "6b11aede52d0f03f29b5a79d"
+   },
+   {
+    "case": "happy 2",
+    "input": "owner",
+    "result": "5 years back; rerunOutcome/rerunUndo cleared",
+    "runId": "6b11af2852d0f03f29b5b87f"
+   },
+   {
+    "case": "twice",
+    "input": "same token",
+    "result": "undone already",
+    "runId": "6b11af2b52d0f03f29b5b9ff"
+   },
+   {
+    "case": "regression: other act, other person",
+    "input": "edit undo by another",
+    "result": "refused (by==me kept)",
+    "runId": "6b11af4c52d0f03f29b5d57b"
+   },
+   {
+    "case": "regression: other act, owner",
+    "input": "Wales->England",
+    "result": "ok",
+    "runId": "6b11af4d52d0f03f29b5d6a8"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Edit Answer",
+  "id": "6b11382128436a28f7678886",
+  "version": 5,
+  "deployedVersion": "definition v5",
+  "linkedToSolution": true,
+  "file": "automations/review-table-edit-answer.ts",
+  "book": [
+   "LB-1882"
+  ],
+  "change": "calls Mark Mentions {tableId,[rowId],[columnId]} before Last updated (onError CONTINUE)",
+  "tests": [
+   {
+    "case": "live as hk3 (Legal Admin)",
+    "input": "editAnswer Term -> 4 years",
+    "result": "success; R1 End date Needs review",
+    "runId": "6b11af9e11d71a1b67ff6a58"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Choose Reading",
+  "id": "6b113a39537a650a2370fb4e",
+  "version": 3,
+  "deployedVersion": "definition v3",
+  "linkedToSolution": true,
+  "file": "automations/review-table-choose-reading.ts",
+  "book": [
+   "LB-1882",
+   "LB-1918",
+   "LB-1919"
+  ],
+  "change": "calls Mark Mentions unless act=reject",
+  "tests": [
+   {
+    "case": "live restore as hk3",
+    "input": "chooseReading restore Clavia's reading",
+    "result": "Clavia's reasoning (2 citations) back, Not yet verified, End date marked",
+    "runId": "browser api.mjs (no run id returned to the page)"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Open",
+  "id": "6b1139e528436a28f768196f",
+  "version": 2,
+  "deployedVersion": "definition v2",
+  "linkedToSolution": true,
+  "file": "automations/review-table-open.ts",
+  "book": [
+   "legal-review-reading.stop",
+   "legal-review-reading.read-the-rest"
+  ],
+  "change": "readings: waiting, running and stopped (a stopped one only while it has no restReadingId), newest 50, read = readRows (+failed); per-reading count loop removed",
+  "tests": [
+   {
+    "case": "not Legal",
+    "input": "testAs non-Legal",
+    "result": "NOT_ALLOWED",
+    "runId": "6b11afeb11d71a1b67fd0ac3f"
+   },
+   {
+    "case": "live openTable as hk3",
+    "input": "fixture table",
+    "result": "only the stopped reading without restReadingId, read 1",
+    "runId": "browser api.mjs"
+   },
+   {
+    "case": "regression",
+    "input": "table e_6b1153430b629078956f2148",
+    "result": "ok",
+    "runId": "browser api.mjs"
+   }
+  ]
+ },
+ {
+  "kind": "object",
+  "name": "legal_review_answer_detail",
+  "id": "legal_review_answer_detail",
+  "version": 1,
+  "linkedToSolution": true,
+  "file": "objects/legal_review_answer_detail.json",
+  "change": "added optional string rerunUndo (apply_object_batch add_fields, version 0 -> 1)"
+ },
+ {
+  "kind": "fixture",
+  "name": "RT TEST reading2 2026-12-03",
+  "id": "e_6b11add30b6290789578f6df",
+  "note": "QA test data created by reading2 (owner 19752; columns Term e_6b11adda0b6290789578f6e8, Governing law e_6b11adda0b6290789578f6e9, End date e_6b11ade10b6290789578f6f9; rows e_6b11addb0b6290789578f6ee, e_6b11addb0b6290789578f6ef; readings e_6b11ae9062607739e9bc79ea, e_6b11af130b62907895790295; undo record e_6b11af4a0b62907895790830). Safe to delete."
+ }
+]

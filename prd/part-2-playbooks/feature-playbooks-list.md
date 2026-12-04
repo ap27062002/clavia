@@ -1,14 +1,14 @@
 ---
 id: feat.playbooks-list
 kind: feature
-title: Find a playbook
+title: Playbook list
 part: part-2-playbooks
 depth: full
 status: draft
 actors: [actor.lawyer, actor.legal-admin, actor.requester]
 ---
 
-# Find a playbook
+# Playbook list
 
 ## 1. Job
 When legal keeps many playbooks, some mine and some shared with me, I want to find the one I need by its status, its name or its owner, so I can open it and use it or change it.

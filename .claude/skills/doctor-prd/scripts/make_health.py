@@ -32,15 +32,15 @@ count_sync = _load("count_sync")
 
 SOURCES = {
     "book": "<book>/generated/coverage.md, <book>/generated/questions.md, write-prd check.py and levels.py",
-    "features": "<book>/part-0-front/features.md, each feature page, gaps.json, tracker.json",
-    "gaps": "<work>/gaps/gaps.json",
-    "findings": "<work>/findings/*.md",
-    "proofs": "<book>/proofs.md",
+    "features": "<book>/part-0-front/features.md, each feature page, <book>/data/gaps.json, tracker.json",
+    "gaps": "<book>/data/gaps.json, its last commit for the scan date",
+    "findings": "<book>/data/findings.json",
+    "proofs": "<book>/data/proofs.json and runs.json",
     "unknown": "<work>/inventory.json, book page ids, git log",
-    "pm": "<book>/generated/questions.md, <work>/pm/answers.md, tracker.json; ready_to_answer from pm-loop next_questions.py",
+    "pm": "<book>/generated/questions.md, <book>/data/answers.json, tracker.json; ready_to_answer from pm-loop next_questions.py",
     "sync": "tracker.json (or tracker-*.json) and lead-loop reconcile, on the working copy and on origin/main",
     "stale_files": "git log",
-    "progress": "<work>/next-step/log.jsonl, <work>/pm/answers.md, <work>/slices/*/questions.md and proof-results.md",
+    "progress": "<work>/next-step/log.jsonl, <book>/data/answers.json, <work>/slices/*/questions.md and proof-results.md",
 }
 
 
@@ -75,12 +75,9 @@ def last_run(work, today):
     return {}
 
 
-def gap_rows(work):
-    """Every gaps.json row, or None when there is no gaps.json."""
-    path = os.path.join(work, "gaps", "gaps.json")
-    if not os.path.isfile(path):
-        return None
-    return common.read_json(path).get("rows", [])
+def gap_rows(book):
+    """Every row of <book>/data/gaps.json, or None when there is no such file."""
+    return common.rows(book, "gaps")
 
 
 def add_up(*values):
@@ -94,26 +91,28 @@ def main_problem(root, folders, main_commit):
     """A short reason when origin/main or its gaps.json cannot be read, else None."""
     if not main_commit:
         return "no origin/main"
-    if common.show_on_main(root, f"{folders['work']}/gaps/gaps.json") is None:
+    if common.show_on_main(root, f"{folders['book']}/data/gaps.json") is None:
         return "no gaps.json on origin/main"
     return None
 
 
 def ready_to_answer(root, folders):
-    """(questions a person can answer now, how many each group answers, problem). Uses pm-loop's own
+    """(questions a person can answer now, how many each group answers, open main questions by feature,
+    answered questions not verified yet, problem). Uses pm-loop's own
     picker, so the number is the one the session cards will show: returned answers plus ready questions."""
     nq = common.load("doctor_prd_next_questions", os.path.join(common.SKILLS, "pm-loop", "scripts", "next_questions.py"))
     try:
         p = nq.pick(os.path.join(root, folders["book"]), os.path.join(root, folders["work"], "pm"))
     except (OSError, ValueError, KeyError) as e:
-        return common.NOT_CHECKED, {}, {}, f"pm-loop next_questions.py could not read the book: {e}"
-    return p["ready_count"], p.get("by_group", {}), p.get("open_main_by_feature", {}), None
+        return common.NOT_CHECKED, {}, {}, common.NOT_CHECKED, f"pm-loop next_questions.py could not read the book: {e}"
+    return p["ready_count"], p.get("by_group", {}), p.get("open_main_by_feature", {}), len(p.get("waiting", [])), None
 
 
 def decided_features(root, folders, open_main_by_feature):
     """(features ready for edge, features whose proof rows must be written), from write-prd's levels.py and
-    write-proofs' feature_proofs.py. Both start from the features whose main questions are all answered:
-    one at depth small may open its edge; one with a rule that has no proof row gets its rows written."""
+    the book's proof rows. Both start from the features whose main questions are all answered: one at depth
+    small may open its edge; one with a rule that needs a proof row (prove's needs_row) and has none gets its
+    rows written."""
     book = os.path.join(root, folders["book"])
     levels = common.load("doctor_prd_levels", os.path.join(common.SKILLS, "write-prd", "book", "scripts", "levels.py"))
     depths = levels.feature_depths(book)
@@ -121,10 +120,14 @@ def decided_features(root, folders, open_main_by_feature):
     ready = levels.features_ready_for_edge(depths, open_main_by_feature)
     if not decided:
         return ready, []
-    fp = common.load("doctor_prd_feature_proofs", os.path.join(common.SKILLS, "write-proofs", "scripts", "feature_proofs.py"))
-    B = fp.parse(book)
-    rows = fp.read_book_rows(os.path.join(book, "proofs.md"))
-    return ready, fp.features_to_write(B, rows, [f for f in decided if f in levels.feature_pages(B)])
+    prove = common.prove()
+    B = prove.parse(book)
+    rows = prove.read_book_rows(book)
+    proven = {rid for r in rows.values() for rid in prove.rules_of_row(B, r)}
+    pages = levels.feature_pages(B)
+    unproven = {levels.feature_of_block(B, rid, pages) for rid in B["rules"]
+                if rid not in proven and prove.needs_row(B, rid, pages)}
+    return ready, sorted(f for f in decided if f in pages and f in unproven)
 
 
 def too_big_actions(root, folders):
@@ -133,16 +136,15 @@ def too_big_actions(root, folders):
     book = os.path.join(root, folders["book"])
     if not os.path.isdir(book):
         return []
-    fp = common.load("doctor_prd_feature_proofs", os.path.join(common.SKILLS, "write-proofs", "scripts", "feature_proofs.py"))
     levels = common.load("doctor_prd_levels", os.path.join(common.SKILLS, "write-prd", "book", "scripts", "levels.py"))
-    return sorted(levels.too_big_actions(fp.parse(book)))
+    return sorted(levels.too_big_actions(common.prove().parse(book)))
 
 
 def make_health(root, folders, today, tracker_path, check_output, skill_version):
     work_dir = os.path.join(root, folders["work"])
     issues, fetched_at, why = count_sync.read_tracker(tracker_path)
     work = count_work.count_work(root, folders, today)
-    book = count_book.count_book(root, folders, check_output, gap_rows(work_dir), issues)
+    book = count_book.count_book(root, folders, check_output, gap_rows(os.path.join(root, folders["book"])), issues)
     unknown = count_unknown.count_unknown(root, folders, today, work["gaps"]["made_at"])
     sync = count_sync.count_sync(root, folders, issues, today)
     b = dict(book["book"], too_big_actions=too_big_actions(root, folders))
@@ -154,9 +156,10 @@ def make_health(root, folders, today, tracker_path, check_output, skill_version)
         "tracker_drift": sync["total"],
         "days_since_gap_scan": common.days_since(work["gaps"]["made_at"], today),
     }
-    ready, ready_by_group, open_main, ready_problem = ready_to_answer(root, folders)
+    ready, ready_by_group, open_main, answered_waiting, ready_problem = ready_to_answer(root, folders)
     for_edge, to_write = ([], []) if ready_problem else decided_features(root, folders, open_main)
     pm = {"questions_open": b["questions_open"], "ready_to_answer": ready, "ready_by_group": ready_by_group,
+          "answered_waiting": answered_waiting,
           "ready_problem": ready_problem, "features_ready_for_edge": for_edge,
           "one_way_open": b["one_way_open"],
           "two_way_open": b["two_way_open"], "answers_7_days": work["pm_answers_7_days"],

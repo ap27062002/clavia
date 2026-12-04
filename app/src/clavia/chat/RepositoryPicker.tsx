@@ -310,7 +310,8 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
               <img className="rpk-ft" src={glyphOf(row)} alt="" />
               <span className="rpk-dn">
                 <span className="rpk-dt">{row.name}</span>
-                {meta && <small>{meta}</small>}
+                {/* a long type name (LB-1654) can cut the line with "…"; the whole of it shows on hover */}
+                {meta && <small title={meta}>{meta}</small>}
               </span>
             </div>
           )

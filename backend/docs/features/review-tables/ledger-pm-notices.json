@@ -1,0 +1,167 @@
+[
+  {
+    "kind": "object",
+    "name": "legal_review_export",
+    "id": "legal_review_export",
+    "linkRow": "e_6b11c7d562607739e9c31192",
+    "linkedToSolution": true,
+    "tests": [
+      {
+        "case": "export over 10k cells as hk3",
+        "result": "job rtx_a7694dd16ef74bf1a7b7df81cd5deb85 stored: owner 537565, csv, 30000 cells, expires +7d, status not-emailed, why 'no mailbox (0 of legal mailboxes could be read)'"
+      }
+    ]
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Review Table Send Email",
+    "id": "6b11c63452d0f03f290450a9",
+    "version": 3,
+    "deployedVersion": 4,
+    "linkRow": "e_6b11c7d40b629078957dcc29",
+    "linkedToSolution": true,
+    "note": "v1-v2 also edited by backend2 audit (fence wording, personId to Mail fences); PILOT fence = ['537565']",
+    "tests": [
+      {
+        "case": "no parent run",
+        "run": "6b11c71b52d0f03f29095967",
+        "result": "NOT_ALLOWED"
+      },
+      {
+        "case": "as hk3 via Email Export",
+        "result": "skipped: no mailbox, 0 deployments readable by an app user"
+      }
+    ]
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Review Table Mail Outlook",
+    "id": "6b11c60652d0f03f29037985",
+    "version": 2,
+    "deployedVersion": 2,
+    "runtimeConnectionAppNames": [
+      "microsoft_outlook"
+    ],
+    "linkRow": "e_6b11c7d30b629078957dcc1d",
+    "linkedToSolution": true,
+    "tests": [
+      {
+        "case": "no parent run",
+        "run": "6b11c72852d0f03f29099830",
+        "result": "ok:false"
+      }
+    ]
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Review Table Mail Gmail",
+    "id": "6b11c60952d0f03f29038306",
+    "version": 2,
+    "deployedVersion": 2,
+    "runtimeConnectionAppNames": [
+      "gmail"
+    ],
+    "linkRow": "e_6b11c7d30b629078957dcc23",
+    "linkedToSolution": true,
+    "tests": []
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Review Table Email Export",
+    "id": "6b11a11011d71a1b67af668e",
+    "version": 2,
+    "deployedVersion": 3,
+    "linkedToSolution": true,
+    "tests": [
+      {
+        "case": "direct run",
+        "run": "6b11c6f452d0f03f29085004",
+        "result": "NOT_ALLOWED"
+      },
+      {
+        "case": "hk3 exports 10000x3 via app",
+        "result": "job stored, not emailed (no mailbox readable)"
+      }
+    ]
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Review Table Export File",
+    "id": "6b11c6a252d0f03f29067aa8",
+    "version": 0,
+    "deployedVersion": 1,
+    "linkRow": "e_6b11c7d462607739e9c3118e",
+    "linkedToSolution": true,
+    "tests": [
+      {
+        "case": "jobId empty",
+        "run": "6b11c73152d0f03f2909cd32",
+        "result": "BAD_INPUT"
+      },
+      {
+        "case": "rtx_nope",
+        "run": "6b11c73752d0f03f2909ec8e",
+        "result": "NOT_FOUND"
+      },
+      {
+        "case": "hk3 opens /review-tables/exports/rtx_a7694dd16ef74bf1a7b7df81cd5deb85",
+        "result": "page ready, CSV 10,001 lines downloaded; screenshots shots/export-page-*.png"
+      }
+    ]
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Review Table Tell New People",
+    "id": "6b11a02b52d0f03f29888925",
+    "version": 5,
+    "deployedVersion": 4,
+    "linkedToSolution": true,
+    "tests": []
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Review Table Tell Assignee",
+    "id": "6b11c8c452d0f03f2914894e",
+    "version": 1,
+    "deployedVersion": 1,
+    "linkRow": "e_6b11c90462607739e9c33a61",
+    "linkedToSolution": true,
+    "tests": [
+      {
+        "case": "table x",
+        "run": "6b11c90e52d0f03f2916aab1",
+        "result": "NOT_FOUND"
+      },
+      {
+        "case": "by != caller",
+        "run": "6b11c92252d0f03f29172a11",
+        "result": "NOT_ALLOWED"
+      },
+      {
+        "case": "real table as builder",
+        "runs": [
+          "6b11c9b252d0f03f291b64c5",
+          "6b11cac152d0f03f2922d6c8"
+        ],
+        "result": "WAIT: People answered in 38 ms (refused, builder not Legal) and the caller never resumed"
+      }
+    ]
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Review Table Assign (shared, edited)",
+    "id": "6b113bf628436a28f7690dd9",
+    "version": 5,
+    "deployedVersion": 4,
+    "linkedToSolution": true,
+    "note": "v5: groovy returns tellKind/tell/hasTell; background call to Tell Assignee. Another agent saved v6 on top (not deployed)",
+    "tests": []
+  },
+  {
+    "kind": "dataSource",
+    "name": "LB_REVIEW_TABLE_EXPORT_FILE",
+    "id": "e_6b11c74b0b629078957dbd16",
+    "automationId": "6b11c6a252d0f03f29067aa8",
+    "linkedToSolution": false
+  }
+]

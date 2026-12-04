@@ -16,7 +16,7 @@ D="prd-work/slices/$ID"
 CHG=false; ARGS=()
 [ -f "$D/chg.md" ] && { CHG=true; ARGS=(--chg "$D/chg.md"); }
 ERRF=$(mktemp)
-WORD=$(python3 .claude/skills/dev-loop/scripts/size_slice.py "$ID" --gaps prd-work/gaps/gaps.json \
+WORD=$(python3 .claude/skills/dev-loop/scripts/size_slice.py "$ID" --book prd \
   --inventory prd-work/inventory.json ${ARGS[@]+"${ARGS[@]}"} --out "$D/size.json" 2>"$ERRF" | head -1)
 python3 - "$ID" "$D" "$CHG" "$WORD" "$ERRF" <<'PY'
 import json, os, sys

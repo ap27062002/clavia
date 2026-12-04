@@ -1,0 +1,420 @@
+{
+ "slice": "slice.legal-review-chat-point-to-the-control",
+ "rules": [
+  "legal-review-chat.point-to-the-control",
+  "legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table",
+  "legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not",
+  "legal-review-chat.point-to-the-control.r.share-use-share-top-table-add",
+  "legal-review-chat.point-to-the-control.t.use-share",
+  "legal-review-chat.point-to-the-control.x.grace-asks-to-restore",
+  "legal-review-chat.point-to-the-control.x.lena-asks-to-share-and-save",
+  "legal-review-chat.point-to-the-control.x.share-export-and-save",
+  "legal-review-table.c.may-share",
+  "legal-review-table.c.may-rename-duplicate-and-save",
+  "legal-review-table.c.may-archive-and-delete"
+ ],
+ "reach": [
+  {
+   "kind": "row",
+   "what": "dec.2026-10-27.pm-is-the-reference",
+   "why": "named by legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table; named by legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not; named by legal-review-chat.point-to-the-control.r.share-use-share-top-table-add",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "kind.review-table-message.action-clavia-doesnt-do",
+   "why": "kind calls legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat",
+   "why": "thing of a seed; thing of legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table; thing of legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not; thing of legal-review-chat.point-to-the-control.r.share-use-share-top-table-add; thing of legal-review-chat.point-to-the-control.t.use-share; thing of legal-review-chat.point-to-the-control.x.grace-asks-to-restore; thing of legal-review-chat.point-to-the-control.x.lena-asks-to-share-and-save; thing of legal-review-chat.point-to-the-control.x.share-export-and-save",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.history.none",
+   "why": "history rule of legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.keep.as-its-conversation",
+   "why": "keep rule of legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.l.chat-thread",
+   "why": "row of legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.l.open-table",
+   "why": "row of legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control",
+   "why": "seed; seed action; action of legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table; action of legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not; action of legal-review-chat.point-to-the-control.r.share-use-share-top-table-add; action of legal-review-chat.point-to-the-control.t.use-share; action of legal-review-chat.point-to-the-control.x.grace-asks-to-restore; action of legal-review-chat.point-to-the-control.x.lena-asks-to-share-and-save; action of legal-review-chat.point-to-the-control.x.share-export-and-save",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.k.changed-while-open",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.k.copy",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.k.deleted-link",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.k.empty-input",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.k.input-while-busy",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.k.outside",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.k.outside-must-not-hold",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.k.outside-value",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.k.read-cap",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.k.same-time",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.k.server-check",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.k.time",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.k.who-may",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.r.accept-or-reject-is-the-persons",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.r.archive-restore-delete-use-table-row",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.r.calendar-reminders-charts-emails-sent-cant",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.r.export-use-share-export-top-table",
+   "why": "row of legal-review-chat.point-to-the-control; named by legal-review-chat.point-to-the-control.x.share-export-and-save",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table",
+   "why": "row of legal-review-chat.point-to-the-control; seed; named by legal-review-chat.point-to-the-control.x.grace-asks-to-restore",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.r.save-template-use-save-save-template",
+   "why": "row of legal-review-chat.point-to-the-control; named by legal-review-chat.point-to-the-control.x.share-export-and-save",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not",
+   "why": "row of legal-review-chat.point-to-the-control; seed; named by legal-review-chat.point-to-the-control.x.lena-asks-to-share-and-save",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.r.share-use-share-top-table-add",
+   "why": "row of legal-review-chat.point-to-the-control; seed; named by legal-review-chat.point-to-the-control.x.share-export-and-save",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.r.these-never-become-columns-fixes-prototype",
+   "why": "row of legal-review-chat.point-to-the-control; named by legal-review-chat.point-to-the-control.x.share-export-and-save",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.r.verify-unverify-flag-remove-flag-verify",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.t.cant-send-anything",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.t.only-owner-or-admin",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.t.open-the-answer-and-use-accept-or-reject",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.t.use-export",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.t.use-flag",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.t.use-save-as-template",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.t.use-share",
+   "why": "row of legal-review-chat.point-to-the-control; names legal-review-chat.point-to-the-control.r.share-use-share-top-table-add; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.t.use-the-list-row",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.t.verifying-is-for-you",
+   "why": "row of legal-review-chat.point-to-the-control",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.x.grace-asks-to-restore",
+   "why": "named by legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.x.lena-asks-to-share-and-save",
+   "why": "named by legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-chat.point-to-the-control.x.share-export-and-save",
+   "why": "named by legal-review-chat.point-to-the-control.r.share-use-share-top-table-add; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table",
+   "why": "thing of legal-review-table.c.may-share; thing of legal-review-table.c.may-rename-duplicate-and-save; thing of legal-review-table.c.may-archive-and-delete",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.c.may-archive-and-delete",
+   "why": "named by legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.c.may-rename-duplicate-and-save",
+   "why": "named by legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.c.may-share",
+   "why": "named by legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not; named by legal-review-chat.point-to-the-control.r.share-use-share-top-table-add; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.delete",
+   "why": "changes a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.delete~legal-review-table.l.chat",
+   "why": "ripple on a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.duplicate",
+   "why": "changes a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.duplicate~legal-review-table.l.chat",
+   "why": "ripple on a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.f.owner",
+   "why": "named by legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.f.people",
+   "why": "named by legal-review-chat.point-to-the-control.r.share-use-share-top-table-add",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.f.status",
+   "why": "named by legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.l.chat",
+   "why": "points at legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.rename",
+   "why": "changes a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.rename~legal-review-table.l.chat",
+   "why": "ripple on a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.s.archived",
+   "why": "named by legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table; named by legal-review-chat.point-to-the-control.x.grace-asks-to-restore",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.start-from-a-question",
+   "why": "changes a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.start-from-a-question~legal-review-table.l.chat",
+   "why": "ripple on a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.start-from-a-template",
+   "why": "changes a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.start-from-a-template~legal-review-table.l.chat",
+   "why": "ripple on a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.start-from-found-documents",
+   "why": "changes a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.start-from-found-documents~legal-review-table.l.chat",
+   "why": "ripple on a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.start-from-sent-documents",
+   "why": "changes a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.start-from-sent-documents~legal-review-table.l.chat",
+   "why": "ripple on a link to legal-review-chat",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "screen.composer.send",
+   "why": "control calls legal-review-chat.point-to-the-control",
+   "from": "book"
+  }
+ ]
+}

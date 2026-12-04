@@ -24,6 +24,10 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+Since 2026-12-02 the button reads Install and marks the add-in installed for the person, as Nishtha
+Sharma chose (dec.2026-12-02.get-app-installs-and-word-is-also-a-plugin); the code still shows
+Download. The file it saves is unchanged.
+
 Download, on the Add-In card of Settings › Get App & Extension, saves the Word add-in's Office
 manifest to the person's computer as `clavia-word-add-in.xml`. The file is made in the browser for
 the address of the app it was pressed in, the domain plus the base path when the app is
@@ -36,8 +40,8 @@ app; nothing is saved.
 
 ## 2. Rules
 
-#### office-add-in.download-file.r.anyone-signed-in-downloads · Anyone signed in may download the add-in file
-**When** anyone signed in opens Settings › Get App & Extension, **the system shall** show Download on the Add-In card and let them press it; the file holds nothing that needs a server's check.
+#### office-add-in.download-file.r.anyone-signed-in-downloads · Anyone signed in may take the add-in file, by Install since 2026-12-02
+**When** anyone signed in, a legal admin or not, opens Settings › Get App & Extension, **the system shall** show Install on the Word add-in card, which saves the add-in file as Download did and marks it installed for them (ai-agent-user-setting.install-app); the file holds nothing that needs a server's check.
 
 ```rule
 id: office-add-in.download-file.r.anyone-signed-in-downloads
@@ -46,7 +50,7 @@ uses: []
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-11-16.the-add-in-card-downloads-the-add-in-file
+decision: dec.2026-12-02.get-app-installs-and-word-is-also-a-plugin
 questions: [q.office-add-in-who-may-download]
 examples: [office-add-in.download-file.x.ana-downloads-on-qa]
 proofs: [proof.office-add-in-a-lawyer-downloads-the-file-for-the-app-she-is-in]
@@ -54,6 +58,7 @@ sources:
   - pm:answers.md "anyone signed in may download the add-in file from the Add-In card"
   - pm:answers.md "Who may press it is his own pick"
   - fe:clavia/settings/addInDownload.ts "download: 'Download',"
+  - pm:request-2026-12-02-settings-plugins.md "keep word add-in for both non admin and admin"
 ```
 
 #### office-add-in.download-file.r.the-file-points-at-this-app · Download saves clavia-word-add-in.xml, made for the app it was pressed in
@@ -66,7 +71,7 @@ uses: [office-add-in.f.pane-url, office-add-in.f.app-domains, office-add-in.f.id
 cases: []
 states: []
 status: decided
-decision: dec.2026-11-16.the-add-in-card-downloads-the-add-in-file
+decision: dec.2026-12-02.get-app-installs-and-word-is-also-a-plugin
 questions: [q.office-add-in-who-may-download]
 examples: [office-add-in.download-file.x.ana-downloads-on-qa, office-add-in.download-file.x.at-its-own-domain]
 proofs: [proof.office-add-in-a-lawyer-downloads-the-file-for-the-app-she-is-in]

@@ -73,8 +73,15 @@ def render(cause, title=None):
         occ_lines.append("")
         occ_lines.append("Evidence ids: " + ", ".join(ids))
 
+    if not str(cause.get("cause", "")).strip():
+        raise RenderError(f"cause {slug!r} has no cause text -- refusing to file an issue with "
+                          "an empty summary (238 such issues were filed on 2026-11-20)")
+    if not cause.get("fix_steps"):
+        raise RenderError(f"cause {slug!r} names no fix steps -- refusing to file "
+                          "'(fill in before filing)' (189 issues carried that line on 2026-12-01). "
+                          "Name the smallest fix, from the todo row's own 'smallest fix' cell.")
     done_when = cause.get("done_when") or ["the planted test below fails on old code and passes after the fix"]
-    fix_steps = cause.get("fix_steps") or ["(fill in before filing)"]
+    fix_steps = cause["fix_steps"]
     out_of_scope = cause.get("out_of_scope") or ["(none named)"]
     links = cause.get("links") or ["(none yet)"]
 

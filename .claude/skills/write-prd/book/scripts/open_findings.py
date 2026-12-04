@@ -41,8 +41,8 @@ def _load(name, path):
 
 SKILLS = os.path.join(HERE, "..", "..", "..")
 review_rounds = _load("review_rounds", os.path.join(SKILLS, "..", "scripts", "review_rounds.py"))
-_review_pack = _load("review_pack_common", os.path.join(SKILLS, "review-pack", "scripts", "common.py"))
-OPEN_FINDINGS, OPEN_FINDINGS_HEADER = _review_pack.OPEN_FINDINGS, _review_pack.OPEN_FINDINGS_HEADER
+OPEN_FINDINGS = "Open findings"            # a review page's "## Open findings" section
+OPEN_FINDINGS_HEADER = ["finding", "what", "why left open"]
 
 LAST_ROUND = 3   # write-prd step 8: at most 3 review rounds
 ROUND_FILE = re.compile(r"^round-(\d+)\.md$")

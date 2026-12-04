@@ -94,6 +94,11 @@ STEPS = [
     {"step": "questions", "count": questions_count, "person": True, "needs_book": False, "for": None,
      "skill": "pm-loop", "stage": "session",
      "why": "questions only a person can answer"},
+    {"step": "verify", "count": lambda h: num((h.get("pm") or {}).get("answered_waiting")) or 0,
+     "person": False, "needs_book": False, "for": None,
+     "skill": "pm-loop", "stage": "carry-in-loop: file a 'Carry in PM answers' ticket on AI Factory's board, "
+                                 "or run its two scripts and the carry card by hand (loop/carry-in-loop.md)",
+     "why": "answered questions not verified yet: their answers are saved but not carried into the book"},
     {"step": "edge", "count": lambda h: len((h.get("pm") or {}).get("features_ready_for_edge") or []),
      "person": True, "needs_book": False, "for": None,
      "skill": "write-prd", "stage": "for each feature in pm.features_ready_for_edge, ask once; on yes, open_edge.py",
@@ -107,8 +112,9 @@ STEPS = [
      "why": "actions with more main rules than one ticket may reach (check R39): split, each trigger gets its own slice"},
     {"step": "proofs", "count": lambda h: len((h.get("proofs") or {}).get("features_to_write") or []),
      "person": False, "needs_book": True, "for": None,
-     "skill": "write-proofs", "stage": "feature mode, once per feature in proofs.features_to_write",
-     "why": "features whose main questions are all answered and that have rules or targets with no proof row"},
+     "skill": "write-proofs", "stage": "once per feature in proofs.features_to_write: its proof writer writes the rows, "
+                                       "a fresh reviewer tries to break them, feature_proofs.py agrees them",
+     "why": "features whose main questions are all answered and that have rules with no proof row"},
     {"step": "gaps", "count": gaps_count, "person": False, "needs_book": True, "for": None,
      "skill": "lead-loop", "stage": "--mode now",
      "why": "gaps not scanned since the book changed, or tickets out of step with the book"},
@@ -132,7 +138,7 @@ PAGE_ONLY = {**DONE, "skill": "doctor-prd", "stage": "steps 6 to 9: jobs, page, 
 # Statuses where the ticket waits on a person, not on an agent.
 WAITS_ON_PERSON = {"dev-review": "pull requests to review and merge",
                    "dev-blocked": "tickets blocked, each with its reason",
-                   "awaiting-pm": "tickets wait on a product answer"}
+                   "awaiting-pm": "tickets in PM Todo wait on the PM"}
 
 # What words in a command can mean. Which one they mean is the agent's call.
 WORD_CHOICES = [

@@ -1,0 +1,302 @@
+{
+ "slice": "slice.canvas-set-width",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-04T05:28:18Z",
+ "seeds": [
+  "canvas.set-width.r.the-keyboard-moves-the-line",
+  "canvas.set-width"
+ ],
+ "rows": [
+  {
+   "id": "canvas",
+   "kind": "thing",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "thing of canvas.set-width.r.the-keyboard-moves-the-line",
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "canvas.c.kind-opens-beside",
+   "kind": "condition",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.c.on-its-own-page",
+   "kind": "condition",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.f.width",
+   "kind": "field",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.set-width.r.the-keyboard-moves-the-line"
+   ]
+  },
+  {
+   "id": "canvas.history.none",
+   "kind": "history",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "history row written by canvas.set-width",
+    "history rule of canvas"
+   ]
+  },
+  {
+   "id": "canvas.keep.lives-in-the-browser",
+   "kind": "keep",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "keep rule of canvas"
+   ]
+  },
+  {
+   "id": "canvas.l.playbook",
+   "kind": "link",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.l.request-draft",
+   "kind": "link",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.l.review-table",
+   "kind": "link",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.l.template",
+   "kind": "link",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.s.beside",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.set-width.r.the-keyboard-moves-the-line",
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.s.closed",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.s.full-screen",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.s.older-version",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.set-width",
+   "kind": "action",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "action of canvas.set-width.r.the-keyboard-moves-the-line",
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "canvas.set-width.k.changed-while-open",
+   "kind": "case",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.k.copy",
+   "kind": "case",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.k.input-while-busy",
+   "kind": "case",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.k.outside",
+   "kind": "case",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.k.time",
+   "kind": "case",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.k.who-may",
+   "kind": "case",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "names canvas.set-width.r.the-keyboard-moves-the-line",
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.r.a-review-tables-width-is-kept-for-the-person",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.r.each-tab-keeps-its-own-width",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.r.neither-side-may-be-squeezed-away",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.r.the-keyboard-moves-the-line",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "seed",
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.r.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.r.the-width-is-kept-when-the-drag-ends",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.t.no-limit-shown",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.t.separator",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "names canvas.set-width.r.the-keyboard-moves-the-line",
+    "row of canvas.set-width"
+   ]
+  },
+  {
+   "id": "canvas.set-width.x.the-keyboard-moves-the-line",
+   "kind": "example",
+   "page": "part-1-chat/canvas/set-width.md",
+   "why": [
+    "named by canvas.set-width.r.the-keyboard-moves-the-line"
+   ]
+  },
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by canvas.set-width.r.the-keyboard-moves-the-line"
+   ]
+  },
+  {
+   "id": "screen.canvas.resize",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "control calls canvas.set-width"
+   ]
+  },
+  {
+   "id": "screen.review-table.divider",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls canvas.set-width"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

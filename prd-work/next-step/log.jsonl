@@ -9,3 +9,5 @@
 {"run": "2026-11-29-1604", "at": "2026-11-29T18:54:21", "step": "proofs", "count": 9, "person": false}
 {"run": "2026-11-29-1604", "at": "2026-11-29T18:54:21", "step": "gaps", "count": 10, "person": false}
 {"run": "2026-11-30-1307", "at": "2026-11-30T14:53:32", "step": "split", "count": 6, "person": false}
+{"run": "2026-12-02-2313", "at": "2026-12-02T23:13:14", "step": "start", "count": 0, "person": true}
+{"run": "2026-12-02-2313", "at": "2026-12-03T00:24:43", "step": "gaps", "count": 528, "person": false}

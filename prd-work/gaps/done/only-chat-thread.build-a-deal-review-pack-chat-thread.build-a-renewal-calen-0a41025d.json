@@ -135,7 +135,7 @@
   "source": "be:entities/ai_agent/clavia_agent_124.json \"judging it against a playbook, the law\"",
   "severity": "normal",
   "slice": "slice.chat-thread-redline-against-a-playbook",
-  "feature": "feat.chat-flows.scope.job-playbook-redline",
+  "feature": "feat.chat-redline-journeys.scope.one-document-one-playbook",
   "level": "",
   "status": "confirmed",
   "reason": "",

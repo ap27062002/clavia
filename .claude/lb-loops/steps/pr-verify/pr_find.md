@@ -1,32 +1,35 @@
 # legal-brain-pr-verify-loop: pr_find
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+GOAL: Name the ONE pull request this ticket waits on, and copy the ticket's version, id, description, book ids and kind.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.
-GOAL: Find the ONE pull request this ticket is waiting on, and the ticket's version. Read-only. Run no commands.
-READ: FACTS (this run's values).
+READ:
+- FACTS in your prompt: this run's values. "from FACTS" means them.
+- Search from FACTS: a script already searched GitHub. inputPr is the loop's own PR input. pick is the PR it chose.
+- Ticket now from FACTS: the ticket row (links, description, custom fields).
+- Nothing else. This step is read-only. Run no commands.
 
 DO:
-1. PR from FACTS is not empty: it wins. pr = its number (the digits after /pull/). found "input".
-2. Otherwise look in Ticket now from FACTS: its links, then its description, then the comments it quotes.
-   - Keep only links like https://github.com/unify-apps/legal-brain/pull/<n>. found "ticket".
-   - More than one: take the one whose link title or nearby words say it fixes this ticket.
-   - Still more than one: the highest number.
-3. The ticket names no PR: use GitHub search from FACTS. found "github".
-   Its prs are legal-brain PRs naming this exact ticket key in title or body (LB-121 never matches LB-1216).
-   - Keep only state OPEN. A MERGED one and no OPEN one: pr "", why "PR <url> for this ticket is already merged".
-   - One OPEN: take it.
-   - More than one: the one with inTitle true. Still more than one: the highest number.
-   - A PR naming the ticket among many unrelated keys still counts: one PR may fix several tickets.
-4. None from 1 to 3: pr "", found "", why "PR couldn't be found: the ticket has no legal-brain PR link, and no
-   legal-brain PR on GitHub names <key> in its title or body".
-5. From the ticket row:
-   - version: its "version" (a number).
-   - id: its "id".
-   - description: its description, exactly as given (markdown). None: "".
-6. bookIds: the ticket's "Book id" custom field, split on "; ". kind: "bug" when its Type is Bug, else "feature".
+1. Find the PR. Take the FIRST line that holds, then go to step 2.
+   a. Search inputPr is not "": pr = inputPr. found "input".
+   b. Ticket now has a link like `https://github.com/unify-apps/legal-brain/pull/<n>` (links, then description, then quoted comments): pr = that n. found "ticket".
+   c. Search pick.pr is not "": pr = pick.pr. found "github".
+   d. Search pick.why is not "": pr "". found "". why = pick.why, as given.
+   e. Nothing: pr "". found "". why = "PR couldn't be found: the ticket has no legal-brain PR link, and no legal-brain PR on GitHub names <key> in its title or body".
+2. Only for 1b, when the ticket holds more than one such link:
+   a. Take the one whose link title or nearby words say it fixes this ticket.
+   b. Still more than one: take the highest number.
+3. url = `https://github.com/unify-apps/legal-brain/pull/<pr>`. pr "": url "".
+4. Copy from the ticket row in Ticket now:
+   a. version: its "version", a number.
+   b. id: its "id".
+   c. description: its description, exactly as given, markdown and all. None: "".
+   d. bookIds: its "Book id" custom field, split on "; ". None: [].
+   e. kind: "bug" when its Type is Bug. Else "feature".
 
 ANSWER (this shape, your values):
 {"pr":"950","url":"https://github.com/unify-apps/legal-brain/pull/950","found":"github","why":"","id":"e_c274db1c9525465e9516676a","version":7,"bookIds":["slice.request-filter-reset"],"kind":"bug","description":"**What is wrong today**\n..."}
 
-STOP: never guess a PR number. Never take a PR the ticket or the search did not name.
+STOP:
+- Never guess a PR number.
+- Never take a PR that the input, the ticket or the Search pick did not name.
+- Only legal-brain PRs count. A link to another repo is not a PR for this ticket.

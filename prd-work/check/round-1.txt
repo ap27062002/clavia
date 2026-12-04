@@ -1,39 +1,399 @@
-K01 block 0
+note: K36 (generated/, answers/ and 00-contents.md match a fresh build of the whole book) is skipped in a narrow run; it cannot be judged from one page. Run the full 'check.py <book-dir>' before merge, or add --only K36 to run it here too (slow).
+K01 block 41 chat-thread.keep-a-correction chat-thread.keep-a-correction.r.a-correction-is-taken-and-said-back chat-thread.keep-a-correction.r.a-correction-holds-for-the-notes-after-this-one chat-thread.keep-a-correction.x.no-call-this-time-is-said-back chat-thread.keep-a-correction.x.the-next-note-still-leaves-the-call-out
+    chat-thread.keep-a-correction
+    chat-thread.keep-a-correction.r.a-correction-is-taken-and-said-back
+    chat-thread.keep-a-correction.r.a-correction-holds-for-the-notes-after-this-one
+    chat-thread.keep-a-correction.x.no-call-this-time-is-said-back
+    chat-thread.keep-a-correction.x.the-next-note-still-leaves-the-call-out
+    chat-thread.keep-a-correction~chat-turn.s.running
+    chat-thread.keep-a-correction.k.same-time
+    chat-thread.keep-a-correction.k.copy
+    chat-thread.keep-a-correction.k.outside
+    chat-thread.keep-a-correction.k.outside-must-not-hold
+    chat-thread.keep-a-correction.k.who-may
+    chat-thread.keep-a-correction.k.server-check
+    chat-thread.keep-a-correction.k.time
+    chat-thread.keep-a-correction.k.empty-input
+    chat-thread.keep-a-correction.k.deleted-link
+    chat-thread.keep-a-correction.k.read-cap
+    chat-thread.keep-a-correction.k.changed-while-open
+    chat-thread.keep-a-correction.k.where-a-remembered-value-is-kept
+    chat-turn.keep-the-receipt
+    chat-turn.keep-the-receipt.r.an-answered-card-becomes-one-line
+    chat-turn.keep-the-receipt.r.the-receipt-stays-as-the-record-of-what-was-decided
+    chat-turn.keep-the-receipt.r.several-answers-from-one-set-stack-as-lines
+    chat-turn.keep-the-receipt.r.the-three-surfaces-that-end-in-a-receipt
+    chat-turn.keep-the-receipt.r.a-list-cards-receipt-names-the-card-and-counts-what-was-applied
+    chat-turn.keep-the-receipt.r.a-receipt-never-carries-a-secret
+    chat-turn.keep-the-receipt.x.a-question-becomes-its-receipt
+    chat-turn.keep-the-receipt.x.the-receipts-of-a-run-stack-up
+    chat-turn.keep-the-receipt.x.the-list-card-and-the-gate-end-the-same-way
+    chat-turn.keep-the-receipt.x.an-unlocked-file-reads-unlocked-not-the-password
+    chat-turn.keep-the-receipt.k.same-time
+    chat-turn.keep-the-receipt.k.copy
+    chat-turn.keep-the-receipt.k.outside
+    chat-turn.keep-the-receipt.k.who-may
+    chat-turn.keep-the-receipt.k.time
+    chat-turn.keep-the-receipt.k.empty-input
+    chat-turn.keep-the-receipt.k.deleted-link
+    chat-turn.keep-the-receipt.k.server-check
+    chat-turn.keep-the-receipt.k.outside-value
+    chat-turn.keep-the-receipt.k.outside-must-not-hold
+    chat-turn.keep-the-receipt.t.the-receipt-line
+    chat-turn.keep-the-receipt.t.a-list-cards-receipt
 K02 block 0
-K03 block 0
+K03 block 62 feat.chat-drafting-and-templates feat.chat-drafting-and-templates.scope.draft-from-a-file-of-values feat.chat-drafting-and-templates.scope.draft-from-a-template feat.chat-drafting-and-templates.scope.make-a-template feat.chat-drafting-and-templates.scope.translate-a-template
+    feat.chat-drafting-and-templates (in part-0-front/features.md)
+    feat.chat-drafting-and-templates.scope.draft-from-a-file-of-values (in part-1-chat/chat-thread/draft-from-a-file-of-values.md)
+    feat.chat-drafting-and-templates.scope.draft-from-a-template (in part-1-chat/chat-thread/draft-from-a-template.md)
+    feat.chat-drafting-and-templates.scope.make-a-template (in part-1-chat/chat-thread/make-a-template.md)
+    feat.chat-drafting-and-templates.scope.translate-a-template (in part-1-chat/chat-thread/translate-a-template.md)
+    feat.chat-from-a-request (in part-0-front/features.md)
+    feat.chat-from-a-request.scope.negotiation-help (in part-1-chat/chat-thread/help-me-negotiate.md)
+    feat.chat-from-a-request.scope.open-requests-summary (in part-1-chat/chat-thread/summarise-every-open-request.md)
+    feat.chat-from-a-request.scope.status (in part-1-chat/chat-thread/say-where-a-request-stands.md)
+    feat.chat-from-a-request.scope.the-day (in part-1-chat/chat-thread/plan-my-day.md)
+    feat.chat-from-a-request.scope.update (in part-1-chat/chat-thread/update-a-request-from-chat.md)
+    feat.chat-how-it-asks (in part-0-front/features.md)
+    feat.chat-how-it-asks.scope.a-list-at-once (in part-1-chat/chat-turn/ask-a-list.md)
+    feat.chat-how-it-asks.scope.citations (in part-1-chat/chat-turn/cite-a-source.md)
+    feat.chat-how-it-asks.scope.follow-on-actions (in part-1-chat/chat-turn/offer-follow-on-actions.md)
+    feat.chat-how-it-asks.scope.one-question-per-card (in part-1-chat/chat-turn/ask-one-question.md)
+    feat.chat-how-it-asks.scope.the-connector-gate (in part-1-chat/chat-turn/gate-a-source.md)
+    feat.chat-how-it-asks.scope.the-draft-and-its-fields (in part-1-chat/chat-turn/show-a-draft-and-its-fields.md)
+    feat.chat-how-it-asks.scope.the-receipt (in part-1-chat/chat-turn/keep-the-receipt.md)
+    feat.chat-how-it-asks.scope.the-work-log (in part-1-chat/chat-turn/show-the-work-log.md)
+    feat.chat-how-it-asks.scope.what-it-cannot-do (in part-1-chat/chat-turn/say-what-it-cannot-do.md)
+    feat.chat-how-it-asks.scope.what-it-read-and-assumed (in part-1-chat/chat-turn/say-what-it-read-and-assumed.md)
+    feat.chat-outputs-from-one-analysis (in part-0-front/features.md)
+    feat.chat-outputs-from-one-analysis.scope.output-findings-json (in part-1-chat/chat-turn/write-findings-as-json.md)
+    feat.chat-outputs-from-one-analysis.scope.output-memo-export (in part-1-chat/chat-turn/export-the-memo.md)
+    feat.chat-outputs-from-one-analysis.scope.output-negotiation-map (in part-1-chat/chat-turn/build-a-negotiation-map.md)
+    feat.chat-outputs-from-one-analysis.scope.the-chooser (in part-1-chat/chat-thread/make-something-else-from-this.md)
+    feat.chat-redline-journeys (in part-0-front/features.md)
+    feat.chat-redline-journeys.scope.a-batch (in part-1-chat/chat-thread/redline-a-batch.md)
+    feat.chat-redline-journeys.scope.another-playbook-pass (in part-1-chat/chat-thread/run-another-playbook-pass.md)
+    feat.chat-redline-journeys.scope.one-document-one-playbook (in part-1-chat/chat-thread/redline-against-a-playbook.md)
+    feat.chat-redline-journeys.scope.several-playbooks-at-once (in part-1-chat/chat-thread/redline-against-several-playbooks.md)
+    feat.chat-redline-journeys.scope.the-clause-reading (in part-1-chat/chat-thread/settle-a-clause-reading.md)
+    feat.chat-redline-journeys.scope.the-ripples (in part-1-chat/chat-thread/settle-a-ripple.md)
+    feat.chat-redline-journeys.scope.the-signed-agreement-yardstick (in part-1-chat/chat-thread/redline-against-a-signed-agreement.md)
+    feat.chat-redline-journeys.scope.two-versions-compared (in part-1-chat/chat-thread/compare-two-versions.md)
+    feat.chat-the-note (in part-0-front/features.md)
+    feat.chat-the-note.scope.a-correction-kept (in part-1-chat/chat-thread/keep-a-correction.md)
+    feat.chat-the-note.scope.how-they-negotiate (in part-1-chat/chat-thread/read-how-they-negotiate.md)
+    feat.chat-the-note.scope.my-habits (in part-1-chat/chat-thread/read-my-habits.md)
+    feat.chat-the-note.scope.write-a-note (in part-1-chat/chat-thread/write-a-note.md)
+    feat.chat-unlock-a-locked-file (in part-0-front/features.md)
+    feat.chat-unlock-a-locked-file.scope.unlock-card (in part-1-chat/chat-thread/unlock-a-locked-file.md)
+    screen.chat-question-card (in part-1-chat/chat-turn/ask-one-question.md)
+    screen.connector-gate.connect (in part-1-chat/chat-turn/gate-a-source.md)
+    screen.connector-gate.message (in part-1-chat/chat-turn/gate-a-source.md)
+    screen.connector-gate.reconnect (in part-1-chat/chat-turn/gate-a-source.md)
+    screen.field-panel.row (in part-1-chat/chat-turn/show-a-draft-and-its-fields.md)
+    screen.field-panel.source-line (in part-1-chat/chat-turn/show-a-draft-and-its-fields.md)
+    screen.list-card.apply (in part-1-chat/chat-turn/ask-a-list.md)
+    screen.list-card.body (in part-1-chat/chat-turn/ask-a-list.md)
+    screen.list-card.mapping-required (in part-1-chat/chat-turn/ask-a-list.md)
+    screen.list-card.row (in part-1-chat/chat-turn/say-what-it-cannot-do.md)
+    screen.list-card.title (in part-1-chat/chat-turn/ask-a-list.md)
+    screen.receipt-line (in part-1-chat/chat-turn/keep-the-receipt.md)
+    screen.unlock-card (in part-1-chat/chat-thread/unlock-a-locked-file.md)
+    screen.unlock-card.unlock-it (in part-1-chat/chat-thread/unlock-a-locked-file.md)
+    screen.work-log.heading (in part-1-chat/chat-turn/show-the-work-log.md)
+    screen.work-log.step (in part-1-chat/chat-turn/show-the-work-log.md)
+    screen.work-log.step-aside (in part-1-chat/chat-turn/show-the-work-log.md)
+    x.the-card-is-shown-and-nothing-is-written-yet (in part-1-chat/chat-thread/update-a-request-from-chat.md)
+    x.three-changes-are-one-card (in part-1-chat/chat-thread/update-a-request-from-chat.md)
 K44 block 0
+K74 block 0
 K45 block 0
-K65 block 0
-K05 block 0
+K65 block 7 changes/open/chg.2026-12-02.chat-flows.md changes/open/chg.2026-12-02.chat-flows.md changes/open/chg.2026-12-02.chat-flows.md changes/open/chg.2026-12-02.chat-flows.md changes/open/chg.2026-12-02.chat-flows.md
+    changes/open/chg.2026-12-02.chat-flows.md: 'feat.chat-how-it-asks' is in added, and 36 of this note's other added/removed rows already moved, but this one has not -- half-applied
+    changes/open/chg.2026-12-02.chat-flows.md: 'feat.chat-redline-journeys' is in added, and 36 of this note's other added/removed rows already moved, but this one has not -- half-applied
+    changes/open/chg.2026-12-02.chat-flows.md: 'feat.chat-drafting-and-templates' is in added, and 36 of this note's other added/removed rows already moved, but this one has not -- half-applied
+    changes/open/chg.2026-12-02.chat-flows.md: 'feat.chat-from-a-request' is in added, and 36 of this note's other added/removed rows already moved, but this one has not -- half-applied
+    changes/open/chg.2026-12-02.chat-flows.md: 'feat.chat-the-note' is in added, and 36 of this note's other added/removed rows already moved, but this one has not -- half-applied
+    changes/open/chg.2026-12-02.chat-flows.md: 'feat.chat-outputs-from-one-analysis' is in added, and 36 of this note's other added/removed rows already moved, but this one has not -- half-applied
+    changes/open/chg.2026-12-02.chat-flows.md: 'feat.chat-unlock-a-locked-file' is in added, and 36 of this note's other added/removed rows already moved, but this one has not -- half-applied
+K05 block 6 part-1-chat/chat-thread/redline-a-batch.md part-1-chat/chat-thread/redline-against-a-signed-agreement.md part-1-chat/chat-thread/redline-against-several-playbooks.md part-1-chat/chat-thread/run-another-playbook-pass.md part-1-chat/chat-thread/settle-a-clause-reading.md
+    part-1-chat/chat-thread/redline-a-batch.md [7. Screen text that must match]: needs its table or a 'None: <reason>' line
+    part-1-chat/chat-thread/redline-against-a-signed-agreement.md [7. Screen text that must match]: needs its table or a 'None: <reason>' line
+    part-1-chat/chat-thread/redline-against-several-playbooks.md [7. Screen text that must match]: needs its table or a 'None: <reason>' line
+    part-1-chat/chat-thread/run-another-playbook-pass.md [7. Screen text that must match]: needs its table or a 'None: <reason>' line
+    part-1-chat/chat-thread/settle-a-clause-reading.md [7. Screen text that must match]: needs its table or a 'None: <reason>' line
+    part-1-chat/chat-thread/settle-a-ripple.md [7. Screen text that must match]: needs its table or a 'None: <reason>' line
 K06 block 0
 K08 block 0
-K24 block 0
+K24 warn 16 part-2-playbooks/obj-lb-playbook/00-about.md part-4-requests/legal-activity/legal-intake-change-deal-team.md part-4-requests/legal-activity/legal-intake-update-field.md part-2-playbooks/obj-lb-playbook/00-about.md:130 part-3-templates/legal-template/00-about.md:2692
+K24 listed in known-faults.json at 16: it warns until it reaches 0, and blocks on any item above 16 (it fails 16 now)
+R50 report 795 feat.chat-flows.scope.four-stored-things-unused kind.legal-activity-ev.assign kind.legal-activity-ev.event kind.legal-activity-ev.field kind.legal-activity-ev.status
 K07 block 0
+K73 block 0
+K93 block 0
 K08b block 0
 K09 block 0
-K12 block 0
+K12 block 34 chat-thread.draft-from-a-file-of-values chat-thread.draft-from-a-template chat-thread.help-me-negotiate chat-thread.keep-a-correction chat-thread.make-a-template
+    chat-thread.draft-from-a-file-of-values has a file but no row in chat-thread's actions table
+    chat-thread.draft-from-a-template has a file but no row in chat-thread's actions table
+    chat-thread.help-me-negotiate has a file but no row in chat-thread's actions table
+    chat-thread.keep-a-correction has a file but no row in chat-thread's actions table
+    chat-thread.make-a-template has a file but no row in chat-thread's actions table
+    chat-thread.make-something-else-from-this has a file but no row in chat-thread's actions table
+    chat-thread.plan-my-day has a file but no row in chat-thread's actions table
+    chat-thread.read-how-they-negotiate has a file but no row in chat-thread's actions table
+    chat-thread.read-my-habits has a file but no row in chat-thread's actions table
+    chat-thread.redline-a-batch has a file but no row in chat-thread's actions table
+    chat-thread.redline-against-a-signed-agreement has a file but no row in chat-thread's actions table
+    chat-thread.redline-against-several-playbooks has a file but no row in chat-thread's actions table
+    chat-thread.run-another-playbook-pass has a file but no row in chat-thread's actions table
+    chat-thread.say-where-a-request-stands has a file but no row in chat-thread's actions table
+    chat-thread.settle-a-clause-reading has a file but no row in chat-thread's actions table
+    chat-thread.settle-a-ripple has a file but no row in chat-thread's actions table
+    chat-thread.summarise-every-open-request has a file but no row in chat-thread's actions table
+    chat-thread.translate-a-template has a file but no row in chat-thread's actions table
+    chat-thread.unlock-a-locked-file has a file but no row in chat-thread's actions table
+    chat-thread.update-a-request-from-chat has a file but no row in chat-thread's actions table
+    chat-thread.write-a-note has a file but no row in chat-thread's actions table
+    chat-turn.ask-a-list has a file but no row in chat-turn's actions table
+    chat-turn.ask-one-question has a file but no row in chat-turn's actions table
+    chat-turn.build-a-negotiation-map has a file but no row in chat-turn's actions table
+    chat-turn.cite-a-source has a file but no row in chat-turn's actions table
+    chat-turn.export-the-memo has a file but no row in chat-turn's actions table
+    chat-turn.gate-a-source has a file but no row in chat-turn's actions table
+    chat-turn.keep-the-receipt has a file but no row in chat-turn's actions table
+    chat-turn.offer-follow-on-actions has a file but no row in chat-turn's actions table
+    chat-turn.say-what-it-cannot-do has a file but no row in chat-turn's actions table
+    chat-turn.say-what-it-read-and-assumed has a file but no row in chat-turn's actions table
+    chat-turn.show-a-draft-and-its-fields has a file but no row in chat-turn's actions table
+    chat-turn.show-the-work-log has a file but no row in chat-turn's actions table
+    chat-turn.write-findings-as-json has a file but no row in chat-turn's actions table
 K13 block 0
+K95 warn 3 part-1-chat/feature-chat-flows.md part-4-requests/feature-intake-submit.md part-4-requests/feature-intake-submit.md
+K95 listed in known-faults.json at 3: it warns until it reaches 0, and blocks on any item above 3 (it fails 3 now)
 K14 block 0
 K15 block 0
 K15b block 0
 K17 block 0
-K18 block 0
+K18 block 1 chat-thread.keep-a-correction~chat-turn.s.running
+    chat-thread.keep-a-correction~chat-turn.s.running (reach row on chat-thread)
 K19 block 0
 K20 block 0
-K21 block 0
-K22 block 0
+K21 block 94 chat-thread.help-me-negotiate.r.reads-the-push-what-we-signed-and-the-rounds chat-thread.help-me-negotiate.r.every-point-says-what-it-rests-on chat-thread.help-me-negotiate.r.the-three-kinds-of-backing-are-not-equal chat-thread.help-me-negotiate.r.the-three-kinds-of-backing-are-not-equal chat-thread.help-me-negotiate.r.never-our-red-line-as-a-threat
+    chat-thread.help-me-negotiate.r.reads-the-push-what-we-signed-and-the-rounds sentence does not start with ['When']: 'nothing.'
+    chat-thread.help-me-negotiate.r.every-point-says-what-it-rests-on sentence does not start with ['When']: 'point stands on nothing and a point resting on one'
+    chat-thread.help-me-negotiate.r.the-three-kinds-of-backing-are-not-equal sentence does not start with ['When']: 'done is the only one that predicts what happens ne'
+    chat-thread.help-me-negotiate.r.the-three-kinds-of-backing-are-not-equal has no '#### <id> · <title>' heading above it
+    chat-thread.help-me-negotiate.r.never-our-red-line-as-a-threat sentence does not start with ['If']: 'the point says what we can agree and what we canno'
+    chat-thread.help-me-negotiate.r.never-an-invented-precedent sentence does not start with ['If']: 'done before; a point with nothing behind it is lef'
+    chat-thread.help-me-negotiate.r.never-what-anybodys-deal-is-worth sentence does not start with ['If']: 'the points are about what the paper says, not abou'
+    chat-thread.help-me-negotiate.r.it-ends-with-whether-we-sign-and-whose-call-that-is sentence does not start with ['When']: 'has the deal in front of them.'
+    chat-thread.help-me-negotiate.r.names-what-it-did-not-read sentence does not start with ['When']: 'read as advice built on all of them.'
+    chat-thread.help-me-negotiate.r.writes-nothing-and-sends-nothing sentence does not start with ['While']: 'separate flow that also never sends.'
+    chat-thread.keep-a-correction.r.a-correction-is-taken-and-said-back sentence does not start with ['When']: 'left out and that she said so, without opening a q'
+    chat-thread.keep-a-correction.r.a-correction-holds-for-the-notes-after-this-one sentence does not start with ['While']: 'person asks for after this one, and not only out o'
+    chat-thread.make-something-else-from-this.r.the-pill-offers-eleven-buttons-and-runs-none-of-them sentence does not start with ['When']: 'none of them until one is pressed.'
+    chat-thread.make-something-else-from-this.r.the-chosen-output-is-built-from-the-analysis-already-made sentence does not start with ['When']: 'redline already made, as another reader of the sam'
+    chat-thread.make-something-else-from-this.r.the-redline-and-its-pills-stay-in-place sentence does not start with ['When']: 'anything.'
+    chat-thread.make-something-else-from-this.r.an-output-runs-no-redline-of-its-own sentence does not start with ['While', 'When', 'If', 'Where']: 'questions, because the analysis they read is alrea'
+    chat-thread.plan-my-day.r.reads-three-things sentence does not start with ['When']: 'answered, and **shall** ask nothing.'
+    chat-thread.plan-my-day.r.ordered-by-what-goes-wrong-today sentence does not start with ['When']: 'goes wrong.'
+    chat-thread.plan-my-day.r.names-what-it-did-not-read sentence does not start with ['When']: 'said on a call, and any place it could not reach, '
+    chat-thread.plan-my-day.r.a-place-it-cannot-reach-is-gated-and-then-named sentence does not start with ['While']: 'name each place it could not read among what it di'
+    chat-thread.plan-my-day.r.which-places-it-may-read sentence does not start with ['When']: 'already have read there.'
+    chat-thread.plan-my-day.r.writes-nothing sentence does not start with ['While']: 'tagged, nothing filed, nothing sent and nothing po'
+    chat-thread.plan-my-day.r.as-a-dashboard-is-offered-and-never-done sentence does not start with ['When']: 'press or ignore, and **shall** turn the answer int'
+    chat-thread.read-how-they-negotiate.r.it-shapes-the-letter-and-is-never-said-in-it sentence does not start with ['When']: 'makes, in what order, and what is offered as a tra'
+    chat-thread.read-how-they-negotiate.r.it-shapes-the-letter-and-is-never-said-in-it has no '#### <id> · <title>' heading above it
+    chat-thread.read-how-they-negotiate.r.every-trait-names-where-it-was-seen sentence does not start with ['When']: 'record it was seen in, read at the moment of the r'
+    chat-thread.read-how-they-negotiate.r.one-round-is-named-as-one-round sentence does not start with ['While']: 'pattern, and **shall** present no pattern drawn fr'
+    chat-thread.read-my-habits.r.habits-come-from-the-last-five-notes-the-person-sent sentence does not start with ['When']: 'over them, and shall offer no habit it did not rea'
+    chat-thread.read-my-habits.r.each-habit-says-how-often-it-holds-and-where-it-was-seen sentence does not start with ['When']: 'where it was seen, and shall show no habit it cann'
+    chat-thread.read-my-habits.r.the-habits-are-said-and-never-asked sentence does not start with ['When']: 'came from, before any question is asked, and shall'
+    chat-thread.read-my-habits.r.a-habit-can-be-turned-off sentence does not start with ['When']: 'habit, and shall keep the remaining habits as they'
+    chat-thread.redline-a-batch.r.the-persons-own-direction-beats-the-default ears 'both'
+    chat-thread.say-where-a-request-stands.r.reads-the-request-and-everything-it-touches sentence does not start with ['When']: 'the record is read first and only what the record '
+    chat-thread.say-where-a-request-stands.r.sorts-state-from-activity sentence does not start with ['When']: 'moved, and **shall** say which source said what.'
+    chat-thread.say-where-a-request-stands.r.ends-by-naming-what-it-did-not-read sentence does not start with ['When']: 'is on the page and no reader takes the summary for'
+    chat-thread.say-where-a-request-stands.r.a-source-behind-a-connector-is-gated-and-then-named sentence does not start with ['While']: 'did not read.'
+    chat-thread.say-where-a-request-stands.r.it-is-written-for-somebody-senior sentence does not start with ['When']: 'happened.'
+    chat-thread.say-where-a-request-stands.r.writes-nothing-to-the-request sentence does not start with ['While']: 'request: no field changed, no tag, no line on its '
+    chat-thread.say-where-a-request-stands.r.as-a-document-is-offered-and-never-done sentence does not start with ['When']: 'press or ignore, and **shall** turn the answer int'
+    chat-thread.say-where-a-request-stands.r.the-request-is-read-from-the-sentence-or-asked sentence does not start with ['If']: 'for them.'
+    chat-thread.say-where-a-request-stands.r.it-reads-only-what-that-person-could-read sentence does not start with ['When']: 'signed-in person, so the summary holds nothing tha'
+    chat-thread.settle-a-clause-reading.r.an-answered-pairing-is-reused-across-the-batch ears 'both'
+    chat-thread.settle-a-clause-reading.r.a-playbook-that-is-itself-a-file-is-read-and-agreed-first ears 'both'
+    chat-thread.summarise-every-open-request.r.reads-every-open-request sentence does not start with ['When']: 'request that is theirs and **shall** ask nothing.'
+    chat-thread.summarise-every-open-request.r.grouped-by-what-somebody-senior-would-act-on sentence does not start with ['When']: 'act on, rather than by counterparty, by date or by'
+    chat-thread.summarise-every-open-request.r.four-states sentence does not start with ['When']: '**shall** use the same four every time, so two sum'
+    chat-thread.summarise-every-open-request.r.written-for-somebody-who-will-not-open-any-of-them sentence does not start with ['When']: 'request says what it is, where it stands and what '
+    chat-thread.summarise-every-open-request.r.names-what-it-did-not-read sentence does not start with ['When']: 'could not read in full.'
+    chat-thread.summarise-every-open-request.r.writes-nothing-to-any-request sentence does not start with ['While']: 'field changed, nothing tagged, nothing filed and n'
+    chat-thread.summarise-every-open-request.r.a-note-is-offered-and-nothing-is-sent sentence does not start with ['When']: 'and none of our playbook in it, and **shall not** '
+    chat-thread.unlock-a-locked-file.r.a-locked-file-is-asked-for-its-password ears 'both'
+    chat-thread.unlock-a-locked-file.r.a-locked-file-is-asked-for-its-password has no '#### <id> · <title>' heading above it
+    chat-thread.unlock-a-locked-file.r.the-card-offers-three-ways-out sentence does not start with ['When']: 'leads to, and **shall** offer no other way of answ'
+    chat-thread.unlock-a-locked-file.r.one-card-per-file-and-never-a-list sentence does not start with ['While']: 'count of locked files is settled before the first '
+    chat-thread.unlock-a-locked-file.r.one-card-per-file-and-never-a-list has no '#### <id> · <title>' heading above it
+    chat-thread.unlock-a-locked-file.r.a-locked-file-inside-an-archive-is-asked-for-the-same-way sentence does not start with ['When']: 'file, in its turn among them.'
+    chat-thread.unlock-a-locked-file.r.used-once-and-held-in-memory-only sentence does not start with ['When']: 'for next time.'
+    chat-thread.unlock-a-locked-file.r.used-once-and-held-in-memory-only has no '#### <id> · <title>' heading above it
+    chat-thread.unlock-a-locked-file.r.never-shown-stored-or-logged sentence does not start with ['If']: 'keep it, nor write it to any log, and **shall** as'
+    chat-thread.unlock-a-locked-file.r.the-receipt-says-unlocked-and-never-the-value sentence does not start with ['When']: 'every part of it, out of that line, out of the wor'
+    chat-thread.unlock-a-locked-file.r.not-given-or-three-tries-hands-the-file-back sentence does not start with ['If']: 'back, name it, and carry the rest of the run on wi'
+    chat-thread.unlock-a-locked-file.r.the-unlocked-copy-is-written-back-nowhere-on-its-own sentence does not start with ['While']: 'presses something that says to.'
+    chat-thread.unlock-a-locked-file.r.which-surfaces-the-card-serves sentence does not start with ['If']: 'there too, or go on leaving the file out with the '
+    chat-thread.unlock-a-locked-file.r.which-surfaces-the-card-serves has no '#### <id> · <title>' heading above it
+    chat-thread.unlock-a-locked-file.r.which-locks-it-opens-and-what-is-recorded sentence does not start with ['If']: 'neither the password nor any part of it and is era'
+    chat-thread.unlock-a-locked-file.r.which-locks-it-opens-and-what-is-recorded has no '#### <id> · <title>' heading above it
+    chat-thread.update-a-request-from-chat.r.the-change-is-shown-before-it-is-written sentence does not start with ['When']: 'activity line — until the person presses an option'
+    chat-thread.update-a-request-from-chat.r.the-card-says-it-is-a-shared-record sentence does not start with ['When']: 'person presses knowing who else the press reaches.'
+    chat-thread.update-a-request-from-chat.r.one-card-for-the-whole-instruction sentence does not start with ['When']: 'for the whole instruction and **shall not** show o'
+    chat-thread.update-a-request-from-chat.r.the-card-names-every-change-it-would-make sentence does not start with ['When']: 'so nothing is written that the person was not show'
+    chat-thread.update-a-request-from-chat.r.yes-writes-now-and-is-said-on-the-activity-thread sentence does not start with ['When']: '**shall** have each of them said on the request's '
+    chat-thread.update-a-request-from-chat.r.leave-it-writes-nothing sentence does not start with ['If']: 'activity line, and nothing said anywhere else that'
+    chat-thread.update-a-request-from-chat.r.the-write-goes-through-the-requests-own-update sentence does not start with ['When']: 'the line that says what changed are the same ones '
+    chat-thread.update-a-request-from-chat.r.a-request-that-moved-under-the-card-is-refused sentence does not start with ['If']: 'now, and **shall** show the card again against the'
+    chat-thread.update-a-request-from-chat.r.open-the-request-is-offered-after-the-write sentence does not start with ['When']: 'ignore, and **shall** open nothing on its own.'
+    chat-thread.write-a-note.r.it-drafts-and-never-sends sentence does not start with ['While']: 'fallback sits.'
+    chat-thread.write-a-note.r.none-of-our-playbook-goes-to-the-other-side sentence does not start with ['While']: 'have observed of how that firm negotiates.'
+    chat-thread.write-a-note.r.which-request-the-note-is-about sentence does not start with ['When']: 'its type.'
+    chat-thread.write-a-note.r.which-request-the-note-is-about has no '#### <id> · <title>' heading above it
+    chat-thread.write-a-note.r.the-structure-is-shown-before-a-word-is-drafted sentence does not start with ['When']: 'trade; and the offer of a call — and shall draft i'
+    chat-thread.write-a-note.r.the-structure-is-shown-before-a-word-is-drafted has no '#### <id> · <title>' heading above it
+    chat-turn.ask-one-question.r.something-else-takes-the-persons-own-words sentence does not start with ['While']: '**Where** a question is not a fixed choice, **the '
+    chat-turn.build-a-negotiation-map.r.a-map-is-what-to-hold-what-to-trade-and-what-moves-with-what sentence does not start with ['When']: 'our own side: what to hold, what to trade, and wha'
+    chat-turn.build-a-negotiation-map.r.an-outward-note-carries-none-of-our-playbook sentence does not start with ['While', 'When', 'If', 'Where']: '**the system shall** be free to say our positions '
+    chat-turn.build-a-negotiation-map.r.the-map-as-an-email-to-the-deal-team-is-internal sentence does not start with ['When']: 'read as a note that could be forwarded to the othe'
+    chat-turn.build-a-negotiation-map.r.nobody-is-on-the-internal-email-until-the-person-says-so sentence does not start with ['When']: 'positions and an address the agent filled in would'
+    chat-turn.cite-a-source.r.a-hedged-value-is-cited-as-a-proposal sentence does not start with ['While']: '**Where** a value was read out of a sentence rathe'
+    chat-turn.export-the-memo.r.the-same-words-in-another-file sentence does not start with ['When']: 'again, judge the analysis again, or leave the two '
+    chat-turn.export-the-memo.r.a-file-of-a-memo-that-does-not-exist-yet-makes-the-memo-first sentence does not start with ['If']: 'and then make the file of it, rather than refusing'
+    chat-turn.say-what-it-read-and-assumed.r.what-is-read-is-said-with-where-it-came-from sentence does not start with ['While']: '**Where** the record or the person's own sentence '
+    chat-turn.show-the-work-log.r.a-step-may-fold-open-an-aside sentence does not start with ['While']: '**Where** a step has something to add about what i'
+    chat-turn.write-findings-as-json.r.the-findings-go-out-as-a-file-for-a-system sentence does not start with ['When']: 'for a reader.'
+    chat-turn.write-findings-as-json.r.the-file-holds-the-findings-and-their-sources-and-nothing-of-ours sentence does not start with ['While', 'When', 'If', 'Where']: 'a fallback branch put there, or a value from a tes'
+    chat-turn.write-findings-as-json.r.the-file-holds-the-findings-and-their-sources-and-nothing-of-ours has no '#### <id> · <title>' heading above it
+K22 block 6 chat-turn.ask-a-list.r.a-row-cannot-be-used-before-it-has-somewhere-to-go chat-turn.ask-a-list.r.the-card-is-never-used-for-a-clause-reading chat-turn.gate-a-source.r.connecting-takes-the-person-through-the-providers-own-sign-in chat-turn.gate-a-source.r.a-direct-message-is-read-only-where-it-was-pointed chat-thread.draft-from-a-template.x.five-of-seven-are-filled-and-two-are-asked
+    chat-turn.ask-a-list.r.a-row-cannot-be-used-before-it-has-somewhere-to-go <-> chat-turn.ask-a-list.x.the-card-pairs-a-sheet-to-a-template
+    chat-turn.ask-a-list.r.the-card-is-never-used-for-a-clause-reading <-> chat-turn.ask-a-list.x.the-card-pairs-a-sheet-to-a-template
+    chat-turn.gate-a-source.r.connecting-takes-the-person-through-the-providers-own-sign-in <-> chat-turn.gate-a-source.x.the-gate-stops-and-resumes
+    chat-turn.gate-a-source.r.a-direct-message-is-read-only-where-it-was-pointed <-> chat-turn.gate-a-source.x.the-place-then-the-document
+    chat-thread.draft-from-a-template.x.five-of-seven-are-filled-and-two-are-asked -> chat-thread.draft-from-a-template.r.never-invent-a-value not listed back
+    chat-thread.redline-against-a-signed-agreement.x.a-ladder-with-rungs-does-grade -> chat-thread.redline-against-a-playbook.r.the-setup-run-is-asked-in-one-order not listed back
 K23 block 0
-K26 block 0
+K26 block 35 chat-thread.help-me-negotiate.k.same-time chat-thread.keep-a-correction.k.same-time chat-thread.keep-a-correction.k.copy chat-thread.keep-a-correction.k.outside chat-thread.keep-a-correction.k.who-may
+    chat-thread.help-me-negotiate.k.same-time says n/a, and its outside case is answered: name a rule or a question
+    chat-thread.keep-a-correction.k.same-time missing
+    chat-thread.keep-a-correction.k.copy missing
+    chat-thread.keep-a-correction.k.outside missing
+    chat-thread.keep-a-correction.k.who-may missing
+    chat-thread.keep-a-correction.k.time missing
+    chat-thread.plan-my-day.k.same-time says n/a, and its outside case is answered: name a rule or a question
+    chat-thread.say-where-a-request-stands.k.same-time says n/a, and its outside case is answered: name a rule or a question
+    chat-thread.summarise-every-open-request.k.same-time says n/a, and its outside case is answered: name a rule or a question
+    chat-turn.keep-the-receipt.k.same-time missing
+    chat-turn.keep-the-receipt.k.copy missing
+    chat-turn.keep-the-receipt.k.outside missing
+    chat-turn.keep-the-receipt.k.who-may missing
+    chat-turn.keep-the-receipt.k.time missing
+    chat-thread.make-something-else-from-this.k.changed-while-open 'chat-thread.make-something-else-from-this.r.the-redline-and-its-pills-stay-in-place: a later reply in the same conversation leaves the redline and its pills where they were, so the eleven are still offered and still read the analysis that was made. There is nothing unsaved in the chooser to lose' is not a rule, example, question or n/a: reason
+    chat-thread.make-something-else-from-this.k.empty-input 'chat-turn.offer-follow-on-actions: the pill is offered after a redline, so there is nothing to pick it with no analysis. Where it is reached by typed words instead of the pill, dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs holds: the reply names what is missing and runs nothing' is not a rule, example, question or n/a: reason
+    chat-thread.plan-my-day.k.time 'chat-thread.plan-my-day.r.ordered-by-what-goes-wrong-today, and which day today is, is q.chat-thread-plan-my-day-whose-today' is not a rule, example, question or n/a: reason
+    chat-thread.redline-a-batch.k.empty-input 'chat-thread.redline-a-batch.r.what-is-not-ours-to-mark-up-is-named-left-out-and-put-back-by-ticking: a batch every file of which is left out runs nothing and says why for each, and an archive that opens empty is chat-thread.redline-a-batch.r.an-archive-is-opened-and-counted-before-anything-runs, which says how many it holds before anything runs' is not a rule, example, question or n/a: reason
+    chat-thread.redline-against-a-playbook.k.who-may 'q.chat-thread-who-may-run-a-job, q.chat-thread-redline-who-may-redline-what' is not a rule, example, question or n/a: reason
+    chat-thread.redline-against-a-signed-agreement.k.empty-input 'chat-thread.redline-against-a-signed-agreement.r.which-document-is-the-yardstick-is-asked-never-guessed: with no second agreement there is no yardstick, and the question asks for one rather than reading the draft against nothing' is not a rule, example, question or n/a: reason
+    chat-thread.redline-against-a-signed-agreement.k.read-cap 'chat-thread.redline-against-a-signed-agreement.r.which-clauses-are-worth-holding-is-proposed: how many of the signed agreement's clauses are held as positions is proposed and said, and the person turns the rest off, so nothing stops silently at a number' is not a rule, example, question or n/a: reason
+    chat-thread.redline-against-several-playbooks.k.empty-input 'chat-thread.redline-against-a-playbook.r.a-file-with-no-playbook-is-asked-about: with no playbook named the job asks which one, and one playbook named alone is the single journey rather than this one' is not a rule, example, question or n/a: reason
+    chat-thread.run-another-playbook-pass.k.empty-input 'chat-thread.redline-against-a-playbook.r.a-file-with-no-playbook-is-asked-about: a later pass with no playbook named is asked for one, as the first pass is' is not a rule, example, question or n/a: reason
+    chat-thread.settle-a-clause-reading.k.empty-input 'chat-thread.settle-a-clause-reading.r.a-position-in-doubt-is-one-card-and-never-a-list: a position no clause answers is a doubt whose last option is that nothing in the document covers it, and a playbook with no positions to read is chat-thread.settle-a-clause-reading.r.a-playbook-that-is-itself-a-file-is-read-and-agreed-first, which names the gap rather than filling it' is not a rule, example, question or n/a: reason
+    chat-thread.settle-a-ripple.k.deleted-link 'chat-thread.settle-a-ripple.r.a-definition-or-a-deferral-is-its-own-card: a document the clause defers to and that we do not have is asked about rather than assumed, and an input gone before Send is dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs' is not a rule, example, question or n/a: reason
+    chat-turn.build-a-negotiation-map.k.outside 'chat-turn.build-a-negotiation-map.r.the-map-as-an-email-to-the-deal-team-is-internal: the map as an email is a draft that leaves only when the person sends it (chat-turn.draft-an-email.r.an-email-is-a-draft-the-person-sends, q.chat-thread-a-job-email-is-really-sent). The map as a document sends nothing' is not a rule, example, question or n/a: reason
+    chat-turn.build-a-negotiation-map.k.empty-input 'chat-thread.make-something-else-from-this.k.empty-input: the map is offered only behind the pill, after an analysis. An analysis with nothing to hold and nothing to trade is q.chat-turn-build-a-negotiation-map-a-map-with-nothing-in-it' is not a rule, example, question or n/a: reason
+    chat-turn.build-a-negotiation-map.k.outside-value 'q.chat-thread-a-job-email-is-really-sent: every value in the map is read from the analysis of the document in hand and from our own playbook, and nothing is read from an outside system; what an address on the draft comes from waits on that question' is not a rule, example, question or n/a: reason
+    chat-turn.build-a-negotiation-map.k.outside-must-not-hold 'chat-turn.build-a-negotiation-map.r.an-outward-note-carries-none-of-our-playbook, with q.chat-thread-what-a-job-sends-out-must-not-hold for what no output may hold whoever reads it. The map and its internal email may say our positions, so what must not hold is the other way round: neither may be written as the outward note, and the outward notes of the eleven carry none of our playbook' is not a rule, example, question or n/a: reason
+    chat-turn.export-the-memo.k.copy 'chat-turn.export-the-memo.r.the-same-words-in-another-file: these two outputs are the nearest thing in the eleven to a copy, and what they copy is the words, never a judgement; picking one twice makes another file beside the first (chat-thread.make-something-else-from-this.r.the-redline-and-its-pills-stay-in-place)' is not a rule, example, question or n/a: reason
+    chat-turn.export-the-memo.k.empty-input 'chat-turn.export-the-memo.r.a-file-of-a-memo-that-does-not-exist-yet-makes-the-memo-first: picked with no memo made, the memo is written first. Picked with no analysis at all, the pill is not offered (chat-thread.make-something-else-from-this.k.empty-input)' is not a rule, example, question or n/a: reason
+    chat-turn.write-findings-as-json.k.outside 'chat-turn.write-findings-as-json.r.the-file-holds-the-findings-and-their-sources-and-nothing-of-ours: the file is written for a system to read. Whether that system is ours or somebody else's is q.chat-turn-write-findings-as-json-which-system-reads-it, and nothing goes anywhere until a person presses something' is not a rule, example, question or n/a: reason
+    chat-turn.write-findings-as-json.k.empty-input 'chat-thread.make-something-else-from-this.k.empty-input: it is offered only behind the pill, after an analysis. An analysis with no findings is q.chat-turn-write-findings-as-json-what-shape-the-file-keeps, which asks what an empty list of findings looks like to the reader' is not a rule, example, question or n/a: reason
+    chat-turn.write-findings-as-json.k.outside-value 'chat-turn.write-findings-as-json.r.the-file-holds-the-findings-and-their-sources-and-nothing-of-ours: every value in the file is read from the analysis of the document in hand and from the sources it cites, and none is read from an outside system or fixed at install' is not a rule, example, question or n/a: reason
+    chat-turn.write-findings-as-json.k.outside-must-not-hold 'chat-turn.write-findings-as-json.r.the-file-holds-the-findings-and-their-sources-and-nothing-of-ours, with q.chat-thread-what-a-job-sends-out-must-not-hold for what no output may hold, and q.chat-turn-write-findings-as-json-what-shape-the-file-keeps for the shape and size it must keep' is not a rule, example, question or n/a: reason
+K77 warn 4 chat-thread.keep-a-correction.k.deleted-link chat-thread.keep-a-correction.k.empty-input chat-turn.keep-the-receipt.k.deleted-link chat-turn.keep-the-receipt.k.empty-input
+K77 listed in known-faults.json at 80: it warns until it reaches 0, and blocks on any item above 80 (it fails 4 now)
+K82 warn 1 chat-thread.keep-a-correction.k.read-cap
+K82 listed in known-faults.json at 83: it warns until it reaches 0, and blocks on any item above 83 (it fails 1 now)
+K91 warn 0
+K91 listed in known-faults.json at 30: it warns until it reaches 0, and blocks on any item above 30 (it fails 0 now)
+K105 warn 0
+K105 listed in known-faults.json at 33: it warns until it reaches 0, and blocks on any item above 33 (it fails 0 now)
+K109 warn 50 chat-thread.rename chat-thread.rename legal-activity.legal-intake-change-deal-team legal-email.create legal-email.log-reply
+K109 listed in known-faults.json at 64: it warns until it reaches 0, and blocks on any item above 64 (it fails 50 now)
+K110 warn 133 legal-activity.legal-intake-update-field.r.a-move-into-done-masks-nothing legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo legal-activity.legal-intake-update-field.r.a-side-needs-the-waiting-status legal-activity.legal-intake-update-field.r.a-status-may-follow-any-other-but-done-is-closed
+K110 listed in known-faults.json at 196: it warns until it reaches 0, and blocks on any item above 196 (it fails 133 now)
+K96 warn 0
+K96 listed in known-faults.json at 25: it warns until it reaches 0, and blocks on any item above 25 (it fails 0 now)
+K98 block 0
+K100 warn 0
+K100 listed in known-faults.json at 17: it warns until it reaches 0, and blocks on any item above 17 (it fails 0 now)
+K106 warn 0
+K106 listed in known-faults.json at 11: it warns until it reaches 0, and blocks on any item above 11 (it fails 0 now)
+K108 block 0
+K78 block 36 chat-thread.compare-two-versions chat-thread.draft-from-a-file-of-values chat-thread.draft-from-a-template chat-thread.help-me-negotiate chat-thread.keep-a-correction
+    chat-thread.compare-two-versions: feature 'feat.chat-redline-journeys.scope.two-versions-compared' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/compare-two-versions.md)
+    chat-thread.draft-from-a-file-of-values: feature 'feat.chat-drafting-and-templates.scope.draft-from-a-file-of-values' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/draft-from-a-file-of-values.md)
+    chat-thread.draft-from-a-template: feature 'feat.chat-drafting-and-templates.scope.draft-from-a-template' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/draft-from-a-template.md)
+    chat-thread.help-me-negotiate: feature 'feat.chat-from-a-request.scope.negotiation-help' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/help-me-negotiate.md)
+    chat-thread.keep-a-correction: feature 'feat.chat-the-note.scope.a-correction-kept' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/keep-a-correction.md)
+    chat-thread.make-a-template: feature 'feat.chat-drafting-and-templates.scope.make-a-template' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/make-a-template.md)
+    chat-thread.make-something-else-from-this: feature 'feat.chat-outputs-from-one-analysis.scope.the-chooser' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/make-something-else-from-this.md)
+    chat-thread.plan-my-day: feature 'feat.chat-from-a-request.scope.the-day' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/plan-my-day.md)
+    chat-thread.read-how-they-negotiate: feature 'feat.chat-the-note.scope.how-they-negotiate' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/read-how-they-negotiate.md)
+    chat-thread.read-my-habits: feature 'feat.chat-the-note.scope.my-habits' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/read-my-habits.md)
+    chat-thread.redline-a-batch: feature 'feat.chat-redline-journeys.scope.a-batch' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/redline-a-batch.md)
+    chat-thread.redline-against-a-playbook: feature 'feat.chat-redline-journeys.scope.one-document-one-playbook' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/redline-against-a-playbook.md)
+    chat-thread.redline-against-a-signed-agreement: feature 'feat.chat-redline-journeys.scope.the-signed-agreement-yardstick' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/redline-against-a-signed-agreement.md)
+    chat-thread.redline-against-several-playbooks: feature 'feat.chat-redline-journeys.scope.several-playbooks-at-once' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/redline-against-several-playbooks.md)
+    chat-thread.run-another-playbook-pass: feature 'feat.chat-redline-journeys.scope.another-playbook-pass' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/run-another-playbook-pass.md)
+    chat-thread.say-where-a-request-stands: feature 'feat.chat-from-a-request.scope.status' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/say-where-a-request-stands.md)
+    chat-thread.settle-a-clause-reading: feature 'feat.chat-redline-journeys.scope.the-clause-reading' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/settle-a-clause-reading.md)
+    chat-thread.settle-a-ripple: feature 'feat.chat-redline-journeys.scope.the-ripples' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/settle-a-ripple.md)
+    chat-thread.summarise-every-open-request: feature 'feat.chat-from-a-request.scope.open-requests-summary' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/summarise-every-open-request.md)
+    chat-thread.translate-a-template: feature 'feat.chat-drafting-and-templates.scope.translate-a-template' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/translate-a-template.md)
+    chat-thread.unlock-a-locked-file: feature 'feat.chat-unlock-a-locked-file.scope.unlock-card' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/unlock-a-locked-file.md)
+    chat-thread.update-a-request-from-chat: feature 'feat.chat-from-a-request.scope.update' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/update-a-request-from-chat.md)
+    chat-thread.write-a-note: feature 'feat.chat-the-note.scope.write-a-note' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-thread/write-a-note.md)
+    chat-turn.ask-a-list: feature 'feat.chat-how-it-asks.scope.a-list-at-once' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-turn/ask-a-list.md)
+    chat-turn.ask-one-question: feature 'feat.chat-how-it-asks.scope.one-question-per-card' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-turn/ask-one-question.md)
+    chat-turn.build-a-negotiation-map: feature 'feat.chat-outputs-from-one-analysis.scope.output-negotiation-map' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-turn/build-a-negotiation-map.md)
+    chat-turn.cite-a-source: feature 'feat.chat-how-it-asks.scope.citations' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-turn/cite-a-source.md)
+    chat-turn.export-the-memo: feature 'feat.chat-outputs-from-one-analysis.scope.output-memo-export' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-turn/export-the-memo.md)
+    chat-turn.gate-a-source: feature 'feat.chat-how-it-asks.scope.the-connector-gate' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-turn/gate-a-source.md)
+    chat-turn.keep-the-receipt: feature 'feat.chat-how-it-asks.scope.the-receipt' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-turn/keep-the-receipt.md)
+    chat-turn.offer-follow-on-actions: feature 'feat.chat-how-it-asks.scope.follow-on-actions' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-turn/offer-follow-on-actions.md)
+    chat-turn.say-what-it-cannot-do: feature 'feat.chat-how-it-asks.scope.what-it-cannot-do' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-turn/say-what-it-cannot-do.md)
+    chat-turn.say-what-it-read-and-assumed: feature 'feat.chat-how-it-asks.scope.what-it-read-and-assumed' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-turn/say-what-it-read-and-assumed.md)
+    chat-turn.show-a-draft-and-its-fields: feature 'feat.chat-how-it-asks.scope.the-draft-and-its-fields' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-turn/show-a-draft-and-its-fields.md)
+    chat-turn.show-the-work-log: feature 'feat.chat-how-it-asks.scope.the-work-log' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-turn/show-the-work-log.md)
+    chat-turn.write-findings-as-json: feature 'feat.chat-outputs-from-one-analysis.scope.output-findings-json' is not a row marked in, in section 2 of a live feature page (in part-1-chat/chat-turn/write-findings-as-json.md)
+K111 block 0
+R53 report 24 feat.contract-review-in-editor.scope.google-docs-customer-install feat.repository-list.scope.review-in-a-table feat.review-table-columns.scope.playbooks feat.review-table-documents.scope.grouping-amendments feat.review-table-documents.scope.intake-documents-and-more-sources
+R47 report 0
+K79 warn 17 q.canvas-a-list-canvas-can-never-leave-full-screen q.legal-intake-settings-create-request-a-legal-admin-files-in-another-name q.legal-intake-settings-create-request-a-legal-raised-request-gets-clavias-opening-line q.legal-intake-settings-create-request-write-order-against-nothing-left q.legal-intake-settings-notice-deadline-on-a-day-off
+K79 listed in known-faults.json at 30: it warns until it reaches 0, and blocks on any item above 30 (it fails 17 now)
 K27 block 0
 K28 block 0
-K29 block 0
+K29 block 1 kind.chat-flow.flow-45-correcting-the-agent-s-memory-of-you
+    kind.chat-flow.flow-45-correcting-the-agent-s-memory-of-you calls 'chat-thread.keep-a-correction'
 K46 block 0
 K47 block 0
 K48 block 0
 K67 block 0
 K49 block 0
 K50 block 0
-K51 block 0
+K51 block 3 chat-thread.draft-from-a-template.r.nothing-is-sent-and-nothing-is-signed chat-thread.make-something-else-from-this.r.the-redline-and-its-pills-stay-in-place chat-thread.translate-a-template.r.a-translation-is-not-a-legal-equivalent
+    chat-thread.draft-from-a-template.r.nothing-is-sent-and-nothing-is-signed is decided while its one-way door q.chat-thread-draft-from-a-template-may-the-draft-be-filed-on-a-request is open
+    chat-thread.make-something-else-from-this.r.the-redline-and-its-pills-stay-in-place is decided while its one-way door q.chat-turn-where-an-output-is-kept is open
+    chat-thread.translate-a-template.r.a-translation-is-not-a-legal-equivalent is decided while its one-way door q.chat-thread-translate-a-template-what-the-translation-becomes is open
 K52 block 0
 K53 block 0
 F1 block 0
@@ -42,9 +402,54 @@ F3 block 0
 F4 block 0
 K54 block 0
 K55 block 0
+K69 block 0
+K70 block 0
+K71 block 0
+K83 warn 0
+K83 listed in known-faults.json at 37: it warns until it reaches 0, and blocks on any item above 37 (it fails 0 now)
+K92 warn 0
+K92 listed in known-faults.json at 38: it warns until it reaches 0, and blocks on any item above 38 (it fails 0 now)
+K104 warn 0
+K104 listed in known-faults.json at 51: it warns until it reaches 0, and blocks on any item above 51 (it fails 0 now)
+K107 warn 0
+K107 listed in known-faults.json at 51: it warns until it reaches 0, and blocks on any item above 51 (it fails 0 now)
+K87 warn 0
+K87 listed in known-faults.json at 38: it warns until it reaches 0, and blocks on any item above 38 (it fails 0 now)
+K86 warn 32 feat.chat-ask feat.chat-ask feat.chat-canvas feat.chat-canvas feat.chat-flows
+K86 listed in known-faults.json at 34: it warns until it reaches 0, and blocks on any item above 34 (it fails 32 now)
+K85 block 0
+K75 block 0
+K76 block 0
+K80 warn 6 chat-turn.ask-one-question.r.one-question-per-card legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them legal-document.delete.r.a-document-out-for-signature-or-signed-warns-first obj-lb-playbook.edit-description.r.the-description-is-saved-when-typing-stops obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once
+K80 listed in known-faults.json at 6: it warns until it reaches 0, and blocks on any item above 6 (it fails 6 now)
+K81 block 0
+K72 block 0
+K89 block 0
+K90 block 0
 K56 block 0
-R29 report 0
+R29 report 198 canvas.open-template.t.card canvas.open-template.t.deleted canvas.open-template.t.no-access chat-thread.draft-from-a-file-of-values.t.hedged-value chat-thread.draft-from-a-file-of-values.t.pairing-counts
 K57 block 0
+K68 block 20 chat-thread.draft-from-a-file-of-values~chat-turn.s.running chat-thread.draft-from-a-template~chat-turn.s.running chat-thread.help-me-negotiate~chat-turn.s.running chat-thread.make-a-template~chat-turn.s.running chat-thread.make-something-else-from-this~chat-turn.s.running
+    chat-thread.draft-from-a-file-of-values~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.draft-from-a-template~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.help-me-negotiate~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.make-a-template~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.make-something-else-from-this~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.plan-my-day~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.read-how-they-negotiate~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.read-my-habits~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.redline-a-batch~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.redline-against-a-signed-agreement~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.redline-against-several-playbooks~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.run-another-playbook-pass~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.say-where-a-request-stands~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.settle-a-clause-reading~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.settle-a-ripple~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.summarise-every-open-request~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.translate-a-template~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.unlock-a-locked-file~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.update-a-request-from-chat~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
+    chat-thread.write-a-note~chat-turn.s.running names chat-thread.ask.r.one-typed-message-at-a-time, which dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why changes; the row is not in that decision's changes and does not name it (it may still say the old rule)
 K58 block 0
 K59 block 0
 K60 block 0
@@ -52,49 +457,189 @@ K66 block 0
 K61 block 0
 K62 block 0
 K63 block 0
+R44 report 6 legal-repository-document.keep.seven-years-after-expiry legal-review-instruction.keep.with-its-table legal-review-row.keep.until-removed legal-review-table.keep.until-deleted legal-template.keep.until-deleted
+R51 report 50 conv.money.r.a-money-figure-is-a-dollar-sign-and-two-decimals canvas.open-an-output-from-its-card.r.a-memo-or-an-issues-list-carries-its-redline chat-thread.ask.r.the-trace-is-written-into-the-code chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer legal-review-chat.send-from-the-create-page.r.chips-show-what-was-chosen
+R52 report 79 feat.chat-ask.scope.composer feat.chat-ask.scope.no-model feat.chat-ask.scope.nothing-survives feat.chat-ask.scope.pills-are-only-words feat.chat-ask.scope.suggestions
 K64 block 0
 K32 block 0
-K42 block 0
-K43 block 0
-K36 block 0
-INV1 block 3 obj-lb-request-activity.lb-intake-post-activity obj-lb-request.lb-intake-change-status obj-lb-request.lb-intake-create-request
-INV2 block 0
-INV3 block 0
-INV4 block 0
-R01 report 57 obj-lb-request.r.who-may obj-lb-request.add-stakeholder.r.records-the-person-and-their-part obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today obj-lb-request.add-stakeholder.r.a-stakeholder-reads-but-does-not-own obj-lb-request.assign.r.points-it-at-the-person-picked
-R02 report 0
-R03 report 0
-R04 report 28 obj-lb-request.r.who-may obj-lb-request.add-stakeholder.r.a-stakeholder-reads-but-does-not-own obj-lb-request.assign.r.points-it-at-the-person-picked obj-lb-request.lb-intake-change-status.r.writes-the-move obj-lb-request.lb-intake-change-status.r.refuses-a-stage-off-the-ladder
-R05 report 5 conflict=4 decided=0 removed=0 today=41 unknown=12
-R06 report 4 q.intake-keep-years q.intake-stakeholder-store q.obj-lb-request-delete-is-really-a-delete q.obj-lb-request-follow-per-person
+K42 block 41 CHANGES.md:143 conventions/template-drafting.md:114 conventions/template-drafting.md:115 conventions/template-drafting.md:115 conventions/template-drafting.md:124
+    CHANGES.md:143 and part-1-chat/chat-thread/update-a-request-from-chat.md:208: '2026-11-02: chg.2026-11-02.who-may-change-a-request — status, Mark as '
+    conventions/template-drafting.md:114 and decisions/dec.2026-12-02.a-chat-flow-may-build-a-template-from-the-starting-positions.md:14: 'template built from a playbook (her flow 33, and her D3 ranking a play'
+    conventions/template-drafting.md:115 and decisions/dec.2026-12-02.a-chat-flow-may-build-a-template-from-the-starting-positions.md:33: 'Asked with both of her answers in front of her,'
+    conventions/template-drafting.md:115 and part-1-chat/chat-thread/make-a-template.md:78: 'Asked with both of her answers in front of her,'
+    conventions/template-drafting.md:124 and decisions/dec.2026-12-02.a-chat-flow-may-build-a-template-from-the-starting-positions.md:54: 'such a template records which playbook, or which version of it, its wo'
+    conventions/template-drafting.md:92 and decisions/dec.2026-12-02.a-chat-flow-may-build-a-template-from-the-starting-positions.md:12: 'and shall never have Clavia read, cite or follow a playbook in a templ'
+    decisions/dec.2026-11-30.a-chat-draft-from-a-template-stays-beside-the-conversation.md:37 and part-1-chat/chat-thread/draft-from-a-template.md:96: 'How the draft's blanks are filled was asked beside it (q.chat-job-draf'
+    decisions/dec.2026-12-02.a-chat-flow-may-build-a-template-from-the-starting-positions.md:12 and part-1-chat/chat-thread/make-a-template.md:77: 'source, an option on a card, the basis of a recommendation or a reason'
+    decisions/dec.2026-12-02.a-chat-flow-may-build-a-template-from-the-starting-positions.md:33 and part-1-chat/chat-thread/make-a-template.md:78: 'Apoorva Ankit chose this on 2026-12-02, in her own words, asked with b'
+    decisions/dec.2026-12-02.a-chat-flow-may-build-a-template-from-the-starting-positions.md:52 and part-1-chat/chat-thread/make-a-template.md:85: 'A template made this way came from positions nobody has'
+    decisions/dec.2026-12-02.the-previous-redline-is-the-next-playbooks-text.md:50 and part-1-chat/chat-thread/run-another-playbook-pass.md:67: 'What acceptance no longer does is decide what the next playbook reads.'
+    part-1-chat/chat-thread/ask.md:40 and part-1-chat/chat-thread/update-a-request-from-chat.md:36: 'creates it are part-4-requests' (obj-lb-request.lb-intake-create-reque'
+    part-1-chat/chat-thread/plan-my-day.md:190 and part-1-chat/chat-thread/say-where-a-request-stands.md:189: 'press or ignore, and shall turn the answer into a page only when it is'
+    part-1-chat/chat-thread/plan-my-day.md:95 and part-1-chat/chat-thread/summarise-every-open-request.md:121: 'When the day is laid out, the system shall end it by naming what it di'
+    part-1-chat/chat-thread/redline-a-batch.md:31 and part-1-chat/chat-thread/redline-against-a-signed-agreement.md:30: 'Apoorva Ankit's PRD of 2026-12-02 records a prototype on made-up data,'
+    part-1-chat/chat-thread/redline-a-batch.md:31 and part-1-chat/chat-thread/redline-against-several-playbooks.md:29: 'Apoorva Ankit's PRD of 2026-12-02 records a prototype on made-up data,'
+    part-1-chat/chat-thread/redline-a-batch.md:31 and part-1-chat/chat-thread/settle-a-clause-reading.md:32: 'Apoorva Ankit's PRD of 2026-12-02 records a prototype on made-up data,'
+    part-1-chat/chat-thread/redline-a-batch.md:31 and part-1-chat/chat-thread/settle-a-ripple.md:35: 'Apoorva Ankit's PRD of 2026-12-02 records a prototype on made-up data,'
+    part-1-chat/chat-thread/redline-against-a-playbook.md:26 and part-1-chat/chat-thread/unlock-a-locked-file.md:47: 'Send starts it, through chat-thread.ask, which writes the person's mes'
+    part-1-chat/chat-thread/redline-against-a-playbook.md:26 and part-1-chat/chat-thread/unlock-a-locked-file.md:48: 'Send starts it, through chat-thread.ask, which writes the person's mes'
+    part-1-chat/chat-thread/redline-against-a-signed-agreement.md:296 and part-1-chat/chat-thread/settle-a-clause-reading.md:362: 'on the screens page, are listed for cf-front in `prd-work/notes/cf-red'
+    part-1-chat/chat-thread/redline-against-a-signed-agreement.md:30 and part-1-chat/chat-thread/redline-against-several-playbooks.md:29: 'Apoorva Ankit's PRD of 2026-12-02 records a prototype on made-up data,'
+    part-1-chat/chat-thread/redline-against-a-signed-agreement.md:30 and part-1-chat/chat-thread/settle-a-clause-reading.md:32: 'Apoorva Ankit's PRD of 2026-12-02 records a prototype on made-up data,'
+    part-1-chat/chat-thread/redline-against-a-signed-agreement.md:30 and part-1-chat/chat-thread/settle-a-ripple.md:35: 'Apoorva Ankit's PRD of 2026-12-02 records a prototype on made-up data,'
+    part-1-chat/chat-thread/redline-against-several-playbooks.md:29 and part-1-chat/chat-thread/settle-a-clause-reading.md:32: 'Apoorva Ankit's PRD of 2026-12-02 records a prototype on made-up data,'
+    part-1-chat/chat-thread/redline-against-several-playbooks.md:29 and part-1-chat/chat-thread/settle-a-ripple.md:35: 'Apoorva Ankit's PRD of 2026-12-02 records a prototype on made-up data,'
+    part-1-chat/chat-thread/redline-against-several-playbooks.md:30 and part-1-chat/chat-thread/run-another-playbook-pass.md:36: 'rule on this page is `today`, and her sample clause names and card cou'
+    part-1-chat/chat-thread/say-where-a-request-stands.md:92 and part-1-chat/chat-thread/summarise-every-open-request.md:121: 'When the summary is written, the system shall end it by naming what it'
+    part-1-chat/chat-thread/say-where-a-request-stands.md:93 and part-1-chat/chat-thread/summarise-every-open-request.md:122: 'anything said on a call, and anything in a system that is not connecte'
+    part-1-chat/chat-thread/settle-a-clause-reading.md:32 and part-1-chat/chat-thread/settle-a-ripple.md:35: 'Apoorva Ankit's PRD of 2026-12-02 records a prototype running on made-'
+    part-1-chat/chat-thread/settle-a-clause-reading.md:32 and part-1-chat/chat-thread/write-a-note.md:28: 'Apoorva Ankit's PRD of 2026-12-02 records a prototype running on made-'
+    part-1-chat/chat-thread/settle-a-clause-reading.md:32 and part-1-chat/chat-turn/ask-one-question.md:36: 'Apoorva Ankit's PRD of 2026-12-02 records a prototype running on made-'
+    part-1-chat/chat-thread/settle-a-clause-reading.md:338 and part-1-chat/chat-thread/settle-a-ripple.md:225: 'conversation, and no stored thing of this book holds its id.'
+    part-1-chat/chat-thread/write-a-note.md:28 and part-1-chat/chat-turn/ask-one-question.md:36: 'The PM's PRD of 2026-12-02 records a prototype running on made-up'
+    part-1-chat/chat-turn/build-a-negotiation-map.md:30 and part-1-chat/chat-turn/export-the-memo.md:37: 'What the chooser does, and that the redline and its pills stay where t'
+    part-1-chat/chat-turn/build-a-negotiation-map.md:30 and part-1-chat/chat-turn/write-findings-as-json.md:30: 'What the chooser does, and that the redline and its pills stay where t'
+    part-1-chat/chat-turn/export-the-memo.md:37 and part-1-chat/chat-turn/write-findings-as-json.md:30: 'What the chooser does, and that the redlined agreement and the pills s'
+    part-1-chat/chat-turn/keep-the-receipt.md:153 and part-1-chat/chat-turn/say-what-it-cannot-do.md:156: 'says which surfaces the unlock card reaches, every rule from that flow'
+    part-1-chat/kinds-asking-mode.md:34 and part-1-chat/chat-turn/ask-one-question.md:71: 'component and no flow uses it, and the setup questions that were once '
+    part-1-chat/kinds-asking-mode.md:36 and part-1-chat/chat-turn/ask-one-question.md:73: '(pm:request-2026-12-02-chat-flows.md "Several choices in one card exis'
+    part-1-chat/kinds-chat-job.md:91 and part-1-chat/chat-turn/show-a-draft-and-its-fields.md:373: 'The two things that answer left open were asked after it and answered '
+K43 block 2 part-1-chat/chat-thread/run-another-playbook-pass.md:65 part-1-chat/chat-turn/ask-one-question.md:45
+    part-1-chat/chat-thread/run-another-playbook-pass.md:65 says 9 reverses that and lists 2: ["'' Accepting a change stays the person's own act", 'is never']
+    part-1-chat/chat-turn/ask-one-question.md:45 says 58 chat flows ask with and lists 2: ['one question', 'keys 1 to 9']
+INV1 block 0 skipped: no --inventory given
+INV2 block 0 skipped: no --inventory given
+INV3 block 0 skipped: no --inventory given
+INV4 block 0 skipped: no --inventory given
+INV5 block 0 skipped: no --inventory given
+R01 report 1513 canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card canvas.set-width.r.a-review-tables-width-is-kept-for-the-person chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box chat-thread.ask.r.review-table-paths-join-home-for-legal-people
+R03 report 15 legal-review-column.add-first-columns-from-the-card~legal-review-column.l.mentions legal-review-column.add-first-columns-from-the-card~legal-review-view.l.sort-column legal-review-column.add-first-columns-from-the-card~legal-review-view.l.filter-columns legal-review-column.add-first-columns-from-the-card~legal-review-reading.l.columns legal-review-row.add-as-rows~legal-review-row.l.repository-document
+R04 report 2159 conv.deleted-link.r.a-deleted-link-reads-as-deleted conv.deleted-link.r.a-person-with-no-name-reads-unknown-user conv.deleted-link.r.a-name-still-loading-shows-no-name conv.money.r.a-sum-under-a-cent-is-never-rounded-to-nothing conv.money.r.a-money-figure-is-also-drawn-as-a-band-against-five-dollars
+R05 report 5 conflict=11 decided=2989 removed=238 today=205 unknown=224
+R06 report 110 q.legal-template-which-service-is-the-research-service q.chat-composer-load-in-numbers q.chat-composer-cost-in-numbers q.canvas-what-a-reload-keeps q.canvas-citation-chips-on-export
 R07 report 0
 R08 report 0
 R09 report 0
-R13 report 0
-R14 report 2 obj-lb-request.history.submitted obj-lb-request-activity.history.timeline
-R31 report 0
-R15 report 0
-R16 report 0
-R17 report 0
-R18 report 0
-R19 report 0
-R20 report 16 obj-lb-request-activity.lb-intake-post-activity.r.mentions obj-lb-request.add-stakeholder.r.a-stakeholder-reads-but-does-not-own obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today obj-lb-request.add-stakeholder.r.records-the-person-and-their-part obj-lb-request.assign.r.only-the-legal-side-may-be-picked
-R21 report 0
-R22 report 0
-R24 report 0
+R13 report 82 chat-thread.start chat-turn.ask-a-list chat-turn.ask-one-question chat-turn.build-a-calendar chat-turn.build-a-deck
+R14 report 0
+R31 report 17 legal-review-answer.history.events legal-activity.history.thread legal-comment.history.activity-line legal-document.history.version-line legal-email.history.activity-line
+R15 report 16 legal-activity.legal-intake-update-field.r.a-move-backwards-warns-the-person-first legal-activity.legal-intake-update-field.r.a-waiting-side-needs-the-waiting-status legal-activity.legal-intake-update-field.r.cancelled-comes-from-the-early-statuses-and-never-from-the-finished-one legal-activity.legal-intake-update-field.r.done-is-the-end-and-nothing-reopens-it legal-activity.legal-intake-update-field~legal-request.l.followers
+R43 report 3 changes/done/chg.2026-10-30.one-empty-state.md changes/done/chg.2026-11-02.playbook-comments.md changes/done/chg.2026-11-06.lb-498-reopen-playbook-thread.md
+R45 report 10 q.canvas-track-changes-starts-on-for-which-documents q.chat-thread-which-playbook-a-summary-memo-or-list-uses q.feat-review-table-reading-load-and-cost q.intake-channels-load-in-numbers q.legal-activity-mail-a-shared-document-is-emailed-with-its-file
+R41 report 0
+R16 report 16 dec.2026-10-29.only-the-legal-side-may-be-given-a-request dec.2026-10-30.delete-is-reversible-for-now dec.2026-10-31.comment-word-sync-in-full dec.2026-10-31.legal-request-where-the-read-boundary-sits dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat
+R17 report 379 dec.2026-10-28.delete-is-a-hard-delete dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure
+R18 report 35 dec.2026-10-29.nothing-is-masked-access-is-the-protection dec.2026-10-31.legal-request-where-the-read-boundary-sits dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat dec.2026-10-31.simple-request-accessibility dec.2026-11-01.an-email-survives-a-request-delete
+R19 report 1 dec.2026-10-29.a-stale-write-is-refused
+K84 warn 3 dec.2026-10-31.a-mention-is-an-id-and-a-name dec.2026-11-02.download-copies-are-swept-after-a-day dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act
+K84 listed in known-faults.json at 3: it warns until it reaches 0, and blocks on any item above 3 (it fails 3 now)
+R38 report 225 duty.intake-keep-request legal-activity.history.thread legal-activity.keep.with-request legal-activity.r.a-thread-row-is-kept-whole-and-for-ever legal-comment.keep.with-request
+R20 report 220 ai-agent-user-setting.r.the-chat-reads-the-profile ai-agent-user-setting.save-profile-field.r.names-trimmed-instructions-as-typed ai-agent-user-setting.set-digest-time.r.where-it-is-kept canvas.export-a-document.r.a-chip-is-kept-as-a-footnote-when-the-work-leaves canvas.open-request.r.a-request-conversation-opens-its-own-draft
+R21 report 9 chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag chat-turn.ask-a-list.r.a-row-cannot-be-used-before-it-has-somewhere-to-go chat-turn.show-the-work-log.r.a-step-that-fails-says-so-in-the-log legal-activity.post-update-to-channel.r.an-update-that-cannot-be-posted legal-email.r.never-sends-only-drafts
+R22 report 163 ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time canvas.open-template.r.the-frame-draws-the-template-page chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall chat-thread.attach-context.r.the-repository-picker-narrows-by-filters-in-one-flat-list chat-thread.improve-an-ask.r.improve-prompt-is-never-dead-and-says-why
+R24 report 6 legal-document.delete~legal-comment.l.document legal-repository-document.erase-after-retention~legal-repository-import.l.document legal-request.delete~legal-activity.l.request legal-request.delete~legal-comment.l.request legal-request.delete~legal-document.l.request
 R25 report 0
-R26 report 0
-R27 report 0
-R28 report 0
-R30 report 0
-R32 report 26 part-4-requests/obj-lb-request-activity/00-about.md:45 part-4-requests/obj-lb-request-activity/00-about.md:47 part-4-requests/obj-lb-request-activity/00-about.md:60 part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md:49 part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md:91
-R33 report 0
-R34 report 1 be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json
+R26 report 32 chat-thread.draft-from-a-file-of-values.r.a-sentence-is-not-a-cell chat-turn.show-proposals-on-a-document.r.a-document-opened-to-edit-is-untouched google-docs-add-on.r.the-pane-fits-the-sidebar legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status legal-repository-document.r.an-older-clavia-document-has-no-request
+R27 report 1 dec.2026-11-21.another-writer-is-offered-to-the-deal-team
+R28 report 5 legal-document legal-email legal-review-template legal-template-version skill
+R30 report 8 chat-thread.remove~legal-review-chat.l.chat-thread chat-thread.remove~legal-template.l.conversation chat-thread.remove~obj-lb-playbook.l.chat legal-document.delete~legal-document.l.artifact legal-request.delete~legal-activity.l.request
+R32 report 177 decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md:21 decisions/dec.2026-10-29.masked-text-reads-masked-once-done.md:14 decisions/dec.2026-10-29.only-people-on-the-request-may-post.md:26 decisions/dec.2026-11-05.a-draft-declares-no-deal-and-draft-files.md:36 decisions/dec.2026-11-10.an-edit-clears-a-versions-approval.md:57
+R34 report 1 check-crashed
+R39 report 30 chat-thread.ask chat-thread.unlock-a-locked-file chat-thread.use-the-prompt-library legal-activity.legal-intake-add-note legal-activity.legal-intake-update-field
+J1 block 0
+J2 block 0
+J3 block 0
+J4 block 35 chat-thread.draft-from-a-file-of-values chat-thread.draft-from-a-template chat-thread.help-me-negotiate chat-thread.keep-a-correction chat-thread.make-a-template
+    chat-thread.draft-from-a-file-of-values is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.draft-from-a-file-of-values back to back
+    chat-thread.draft-from-a-template is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.draft-from-a-template back to back
+    chat-thread.help-me-negotiate is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.help-me-negotiate back to back
+    chat-thread.keep-a-correction is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.keep-a-correction back to back
+    chat-thread.make-a-template is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.make-a-template back to back
+    chat-thread.make-something-else-from-this is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.make-something-else-from-this back to back
+    chat-thread.plan-my-day is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.plan-my-day back to back
+    chat-thread.read-how-they-negotiate is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.read-how-they-negotiate back to back
+    chat-thread.read-my-habits is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.read-my-habits back to back
+    chat-thread.redline-a-batch is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.redline-a-batch back to back
+    chat-thread.redline-against-a-signed-agreement is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.redline-against-a-signed-agreement back to back
+    chat-thread.redline-against-several-playbooks is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.redline-against-several-playbooks back to back
+    chat-thread.run-another-playbook-pass is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.run-another-playbook-pass back to back
+    chat-thread.say-where-a-request-stands is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.say-where-a-request-stands back to back
+    chat-thread.settle-a-clause-reading is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.settle-a-clause-reading back to back
+    chat-thread.settle-a-ripple is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.settle-a-ripple back to back
+    chat-thread.summarise-every-open-request is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.summarise-every-open-request back to back
+    chat-thread.translate-a-template is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.translate-a-template back to back
+    chat-thread.unlock-a-locked-file is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.unlock-a-locked-file back to back
+    chat-thread.update-a-request-from-chat is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.update-a-request-from-chat back to back
+    chat-thread.write-a-note is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-thread.write-a-note back to back
+    chat-turn.ask-a-list is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-turn.ask-a-list back to back
+    chat-turn.ask-one-question is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-turn.ask-one-question back to back
+    chat-turn.cite-a-source is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-turn.cite-a-source back to back
+    chat-turn.gate-a-source is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-turn.gate-a-source back to back
+    chat-turn.keep-the-receipt is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-turn.keep-the-receipt back to back
+    chat-turn.offer-follow-on-actions is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-turn.offer-follow-on-actions back to back
+    chat-turn.say-what-it-cannot-do is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-turn.say-what-it-cannot-do back to back
+    chat-turn.say-what-it-read-and-assumed is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-turn.say-what-it-read-and-assumed back to back
+    chat-turn.show-a-draft-and-its-fields is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-turn.show-a-draft-and-its-fields back to back
+    chat-turn.show-the-work-log is started by chat-thread.ask, and no journey runs chat-thread.ask then chat-turn.show-the-work-log back to back
+    chat-turn.build-a-negotiation-map is started by chat-thread.make-something-else-from-this, and no journey runs chat-thread.make-something-else-from-this then chat-turn.build-a-negotiation-map back to back
+    chat-turn.export-the-memo is started by chat-thread.make-something-else-from-this, and no journey runs chat-thread.make-something-else-from-this then chat-turn.export-the-memo back to back
+    chat-turn.write-findings-as-json is started by chat-thread.make-something-else-from-this, and no journey runs chat-thread.make-something-else-from-this then chat-turn.write-findings-as-json back to back
+    chat-thread.make-something-else-from-this is started by chat-turn.press-a-suggestion, and no journey runs chat-turn.press-a-suggestion then chat-thread.make-something-else-from-this back to back
+J5 block 0
+J6 block 0
+J7 block 0
+J8 block 2 chat-thread.read-how-they-negotiate chat-thread.read-my-habits
+    chat-thread.read-how-they-negotiate is a read action that no journey runs
+    chat-thread.read-my-habits is a read action that no journey runs
+J9 block 34 chat-thread.draft-from-a-file-of-values chat-thread.draft-from-a-template chat-thread.help-me-negotiate chat-thread.keep-a-correction chat-thread.make-a-template
+    chat-thread.draft-from-a-file-of-values runs in no journey
+    chat-thread.draft-from-a-template runs in no journey
+    chat-thread.help-me-negotiate runs in no journey
+    chat-thread.keep-a-correction runs in no journey
+    chat-thread.make-a-template runs in no journey
+    chat-thread.make-something-else-from-this runs in no journey
+    chat-thread.plan-my-day runs in no journey
+    chat-thread.read-how-they-negotiate runs in no journey
+    chat-thread.read-my-habits runs in no journey
+    chat-thread.redline-a-batch runs in no journey
+    chat-thread.redline-against-a-signed-agreement runs in no journey
+    chat-thread.redline-against-several-playbooks runs in no journey
+    chat-thread.run-another-playbook-pass runs in no journey
+    chat-thread.say-where-a-request-stands runs in no journey
+    chat-thread.settle-a-clause-reading runs in no journey
+    chat-thread.settle-a-ripple runs in no journey
+    chat-thread.summarise-every-open-request runs in no journey
+    chat-thread.translate-a-template runs in no journey
+    chat-thread.unlock-a-locked-file runs in no journey
+    chat-thread.update-a-request-from-chat runs in no journey
+    chat-thread.write-a-note runs in no journey
+    chat-turn.ask-a-list runs in no journey
+    chat-turn.ask-one-question runs in no journey
+    chat-turn.build-a-negotiation-map runs in no journey
+    chat-turn.cite-a-source runs in no journey
+    chat-turn.export-the-memo runs in no journey
+    chat-turn.gate-a-source runs in no journey
+    chat-turn.keep-the-receipt runs in no journey
+    chat-turn.offer-follow-on-actions runs in no journey
+    chat-turn.say-what-it-cannot-do runs in no journey
+    chat-turn.say-what-it-read-and-assumed runs in no journey
+    chat-turn.show-a-draft-and-its-fields runs in no journey
+    chat-turn.show-the-work-log runs in no journey
+    chat-turn.write-findings-as-json runs in no journey
+R35 report 16 canvas.close canvas.open-playbook canvas.open-request canvas.set-expanded canvas.set-version
+R36 report 1 legal-request.answer-an-edited-post
+R37 report 0
 D1 block 0 skipped: no --done given
 D2 block 0 skipped: no --done given
 D3 block 0 skipped: no --done given
 D4 block 0 skipped: no --done given
-R10 report 4 obj-lb-request.add-stakeholder obj-lb-request.assign obj-lb-request.delete obj-lb-request.follow
-R11 report 4 kind.obj-lb-contract-type.contract-review kind.obj-lb-contract-type.legal-question kind.obj-lb-contract-type.new-contract kind.obj-lb-contract-type.signature
-R12 report 4 screen.bot-turn.copy screen.bot-turn.more screen.template-page.open-in-word screen.user-turn.copy
-R23 report 4 obj-lb-request.add-stakeholder obj-lb-request.assign obj-lb-request.delete obj-lb-request.follow
+D5 block 0 skipped: no --done given
+R10 report 0 skipped: no --inventory given
+R11 report 0 skipped: no --inventory given
+R12 report 0 skipped: no --inventory given
+R23 report 0 skipped: no --inventory given
+R42 report 0 skipped: no --inventory given
+R46 report 0 skipped: no --inventory given
+R40 report 0 skipped: no --inventory given
+R48 report 0 skipped: no --inventory given
+R49 report 0 skipped: no --inventory given

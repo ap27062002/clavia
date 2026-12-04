@@ -357,11 +357,11 @@ describe('a version no Publish put in use (legal-template-version.f.published-on
     expect(v.madeBy).toBe('clavia')
   })
 
-  it('Versions ▸ reads "v2 · 1 Dec 2026 · by Clavia", never 1 Jan 1970', () => {
-    const words = versionRowWords(versionOf(row, details), undefined)
-    expect(words).toBe('v2 · 1 Dec 2026 · by Clavia')
+  it('Versions ▸ reads "v2 · 01 Dec 2026", no "by Clavia" (LB-2136), never 1 Jan 1970', () => {
+    const words = versionRowWords(versionOf(row, details))
+    expect(words).toBe('v2 · 01 Dec 2026')
     expect(words).not.toContain('1970')
-    expect(bandWords(versionOf(row, details), () => '')).toBe('v2 · 1 Dec 2026 · saved by Clavia, not published')
+    expect(bandWords(versionOf(row, details), () => '')).toBe('v2 · 01 Dec 2026 · saved by Clavia, not published')
   })
 
   it('a madeOn of 0 is no time either; a published version keeps its publish', () => {

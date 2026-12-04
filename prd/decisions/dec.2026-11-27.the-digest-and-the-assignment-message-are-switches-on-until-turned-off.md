@@ -7,6 +7,8 @@ status: agreed
 
 # The daily digest, with its time, and the assignment message are each a switch, on until the person turns it off
 
+> **Replaced in part on 2026-12-02 by [dec.2026-12-02.one-notification-switch-per-plugin-kind](dec.2026-12-02.one-notification-switch-per-plugin-kind.md).**
+
 ## 1. Question
 Which notifications may a person switch, and does each start on or off?
 

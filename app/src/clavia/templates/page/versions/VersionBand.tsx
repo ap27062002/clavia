@@ -1,5 +1,5 @@
 // Area B — the band over an older version on show (legal-template-version.r.every-published-version-is-kept-and-opens-read-only,
-// r.the-words-for-a-clavia-version, legal-template.restore-a-version): "Viewing v3 · 5 Sep 2026 · Roger Bennett", or
+// r.the-words-for-a-clavia-version, legal-template.restore-a-version): "Viewing v3 · 05 Sep 2026 · Roger Bennett", or
 // "Viewing v6 · 27 Nov 2026 · saved by Clavia, not published"; Back to latest; and, for the owner and Legal Admins on a
 // template that is not Archived, Restore this version. The restore writes the version's wording and fields into the
 // draft, publishes nothing, and says "vN is restored into the draft." with no Undo.
@@ -43,7 +43,7 @@ export default function VersionBand() {
       .catch((e) => toast(isTemplateError(e) ? e.message : `v${viewing.number} was not restored. Try again.`))
       .finally(() => setBusy(false))
   }
-  // the prototype's band (artifacts.js `ver-banner`): "Viewing **v3** · 5 Sep 2026 · Roger Bennett", then its buttons
+  // the prototype's band (artifacts.js `ver-banner`): "Viewing **v3** · 05 Sep 2026 · Roger Bennett", then its buttons
   const words = bandWords(viewing, nameOf)
   const cut = words.indexOf(' · ')
   return (

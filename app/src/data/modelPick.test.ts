@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AUTO, caseSendParams, isStaleModelPick, modelIdForSend, modelPickKey, modelSendParams, readModelPick, resolveModelPick, writeModelPick } from './modelPick'
+import { AUTO, caseSendParams, composerSendParams, isStaleModelPick, modelIdForSend, modelPickKey, modelSendParams, readModelPick, resolveModelPick, writeModelPick } from './modelPick'
 
 const memory = () => {
   const m = new Map<string, string>()
@@ -83,6 +83,20 @@ describe('the model pick', () => {
     expect(caseSendParams(undefined, 'PRESENTATION')).toEqual({ createCaseParams: { messageContext: { create: { type: 'PRESENTATION' } } } })
     // neither: the send keeps no createCaseParams at all
     expect(caseSendParams(undefined, undefined)).toEqual({})
+  })
+
+  it('builds the same one createCaseParams from a send extra, tools included (LB-1764)', () => {
+    const tools = { webSearch: true, deepResearch: false, documentVision: false, enableKnowledge: false, generateImageTool: false }
+    // the tool tick rides whether or not a model pick came with it: Build with AI's box has no picker
+    expect(composerSendParams({ defaultTools: tools })).toEqual({ createCaseParams: { defaultTools: tools } })
+    expect(composerSendParams({ modelId: 'm1', create: 'DOCUMENT', defaultTools: tools })).toEqual({
+      createCaseParams: { settings: { taskExecutionModel: 'm1' }, messageContext: { create: { type: 'DOCUMENT' } }, defaultTools: tools },
+    })
+    // no model picker (the key is absent), so Auto never clears a model that was not picked
+    expect(composerSendParams({ create: 'SHEET' })).toEqual({ createCaseParams: { messageContext: { create: { type: 'SHEET' } } } })
+    // nothing to carry: the send is left as it was, with no createCaseParams at all
+    expect(composerSendParams(undefined)).toEqual({})
+    expect(composerSendParams({})).toEqual({})
   })
 
   it('is remembered per person, and Auto clears it', () => {

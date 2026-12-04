@@ -1,0 +1,764 @@
+[
+  {
+    "kind": "object",
+    "name": "Legal Review Table",
+    "id": "legal_review_table",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRows": [
+      "e_6b1134ab0b6290789569cc8c",
+      "e_6b11340f592ad16c7bbb5a41"
+    ],
+    "indexes": [
+      {
+        "name": "owner_updated",
+        "fields": [
+          "ownerId asc",
+          "lastUpdated desc"
+        ],
+        "status": "SUCCESS"
+      },
+      {
+        "name": "status_updated",
+        "fields": [
+          "status asc",
+          "lastUpdated desc"
+        ],
+        "status": "SUCCESS"
+      },
+      {
+        "name": "chat",
+        "fields": [
+          "chatId asc"
+        ],
+        "status": "SUCCESS"
+      }
+    ],
+    "testRecordId": "e_6b113441592ad16c7bbb5f5c",
+    "testRecordDeleted": false,
+    "tests": [
+      {
+        "case": "create",
+        "input": "record",
+        "result": "ok id e_6b113441592ad16c7bbb5f5c",
+        "runId": null
+      },
+      {
+        "case": "read by index owner_updated (ownerId+lastUpdated)",
+        "input": "[{\"field\":\"ownerId\",\"op\":\"EQUAL\",\"values\":[\"test_user\"]},{\"field\":\"lastUpdated\",\"op\":\"EQUAL\",\"values\":[1796289600955]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index status_updated (status+lastUpdated)",
+        "input": "[{\"field\":\"status\",\"op\":\"EQUAL\",\"values\":[\"active\"]},{\"field\":\"lastUpdated\",\"op\":\"EQUAL\",\"values\":[1796289600955]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index chat (chatId)",
+        "input": "[{\"field\":\"chatId\",\"op\":\"EQUAL\",\"values\":[\"test_chat_1796289600955\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "delete test record",
+        "input": "e_6b113441592ad16c7bbb5f5c",
+        "result": "delete: {\"raw\":\"CONFIRM_REQUIRED (d_f98abd): Delete records in object legal_review_table (1 delete edit). A delete cannot be undone. Ask the person with AskUserQuestion: put \\\"Delete records in object legal_review_table (1 delete edit) (d_f98abd)\\\" in the question text, exactly as written here, offer \\\"Yes, / read after: {\"objectId\":\"legal_review_table\",\"records\":[{\"standard\":false,\"modifiedTime\":1796289601835,\"deleted\":false,\"lastPlatformUpdateBy\":19752,\"entityType\":\"",
+        "runId": null
+      }
+    ]
+  },
+  {
+    "kind": "object",
+    "name": "Legal Review Column",
+    "id": "legal_review_column",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRows": [
+      "e_6b1134ac0b6290789569cc8f",
+      "e_6b113410592ad16c7bbb5a47"
+    ],
+    "indexes": [
+      {
+        "name": "table_position",
+        "fields": [
+          "tableId asc",
+          "position asc"
+        ],
+        "status": "SUCCESS"
+      }
+    ],
+    "testRecordId": "e_6b1134470b6290789569ca75",
+    "testRecordDeleted": false,
+    "tests": [
+      {
+        "case": "create",
+        "input": "record",
+        "result": "ok id e_6b1134470b6290789569ca75",
+        "runId": null
+      },
+      {
+        "case": "read by index table_position (tableId+position)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]},{\"field\":\"position\",\"op\":\"EQUAL\",\"values\":[1]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "delete test record",
+        "input": "e_6b1134470b6290789569ca75",
+        "result": "delete: {\"raw\":\"CONFIRM_REQUIRED (d_de4b16): Delete records in object legal_review_column (1 delete edit). A delete cannot be undone. Ask the person with AskUserQuestion: put \\\"Delete records in object legal_review_column (1 delete edit) (d_de4b16)\\\" in the question text, exactly as written here, offer \\\"Ye / read after: {\"objectId\":\"legal_review_column\",\"records\":[{\"standard\":false,\"modifiedTime\":1796289607832,\"deleted\":false,\"lastPlatformUpdateBy\":19752,\"entityType\":",
+        "runId": null
+      }
+    ]
+  },
+  {
+    "kind": "object",
+    "name": "Legal Review Row",
+    "id": "legal_review_row",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRows": [
+      "e_6b1134ac592ad16c7bbb6323",
+      "e_6b113410592ad16c7bbb5a4b"
+    ],
+    "indexes": [
+      {
+        "name": "table_position",
+        "fields": [
+          "tableId asc",
+          "position asc"
+        ],
+        "status": "SUCCESS"
+      },
+      {
+        "name": "table_assignee",
+        "fields": [
+          "tableId asc",
+          "assigneeId asc"
+        ],
+        "status": "SUCCESS"
+      },
+      {
+        "name": "folder_item",
+        "fields": [
+          "watchedFolderId asc",
+          "folderItemId asc"
+        ],
+        "status": "SUCCESS"
+      },
+      {
+        "name": "repo_doc",
+        "fields": [
+          "repositoryDocumentId asc"
+        ],
+        "status": "SUCCESS"
+      }
+    ],
+    "testRecordId": "e_6b11344b0b6290789569cada",
+    "testRecordDeleted": false,
+    "tests": [
+      {
+        "case": "create",
+        "input": "record",
+        "result": "ok id e_6b11344b0b6290789569cada",
+        "runId": null
+      },
+      {
+        "case": "read by index table_position (tableId+position)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]},{\"field\":\"position\",\"op\":\"EQUAL\",\"values\":[1]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index table_assignee (tableId+assigneeId)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]},{\"field\":\"assigneeId\",\"op\":\"EQUAL\",\"values\":[\"test_user\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index folder_item (watchedFolderId+folderItemId)",
+        "input": "[{\"field\":\"watchedFolderId\",\"op\":\"EQUAL\",\"values\":[\"test_wf_1796289600955\"]},{\"field\":\"folderItemId\",\"op\":\"EQUAL\",\"values\":[\"item1\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index repo_doc (repositoryDocumentId)",
+        "input": "[{\"field\":\"repositoryDocumentId\",\"op\":\"EQUAL\",\"values\":[\"test_repo_1796289600955\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "delete test record",
+        "input": "e_6b11344b0b6290789569cada",
+        "result": "delete: {\"raw\":\"CONFIRM_REQUIRED (d_3bcef0): Delete records in object legal_review_row (1 delete edit). A delete cannot be undone. Ask the person with AskUserQuestion: put \\\"Delete records in object legal_review_row (1 delete edit) (d_3bcef0)\\\" in the question text, exactly as written here, offer \\\"Yes, go  / read after: {\"objectId\":\"legal_review_row\",\"records\":[{\"standard\":false,\"modifiedTime\":1796289611922,\"deleted\":false,\"lastPlatformUpdateBy\":19752,\"entityType\":\"le",
+        "runId": null
+      }
+    ]
+  },
+  {
+    "kind": "object",
+    "name": "Legal Review Answer",
+    "id": "legal_review_answer",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRows": [
+      "e_6b1134ad0b6290789569cc94",
+      "e_6b113410592ad16c7bbb5a4e"
+    ],
+    "indexes": [
+      {
+        "name": "table_col_row",
+        "fields": [
+          "tableId asc",
+          "columnId asc",
+          "rowId asc"
+        ],
+        "status": "SUCCESS"
+      },
+      {
+        "name": "table_row_col",
+        "fields": [
+          "tableId asc",
+          "rowId asc",
+          "columnId asc"
+        ],
+        "status": "SUCCESS"
+      },
+      {
+        "name": "reading",
+        "fields": [
+          "readingId asc"
+        ],
+        "status": "SUCCESS"
+      }
+    ],
+    "testRecordId": "test_row_1796289600955:test_col_1796289600955",
+    "testRecordDeleted": false,
+    "tests": [
+      {
+        "case": "create",
+        "input": "record",
+        "result": "ok id test_row_1796289600955:test_col_1796289600955",
+        "runId": null
+      },
+      {
+        "case": "read by index table_col_row (tableId+columnId+rowId)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]},{\"field\":\"columnId\",\"op\":\"EQUAL\",\"values\":[\"test_col_1796289600955\"]},{\"field\":\"rowId\",\"op\":\"EQUAL\",\"values\":[\"test_row_1796289600955\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index table_row_col (tableId+rowId+columnId)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]},{\"field\":\"rowId\",\"op\":\"EQUAL\",\"values\":[\"test_row_1796289600955\"]},{\"field\":\"columnId\",\"op\":\"EQUAL\",\"values\":[\"test_col_1796289600955\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index reading (readingId)",
+        "input": "[{\"field\":\"readingId\",\"op\":\"EQUAL\",\"values\":[\"test_rd_1796289600955\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index pk answer_key (answer_key)",
+        "input": "[{\"field\":\"answer_key\",\"op\":\"EQUAL\",\"values\":[\"test_row_1796289600955:test_col_1796289600955\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "delete test record",
+        "input": "test_row_1796289600955:test_col_1796289600955",
+        "result": "delete: {\"raw\":\"CONFIRM_REQUIRED (d_209951): Delete records in object legal_review_answer (1 delete edit). A delete cannot be undone. Ask the person with AskUserQuestion: put \\\"Delete records in object legal_review_answer (1 delete edit) (d_209951)\\\" in the question text, exactly as written here, offer \\\"Ye / read after: {\"objectId\":\"legal_review_answer\",\"records\":[{\"standard\":false,\"modifiedTime\":1796289618461,\"deleted\":false,\"lastPlatformUpdateBy\":19752,\"entityType\":",
+        "runId": null
+      }
+    ]
+  },
+  {
+    "kind": "object",
+    "name": "Legal Review Answer Detail",
+    "id": "legal_review_answer_detail",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRows": [
+      "e_6b1134ae592ad16c7bbb632a",
+      "e_6b113410592ad16c7bbb5a54"
+    ],
+    "indexes": [
+      {
+        "name": "table_row",
+        "fields": [
+          "tableId asc",
+          "rowId asc"
+        ],
+        "status": "SUCCESS"
+      },
+      {
+        "name": "table_col",
+        "fields": [
+          "tableId asc",
+          "columnId asc"
+        ],
+        "status": "SUCCESS"
+      }
+    ],
+    "testRecordId": "test_row_1796289600955:test_col_1796289600955",
+    "testRecordDeleted": false,
+    "tests": [
+      {
+        "case": "create",
+        "input": "record",
+        "result": "ok id test_row_1796289600955:test_col_1796289600955",
+        "runId": null
+      },
+      {
+        "case": "read by index table_row (tableId+rowId)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]},{\"field\":\"rowId\",\"op\":\"EQUAL\",\"values\":[\"test_row_1796289600955\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index table_col (tableId+columnId)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]},{\"field\":\"columnId\",\"op\":\"EQUAL\",\"values\":[\"test_col_1796289600955\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index pk answer_key (answer_key)",
+        "input": "[{\"field\":\"answer_key\",\"op\":\"EQUAL\",\"values\":[\"test_row_1796289600955:test_col_1796289600955\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "delete test record",
+        "input": "test_row_1796289600955:test_col_1796289600955",
+        "result": "delete: {\"raw\":\"CONFIRM_REQUIRED (d_ed055b): Delete records in object legal_review_answer_detail (1 delete edit). A delete cannot be undone. Ask the person with AskUserQuestion: put \\\"Delete records in object legal_review_answer_detail (1 delete edit) (d_ed055b)\\\" in the question text, exactly as written he / read after: {\"objectId\":\"legal_review_answer_detail\",\"records\":[{\"standard\":false,\"modifiedTime\":1796289625101,\"deleted\":false,\"lastPlatformUpdateBy\":19752,\"entit",
+        "runId": null
+      }
+    ]
+  },
+  {
+    "kind": "object",
+    "name": "Legal Review Answer Event",
+    "id": "legal_review_answer_event",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRows": [
+      "e_6b1134af592ad16c7bbb6330",
+      "e_6b113411592ad16c7bbb5a57"
+    ],
+    "indexes": [
+      {
+        "name": "answer_at",
+        "fields": [
+          "answerKey asc",
+          "at desc"
+        ],
+        "status": "SUCCESS"
+      },
+      {
+        "name": "table_at",
+        "fields": [
+          "tableId asc",
+          "at desc"
+        ],
+        "status": "SUCCESS"
+      }
+    ],
+    "testRecordId": "e_6b11345e592ad16c7bbb601e",
+    "testRecordDeleted": false,
+    "tests": [
+      {
+        "case": "create",
+        "input": "record",
+        "result": "ok id e_6b11345e592ad16c7bbb601e",
+        "runId": null
+      },
+      {
+        "case": "read by index answer_at (answerKey+at)",
+        "input": "[{\"field\":\"answerKey\",\"op\":\"EQUAL\",\"values\":[\"test_row_1796289600955:test_col_1796289600955\"]},{\"field\":\"at\",\"op\":\"EQUAL\",\"values\":[1796289600955]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index table_at (tableId+at)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]},{\"field\":\"at\",\"op\":\"EQUAL\",\"values\":[1796289600955]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "delete test record",
+        "input": "e_6b11345e592ad16c7bbb601e",
+        "result": "delete: {\"raw\":\"CONFIRM_REQUIRED (d_3ca054): Delete records in object legal_review_answer_event (1 delete edit). A delete cannot be undone. Ask the person with AskUserQuestion: put \\\"Delete records in object legal_review_answer_event (1 delete edit) (d_3ca054)\\\" in the question text, exactly as written here / read after: {\"objectId\":\"legal_review_answer_event\",\"records\":[{\"standard\":false,\"modifiedTime\":1796289630738,\"deleted\":false,\"lastPlatformUpdateBy\":19752,\"entity",
+        "runId": null
+      }
+    ]
+  },
+  {
+    "kind": "object",
+    "name": "Legal Review Doc Text",
+    "id": "legal_review_doc_text",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRows": [
+      "e_6b1134b00b6290789569ccd3",
+      "e_6b113411592ad16c7bbb5a5b"
+    ],
+    "indexes": [
+      {
+        "name": "table_row",
+        "fields": [
+          "tableId asc",
+          "rowId asc"
+        ],
+        "status": "SUCCESS"
+      }
+    ],
+    "testRecordId": "test_row_1796289600955:v1",
+    "testRecordDeleted": false,
+    "tests": [
+      {
+        "case": "create",
+        "input": "record",
+        "result": "ok id test_row_1796289600955:v1",
+        "runId": null
+      },
+      {
+        "case": "read by index table_row (tableId+rowId)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]},{\"field\":\"rowId\",\"op\":\"EQUAL\",\"values\":[\"test_row_1796289600955\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index pk doc_text_key (doc_text_key)",
+        "input": "[{\"field\":\"doc_text_key\",\"op\":\"EQUAL\",\"values\":[\"test_row_1796289600955:v1\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "delete test record",
+        "input": "test_row_1796289600955:v1",
+        "result": "delete: {\"raw\":\"CONFIRM_REQUIRED (d_07c7e8): Delete records in object legal_review_doc_text (1 delete edit). A delete cannot be undone. Ask the person with AskUserQuestion: put \\\"Delete records in object legal_review_doc_text (1 delete edit) (d_07c7e8)\\\" in the question text, exactly as written here, offer  / read after: {\"objectId\":\"legal_review_doc_text\",\"records\":[{\"standard\":false,\"modifiedTime\":1796289635753,\"deleted\":false,\"lastPlatformUpdateBy\":19752,\"entityType",
+        "runId": null
+      }
+    ]
+  },
+  {
+    "kind": "object",
+    "name": "Legal Review Reading",
+    "id": "legal_review_reading",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRows": [
+      "e_6b1134b10b6290789569ccd6",
+      "e_6b113411592ad16c7bbb5a5e"
+    ],
+    "indexes": [
+      {
+        "name": "table_state_started",
+        "fields": [
+          "tableId asc",
+          "state asc",
+          "startedOn asc"
+        ],
+        "status": "SUCCESS"
+      }
+    ],
+    "testRecordId": "e_6b113469592ad16c7bbb604f",
+    "testRecordDeleted": false,
+    "tests": [
+      {
+        "case": "create",
+        "input": "record",
+        "result": "ok id e_6b113469592ad16c7bbb604f",
+        "runId": null
+      },
+      {
+        "case": "read by index table_state_started (tableId+state+startedOn)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]},{\"field\":\"state\",\"op\":\"EQUAL\",\"values\":[\"running\"]},{\"field\":\"startedOn\",\"op\":\"EQUAL\",\"values\":[1796289600955]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "delete test record",
+        "input": "e_6b113469592ad16c7bbb604f",
+        "result": "delete: {\"raw\":\"CONFIRM_REQUIRED (d_a6382a): Delete records in object legal_review_reading (1 delete edit). A delete cannot be undone. Ask the person with AskUserQuestion: put \\\"Delete records in object legal_review_reading (1 delete edit) (d_a6382a)\\\" in the question text, exactly as written here, offer \\\" / read after: {\"objectId\":\"legal_review_reading\",\"records\":[{\"standard\":false,\"modifiedTime\":1796289641139,\"deleted\":false,\"lastPlatformUpdateBy\":19752,\"entityType\"",
+        "runId": null
+      }
+    ]
+  },
+  {
+    "kind": "object",
+    "name": "Legal Review View",
+    "id": "legal_review_view",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRows": [
+      "e_6b1134b2592ad16c7bbb634c",
+      "e_6b113411592ad16c7bbb5a62"
+    ],
+    "indexes": [
+      {
+        "name": "table",
+        "fields": [
+          "tableId asc"
+        ],
+        "status": "SUCCESS"
+      }
+    ],
+    "testRecordId": "test_tbl_1796289600955:test_user",
+    "testRecordDeleted": false,
+    "tests": [
+      {
+        "case": "create",
+        "input": "record",
+        "result": "ok id test_tbl_1796289600955:test_user",
+        "runId": null
+      },
+      {
+        "case": "read by index table (tableId)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index pk view_key (view_key)",
+        "input": "[{\"field\":\"view_key\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955:test_user\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "delete test record",
+        "input": "test_tbl_1796289600955:test_user",
+        "result": "delete: {\"raw\":\"CONFIRM_REQUIRED (d_75c11e): Delete records in object legal_review_view (1 delete edit). A delete cannot be undone. Ask the person with AskUserQuestion: put \\\"Delete records in object legal_review_view (1 delete edit) (d_75c11e)\\\" in the question text, exactly as written here, offer \\\"Yes, g / read after: {\"objectId\":\"legal_review_view\",\"records\":[{\"standard\":false,\"modifiedTime\":1796289644958,\"deleted\":false,\"lastPlatformUpdateBy\":19752,\"entityType\":\"l",
+        "runId": null
+      }
+    ]
+  },
+  {
+    "kind": "object",
+    "name": "Legal Review Instruction",
+    "id": "legal_review_instruction",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRows": [
+      "e_6b1134b30b6290789569ccd9",
+      "e_6b113412592ad16c7bbb5a65"
+    ],
+    "indexes": [
+      {
+        "name": "table_number",
+        "fields": [
+          "tableId asc",
+          "number asc"
+        ],
+        "status": "SUCCESS"
+      }
+    ],
+    "testRecordId": "e_6b113472592ad16c7bbb6094",
+    "testRecordDeleted": false,
+    "tests": [
+      {
+        "case": "create",
+        "input": "record",
+        "result": "ok id e_6b113472592ad16c7bbb6094",
+        "runId": null
+      },
+      {
+        "case": "read by index table_number (tableId+number)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]},{\"field\":\"number\",\"op\":\"EQUAL\",\"values\":[1]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "delete test record",
+        "input": "e_6b113472592ad16c7bbb6094",
+        "result": "delete: {\"raw\":\"CONFIRM_REQUIRED (d_8ebf6e): Delete records in object legal_review_instruction (1 delete edit). A delete cannot be undone. Ask the person with AskUserQuestion: put \\\"Delete records in object legal_review_instruction (1 delete edit) (d_8ebf6e)\\\" in the question text, exactly as written here,  / read after: {\"objectId\":\"legal_review_instruction\",\"records\":[{\"standard\":false,\"modifiedTime\":1796289650005,\"deleted\":false,\"lastPlatformUpdateBy\":19752,\"entityT",
+        "runId": null
+      }
+    ]
+  },
+  {
+    "kind": "object",
+    "name": "Legal Review Template",
+    "id": "legal_review_template",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRows": [
+      "e_6b1134b4592ad16c7bbb6377",
+      "e_6b113412592ad16c7bbb5a69"
+    ],
+    "indexes": [
+      {
+        "name": "owner_made",
+        "fields": [
+          "ownerId asc",
+          "madeOn desc"
+        ],
+        "status": "SUCCESS"
+      },
+      {
+        "name": "all_made",
+        "fields": [
+          "allLegal asc",
+          "madeOn desc"
+        ],
+        "status": "SUCCESS"
+      }
+    ],
+    "testRecordId": "e_6b113475592ad16c7bbb60b4",
+    "testRecordDeleted": false,
+    "tests": [
+      {
+        "case": "create",
+        "input": "record",
+        "result": "ok id e_6b113475592ad16c7bbb60b4",
+        "runId": null
+      },
+      {
+        "case": "read by index owner_made (ownerId+madeOn)",
+        "input": "[{\"field\":\"ownerId\",\"op\":\"EQUAL\",\"values\":[\"test_owner_1796289600955\"]},{\"field\":\"madeOn\",\"op\":\"EQUAL\",\"values\":[1796289600955]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index all_made (allLegal+madeOn)",
+        "input": "[{\"field\":\"allLegal\",\"op\":\"EQUAL\",\"values\":[false]},{\"field\":\"madeOn\",\"op\":\"EQUAL\",\"values\":[1796289600955]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "delete test record",
+        "input": "e_6b113475592ad16c7bbb60b4",
+        "result": "delete: {\"raw\":\"CONFIRM_REQUIRED (d_d020c9): Delete records in object legal_review_template (1 delete edit). A delete cannot be undone. Ask the person with AskUserQuestion: put \\\"Delete records in object legal_review_template (1 delete edit) (d_d020c9)\\\" in the question text, exactly as written here, offer  / read after: {\"objectId\":\"legal_review_template\",\"records\":[{\"standard\":false,\"modifiedTime\":1796289653844,\"deleted\":false,\"lastPlatformUpdateBy\":19752,\"entityType",
+        "runId": null
+      }
+    ]
+  },
+  {
+    "kind": "object",
+    "name": "Legal Review Watched Folder",
+    "id": "legal_review_watched_folder",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRows": [
+      "e_6b1134b5592ad16c7bbb638c",
+      "e_6b113412592ad16c7bbb5a6d"
+    ],
+    "indexes": [
+      {
+        "name": "table",
+        "fields": [
+          "tableId asc"
+        ],
+        "status": "SUCCESS"
+      },
+      {
+        "name": "watching_provider",
+        "fields": [
+          "watching asc",
+          "provider asc"
+        ],
+        "status": "SUCCESS"
+      }
+    ],
+    "testRecordId": "e_6b11347a592ad16c7bbb60f2",
+    "testRecordDeleted": false,
+    "tests": [
+      {
+        "case": "create",
+        "input": "record",
+        "result": "ok id e_6b11347a592ad16c7bbb60f2",
+        "runId": null
+      },
+      {
+        "case": "read by index table (tableId)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index watching_provider (watching+provider)",
+        "input": "[{\"field\":\"watching\",\"op\":\"EQUAL\",\"values\":[true]},{\"field\":\"provider\",\"op\":\"EQUAL\",\"values\":[\"sharepoint\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "delete test record",
+        "input": "e_6b11347a592ad16c7bbb60f2",
+        "result": "delete: {\"raw\":\"CONFIRM_REQUIRED (d_bdce74): Delete records in object legal_review_watched_folder (1 delete edit). A delete cannot be undone. Ask the person with AskUserQuestion: put \\\"Delete records in object legal_review_watched_folder (1 delete edit) (d_bdce74)\\\" in the question text, exactly as written  / read after: {\"objectId\":\"legal_review_watched_folder\",\"records\":[{\"standard\":false,\"modifiedTime\":1796289658510,\"deleted\":false,\"lastPlatformUpdateBy\":19752,\"enti",
+        "runId": null
+      }
+    ]
+  },
+  {
+    "kind": "object",
+    "name": "Legal Review Comment",
+    "id": "legal_review_comment",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRows": [
+      "e_6b1134b6592ad16c7bbb6390",
+      "e_6b113412592ad16c7bbb5a8e"
+    ],
+    "indexes": [
+      {
+        "name": "answer_made",
+        "fields": [
+          "answerKey asc",
+          "madeOn asc"
+        ],
+        "status": "SUCCESS"
+      },
+      {
+        "name": "table_state",
+        "fields": [
+          "tableId asc",
+          "state asc"
+        ],
+        "status": "SUCCESS"
+      }
+    ],
+    "testRecordId": "e_6b11347f0b6290789569cc13",
+    "testRecordDeleted": false,
+    "tests": [
+      {
+        "case": "create",
+        "input": "record",
+        "result": "ok id e_6b11347f0b6290789569cc13",
+        "runId": null
+      },
+      {
+        "case": "read by index answer_made (answerKey+madeOn)",
+        "input": "[{\"field\":\"answerKey\",\"op\":\"EQUAL\",\"values\":[\"test_row_1796289600955:test_col_1796289600955\"]},{\"field\":\"madeOn\",\"op\":\"EQUAL\",\"values\":[1796289600955]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "read by index table_state (tableId+state)",
+        "input": "[{\"field\":\"tableId\",\"op\":\"EQUAL\",\"values\":[\"test_tbl_1796289600955\"]},{\"field\":\"state\",\"op\":\"EQUAL\",\"values\":[\"open\"]}]",
+        "result": "1 record, same id",
+        "runId": null
+      },
+      {
+        "case": "delete test record",
+        "input": "e_6b11347f0b6290789569cc13",
+        "result": "delete: {\"raw\":\"CONFIRM_REQUIRED (d_92485a): Delete records in object legal_review_comment (1 delete edit). A delete cannot be undone. Ask the person with AskUserQuestion: put \\\"Delete records in object legal_review_comment (1 delete edit) (d_92485a)\\\" in the question text, exactly as written here, offer \\\" / read after: {\"objectId\":\"legal_review_comment\",\"records\":[{\"standard\":false,\"modifiedTime\":1796289663181,\"deleted\":false,\"lastPlatformUpdateBy\":19752,\"entityType\"",
+        "runId": null
+      }
+    ]
+  }
+]

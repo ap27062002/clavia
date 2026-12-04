@@ -63,10 +63,6 @@
 /* the strip above a paged sheet stays its top edge: the page's full width and corners, its words on the page's margin */
 .mx-doc-hint:has(+ .mx-doc.is-paged) { max-width: 816px; border-radius: 4px 4px 0 0; padding-left: calc(96px * var(--pz, 1)); }
 .mx-hint-chip { padding: 0; line-height: 18px; background: none; color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
-.mx-hint-x { appearance: none; border: 0; background: none; cursor: pointer; position: absolute; right: 10px; top: 4px; padding: 0; width: 22px; height: 22px; border-radius: 6px;
-  display: grid; place-items: center; color: var(--text-faint); }
-.mx-hint-x svg { width: 10px; height: 10px; display: block; }
-.mx-hint-x:hover, .mx-hint-x:focus-visible { background: var(--cv-hover); color: var(--text); outline: 0; }
 .mx-hint-chip.is-field { color: var(--text); font-weight: 500; }
 /* pinned flush to the canvas's top edge (the canvas has 18px of padding); pinned, it is the sheet's header: square,
    its own hairline below and one soft edge shadow */
@@ -88,6 +84,8 @@
 }
 .mx-fi:has(:focus-visible) { background: #F1EFEB; }
 .mx-fi.is-flash { animation: tplFlash 1.6s var(--ease); }
+/* the paragraphs Clavia's last change touched, beside its chat (LB-1983; the prototype's template-chat.css is-flash) */
+.mx-doc-p.is-flash, .mx-doc-h.is-flash { animation: tplFlash 1.6s var(--ease); border-radius: 4px; }
 @keyframes tplFlash { 0%, 30% { background: #FFF3C4; } 100% { background: transparent; } }
 .mx-fi:hover, .mx-fi:focus-visible { background: #F1EFEB; color: var(--text); }
 .mx-fi.is-on { color: var(--text); font-weight: 500; }
@@ -129,14 +127,6 @@ div.mx-bk-dd { background: transparent; color: var(--text-soft); }
 .mx-bk-g { display: inline-block; min-width: 26px; font-size: 12.5px; color: var(--text-soft); white-space: nowrap; }
 .mx-bk-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mx-bk-chev { width: 14px; height: 14px; flex: none; color: var(--text-faint); }
-
-/* the editor's toolbar over the sheet: Track changes, pressed while on (legal-template.update.r.tracked-changes-in-the-clavia-editor) */
-.mx-doc-tools { display: flex; justify-content: flex-end; gap: 4px; box-sizing: border-box; max-width: 816px; margin: 0 auto 6px; }
-.mx-tool { appearance: none; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--surface); font: inherit; font-size: 12.5px; color: var(--text-soft); cursor: pointer; }
-.mx-tool svg { width: 14px; height: 14px; flex: none; }
-.mx-tool:hover, .mx-tool:focus-visible { border-color: var(--line-strong); color: var(--text); outline: 0; }
-.mx-tool.is-on { background: #FBEFC4; border-color: #E8D27A; color: var(--text); font-weight: 500; }
 
 /* a tracked change drawn in the wording the way Word shows one (LB-1491, legal-template-suggestion.r.shown-as-word-shows-tracked-changes):
    inserted words underlined, struck words struck through in place, in the suggestion marks' colours (review.css) */

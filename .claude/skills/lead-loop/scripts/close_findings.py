@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 """N5.1 of the nightly run: closes findings, only with proof.
 
-    python3 close_findings.py --findings <work>/findings --date <yyyy-mm-dd> \
+    python3 close_findings.py --book <book> --work <work> --date <yyyy-mm-dd> \
         --close F-2026-10-01-1=<commit sha or ticket key> [--close ...] [--done-tickets done.json] \
-        [--report <work>/nightly/<date>/report.json]
+        [--report <work>/nightly/<date>/report.json] [--find [--days 7]]
+
+The findings are the rows of <book>/data/findings.json (write-prd's data.py). A finding is open while its
+status is open. Only a row's own id names it: an id inside another finding's text or options is a mention.
+--work is read for <work>/inventory.json, to read a source's alias to its folder.
+--find reads every open finding and the last --days days of commits, and closes each one a commit
+proves fixed: its message says "fixes <id>" (fixed, closes, resolves), or its diff removes the quoted
+words. A message that only names the id is not enough for --find. It needs no agent and no --close.
 
 Proof is one of three:
 - a key in --done-tickets (a JSON list of Done ticket keys, read in the morning run);
@@ -15,10 +22,11 @@ Proof is one of three:
   (<work>/inventory.json and the book's alias table), so the same path under another folder is
   another file. People who fix code do not know finding ids, so most fixes name none; the removed
   words are the proof. The close line says so, for a person to check.
-A closed bullet gets "(closed <date>: <ref>)", or "(closed <date>: <ref>, its diff removes the
-quoted line)", and moves, with its sub-lines, to closed/<same file>.
+A closed finding gets status fixed and becomes "<date>: <ref>", or "<date>: <ref>, its diff removes the
+quoted line". Its text and options stay as they were.
 Never deletes a finding. Closes at most --cap a run.
-An id on more than one open bullet is refused, because the proof cannot say which one it closes.
+A findings file data.py refuses (one id on two rows, a row with a missing field) closes nothing: every close
+is refused with the file's faults, because the proof cannot say which row it closes.
 --report adds the closed count to counts.findings_closed and each refusal to failures.
 """
 import argparse
@@ -30,12 +38,6 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
-
-
-def open_bullet(fid):
-    """The first line of an open bullet that starts with this id, in the shapes the split writes:
-    `- <id> · ...` and `- **<anything with no **>** <id> · ...` (also with `* `)."""
-    return re.compile(rf"[-*] (?:\*\*[^*\n]+?\*\* )?{re.escape(fid)}(?![\w-])")
 
 
 def _id_pattern(fid):
@@ -57,17 +59,18 @@ def _code_findings():
 
 
 CF = _code_findings()   # source_in and alias_map: one reader of a source, shared with N2
-SC = CF._scan_common()  # scan-gaps' SRC and quote_found
+SC = CF._scan_common()  # scan-gaps' SRC and quote_found, and write-prd's data.py as SC.data
 
 
 def _git(repo, *args):
     return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, errors="replace")
 
 
-def _diff_removes_quote(repo, ref, bullet, alias_map):
-    """True when the commit's diff removes a line holding the bullet's quoted words from the file its
-    source names, and the words are in that file neither just after the commit nor now."""
-    m = SC.SRC.fullmatch(CF.source_in(bullet))
+def _diff_removes_quote(repo, ref, said, alias_map):
+    """True when the commit's diff removes a line holding the finding's quoted words from the file its
+    source names, and the words are in that file neither just after the commit nor now. `said`: the finding's
+    text and options (said_of)."""
+    m = SC.SRC.fullmatch(CF.source_in(said))
     if not m or ref.startswith("-") or not alias_map.get(m["alias"]):
         return False
     if SC.quote_found(m.group(0), alias_map) is None:
@@ -89,74 +92,85 @@ def _diff_removes_quote(repo, ref, bullet, alias_map):
     return False
 
 
-def _find(findings_dir, fid):
-    """[(path, start, end)] of every open bullet with this id.
+def said_of(row):
+    """A finding's text and its options, one per line: where its source quote is."""
+    return "\n".join([str(row.get("text") or "")] + [str(o) for o in row.get("options") or []])
 
-    Looks only at top-level .md files; os.path.isfile skips closed/ and logs/.
-    """
-    found = []
-    for name in sorted(os.listdir(findings_dir)):
-        path = os.path.join(findings_dir, name)
-        if not (name.endswith(".md") and name != "README.md" and os.path.isfile(path)):
+
+def open_findings(book):
+    """[(id, text and options)] of every open finding in <book>/data/findings.json."""
+    return [(r["id"], said_of(r)) for r in SC.data.load(book, "findings") if r["status"] == "open"]
+
+
+def find_closes(book, repo, alias_map, days=7):
+    """{id: commit} for each open finding a commit from the last `days` days proves fixed. No agent: the
+    script reads every open finding and every commit itself, so the step can never be skipped.
+    Only strong proof counts here: the message says "fixes <id>" (or fixed, closes, resolves), or the
+    diff removes the quoted words. A message that only names the id is not enough: on 2026-11-29 all
+    34 such commits were the ones that wrote or moved the finding, not ones that fixed it."""
+    since = f"--since={days} days ago"
+    log = _git(repo, "log", since, "--format=%H%x1f%B%x1e")
+    commits = [c.split("\x1f", 1) for c in log.stdout.split("\x1e") if "\x1f" in c] if log.returncode == 0 else []
+    found = {}
+    for fid, said in open_findings(book):
+        if fid in found:
             continue
-        lines = open(path, encoding="utf-8").read().splitlines()
-        for i, l in enumerate(lines):
-            if open_bullet(fid).match(l):
-                j = i + 1
-                while j < len(lines) and lines[j].startswith((" ", "\t")):
-                    j += 1
-                found.append((path, i, j))
+        says_fixed = re.compile(r"\b(?:fix(?:es|ed)?|close[sd]?|resolve[sd]?)\b[ :]*(?:finding )?" + _id_pattern(fid), re.I)
+        sha = next((h.strip() for h, msg in commits if fid in msg and says_fixed.search(msg)), None)
+        if not sha:
+            m = SC.SRC.fullmatch(CF.source_in(said))
+            if m and alias_map.get(m["alias"]) and SC.quote_found(m.group(0), alias_map) is not None:
+                path = os.path.join(alias_map[m["alias"]], m["path"])
+                touched = _git(repo, "log", since, "--format=%H", "--", path)
+                sha = next((h for h in touched.stdout.split() if _diff_removes_quote(repo, h, said, alias_map)), None)
+        if sha:
+            found[fid] = sha
     return found
 
 
-def close(findings_dir, closes, date, repo, done_tickets, cap=50, alias_map=None):
+def close(book, closes, date, repo, done_tickets, cap=50, alias_map=None):
     out = {"closed": [], "refused": []}
+    try:
+        rows = SC.data.load(book, "findings")
+    except SC.data.DataError as e:
+        out["refused"] = [{"id": fid, "why": f"the findings cannot be read, so no close is sure: {e}"} for fid in closes]
+        return out
+    by_id = {r["id"]: r for r in rows}
     for fid, ref in closes.items():
         if len(out["closed"]) >= cap:
             out["refused"].append({"id": fid, "why": f"over the cap of {cap}"})
             continue
-        where = _find(findings_dir, fid)
-        if not where:
+        row = by_id.get(fid)
+        if not row or row["status"] != "open":
             out["refused"].append({"id": fid, "why": "no open finding with this id"})
             continue
-        if len(where) > 1:
-            files = ", ".join(os.path.basename(p) for p, _i, _j in where)
-            out["refused"].append({"id": fid, "why": f"{len(where)} open findings use this id ({files}); a person closes the right one by hand"})
-            continue
-        path, i, j = where[0]
-        lines = open(path, encoding="utf-8").read().splitlines()
         by_diff = False
         if not (ref in done_tickets or _commit_names(repo, ref, fid)):
-            by_diff = _diff_removes_quote(repo, ref, "\n".join(lines[i:j]), alias_map or {})
+            by_diff = _diff_removes_quote(repo, ref, said_of(row), alias_map or {})
             if not by_diff:
                 out["refused"].append({"id": fid, "why": f"{ref} is not a Done ticket, a commit that names {fid}, "
                                                          f"or a commit whose diff removes the words it quotes from its file"})
                 continue
         shown = ref[:12] if re.fullmatch(r"[0-9a-f]{7,40}", ref) else ref
         how = ", its diff removes the quoted line" if by_diff else ""
-        block = [lines[i] + f" (closed {date}: {shown}{how})"] + lines[i + 1:j]
-        rest = lines[:i] + lines[j:]
-        dest = os.path.join(findings_dir, "closed", os.path.basename(path))
-        os.makedirs(os.path.dirname(dest), exist_ok=True)
-        new = not os.path.exists(dest)
-        with open(dest, "a", encoding="utf-8") as fh:
-            if new:
-                fh.write(f"# Closed findings: {os.path.basename(path)[:-3]}\n\n")
-            fh.write("\n".join(block) + "\n")
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write("\n".join(rest) + "\n")
+        row.update(status="fixed", becomes=f"{date}: {shown}{how}")
         out["closed"].append(fid)
+    if out["closed"]:
+        SC.data.save(book, "findings", rows)
     return out
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--findings", required=True)
+    ap.add_argument("--book", required=True, help="the book whose data/findings.json holds the findings")
+    ap.add_argument("--work", required=True, help="the work folder: its inventory.json reads a source's alias")
     ap.add_argument("--date", required=True)
     ap.add_argument("--close", action="append", default=[])
     ap.add_argument("--done-tickets")
     ap.add_argument("--cap", type=int, default=50)
     ap.add_argument("--report")
+    ap.add_argument("--find", action="store_true", help="find the closes itself, from the last --days days of commits")
+    ap.add_argument("--days", type=int, default=7)
     a = ap.parse_args()
     done = set(json.load(open(a.done_tickets))) if a.done_tickets else set()
     closes, bad = {}, []
@@ -166,8 +180,14 @@ if __name__ == "__main__":
             closes[k] = v
         else:
             bad.append({"id": c, "why": "give it as F-yyyy-mm-dd-n=<ref>"})
-    work = os.path.dirname(os.path.abspath(a.findings))
-    got = close(a.findings, closes, a.date, os.getcwd(), done, a.cap, CF.alias_map(work))
+    aliases = CF.alias_map(os.path.abspath(a.work))
+    if a.find:
+        try:
+            for fid, sha in find_closes(a.book, os.getcwd(), aliases, a.days).items():
+                closes.setdefault(fid, sha)
+        except SC.data.DataError as e:
+            bad.append({"id": "--find", "why": f"the findings cannot be read: {e}"})
+    got = close(a.book, closes, a.date, os.getcwd(), done, a.cap, aliases)
     got["refused"] = bad + got["refused"]
     for r in got["refused"]:
         print(f"refused {r['id']}: {r['why']}")

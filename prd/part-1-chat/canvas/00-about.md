@@ -46,7 +46,7 @@ persistence, so a reload leaves no canvas open and no width behind
 | canvas.f.route | the page it belongs to | `open.route` | text | yes | no | n/a: not an id; it is the address of a page, not a record | the address the canvas was opened for. It is set by the app from the page it opens on, and no person types it. It is the whole of what ties a canvas to a conversation, and it is what closes it: the panel compares it with the page the router is on and closes the canvas when the two differ | fe:clavia/artifact/artifactStore.ts "The pathname it belongs to; navigating elsewhere closes it." · fe:clavia/artifact/ArtifactPanel.tsx "pathname !== o.route" |
 | canvas.f.from-list | opened full screen from a list | `open.fromList` | bool | yes | no | n/a: not an id | true when the canvas was opened over a list rather than beside a conversation — from `/playbooks/<id>`, from a project page's own item, or from a list row of a playbook another person owns, whose own click opens the link page with the mark already set. It changes three things and none of them is what is drawn: the header shows a back arrow instead of the kind mark, closing navigates back to the list, and the full-screen control is not drawn, with Edit with Chat in its place for the owner. A playbook's link page reached by its own address sets no mark: it is a page of its own, led by Home rather than a back arrow (dec.2026-11-29.b-the-playbook-link-page-is-its-own-page) | fe:clavia/artifact/artifactStore.ts "Opened full screen from a list" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "open.fromList && expanded" |
 | canvas.f.expanded | full screen | `expanded` | bool | yes | no | n/a: not an id | true when the canvas covers the view instead of sitting beside it. It is kept outside the open object, and every open sets it from that call's own flag, which is off unless the call asks: so opening a playbook from a list turns it on, and opening a request always puts it back to false | fe:clavia/artifact/artifactStore.ts "expanded: false" · fe:clavia/artifact/artifactStore.ts "expanded: full" |
-| canvas.f.width | width once dragged | `width` | number | no | no | n/a: not an id | the canvas's width in pixels once somebody has dragged the separator, with empty meaning the layout's own 70% of the main area, never leaving the conversation under 360 pixels (Atlas LB-525: the PM asked for a wider canvas and a narrower chat). It is kept outside the open object and is never put back, so it outlives the canvas it was set on and applies to the next one (canvas.r.the-width-and-the-hidden-clause-list-outlive-it) | fe:clavia/artifact/artifactStore.ts "The panel's width in px once dragged" · fe:clavia/clavia.css "--artifact-w: min(70%, calc(100% - 367px));" |
+| canvas.f.width | width once dragged | `width` | number | no | no | n/a: not an id | the canvas's width in pixels once somebody has dragged the separator, with empty meaning the layout's own 70% of the space the canvas and the conversation share beside the rail (Atlas LB-525: the PM asked for a wider canvas and a narrower chat), which is also its widest; a dragged width is held between 50% and 70% of that space, also when the window is resized, so the conversation keeps 50% to 30% (canvas.set-width.r.neither-side-may-be-squeezed-away, dec.2026-12-03.the-chat-and-its-panel-split-30-70-to-50-50). It is kept outside the open object and is never put back, so it outlives the canvas it was set on and applies to the next one (canvas.r.the-width-and-the-hidden-clause-list-outlive-it) | fe:clavia/artifact/artifactStore.ts "The panel's width in px once dragged" · fe:clavia/clavia.css "--artifact-max: calc((100% - 7px) * 0.7);" · fe:clavia/clavia.css "--artifact-w: var(--artifact-max);" |
 
 **Two more fields of the same store are not written here, and the reason is that they are a
 playbook's and not the frame's.** `flash` is a clause id that was just changed from the chat, which
@@ -104,7 +104,7 @@ the canvas, which then reads the table's own line; what that line says is part-1
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Close the canvas](../../answers/canvas-close.md), [Copy the clean draft or the issues summary, or show the clean copy, from the editor's More menu](../../answers/canvas-copy-or-show-a-clean-copy.md), [Export a document from the editor, as Word with or without its tracked changes, or as PDF](../../answers/canvas-export-a-document.md), [Lay out the chat and the panel: the chat narrows, the panel expands to the full width or closes](../../answers/canvas-lay-out-the-chat-and-the-panel.md), [Press an output card under a reply to open its output beside the chat](../../answers/canvas-open-an-output-from-its-card.md), [Open a playbook in the canvas](../../answers/canvas-open-playbook.md), [Open a request draft in the canvas](../../answers/canvas-open-request.md), [Open a template beside the conversation](../../answers/canvas-open-template.md), [Press a clause chip, or View playbook clause, to open the clause a claim rests on](../../answers/canvas-open-the-clause-a-chip-cites.md), [Put the canvas full screen, or beside the conversation again](../../answers/canvas-set-expanded.md), [Read an older version in the canvas](../../answers/canvas-set-version.md), [Resize the canvas](../../answers/canvas-set-width.md), [Accept, reject or undo one change on its card, or take its fallback](../../answers/canvas-settle-a-change.md), [Accept every change, reject every change, or reset the review, from the editor's More menu](../../answers/canvas-settle-every-change.md), [Turn Show changes or Track changes on or off in the editor](../../answers/canvas-switch-show-or-track-changes.md), [Tag a document to an Intake request from the editor](../../answers/canvas-tag-a-document-to-a-request.md).
+**What happens when someone acts on it:** [Close the canvas](../../answers/canvas-close.md), [Copy the clean draft or the issues summary, or show the clean copy, from the editor's More menu](../../answers/canvas-copy-or-show-a-clean-copy.md), [Export a document from the editor, as Word with or without its tracked changes, or as PDF](../../answers/canvas-export-a-document.md), [Lay out the chat and the panel: the chat narrows, the panel expands to the full width or closes](../../answers/canvas-lay-out-the-chat-and-the-panel.md), [Press an output card under a reply to open its output beside the chat](../../answers/canvas-open-an-output-from-its-card.md), [Open a playbook in the canvas](../../answers/canvas-open-playbook.md), [Open a request draft in the canvas](../../answers/canvas-open-request.md), [Open a template beside the conversation](../../answers/canvas-open-template.md), [Press a citation chip, or View playbook clause, to see the words a claim rests on](../../answers/canvas-open-the-clause-a-chip-cites.md), [Put the canvas full screen, or beside the conversation again](../../answers/canvas-set-expanded.md), [Read an older version in the canvas](../../answers/canvas-set-version.md), [Resize the canvas](../../answers/canvas-set-width.md), [Accept, reject or undo one change on its card, or take its fallback](../../answers/canvas-settle-a-change.md), [Accept every change, reject every change, or reset the review, from the editor's More menu](../../answers/canvas-settle-every-change.md), [Turn Show changes or Track changes on or off in the editor](../../answers/canvas-switch-show-or-track-changes.md), [Tag a document to an Intake request from the editor](../../answers/canvas-tag-a-document-to-a-request.md).
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
@@ -1147,9 +1147,9 @@ and it cannot be audited either.
 | canvas.conflict.five-card-kinds-two-canvas-kinds | the target since the Templates request of 2026-11-26: the canvas takes four kinds of thing, a playbook, a request draft, a template and, since the Review tables request of 2026-11-30, a review table (canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card), and a template card opens beside the conversation | the code's viewer switches on two kinds only, a playbook and a request draft; a bot turn's artifact card declares five kinds — playbook, template, contract, doc and request; the review table, the target's sixth, has no card in the code — and the handler that opens cards sends the other three to the router instead, which then closes the canvas. So today a template card still leaves the conversation, and a contract card leaves it under the target too, which is the one thing the PM's sentence rules out. `doc` is declared and produced nowhere | q.canvas-which-card-kinds-open-beside-the-conversation | fe:clavia/artifact/types.ts "export const CanvasType = {" · fe:clavia/chat/types.ts "kind: 'playbook' \| 'template' \| 'contract' \| 'doc' \| 'request'" · fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)" · pm:request-2026-10-29-chat.md "the canvas evrything remains according to the flow" · pm:request-2026-11-26-templates.md "the canvas beside a conversation holds a playbook, a request **or a template**" |
 | canvas.conflict.playbook-panel-and-chat-read-two-stores | the playbook in the canvas is read and written live: clause edits go to the stored clause table and publish, archive and restore call real runs | the turn in the conversation beside it writes the prototype's seeded playbook store, and then puts the canvas back to the latest version as if it had changed what the panel reads. One screen, two databases, and the half that claims a new version is not the half that could have made one. **Settled on 2026-10-29**: the PM answered that the two must work on one set of records (canvas.r.the-chat-and-the-panel-must-work-on-the-same-records) and left which store to the data layer, so the two sources disagreed in the code while agreeing about what ought to be. **Closed on 2026-10-30 by LB-169**: the turn now writes through the live playbook editor itself (canvas.r.the-chat-and-the-panel-must-work-on-the-same-records is `today`), and this row is kept as the record of the gap and of its closing | q.canvas-playbook-panel-and-the-chat-read-two-stores | fe:clavia/playbooks/usePlaybookEditor.ts "with every edit written back through" · fe:clavia/chat/chatStore.ts "editor.change(spec.change)" · fe:clavia/chat/chatStore.ts "useArtifactStore.getState().setVersion(null)" |
 | canvas.conflict.escape-closes-only-one-of-the-two-kinds | the code's own comment says Escape leaves full screen and then closes, as a property of the canvas | the handler that does it is inside the playbook viewer, so it is mounted only while a playbook is open. A request canvas has no Escape handler at all, and the only other Escape in the playbook viewer cancels a rename. So the same key does two different things depending on which kind is open, and nothing on screen says which. **Settled on 2026-10-29**, and not the way this book recommended: the key is to answer nothing at all rather than to answer the same thing on both (canvas.r.escape-answers-nothing). This row is kept as the record of what the answer removes | q.canvas-escape-is-playbook-only | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Escape leaves full screen, then closes" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "document.addEventListener('keydown', key)" · fe:clavia/artifact/viewers/RequestDraftArtifact.tsx "export default function RequestDraftArtifact({ draftId }" |
-| canvas.conflict.a-claim-can-lose-its-chip | the target rule canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on says every claim names the clause it rests on, and the name opens it | what the chat does today, chat-turn.r.a-citation-is-counted-off-the-list, draws nothing at all — not the brackets, not a gap, not a warning — when a bracketed number has no citation behind it, so a claim silently loses its chip and reads as if it stood on nothing | q.canvas-citation-a-claim-with-no-clause | pm:request-2026-11-18-chat-prd.md "1. Traceability: every claim in chat, memo, table, deck or email cites a clause" · fe:clavia/chat/Markdown.tsx "if (c)" |
+| canvas.conflict.a-claim-can-lose-its-chip | the target rule canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on says every claim names the clause it rests on, and the name opens it | what the chat does today, chat-turn.r.a-citation-is-counted-off-the-list, draws nothing at all — not the brackets, not a gap, not a warning — when a bracketed number has no citation behind it, so a claim silently loses its chip and reads as if it stood on nothing | q.canvas-citation-a-claim-with-no-clause, answered on 2026-12-04: the claim is made with no chip, as the chat does today and as the shared Chat prototype does, so the PRD's every-claim-cites-a-clause line is not met for a claim Clavia cannot tie to a clause and this conflict stands as decided against the PRD rather than closed by it | pm:request-2026-11-18-chat-prd.md "1. Traceability: every claim in chat, memo, table, deck or email cites a clause" · fe:clavia/chat/Markdown.tsx "if (c)" |
 | canvas.conflict.a-clean-copy-holds-wording-nobody-accepted | canvas.r.nothing-changes-without-a-press-and-every-change-can-be-undone: no wording arrives in a document without somebody having chosen it | the shared Chat prototype's clean Word or PDF export puts every change still open in as Clavia proposed it | q.canvas-a-clean-export-takes-open-changes-as-proposed | pm:request-2026-11-18-chat-prd.md "nothing changes the document without an Accept, Apply or explicit chat instruction" |
-| canvas.conflict.a-tag-stays-on-the-page-or-reaches-intake | canvas.tag-a-document-to-a-request.r.a-document-can-be-tagged-to-an-intake-request, from R-1.8: a redline can leave by being tagged to an Intake request | the PRD's non-goals for v1 leave out "writing to Intake directly", and say its prototype keeps tags on the page only; its ninth prototype issue says v1 needs a real tag or a clear label. The shared Chat prototype keeps the tag on the page and says so in the tag pane | q.canvas-a-redline-tag-writes-to-intake | pm:request-2026-11-18-chat-prd.md "Export: Word (tracked or clean), PDF, or Tag to an Intake request" · pm:request-2026-11-18-chat-prd.md "and keeps tags on the page only" · pm:request-2026-11-18-chat-prd.md "v1 needs real send, post and tag, or clear labels" |
+| canvas.conflict.a-tag-stays-on-the-page-or-reaches-intake | canvas.tag-a-document-to-a-request.r.a-document-can-be-tagged-to-an-intake-request, from R-1.8: a redline can leave by being tagged to an Intake request | the PRD's non-goals for v1 leave out "writing to Intake directly", and say its prototype keeps tags on the page only; its ninth prototype issue says v1 needs a real tag or a clear label. The shared Chat prototype keeps the tag on the page and says so in the tag pane | q.canvas-a-redline-tag-writes-to-intake, answered on 2026-12-04: the tag is written to the Intake request, so the request shows the redline and the tag pane says so, against the PRD's own v1 non-goal and on the ground of its line that v1 needs real send, post and tag or clear labels, carried by dec.2026-12-04.a-redline-tag-really-reaches-the-intake-request | pm:request-2026-11-18-chat-prd.md "Export: Word (tracked or clean), PDF, or Tag to an Intake request" · pm:request-2026-11-18-chat-prd.md "and keeps tags on the page only" · pm:request-2026-11-18-chat-prd.md "v1 needs real send, post and tag, or clear labels" |
 | canvas.conflict.a-reshaped-output-cannot-be-undone | canvas.r.nothing-changes-without-a-press-and-every-change-can-be-undone: every change can be undone | the shared Chat prototype (not in this repo, so not quoted) has no Undo for a memo reshaped in the chat or for table columns added or taken away, only a reshape back in words, and a memo reshape drops the person's tracked edits for good | q.canvas-a-reshaped-output-can-be-undone | pm:request-2026-11-18-chat-prd.md "every change is undoable" |
 | canvas.conflict.the-calendar-feed-ignores-the-filter | canvas.r.what-the-panel-shows-is-what-leaves: what the panel shows is what exports | the shared Chat prototype's .ics feed holds every date of every contract read, except notice windows already missed, whatever filter the calendar shows, while its Excel and CSV follow the filter | q.canvas-the-calendar-feed-follows-the-filter | pm:request-2026-11-18-chat-prd.md "Export parity: what the panel shows is what exports" |
 | canvas.conflict.the-email-says-nothing-of-when-it-was-built | canvas.r.a-derived-thing-says-when-it-was-built: every table, deck, memo and email built from a review says when it was built | the shared Chat prototype's pack email carries no build time, while its table, deck and memo do | q.canvas-a-job-email-says-when-it-was-built | pm:request-2026-11-18-chat-prd.md "derived artifacts read from the current review state, and say when they were built" |
@@ -1194,8 +1194,8 @@ default_if_no_answer: a chip may point at a clause, a tracked change, a section,
 door: two-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the third option, the widest, Apoorva Ankit on 2026-12-04 - pm:answers.md "all the sources should be cited, and each chip says which kind it is: document text as text, a playbook provision as a provision, and an email, Slack or Outlook message as that message". Carried by dec.2026-12-04.a-chip-may-point-at-any-source-the-job-read
 ```
 
 ```question
@@ -1216,14 +1216,14 @@ answer: none
 id: q.canvas-citation-what-a-click-does
 blocks: [canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on]
 ask: The PRD says "clicking the chip opens that spot in the panel". What does a press do in each place a chip sits: in the chat, inside a memo, a table or a deck already open in the panel, and in an email, which leaves the app? The shared Chat prototype answers this place by place, as the first option says; it says nothing about an email.
-options: [as the shared Chat prototype does: a redline chip, in the chat or in a memo, issues table or summary, opens that document in the editor, scrolls to the tracked change, marks it active and brings its change card into view; a summary chip opens the source contract and flashes that section; a comparison chip opens the other side's change on our version; a calendar chip selects that contract's event, whose detail has Open contract; an inbox chip selects that item; in an email a chip is not a link (recommended); in every place it opens the cited document in the panel at that clause and marks it, whatever kind of thing the chip points at; in every place it opens the cited document in a new tab at that clause]
+options: [as the shared Chat prototype does: a redline chip, in the chat or in a memo, issues table or summary, opens that document in the editor, scrolls to the tracked change, marks it active and brings its change card into view; a summary chip opens the source contract and flashes that section; a comparison chip opens the other side's change on our version; a calendar chip selects that contract's event, whose detail has Open contract; an inbox chip selects that item; in an email a chip is not a link (recommended); in every place it opens the cited document in the panel at that clause and marks it, whatever kind of thing the chip points at; in every place it opens the cited document in a new tab at that clause; the chip quotes its source in a popover, wherever the chip sits and whatever it points at, and opens nothing]
 recommended: as the shared Chat prototype does: a redline chip, in the chat or in a memo, issues table or summary, opens that document in the editor, scrolls to the tracked change, marks it active and brings its change card into view; a summary chip opens the source contract and flashes that section; a comparison chip opens the other side's change on our version; a calendar chip selects that contract's event, whose detail has Open contract; an inbox chip selects that item; in an email a chip is not a link
 default_if_no_answer: as the shared Chat prototype does: a redline chip, in the chat or in a memo, issues table or summary, opens that document in the editor, scrolls to the tracked change, marks it active and brings its change card into view; a summary chip opens the source contract and flashes that section; a comparison chip opens the other side's change on our version; a calendar chip selects that contract's event, whose detail has Open contract; an inbox chip selects that item; in an email a chip is not a link
 door: two-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: a fourth option, which she gave herself and which was added to this question, Apoorva Ankit on 2026-12-04 - pm:answers.md "the chip quotes the source in a popover and it does not open anything, wherever the chip sits and whatever it points at". Carried by dec.2026-12-04.a-chip-quotes-its-source-in-a-popover-and-opens-nothing
 ```
 
 ```question
@@ -1236,8 +1236,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "a chip is taken out, so the file holds only the prose": Apoorva Ankit, 2026-12-03, the third option, not the recommended one. Carried by dec.2026-12-03.a-chip-is-taken-out-when-the-work-leaves
 ```
 
 ```question
@@ -1264,8 +1264,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "with none of the quoted words, and a press opens nothing": Apoorva Ankit, 2026-12-03, the recommended option, narrowing her 2026-12-02 citations answer. Carried by dec.2026-12-03.a-chip-the-reader-may-not-open-shows-no-access
 ```
 
 ```question
@@ -1292,8 +1292,8 @@ default_if_no_answer: the claim is made with no chip, which is what the chat doe
 door: two-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, the recommended one and this two-way door’s own default, Apoorva Ankit on 2026-12-04 - pm:answers.md "the claim is made with no chip, which is what the chat does today and what the shared Chat prototype does"
 ```
 
 ```question
@@ -1320,8 +1320,8 @@ default_if_no_answer: yes: a quote is the document's own words, word for word, a
 door: two-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, the recommended one and this two-way door's own default, Apoorva Ankit on 2026-12-04 - pm:answers.md "a quote is the document's own words, word for word, and a claim whose quote is not found in the clause is not shown as a quote". Carried by dec.2026-12-04.a-chip-quote-is-the-documents-own-words
 ```
 
 
@@ -1335,8 +1335,8 @@ default_if_no_answer: keep the playbook at 70% and the chat at 30%, as LB-525 as
 door: two-way
 who: Aashima Chopra (LB-576), with Apoorva Ankit (LB-525)
 level: main
-status: open
-answer: none
+status: answered
+answer: the recommended option, the playbook at 70% and the chat at 30%, as it opens and at its widest, and a drag stops at 50% each; the same for every canvas beside a chat. Vinay Khatri on 2026-12-03, Atlas LB-2135 - pm:request-2026-12-03-chat-and-panel-split.md "When the panel is expanded to its widest, the chat takes 30% and the template 70%. At its narrowest, the chat and the template take 50% each." The same split holds "wherever a chat sits left and what it opened sits right", a playbook chat among them. Carried by dec.2026-12-03.the-chat-and-its-panel-split-30-70-to-50-50
 ```
 
 ```question
@@ -1403,8 +1403,8 @@ default_if_no_answer: one editor, the request page's way: it also opens a docume
 door: two-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, the recommended one and this two-way door’s own default, Apoorva Ankit on 2026-12-04 - pm:answers.md "one editor, the request page's way: it also opens a document sent in the chat, with editing and the playbook on for that document only"
 ```
 
 ```question
@@ -1417,8 +1417,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, against the recommendation and against her own v1 non-goal, on the ground of her own line that v1 needs real send, post and tag or clear labels, Apoorva Ankit on 2026-12-04 - pm:answers.md "the tag is written to the Intake request, so the request shows the redline, and the tag pane says so". Carried by dec.2026-12-04.a-redline-tag-really-reaches-the-intake-request
 ```
 
 ```question
@@ -1502,8 +1502,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "Accept all and Reject all touch Clavia's open changes and the person's own tracked edits": Apoorva Ankit, 2026-12-03, the second option, not the recommended one. Carried by dec.2026-12-03.accept-all-and-reject-all-take-the-persons-own-edits-too
 ```
 
 ```question
@@ -1530,8 +1530,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "no: Reset review reopens Clavia's changes and keeps the person's own edits": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.reset-review-keeps-the-persons-own-edits
 ```
 
 ```question

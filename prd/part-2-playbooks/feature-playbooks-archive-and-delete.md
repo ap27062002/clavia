@@ -1,14 +1,14 @@
 ---
 id: feat.playbooks-archive-and-delete
 kind: feature
-title: Copy, archive, delete and hand over a playbook
+title: Playbook archive and delete
 part: part-2-playbooks
 depth: full
 status: draft
 actors: [actor.lawyer, actor.legal-admin, actor.requester]
 ---
 
-# Copy, archive, delete and hand over a playbook
+# Playbook archive and delete
 
 ## 1. Job
 When a playbook is old, wrong, or needs a new home, I want to copy it, put it away, delete it, or give it to someone else, so I can keep the list true without breaking the reviews that already use it.

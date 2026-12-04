@@ -269,8 +269,8 @@ sources:
   - pm:request-2026-11-26-templates.md "An archived template is read only, offered nowhere (Intake, Use Template), and keeps its versions, comments and activity."
 ```
 
-#### legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word · Someone has the kept template open in Word
-**While** someone has the kept template open in Word (legal-template.s.open-in-word), **when** a new version goes into its draft, **the system shall** put it into the draft at once and sync it into the open Word file, as Clavia does in Edit with Chat (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word), and keeps the Word user's own words where they are changing the same paragraph, as that rule says.
+#### legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word · (removed) Someone has the kept template open in Word
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: nobody opens a template in Word, so a new version never meets a Word session. As it was: **While** someone has the kept template open in Word (legal-template.s.open-in-word), **when** a new version goes into its draft, **the system shall** put it into the draft at once and sync it into the open Word file, as Clavia does in Edit with Chat (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word), and keeps the Word user's own words where they are changing the same paragraph, as that rule says.
 
 ```rule
 id: legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word
@@ -279,8 +279,8 @@ uses: [legal-template.f.editor-file, legal-template.f.blocks]
 cases: [in-progress]
 states: [legal-template.s.open-in-word]
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: [q.legal-template-clavia-changes-the-draft-while-open-in-word, q.legal-template-what-the-chat-shows-while-clavia-waits-for-word]
 examples: [legal-template.take-a-new-version-from-a-file.x.roger-has-vendor-msa-open-in-word]
 sources:
@@ -303,7 +303,7 @@ then:
   - the card read "You already keep Vendor MSA. Make a new template, or a new version of Vendor MSA?"
   - after the blanks card, the step reads "Saved a new version of Vendor MSA in its draft · 8 fields"
   - Intake still offers Vendor MSA v3; the owner stays Roger, and Matt stays an Editor
-  - read back: Vendor MSA's Details after a reload read "v4 · v3 published", its draft holds the file's wording, and its Versions list shows v4 marked as made by Clavia above v3
+  - read back: Vendor MSA's Details after a reload read "v4 · v3 published", its draft holds the file's wording, and its Versions list shows v4, which Clavia saved, above v3
 proof: none
 ```
 
@@ -406,9 +406,9 @@ given:
 when: Grace opens New Template → Describe a template, types "A mutual NDA for early partnership talks", presses Send, and picks "A new version of Mutual NDA" on the card
 then:
   - after step 1, before any Basis or Stance card, the card reads "You already keep Mutual NDA. Make a new template, or a new version of Mutual NDA?" with "A new template, alongside it" marked Recommended, since her ask does not say to update Mutual NDA, the same card Upload and Extract ask
-  - no Basis card and no Stance card come; the plan message reads Kept from your templates and Changed for the ask, then the question cards
+  - no Basis card and no Stance card come; Clavia says in one line that it starts from Mutual NDA v4, posts no plan, then asks the question cards; after drafting the reply names what it kept from v4 and what changed
   - the step reads "Saved a new version of Mutual NDA in its draft · 6 fields"; no new template is made
-  - read back: after a reload, Mutual NDA's Details read "v5 · v4 published", its Versions list shows v5 marked as made by Clavia, Intake still offers v4, the Templates list holds no second NDA, and Mutual NDA's conversation is still the chat it was made in
+  - read back: after a reload, Mutual NDA's Details read "v5 · v4 published", its Versions list shows v5, which Clavia saved, Intake still offers v4, the Templates list holds no second NDA, and Mutual NDA's conversation is still the chat it was made in
 proof: none
 ```
 
@@ -418,13 +418,13 @@ rules: [legal-template.take-a-new-version-from-a-file.r.asked-when-a-close-templ
 case: who-may
 states: [legal-template.s.published]
 given:
-  - "Mutual NDA" is Published at v4, owned by Grace; Ben, a Legal Junior, is not on its share list
-when: Ben describes "A mutual NDA for early partnership talks", picks "A new version of Mutual NDA", then "Make a new template"
+  - "Mutual NDA Template" is Published at v4, owned by Grace; Ben, a Legal Junior, is not on its share list
+when: Ben describes "A mutual NDA for early partnership talks", picks "A new version of Mutual NDA Template", then "Make a new template"
 then:
-  - the card reads "You can't edit Mutual NDA. Ask Grace to add you as an Editor, or make this a new template instead." with Make a new template and Stop here
-  - after Make a new template the Basis card comes: "You already have Mutual NDA v4. What should I base the new one on?"
-  - the new template is made as "Mutual NDA (2)", a Draft at v1 owned by Ben
-  - read back: after a reload Mutual NDA still reads "v4 published" with no unpublished changes, and the Templates list shows "Mutual NDA (2)" as Ben's Draft
+  - the card reads "You can't edit Mutual NDA Template. Ask Grace to add you as an Editor, or make this a new template instead." with Make a new template and Stop here
+  - after Make a new template the Basis card comes: "You already have Mutual NDA Template v4. What should I base the new one on?"
+  - the new template is made as "Mutual NDA Template (2)", a Draft at v1 owned by Ben, named by its type with a number since Grace's holds the name
+  - read back: after a reload Mutual NDA Template still reads "v4 published" with no unpublished changes, and the Templates list shows "Mutual NDA Template (2)" as Ben's Draft
 proof: none
 ```
 
@@ -503,7 +503,7 @@ it holds. It makes no suggestions, an Editor's new version included
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.take-a-new-version-from-a-file~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | someone has the kept template open in Word when the new version goes into its draft: it goes in at once and syncs into their open Word file, and a paragraph they are changing at that moment keeps their words | legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word | decided | see legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word |
+| legal-template.take-a-new-version-from-a-file~legal-template.s.open-in-word | legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a new version meets no Word session | nothing: since 2026-12-03 no template is opened in Word | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) | decided | see legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word |
 
 ## 6. Other cases
 | id | case | rule, example or reason |

@@ -13,7 +13,6 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 SKILL = os.path.dirname(HERE)
 SKILLS = os.path.dirname(SKILL)
 BOOK_SCRIPTS = os.path.join(SKILLS, "write-prd", "book", "scripts")
-GAP_SCRIPTS = os.path.join(SKILLS, "scan-gaps", "scripts")
 BUG_SCRIPTS = os.path.join(SKILLS, "check-today", "scripts")
 if not os.path.isdir(BOOK_SCRIPTS):
     sys.exit(f"write-prd not found at {BOOK_SCRIPTS}. write-back needs it beside this skill.")
@@ -24,6 +23,7 @@ from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 import settings  # noqa: E402  (the plugin's product-book.json reader)
+import data  # noqa: E402,F401  (write-prd: the one opener of <book>/data/)
 import md  # noqa: E402,F401  (write-prd)
 from ids import shape  # noqa: E402,F401  (write-prd)
 from parse import SRC, parse, ids_in, is_na, sections  # noqa: E402,F401  (write-prd)
@@ -60,7 +60,7 @@ def book_faults(book, inventory=None):
 # prove has the one reader of a slice's proofs and the one done rule. Both skills have a common.py, so it loads under its own name.
 prove = load_module("prove_common", os.path.join(SKILLS, "prove", "scripts", "common.py"))
 slice_proofs = prove.slice_proofs
-book_rows = prove.read_book_rows
+book_rows = prove.read_book_rows   # (book) -> {proof id: row}, from data/proofs.json and runs.json
 feature_of_row = prove.feature_of_row  # (B, book row) -> the feature whose proofs step writes it
 
 # bugs.md has one home for its shape and its checks: check-today's bugs.py. Appended, never put first:
@@ -331,14 +331,14 @@ def code_files(sources, aliases, book):
 
 # ---- gap list
 
-def gap_rows(gaps_dir):
-    """Rows of <gaps_dir>/gaps.json. No folder (start.py with no --gaps and no <book>-work/gaps) gives none."""
-    if not gaps_dir:
+GAPS = "data/gaps.json"   # the gap list's place in the book, as write-back.md's `gaps` key names it
+
+
+def gap_rows(book):
+    """The book's gap rows (data/gaps.json), read by write-prd's check.py. No book, or no gap rows, gives none."""
+    if not book:
         return []
-    p = os.path.join(gaps_dir, "gaps.json")
-    if not os.path.isfile(p):
-        return []
-    return load_json(p).get("rows", [])
+    return [r for _, r in book_check.gap_rows(book)]
 
 
 # A bug that becomes a check in a skill this run may not edit: "where" is "proposed: <skill>".

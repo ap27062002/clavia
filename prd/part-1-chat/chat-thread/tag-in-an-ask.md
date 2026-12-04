@@ -187,7 +187,7 @@ sources:
 **Templates come newest by last change too.** Playbooks come back newest by last change and artifacts by when they were made; since 2026-11-30 the source search (LB | Tag Source Search v5 on QA) asks the template read for its newest change first, before it pages, so a later page never holds a newer template.
 
 #### chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag · Web is not a kind in the @ menu or the Add context window; Web search is a tool in the + menu only
-**The system shall not** offer Web as a kind to tag: the @ menu has no Web heading and the Add context window has no Web tab. Web search **shall** stay a tool in the + menu, as a chip above the box.
+**The system shall not** offer Web as a kind to tag: the @ menu has no Web heading and the Add context window has no Web tab. Web search **shall** stay a tool in the + menu, as a chip above the box, and ticking it **shall** turn web search on for the message it is sent with, as screen.composer.web-search does (dec.2026-12-02.web-search-and-deep-research-reach-the-agent).
 
 ```rule
 id: chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag
@@ -196,13 +196,14 @@ uses: []
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.web-search-and-deep-research-reach-the-agent
 questions: [q.chat-composer-web-in-add-context]
 examples: [chat-thread.tag-in-an-ask.x.add-context-picks-two-playbooks]
 proofs: []
 sources:
   - pm:answers.md "Also in the @ tag, there would be no web in the context menu."
   - pm:answers.md "Please update the PRD that web will not be part of that context menu."
+  - pm:engineering-2026-12-02-lb-1764.md "Web search and Deep research reach the agent"
 ```
 
 ## 3. Examples

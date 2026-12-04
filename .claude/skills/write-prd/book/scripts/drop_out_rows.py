@@ -96,7 +96,10 @@ def drop_out_rows(book, gaps_dir, only=None):
     code, msg = join(gaps_dir)          # gaps.json must hold every row before we read it
     if code:
         raise SystemExit(f"scan-gaps join.py failed: {msg}")
-    rows = load_json(os.path.join(gaps_dir, "gaps.json")).get("rows", [])
+    # join.py writes the full list to the book's data/gaps.json; a scoped or scratch folder keeps its own gaps.json
+    import data
+    own = os.path.join(gaps_dir, "gaps.json")
+    rows = load_json(own).get("rows", []) if os.path.isfile(own) else data.load(book, "gaps")
     want = {r["id"]: reason(out[r["feature"]]) for r in rows
             if r.get("status") in OPEN and (r.get("feature") or "").strip() in out}
     if want:

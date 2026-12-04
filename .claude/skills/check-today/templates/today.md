@@ -18,7 +18,7 @@ book_change: <feature only: the change note id that put the feature's rows in th
 # Today: <the slice in plain words>
 
 ## 1. The ask
-<!-- A request: quote it with "> ". Gap rows: one row each, copied from gaps.json. Both: both. -->
+<!-- A request: quote it with "> ". Gap rows: one row each, copied from <book>/data/gaps.json. Both: both. -->
 > <the request, word for word>
 
 | gap id | kind | book id | code does |

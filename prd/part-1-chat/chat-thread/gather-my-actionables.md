@@ -14,7 +14,7 @@ writes_history: []
 edits_kinds: []
 reads: [legal-request]
 ours: no-code-yet
-status: draft
+status: removed
 old_ids: [canvas.r.the-inbox-groups-by-when-it-is-due-and-says-where-each-ask-came-from -> chat-turn.build-an-actionables-inbox.r.the-inbox-groups-by-when-it-is-due-and-says-where-each-ask-came-from, canvas.r.a-reply-from-the-inbox-is-grounded-and-closes-the-ask -> chat-turn.build-an-actionables-inbox.r.a-reply-from-the-inbox-is-grounded-and-closes-the-ask, chat-turn.r.an-inbox-reply-counts-merges-and-names-where-to-start -> chat-thread.gather-my-actionables.r.an-inbox-reply-counts-merges-and-names-where-to-start, chat-thread.r.the-asks-gathered-are-only-the-ones-the-person-could-already-read -> chat-thread.gather-my-actionables.r.the-asks-gathered-are-only-the-ones-the-person-could-already-read, canvas.x.an-ask-is-answered-from-the-inbox -> chat-turn.build-an-actionables-inbox.x.an-ask-is-answered-from-the-inbox, chat-thread.x.the-inbox-gathers-only-what-was-theirs -> chat-thread.gather-my-actionables.x.the-inbox-gathers-only-what-was-theirs]
 ---
 
@@ -44,8 +44,8 @@ ears: event
 uses: []
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase
 questions: [q.chat-thread-gather-my-actionables-the-follow-ups, q.chat-thread-gather-my-actionables-refreshing-the-inbox, q.chat-thread-gather-my-actionables-an-ask-that-became-a-request]
 examples: [chat-thread.build-a-renewal-calendar.x.a-calendar-reply-and-an-inbox-reply]
 proofs: []
@@ -62,8 +62,8 @@ ears: event
 uses: []
 cases: [who-may]
 states: []
-status: decided
-decision: dec.2026-11-01.teams-and-roles-decide-visibility
+status: removed
+decision: dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase
 questions: []
 examples: [chat-thread.gather-my-actionables.x.the-inbox-gathers-only-what-was-theirs]
 proofs: []
@@ -87,12 +87,13 @@ ears: event
 uses: []
 cases: [outside]
 states: []
-status: unknown
-decision: none
-questions: [q.chat-thread-gather-my-actionables-a-place-not-connected, q.chat-thread-gather-my-actionables-whose-connection-reads]
+status: removed
+decision: dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase
+questions: [q.chat-thread-gather-my-actionables-a-place-not-connected]
 examples: [chat-thread.gather-my-actionables.x.a-place-is-not-connected]
 proofs: []
 sources:
+  - pm:answers.md "Slack and Gmail are read through the person's own connection, so only what they may read is read; DocuSign through the organization's, keeping only envelopes the person is named on"
   - pm:request-2026-11-18-chat-prd.md "R-10.1 Gather asks that mention the user across Slack, Gmail, DocuSign, Intake and Clavia."
   - pm:request-2026-11-18-chat-prd.md "the signed-in person's own, everywhere"
 ```
@@ -166,8 +167,8 @@ of this book holds its id.
 | chat-thread.gather-my-actionables.k.read-cap | read-cap | q.chat-thread-gather-my-actionables-how-many-asks |
 | chat-thread.gather-my-actionables.k.input-while-busy | input-while-busy | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.gather-my-actionables.k.outside-value | outside-value | chat-turn.build-an-actionables-inbox.r.post-reply-posts-once-in-the-thread-it-came-from |
-| chat-thread.gather-my-actionables.k.outside-must-not-hold | outside-must-not-hold | q.chat-thread-what-a-job-sends-out-must-not-hold |
-| chat-thread.gather-my-actionables.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.gather-my-actionables.k.outside-must-not-hold | outside-must-not-hold | n/a: settled by dec.2026-12-04.the-inbox-leaves-the-app-with-the-message-words with dec.2026-12-04.a-job-sends-out-the-words-it-drafted, which answered q.chat-thread-gather-my-actionables-the-inbox-leaves-the-app and q.chat-thread-what-a-job-sends-out-must-not-hold: everything leaves, the words of the messages included, as the shared Chat prototype does |
+| chat-thread.gather-my-actionables.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 ## 7. Screen text that must match
 None: the words a person sees before Send are the pill's prompt, which kinds-chat-job.md lists, and
@@ -184,8 +185,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "it posts for real, once, as the person and through their own account, in the thread the ask came from, only when they press it": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.post-reply-really-posts-once-as-the-person
 ```
 
 ```question
@@ -352,8 +353,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the second option, against the recommendation, Apoorva Ankit on 2026-12-04 - pm:answers.md "everything, the words included, as the shared Chat prototype does". Carried by dec.2026-12-04.the-inbox-leaves-the-app-with-the-message-words
 ```
 
 ```question
@@ -408,6 +409,6 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "Slack and Gmail are read through the person's own connection, so only what they may read is read; DocuSign through the organization's, keeping only envelopes the person is named on": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.slack-and-gmail-are-read-through-the-persons-own-connection
 ```

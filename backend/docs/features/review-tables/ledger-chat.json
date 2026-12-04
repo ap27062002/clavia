@@ -1,0 +1,218 @@
+[
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Chat Table",
+  "id": "6b11a0a752d0f03f2988ac58",
+  "version": 3,
+  "deployedVersion": 3,
+  "linkedToSolution": true,
+  "linkRow": "e_6b11a48c0b6290789578245d",
+  "source": "backend/docs/features/review-tables/automations/review-table-chat-table.ts",
+  "tests": [
+   {
+    "case": "owner happy path",
+    "input": "{\"tableId\":\"e_6b1138ea592ad16c7bbb8d6b\",\"testAsUserId\":\"531503\"}",
+    "result": "success, owner, may all, owner name QA Lawyer Two, 2 columns with counts, running reading 0/3",
+    "runId": "6b11a13a11d71a1b67b08eb8"
+   },
+   {
+    "case": "review person: only own rows listed, yourRows counts",
+    "input": "{\"tableId\":\"e_6b1138ea592ad16c7bbb8d6b\",\"testAsUserId\":\"531506\"}",
+    "result": "success, role review, documents.list = Globex NDA only, unreadableRows [] (not hers)",
+    "runId": "6b11a0f552d0f03f2988c213"
+   },
+   {
+    "case": "view refused",
+    "input": "{\"tableId\":\"e_6b1138ea592ad16c7bbb8d6b\",\"testAsUserId\":\"526036\"}",
+    "result": "NOT_ALLOWED View has no chat",
+    "runId": "6b11a14552d0f03f2988dc2c"
+   },
+   {
+    "case": "not on the table",
+    "input": "{\"tableId\":\"e_6b1138ea592ad16c7bbb8d6b\",\"testAsUserId\":\"525105\"}",
+    "result": "NOT_ALLOWED You do not have access to this table.",
+    "runId": "6b11a14b52d0f03f2988dcda"
+   },
+   {
+    "case": "bad table id",
+    "input": "{\"tableId\":\"nope\",\"testAsUserId\":\"531503\"}",
+    "result": "NOT_FOUND This table no longer exists.",
+    "runId": "6b11a15052d0f03f2988ddbe"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Chat Answers",
+  "id": "6b11a0c052d0f03f2988afd0",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "linkRow": "e_6b11a48e0b62907895782497",
+  "source": "backend/docs/features/review-tables/automations/review-table-chat-answers.ts",
+  "tests": [
+   {
+    "case": "owner: two columns, every row",
+    "input": "{columns:[Governing law, Term]}",
+    "result": "3 rows, cited 4, not verified 3, notReadYet 2",
+    "runId": "6b11a15d52d0f03f2988e1b2"
+   },
+   {
+    "case": "condition on a number column (Term > 12 months)",
+    "input": "{where:[{column:Term (months),op:gt,value:12 months}]}",
+    "result": "matched 1 (Acme, 24 months)",
+    "runId": "6b11a17252d0f03f2988e9cb"
+   },
+   {
+    "case": "status notVerified + sort desc",
+    "input": "{where:[{op:status,value:notVerified}],sortBy:desc}",
+    "result": "matched 2, citedNotVerified 2",
+    "runId": "6b11a17c52d0f03f2988ef79"
+   },
+   {
+    "case": "review person: count whole table, list own rows",
+    "input": "testAs 531506, notEmpty",
+    "result": "matched 2, matchedYours 1, listed Globex only",
+    "runId": "6b11a18952d0f03f2988f602"
+   },
+   {
+    "case": "rowNames, one not in table",
+    "input": "{rowNames:[globex,Brightline]}",
+    "result": "Globex listed, namesNotInTable [brightline]",
+    "runId": "6b11a19611d71a1b67b22914"
+   },
+   {
+    "case": "view refused",
+    "input": "testAs 526036",
+    "result": "NOT_ALLOWED View has no chat",
+    "runId": "6b11a19e11d71a1b67b24e5c"
+   },
+   {
+    "case": "bad column",
+    "input": "{columns:[Liability cap]}",
+    "result": "NOT_FOUND The table has no column called Liability cap. Its columns: Governing law, Term (months).",
+    "runId": "6b11a1b111d71a1b67b2bda6"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Chat Document",
+  "id": "6b11a0c152d0f03f2988afd8",
+  "version": 0,
+  "deployedVersion": 0,
+  "linkedToSolution": true,
+  "linkRow": "e_6b11a48f0b62907895782592",
+  "source": "backend/docs/features/review-tables/automations/review-table-chat-document.ts",
+  "tests": [
+   {
+    "case": "owner opens Acme by name",
+    "input": "{name:acme}",
+    "result": "success; the test row has no file, so Doc Text answered empty and marked the row unreadable (restored by hand: apply_record_edits unreadable=false)",
+    "runId": "6b11a1ba52d0f03f2989072c"
+   },
+   {
+    "case": "review person opens a row not theirs",
+    "input": "testAs 531506 {name:acme}",
+    "result": "NOT_ALLOWED That document is not one of your rows",
+    "runId": "6b11a1c052d0f03f29890a18"
+   },
+   {
+    "case": "unreadable row",
+    "input": "{name:Initech}",
+    "result": "FAILED Initech SOW.doc couldn’t be read: it has no text.",
+    "runId": "6b11a1c652d0f03f29890cc3"
+   },
+   {
+    "case": "bad input: no document named",
+    "input": "{}",
+    "result": "BAD_INPUT Say which document.",
+    "runId": "6b11a1cb52d0f03f29890f2e"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Chat Repository Find",
+  "id": "6b11a0ac52d0f03f2988ad58",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "linkRow": "e_6b11a49162607739e9badfdb",
+  "source": "backend/docs/features/review-tables/automations/review-table-chat-repository-find.ts",
+  "tests": [
+   {
+    "case": "builder (not Legal) run: Repository refuses, note passed on",
+    "input": "{search:a}",
+    "result": "success, found 0, note Only the legal team can use the Repository.",
+    "runId": "6b11a27e11d71a1b67b728ad"
+   },
+   {
+    "case": "view refused",
+    "input": "testAs 526036",
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a28552d0f03f29894b04"
+   }
+  ]
+ },
+ {
+  "kind": "skill",
+  "name": "review-table-chat",
+  "id": "e_6b11a29c0b62907895780251",
+  "version": 4,
+  "deployedVersion": null,
+  "linkedToSolution": true,
+  "linkRow": "e_6b11a49f0b62907895782624",
+  "note": "agent skill, attached only to the draft review tables agent; never attached to clavia_agent",
+  "tests": [],
+  "source": "backend/docs/features/review-tables/agent/skill-review-table-chat.md"
+ },
+ {
+  "kind": "ai_agent",
+  "name": "clavia_review_tables_agent",
+  "id": "e_6b113846592ad16c7bbb8757",
+  "version": 5,
+  "deployedVersion": "NOT PUBLISHED (draft only, by rule)",
+  "linkedToSolution": true,
+  "note": "draft: two-job preface (reviewTableId in runtime context -> LoadSkill review-table-chat; else the reader), requestClarification on, 4 chat tools bound, skill attached. Old instructions: /tmp/lbrt2/chat/agent-instructions-before.md",
+  "tests": [
+   {
+    "case": "send_test_message as builder 19752 (not Legal)",
+    "input": "what does this table say about governing law? (runtime reviewTableId e_6b1138ea592ad16c7bbb8d6b)",
+    "result": "trace: loadSkill review-table-chat, then review_table_overview; tool refused (builder not Legal), agent gave the no-access answer",
+    "runId": "case e_6b11a2ba0b62907895780421"
+   },
+   {
+    "case": "browser, QA test user, draft agent in the copilot: cited answer",
+    "input": "Which documents have a governing law answer? Cite the cells.",
+    "result": "overview + answers tools ran; Acme English law, Globex New York law, Initech unreadable; chip click selects the cell",
+    "runId": "screens /tmp/lbrt2/chat/shots/9-cited.png, 9b-chip-selects.png"
+   },
+   {
+    "case": "browser: sort",
+    "input": "Sort the table by Term (months), longest first.",
+    "result": "view block -> sorted at once, Undo shown",
+    "runId": "run 2026-12-03 22:54"
+   },
+   {
+    "case": "browser: hide column",
+    "input": "Hide the Governing law column.",
+    "result": "hidden at once (1 hidden column), Undo",
+    "runId": "run 22:59"
+   },
+   {
+    "case": "browser: filter then Undo",
+    "input": "Show only the documents whose Term (months) is more than 12.",
+    "result": "filtered to Acme only; Undo -> Undone., filter cleared",
+    "runId": "shots 4-reply.png (filter), 6-filter-undone.png"
+   },
+   {
+    "case": "browser: remove column asks first",
+    "input": "Remove the Term (months) column.",
+    "result": "change card confirm Remove Term (months)? shown, not confirmed; table unchanged",
+    "runId": "shots 8-remove-card.png"
+   }
+  ],
+  "source": "backend/docs/features/review-tables/agent/clavia_review_tables_agent.instructions.md"
+ }
+]

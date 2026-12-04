@@ -1,8 +1,9 @@
 // Settings as one modal of tabs, in the enterprise chat app's own dress (LB-780,
 // feat.settings-app): a side nav on the left and the open tab beside it. The look is copied
 // from that app's Settings modal; the styles are in settings.css, every class prefixed sm-.
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
+import { useFocusTrap } from '@/clavia/shared/useFocusTrap'
 import { SETTINGS_TABS, useSettingsModal, type SettingsTab } from '@/clavia/settings/settingsStore'
 import { ConnectorsTab, GeneralTab, GetAppTab } from '@/clavia/settings/SettingsTabs'
 import { SkillsTab } from '@/clavia/settings/SkillsTab'
@@ -49,12 +50,24 @@ const TABS: Record<SettingsTab, { label: string; icon: ReactNode; body: (name: s
 }
 
 export default function SettingsModal({ name }: { name: string }) {
-  const { tab, open, close } = useSettingsModal()
+  const tab = useSettingsModal((s) => s.tab)
+  // the window is mounted only while Settings is open: the trap has to be taken on with it, or it
+  // reads its empty ref on the mount where there is no window yet and never runs again (LB-1408)
   if (!tab) return null
+  return <SettingsWindow name={name} tab={tab} />
+}
+
+function SettingsWindow({ name, tab }: { name: string; tab: SettingsTab }) {
+  const open = useSettingsModal((s) => s.open)
+  const close = useSettingsModal((s) => s.close)
+  // Tab and Shift+Tab go round the window's own controls and the focus goes back to whatever
+  // opened Settings (LB-1408, the standard window keys of LB-1331)
+  const win = useRef<HTMLDivElement>(null)
+  useFocusTrap(win)
   return (
     <ClaviaDialog label="Settings" className="sm-dlg" dimClassName="sm-dim" onClose={close}>
       {(fade) => (
-        <>
+        <div ref={win} className="sm-win">
           <aside className="sm-side">
             <p className="sm-side-t">Settings</p>
             <nav className="sm-nav" aria-label="Settings">
@@ -85,7 +98,7 @@ export default function SettingsModal({ name }: { name: string }) {
             </header>
             <div className="sm-body">{TABS[tab].body(name)}</div>
           </section>
-        </>
+        </div>
       )}
     </ClaviaDialog>
   )

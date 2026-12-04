@@ -7,6 +7,8 @@ status: agreed
 
 # A new template asked for in a template's conversation is described in a new chat, owned by who asked, offered to Legal roles only
 
+**Superseded in part on 2026-12-03** by dec.2026-12-03.several-templates-in-any-template-chat: the new template is made in the same chat, not a new one. That the person who asked owns it, and that A new template is offered only to a Legal role, still stand.
+
 ## 1. Question
 When a template's conversation asks for another template (another country, another language, a variant), where is it made, whose is it, and may a Non-legal Editor ask for it?
 

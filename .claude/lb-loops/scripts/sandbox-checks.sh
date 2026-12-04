@@ -2,7 +2,7 @@
 # Run a set of checks in an AI Factory sandbox and write .loop/<out>.json.
 #
 #   bash .claude/lb-loops/scripts/sandbox-checks.sh <out> <check>...
-#   checks: ci (ci-local.sh: the PR's JSON, conflict-marker, gap-list and changed-pages book checks), book (build.py + check.py on prd/), types (tsc -b), lint (oxlint on the app files this run changed), tests (vitest run), build (vite build)
+#   checks: ci (ci-local.sh: the PR's JSON, conflict-marker, gap-list and changed-pages book checks), book (build.py + check.py on the prd/ pages this run changed), types (tsc -b), lint (oxlint on the app files this run changed), tests (vitest run), build (vite build)
 #   -> {"green": bool, "<check>": bool, ..., "failed": "<the first failed check and its log tail>", "flaky": "<test files that failed once and passed alone>", "failsOnBase": "<test files that fail on origin/<base> too>"}
 #
 # Runs sandbox-setup.sh first when the sandbox was replaced (no .loop/setup.json). Each check runs in
@@ -19,7 +19,10 @@ OUT="${1:?usage: sandbox-checks.sh <out> <check>...}"; shift
 cmd_for() {
   case "$1" in
     ci)    echo "bash .claude/lb-loops/scripts/ci-local.sh" ;;
-    book)  echo "python3 .claude/skills/write-prd/book/scripts/build.py prd && python3 .claude/skills/write-prd/book/scripts/check.py prd" ;;
+    # only the pages this run changed (and the pages linked to them): main's own book drift must not turn
+    # every run red (2026-12-02: book red in 39 check runs; main sits at its known-fault limits). build.py
+    # rebuilds generated/ first, so K36 (skipped in a narrow run) is not needed; CI still runs the full book.
+    book)  echo "python3 .claude/skills/write-prd/book/scripts/build.py prd && python3 .claude/skills/write-prd/book/scripts/check.py prd --changed-since origin/$(cat .loop/base 2>/dev/null || echo main)" ;;
     types) echo "cd app && tsc -b" ;;
     # only the app files this run changed: main carries lint errors of its own, and a run must not
     # go red on them or "fix" files it never touched
@@ -33,9 +36,20 @@ cmd_for() {
 
 declare -A RES
 failed=""; flaky=""; failsOnBase=""
+# A check that already passed clean on this exact tree is not run again: checks, regression and
+# final_checks ran the same types and tests up to three times per run, ~8 min each (2026-12-02 time
+# analysis). Only a clean pass is kept (no flaky, no failsOnBase), and only with no uncommitted change.
+TREE=$(git rev-parse 'HEAD^{tree}' 2>/dev/null || echo "")
+DIRTY=$(git status --porcelain --untracked-files=no 2>/dev/null | head -1)
+mkdir -p .loop/pass-cache
 for c in "$@"; do
   C=$(cmd_for "$c") || { echo "unknown check $c"; RES[$c]=false; continue; }
   log=".loop/check-$c.log"; failfiles=""
+  cache=".loop/pass-cache/$c-$TREE"
+  if [ -n "$TREE" ] && [ -z "$DIRTY" ] && [ -f "$cache" ]; then
+    RES[$c]=true; echo "[$c] pass (same tree passed in $(cat "$cache"); not run again)"; continue
+  fi
+  f0="$flaky$failsOnBase"
   ( bash -c "$C"; echo "exit=$?" ) > "$log" 2>&1 &
   pid=$! t=0
   while kill -0 "$pid" 2>/dev/null; do
@@ -77,6 +91,7 @@ for c in "$@"; do
     fi
   fi
   if tail -1 "$log" | grep -qx 'exit=0'; then RES[$c]=true; echo "[$c] pass"
+    [ -n "$TREE" ] && [ -z "$DIRTY" ] && [ "$f0" = "$flaky$failsOnBase" ] && echo "$OUT" > "$cache"
   else
     RES[$c]=false; echo "[$c] FAIL"; tail -25 "$log"
     # name the failing test files first: the summary tail alone does not say which file broke

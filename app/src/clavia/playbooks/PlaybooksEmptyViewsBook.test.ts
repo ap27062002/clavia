@@ -18,7 +18,7 @@ const PLAYBOOKS_PAGE = flat(read('prd/screens/part-2-playbooks.md'))
 const REQUESTS_PAGE = flat(read('prd/screens/part-4-requests.md'))
 const THING_PAGE = flat(read('prd/part-2-playbooks/obj-lb-playbook/00-about.md'))
 const DECISION = read('prd/decisions/dec.2026-11-30.playbooks-list-empty-state-second-lines.md')
-const PROOFS = flat(read('prd/proofs.md'))
+const PROOFS = flat(read('prd/generated/proofs.md'))
 
 const RULE = 'obj-lb-playbook.r.an-empty-playbooks-view-says-what-would-fill-it'
 const LINES = [

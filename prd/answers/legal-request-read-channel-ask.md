@@ -40,7 +40,7 @@ legal-request.read-channel-ask.r.what-a-reply-must-not-hold stands beside it unc
 ## 2. Rules it follows
 
 #### legal-request.read-channel-ask.r.legals-own-channel-asks-first · In legal's own channel, the first reply asks only whether the message was for legal
-**When** a message arrives in legal's own channel, in Slack or in legal's own Teams channel, named by a Legal Admin, **the system shall** reply in a thread under it asking only whether the message was for legal, and **shall** read which kind of ask it is once somebody in that thread says yes.
+**When** a message arrives in a dedicated channel of a live Slack or Teams plugin, **the system shall** reply in a thread under it asking only whether the message was for legal, and **shall** read which kind of ask it is once somebody in that thread says yes.
 - Status: decided.
 - Example legal-request.read-channel-ask.x.chatter-in-ask-legal: Given #ask-legal is legal's own channel. When Omar writes "thanks all" in #ask-legal. Then Clavia replies in a thread under it "Was this for legal?"; nobody answers, so nothing else happens; read back: the Intake list shows no new request, and the thread holds one reply.
 - Example legal-request.read-channel-ask.x.yes-it-was-for-legal: Given #ask-legal is legal's own channel; Clavia asked "Was this for legal?" under Omar's message "need the Globex MSA reviewed". When Omar replies "yes". Then Clavia reads it as an agreement to review, the Globex MSA, and before this goes to legal asks whether it is our paper or Globex's and whether there is a due date (legal-request.ask-for-missing-details); read back: the thread now holds the question and that ask, and still no request.
@@ -93,18 +93,18 @@ legal-request.read-channel-ask.r.what-a-reply-must-not-hold stands beside it unc
 - Status: decided; answered: q.legal-request-channel-which-plain-messages-are-reworded, q.legal-request-channel-the-human-wording-in-teams-and-email.
 - Example legal-request.read-channel-ask.x.a-box-and-a-plain-line: Given RQ-2140 was raised from Priya's thread in #deal-acme and is assigned to Sam. When Clavia posts RQ-2140's request-created message, and later Sam moves RQ-2140 to In progress. Then the request-created message is a box titled RQ-2140 created, with its fields one per line and View; the status change is one plain line saying Sam is working on it, with no box, no bold and no request number; read back: Priya's thread shows the box once and the plain line once, and no box title ends in an ellipsis.
 
-#### legal-request.read-channel-ask.r.legals-own-channel-has-a-pinned-need-legal · Legal's own Slack channel has a pinned Need legal? message, plain, with the form as a link
-**When** legal's own Slack channel is in use, **the system shall** have one pinned message from Clavia in it that says how to reach legal (fill in the form, mention Clavia in any channel, or message it directly), in Clavia's own words, as a plain message with no box, no title and no button, with the request form as a link in its sentence.
+#### legal-request.read-channel-ask.r.legals-own-channel-has-a-pinned-need-legal · Each dedicated Slack channel has a pinned Need legal? message, plain, with the form as a link
+**When** a dedicated channel of a live Slack plugin is in use, **the system shall** have one pinned message from Clavia in it that says how to reach legal (fill in the form, mention Clavia in any channel, or message it directly), in Clavia's own words, as a plain message with no box, no title and no button, with the request form as a link in its sentence.
 - Status: decided.
 - Example legal-request.read-channel-ask.x.the-pinned-need-legal: Given Mia, a Legal Admin, names #legal-requests as legal's own Slack channel, and Clavia is added to it. When Omar opens #legal-requests and follows the form link in the pinned message. Then the channel shows one pinned plain message from Clavia, with no box and no button, and its form link opens the Slack request form for Omar; read back: #legal-requests holds one pinned message from Clavia; if somebody unpins it, it is not pinned again.
 
 #### legal-request.read-channel-ask.r.who-pins-need-legal-and-when · Who pins the Need legal? message, and when
-**When** Clavia is added to legal's own Slack channel, **the system shall** post the Need legal? message there and pin it, once; connecting Slack asks Slack for the pin permission (legal-intake-settings.connect-slack).
+**When** Clavia is added to a dedicated Slack channel, **the system shall** post the Need legal? message there and pin it, once in each such channel; connecting Slack asks Slack for the pin permission (legal-intake-settings.connect-slack).
 - Status: decided; answered: q.legal-request-channel-who-pins-need-legal-and-when.
 - Example legal-request.read-channel-ask.x.the-pinned-need-legal: Given Mia, a Legal Admin, names #legal-requests as legal's own Slack channel, and Clavia is added to it. When Omar opens #legal-requests and follows the form link in the pinned message. Then the channel shows one pinned plain message from Clavia, with no box and no button, and its form link opens the Slack request form for Omar; read back: #legal-requests holds one pinned message from Clavia; if somebody unpins it, it is not pinned again.
 
 #### legal-request.read-channel-ask.r.need-legal-in-teams · Teams' legal channel has no pinned Need legal? message
-**When** legal's own Teams channel is in use, **the system shall** post and pin no Need legal? message there, as Teams keeps no pinned post.
+**When** a dedicated Teams channel is in use, **the system shall** post and pin no Need legal? message there, as Teams keeps no pinned post.
 - Status: decided; answered: q.legal-request-channel-need-legal-in-teams.
 - Example legal-request.read-channel-ask.x.the-pinned-need-legal: Given Mia, a Legal Admin, names #legal-requests as legal's own Slack channel, and Clavia is added to it. When Omar opens #legal-requests and follows the form link in the pinned message. Then the channel shows one pinned plain message from Clavia, with no box and no button, and its form link opens the Slack request form for Omar; read back: #legal-requests holds one pinned message from Clavia; if somebody unpins it, it is not pinned again.
 

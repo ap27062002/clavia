@@ -240,10 +240,10 @@ def render(S):
         L.append("")
 
     # 5. proofs of what changed
-    book_page = os.path.relpath(os.path.join(S["book"], "proofs.md"), S["dir"])
+    book_page = os.path.relpath(os.path.join(S["book"], "data", "proofs.json"), S["dir"])
     L += ["## 5. Proofs", "",
           f"{n(len(S['proofs']), 'proof')}: {c['pass']} pass, {c['fail']} fail, {c[prove.NOT_RUN]} not run "
-          f"([proofs.md]({book_page}), the book's one test store). Each count is the row's last run.", ""]
+          f"([data/proofs.json]({book_page}), the book's one test store). Each count is the row's last run.", ""]
     new = proof_rows(S, "new")
     L += table(["proof", "rule", "expected", "result", "evidence"], new) if new else ["None."]
     L.append("")

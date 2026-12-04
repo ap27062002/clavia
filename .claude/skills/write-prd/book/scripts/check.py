@@ -39,13 +39,13 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import data  # noqa: E402
 import journeys  # noqa: E402
 import levels  # noqa: E402
 import md  # noqa: E402
 import prose  # noqa: E402
 from ids import FIND, FULL, shape, thing_of, action_of, kind_id  # noqa: E402
-from pm_questions import answer_rows  # noqa: E402
-from parse import (parse, is_removed, removed_lines, live_text, live_actions, live_features, later_when, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
+from parse import (parse, is_removed, removed_lines, live_text, live_actions, live_features, later_when, is_write, ids_in, is_na, unknown_id, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
                    ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, READ_ONLY_CASES, EVERY_PAGE_CASES,
                    READ_CAP_CASES, SERVER_CHECK_CASES, OUTSIDE_VALUE_CASES, OUTSIDE_NOT_CASES, ALWAYS_CASES, NUMBER_CASES, COPY_CASES, CONFIRM_CASES,
                    LANDS_CASES, SETTING_CASES, LOST_ANSWER_CASES, DIALOG_CASES,
@@ -69,6 +69,8 @@ DONE_CHECKS = [("D1", "every one-way door at a level open for its feature is ans
 # alias names whose files say what should be, not what runs: a PM answer, a design frame, a screen seen in another
 # product, a saved help page (SKILL.md, "Where facts come from")
 NOT_CODE = {"pm", "fig", "proto", "shot", "web"}
+# K112: the most words a feature name may have. "Privacy access and delete requests" is 5.
+FEATURE_NAME_WORDS = 5
 # alias names that show screens only: a design frame, or a clickable prototype that is not the real app.
 # They give screens, controls, started_from and screen text, never a behaviour rule alone (SKILL.md)
 SCREEN_ONLY = {"fig", "proto"}
@@ -244,21 +246,16 @@ def work_dir_for(root):
     return os.path.join(os.path.dirname(root), os.path.basename(root) + "-work")
 
 
-def gap_rows(work):
-    """[(file relative to <work>/gaps, row)] for every row of scan-gaps' gap list and its done/ files."""
-    gaps = os.path.join(work, "gaps")
-    paths = [os.path.join(gaps, "gaps.json")]
-    if os.path.isdir(os.path.join(gaps, "done")):
-        paths += sorted(os.path.join(gaps, "done", n) for n in os.listdir(os.path.join(gaps, "done")) if n.endswith(".json"))
-    out = []
-    for p in paths:
-        if not os.path.exists(p):
-            continue
-        with open(p) as f:
-            got = json.load(f)
-        rows = got.get("rows", []) if isinstance(got, dict) else got
-        out += [(os.path.relpath(p, gaps), r) for r in rows if isinstance(r, dict)]
-    return out
+GAPS_DATA = "data/gaps.json"
+
+
+def gap_rows(book):
+    """[(where, row)] for every gap row of the book, from data/gaps.json (data.py). `where` is GAPS_DATA.
+    [] when the book has no gap rows."""
+    try:
+        return [(GAPS_DATA, r) for r in data.load(book, "gaps")]
+    except data.DataError:
+        return []
 
 
 def read_specs(specs):
@@ -398,14 +395,9 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("K01", "every id matches the grammar", lambda: [k for k in defs if not FULL.match(k)])
     add("K02", "every id is defined once", lambda: [f"{k}: {v}" for k, v in defs.items() if len(v) > 1])
 
-    def name_not_id(k):
-        """A file name (assets.md, inventory.json), or a name the book writes as code somewhere, like a right
-        (`asset.write`, `label.write`): a name, not an id, wherever it is written plain."""
-        return bool(re.search(r"\.(?:md|json)$", k)) or k in B["code_words"]
-
     def k03():
         missing = sorted(f"{k} (in {sorted(v)[0]})" for k, v in refs.items()
-                         if k not in defs and k not in B["old_ids"] and not slice_id_ok(k, v) and not name_not_id(k))
+                         if unknown_id(B, k) and not slice_id_ok(k, v))
         # a link may point at a thing the book leaves out on purpose: its not-written row stands in for its page,
         # as INV2 and INV4 accept (#212)
         missing += [f"{t_} (in {rel})" for rel, t_ in B["bare_refs"]
@@ -434,7 +426,12 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     def k74():
         bad = [f"{o} -> {live} in old_ids on {sorted(B['old_ids'][o])[0]}: {live} is defined on no page"
                for o, live in sorted(B["live_id_of"].items()) if live not in defs]
-        for where, r in gap_rows(work_dir_for(root)):
+        try:
+            rows = [(GAPS_DATA, r) for r in data.load(root, "gaps")]
+        except data.DataError as e:
+            # a broken file is a fault, not an empty list: K74 would pass on no rows at all
+            return bad + [f"{GAPS_DATA} cannot be read, so no gap row was checked: {e}"]
+        for where, r in rows:
             o = r.get("book_id")
             if o in B["old_ids"] and o not in defs:
                 page = sorted(B["old_ids"][o])[0]
@@ -531,6 +528,10 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         base = B["aliases"].get(alias)
         if not base:
             return f"{where}: no alias {alias}"
+        if alias == "pm" and path == "answers.md":   # the PM answers are rows of data/answers.json now
+            if any(quote in str(v) for r in B["answers"].values() for v in r.values()):
+                return None
+            return f"{where}: quote not in {alias}:{path} (data/answers.json): {quote}"
         full = os.path.join(base, path)
         if os.path.realpath(full).startswith(book_dir):
             return f"{where}: {alias}:{path} is a page of this book; a source is code or docs, never the book itself"
@@ -1346,6 +1347,33 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                            f"(in {r['_file']})")
         return bad
     add("K111", "a scope row whose reason starts 'later:' is marked out, and names when it is built", k111)
+
+    # A feature is an area of the app a person would name ("Playbooks", "Level editor"), not a sentence, a
+    # job or one ticket. Its name is a few words, with no punctuation, date, ticket key or book id.
+    def k112():
+        bad = []
+        for rel, fm in sorted(B["pages"].items()):
+            if fm.get("id") != "book.features":
+                continue
+            for tb in md.tables(B["files"][rel]):
+                if "name" not in tb["header"] or "in or out" not in tb["header"]:
+                    continue
+                for r in tb["rows"]:
+                    name, fid = r["name"].strip(), r.get("feature", "").strip()
+                    if not r["in or out"].strip().startswith("in"):
+                        continue
+                    why = []
+                    if len(name.split()) > FEATURE_NAME_WORDS:
+                        why.append(f"{len(name.split())} words, at most {FEATURE_NAME_WORDS}")
+                    if re.search(r"[,.;:!?]", name):
+                        why.append("punctuation")
+                    if re.search(r"\b\d{4}-\d{2}-\d{2}\b|\b[A-Z]{2,}-\d+\b|\b(?:feat|dec|chg|q)\.[\w-]", name):
+                        why.append("a date, a ticket key or a book id")
+                    if why:
+                        bad.append(f"{fid} is named '{name}' ({', '.join(why)}): name the area a person would "
+                                   f"say, such as 'Playbooks'; a job or a request is a scope row of it (in {rel})")
+        return bad
+    add("K112", "each feature that is in is named as an area of the app, in a few words", k112)
     add("R53", "scope rows built later: each out row whose reason starts 'later:', with when",
         lambda: [f"{k}: later: {later_when(r)}" for k, r in sorted(B["scope_rows"].items())
                  if later_when(r) and B["pages"].get(r["_file"], {}).get("status") != "removed"], blocking=False)
@@ -1456,7 +1484,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             if not base:
                 bad.append(f"{where}: a pm: source, and the README alias table has no pm row")
                 continue
-            e = pm_line_bad(os.path.join(base, m["path"]), m["quote"], pm_row_questions)
+            e = answer_quote_bad(B["answers"], m["quote"], pm_row_questions) if m["path"] == "answers.md" else \
+                pm_line_bad(os.path.join(base, m["path"]), m["quote"], pm_row_questions)
             if e:
                 bad.append(f"{where}: pm:{m['path']} {e}")
         return bad
@@ -2460,23 +2489,19 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
 
     # ---- report only
     def r01():
-        """Today and decided rules of live pages that no row of the proofs page proves yet. A row proves a rule by
-        its id in `proves`, or by a ripple or part-way row there that names it. The rule block has no proofs key
-        to read: proofs.md is the one test store (#286). write-proofs' P20 blocks the rule's feature on it."""
+        """Today and decided rules of live pages that no proof row proves yet. A row proves a rule by its id in
+        `proves`, or by a ripple or part-way row there that names it. The rule block has no proofs key to read:
+        data/proofs.json is the one test store (#286). write-proofs' P20 blocks the rule's feature on it."""
         proved = set()
-        for rel, page in B["pages"].items():
-            if page.get("kind") != "proofs":
-                continue
-            for tb in md.tables(B["files"][rel]):
-                for r in tb["rows"] if "proves" in tb["header"] else []:
-                    for i in ids_in(r["proves"]):
-                        proved.add(i)
-                        row = ripple.get(i) or partway.get(i)
-                        if row:
-                            proved.add(row["rule"].strip())
+        for r in B["proofs"].values():
+            for i in ids_in(" ".join(r["proves"])):
+                proved.add(i)
+                row = ripple.get(i) or partway.get(i)
+                if row:
+                    proved.add(row["rule"].strip())
         return [k for k, d in sorted(rules.items())
                 if d.get("status") in ("today", "decided") and not is_removed(B, d) and k not in proved]
-    add("R01", "today and decided rules that no proofs.md row proves yet (write-proofs P20 blocks the feature "
+    add("R01", "today and decided rules that no proof row proves yet (write-proofs P20 blocks the feature "
                "on each one)", r01, blocking=False)
 
     def r03():
@@ -2867,42 +2892,38 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
 
     def d3():
         bad = []
-        base = B["aliases"].get("pm")
-        for path in pm_files(base):
-            for row in answer_rows(path):
-                q = row["question"]
-                if q not in pm_row_questions:
-                    bad.append(f"{q} has a PM answer ({os.path.basename(path)}:{row['line']}), and no question in the book")
-                elif q not in questions:
-                    continue    # a slice's one-way door, and a book decision answers it
-                elif not answered(q):
-                    bad.append(f"{q} has a PM answer ({os.path.basename(path)}:{row['line']}), and is still open in the book")
+        for aid, row in sorted(B["answers"].items()):
+            q = row["question"]
+            if q not in pm_row_questions:
+                bad.append(f"{q} has a PM answer ({aid}), and no question in the book")
+            elif q not in questions:
+                continue    # a slice's one-way door, and a book decision answers it
+            elif not answered(q):
+                bad.append(f"{q} has a PM answer ({aid}), and is still open in the book")
         return bad
     def d5():
         bad = []
-        base = B["aliases"].get("pm")
-        for path in pm_files(base):
-            for row in answer_rows(path):
-                q = row["question"]
-                if q not in questions:
-                    continue   # D3 names it
-                own = questions[q]
-                own_first = own["_text"].count("\n", 0, own["_off"]) + 1
-                own_last = own_first + own["_text"][own["_off"]:].split("```", 2)[1].count("\n") + 1
-                live, gone = [], []
-                for rel in sorted(B["files"]):
-                    raw = B["files"][rel].split("\n")
-                    lines = live_text(B, rel).split("\n")
-                    for n, (ln, was) in enumerate(zip(lines, raw), 1):
-                        if rel == own["_file"] and own_first <= n <= own_last:
-                            continue
-                        if q in ids_in(ln):
-                            live.append(rel)
-                        elif q in ids_in(was):
-                            gone.append(rel)
-                if gone and not live:
-                    bad.append(f"{q} has a PM answer ({os.path.basename(path)}:{row['line']}), and only removed text "
-                               f"names it ({sorted(set(gone))[0]}): carry the answer into a live rule")
+        for aid, row in sorted(B["answers"].items()):
+            q = row["question"]
+            if q not in questions:
+                continue   # D3 names it
+            own = questions[q]
+            own_first = own["_text"].count("\n", 0, own["_off"]) + 1
+            own_last = own_first + own["_text"][own["_off"]:].split("```", 2)[1].count("\n") + 1
+            live, gone = [], []
+            for rel in sorted(B["files"]):
+                raw = B["files"][rel].split("\n")
+                lines = live_text(B, rel).split("\n")
+                for n, (ln, was) in enumerate(zip(lines, raw), 1):
+                    if rel == own["_file"] and own_first <= n <= own_last:
+                        continue
+                    if q in ids_in(ln):
+                        live.append(rel)
+                    elif q in ids_in(was):
+                        gone.append(rel)
+            if gone and not live:
+                bad.append(f"{q} has a PM answer ({aid}), and only removed text "
+                           f"names it ({sorted(set(gone))[0]}): carry the answer into a live rule")
         return bad
 
     def d4():
@@ -2941,19 +2962,30 @@ def recommended_of(q):
                  if o.rstrip().endswith("(recommended)")), "")
 
 
-def pm_files(base):
-    """The PM answer files under the pm alias: one file, or every .md file in the folder."""
-    if not base:
-        return []
-    if os.path.isfile(base):
-        return [base]
-    return sorted(os.path.join(d, n) for d, _, ns in os.walk(base) for n in ns if n.endswith(".md"))
+def answer_quote_bad(answers, quote, questions):
+    """Why a pm:answers.md source is not a PM answer, or None. A PM answer is a row of data/answers.json whose
+    question is in the book, that names who gave it and a yyyy-mm-dd date, and whose answer holds the quote."""
+    rows = [r for _, r in sorted(answers.items()) if quote in r["answer"]]
+    if not rows:
+        return "quote is in no answer of data/answers.json"
+    why = [answer_bad(r, questions) for r in rows]
+    return None if None in why else why[0]
+
+
+def answer_bad(r, questions):
+    if r["question"] not in questions:
+        return f"answers {r['question']}, which is no question of the book"
+    if not r["by"].strip() or r["by"].startswith("<"):
+        return f"{r['id']} names no one in by"
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["date"]):
+        return f"{r['id']} date '{r['date']}' is not yyyy-mm-dd"
+    return None
 
 
 def pm_line_bad(path, quote, questions):
-    """Why a pm: source is not a PM answer, or None. A PM answer is a row '| q.<id> | who | yyyy-mm-dd | answer |'
-    whose question is in the book and whose answer cell holds the quote, or any line of a file (the request)
-    whose front matter names who: and date:."""
+    """Why a pm: source in a file other than answers.md is not a PM answer, or None. A table row
+    '| q.<id> | who | yyyy-mm-dd | answer |' whose question is in the book and whose answer cell holds the quote,
+    or any line of a file (the request) whose front matter names who: and date:."""
     if not os.path.isfile(path):
         return "names no file"
     with open(path, errors="ignore") as f:
@@ -3065,11 +3097,12 @@ def fresh_build_diff(root):
                         got = f.read()
                 if got != want:
                     diff.append(f"{rel} differs from a fresh build")
+        from render import PAGES as RENDERED   # render.py's own pages; render.py --check compares them
         for sub in ("generated", "answers"):
             gen = os.path.join(root, sub)
             if os.path.isdir(gen):
                 for n in sorted(os.listdir(gen)):
-                    if not os.path.exists(os.path.join(tmp, sub, n)):
+                    if not os.path.exists(os.path.join(tmp, sub, n)) and not (sub == "generated" and n in RENDERED):
                         diff.append(f"{sub}/{n} is not built by the script")
     finally:
         shutil.rmtree(tmp)

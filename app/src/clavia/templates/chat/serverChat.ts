@@ -4,7 +4,7 @@
 import type { BlanksGroup, ChatFile } from '@/clavia/templates/api/chat'
 import type { PickedFile } from '@/clavia/templates/chat/repositoryFiles'
 import type { ServerCard } from '@/clavia/templates/chat/serverCards'
-import { applyRowsOf } from '@/clavia/templates/chat/serverCards'
+import { applyRowsOf, applyTargetOf } from '@/clavia/templates/chat/serverCards'
 import { FILES_ONLY_TEXT, uploadName, type MessageAttachment } from '@/data/composerAttachments'
 import { LEGAL_TEMPLATE_CHANGE } from '@/data/callables'
 import { callTemplate, templateWritten } from '@/data/templateCall'
@@ -112,16 +112,20 @@ export interface Applied {
 
 /**
  * The blanks card's Apply for one card: Change `apply-placeholders` with the card's doc, the rows as the person left
- * them, the card's `target` sent back as it was given, and the chat (`caseId`), so a file the template keeps is checked
+ * them, the card's `target` sent back as it was given (its `draftName` the type and "Template" for a new template, LB-2139), and the chat (`caseId`), so a file the template keeps is checked
  * against the chat's attachments (templates-api.md "Making a template from files", LB-1106 B). A `target.mode: version`
- * names the kept template's `key`. Every Templates read is read again once it lands, so /templates lists the Draft.
+ * names the kept template's `key`. `cardMessageId` names the card's own message, where the server keeps what was applied. Every Templates read is read again once it lands, so /templates lists the Draft.
  */
 export async function applyPlaceholders(card: Extract<ServerCard, { kind: 'placeholders' }>, edited: BlanksGroup, caseId: string | undefined): Promise<Applied> {
-  const target = card.target
+  // the new template's name is its type and "Template" (LB-2139); the server numbers a taken one
+  const target = applyTargetOf(card)
   const key = typeof target.templateKey === 'string' && target.templateKey ? target.templateKey : card.templateKey || undefined
   const data = await callTemplate<Applied>(LEGAL_TEMPLATE_CHANGE, {
     op: 'apply-placeholders',
     artifactId: card.artifactId,
+    // the message that carries the card: the server writes what was applied onto it (`pageInputs.applied`), so the
+    // card folds again with these rows when the chat is read back (uacode #68529)
+    ...(card.id && !card.id.startsWith('card-') ? { cardMessageId: card.id } : {}),
     rows: applyRowsOf(card, edited),
     target,
     ...(target.mode === 'version' && key ? { key } : {}),

@@ -1,8 +1,8 @@
 # legal-brain-build-loop: remember
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Collect what this run learned that the next build on this repository should start from.
 READ: FACTS (this run's values).
 DO:
@@ -11,3 +11,4 @@ DO:
 3. Remember at most 3 NEW facts you can verify now. Each is one line with its evidence.
 4. Never task details, guesses or secrets.
 ANSWER (this shape, your values): {"remembered":["bun install takes about 4 minutes in the sandbox (setup.log)"]}
+STOP: nothing new to remember: {"remembered":[]}.

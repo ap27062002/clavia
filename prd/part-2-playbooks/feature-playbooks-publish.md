@@ -1,14 +1,14 @@
 ---
 id: feat.playbooks-publish
 kind: feature
-title: Publish a playbook and choose who sees it
+title: Playbook publishing
 part: part-2-playbooks
 depth: full
 status: draft
 actors: [actor.lawyer, actor.legal-admin, actor.requester, actor.clavia]
 ---
 
-# Publish a playbook and choose who sees it
+# Playbook publishing
 
 ## 1. Job
 When a playbook is ready, I want to publish it as a fixed version and choose who can view it, so I can let reviewers and Clavia use it while I keep working on the next draft.

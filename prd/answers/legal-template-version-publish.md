@@ -15,9 +15,9 @@ Each line names where its words come from. The action's own page is [part-3-temp
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Publish v1, or Publish v5 (the version Publish puts in use: the newest Clavia saved, or the next number)" on Publish box (ours: the box's buttons, second; not shown when the published version has no changes since (legal-template-version.open-publish-box.r.the-box-says-what-publishing-does)); the published vN (with the version as a small vN tag) kind on Template activity events.
 - **Where the code starts it:** `screen.template-publish-box.publish`.
-- **Its own rules:** 12 (11 decided, 1 unknown).
+- **Its own rules:** 12 (10 decided, 1 removed, 1 unknown).
 - **Linked things it reaches:** 3 rows. **People part way through:** 1 rows.
-- **At a glance:** legal-request.l.templates → old-for-started; legal-template-suggestion.l.template → keep; legal-template-version.l.template → keep; people in legal-template.s.open-in-word → block. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **At a glance:** legal-request.l.templates → old-for-started; legal-template-suggestion.l.template → keep; legal-template-version.l.template → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -28,15 +28,12 @@ the template Published: from then on Intake and Use Template draft from it
 (legal-template.r.drafts-come-from-the-published-version). The latest version may be one Clavia saved
 when it changed the draft (legal-template-version.r.each-clavia-change-saves-a-version); when the draft
 holds no change since it, Publish makes no new number. When the draft holds changes no version has,
-typed by hand or made in Word, Publish makes the next number from it. Earlier versions
+typed by hand, Publish makes the next number from it. Earlier versions
 stay in the history, read only (legal-template-version.r.every-published-version-is-kept-and-opens-read-only).
-Only accepted wording goes in; suggestions still waiting stay waiting and are named in the box. Since
-27 Nov the only suggestions are the changes Word tracked, because someone turned on Word's own Track
-changes, whoever made them; nobody's change is a suggestion because they are an Editor
-(dec.2026-11-27.editors-edit-the-draft-directly). Whichever edit mode the company has set, Publish is
-offered: in Word mode, where the template's content is read only in Clavia, Publish still works in Clavia
-(legal-template.r.in-word-mode-the-content-is-read-only-in-clavia), though not while someone has the
-template open in Word (legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft). A
+Only accepted wording goes in; suggestions still waiting stay waiting and are named in the box. Nobody's
+change is a suggestion because they are an Editor (dec.2026-11-27.editors-edit-the-draft-directly), and since
+2026-12-03 nothing makes one, as templates have no Open in Word (dec.2026-12-03.templates-have-no-open-in-word; whether suggestions leave
+Templates is q.legal-template-suggestions-with-no-source). A
 name another Published template already has is refused. An Archived template is never published.
 There is no approval in this version and no Unpublish (legal-template.r.there-is-no-unpublish).
 Nothing of it is built (`ours: no-code-yet`): today Publish sets a status in browser memory
@@ -55,7 +52,7 @@ legal-template-version.publish.t.use-publish below. Publish moves Last updated
 #### legal-template-version.publish.r.who-may · Only the owner or a Legal Admin publishes
 **The system shall** offer the Publish button, and accept a publish, only from the template's owner or a Legal Admin, with no approval step in this version; an Editor, a Commenter and everyone else see no Publish button.
 - Status: decided.
-- Uses the test [legal-template.c.may-manage](../part-3-templates/legal-template/00-about.md) (may manage this template): the person owns the template or is a Legal Admin. Then they may publish, archive, restore and delete it, restore an older version into the draft, change its status from the Status cell or Details, and accept or reject suggestions in Clavia, in any status the action allows. Editors and Commenters never may; in Word, whatever Word lets a person do to a tracked change counts (dec.2026-11-27.word-is-trusted-as-it-is). Who shares is not this test: the owner, a Legal Admin or an Editor shares from list Share (legal-template.share.r.who-may)
+- Uses the test [legal-template.c.may-manage](../part-3-templates/legal-template/00-about.md) (may manage this template): the person owns the template or is a Legal Admin. Then they may publish, archive, restore and delete it, restore an older version into the draft, change its status from the Status cell or Details, and accept or reject suggestions in Clavia, in any status the action allows. Editors and Commenters never may. Who shares is not this test: the owner, a Legal Admin or an Editor shares from list Share (legal-template.share.r.who-may)
 - Example legal-template-version.publish.x.matt-sees-no-publish: Given Matt Rivera is an Editor of the Draft "Mutual NDA", which Grace owns. When Matt opens the template page. Then the header has no Publish button; a publish call Matt sends straight to the server is refused and the template stays a Draft at v1.
 - Example legal-template-version.publish.x.grace-publishes-v1: Given Grace, a Legal Senior, owns the Draft "Mutual NDA", shown as v1, shared with Matt Rivera as Editor. When Grace presses Publish, reads "Publish v1" and "Once v1 is published, everyone can use it in Intake and Use Template.", and presses Publish v1. Then the message says "v1 is published." and the button reads Published; Activity's top line reads "You published v1" with v1 as a tag; Matt is still its Editor, and Grace still its owner; read back: Priya, Non-legal, reloads the Templates list and sees "Mutual NDA" Published at v1, and New Request's "Our templates" offers it.
 
@@ -64,19 +61,19 @@ legal-template-version.publish.t.use-publish below. Publish moves Last updated
 - Status: decided.
 - Example legal-template-version.publish.x.roger-publishes-v6-saved-by-clavia: Given "Mutual NDA (UK)" is Published at v4; on Roger's asks Clavia saved v5 and then v6, and nothing changed after v6. When Roger opens the box and presses Publish v6. Then the box read "Publish v6" and "New documents are created from v4 today. v6 replaces it; v4 stays in the history."; no new number is made: v6 is put in use, naming Roger and the time, and v5 stays in Versions ▸, never in use; read back: Priya makes a draft from "Mutual NDA (UK)" with Use Template; it has v6's wording, and Versions ▸ still ends at v6.
 - Example legal-template-version.publish.x.grace-publishes-v1: Given Grace, a Legal Senior, owns the Draft "Mutual NDA", shown as v1, shared with Matt Rivera as Editor. When Grace presses Publish, reads "Publish v1" and "Once v1 is published, everyone can use it in Intake and Use Template.", and presses Publish v1. Then the message says "v1 is published." and the button reads Published; Activity's top line reads "You published v1" with v1 as a tag; Matt is still its Editor, and Grace still its owner; read back: Priya, Non-legal, reloads the Templates list and sees "Mutual NDA" Published at v1, and New Request's "Our templates" offers it.
-- Example legal-template-version.publish.x.roger-publishes-v5: Given "SaaS MSA" is Published at v4; its draft has a new liability clause Roger typed and one accepted suggestion, a change Matt Rivera made in Word with Track changes on; three more of Matt's tracked changes wait as suggestions. When Roger opens the box, reads "3 suggested changes are still waiting. They won't be in the published version.", and presses Publish v5. Then v5 holds the new liability clause and the accepted suggestion, and none of the three waiting ones; the three stay waiting, marked as before; read back: Priya makes a draft from "SaaS MSA" with Use Template; it has v5's liability clause and none of the three waiting changes, and Versions ▸ lists v1 to v5.
+- Example legal-template-version.publish.x.roger-publishes-v5: Given "SaaS MSA" is Published at v4; its draft has a new liability clause Roger typed and one accepted suggestion of Matt Rivera's; three more of Matt's suggestions wait. When Roger opens the box, reads "3 suggested changes are still waiting. They won't be in the published version.", and presses Publish v5. Then v5 holds the new liability clause and the accepted suggestion, and none of the three waiting ones; the three stay waiting, marked as before; read back: Priya makes a draft from "SaaS MSA" with Use Template; it has v5's liability clause and none of the three waiting changes, and Versions ▸ lists v1 to v5.
 - Example legal-template-version.publish.x.the-renamed-copy-publishes: Given "Mutual NDA" is Published, and Nora has renamed her Draft "Mutual NDA (UK)"; an Archived template is also called "Mutual NDA (UK)". When Nora publishes it. Then it is published as v1: the Archived template's name does not count; read back: the Templates list shows "Mutual NDA (UK)" Published at v1.
 
 #### legal-template-version.publish.r.changes-by-hand-after-a-clavia-version · Changes by hand after the newest version Clavia saved
-**While** the draft holds changes typed by hand, made in Word, accepted from a suggestion or written by Restore this version after the newest version Clavia saved, **when** the owner or a Legal Admin publishes, **the system shall** make the next number from the draft as it stands at the press, made by Publish, and put it in use, so the version Clavia saved stays in Versions ▸ and is never in use; the box reads "Publish v7" over Clavia's v6.
+**While** the draft holds changes typed by hand, accepted from a suggestion or written by Restore this version after the newest version Clavia saved, **when** the owner or a Legal Admin publishes, **the system shall** make the next number from the draft as it stands at the press, made by Publish, and put it in use, so the version Clavia saved stays in Versions ▸ and is never in use; the box reads "Publish v7" over Clavia's v6.
 - Status: decided; answered: q.legal-template-version-publish-after-changes-by-hand.
 - Uses the test [legal-template.c.has-unpublished-changes](../part-3-templates/legal-template/00-about.md) (has unpublished changes): the template has a published version, and either Clavia has saved a newer version since (legal-template-version.r.each-clavia-change-saves-a-version) or a change has been saved to its draft since the last Publish, to its wording, fields, name, type, language, jurisdiction or placeholder style, since a version holds all of them (dec.2026-11-27.a-version-holds-the-details-too): its Last updated is later than that version's published on. Then Details reads "v5 · v4 published", the Publish button reads Publish with "vN has changes. New documents are still created from vM", and the next Publish puts the latest version in use (legal-template-version.publish). Worked out when read; nothing stores it
-- Example legal-template-version.publish.x.roger-types-after-clavia-saved-v6: Given "Mutual NDA (UK)" is Published at v4, and Clavia saved v6 on Roger's ask; then Roger typed a sentence into clause 2. When Roger publishes. Then the box reads "Publish v7", and v7 is made from the draft with Roger's sentence and put in use; v6 stays in Versions ▸, marked as made by Clavia, never in use; read back: Roger reloads; Details reads "v7", and Intake offers it from v7.
+- Example legal-template-version.publish.x.roger-types-after-clavia-saved-v6: Given "Mutual NDA (UK)" is Published at v4, and Clavia saved v6 on Roger's ask; then Roger typed a sentence into clause 2. When Roger publishes. Then the box reads "Publish v7", and v7 is made from the draft with Roger's sentence and put in use; v6 stays in Versions ▸, made by Clavia, never in use; read back: Roger reloads; Details reads "v7", and Intake offers it from v7.
 
 #### legal-template-version.publish.r.only-accepted-wording-is-published · Only accepted wording is published
 **When** a template is published, **the system shall** put into the version only the draft's own wording, accepted suggestions included, and leave every suggestion still waiting out of it, waiting as before.
 - Status: decided.
-- Example legal-template-version.publish.x.roger-publishes-v5: Given "SaaS MSA" is Published at v4; its draft has a new liability clause Roger typed and one accepted suggestion, a change Matt Rivera made in Word with Track changes on; three more of Matt's tracked changes wait as suggestions. When Roger opens the box, reads "3 suggested changes are still waiting. They won't be in the published version.", and presses Publish v5. Then v5 holds the new liability clause and the accepted suggestion, and none of the three waiting ones; the three stay waiting, marked as before; read back: Priya makes a draft from "SaaS MSA" with Use Template; it has v5's liability clause and none of the three waiting changes, and Versions ▸ lists v1 to v5.
+- Example legal-template-version.publish.x.roger-publishes-v5: Given "SaaS MSA" is Published at v4; its draft has a new liability clause Roger typed and one accepted suggestion of Matt Rivera's; three more of Matt's suggestions wait. When Roger opens the box, reads "3 suggested changes are still waiting. They won't be in the published version.", and presses Publish v5. Then v5 holds the new liability clause and the accepted suggestion, and none of the three waiting ones; the three stay waiting, marked as before; read back: Priya makes a draft from "SaaS MSA" with Use Template; it has v5's liability clause and none of the three waiting changes, and Versions ▸ lists v1 to v5.
 
 #### legal-template-version.publish.r.a-taken-name-is-refused · A name another published template has is refused
 **If** another Published template has the same name as this one, compared ignoring upper and lower case and spaces at the ends, **then the system shall** refuse the publish, change nothing, and say "Another published template is called <name>. Rename this one before publishing."
@@ -108,9 +105,9 @@ legal-template-version.publish.t.use-publish below. Publish moves Last updated
 - Status: decided.
 - Example legal-template-version.publish.x.matt-is-accepted-while-the-box-is-open: Given Grace has the Publish box of "SaaS MSA" open, reading "Publish v5" and "2 suggested changes are still waiting.". When Roger accepts one of the two in another tab, then Grace presses Publish v5. Then v5 holds the change Roger accepted, and one suggestion is still waiting; read back: Grace reopens the box; it reads "v5 is published" and nothing about two waiting.
 
-#### legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft · Publish is stopped while someone has the template open in Word
-**If** the owner or a Legal Admin presses Publish while someone has the template open in Word, **then the system shall** stop the publish, make no version, and tell them that Word editing is still going on, as Intake stops a send for signature while a Word session is open (legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open); once the session closes and its changes are in the draft, Publish works.
-- Status: decided.
+#### legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft · (removed) Publish is stopped while someone has the template open in Word
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: nobody opens a template in Word, so nothing stops a Publish for a Word session. As it was: **If** the owner or a Legal Admin presses Publish while someone has the template open in Word, **then the system shall** stop the publish, make no version, and tell them that Word editing is still going on, as Intake stops a send for signature while a Word session is open (legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open); once the session closes and its changes are in the draft, Publish works.
+- Status: removed.
 - Example legal-template-version.publish.x.publish-while-matt-is-in-word: Given Matt Rivera, its Editor, has "SaaS MSA" open in Word and has typed a change there; it has not come back yet. When Roger presses Publish v5. Then no v5 is made, and Roger is told Word editing is still going on; read back: when Matt's session closes, his change is in the draft, and Roger's next Publish makes v5 holding it.
 
 #### legal-template-version.publish.r.a-lost-answer-looks-again · A lost answer looks again before it says nothing was made
@@ -136,8 +133,7 @@ legal-template-version.publish.t.use-publish below. Publish moves Last updated
 
 ## 4. People part way through
 
-- **Has the template open in Word on legal-template** (`legal-template.s.open-in-word`): **block**. The person in Word keeps working; the publish is stopped with the warning that Word editing is still going on, until their session closes.
-  - Rule [legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft](../part-3-templates/legal-template-version/publish.md) · Publish is stopped while someone has the template open in Word (its words are above).
+- **Has the template open in Word (removed) on legal-template** (`legal-template.s.open-in-word`): **n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a Publish meets no Word session**. Nothing: since 2026-12-03 no template is opened in Word.
 
 ## 5. Step kinds and triggers it reaches
 

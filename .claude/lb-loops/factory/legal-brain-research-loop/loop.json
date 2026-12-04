@@ -131,6 +131,20 @@
           }
         },
         {
+          "type": "STAGE",
+          "name": "context",
+          "retries": 1,
+          "parse": ".loop/research/context.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop/research\n# the task and ticket text go to a file by quoted heredoc: data, never run\ncat > .loop/research/task.txt <<'LB_RESEARCH_TASK_END'\n{{task}}\n{{steps.ticket_get.output}}\nLB_RESEARCH_TASK_END\npython3 .claude/lb-loops/scripts/research-context.py --task-file .loop/research/task.txt --key '{{input.key}}' --slug '{{input.feature}}' --date '{{steps.checkout.output.date}}' > .loop/research/context.log 2>&1 || true\ntest -s .loop/research/context.json || echo '{\"ok\": false, \"error\": \"research-context.py wrote nothing\", \"candidates\": []}' > .loop/research/context.json\nhead -c 3000 .loop/research/context.json",
+          "proof": {
+            "check": "output.ok == true",
+            "evidence": "the book features, earlier research and PM files that match the task, found by script"
+          }
+        },
+        {
           "type": "AGENT_TURN",
           "name": "read",
           "run": "investigator",
@@ -145,7 +159,7 @@
           "tools": {
             "mode": "read-only"
           },
-          "with": "Loop legal-brain-research-loop, step \"read\". Open .claude/lb-loops/steps/research/read.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nTicket key: {{input.key}}. Feature slug given: {{input.feature}}. Competitors: {{input.competitors}}.\nTicket now: {{steps.ticket_get.output}}\ndate: {{steps.checkout.output.date}}"
+          "with": "Loop legal-brain-research-loop, step \"read\". Open .claude/lb-loops/steps/research/read.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nTicket key: {{input.key}}. Feature slug given: {{input.feature}}. Competitors: {{input.competitors}}.\nTicket now: {{steps.ticket_get.output}}\nContext file: .loop/research/context.json (script: {{steps.context.output.ok}})\ndate: {{steps.checkout.output.date}}"
         },
         {
           "type": "AGENT_TURN",
@@ -276,6 +290,17 @@
             ]
           },
           "with": "Loop legal-brain-research-loop, step \"write\". Open .claude/lb-loops/steps/research/write.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nTicket key: {{input.key}}\ndate: {{steps.checkout.output.date}}\nOur side: {{steps.read.output}}\nCompetitors: {{steps.competitors.output}}\nOur way: {{steps.our_way.output}}\nLibraries: {{steps.libraries.output}}"
+        },
+        {
+          "type": "STAGE",
+          "name": "file_check",
+          "when": "write.path != null && write.stop != true",
+          "retries": 1,
+          "parse": ".loop/research/check.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop/research\nP=$(ls -t prd-work/research/{{steps.checkout.output.date}}-*.md 2>/dev/null | head -1)\nif [ -z \"$P\" ]; then echo '{\"ok\": false, \"path\": \"\", \"errors\": [\"no research file of today in prd-work/research/\"], \"questions\": 0, \"sources\": 0}' > .loop/research/check.json; else python3 .claude/lb-loops/scripts/research-check.py check --path \"$P\" > /dev/null 2>&1 || true; fi\ncat .loop/research/check.json"
         },
         {
           "type": "STAGE",
@@ -434,7 +459,7 @@
           "tools": {
             "mode": "read-only"
           },
-          "with": "Loop legal-brain-research-loop, step \"report\". Open .claude/lb-loops/steps/research/report.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nWeb probe: {{steps.checkout.output}}\nOur side: {{steps.read.output}}\nCompetitors: {{steps.competitors.output.stop}} {{steps.competitors.output.why}} {{steps.competitors.output.notChecked}}\nOur way: {{steps.our_way.output.stop}} {{steps.our_way.output.why}}\nLibraries: {{steps.libraries.output.pick}} {{steps.libraries.output.stop}} {{steps.libraries.output.why}}\nWritten: {{steps.write.output}}\nPR candidate: {{steps.pr_candidate.output}}\nPR: {{steps.create_pr.output}}\nTicket note: comment {{steps.ticket_comment.output}}; link {{steps.ticket_link.output}}\ndryRun: {{input.dryRun}}"
+          "with": "Loop legal-brain-research-loop, step \"report\". Open .claude/lb-loops/steps/research/report.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nWeb probe: {{steps.checkout.output}}\nOur side: {{steps.read.output}}\nCompetitors: {{steps.competitors.output.stop}} {{steps.competitors.output.why}} {{steps.competitors.output.notChecked}}\nOur way: {{steps.our_way.output.stop}} {{steps.our_way.output.why}}\nLibraries: {{steps.libraries.output.pick}} {{steps.libraries.output.stop}} {{steps.libraries.output.why}}\nWritten: {{steps.write.output}}\nFile check: {{steps.file_check.output}}\nPR candidate: {{steps.pr_candidate.output}}\nPR: {{steps.create_pr.output}}\nTicket note: comment {{steps.ticket_comment.output}}; link {{steps.ticket_link.output}}\ndryRun: {{input.dryRun}}"
         },
         {
           "afterRun": true,
@@ -452,7 +477,22 @@
           "retries": 1,
           "run": "writer",
           "tools": {
-            "mode": "read-only"
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
           },
           "type": "AGENT_TURN",
           "with": "Loop legal-brain-research-loop, step \"remember\". Open .claude/lb-loops/steps/research/remember.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows."

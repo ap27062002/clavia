@@ -1,0 +1,128 @@
+{
+ "slice": "slice.legal-review-table-rename-edge",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-04T02:14:05Z",
+ "seeds": [
+  "legal-review-table.rename.r.two-saves-at-once-the-later-wins",
+  "legal-review-table.r.table-name-100-characters-empty-name"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-table.rename.r.two-saves-at-once-the-later-wins"
+   ]
+  },
+  {
+   "id": "legal-review-table",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "thing of legal-review-table.rename.r.two-saves-at-once-the-later-wins",
+    "thing of legal-review-table.r.table-name-100-characters-empty-name"
+   ]
+  },
+  {
+   "id": "legal-review-table.f.general-access",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-table.rename.r.two-saves-at-once-the-later-wins"
+   ]
+  },
+  {
+   "id": "legal-review-table.f.name",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-table.rename.r.two-saves-at-once-the-later-wins"
+   ]
+  },
+  {
+   "id": "legal-review-table.f.people",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-table.rename.r.two-saves-at-once-the-later-wins"
+   ]
+  },
+  {
+   "id": "legal-review-table.r.table-name-100-characters-empty-name",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-table.rename",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-table/rename.md",
+   "why": [
+    "action of legal-review-table.rename.r.two-saves-at-once-the-later-wins"
+   ]
+  },
+  {
+   "id": "legal-review-table.rename.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-table/rename.md",
+   "why": [
+    "names legal-review-table.rename.r.two-saves-at-once-the-later-wins"
+   ]
+  },
+  {
+   "id": "legal-review-table.rename.r.two-saves-at-once-the-later-wins",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-table/rename.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-table.rename.x.grace-and-matt-rename-at-once",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-table/rename.md",
+   "why": [
+    "named by legal-review-table.rename.r.two-saves-at-once-the-later-wins"
+   ]
+  },
+  {
+   "id": "legal-review-table.s.active",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-table.rename.r.two-saves-at-once-the-later-wins"
+   ]
+  },
+  {
+   "id": "legal-review-table.share.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-table/share.md",
+   "why": [
+    "names legal-review-table.rename.r.two-saves-at-once-the-later-wins"
+   ]
+  },
+  {
+   "id": "legal-review-table.tell-new-people.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-table/tell-new-people.md",
+   "why": [
+    "names legal-review-table.rename.r.two-saves-at-once-the-later-wins"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "pm:request-2026-11-30-review-tables.md",
+   "why": [
+    "source of legal-review-table.rename.r.two-saves-at-once-the-later-wins"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

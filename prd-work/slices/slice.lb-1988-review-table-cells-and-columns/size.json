@@ -1,0 +1,26 @@
+{
+  "slice": "slice.lb-1988-review-table-cells-and-columns",
+  "decision": "full",
+  "reasons": [
+    "12 confirmed gap rows (max for short path is 3)",
+    "severity is normal",
+    "no changed automation has more than 1 caller",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "rule-differs:feat.review-table-columns.lb-1988",
+    "rule-differs:feat.review-table-reading.lb-1988",
+    "rule-differs:feat.review-table-review.lb-1988",
+    "rule-differs:feat.review-table-screen.lb-1988",
+    "rule-differs:legal-review-answer.accept-rerun.lb-1988",
+    "rule-differs:legal-review-answer.edit.lb-1988",
+    "rule-differs:legal-review-answer.flag.lb-1988",
+    "rule-differs:legal-review-answer.reject-rerun.lb-1988",
+    "rule-differs:legal-review-answer.verify.lb-1988",
+    "rule-differs:legal-review-column.add.lb-1988",
+    "rule-differs:legal-review-column.remove.lb-1988",
+    "rule-differs:legal-review-row.remove.lb-1988"
+  ],
+  "gap_row_count": 12
+}

@@ -1,0 +1,39 @@
+{
+ "slice": "slice.lb-1776-add-menu-sharepoint-row",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-02T06:56:09Z",
+ "seeds": [
+  "screen.create-template-page.source",
+  "screen.extract-contracts-dialog.add-from-item",
+  "screen.upload-templates-dialog.add-from-item"
+ ],
+ "rows": [
+  {
+   "id": "screen.create-template-page.source",
+   "kind": "control",
+   "page": "screens/part-3-templates.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.extract-contracts-dialog.add-from-item",
+   "kind": "control",
+   "page": "screens/part-3-templates.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.upload-templates-dialog.add-from-item",
+   "kind": "control",
+   "page": "screens/part-3-templates.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

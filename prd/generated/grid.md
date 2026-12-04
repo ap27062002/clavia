@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 471. Full grid (every action x every link of its thing, in or out): 2503 pairs, 2142 not answered anywhere. The full grid is only counted.
+Required pairs: 492. Full grid (every action x every link of its thing, in or out): 2634 pairs, 2273 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -414,23 +414,44 @@ Required pairs: 471. Full grid (every action x every link of its thing, in or ou
 | chat-thread.build-a-renewal-calendar | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.compare-two-versions | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.dictate-an-ask | chat-turn.s.running | part-way | keep n/a: nothing this action does reaches a turn |
+| chat-thread.draft-from-a-file-of-values | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.draft-from-a-template | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.edit-a-document | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.gather-my-actionables | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.help-me-negotiate | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.improve-an-ask | chat-turn.s.running | part-way | keep n/a: nothing this action does reaches a turn |
+| chat-thread.make-a-template | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.make-something-else-from-this | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.pick-a-model | chat-turn.s.running | part-way | keep chat-thread.pick-a-model.r.auto-sends-no-model-and-a-pick-goes-with-every-message |
+| chat-thread.plan-my-day | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.playbook-thread | chat-turn.s.running | part-way | keep n/a: opening the chat writes nothing to it, and the agent's chat draws its own turns |
 | chat-thread.pull-an-issues-list | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.read-how-they-negotiate | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.read-my-habits | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.redline-a-batch | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.redline-against-a-playbook | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.redline-against-a-signed-agreement | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.redline-against-several-playbooks | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.remove | chat-turn.s.running | part-way | cascade chat-thread.remove.r.takes-its-turns |
 | chat-thread.rename | chat-turn.s.running | part-way | keep n/a: the write replaces one piece of text on the conversation and leaves the turn list as the same list |
 | chat-thread.request-thread | chat-turn.s.running | part-way | keep n/a: this action puts a finished reply in a new conversation and reads no turn of any other |
+| chat-thread.run-another-playbook-pass | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.say-where-a-request-stands | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.seed | chat-turn.s.running | part-way | keep n/a: the write puts a whole conversation in front of the list and reads no turn of any other; the conversation it adds carries no running flag on any turn |
+| chat-thread.settle-a-clause-reading | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.settle-a-ripple | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.start | chat-turn.s.running | part-way | keep n/a: nothing in this action reads or writes another conversation's turns; the write it makes puts a conversation in front of the list and touches no turn in any other |
 | chat-thread.summarise-a-contract | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.summarise-every-open-request | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.tag-in-an-ask | chat-turn.s.running | part-way | keep n/a: nothing this action does reaches a turn |
+| chat-thread.take-a-correction | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.template-thread | chat-turn.s.running | part-way | keep chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside |
+| chat-thread.translate-a-template | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.unlock-a-locked-file | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.update-a-request-from-chat | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.use-the-prompt-library | chat-turn.s.running | part-way | keep chat-thread.use-the-prompt-library.r.the-save-offer-comes-after-sending-and-once |
 | chat-thread.write-a-memo-on-a-document | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.write-a-note | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | legal-activity.legal-intake-update-field | legal-request.s.waiting-on-counterparty | part-way | clear legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
 | legal-activity.legal-intake-update-field | legal-request.s.waiting-on-legal | part-way | clear legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
 | legal-activity.legal-intake-update-field | legal-request.s.waiting-on-requester | part-way | clear legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
@@ -470,17 +491,17 @@ Required pairs: 471. Full grid (every action x every link of its thing, in or ou
 | legal-review-table.start-from-found-documents | legal-review-row.s.assigned | part-way | keep n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.start-from-sent-documents | legal-review-row.s.assigned | part-way | keep n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.tell-new-people | legal-review-row.s.assigned | part-way | keep n/a: telling people changes no row or assignee |
-| legal-template-version.publish | legal-template.s.open-in-word | part-way | block legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft |
-| legal-template.archive | legal-template.s.open-in-word | part-way | clear legal-template.archive.r.an-open-word-session-goes-into-the-draft-first |
-| legal-template.delete | legal-template.s.open-in-word | part-way | clear legal-template.delete.r.what-a-delete-takes |
-| legal-template.edit-with-chat-land-the-change | legal-template.s.open-in-word | part-way | keep legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word |
+| legal-template-version.publish | legal-template.s.open-in-word | part-way | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a Publish meets no Word session n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.archive | legal-template.s.open-in-word | part-way | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so an archive meets no Word session n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.delete | legal-template.s.open-in-word | part-way | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a delete ends no Word session n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.edit-with-chat-land-the-change | legal-template.s.open-in-word | part-way | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so Clavia never meets a Word session n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
 | legal-template.open-in-editor | kind.legal-template-editor.sharepoint | part-way | keep legal-template.open-in-editor.r.a-templates-file-is-made-once |
 | legal-template.reclaim-into-the-draft | legal-template.s.open-in-word | part-way | clear legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft |
-| legal-template.restore-a-version | legal-template.s.open-in-word | part-way | keep legal-template.restore-a-version.r.others-at-work-on-the-draft |
-| legal-template.set-placeholder-style | legal-template.s.open-in-word | part-way | keep legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks |
-| legal-template.share | legal-template.s.open-in-word | part-way | keep legal-template.share.r.a-removed-editors-work-in-progress |
-| legal-template.start-reworking-with-chat | legal-template.s.open-in-word | part-way | keep legal-template.start-reworking-with-chat.r.while-someone-has-it-open-in-word |
-| legal-template.take-a-new-version-from-a-file | legal-template.s.open-in-word | part-way | keep legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word |
-| legal-template.update | legal-template.s.open-in-word | part-way | keep legal-template.update.r.two-people-in-one-paragraph |
+| legal-template.restore-a-version | legal-template.s.open-in-word | part-way | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a restore meets no Word session n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.set-placeholder-style | legal-template.s.open-in-word | part-way | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a style change meets no Word session n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.share | legal-template.s.open-in-word | part-way | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a removal meets no Word session n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.start-reworking-with-chat | legal-template.s.open-in-word | part-way | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a rework never meets a Word session n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.take-a-new-version-from-a-file | legal-template.s.open-in-word | part-way | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a new version meets no Word session n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
+| legal-template.update | legal-template.s.open-in-word | part-way | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so typing meets no Word session n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) |
 | obj-lb-request.lb-intake-change-status | obj-lb-request.s.waiting-for-legal | part-way | clear obj-lb-request.lb-intake-change-status.r.sets-and-clears-the-waiting-side |
 | obj-lb-request.lb-intake-change-status | obj-lb-request.s.waiting-for-requester | part-way | clear obj-lb-request.lb-intake-change-status.r.sets-and-clears-the-waiting-side |

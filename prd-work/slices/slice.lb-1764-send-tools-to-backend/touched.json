@@ -1,0 +1,239 @@
+{
+ "slice": "slice.lb-1764-send-tools-to-backend",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-02T08:28:01Z",
+ "seeds": [
+  "chat-thread.ask.r.pills-are-flattened-into-the-text",
+  "screen.composer.web-search",
+  "screen.composer.deep-research",
+  "chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag",
+  "chat-thread.ask.r.pills-are-flattened-into-the-text",
+  "chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag",
+  "screen.composer.deep-research",
+  "screen.composer.web-search"
+ ],
+ "rows": [
+  {
+   "id": "chat-thread",
+   "kind": "thing",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "thing of chat-thread.ask.r.pills-are-flattened-into-the-text",
+    "thing of chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag"
+   ]
+  },
+  {
+   "id": "chat-thread.ask",
+   "kind": "action",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "action of chat-thread.ask.r.pills-are-flattened-into-the-text"
+   ]
+  },
+  {
+   "id": "chat-thread.ask.r.pills-are-flattened-into-the-text",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "chat-thread.ask.x.pills-are-flattened-into-the-text",
+   "kind": "example",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "named by chat-thread.ask.r.pills-are-flattened-into-the-text"
+   ]
+  },
+  {
+   "id": "chat-thread.tag-in-an-ask",
+   "kind": "action",
+   "page": "part-1-chat/chat-thread/tag-in-an-ask.md",
+   "why": [
+    "action of chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag"
+   ]
+  },
+  {
+   "id": "chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/tag-in-an-ask.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "chat-thread.tag-in-an-ask.x.add-context-picks-two-playbooks",
+   "kind": "example",
+   "page": "part-1-chat/chat-thread/tag-in-an-ask.md",
+   "why": [
+    "named by chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag"
+   ]
+  },
+  {
+   "id": "chat-turn.f.text",
+   "kind": "field",
+   "page": "part-1-chat/chat-turn/00-about.md",
+   "why": [
+    "named by chat-thread.ask.r.pills-are-flattened-into-the-text"
+   ]
+  },
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by chat-thread.ask.r.pills-are-flattened-into-the-text",
+    "named by chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag"
+   ]
+  },
+  {
+   "id": "q.chat-composer-web-in-add-context",
+   "kind": "question",
+   "page": "part-1-chat/feature-chat-composer.md",
+   "why": [
+    "named by chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag"
+   ]
+  },
+  {
+   "id": "screen.composer.deep-research",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.composer.web-search",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_template_12.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 64,
+   "highest": 64
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 60,
+   "highest": 60
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 55,
+   "highest": 55
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cc5ab9a14c13dd505758_3.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_36.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 36,
+   "highest": 36
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b04817441f6a14c91d040e4_0.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b05641b3765934f18495f5c_23.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "fe:clavia/intake/requestFormTemplates.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/templates/chat/serverCards.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/automationTypes.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeActions.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

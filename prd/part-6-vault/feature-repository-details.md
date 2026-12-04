@@ -1,7 +1,7 @@
 ---
 id: feat.repository-details
 kind: feature
-title: Read and correct one document
+title: Document details
 part: part-6-vault
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [target.repository-details-load]
 cost: [cost.repository-details-open, cost.repository-details-save]
 ---
 
-# Read and correct one document
+# Document details
 
 ## 1. Job
 When I open a signed document, I want to read it exactly as it was signed beside its key fields, correct a field the AI read wrong, and mark it terminated when it ends early, so I can rely on those fields when I filter the list and plan renewals.

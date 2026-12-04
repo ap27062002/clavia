@@ -2,7 +2,7 @@
 
 It reuses write-prd's book reader (parse.py, ids.py, md.py). It never reads a book page itself.
 It holds:
-- how to find a slice's proofs and the done rule (slice_proofs, done): the rows of the book's proofs page,
+- how to find a slice's proofs and the done rule (slice_proofs, done): the rows of the book's proof rows,
 - how to read proof-results.md.
 """
 import datetime
@@ -19,11 +19,12 @@ if not os.path.isdir(BOOK_SCRIPTS):
     sys.exit(f"write-prd not found at {BOOK_SCRIPTS}. prove needs it beside this skill.")
 sys.path.insert(0, BOOK_SCRIPTS)
 
+import data  # noqa: E402  (write-prd)
 import levels  # noqa: E402  (write-prd)
 import md  # noqa: E402  (write-prd)
 from ids import action_of, shape  # noqa: E402  (write-prd)
 from parse import NO_CASE_YET, PROOFS_COLS, ids_in, is_removed, parse, sections  # noqa: E402,F401  (write-prd)
-from proofs_page import read_rows as read_book_rows, set_cells  # noqa: E402,F401  (write-prd)
+from proofs_page import read_rows as read_book_rows, set_cells  # noqa: E402,F401  (write-prd: rows of data/proofs.json)
 
 RESULT_HEADER = ["proof", "round", "result", "evidence", "kind", "rule", "bug"]
 NO_PROOF_HEADER = ["rule", "reached by"]
@@ -175,12 +176,13 @@ def reached_rules(B, rows, cited=True):
 
 
 def context_rules(B, slice_dir, named):
-    """The rules of another feature that the slice only cites: a cases.md row names it in its source or reason
-    ("the change does not touch this; see <rule>"), and chg.md, the slice's rows and their book rows do not.
+    """The rules of another feature that the slice only reaches: a cases.md row names it in its source or reason
+    ("the change does not touch this; see <rule>"), or its book ripple row names it, and chg.md does not. A ripple
+    row into another feature once sent a one-word fix back to that feature's proofs step for 11 minutes.
     The slice changes none of them, and only that feature's proofs step writes their rows. So their agreed rows
     are re-checked, and a missing row stops nothing (#239). A rule whose feature is not known is not context."""
     rows = cases_rows(os.path.join(slice_dir, "cases.md"))
-    own = set(named) | set(rows) | set(reached_rules(B, rows, cited=False))
+    own = set(named) | set(rows)
     pages = levels.feature_pages(B)
     mine = {levels.feature_of_block(B, i, pages) for i in own} - {None}
     out = set()
@@ -283,7 +285,7 @@ def last_round(R):
     return {p: r for p, (n, r) in out.items()}
 
 
-# ---------------------------------------------------------------- the book's proofs page: a slice's rows, and done
+# ---------------------------------------------------------------- the book's proof rows: a slice's rows, and done
 
 AGREED = "agreed"
 NOT_RUN = "not run"
@@ -386,6 +388,7 @@ def removed_in_book(B, i):
 def slice_ids(B, slice_dir):
     """(ids, reached, named): the book ids a slice touches: chg.md's added and changed ids, its cases.md rows, and the
     rules they reach; the rules reached, with the rows that reach each; and the ids before the reached rules.
+    A rule reached only through a row, that another slice builds (built_by_other_slice), is not reached.
     An action id in chg.md (a dev-loop gap may name one) stands for the rules of that action that need a row.
     An id the book marks removed is in none of them: it is kept only for its history, so no row proves it (#211)."""
     rows = cases_rows(os.path.join(slice_dir, "cases.md"))
@@ -395,9 +398,24 @@ def slice_ids(B, slice_dir):
     ids |= {rid for rid in rows if shape(rid) in PROVEN_SHAPES}
     ids = {i for i in ids if not removed_in_book(B, i)}
     named_ids = set(ids)
-    reached = {r: by for r, by in reached_rules(B, rows).items() if not removed_in_book(B, r)}
+    later = built_by_other_slice(B, slice_dir) - named_ids
+    reached = {r: by for r, by in reached_rules(B, rows).items() if not removed_in_book(B, r) and r not in later}
     ids |= set(reached)
     return ids, reached, named_ids
+
+
+def built_by_other_slice(B, slice_dir):
+    """The rules the code does not do yet and another slice builds: a confirmed gap row of <book>/data/gaps.json
+    names the rule and is filed under another slice. A slice that only reaches such a rule through a cases.md row
+    cannot prove it: any row would fail until that other slice builds it. On 2 December 2026 a one-word fix had to
+    write and agree a row for such a rule, and 10 of 12 blocking review findings were about it."""
+    me = os.path.basename(os.path.abspath(slice_dir).rstrip(os.sep))
+    try:
+        gaps = data.load(B["root"], "gaps")
+    except (data.DataError, KeyError):
+        return set()
+    return {g["book_id"] for g in gaps if g.get("status") == "confirmed" and g.get("book_id")
+            and (g.get("slice") or "") not in ("", me)}
 
 
 def new_sentences(slice_dir):
@@ -437,7 +455,7 @@ def proofs_at_write_back(slice_dir):
 
 
 def slice_proofs(B, book, slice_dir):
-    """The slice's proofs, from the book's proofs page alone (LINE.md: the one test store).
+    """The slice's proofs, from the book's proof rows alone (LINE.md: the one test store).
     {"proofs": {proof id: row} whose status is agreed and whose proves names an id the slice touches,
      "draft": [proof ids of the slice not agreed yet, or stale], "stale": {proof id: why} for agreed rows whose rule
      this slice's decision changes and that were not agreed again for it (stale_rows), "no_proof": {rule: [row ids]}
@@ -453,7 +471,7 @@ def slice_proofs(B, book, slice_dir):
      and not run yet. It runs in the next slice, so it is in none of the lists above and done never waits on it}.
      A rule waiting on an open question (status unknown) stays in no_proof: each step says it waits."""
     ids, reached, named = slice_ids(B, slice_dir)
-    mine = {pid: r for pid, r in read_book_rows(os.path.join(book, "proofs.md")).items()
+    mine = {pid: r for pid, r in read_book_rows(book).items()
             if set(split_list(r.get("proves"))) & ids}
     at_start = proofs_at_write_back(slice_dir)
     late = {pid: r for pid, r in mine.items()

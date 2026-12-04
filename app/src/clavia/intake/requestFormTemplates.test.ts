@@ -79,7 +79,7 @@ describe('what the form offers', () => {
       tpl({ key: 'tpl-b', title: 'Mutual NDA' }),
     ])
     expect(offered.map((t) => t.id)).toEqual(['tpl-b', 'tpl-a'])
-    expect(offered[1]).toEqual({ id: 'tpl-a', name: 'Vendor MSA', typeName: 'MSA' })
+    expect(offered[1]).toEqual({ id: 'tpl-a', name: 'Vendor MSA', typeName: 'Master Services Agreement' })
   })
 
   it('the six stored before the library, with no type, language or jurisdiction, are offered by their request type', () => {

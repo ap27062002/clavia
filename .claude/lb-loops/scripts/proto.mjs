@@ -76,6 +76,14 @@ async function browser() {
   const { chromium } = await import(join(process.env.NODE_PATH ?? join(root, '.loop/pw/node_modules'), 'playwright-core/index.mjs'))
   return chromium.launch({ executablePath: process.env.CHROME_PATH ?? join(root, '.loop/chrome'), args: ['--no-zygote'] })
 }
+// The frame that holds the screen: a same-origin iframe filling --root (or <main>), else the page itself.
+async function screenFrame(page) {
+  const h = await page.$(`${opt('--root') || 'main'} iframe`).catch(() => null)
+  const f = h && (await h.contentFrame().catch(() => null))
+  if (!f) return page
+  await f.waitForLoadState('domcontentloaded').catch(() => {})
+  return f
+}
 async function shot(hash, name) {
   if (!hash || !name) out({ ok: false, reason: 'usage: proto.mjs shot "<#hash>" <name>' })
   // a full link (a Vercel share link of a newer prototype branch) is opened as it is; a hash opens the repo's prototype
@@ -98,11 +106,18 @@ async function shot(hash, name) {
     let reason = ''
     if (link && /\/(login|signin|sign-in|auth)\b|vercel\.com\/login|accounts\.google|login\.microsoftonline/i.test(page.url()))
       reason = `the design link asks for a sign-in (${page.url().slice(0, 100)}): use the repo prototype hash instead`
+    // The app opens with its icon rail (56px); the prototype with its full sidebar (250px). Collapse it so both screens
+    // get the same content width and the compare's positions mean something. --keep-sidebar keeps it open.
+    if (!link && !args.includes('--keep-sidebar')) {
+      const col = page.getByRole('button', { name: 'Collapse sidebar' }).first()
+      if (await col.isVisible().catch(() => false)) { await col.click().catch(() => {}); await page.waitForTimeout(400) }
+    }
     const wait = opt('--wait')
     if (wait) await page.getByText(wait).first().waitFor({ timeout: 20000 }).catch(() => { reason = `"${wait}" never showed on the prototype` })
     const steps = opt('--steps')
     if (!reason && steps) {
-      try { await (await import(pathToFileURL(resolve(steps)).href)).default(page); await page.waitForTimeout(400) }
+      // steps get the page and, when the screen is drawn in an iframe, that frame too: (page, frame) => { ... }
+      try { await (await import(pathToFileURL(resolve(steps)).href)).default(page, await screenFrame(page)); await page.waitForTimeout(400) }
       catch (e) { reason = `steps failed: ${String(e.message).split('\n')[0].slice(0, 200)}` }
     }
     mkdirSync(dirname(proof(name, '.png')), { recursive: true })
@@ -110,10 +125,14 @@ async function shot(hash, name) {
     writeFileSync(proof(name, '.txt'), (await page.evaluate(() => document.body?.innerText ?? '')).slice(0, 20000))
     const { saveBoxes } = await import('./pw-dump.mjs')
     const rootSel = opt('--root')
-    const d = await saveBoxes(page, rootSel, proof(name, '.json'))
-    if (rootSel && d.found) await page.locator(rootSel).first().screenshot({ path: proof(name, '.root.png') }).catch(() => {})
+    // A screen drawn in an iframe (Review Tables) is read inside the frame: the outer page holds only the frame.
+    const frame = await screenFrame(page)
+    let d = await saveBoxes(frame, rootSel, proof(name, '.json'))
+    if (frame !== page && rootSel && !d.found) d = await saveBoxes(frame, '', proof(name, '.json'))
+    if (rootSel) await page.locator(rootSel).first().screenshot({ path: proof(name, '.root.png') }).catch(() => {})
     if (rootSel && !d.found) reason = reason || `--root "${rootSel}" is not on the prototype page`
-    result = { ok: !reason, url: page.url(), screenshot: `.loop/proof/${name}.png`, text: `.loop/proof/${name}.txt`, boxes: `.loop/proof/${name}.json`, count: d.boxes.length, errors, reason }
+    if (!d.boxes.length) reason = reason || 'the prototype screen shows nothing the compare can read (0 boxes)'
+    result = { ok: !reason, url: page.url(), frame: frame !== page, screenshot: `.loop/proof/${name}.png`, text: `.loop/proof/${name}.txt`, boxes: `.loop/proof/${name}.json`, count: d.boxes.length, errors, reason }
   } catch (e) {
     result = { ok: false, reason: String(e.message).split('\n')[0].slice(0, 200) }
   } finally {
@@ -136,13 +155,16 @@ const group = (k) => (k === 'link' || k === 'button' || k === 'submit' || k === 
 
 function styleDiffs(p, a) {
   const d = []
-  if (Math.abs(p.fs - a.fs) > 1) d.push(`font size ${p.fs}px vs ${a.fs}px`)
+  if (Math.abs(p.fs - a.fs) >= 0.5) d.push(`font size ${p.fs}px vs ${a.fs}px`)
+  if (p.lh && a.lh && Math.abs(px(p.lh) - px(a.lh)) >= 1) d.push(`line height ${p.lh} vs ${a.lh}`)
+  if (Math.abs(p.x - a.x) > 2 || Math.abs(p.y - a.y) > 2) d.push(`position ${Math.round(p.x)},${Math.round(p.y)} vs ${Math.round(a.x)},${Math.round(a.y)}`)
+  if (Math.abs(p.w - a.w) > Math.max(2, p.w * 0.03) && p.kind !== 'text') d.push(`width ${p.w}px vs ${a.w}px`)
   if (Math.abs(p.fw - a.fw) >= 100) d.push(`font weight ${p.fw} vs ${a.fw}`)
   if (p.ff && a.ff && norm(p.ff) !== norm(a.ff)) d.push(`font ${p.ff} vs ${a.ff}`)
   if (colorFar(p.color, a.color)) d.push(`text colour ${p.color} vs ${a.color}`)
   if (colorFar(p.bg, a.bg)) d.push(`background ${p.bg} vs ${a.bg}`)
   if (Math.abs(px(p.radius) - px(a.radius)) > 2) d.push(`corner radius ${p.radius} vs ${a.radius}`)
-  if (Math.abs(p.h - a.h) > Math.max(4, p.h * 0.15)) d.push(`height ${p.h}px vs ${a.h}px`)
+  if (Math.abs(p.h - a.h) > 2) d.push(`height ${p.h}px vs ${a.h}px`)
   const pb = p.border.split(' '), ab = a.border.split(' ')
   if (Math.abs(px(pb[0]) - px(ab[0])) > 0.5 || (px(pb[0]) > 0 && colorFar(pb.slice(1).join(' '), ab.slice(1).join(' ')))) d.push(`border ${p.border} vs ${a.border}`)
   const pp = p.pad.split(' ').map(px), ap = a.pad.split(' ').map(px)
@@ -175,8 +197,11 @@ async function compare(pn, an) {
   for (const n of [pn, an]) if (!existsSync(proof(n, '.json'))) out({ ok: false, reason: `no ${'.loop/proof/' + n + '.json'}: run proto.mjs shot (prototype) or pw-check.mjs --dump (app) first` })
   const P = JSON.parse(readFileSync(proof(pn, '.json'), 'utf8'))
   const A = JSON.parse(readFileSync(proof(an, '.json'), 'utf8'))
+  // controls (strict) must all be there; plain words are paired too, so a cell's size, colour and place are checked,
+  // but a word missing on one side is reported (it may be sample data), never counted as a missing control.
   const strict = (b) => STRICT.has(b.kind) && b.text
-  const pc = P.boxes.filter(strict), ac = A.boxes.filter(strict)
+  const paired = (b) => strict(b) || (b.kind === 'text' && b.text)
+  const pc = P.boxes.filter(paired), ac = A.boxes.filter(paired)
   // Pair each prototype control with one of ours, in three passes:
   // 1. the same words; 2. the same words without numbers ("All 5" = "All 12");
   // 3. the same first two words ("Actions for Mutual NDA" = "Actions for Acme MSA"): a row of sample data.
@@ -188,14 +213,20 @@ async function compare(pn, an) {
   passes.forEach((same, pass) => {
     for (const pi of [...left]) {
       const p = pc[pi]
-      const i = ac.findIndex((a, j) => !used.has(j) && group(a.kind) === group(p.kind) && same(a, p))
+      // the same words often show on many rows ("Active", "4"): take the nearest one, not the first
+      let i = -1, best = Infinity
+      ac.forEach((a, j) => {
+        if (used.has(j) || group(a.kind) !== group(p.kind) || !same(a, p)) return
+        const dist = Math.abs(a.x - p.x) + Math.abs(a.y - p.y)
+        if (dist < best) { best = dist; i = j }
+      })
       if (i < 0) continue
       used.add(i); left.delete(pi); pairs.push([p, ac[i], i])
       if (pass === 2) sample.push(`${p.kind} "${p.text}" = ours "${ac[i].text}"`)
     }
   })
-  for (const pi of [...left].sort((a, b) => a - b)) missing.push(`${pc[pi].kind} "${pc[pi].text}"`)
-  const extra = ac.filter((_, j) => !used.has(j)).map((a) => `${a.kind} "${a.text}"`)
+  for (const pi of [...left].sort((a, b) => a - b)) if (strict(pc[pi])) missing.push(`${pc[pi].kind} "${pc[pi].text}"`)
+  const extra = ac.filter((a, j) => !used.has(j) && strict(a)).map((a) => `${a.kind} "${a.text}"`)
   // order: prototype reading order vs ours. Any pair that sits before one it followed is out of order.
   const order = []
   let maxIdx = -1

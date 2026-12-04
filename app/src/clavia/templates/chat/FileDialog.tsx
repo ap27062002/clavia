@@ -14,6 +14,7 @@ import RepositoryPicker from '@/clavia/chat/RepositoryPicker'
 import { checkChatFiles, type ChatFile } from '@/clavia/templates/api/chat'
 import { CLOSE_15, FileTile, REPOSITORY_MARK, sourceMenu } from '@/clavia/templates/chat/marks'
 import { useRepositoryFiles, type PickedFile } from '@/clavia/templates/chat/repositoryFiles'
+import { useSharePointSource } from '@/clavia/templates/chat/useSharePointSource'
 import { MAX_FILES } from '@/data/composerAttachments'
 import sharepointLogo from '@/clavia/icons/brand/sharepoint.svg'
 import '@/clavia/templates/chat/chat.css'
@@ -150,6 +151,9 @@ export default function FileDialog({
       for (const m of r.messages) toast(m)
       return [...have, ...r.kept]
     })
+  // SharePoint, on the company's one connection, only while it is there; read while the Add menu is open
+  // (legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection)
+  const sharePoint = useSharePointSource({ enabled: menu !== null, attached: files.length, onPicked: add })
   const fromComputer = (list: FileList | null | undefined) => add([...(list ?? [])].map((f) => ({ name: f.name, source: 'computer', modified: f.lastModified, file: f })))
   const onDrop = (e: DragEvent) => {
     e.preventDefault()
@@ -329,12 +333,13 @@ export default function FileDialog({
               // Add From in the zone: the Repository, a line, the apps; Add under the list: From Computer, a line, the rest
               items={
                 n
-                  ? sourceMenu({ upload: { label: 'From Computer', run: () => input.current?.click() }, repository: () => setPicker(true), rule: 'after-upload' })
-                  : sourceMenu({ repository: () => setPicker(true), rule: 'after-repository' })
+                  ? sourceMenu({ upload: { label: 'From Computer', run: () => input.current?.click() }, repository: () => setPicker(true), sharePoint: sharePoint.row, rule: 'after-upload' })
+                  : sourceMenu({ repository: () => setPicker(true), sharePoint: sharePoint.row, rule: 'after-repository' })
               }
             />
           )}
           {picker && <RepositoryPicker maximumCount={Math.max(MAX_FILES - n, 0)} onConfirm={(ids) => void fromRepository(ids)} onClose={() => setPicker(false)} />}
+          {sharePoint.picker}
         </div>
       )}
     </ClaviaDialog>

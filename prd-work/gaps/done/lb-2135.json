@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:canvas.lay-out-the-chat-and-the-panel.r.the-chat-narrows-and-the-panel-takes-the-rest.lb-2135",
+  "kind": "rule-differs",
+  "book_id": "canvas.lay-out-the-chat-and-the-panel.r.the-chat-narrows-and-the-panel-takes-the-rest",
+  "part": "part-1-chat",
+  "target_says": "When a panel opens the chat narrows to 30 per cent, a drag keeps the split between 30/70 and 50/50, and the panel can take the whole window or close: When a panel opens beside a conversation, the system shall give the panel 70 per cent of the space the two share beside the rail and the chat the other 30; shall let the person drag the line between them no further than that one way and no further than 50 per cent each the other way; and shall let the person expand the panel to the full width with the chat hidden, or close it and give the chat the space back.",
+  "code_does": "The panel opens at 70% only while the chat keeps 360px, and a drag holds the chat at 360px and the panel at 380px or more, so the chat can take more than half and the panel more than 70% (Atlas LB-2135)",
+  "source": "fe:clavia/clavia.css \"--artifact-w: min(70%, calc(100% - 367px));\"",
+  "severity": "normal",
+  "slice": "slice.lb-2135-chat-and-panel-split",
+  "feature": "feat.chat-canvas.scope.layout",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-2135: read on origin/main 6863cc440; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-2135",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.lb-2135",
+  "kind": "rule-differs",
+  "book_id": "canvas.set-width.r.neither-side-may-be-squeezed-away",
+  "part": "part-1-chat",
+  "target_says": "The split stays between 30/70 and 50/50: the canvas 50 to 70 per cent, the conversation 50 to 30: When the line is dragged past either limit, the system shall hold it at the limit rather than following the pointer, keeping the canvas between 50 and 70 per cent of the space it shares with the conversation beside the rail, so the conversation keeps between 50 and 30 per cent and a drag cannot hide either side; and while the window is resized after a drag, the system shall hold the dragged width inside the same two limits.",
+  "code_does": "The panel opens at 70% only while the chat keeps 360px, and a drag holds the chat at 360px and the panel at 380px or more, so the chat can take more than half and the panel more than 70% (Atlas LB-2135)",
+  "source": "fe:clavia/clavia.css \"--artifact-w: min(70%, calc(100% - 367px));\"",
+  "severity": "normal",
+  "slice": "slice.lb-2135-chat-and-panel-split",
+  "feature": "feat.chat-canvas.scope.layout",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-2135: read on origin/main 6863cc440; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-2135",
+  "hint": "",
+  "keep_near": ""
+ }
+]

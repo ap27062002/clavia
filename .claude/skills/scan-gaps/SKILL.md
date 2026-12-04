@@ -1,6 +1,6 @@
 ---
 name: scan-gaps
-description: Use when an app has a target product book (write-prd Way 4) and you need the list of every place its code, frontend and backend, does not do what the book says. Writes one gap row per difference into <work>/gaps/gaps.json and gaps.md, with the book row, a code quote, a severity and a slice, so a team can fix the gaps day to day. Also seeds the list from a findings file of bugs already written down.
+description: Use when an app has a target product book (write-prd Way 4) and you need the list of every place its code, frontend and backend, does not do what the book says. Writes one gap row per difference into <book>/data/gaps.json and <work>/gaps/gaps.md, with the book row, a code quote, a severity and a slice, so a team can fix the gaps day to day. Also seeds the list from the book's findings (data/findings.json), the bugs already written down.
 user-invocable: false
 ---
 
@@ -32,12 +32,12 @@ One new thing: the **gap row**. write-prd's review findings judge the book. A ga
 
 | Path | What it is |
 |---|---|
-| `scripts/find.py` | step 1: lists candidate gaps; writes `candidates.json`, `todo/<part>.json`, `gaps.json`, `gaps.md` |
+| `scripts/find.py` | step 1: lists candidate gaps; writes `candidates.json`, `todo/<part>.json`, `gaps.md` and the joined rows |
 | `scripts/chunk.py` | splits a `todo/<part>.json` over 60 rows into `todo/<part>-<n>.json` chunks of at most 60, by thing |
-| `scripts/seed.py` | turns a findings file into candidate rows (`find.py --seed` calls it) |
+| `scripts/seed.py` | turns the book's open findings into candidate rows (`find.py --seed` calls it) |
 | `scripts/hazards.py` | the traps any app can fall in: what marks a line, and the question the confirmer answers |
-| `scripts/join.py` | joins candidates with the agents' `done/<part>.json` into `gaps.json` and `gaps.md` |
-| `scripts/check.py` | checks `gaps.json`: book id, source quote, kind, severity, slice, home feature, no candidate left |
+| `scripts/join.py` | joins candidates with the agents' `done/<part>.json` into the gap list and `gaps.md` |
+| `scripts/check.py` | checks the gap list: book id, source quote, kind, severity, slice, home feature, no candidate left |
 | `scripts/pick_sample.py` | picks the 20% the fresh reviewer re-checks |
 | `scripts/show_code.py` | shows an automation's code node bodies split the way a person reads them, and checks a candidate quote |
 | `scripts/test_scan.py` | plants 3 known gaps in a tiny fixture and fails unless all 3 are found |
@@ -65,16 +65,16 @@ All in `<work>/gaps/`:
 | `candidates.json` | `find.py` | every lead, status `candidate`; `old_inventory`: one line per item whose inventory names an older version than a file on disk (also printed as a warning; a script reads this list, never the warning); and `renamed`: `{old id: live id}` from the book's `old_ids` |
 | `todo/<part>.json` | `find.py` | the candidates of one part, for its agent |
 | `done/<part>.json` | the confirm agent of that part | its rows, each `confirmed` or `dropped` |
-| `gaps.json` | `join.py` | every row: candidates, then the agents' rows on top |
+| `<book>/data/gaps.json` | `join.py`, through write-prd's `data.py` | the full list's rows: candidates, then the agents' rows on top. It is in the book, not here. A scoped or scratch folder keeps its own `gaps.json` instead |
 | `gaps.md` | `join.py` | the same rows for people, worst first, with counts by severity, kind, slice and part |
 | `review/sample-round-<n>.json` | `pick_sample.py` | the rows the reviewer must re-check |
 | `only-<scope>/` | `find.py --only` | a scoped run: the same files, for that scope alone |
-| `done/only-<scope>.json` | `join.py` on `only-<scope>/` | that scope's checked rows, so they reach `gaps.json` |
+| `done/only-<scope>.json` | `join.py` on `only-<scope>/` | that scope's checked rows, so they reach `<book>/data/gaps.json` |
 | `review/round-<n>.md` | the reviewer | what it found |
 
-Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<part>.json` and run `join.py`.
+Nobody edits `<book>/data/gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<part>.json` and run `join.py`.
 
-**A person closes a row the same way.** Find the `done/<part>.json` file that holds the row, set its `status` to `dropped` and its `reason` to why (for example `fixed: <what> (<date>)`). A row in no `done/` file goes in `done/by-hand.json`, as a list of rows. Then run `join.py`. Never close a row in `gaps.json`: the next join opens it again, with no word. `check.py` G14 blocks it.
+**A person closes a row the same way.** Find the `done/<part>.json` file that holds the row, set its `status` to `dropped` and its `reason` to why (for example `fixed: <what> (<date>)`). A row in no `done/` file goes in `done/by-hand.json`, as a list of rows. Then run `join.py`. Never close a row in `data/gaps.json`: the next join opens it again, with no word. `check.py` G14 blocks it.
 
 ## The gap row
 
@@ -87,7 +87,7 @@ Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<
  "target_says": "Void an invoice. A clerk voids an open invoice. Started from: screen.invoice-list.void.",
  "code_does": "invoice statuses are open and paid only; nothing voids an invoice",
  "source": "app:server/billing.py \"INVOICE_STATUSES = [\"",
- "severity": "money",
+ "severity": "one-way-door",
  "slice": "slice.invoice-void",
  "feature": "feat.billing.scope.invoices",
  "level": "",
@@ -130,9 +130,8 @@ Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<
 | Severity | Use it when the gap |
 |---|---|
 | `one-way-door` | the code does a thing that cannot be undone: an email or other message sent to real people, data lost with no restore, stored shape changed. The row's `reason` says `cannot undo: <what>` (G10). A delete the target refuses is not one-way by itself: if the deleted thing can be restored, or only a link breaks that the fix can repair, it is `normal` or `part-way` |
-| `money` | changes what someone pays or is paid |
-| `privacy` | keeps, copies or shows personal data it should not |
 | `law` | breaks a duty in the target's `goals-duties-cost.md` (consent, unsubscribe, keep-for limits) |
+| `privacy` | keeps, copies or shows personal data it should not |
 | `part-way` | changes what happens to people already part way through a flow, a wait or a sequence |
 | `normal` | none of the above |
 
@@ -140,27 +139,27 @@ Pick the first one that fits. `gaps.md` lists rows in this order, so the worst c
 `find.py`'s own guess for a `rule-differs` or `stale-code` row is `part-way` only when the rule's thing has `runs: yes` in its front matter (a thing people run through over time); otherwise `normal`. That guess fits most rules, but not every one: a confirmer still reads the rule, not only the thing's front matter, before picking the severity.
 
 Two cases the table above does not spell out, so two agents picked different severities for the same gap (todo.20):
-- **Harm from a later step, not this one.** The code this row quotes looks harmless by itself (it stores a wrong value, or skips a check), but a later step reads what it stored and sends, charges or deletes for real. Pick the severity of that later harm (`money`, `one-way-door`, ...), not `normal`, even though the quoted code itself does nothing yet.
+- **Harm from a later step, not this one.** The code this row quotes looks harmless by itself (it stores a wrong value, or skips a check), but a later step reads what it stored and sends, charges or deletes for real. Pick the severity of that later harm (`one-way-door`, `privacy`, ...), not `normal`, even though the quoted code itself does nothing yet.
 - **A screen that says an effect happened when the code never does it.** The screen says "Synced", "Sent" or "Deleted", and the code does not sync, send or delete. Pick the severity of the effect the screen promises, never `normal`: every person who reads it acts as if it happened. Example: a Taskboard toast says "We emailed every member" and no email goes; that is `one-way-door`, with `reason: cannot undo: every member was told the email went, and acted on it`. `find.py` guesses this for screen-text rows from the door words (`DOOR_WORDS` in make-decisions) in the text shown and the rule it cites.
 - **Data lost only after a person turns a setting on.** The code drops or overwrites data today only when a setting is off by default; once a person turns it on, the same code loses data for good. This is still `one-way-door` (or whatever the loss is worth): a gap a setting can trigger is still the gap, not a lesser one because today's default hides it.
 
 When one gap is found twice and the rows merge into one (the same `id`, or a ripple/part-way/keep row folded into the rule it cites), the merged row keeps the worse of the two severities, never whichever one happened to be written first.
 
-## Step 0. Seed from a findings file (if the team has one)
+## Step 0. Seed from the book's findings (if the team has any)
 
 People often write bugs down while they write the book. Do not lose them.
-Pass the file to `find.py` with `--seed`. Each bullet that starts with a bold word becomes one candidate row:
+Pass `--seed` to `find.py`. Each open row of `<book>/data/findings.json` becomes one candidate row:
 
 ```
-- **privacy** The send log copies the customer's email address. (billing-writer)
+{"id": "F-2026-01-15-100002", "kind": "privacy", "text": "The send log copies the customer's email address. (billing-writer)", ...}
 ```
 
-The bold word picks the kind (`bug` and `mismatch` become `rule-differs`, `gap` becomes `missing-action`, `stale` becomes `stale-code`; an unknown word becomes `rule-differs` and is kept in the hint).
+The finding's kind picks the gap kind (`bug` and `mismatch` become `rule-differs`, `gap` becomes `missing-action`, `stale` becomes `stale-code`; an unknown word becomes `rule-differs` and is kept in the hint).
 The words in brackets at the end go in the hint. They usually name the notes file that holds the quote.
 A seeded row has no book id and no source yet. Its part is `unplaced`. The confirm agent fills both, or drops it.
-Every step that reads findings reads this one shape. A file that holds findings as a table, or holds text and no such bullet, gets a `warning: seed:` line from `seed.py` and `find.py`, with its row count. Write each one as a bullet with `add_finding.py` (`templates/findings-README.md`), then run again.
+Every step that reads findings reads them through write-prd's `data.py`. A findings file it refuses stops `seed.py` and `find.py --seed` with a `refused:` line that names the faults; fix the rows, then run again. The kinds `log` and `code-quality` are not gaps and are not seeded.
 
-A bullet that names a rule, ripple, part-way, question or decision id `find.py` already made a candidate for (directly, or through a question's `blocks` or a rule's `decision`) is not seeded again. A bullet naming 2 or more such ids holds more than one gap; it is split into one row per id, so a confirmer does not have to untangle several gaps hiding in one bullet.
+A finding that names a rule, ripple, part-way, question or decision id `find.py` already made a candidate for (directly, or through a question's `blocks` or a rule's `decision`) is not seeded again. A finding naming 2 or more such ids holds more than one gap; it is split into one row per id, so a confirmer does not have to untangle several gaps hiding in one finding.
 
 **Known platform hazards.** A trap of the app's platform (an emptiness test that lets an empty value through, a library's own address rule) is fixed once and then ships again, when it is written only in notes no scan reads. Write it in the app's settings as `platform.hazards` (`SETTINGS.md`): one sentence, and the code text that marks a line that may fall in it. `find.py` lists every code line under the inventory's code roots that holds that text, saved automation files too, as a candidate `seed:hazard-<words>@<alias>:<path>`, part `unplaced`. The confirmer drops each line the hazard cannot reach, quoting why.
 
@@ -180,19 +179,19 @@ A bullet that names a rule, ripple, part-way, question or decision id `find.py` 
 
 One row per file and trap: the first mark no clear covers. A stretch in a mark reads at most 400 characters, so one long line in a generated file cannot stop a scan. A branch word further than that from its mock name gets no row. A trap needs a mark a script can read. A trap only a person can see belongs in a question, like the `outside-values` and `not-ok-answer` rows below.
 
-Check how many will be seeded first: `python3 <plugin>/skills/scan-gaps/scripts/seed.py <findings folder>`.
+Check how many will be seeded first: `python3 <plugin>/skills/scan-gaps/scripts/seed.py <book>`.
 
 **Code that never runs is never read.** Every join reads the code roots through one list. It leaves out test files, in the shapes test tools look for: the folders `tests/`, `test/`, `__tests__/`, `__mocks__/` and `__fixtures__/`, and the files `x.test.ts`, `x.spec.ts`, `x.stories.tsx`, `test_x.py`, `x_test.py` and `x_test.go`. It leaves out `.nebula/` too, where UnifyApps Headless keeps its own work. So a line there is never a lead, and a write there never clears a read. A name guess is not on the list: `fixtures/` is a feature of a sports app, `.server/` holds code that runs, and `stub.ts` may be a real screen. Skipping real code would lose its faults with no word.
 
 ## Step 1. List candidates
 
 ```
-python3 <plugin>/skills/scan-gaps/scripts/find.py <book> --as-built <as-built> --inventory <work>/inventory.json [--seed <findings folder>] [--only <id prefix>]
+python3 <plugin>/skills/scan-gaps/scripts/find.py <book> --as-built <as-built> --inventory <work>/inventory.json [--seed] [--only <id prefix>]
 ```
 
 For a scoped run (one bug, one slice), pass `--only` with a book id prefix or a slice id, once or more: `--only task.task-delete --only flow.l.step-remind`. Never hand-filter `candidates.json`.
 A rule with no row of its own keeps the row that holds it (#272). A main rule of an action the code lacks folds into that action's `missing-action` row, and a rule of a thing with no code at all into the `missing-action` rows of the thing's actions. So `--only` on such a rule (a ticket whose book id names it) keeps those rows, and the ticket still has work. A scope that keeps no row prints `--only <id>: no row`: the code already does what the book says there, or the id names nothing.
-A scoped run writes to its own folder, `<work>/gaps/only-<scope>/`, so it never shrinks the full list and a second scope never writes over the first one's `done/` or `review/` files. Run steps 2 to 4 in that folder. Every reader of the gap list reads `<work>/gaps/gaps.json`, so `join.py` on that folder also copies its confirmed and dropped rows into `<work>/gaps/done/only-<scope>.json` and joins the full list again. A row a done file of the full list already holds keeps its home there: change it there, so a row closed there stays closed. `find.py` refuses `--out` on the full list's folder, or on another scope's folder once its confirmers wrote `done/` files.
+A scoped run writes to its own folder, `<work>/gaps/only-<scope>/`, so it never shrinks the full list and a second scope never writes over the first one's `done/` or `review/` files. Run steps 2 to 4 in that folder. Every reader of the gap list reads `<book>/data/gaps.json`, so `join.py` on that folder also copies its confirmed and dropped rows into `<work>/gaps/done/only-<scope>.json` and joins the full list again. A row a done file of the full list already holds keeps its home there: change it there, so a row closed there stays closed. `find.py` refuses `--out` on the full list's folder, or on another scope's folder once its confirmers wrote `done/` files.
 `--only` drops every seeded findings row that names no prefix, and prints how many. A ripple or part-way row whose answer word is the same in both books, but whose case text differs, is a candidate when the target row is `decided` (the second run missed the A/B test row that way); the confirmer drops wording-only ones. A rule marked `ours: yes` is a candidate like any other unless it is `unknown` or `conflict`.
 
 It prints the count by kind and by part. What it joins:
@@ -285,7 +284,7 @@ python3 <plugin>/skills/scan-gaps/scripts/join.py <work>/gaps
 python3 <plugin>/skills/scan-gaps/scripts/check.py <work>/gaps --draft
 ```
 
-A scoped run is joined alone, but its confirmers may drop a row as `same as` a row of the main gap list. In its own folder, `join.py` looks that target up in `<work>/gaps/gaps.json` too. In a scratch folder (`find.py --out <scratch>`), join it with `join.py <scratch> --also <work>/gaps/gaps.json`. The folder's own scan lists the target again, still a candidate there, so a target is fine when either copy is confirmed. Only a target that no list holds as confirmed is a problem. A scratch folder's rows reach the full list only when its maker copies them (lead-loop does).
+A scoped run is joined alone, but its confirmers may drop a row as `same as` a row of the main gap list. In its own folder, `join.py` looks that target up in `<book>/data/gaps.json` too. In a scratch folder (`find.py --out <scratch>`), join it with `join.py <scratch> --also <book>`. The folder's own scan lists the target again, still a candidate there, so a target is fine when either copy is confirmed. Only a target that no list holds as confirmed is a problem. A scratch folder's rows reach the full list only when its maker copies them (lead-loop does).
 
 `check.py <work>/gaps/done/<part>.json` checks one agent's rows alone, before the join: it takes the book and inventory from `candidates.json`. Send each failing row back to the agent of its part. When no candidate is left, run `check.py` without `--draft`. It must exit 0.
 
@@ -303,7 +302,7 @@ A scoped run is joined alone, but its confirmers may drop a row as `same as` a r
 | G11 | yes | every checked row of questions answers each one in its `reason` or `code_does` (`n/a: <why>` is an answer): a `<screen>.not-ok-answer` row answers `refused:`, `failed:`, `no status:`, `new scope:` and `dialog input:`; a `<control>.control-matches-save` row answers `offers:`, `accepts:`, `refuses:` and `promises:` |
 | G12 | yes | every confirmed row with a `feature` key names a row marked `in` on a live feature page, and every row of one slice names the same one. On one `done/<part>.json`, a row with no `feature` key fails too, so a row being written always names one. On the whole list such a row is old, and R3 lists it |
 | G13 | yes | every row's `level` is `main`, `edge` or blank |
-| G14 | yes | `gaps.json` and `gaps.md` are what `join.py` builds from `candidates.json` and `done/`. It runs the join in a temp folder and names each row that differs. A row closed or added by hand fails it. Not run on one `done/<part>.json` alone |
+| G14 | yes | the list (`<book>/data/gaps.json`, or a scratch folder's own `gaps.json`) and `gaps.md` are what `join.py` builds from `candidates.json` and `done/`. It runs the join in a temp folder and names each row that differs. A row closed or added by hand fails it. Not run on one `done/<part>.json` alone |
 | G15 | yes, on one `done/<part>.json` | every confirmed row whose `book_id` is a live rule quotes that rule: its `target_says` is `find.py`'s own words for it, or holds 5 words in a row from the rule's own text (its heading and the sentence under it, not the rest of the page) and no number the rule lacks. A number counts in digits or spelled out (`1,000` is `1000`, `fifty` is `50`). A target written from memory, or from an older page, fails. G15 does not judge a wrong fact told in the rule's own words, or a rule that is silent on the case: the gap reviewer reads those. A row on a book id that is not a rule is not judged |
 | R4 | report | the same on the whole list: an old row may be from before G15, so it blocks nothing there |
 | R1 | report | source quotes not found again in their file |
@@ -328,7 +327,6 @@ Report each line as a number.
 
 | Measure | Must be |
 |---|---|
-| `python3 <plugin>/skills/scan-gaps/scripts/test_scan.py` | passes |
 | `check.py` exit code (no `--draft`) | 0 |
 | rows still `candidate` (G7) | 0 |
 | seeded rows confirmed or dropped (G7, G8) | 100% |
@@ -337,7 +335,7 @@ Report each line as a number.
 | findings in a file `find.py` named in a `warning: seed:` line | 0 |
 
 Also give the person:
-- every `one-way-door` row first, then `money`, `privacy`, `law`, `part-way`;
+- every `one-way-door` row first, then `law`, `privacy`, `part-way`;
 - the count of rows by slice, so the team can pick the next slice to fix;
 - R2: the suggested slices that the target book does not have yet, for its owner to add;
 - every note an agent wrote about the target book itself (a page that is missing or wrong). Those are book work, not code gaps.
@@ -345,7 +343,7 @@ Also give the person:
 ## Who decides
 
 - **Agents decide alone:** confirm or drop, kind, source quote, slice, and severity `normal` or `part-way`.
-- **The person decides:** any row an agent marks `one-way-door`, `money` or `law` stays as the agent wrote it, but the person sees it first and may change the severity. Whether a `stale-code` row is deleted is always the person's call.
+- **The person decides:** any row an agent marks `one-way-door` or `law` stays as the agent wrote it, but the person sees it first and may change the severity. Whether a `stale-code` row is deleted is always the person's call.
 - scan-gaps never fixes code and never edits the book. It only lists.
 
 ## Rules for every agent
@@ -373,4 +371,4 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --s
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice gaps --skill scan-gaps`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
-The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).
+improve-loop closes or files each line every night (LINE.md rule 9); it no longer holds the next slice.

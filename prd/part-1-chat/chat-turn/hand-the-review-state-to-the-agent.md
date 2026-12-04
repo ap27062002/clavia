@@ -68,13 +68,15 @@ ears: event
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.chat-thread-which-playbook-a-summary-memo-or-list-uses, q.chat-turn-hand-the-review-state-a-memo-with-no-review]
+status: decided
+decision: dec.2026-12-03.a-memo-asked-cold-asks-which-playbook-then-reviews
+questions: []
 examples: [chat-turn.hand-the-review-state-to-the-agent.x.an-issues-list-is-handed-its-review]
 proofs: []
 sources:
+  - pm:answers.md "asks which playbook to use, then reviews the document against it, then writes the memo with its redline card"
   - pm:request-2026-11-18-chat-prd.md "R-8.3 Both show a redline card so every issue can be traced to its tracked change."
+  - pm:answers.md "they ask which playbook in the chat when none was named, as the redline job does"
 ```
 
 **The job makes or finds the review; this action hands it over.** That the issues list first reviews the
@@ -131,7 +133,7 @@ chat-thread.reach.running-turn.
 | chat-turn.hand-the-review-state-to-the-agent.k.time | time | n/a: it hands the state at the moment the job runs; nothing turns on a date or a timer |
 | chat-turn.hand-the-review-state-to-the-agent.k.empty-input | empty-input | q.chat-thread-build-a-deal-review-pack-nothing-to-build-from |
 | chat-turn.hand-the-review-state-to-the-agent.k.deleted-link | deleted-link | chat-thread.build-a-deal-review-pack.r.a-pack-stays-as-it-was-built-and-says-nothing-when-the-redline-moves |
-| chat-turn.hand-the-review-state-to-the-agent.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.hand-the-review-state-to-the-agent.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.hand-the-review-state-to-the-agent.k.read-cap | read-cap | n/a: it hands every change of one review, and no part of the state is left out |
 
 ## 7. Screen text that must match
@@ -143,12 +145,12 @@ None: the hand-over draws nothing. What the outputs show is on their own pages.
 id: q.chat-turn-hand-the-review-state-a-memo-with-no-review
 blocks: [chat-turn.hand-the-review-state-to-the-agent.r.an-issues-list-or-a-memo-is-handed-its-review]
 ask: A memo on a document carries a redline card (R-8.3), but the memo job may be sent a document with no review yet. The issues list reviews the document first; the memo has no such rule. Does the memo job review the document against a playbook first, as the issues list does, or does it only use a redline already in the conversation? (Left open by the book review, finding r3.03.)
-options: [the memo job reviews the document against a playbook first, as the issues list does | the memo uses only a redline already in the conversation, and says when there is none]
+options: [the memo job reviews the document against a playbook first, as the issues list does | the memo uses only a redline already in the conversation, and says when there is none | the memo job asks which playbook to use when none is named and no redline is in the conversation, then reviews the document against it, then writes the memo]
 recommended: the memo job reviews the document against a playbook first, as the issues list does
 default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "asks which playbook to use, then reviews the document against it, then writes the memo with its redline card": Apoorva Ankit, 2026-12-03, a third option she gave herself, neither of the two the book offered. Carried by dec.2026-12-03.a-memo-asked-cold-asks-which-playbook-then-reviews
 ```

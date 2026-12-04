@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Resize artifact panel (the aria-label); it shows no words" on The canvas (the split line between the conversation and the canvas); "no words: the divider between the chat and the table" on The review table (ours: between the chat and the table; ← and → move it when it has focus).
 - **Where the code starts it:** `screen.canvas.resize`, `screen.review-table.divider`.
-- **Its own rules:** 7 (2 decided, 1 removed, 4 today).
+- **Its own rules:** 7 (3 decided, 1 removed, 3 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -37,10 +37,10 @@ width stays with the person
 - Status: today.
 - Example canvas.set-width.x.the-width-is-kept-when-the-drag-ends: Given Priya has playbook PB-1 beside conversation C1, on a 1600-pixel window, at the layout's own 70%. When Priya drags the line left and lets go with the pointer over the conversation. Then the line follows her pointer the whole way, with both sides redrawing as it moves; the width it ended at is kept, and PB-1 stays at it; read back: a canvas she opens in another conversation afterwards opens at that same width.
 
-#### canvas.set-width.r.neither-side-may-be-squeezed-away · Neither side can be dragged away: 380 pixels for the canvas, 360 for the conversation
-**When** the line is dragged past either limit, **the system shall** hold it at the limit rather than following the pointer, keeping the canvas at least 380 pixels wide and leaving the conversation at least 360 pixels, so a drag cannot hide either side.
-- Status: today.
-- Example canvas.set-width.x.neither-side-may-be-squeezed-away: Given Priya has a canvas open beside a conversation on a 1600-pixel window. When Priya drags the line as far right as the pointer will go, and then as far left. Then dragging right stops with the canvas 380 pixels wide, with the rest to the conversation; dragging left stops with 360 pixels left for the conversation, with the rest to the canvas; neither side is ever hidden by a drag, however far the pointer goes past the line.
+#### canvas.set-width.r.neither-side-may-be-squeezed-away · The split stays between 30/70 and 50/50: the canvas 50 to 70 per cent, the conversation 50 to 30
+**When** the line is dragged past either limit, **the system shall** hold it at the limit rather than following the pointer, keeping the canvas between 50 and 70 per cent of the space it shares with the conversation beside the rail, so the conversation keeps between 50 and 30 per cent and a drag cannot hide either side; **and while** the window is resized after a drag, **the system shall** hold the dragged width inside the same two limits.
+- Status: decided.
+- Example canvas.set-width.x.neither-side-may-be-squeezed-away: Given Priya has a canvas open beside a conversation on a 1600-pixel window. When Priya drags the line as far right as the pointer will go, and then as far left. Then dragging right stops with the canvas and the conversation 50 per cent each of the space beside the rail; dragging left stops with the canvas at 70 per cent and the conversation at 30; neither side is ever hidden by a drag, however far the pointer goes past the line; read back: when she then makes the window narrower, still wider than 1000 pixels, the split stays between 30/70 and 50/50.
 
 #### canvas.set-width.r.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen · The line cannot be dragged with nothing open, or while the canvas is full screen
 **While** nothing is open in the canvas, or the canvas is full screen, **the system shall** leave the line on the screen but take no pointer on it, so there is nothing to drag and no width is written.

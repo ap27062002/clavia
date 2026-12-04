@@ -45,11 +45,13 @@ uses: []
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.accept-all-and-reject-all-take-the-persons-own-edits-too
 questions: []
 examples: [canvas.x.a-redline-is-read-and-worked-through, canvas.settle-every-change.x.nine-changes-are-accepted-in-one-press]
 proofs: []
 sources:
+  - pm:answers.md "Accept all and Reject all touch Clavia's open changes and the person's own tracked edits"
+  - pm:answers.md "no: Reset review reopens Clavia's changes and keeps the person's own edits"
   - pm:request-2026-11-18-chat-prd.md "R-1.7 More menu: Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review."
 ```
 
@@ -93,7 +95,7 @@ None: the review is one person's work in one panel, and no one else is part way 
 | canvas.settle-every-change.k.time | time | n/a: nothing turns on a date or a timer |
 | canvas.settle-every-change.k.empty-input | empty-input | q.canvas-accept-all-also-takes-the-persons-own-edits |
 | canvas.settle-every-change.k.deleted-link | deleted-link | n/a: it reads no other stored thing; it acts on the changes of the document in the panel |
-| canvas.settle-every-change.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| canvas.settle-every-change.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | canvas.settle-every-change.k.changed-while-open | changed-while-open | q.canvas-what-a-reload-keeps |
 
 ## 7. Screen text that must match

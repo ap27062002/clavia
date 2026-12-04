@@ -164,10 +164,10 @@ of this book holds its id.
 | chat-thread.build-a-deal-review-pack.k.time | time | n/a: nothing in the job turns on a date or a timer. What it keeps of time is the moment it was built (canvas.r.a-derived-thing-says-when-it-was-built) |
 | chat-thread.build-a-deal-review-pack.k.empty-input | empty-input | canvas.open-an-output-from-its-card.x.no-card-for-a-doc-that-was-never-made |
 | chat-thread.build-a-deal-review-pack.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
-| chat-thread.build-a-deal-review-pack.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.build-a-deal-review-pack.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-thread.build-a-deal-review-pack.k.input-while-busy | input-while-busy | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.build-a-deal-review-pack.k.outside-value | outside-value | q.chat-thread-a-job-email-is-really-sent |
-| chat-thread.build-a-deal-review-pack.k.outside-must-not-hold | outside-must-not-hold | q.chat-thread-what-a-job-sends-out-must-not-hold |
+| chat-thread.build-a-deal-review-pack.k.outside-must-not-hold | outside-must-not-hold | n/a: settled by dec.2026-12-04.a-job-sends-out-the-words-it-drafted, which answered q.chat-thread-what-a-job-sends-out-must-not-hold: what this job hands to people outside the app is the words it drafted, as they stand, with no strip step before it goes |
 
 ## 7. Screen text that must match
 None: the words a person sees before Send are the pill's prompt, which kinds-chat-job.md lists, and

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Stage 3 of lead-loop: reconcile. Compares three copies of the same fact for every slice —
 the book's own slice ids (from the book's `slices.md`, once write-back has added one), the gap
-rows in `<work>/gaps/gaps.json`, and the Atlas tickets of one feature or module — and reports where
+rows in `<book>/data/gaps.json`, and the Atlas tickets of one feature or module — and reports where
 they disagree. It never picks a winner and never writes a file (same rule as other reconcile loops).
 
 Atlas is given as a small JSON file an agent fetched (`list_issues`), never read live by
 this script, so a run is fully testable offline.
 
-    python3 reconcile.py --work <work> (--feature <feat.x> | --module <name>) --atlas-issues issues.json \
-        [--book-slices <book>/generated/slices.md] [--book <book>] [--out drift.json]
+    python3 reconcile.py --book <book> (--feature <feat.x> | --module <name>) --atlas-issues issues.json \
+        [--book-slices <book>/generated/slices.md] [--out drift.json]
 
 Use the shape the tickets were filed in: `--feature` for `sync_atlas.py plan-feature`, the one command
 that files slice tickets. `--module` is only for old tickets an app filed by module, under a module
@@ -29,14 +29,16 @@ Prints one JSON report to stdout (and to --out, if given):
       "feature": "...",
       "missing_in_atlas":   [ticket slice ids that filing would make from the confirmed rows and
                               no Atlas issue matches -- load candidates; a slice whose rows are
-                              all dropped is never listed. Without --book, depth is not known, so
-                              every edge ticket counts as open, the same as filing without it],
+                              all dropped is never listed. Given no book (build_report's own
+                              book=None), depth is not known, so every edge ticket counts as
+                              open, the same as filing without it],
       "not_filed_yet":      [with --book: ticket slice ids with no Atlas issue that filing holds
                               back on purpose, each with why: "later" (edge, its feature still at
                               depth small) or "too big" (split it in the book first)],
       "needs_own_ticket":   [{"row", "slice", "atlas_key"}: an open row that opened on its slice
                               after its ticket reached Done, so that ticket did not fix it. Needs
-                              the ticket's `doneAt` and --work. With no `doneAt`, or when git
+                              the ticket's `doneAt` and git history of --book's data/gaps.json.
+                              With no `doneAt`, or when git
                               cannot show the row's history, it stays status_drift],
       "rows_with_no_slice": [gap row ids with no slice id: they belong to no slice, so they
                               are listed here and never counted as a slice in `rows`],
@@ -316,7 +318,9 @@ def holds_edge_rows_from_older_filing(rows, ticket_id, filed):
     return edge_id not in filed and bool(common.slice_rows(rows, edge_id, ("confirmed",)))
 
 
-def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None, feature=None, work=None):
+def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None, feature=None, history_book=None):
+    """`book` gives depth and ticket_text_drift; `history_book` is the book whose data/gaps.json git history
+    says when a row opened (needs_own_ticket). The command line passes its --book as both."""
     gaps_by_slice = common.rows_by_slice(gaps_all_rows)
     filing = tickets_to_file(gaps_all_rows, module, feature, book)
     to_file = [s["slice"] for s in filing["slices"]]
@@ -357,7 +361,7 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None, fe
     ticket_no_gap_row = []
     status_drift = []
     needs_own_ticket = []
-    history = common.RowHistory(work) if work else None
+    history = common.RowHistory(history_book) if history_book else None
 
     for sid in sorted(all_slice_ids):
         gap_rows = common.slice_rows(gaps_all_rows, sid, filed=atlas_by_slice)
@@ -379,7 +383,7 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None, fe
 
         rule = None
         if issues and g_status in ("open", "closed"):
-            done_at = common.done_time(issues[0]) if atlas_status == "done" and work else None
+            done_at = common.done_time(issues[0]) if atlas_status == "done" and history_book else None
             open_rows = [r for r in gap_rows if r.get("status") == "confirmed"]
             newer = [r for r in open_rows if done_at and history.against_done(r, done_at)[0] == common.NEWER]
             needs_own_ticket.extend({"row": r["id"], "slice": sid, "atlas_key": atlas_key} for r in newer)
@@ -433,27 +437,27 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None, fe
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--work", required=True)
     shape = ap.add_mutually_exclusive_group()
     shape.add_argument("--module", help="old tickets filed by module, before `sync_atlas.py plan` was removed")
     shape.add_argument("--feature", help="tickets filed by `sync_atlas.py plan-feature`")
     ap.add_argument("--atlas-issues", required=True)
     ap.add_argument("--book-slices")
-    ap.add_argument("--book", help="the book folder (`folders.book`) -- enables ticket_text_drift (#795): "
-                     "an issue's description is checked for cited ids now only in old_ids, and "
-                     "for a 'book's answer' option that no longer matches the live decision")
+    ap.add_argument("--book", required=True,
+                    help="the book folder (`folders.book`): its data/gaps.json holds the gap rows, and it enables "
+                         "ticket_text_drift (#795): an issue's description is checked for cited ids now only in "
+                         "old_ids, and for a 'book's answer' option that no longer matches the live decision")
     ap.add_argument("--check-report", help="a JSON file an agent made by running write-prd's "
                      "check.py separately -- enables blocking_check in the report (#799's "
                      "interim fix), naming the last commit to touch each failing page")
     ap.add_argument("--out")
     args = ap.parse_args()
 
-    gaps_all = common.all_gaps_rows(args.work)
+    gaps_all = common.all_gaps_rows(args.book)
     atlas_issues = common.read_json(args.atlas_issues)
     book_slices = book_slice_statuses(args.book_slices)
 
     report = build_report(args.module, gaps_all, atlas_issues, book_slices, book=args.book, feature=args.feature,
-                          work=args.work)
+                          history_book=args.book)
     if args.check_report:
         report["blocking_check"] = blocking_report(args.check_report, book=args.book)
     text = json.dumps(report, indent=2)

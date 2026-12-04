@@ -7,6 +7,8 @@ status: agreed
 
 # The Add-In card's Download saves the add-in file for this app, and anyone signed in may press it
 
+> **Replaced in part on 2026-12-02 by [dec.2026-12-02.get-app-installs-and-word-is-also-a-plugin](dec.2026-12-02.get-app-installs-and-word-is-also-a-plugin.md).**
+
 ## 1. Question
 What does the button on the Add-In card of Settings › Get App & Extension do, and who may press it?
 Until 2026-11-16 it read Install and did nothing. Who may act is a one-way door.

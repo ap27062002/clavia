@@ -1,14 +1,14 @@
 ---
 id: feat.playbooks-build
 kind: feature
-title: Build and change a playbook
+title: Playbook editor
 part: part-2-playbooks
 depth: full
 status: draft
 actors: [actor.lawyer, actor.legal-admin, actor.clavia]
 ---
 
-# Build and change a playbook
+# Playbook editor
 
 ## 1. Job
 When legal agrees how it negotiates a kind of contract, I want to write that down clause by clause, by hand or with Clavia, so I can give reviewers one place that says what we accept and what we do not.

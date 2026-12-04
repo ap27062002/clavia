@@ -1,0 +1,20 @@
+[
+  {
+    "id": "rule-differs:conv.template-drafting.r.after-apply-the-card-leaves-no-line.lb-2138",
+    "kind": "rule-differs",
+    "book_id": "conv.template-drafting.r.after-apply-the-card-folds",
+    "part": "conventions",
+    "target_says": "After Apply, the card leaves no line in the chat: When the blanks card is applied, the system shall post the person's message \"Placeholders: N applied, M kept as written\" and take the card away without leaving anything of it in the chat: no folded \"Applied N placeholders · M kept as written\" line, then or when the chat is opened again from History; the template it made opens beside the chat with its placeholders (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside).",
+    "code_does": "After Apply the placeholders card folds into a line Applied N placeholders · M kept as written that opens to the rows (Atlas LB-2138)",
+    "source": "fe:clavia/templates/chat/serverCards.ts \"export function appliedLine(groups: readonly BlanksGroup[]): string {\"",
+    "severity": "normal",
+    "slice": "slice.lb-2138-no-applied-line-after-apply",
+    "feature": "feat.template-upload.scope.blanks",
+    "level": "",
+    "status": "dropped",
+    "reason": "the book went back to the fold on 2026-12-04 (dec.2026-12-04.after-apply-the-blanks-card-folds-in-its-message, Vinay Khatri): the no-line rule this row measured the code against is gone. The open gap is now rule-differs:conv.template-drafting.r.after-apply-the-card-folds.applied-line-back",
+    "found_by": "build-loop LB-2138",
+    "hint": "",
+    "keep_near": ""
+  }
+]

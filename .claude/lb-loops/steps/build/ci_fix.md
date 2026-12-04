@@ -1,19 +1,19 @@
 # legal-brain-build-loop: ci_fix
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Make the draft PR's checks green. Commit on chore/loop-<runId from FACTS>. Never merge; the ci_push stage pushes.
 READ: the CI result above; the failing check logs.
 DO:
-1. Sandbox rules 7 and 8. Work on branch chore/loop-<runId from FACTS>.
+1. Do SETUP. Work on branch chore/loop-<runId from FACTS>.
 2. conflict true:
    a. Run `bash .claude/lb-loops/scripts/sync_main.sh .`.
       It takes main's copy of the book's generated files and the gap list, then rebuilds them (build.py, join.py).
    b. Exit 3 names real conflicts. Run `git merge origin/main`. Settle each conflict by reading both sides. Then run sync_main.sh again.
    c. Never hand-edit prd/generated, gaps.json or gaps.md.
 3. For each failed check:
-   a. `gh pr checks chore/loop-<runId from FACTS>`.
+   a. `gh pr checks chore/loop-<runId from FACTS> --repo unify-apps/legal-brain`.
    b. `gh run view <run id> --log-failed | tail -80`.
    c. Find the cause.
 4. Fix it within the ticket's scope. Build only from the book in prd/.

@@ -1,0 +1,163 @@
+{
+ "slice": "slice.legal-review-column-rename-edge",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-03T23:12:11Z",
+ "seeds": [
+  "legal-review-column.rename.r.a-taken-or-empty-name",
+  "legal-review-column.rename.r.renaming-renames-the-mention"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-column.rename.r.a-taken-or-empty-name",
+    "named by legal-review-column.rename.r.renaming-renames-the-mention"
+   ]
+  },
+  {
+   "id": "legal-review-column",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "thing of legal-review-column.rename.r.a-taken-or-empty-name",
+    "thing of legal-review-column.rename.r.renaming-renames-the-mention"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.r.a-name-already-in-the-table-is-refused",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "named by legal-review-column.rename.r.a-taken-or-empty-name"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.t.name-taken",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "named by legal-review-column.rename.r.a-taken-or-empty-name"
+   ]
+  },
+  {
+   "id": "legal-review-column.f.mentions",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "named by legal-review-column.rename.r.renaming-renames-the-mention"
+   ]
+  },
+  {
+   "id": "legal-review-column.f.name",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "named by legal-review-column.rename.r.a-taken-or-empty-name",
+    "named by legal-review-column.rename.r.renaming-renames-the-mention"
+   ]
+  },
+  {
+   "id": "legal-review-column.l.mentions",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "named by legal-review-column.rename.r.renaming-renames-the-mention"
+   ]
+  },
+  {
+   "id": "legal-review-column.rename",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/rename.md",
+   "why": [
+    "action of legal-review-column.rename.r.a-taken-or-empty-name",
+    "action of legal-review-column.rename.r.renaming-renames-the-mention"
+   ]
+  },
+  {
+   "id": "legal-review-column.rename.k.bad-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/rename.md",
+   "why": [
+    "names legal-review-column.rename.r.a-taken-or-empty-name"
+   ]
+  },
+  {
+   "id": "legal-review-column.rename.k.empty-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/rename.md",
+   "why": [
+    "names legal-review-column.rename.r.a-taken-or-empty-name"
+   ]
+  },
+  {
+   "id": "legal-review-column.rename.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/rename.md",
+   "why": [
+    "names legal-review-column.rename.r.renaming-renames-the-mention"
+   ]
+  },
+  {
+   "id": "legal-review-column.rename.r.a-taken-or-empty-name",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/rename.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-column.rename.r.renaming-renames-the-mention",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/rename.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-column.rename.x.nina-cannot-rename",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-column/rename.md",
+   "why": [
+    "named by legal-review-column.rename.r.renaming-renames-the-mention"
+   ]
+  },
+  {
+   "id": "legal-review-column.rename.x.renewal-date-becomes-end-date",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-column/rename.md",
+   "why": [
+    "named by legal-review-column.rename.r.a-taken-or-empty-name",
+    "named by legal-review-column.rename.r.renaming-renames-the-mention"
+   ]
+  },
+  {
+   "id": "legal-review-column.rename.x.two-governing-laws",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-column/rename.md",
+   "why": [
+    "named by legal-review-column.rename.r.a-taken-or-empty-name"
+   ]
+  },
+  {
+   "id": "legal-review-column.rename~legal-review-column.l.mentions",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/rename.md",
+   "why": [
+    "names legal-review-column.rename.r.renaming-renames-the-mention"
+   ]
+  },
+  {
+   "id": "legal-review-table.c.may-change-columns",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-column.rename.r.renaming-renames-the-mention"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

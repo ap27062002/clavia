@@ -9,7 +9,7 @@ done... an agent's word is never enough").
 Three of the nine points have a direct file test today: point 3 (every ripple-kind gap of the
 slice is fixed, not left open), point 7 (a one-way door has a decision naming a real person,
 never "agent"), and point 8 (every rule the slice touches has an agreed row in the book's
-proofs.md, read by review_done.slice_rows). The other six --
+data/proofs.json, read by review_done.slice_rows). The other six --
 who_may/started_from, every case has a rule, part-way coverage, history/privacy, what the
 screen shows, and check.py's own blocking count -- need either the action page's prose or a
 check.py run; this script names them as "needs a person to check" rather than assuming pass.
@@ -23,7 +23,9 @@ import sys
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
 import common  # noqa: E402
-import review_done  # noqa: E402  (the one reader of a slice's rows in the book's proofs.md)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "write-prd", "book", "scripts"))
+import data  # noqa: E402  (the one reader of <book>/data/gaps.json)
+import review_done  # noqa: E402  (the one reader of a slice's rows in the book's data/proofs.json)
 
 READS_PROSE = (
     "1, 2, 4, 5, 6: who_may/started_from, every case's rule, part-way rows, history/privacy, "
@@ -46,9 +48,9 @@ def decision_for_slice(book, slice_id):
 
 def cmd_run(args):
     gap_rows = common.fix_group_common.levels.slice_rows(
-        common.fix_group_common.gaps_rows(args.work, None), args.slice, ("confirmed", "fixed"))
+        data.load(args.book, "gaps"), args.slice, ("confirmed", "fixed"))
     if not gap_rows:
-        sys.exit(f"no confirmed or fixed gap rows for {args.slice} in {args.work}/gaps/gaps.json")
+        sys.exit(f"no confirmed or fixed gap rows for {args.slice} in {data.path(args.book, 'gaps')}")
 
     needs_pm = common.fix_group_common.slice_needs_pm(gap_rows)
     severity = common.fix_group_common.slice_severity(gap_rows)
@@ -84,7 +86,7 @@ def cmd_run(args):
     else:
         notes.append("3. no open ripple rows")
 
-    # Point 8: every rule the slice touches has an agreed row in the book's proofs.md (write-proofs).
+    # Point 8: every rule the slice touches has an agreed row in the book's data/proofs.json.
     found = review_done.slice_rows(args.book, os.path.join(args.work, "slices", args.slice))
     why_not = review_done.not_ready(found)
     if why_not:

@@ -16,13 +16,18 @@
 .pb-card .pb-bar-list.has-cols .pb-find.pb-list-find.is-open:focus-within { border-color: var(--line); outline: 0; }
 .pb-card .pb-bar-list.has-cols .pb-find.pb-list-find:not(.is-open) input { opacity: 0; pointer-events: none; }
 .mx-barbtn {
-  appearance: none; flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; cursor: pointer;
+  appearance: none; flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 1px 6px; cursor: pointer;
   border: 0; border-radius: 8px; background: none; color: var(--text-faint);
   transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
 }
 .mx-barbtn svg { width: 18px; height: 18px; display: block; }
 .mx-barbtn:hover, .mx-barbtn[aria-expanded="true"] { color: var(--text); background: #F1EEE9; }
 .mx-barbtn:active { background: #EAE6DF; }
+/* the toolbar's icon buttons take the prototype's own 1px 6px padding (LB-1781, Q2): the prototype's
+   Search templates and row ⋯ keep the browser's button padding, and its Group By and Columns are asked for
+   the same here. Each box is a fixed 28-32px square, so the padding only decides where the glyph sits. */
+.tl-list .pb-find.pb-list-find .pb-find-btn { padding: 1px 6px; }
+.tl-list .pb-row-more { padding: 1px 6px; }
 /* search, closed, is the same 32px button with the same 18px glyph and hover (20 Nov) */
 .pb-card .pb-bar-list.has-cols .pb-list-find .pb-find-btn { width: 32px; height: 32px; border-radius: 8px; color: var(--text-faint); transition: color var(--fast) var(--ease), background var(--fast) var(--ease); }
 .pb-card .pb-bar-list.has-cols .pb-list-find .pb-find-btn svg { width: 18px; height: 18px; }

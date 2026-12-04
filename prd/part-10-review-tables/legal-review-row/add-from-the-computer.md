@@ -126,8 +126,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "C4 Uploaded/SharePoint/Drive files stay in the table only; never added to the Repository."
 ```
 
-Where the table's own copy lives and when it is erased is q.legal-review-row-file-store
-(legal-review-row.keep.until-removed).
+The table's own copy lives in the app's file storage and is erased with the row or the table
+(dec.2026-12-03.a-review-tables-outside-files-are-its-own-copy; legal-review-row.keep.until-removed).
 
 #### legal-review-row.add-from-the-computer.r.upload-folder-opens-the-folder-chooser · Upload folder takes a folder from the computer
 **When** a person who may add documents picks Upload folder under Add files, **the system shall** open the computer's own folder chooser and take the picked folder's documents as one add, as Upload files takes files, and watch nothing for them (legal-review-watched-folder.r.hand-picked-files-uploads-computer-documents).

@@ -10,6 +10,8 @@ Exit 1 if any blocking count is above 0.
 The book is found from the folder path (<book>-work/slices/<slice-id>/) unless --book is given.
 """
 import argparse
+import glob
+import datetime
 import json
 import os
 import re
@@ -380,7 +382,7 @@ def check(S, test_tenant=None, backend=None, plan=False):
     for txt in proof_steps:
         named = [p for p in re.findall(r"proof\.[a-z0-9-]+", txt)]
         if not named or not all(p in S["proofs"] for p in named):
-            bad.append(f"[proof] step names no agreed proof row of the slice in <book>/proofs.md: {txt[:60]}")
+            bad.append(f"[proof] step names no agreed proof row of the slice in <book>/data/proofs.json: {txt[:60]}")
     add("L08", True, "undo: one step per released item and move, one for data written while live, then a proof", bad)
 
     # ---- L09 undo tested before ready
@@ -506,11 +508,17 @@ def check(S, test_tenant=None, backend=None, plan=False):
     if fm.get("status") == "ready" and fm.get("made_up") != "yes":
         if autos and not m:
             bad.append(f"{', '.join(autos)}: automation released, but backend_refreshed is not 'yes <time>'; "
-                       "run 'solution refresh' in the UnifyApps Headless folder (Step 9)")
+                       "pull them with dev-loop's sync_items.py --only (Step 9)")
         rel_at = [parse_at(x.get("at")) for x in runs if x.get("kind") == "release" and parse_at(x.get("at"))]
         if m and rel_at and parse_at(m.group(1)) < max(rel_at):
             bad.append(f"backend_refreshed {m.group(1)} is before the last release run; refresh again")
-        if m and backend:
+        def pulled(aid):
+            """True when <backend> holds an export of this automation written on or after the refresh day."""
+            files = glob.glob(os.path.join(backend, "entities", "WORKFLOW_DEFINITION", f"{aid}_*.json"))
+            return any(datetime.date.fromtimestamp(os.path.getmtime(f)).isoformat() >= m.group(1)[:10] for f in files)
+        if m and backend and autos and all(pulled(a) for a in autos):
+            pass    # sync_items.py --only wrote each released automation's export
+        elif m and backend:
             sp = os.path.join(backend, ".nebula", "sync.json")
             try:
                 sync = json.load(open(sp))

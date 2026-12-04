@@ -1,0 +1,291 @@
+{
+ "slice": "slice.legal-review-answer-unverify",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-04T01:16:16Z",
+ "seeds": [
+  "legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified",
+  "legal-review-answer.unverify.r.verification-removed-undo-history-removed-verification",
+  "legal-review-answer.unverify.r.undo-verifies-it-again",
+  "legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified",
+    "named by legal-review-answer.unverify.r.verification-removed-undo-history-removed-verification",
+    "named by legal-review-answer.unverify.r.undo-verifies-it-again",
+    "named by legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify"
+   ]
+  },
+  {
+   "id": "legal-review-answer",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "thing of legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified",
+    "thing of legal-review-answer.unverify.r.verification-removed-undo-history-removed-verification",
+    "thing of legal-review-answer.unverify.r.undo-verifies-it-again",
+    "thing of legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.c.is-in-the-queue",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.citations",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.flagged-by",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.needs-review",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified",
+    "named by legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.reasoning",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.review-state",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified",
+    "named by legal-review-answer.unverify.r.verification-removed-undo-history-removed-verification",
+    "named by legal-review-answer.unverify.r.undo-verifies-it-again"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.unreadable",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.value",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.verified-by",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified",
+    "named by legal-review-answer.unverify.r.undo-verifies-it-again"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.verified-on",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified",
+    "named by legal-review-answer.unverify.r.undo-verifies-it-again"
+   ]
+  },
+  {
+   "id": "legal-review-answer.r.an-answer-keeps-a-history-of-every-act",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.verification-removed-undo-history-removed-verification"
+   ]
+  },
+  {
+   "id": "legal-review-answer.r.what-an-undo-writes-in-history",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.undo-verifies-it-again"
+   ]
+  },
+  {
+   "id": "legal-review-answer.s.not-yet-verified",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified",
+    "named by legal-review-answer.unverify.r.verification-removed-undo-history-removed-verification",
+    "named by legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.s.verified",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified",
+    "named by legal-review-answer.unverify.r.undo-verifies-it-again"
+   ]
+  },
+  {
+   "id": "legal-review-answer.unverify",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-answer/unverify.md",
+   "why": [
+    "action of legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified",
+    "action of legal-review-answer.unverify.r.verification-removed-undo-history-removed-verification",
+    "action of legal-review-answer.unverify.r.undo-verifies-it-again",
+    "action of legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.unverify.k.time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/unverify.md",
+   "why": [
+    "names legal-review-answer.unverify.r.undo-verifies-it-again"
+   ]
+  },
+  {
+   "id": "legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/unverify.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/unverify.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-answer.unverify.r.undo-verifies-it-again",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/unverify.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-answer.unverify.r.verification-removed-undo-history-removed-verification",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/unverify.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-answer.unverify.t.click-to-unverify",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/unverify.md",
+   "why": [
+    "names legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified"
+   ]
+  },
+  {
+   "id": "legal-review-answer.unverify.t.history-removed-the-verification",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/unverify.md",
+   "why": [
+    "names legal-review-answer.unverify.r.verification-removed-undo-history-removed-verification"
+   ]
+  },
+  {
+   "id": "legal-review-answer.unverify.t.verification-removed",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/unverify.md",
+   "why": [
+    "names legal-review-answer.unverify.r.verification-removed-undo-history-removed-verification"
+   ]
+  },
+  {
+   "id": "legal-review-answer.unverify.x.matt-undoes-the-unverify",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-answer/unverify.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.undo-verifies-it-again"
+   ]
+  },
+  {
+   "id": "legal-review-answer.unverify.x.matt-unverifies-pylon",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-answer/unverify.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified",
+    "named by legal-review-answer.unverify.r.verification-removed-undo-history-removed-verification"
+   ]
+  },
+  {
+   "id": "legal-review-answer.unverify.x.the-mark-after-unverify",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-answer/unverify.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify"
+   ]
+  },
+  {
+   "id": "legal-review-table.c.may-review-the-row",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified"
+   ]
+  },
+  {
+   "id": "legal-review-table.r.messages-appear-as-in-intake",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.verification-removed-undo-history-removed-verification"
+   ]
+  },
+  {
+   "id": "legal-review-table.r.undo-stays-10-seconds",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-answer.unverify.r.undo-verifies-it-again"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "pm:request-2026-11-30-review-tables.md",
+   "why": [
+    "source of legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

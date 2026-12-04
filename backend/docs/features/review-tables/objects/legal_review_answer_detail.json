@@ -1,0 +1,517 @@
+{
+  "id": "legal_review_answer_detail",
+  "name": "Legal Review Answer Detail",
+  "version": 1,
+  "definition": {
+    "columnCounts": 15,
+    "createdTime": 1796289548706,
+    "deleted": false,
+    "description": "Card half of one review table answer (legal-review-answer): reasoning, citations, readings. Read only when a cell card opens. Key <rowId>:<columnId>.",
+    "id": "legal_review_answer_detail",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "answer_key",
+          "tableId",
+          "rowId",
+          "columnId",
+          "reasoning",
+          "citations",
+          "twoAnswers",
+          "waitingReading",
+          "claviasReading",
+          "rerunOutcome",
+          "rerunUndo",
+          "verifiedBy",
+          "verifiedOn",
+          "flaggedBy",
+          "updatedAt"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answer_key": {
+            "type": "string",
+            "title": "Answer key",
+            "help": "design: <rowId>:<columnId>, primary key",
+            "primaryKey": true,
+            "uniqueKey": true,
+            "nameField": true
+          },
+          "tableId": {
+            "type": "string",
+            "title": "Table",
+            "help": "design: legal_review_table id"
+          },
+          "rowId": {
+            "type": "string",
+            "title": "Row",
+            "help": "book: legal-review-answer.f.row"
+          },
+          "columnId": {
+            "type": "string",
+            "title": "Column",
+            "help": "book: legal-review-answer.f.column"
+          },
+          "reasoning": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Reasoning",
+            "help": "book: legal-review-answer.f.reasoning"
+          },
+          "citations": {
+            "type": "array",
+            "title": "Citations",
+            "help": "book: legal-review-answer.f.citations: [{number,clause,heading,page,quote}]",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "integer"
+                },
+                "clause": {
+                  "type": "string"
+                },
+                "heading": {
+                  "type": "string"
+                },
+                "page": {
+                  "type": "integer"
+                },
+                "quote": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "twoAnswers": {
+            "type": "array",
+            "title": "Two answers",
+            "help": "book: legal-review-answer.f.two-answers: [{value,clause,page}]",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "clause": {
+                  "type": "string"
+                },
+                "page": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "waitingReading": {
+            "type": "object",
+            "title": "Waiting reading",
+            "help": "book: legal-review-answer.f.waiting-reading {value,emptyKind,reasoning,citations}"
+          },
+          "claviasReading": {
+            "type": "object",
+            "title": "Clavia's reading",
+            "help": "book: legal-review-answer.f.clavias-reading {value,emptyKind,reasoning,citations}"
+          },
+          "rerunOutcome": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Re-run outcome",
+            "oneOf": [
+              {
+                "const": "same",
+                "title": "Same"
+              },
+              {
+                "const": "updated",
+                "title": "Updated"
+              },
+              {
+                "const": "different",
+                "title": "Different"
+              }
+            ],
+            "help": "book: legal-review-answer.f.rerun-outcome"
+          },
+          "rerunUndo": {
+            "type": "string",
+            "title": "Re-run undo",
+            "help": "book: legal-review-answer.reread.r.undo-puts-the-old-answer-back; the Undo token (legal_review_answer_event id) under Answer updated, cleared by any later write"
+          },
+          "verifiedBy": {
+            "type": "string",
+            "title": "Verified by",
+            "help": "book: legal-review-answer.f.verified-by (user id)"
+          },
+          "verifiedOn": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Verified on",
+            "help": "book: legal-review-answer.f.verified-on"
+          },
+          "flaggedBy": {
+            "type": "string",
+            "title": "Flagged by",
+            "help": "book: legal-review-answer.f.flagged-by (user id)"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated at",
+            "help": "design: last write"
+          }
+        },
+        "required": [
+          "answer_key",
+          "tableId",
+          "rowId",
+          "columnId"
+        ]
+      }
+    },
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1796289549739,
+    "lcName": "legal review answer detail",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.tableId",
+              "type": 1
+            },
+            {
+              "field": "properties.rowId",
+              "type": 1
+            }
+          ],
+          "name": "table_row",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.tableId",
+              "type": 1
+            },
+            {
+              "field": "properties.columnId",
+              "type": 1
+            }
+          ],
+          "name": "table_col",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "verifiedOn",
+        "updatedAt"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "answer_key",
+        "tableId",
+        "rowId",
+        "columnId",
+        "reasoning",
+        "citations",
+        "citations.clause",
+        "citations.number",
+        "citations.quote",
+        "citations.heading",
+        "citations.page",
+        "twoAnswers",
+        "twoAnswers.clause",
+        "twoAnswers.page",
+        "twoAnswers.value",
+        "waitingReading",
+        "claviasReading",
+        "rerunOutcome",
+        "rerunUndo",
+        "verifiedBy",
+        "verifiedOn",
+        "flaggedBy",
+        "updatedAt"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "answer_key",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "answer_key",
+      "referenceKeys": [],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "answer_key"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [
+        "answer_key"
+      ],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1796289549739,
+    "name": "Legal Review Answer Detail",
+    "ownerUserId": 19752,
+    "packaged": false,
+    "pluralName": "Legal Review Answer Details",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answer_key": {
+            "type": "string",
+            "title": "Answer key",
+            "help": "design: <rowId>:<columnId>, primary key",
+            "primaryKey": true,
+            "uniqueKey": true,
+            "nameField": true
+          },
+          "tableId": {
+            "type": "string",
+            "title": "Table",
+            "help": "design: legal_review_table id"
+          },
+          "rowId": {
+            "type": "string",
+            "title": "Row",
+            "help": "book: legal-review-answer.f.row"
+          },
+          "columnId": {
+            "type": "string",
+            "title": "Column",
+            "help": "book: legal-review-answer.f.column"
+          },
+          "reasoning": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Reasoning",
+            "help": "book: legal-review-answer.f.reasoning"
+          },
+          "citations": {
+            "type": "array",
+            "title": "Citations",
+            "help": "book: legal-review-answer.f.citations: [{number,clause,heading,page,quote}]",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "integer"
+                },
+                "clause": {
+                  "type": "string"
+                },
+                "heading": {
+                  "type": "string"
+                },
+                "page": {
+                  "type": "integer"
+                },
+                "quote": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "twoAnswers": {
+            "type": "array",
+            "title": "Two answers",
+            "help": "book: legal-review-answer.f.two-answers: [{value,clause,page}]",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "clause": {
+                  "type": "string"
+                },
+                "page": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "waitingReading": {
+            "type": "object",
+            "title": "Waiting reading",
+            "help": "book: legal-review-answer.f.waiting-reading {value,emptyKind,reasoning,citations}"
+          },
+          "claviasReading": {
+            "type": "object",
+            "title": "Clavia's reading",
+            "help": "book: legal-review-answer.f.clavias-reading {value,emptyKind,reasoning,citations}"
+          },
+          "rerunOutcome": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Re-run outcome",
+            "oneOf": [
+              {
+                "const": "same",
+                "title": "Same"
+              },
+              {
+                "const": "updated",
+                "title": "Updated"
+              },
+              {
+                "const": "different",
+                "title": "Different"
+              }
+            ],
+            "help": "book: legal-review-answer.f.rerun-outcome"
+          },
+          "rerunUndo": {
+            "type": "string",
+            "title": "Re-run undo",
+            "help": "book: legal-review-answer.reread.r.undo-puts-the-old-answer-back; the Undo token (legal_review_answer_event id) under Answer updated, cleared by any later write"
+          },
+          "verifiedBy": {
+            "type": "string",
+            "title": "Verified by",
+            "help": "book: legal-review-answer.f.verified-by (user id)"
+          },
+          "verifiedOn": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Verified on",
+            "help": "book: legal-review-answer.f.verified-on"
+          },
+          "flaggedBy": {
+            "type": "string",
+            "title": "Flagged by",
+            "help": "book: legal-review-answer.f.flagged-by (user id)"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated at",
+            "help": "design: last write"
+          }
+        },
+        "required": [
+          "answer_key",
+          "tableId",
+          "rowId",
+          "columnId"
+        ]
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "review-tables",
+      "UnifyApps Headless"
+    ],
+    "version": 1
+  },
+  "indexes": [
+    {
+      "name": "table_row",
+      "fields": [
+        {
+          "field": "tableId",
+          "direction": "asc"
+        },
+        {
+          "field": "rowId",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "table_col",
+      "fields": [
+        {
+          "field": "tableId",
+          "direction": "asc"
+        },
+        {
+          "field": "columnId",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    }
+  ],
+  "settings": {
+    "details": {
+      "name": "Legal Review Answer Detail",
+      "pluralName": "Legal Review Answer Details",
+      "description": "Card half of one review table answer (legal-review-answer): reasoning, citations, readings. Read only when a cell card opens. Key <rowId>:<columnId>.",
+      "tags": [
+        "legal",
+        "review-tables",
+        "UnifyApps Headless"
+      ]
+    },
+    "data": {
+      "store": "MONGO"
+    },
+    "logging": {
+      "auditable": false,
+      "captureActivity": false,
+      "captureReporting": false,
+      "supportsWebhook": false,
+      "supportsDistinctValues": false
+    },
+    "access": {
+      "external": false,
+      "skipPermissionsFilter": false
+    },
+    "versioning": {
+      "versioningEnabled": false,
+      "deployable": false
+    }
+  }
+}

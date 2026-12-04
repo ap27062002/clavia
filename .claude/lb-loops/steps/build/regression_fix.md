@@ -1,13 +1,13 @@
 # legal-brain-build-loop: regression_fix
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Fix what the change broke, without undoing the ticket's change.
 READ: the suite result ("failed" names the first failed check and its log tail); the broken screens; the code they hit and their prd/ rows.
 DO:
-1. Sandbox rules 7 and 8.
-2. Re-run only the failed suite check to see the error, in the background (sandbox rule 10):
+1. Do SETUP.
+2. Re-run only the failed suite check to see the error, in the background (LONG COMMAND):
    types = `tsc -b`, lint = `oxlint`, tests = `vitest run`, build = `vite build`.
 3. Fix the cause. Keep the ticket's change. Keep the diff small. Build only what the book says.
 4. Re-run that check until it passes.

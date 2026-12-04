@@ -1,0 +1,40 @@
+{
+ "slice": "slice.lb-1781-non-legal-status-view",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-02T06:38:57Z",
+ "seeds": [
+  "legal-template.r.the-status-view-counts",
+  "screen.templates-list.status-option",
+  "legal-template.r.the-status-view-counts",
+  "screen.templates-list.status-option"
+ ],
+ "rows": [
+  {
+   "id": "legal-template",
+   "kind": "thing",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "thing of legal-template.r.the-status-view-counts"
+   ]
+  },
+  {
+   "id": "legal-template.r.the-status-view-counts",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.templates-list.status-option",
+   "kind": "control",
+   "page": "screens/part-3-templates.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

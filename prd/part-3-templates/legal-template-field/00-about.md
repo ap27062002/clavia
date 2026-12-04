@@ -27,8 +27,8 @@ A field is not a record of its own today: it is one item of its template's field
 (legal-template.f.field-list), and each published version keeps its own copy of the list
 (legal-template-version.f.fields). People add, rename and delete one field by itself, which is why it
 has a page. Since 27 Nov an Editor's field change lands in the draft just as the owner's does
-(dec.2026-11-27.editors-edit-the-draft-directly); under Word mode no field control works on the
-template page, and where fields change then is legal-template-field.add.r.in-word-mode-a-field-comes-from-word-or-the-chat. A placeholder, one place a field is used, is part of the wording and has no page.
+(dec.2026-11-27.editors-edit-the-draft-directly); there is no Word mode since 2026-12-03 (dec.2026-12-03.templates-have-no-open-in-word), so the
+field controls always work for who may change the draft. A placeholder, one place a field is used, is part of the wording and has no page.
 Nothing of the new shape is built; the item today holds a key, a label and a `from`, which
 Intake's drafting still reads (legal-template-field.f.from).
 
@@ -464,7 +464,7 @@ proof: none
 ```
 
 #### legal-template-field.r.a-selected-field-lights-every-place · A selected field lights every place it is used
-**When** a person clicks a field's row in the Fields tab, **the system shall** select the field, light every place it is used, make the hint read "[Name] is used in N places" with "k of N" and ↑ ↓ to step through the places, and unselect it on × "Done (Esc)" or Escape.
+**When** a person clicks a field's row in the Fields tab, **the system shall** select the field, light every place it is used, show the strip above the wording, which is hidden while no field is selected (no typing hint since dec.2026-12-03.template-page-has-no-typing-hint), reading "[Name] is used in N places" with "k of N" and ↑ ↓ to step through the places, and unselect it on × "Done (Esc)" or Escape.
 
 ```rule
 id: legal-template-field.r.a-selected-field-lights-every-place
@@ -491,8 +491,8 @@ given:
   - [Customer] is used in 4 places
 when: Roger clicks Customer in Fields, presses ↓ twice, then Escape
 then:
-  - all four places light, the hint reads "[Customer] is used in 4 places" and "1 of 4", then "3 of 4"
-  - Escape unselects it and the hint goes back to its first words
+  - all four places light, the strip above the wording reads "[Customer] is used in 4 places" and "1 of 4", then "3 of 4"
+  - Escape unselects it and the strip above the wording hides again
 proof: none
 ```
 

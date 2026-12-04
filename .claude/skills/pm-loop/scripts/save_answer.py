@@ -4,8 +4,9 @@
     python3 save_answer.py --book <book> --pm <work>/pm --id q.<id> (--pick A | --own-words "...")
                            --who "<pm name>" --date <yyyy-mm-dd> [--skip q.a,q.b] [--show-next]
 
-Every answer becomes one row in `<pm>/answers.md`, write-prd step 4's own file:
-`| q.<id> | <who> | <date> | <answer> |`. A book question's and a slice question's alike (a slice
+Every answer becomes one row of `<book>/data/answers.json`, written through write-prd's data.py:
+`ans.<q id>`, with question, level, answer, by and date. An older answer to the same question keeps its
+words under `ans.<q id>.<n>`. A book question's and a slice question's alike (a slice
 question is a one-way door in a slice's `questions.md`). Nothing else is touched: no book page and no
 `questions.md`. So one question has one answer, in one place, even when two slices hold its id.
 The background run (`carry_in.py`) carries it in later. A later row for the same question wins.
@@ -28,7 +29,8 @@ sys.path.insert(0, HERE)
 import groups  # noqa: E402
 import next_questions  # noqa: E402
 import question_card  # noqa: E402
-import pm_questions  # noqa: E402
+import data  # noqa: E402  (write-prd)
+import levels  # noqa: E402  (write-prd)
 from parse import parse  # noqa: E402
 
 
@@ -65,19 +67,13 @@ def save(book, pm, qid, who, date, pick=None, own_words=None, B=None):
     if qid in running:
         raise Refused(f"{qid} is being carried in now; answer it again after that run")
     text = answer_text(q, pick, own_words)
-    os.makedirs(pm, exist_ok=True)
-    path = os.path.join(pm, "answers.md")
-    if not os.path.exists(path):
-        with open(path, "w") as f:
-            f.write(pm_questions.ANSWERS_START)
-    with open(path) as f:
-        body = f.read()
-    cells = [qid, who.strip(), date, text]
-    row = "| " + " | ".join(c.replace("|", "\\|").replace("\n", " ") for c in cells) + " |\n"
-    with open(path, "a") as f:
-        if body and not body.endswith("\n"):
-            f.write("\n")
-        f.write(row)
+    rid = f"ans.{qid}"
+    mine = [r for r in data.load(book, "answers") if r["question"] == qid]
+    old = next((r for r in mine if r["id"] == rid), None)
+    if old:
+        data.set_row(book, "answers", dict(old, id=f"{rid}.{len(mine)}"))
+    data.set_row(book, "answers", {"id": rid, "question": qid, "level": levels.question_level(q),
+                                   "answer": text, "by": who.strip(), "date": date})
     return text
 
 

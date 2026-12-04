@@ -14,22 +14,24 @@ default <work>/findings) and any --alias you pass (for example docs=<reference-d
 findings folder: findings:<file>.md, the way the finder card quotes it.
 """
 import argparse
+import json
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from common import (ANSWERS, CASES_HEADINGS, DOORS, FINDER_ROW_ID, HARD_HEADINGS, HARD_STATUSES, HP_ID,  # noqa: E402
-                    REQUIRED_FINDERS, ROW_KINDS, SECTION_OF, SRC, TODO, VERBS, all_touched, ids_in, md,
+                    REQUIRED_FINDERS, REACH_FILE, ROW_KINDS, SECTION_OF, SRC, TODO, VERBS, all_touched, ids_in, md,
                     norm, parse, personal_copied, read_cases, read_change, read_finder, read_hard_parts,
-                    read_prompts, required_rows, sections, shape, work_dir, door_hits, json_rows, load_inventory)
+                    read_prompts, required_rows, sections, shape, work_dir, door_hits, json_rows, load_inventory,
+                    risk_of, required_finders)
 sys.path.append(os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "check-today", "scripts"))
 import bugs  # noqa: E402  (check-today: the bug and feature gate)
 
 CHANGE_ANSWERS = {"part-way", "step-kind"}   # rows about people part way through
 REVIEW_FILE = "review-cases.md"              # the fresh case reviewer's file (Step 5)
 REVIEW_HEADER = ["id", "row id", "kind", "evidence", "blocking", "status"]
-REVIEW_LAST_ROUND = 3
+REVIEW_LAST_ROUND = 2   # at most 2 review rounds, and only on a slice with risk (common.risk_of)
 NOBODY_PARTWAY = re.compile(r"^\W*(\S+) is two-way: no one is part way through\b[,:;]?\s*(.+)$", re.M)
 # A reason that says someone is at the step now: the line above cannot hold for that row (#218)
 SOMEONE_INSIDE = re.compile(r"\b(?:already|still)\b[^.;]{0,40}\b(?:waiting|waits|inside|part way|at this step|"
@@ -333,7 +335,7 @@ def run(book, slice_dir, findings=None, extra_aliases=(), inventory=None, judge=
         bad.append(f"headings {H['headings']} are not {HARD_HEADINGS}")
     finder_rows = {}
     listed = {r["finder"].strip(): r for r in H["finders"]}
-    for f in REQUIRED_FINDERS:
+    for f in required_finders(slice_dir):
         if f not in listed:
             bad.append(f"finder '{f}' has no row")
     for f, r in listed.items():
@@ -454,8 +456,13 @@ def run(book, slice_dir, findings=None, extra_aliases=(), inventory=None, judge=
     add("H06", "every prompt names hard parts that exist, or says why it does not apply", bad)
 
     # ---------------------------------------------------------------- the fresh review (Step 5)
-    add("C14", "review-cases.md is done, checked every one-way row and the every-5th sample (at least one other "
-        "row), and leaves no blocking finding open", review_faults(slice_dir, rows, known_q, judge))
+    add("C14", "a slice with risk has review-cases.md done, checking every one-way row and the every-5th sample (at "
+        "least one other row), with no blocking finding open; a light slice needs no review",
+        review_faults(slice_dir, rows, known_q, judge) if risk_of(slice_dir, rows) else [])
+
+    # ---------------------------------------------------------------- the sibling question
+    add("C15", "every caller and sibling S1 found (reach.json) is answered by a hard part: does it still agree with "
+        "the change on the same stored value", sibling_faults(slice_dir, hard_p))
 
     # ---------------------------------------------------------------- reports
     add("R01", "rows for actions not in the table", [rid for rid in rows if rid.split("~")[0].split(".k.")[0]
@@ -490,6 +497,44 @@ def review_sample(rows, slice_dir=None):
         return one, [rid for rid in kept if rid in rows and rid not in one]
     others = [rid for rid in rows if rid not in one]
     return one, others[4::5] or others[:1]
+
+
+def names_caller(text, what):
+    """True when the text names a reach row's caller by its id or file: the path, the file name in any version
+    (send_4.json for send_3.json, since a sync bumps it), or the id alone written as code (`send`). A bare word
+    is not enough: 'the reminder may send twice' does not answer the caller send_3.json (review, 2 December)."""
+    base = os.path.basename(what)
+    stem = re.sub(r"_\d+\.json$", "", base)
+    edge = r"(?<![\w-]){}(?![\w-])"   # a file name may follow a folder (be:entities/.../send_4.json), not a word
+    pats = [edge.format(re.escape(what)), edge.format(re.escape(base)), f"`{re.escape(stem)}`"]
+    if stem != base:
+        pats.append(edge.format(re.escape(stem) + r"_\d+\.json"))
+    return any(re.search(p, text) for p in pats if p)
+
+
+def sibling_faults(slice_dir, hard_p):
+    """C15. S1's reach.json lists each caller and sibling of the change (reach rows of kind caller or pattern). Each
+    one is named in a hard part: kept when it must change too (it becomes a row, a proof or out of slice), dropped
+    with the reason it still agrees. In LB-1028 the sibling was listed at minute 50 and named a regression only at
+    minute 82, after the fix had gone live; this asks the question before the build. No reach.json, no check."""
+    p = os.path.join(slice_dir, REACH_FILE)
+    if not os.path.isfile(p):
+        return []
+    try:
+        with open(p, encoding="utf-8") as fh:
+            reach = json.load(fh)
+    except ValueError as e:
+        return [f"{REACH_FILE} is not JSON: {e}"]
+    rows = reach.get("reach", reach) if isinstance(reach, dict) else reach
+    want = [r for r in rows if isinstance(r, dict) and r.get("kind") in ("caller", "pattern")]
+    text = open(hard_p, encoding="utf-8").read() if os.path.isfile(hard_p) else ""
+    out = []
+    for r in want:
+        what = str(r.get("what", ""))
+        if not names_caller(text, what):
+            out.append(f"{r['kind']} {what}: no hard part names it; say whether it still agrees on the same stored "
+                       "value (kept if it must change, dropped with the reason if not)")
+    return out
 
 
 def review_faults(slice_dir, rows, known_q, judge=False):

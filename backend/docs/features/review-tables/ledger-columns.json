@@ -1,0 +1,363 @@
+[
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Add Columns",
+  "id": "6b113c63537a650a2371c837",
+  "version": 4,
+  "deployedVersion": 4,
+  "linkedToSolution": true,
+  "change": "2026-12-03 columns: '#n' mentions of the call's own columns (resolved to ids after create, loops refused); preview rows from previewRowIds (top level or on each column) else the first 5 by position; templatesUsed gets every column's fromTemplateId and templateIds",
+  "tests": [
+   {
+    "case": "owner adds 2 preview columns, B mentions #0, templateIds",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_owner"
+    },
+    "result": "success; B prompt @{<A id>}, mentionedColumns [A]; templatesUsed set",
+    "runId": "6b11a35d52d0f03f29899209"
+   },
+   {
+    "case": "View person",
+    "input": {
+     "testAs": "rttest_view"
+    },
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a37052d0f03f298998ab"
+   },
+   {
+    "case": "column mentions itself (#0 on column 0)",
+    "input": {
+     "testAs": "rttest_owner"
+    },
+    "result": "BAD_INPUT",
+    "runId": "6b11a37152d0f03f2989992a"
+   },
+   {
+    "case": "two columns mention each other",
+    "input": {
+     "testAs": "rttest_owner"
+    },
+    "result": "BAD_INPUT can not use itself",
+    "runId": "6b11a37352d0f03f29899a17"
+   },
+   {
+    "case": "edit person, previewRowIds top level",
+    "input": {
+     "testAs": "rttest_edit"
+    },
+    "result": "Reading Start called with kind preview and those 2 rows",
+    "runId": "6b11a37452d0f03f29899a83"
+   },
+   {
+    "case": "previewRowIds and fromTemplateId on the columns",
+    "input": {
+     "testAs": "rttest_owner"
+    },
+    "result": "preview rows from the columns; templatesUsed += fromTemplateId",
+    "runId": "6b11a55752d0f03f298a4b57"
+   }
+  ],
+  "note": "test runs: Reading Start refuses the builder account (NOT_ALLOWED, Legal only), so the reading itself is not started in a test run; its call input is checked instead"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Edit Column",
+  "id": "6b113cb3537a650a2371e25d",
+  "version": 3,
+  "deployedVersion": 4,
+  "linkedToSolution": true,
+  "change": "2026-12-03 columns: alsoVerified honoured (default true), from the top level or the patch; a preview column whose prompt/type/options change reads readRows again (kind preview-again); the reading is answered",
+  "tests": [
+   {
+    "case": "preview column prompt change with readRows",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_owner"
+    },
+    "result": "success; Reading Start preview-again on the 2 rows",
+    "runId": "6b11a37e52d0f03f29899c21"
+   },
+   {
+    "case": "View person",
+    "input": {
+     "testAs": "rttest_view"
+    },
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a38152d0f03f29899d0c"
+   },
+   {
+    "case": "blank prompt",
+    "input": {
+     "testAs": "rttest_owner"
+    },
+    "result": "BAD_INPUT",
+    "runId": "6b11a38252d0f03f29899d6b"
+   },
+   {
+    "case": "normal column, alsoVerified false (top level)",
+    "input": {
+     "testAs": "rttest_edit"
+    },
+    "result": "rerun-column with alsoVerified false",
+    "runId": "6b11a3f652d0f03f2989c2fa"
+   },
+   {
+    "case": "readRows inside patch",
+    "input": {
+     "testAs": "rttest_owner"
+    },
+    "result": "preview-again on the row",
+    "runId": "6b11a56e11d71a1b67c64184"
+   },
+   {
+    "case": "alsoVerified inside patch",
+    "input": {
+     "testAs": "rttest_edit"
+    },
+    "result": "rerun-column alsoVerified false",
+    "runId": "6b11a57452d0f03f298a5bed"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Run Preview",
+  "id": "6b11a3e711d71a1b67be9558",
+  "version": 0,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "linkRecord": "e_6b11a4f10b62907895782aca",
+  "tests": [
+   {
+    "case": "View person",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_view"
+    },
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a3ec52d0f03f2989ba58"
+   },
+   {
+    "case": "no columnIds",
+    "input": {
+     "testAs": "rttest_edit"
+    },
+    "result": "BAD_INPUT",
+    "runId": "6b11a3ee52d0f03f2989bb55"
+   },
+   {
+    "case": "edit person runs a preview column",
+    "input": {
+     "testAs": "rttest_edit"
+    },
+    "result": "success; preview false; Reading Start run-preview",
+    "runId": "6b11a3ef52d0f03f2989bdd4"
+   },
+   {
+    "case": "run again (two people at once)",
+    "input": {
+     "testAs": "rttest_edit"
+    },
+    "result": "NOT_FOUND no longer in preview",
+    "runId": "6b11a3f152d0f03f2989bef4"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Discard Preview",
+  "id": "6b11a40c11d71a1b67bf57cc",
+  "version": 0,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "linkRecord": "e_6b11a4f10b62907895782acd",
+  "tests": [
+   {
+    "case": "View person",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_view"
+    },
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a41252d0f03f2989de5a"
+   },
+   {
+    "case": "no columnIds",
+    "input": {
+     "testAs": "rttest_owner"
+    },
+    "result": "BAD_INPUT",
+    "runId": "6b11a41352d0f03f2989deb0"
+   },
+   {
+    "case": "owner discards 2 preview columns",
+    "input": {
+     "testAs": "rttest_owner"
+    },
+    "result": "success; both deleted:true; Purge called",
+    "runId": "6b11a41552d0f03f2989df12"
+   },
+   {
+    "case": "discard again",
+    "input": {
+     "testAs": "rttest_owner"
+    },
+    "result": "NOT_FOUND",
+    "runId": "6b11a41752d0f03f2989df4d"
+   },
+   {
+    "case": "clean-up of test columns D, E",
+    "input": {
+     "testAs": "rttest_owner"
+    },
+    "result": "success",
+    "runId": "6b11a57752d0f03f298a5c91"
+   }
+  ],
+  "note": "CONFLICT (a reading still running on the columns) not run on QA: test runs cannot start a reading"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Save Template",
+  "id": "6b11a44911d71a1b67c0902a",
+  "version": 0,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "linkRecord": "e_6b11a4f10b62907895782ad0",
+  "tests": [
+   {
+    "case": "View person",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_view"
+    },
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a44f11d71a1b67c0aa5f"
+   },
+   {
+    "case": "blank name",
+    "input": {
+     "testAs": "rttest_owner"
+    },
+    "result": "BAD_INPUT",
+    "runId": "6b11a45252d0f03f2989ec98"
+   },
+   {
+    "case": "owner (Legal Admin) saves, all Legal",
+    "input": {
+     "testAs": "rttest_owner",
+     "testAdmin": true
+    },
+    "result": "success; template with the table's columns, allLegal true",
+    "runId": "6b11a45352d0f03f2989ecb4"
+   },
+   {
+    "case": "same save again within 15 s",
+    "input": {
+     "testAs": "rttest_owner"
+    },
+    "result": "success; the same template id (one press makes one template)",
+    "runId": "6b11a45511d71a1b67c0c944"
+   },
+   {
+    "case": "take-back by someone else",
+    "input": {
+     "testAs": "rttest_edit",
+     "op": "take-back"
+    },
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a45a52d0f03f2989ed9f"
+   },
+   {
+    "case": "take-back by owner",
+    "input": {
+     "testAs": "rttest_owner",
+     "op": "take-back"
+    },
+    "result": "success; template deleted",
+    "runId": "6b11a45c52d0f03f2989edc4"
+   },
+   {
+    "case": "take-back again",
+    "input": {
+     "testAs": "rttest_owner",
+     "op": "take-back"
+    },
+    "result": "NOT_FOUND",
+    "runId": "6b11a45d52d0f03f2989ee0b"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Draft Columns",
+  "id": "6b11a49611d71a1b67c21928",
+  "version": 3,
+  "deployedVersion": 3,
+  "linkedToSolution": true,
+  "linkRecord": "e_6b11a4f10b62907895782ad3",
+  "tests": [
+   {
+    "case": "renewal terms, liabilty caps and who can audit us",
+    "input": {
+     "tableId": "e_6b113845592ad16c7bbb8744",
+     "testAs": "rttest_edit"
+    },
+    "result": "5 drafts: renewal trio (#0/#1), Liability cap, Audit rights",
+    "runId": "6b11a4a752d0f03f298a098a"
+   },
+   {
+    "case": "2 characters",
+    "input": {
+     "testAs": "rttest_edit"
+    },
+    "result": "BAD_INPUT",
+    "runId": "6b11a4b052d0f03f298a0cc9"
+   },
+   {
+    "case": "View person",
+    "input": {
+     "testAs": "rttest_view"
+    },
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a4b152d0f03f298a0ce0"
+   },
+   {
+    "case": "noise",
+    "input": {
+     "testAs": "rttest_edit"
+    },
+    "result": "success, no drafts",
+    "runId": "6b11a4b252d0f03f298a0d21"
+   },
+   {
+    "case": "8 topics",
+    "input": {
+     "testAs": "rttest_edit"
+    },
+    "result": "6 drafts, more true",
+    "runId": "6b11a4b652d0f03f298a0ff1"
+   },
+   {
+    "case": "table has Summary, End date, Notice: those are left out, the deadline names them",
+    "input": {
+     "testAs": "rttest_edit"
+    },
+    "result": "1 draft: Notice deadline = @End date minus @Notice",
+    "runId": "6b11a84852d0f03f29a138ba"
+   }
+  ],
+  "note": "QA model calls took 4-31 s in tests"
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Templates",
+  "id": "6b11a0c052d0f03f2988afaa",
+  "version": null,
+  "deployedVersion": null,
+  "linkedToSolution": true,
+  "tests": [],
+  "note": "made by the start slug; used as is for Add columns > From a template (listTemplates)"
+ }
+]

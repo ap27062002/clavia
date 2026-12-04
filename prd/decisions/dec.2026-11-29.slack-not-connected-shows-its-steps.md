@@ -7,6 +7,8 @@ status: agreed
 
 # A channel with no connection shows Not connected and its set-up steps, whatever its header switch
 
+> **Replaced on 2026-12-02 by [dec.2026-12-02.plugins-under-connections](dec.2026-12-02.plugins-under-connections.md).**
+
 ## 1. Question
 Atlas LB-1227 reported that opening Deployments with Slack not connected shows an empty panel: no
 state and no set-up steps, because the design's header switch is off and the panel drew nothing

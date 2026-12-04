@@ -4,7 +4,7 @@ kind: action
 thing: legal-template
 verb: domain
 title: Download the filled document from Use Template
-feature: feat.use-template.scope.open-in-word
+feature: feat.use-template.scope.download
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
 started_from: [screen.use-template.open-in-word]
 started_by: []
@@ -25,6 +25,8 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Since 2026-12-03** the button this page calls Open in Word is named **Download** (dec.2026-12-03.templates-have-no-open-in-word); what it does is unchanged. The page stays removed from Templates, as below.
+
 **Removed on 2026-11-27.** Use Template (section 12 of the request) is not this feature's: what turns a template into a document is the Intake part's, as it already stands, and this run adds no handling of its own. Hitansh Chandra, for the PM team: pm:request-2026-11-26-templates.md "Lets ignore section 12 of Part A, because that part specifically belongs to Intake part of the PRD". The page and its rules are kept for the record.
 
 What follows is the page as it stood before.

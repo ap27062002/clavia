@@ -1,0 +1,468 @@
+{
+  "id": "legal_review_column",
+  "name": "Legal Review Column",
+  "version": 0,
+  "definition": {
+    "columnCounts": 12,
+    "createdTime": 1796289548680,
+    "deleted": false,
+    "description": "One column (question) of a Clavia review table (legal-review-column).",
+    "id": "legal_review_column",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "tableId",
+          "name",
+          "prompt",
+          "answerType",
+          "options",
+          "position",
+          "preview",
+          "mentionedColumns",
+          "madeBy",
+          "fromTemplateId",
+          "deleted",
+          "updatedAt"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "type": "string",
+            "title": "Table",
+            "help": "book: legal-review-column.f.table (legal_review_table id)"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "help": "book: legal-review-column.f.name (unique in its table)",
+            "sortable": true,
+            "searchable": true,
+            "nameField": true
+          },
+          "prompt": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Prompt",
+            "help": "book: legal-review-column.f.prompt (with @mentions)"
+          },
+          "answerType": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Answer type",
+            "oneOf": [
+              {
+                "const": "free-text",
+                "title": "Free text"
+              },
+              {
+                "const": "pick-one",
+                "title": "Pick one"
+              },
+              {
+                "const": "pick-many",
+                "title": "Pick many"
+              },
+              {
+                "const": "yes-no",
+                "title": "Yes no"
+              },
+              {
+                "const": "date",
+                "title": "Date"
+              },
+              {
+                "const": "number",
+                "title": "Number"
+              },
+              {
+                "const": "currency",
+                "title": "Currency"
+              }
+            ],
+            "help": "book: legal-review-column.f.answer-type"
+          },
+          "options": {
+            "type": "array",
+            "title": "Options",
+            "help": "book: legal-review-column.f.options: [{key,label,colour}] in sort order",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "position": {
+            "type": "number",
+            "title": "Position",
+            "help": "book: legal-review-column.f.position (shared left-to-right order)",
+            "sortable": true
+          },
+          "preview": {
+            "type": "boolean",
+            "title": "Preview",
+            "help": "book: legal-review-column.f.preview"
+          },
+          "mentionedColumns": {
+            "type": "array",
+            "title": "Mentioned columns",
+            "help": "book: legal-review-column.f.mentions (column ids of the same table)",
+            "items": {
+              "type": "string"
+            }
+          },
+          "madeBy": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Made by",
+            "oneOf": [
+              {
+                "const": "person",
+                "title": "Person"
+              },
+              {
+                "const": "clavia",
+                "title": "Clavia"
+              }
+            ],
+            "help": "book: legal-review-column.f.made-by"
+          },
+          "fromTemplateId": {
+            "type": "string",
+            "title": "From template",
+            "help": "book: legal-review-column.f.from-template (legal_review_template id)"
+          },
+          "deleted": {
+            "type": "boolean",
+            "title": "Deleted",
+            "help": "design: true while a removed column waits out its 10 s Undo, then purged"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated at",
+            "help": "design: last write",
+            "sortable": true
+          }
+        },
+        "required": [
+          "tableId",
+          "name",
+          "prompt",
+          "answerType",
+          "position"
+        ]
+      }
+    },
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1796289549327,
+    "lcName": "legal review column",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.tableId",
+              "type": 1
+            },
+            {
+              "field": "properties.position",
+              "type": 1
+            }
+          ],
+          "name": "table_position",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "updatedAt"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "tableId",
+        "name",
+        "prompt",
+        "answerType",
+        "options",
+        "options.colour",
+        "options.label",
+        "options.key",
+        "position",
+        "preview",
+        "mentionedColumns",
+        "madeBy",
+        "fromTemplateId",
+        "deleted",
+        "updatedAt"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "name",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "",
+      "referenceKeys": [],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "name",
+        "name"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1796289549327,
+    "name": "Legal Review Column",
+    "ownerUserId": 19752,
+    "packaged": false,
+    "pluralName": "Legal Review Columns",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "type": "string",
+            "title": "Table",
+            "help": "book: legal-review-column.f.table (legal_review_table id)"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "help": "book: legal-review-column.f.name (unique in its table)",
+            "sortable": true,
+            "searchable": true,
+            "nameField": true
+          },
+          "prompt": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Prompt",
+            "help": "book: legal-review-column.f.prompt (with @mentions)"
+          },
+          "answerType": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Answer type",
+            "oneOf": [
+              {
+                "const": "free-text",
+                "title": "Free text"
+              },
+              {
+                "const": "pick-one",
+                "title": "Pick one"
+              },
+              {
+                "const": "pick-many",
+                "title": "Pick many"
+              },
+              {
+                "const": "yes-no",
+                "title": "Yes no"
+              },
+              {
+                "const": "date",
+                "title": "Date"
+              },
+              {
+                "const": "number",
+                "title": "Number"
+              },
+              {
+                "const": "currency",
+                "title": "Currency"
+              }
+            ],
+            "help": "book: legal-review-column.f.answer-type"
+          },
+          "options": {
+            "type": "array",
+            "title": "Options",
+            "help": "book: legal-review-column.f.options: [{key,label,colour}] in sort order",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "position": {
+            "type": "number",
+            "title": "Position",
+            "help": "book: legal-review-column.f.position (shared left-to-right order)",
+            "sortable": true
+          },
+          "preview": {
+            "type": "boolean",
+            "title": "Preview",
+            "help": "book: legal-review-column.f.preview"
+          },
+          "mentionedColumns": {
+            "type": "array",
+            "title": "Mentioned columns",
+            "help": "book: legal-review-column.f.mentions (column ids of the same table)",
+            "items": {
+              "type": "string"
+            }
+          },
+          "madeBy": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Made by",
+            "oneOf": [
+              {
+                "const": "person",
+                "title": "Person"
+              },
+              {
+                "const": "clavia",
+                "title": "Clavia"
+              }
+            ],
+            "help": "book: legal-review-column.f.made-by"
+          },
+          "fromTemplateId": {
+            "type": "string",
+            "title": "From template",
+            "help": "book: legal-review-column.f.from-template (legal_review_template id)"
+          },
+          "deleted": {
+            "type": "boolean",
+            "title": "Deleted",
+            "help": "design: true while a removed column waits out its 10 s Undo, then purged"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated at",
+            "help": "design: last write",
+            "sortable": true
+          }
+        },
+        "required": [
+          "tableId",
+          "name",
+          "prompt",
+          "answerType",
+          "position"
+        ]
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "review-tables",
+      "UnifyApps Headless"
+    ],
+    "version": 0
+  },
+  "indexes": [
+    {
+      "name": "table_position",
+      "fields": [
+        {
+          "field": "tableId",
+          "direction": "asc"
+        },
+        {
+          "field": "position",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    }
+  ],
+  "settings": {
+    "details": {
+      "name": "Legal Review Column",
+      "pluralName": "Legal Review Columns",
+      "description": "One column (question) of a Clavia review table (legal-review-column).",
+      "tags": [
+        "legal",
+        "review-tables",
+        "UnifyApps Headless"
+      ]
+    },
+    "data": {
+      "store": "MONGO"
+    },
+    "logging": {
+      "auditable": false,
+      "captureActivity": false,
+      "captureReporting": false,
+      "supportsWebhook": false,
+      "supportsDistinctValues": false
+    },
+    "access": {
+      "external": false,
+      "skipPermissionsFilter": false
+    },
+    "versioning": {
+      "versioningEnabled": false,
+      "deployable": false
+    }
+  }
+}

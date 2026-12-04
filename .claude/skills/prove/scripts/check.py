@@ -4,7 +4,7 @@ Run:  python3 check.py <book-dir> <slice-dir>
 
 Prints one line per check: <CHECK-ID> <block|report> <count> <first 5 failing ids>.
 Exit code 1 if any blocking count is above 0.
-It reads cases.md and chg.md in the slice folder, and the book's proofs page.
+It reads cases.md and chg.md in the slice folder, and the book's proof rows.
 It finds the slice's proofs again itself (common.slice_proofs); it never trusts what proof-results.md says about them.
 It reads the evidence files each result row names (paths inside the slice folder, or links).
 """
@@ -133,14 +133,14 @@ def run(book, slice_dir):
     add("P08", "the agent that ran the proofs built nothing in this slice", bad)
 
     # P09 ids that exist
-    known = set(read_book_rows(os.path.join(book, "proofs.md")))
+    known = set(read_book_rows(book))
     bad = [r["proof"] for r in R["results"] if r["proof"].strip() not in known]
     bad += [f"{b.get('_file')} proof {b.get('proof', '')}" for pid, b in ev_all if b.get("proof", "").strip() != pid]
     for r in R["results"]:
         for i in split_list(r["rule"]):
             if shape(i) == "rule" and i not in B["defs"] and i not in added:
                 bad.append(f"{r['proof']} {i}")
-    add("P09", "every proof id is a row of the book's proofs page, every rule id is in the book or chg.md; evidence names its own proof", bad)
+    add("P09", "every proof id is a row of the book's proof rows, every rule id is in the book or chg.md; evidence names its own proof", bad)
 
     # P10 evidence kind fits its tool
     bad = []

@@ -7,6 +7,8 @@ status: agreed
 
 # The daily digest and the assignment message also go by email, and each person picks Slack and Teams or email for each
 
+> **Replaced on 2026-12-02 by [dec.2026-12-02.one-notification-switch-per-plugin-kind](dec.2026-12-02.one-notification-switch-per-plugin-kind.md).**
+
 ## 1. Question
 When the daily digest and the assignment message also go by email, who gets which channel?
 

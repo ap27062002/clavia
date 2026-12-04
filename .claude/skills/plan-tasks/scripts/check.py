@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks tasks.md of one slice against its rows, its proofs (the agreed rows of <book>/proofs.md), read limits and size.
+"""Checks tasks.md of one slice against its rows, its proofs (the agreed rows of <book>/data/proofs.json), read limits and size.
 
     python3 <plugin>/skills/plan-tasks/scripts/check.py <book-dir> <slice-dir> [--final] [--full] [--inventory <path>]
 
@@ -23,7 +23,7 @@ from common import (AGENT_OF_KIND, BACKEND_PARTS, BACKEND_SETUP_WORDS, BACKEND_T
                     names_of_kind, names_saved_file, names_writer, writers_of,
                     load_json, md, number, parse, quote_found, range_of, read, read_limits, read_tasks,
                     proof_stops, rows_to_cover, rule_limits, shape, size_from, size_value, source_aliases,
-                    ANSWER_COUNT, FIGURE, OVERHEAD, OWN_TIME, READING_ID, readings)
+                    ANSWER_COUNT, FIGURE, OVERHEAD, OWN_TIME, READING_ID, readings, read_cases, size_check_reasons)
 # P04 checks the test agent rule from the book row's cells itself. It never calls test_agents,
 # the code that picks the agent (LINE.md, lesson 9: a check never calls the code it checks).
 
@@ -156,7 +156,7 @@ def run(book, slice_dir, final=False, inventory=None):
                 bad.append(f"{t['id']}: row {rid} is not a row of this slice")
         for pid in named_proofs[t["id"]]:
             if pid not in proofs:
-                bad.append(f"{t['id']}: proof {pid} is not an agreed row of <book>/proofs.md for this slice")
+                bad.append(f"{t['id']}: proof {pid} is not an agreed row of <book>/data/proofs.json for this slice")
     add("P03", True, "every task names at least one row or proof of this slice, and nothing else", bad)
 
     # P04 layer, side, entity kind and agent
@@ -509,13 +509,17 @@ def run(book, slice_dir, final=False, inventory=None):
     # P20 every rule to cover has an agreed proof row in the book (the one test store). A rule that waits on an
     # open question has no row yet: R04 reports it, and it blocks nothing.
     bad, waiting = proof_stops(B, R["slice_proofs"], size_value(T, "feature") or "its feature")
-    add("P20", True, "every rule to cover has an agreed proof row in <book>/proofs.md", bad)
+    add("P20", True, "every rule to cover has an agreed proof row in <book>/data/proofs.json", bad)
 
-    # P15 fresh size check
+    # P15 fresh size check, only when the plan needs one (size_check_reasons)
     bad = []
     rp = os.path.join(slice_dir, "tasks-review.md")
-    if not os.path.exists(rp):
-        bad.append("tasks-review.md is missing")
+    cp = os.path.join(slice_dir, "cases.md")
+    need = size_check_reasons(slice_dir, T, read_cases(cp)["rows"] if os.path.exists(cp) else None)
+    if not need and not os.path.exists(rp):
+        pass
+    elif not os.path.exists(rp):
+        bad.append(f"tasks-review.md is missing; this plan needs a fresh size check: {need[0]}")
     else:
         rv = md.front_matter(read(rp))
         if rv.get("verdict") != "pass":

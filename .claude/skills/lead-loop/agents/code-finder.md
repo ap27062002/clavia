@@ -59,7 +59,7 @@ disagree, a run that cannot recover when it stops half way.
 - `route: code-quality` for job repeated-code.
 - `route: gap` rows go into the gap list, so they follow its rules (scan-gaps' `common.py`):
   `kind` is one of scan-gaps' `KINDS`, and `severity` is one of its `SEVERITIES`:
-  `one-way-door`, `money`, `privacy`, `law`, `part-way`, `normal`, most severe first.
+  `one-way-door`, `law`, `privacy`, `part-way`, `normal`, most severe first (a money gap is `one-way-door`).
   A `one-way-door` gap also needs `"reason": "cannot undo: <what is sent or lost for good>"`.
   The script refuses a gap row that breaks one of these, with the check's id.
 - `source` quotes words with no double quote in them. A quote with one is cut to its longest

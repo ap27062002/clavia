@@ -35,9 +35,8 @@ style (legal-template-field.r.every-bracket-style-makes-a-field).
 Clavia and the blanks card add fields too. A field made by typing has a name and no example
 (legal-template-field.r.a-field-is-a-name-and-an-example-only). The owner, Legal Admins and Editors add
 fields straight into the draft, an Editor as the owner does (dec.2026-11-27.editors-edit-the-draft-directly).
-In Word mode the wording in Clavia is read only, so nobody types a field there: a name typed in brackets
-in Word makes the field when it syncs, or Clavia adds one on an ask in the chat
-(legal-template-field.add.r.in-word-mode-a-field-comes-from-word-or-the-chat). Nothing of it is built
+There is no Word mode since 2026-12-03 (dec.2026-12-03.templates-have-no-open-in-word): a field is typed in Clavia's editor or asked of
+Clavia in the chat. Nothing of it is built
 (`ours: no-code-yet`).
 
 ## 2. Rules
@@ -63,8 +62,7 @@ sources:
 
 The server refuses an add from anyone else (legal-template.r.the-server-checks-every-action). The
 request had an Editor's field kept as a suggestion (pm:request-2026-11-26-templates.md "Suggestions to fields and details are suggestions too");
-that ended on 27 Nov (dec.2026-11-27.editors-edit-the-draft-directly). Where the field can be typed at
-all is the edit mode's: in Word mode, only in Word (legal-template-field.add.r.in-word-mode-a-field-comes-from-word-or-the-chat).
+that ended on 27 Nov (dec.2026-11-27.editors-edit-the-draft-directly).
 
 #### legal-template-field.add.r.a-closing-bracket-makes-the-placeholder · The closing bracket makes the placeholder, and the field when it is new
 **When** the owner, a Legal Admin or an Editor types a name between brackets in the wording, in any of the design's bracket styles, **the system shall** turn it into a placeholder as the closing bracket is typed, shown in the template's style, make the field of that name when the template has none, list it in Fields, write the Activity line "added a field" for a new one, and move Last updated.
@@ -163,8 +161,7 @@ sources:
 
 What Clavia replies when it adds one is legal-template.start-editing-with-chat's; what the blanks card offers is
 conv.template-drafting.r.a-blanks-card-row. An Editor's ask adds the field to the draft and saves a
-version, as anyone's ask does (legal-template-version.r.each-clavia-change-saves-a-version), in either
-edit mode (legal-template.edit-with-chat-land-the-change.r.works-in-both-edit-modes).
+version, as anyone's ask does (legal-template-version.r.each-clavia-change-saves-a-version).
 
 #### legal-template-field.add.r.an-editors-field-goes-into-the-draft · A field an Editor types goes into the draft
 **When** an Editor types a name in brackets, or picks Create in the field list, **the system shall** make the placeholder, and the field when it is new, straight in the draft, as the owner's typing does (legal-template-field.add.r.a-closing-bracket-makes-the-placeholder), list it in Fields at once, write the Activity line "added a field" for a new one, and make no suggestion of it.
@@ -185,12 +182,10 @@ sources:
 ```
 
 The request made a field an Editor types a suggestion (pm:request-2026-11-26-templates.md "Suggestions to fields and details are suggestions too");
-that ended on 27 Nov (dec.2026-11-27.editors-edit-the-draft-directly). A placeholder typed in Word
-while Word's own tracked changes are on comes back inside a tracked change, which waits as a wording
-suggestion (legal-template-suggestion.r.only-wording-is-suggested).
+that ended on 27 Nov (dec.2026-11-27.editors-edit-the-draft-directly).
 
-#### legal-template-field.add.r.in-word-mode-a-field-comes-from-word-or-the-chat · In Word mode a field is made in Word or by asking Clavia, never from Clavia's wording or field list
-**While** the edit mode is Word (legal-template.c.wording-is-edited-in-word), **the system shall** take no typing in the wording in Clavia, open no field list and offer no "Create “<words>”", for everyone, the owner and Legal Admins too, and refuse on the server a field add sent from the page; in Word itself the owner, a Legal Admin or an Editor adds a field by bracketing its name, which becomes the placeholder, and the field when it is new, once the change reaches the draft (legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word), and a field asked of Clavia in the chat is added to the draft and reaches a file open in Word at once (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word).
+#### legal-template-field.add.r.in-word-mode-a-field-comes-from-word-or-the-chat · (removed) In Word mode a field is made in Word or by asking Clavia, never from Clavia's wording or field list
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: there is no Word mode; a field is typed in Clavia or asked of Clavia (legal-template-field.add.r.a-closing-bracket-makes-the-placeholder). As it was: **While** the edit mode is Word (legal-template.c.wording-is-edited-in-word), **the system shall** take no typing in the wording in Clavia, open no field list and offer no "Create “<words>”", for everyone, the owner and Legal Admins too, and refuse on the server a field add sent from the page; in Word itself the owner, a Legal Admin or an Editor adds a field by bracketing its name, which becomes the placeholder, and the field when it is new, once the change reaches the draft (legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word), and a field asked of Clavia in the chat is added to the draft and reaches a file open in Word at once (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word).
 
 ```rule
 id: legal-template-field.add.r.in-word-mode-a-field-comes-from-word-or-the-chat
@@ -199,8 +194,8 @@ uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode
 cases: [locked, server-check]
 states: [legal-template.s.draft, legal-template.s.published, legal-template.s.open-in-word]
 level: edge
-status: decided
-decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template-field.add.x.matt-types-a-field-in-word]
 sources:
@@ -209,8 +204,7 @@ sources:
   - pm:request-2026-11-26-templates.md "Brackets in Word, plus Clavia (Recommended)"
 ```
 
-This is the field's part of legal-template.r.in-word-mode-the-content-is-read-only-in-clavia. In
-Clavia mode everything above works in Clavia's own editor (legal-template.r.in-clavia-mode-a-docx-editor-with-words-main-features).
+Everything above works in Clavia's own editor (legal-template.r.in-clavia-mode-a-docx-editor-with-words-main-features).
 
 #### legal-template-field.add.r.empty-brackets-and-two-at-once · Empty brackets, and one name typed by two people at once
 **When** brackets are closed with nothing or only spaces between them, **the system shall** leave them as typed and make no field; when two people make a field of the same name at once, the template gets one field of that name.
@@ -297,7 +291,7 @@ rules: [legal-template-field.add.r.an-editors-field-goes-into-the-draft, legal-t
 case: who-may
 states: [legal-template.s.draft]
 given:
-  - the company edits templates in Clavia; Matt Rivera is an Editor of "DPA (EU)", which has no field Hosting region; Lena is its Commenter
+  - Matt Rivera is an Editor of "DPA (EU)", which has no field Hosting region; Lena is its Commenter
 when: Matt types "[Hosting region]" in clause 7, and Lena types "[Region]" in clause 2
 then:
   - Matt's placeholder is made as he types the closing bracket, with no suggestion mark, and his Activity's top line reads "You added a field" Hosting region
@@ -353,8 +347,7 @@ proof: none
 None: a new field is an item of its template's own list and no other record holds a link to it yet.
 
 ## 5. People part way through
-None: adding a field reaches no wait state. A person with the file open in Word gets the field from
-their own typing or from Clavia's live sync (legal-template-field.add.r.in-word-mode-a-field-comes-from-word-or-the-chat).
+None: adding a field reaches no wait state, and nobody has a template open in Word (dec.2026-12-03.templates-have-no-open-in-word).
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -378,8 +371,8 @@ their own typing or from Clavia's live sync (legal-template-field.add.r.in-word-
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-template-field.add.t.create-row | screen.template-page.field-list-create | Create “<words>” | makes a field of those words and its placeholder at the cursor, for the owner, a Legal Admin or an Editor alike; not offered in Word mode | legal-template-field.add.r.the-field-list-opens-on-a-bracket | n/a: no code yet |
-| legal-template-field.add.t.hint | screen.template-page.hint | Type [Field name] anywhere to add a placeholder. | typing a name in any of the design's bracket styles makes the placeholder and the field | legal-template-field.add.r.a-closing-bracket-makes-the-placeholder | n/a: no code yet |
+| legal-template-field.add.t.create-row | screen.template-page.field-list-create | Create “<words>” | makes a field of those words and its placeholder at the cursor, for the owner, a Legal Admin or an Editor alike | legal-template-field.add.r.the-field-list-opens-on-a-bracket | n/a: no code yet |
+| legal-template-field.add.t.hint | screen.template-page.hint | Type [Field name] anywhere to add a placeholder. | removed on 2026-12-03 (dec.2026-12-03.template-page-has-no-typing-hint): never shown; typing a name in any of the design's bracket styles still makes the placeholder and the field | legal-template-field.add.r.a-closing-bracket-makes-the-placeholder | n/a: no code yet |
 
 ## 8. Open questions
 

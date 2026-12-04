@@ -10,7 +10,10 @@ status: draft
      The "Not written" table is the one home for things and actions the code has and the book leaves out.
      The build copies it into generated/coverage.md. Each reason starts with "not-written: ".
      Code the app has and nothing calls is no scope choice: write "not-written: no caller: <why>". Report R41 lists
-     each one every run, as code to wire up or take out. -->
+     each one every run, as code to wire up or take out.
+     A feature is an area of the app a person would name: a menu item or a big part of one. Its name is the
+     word the screen shows, at most 5 words, no sentence, no date or ticket (K112). A job or one request is a
+     scope row of the feature it belongs to. This page holds no history: who asked and when go in CHANGES.md. -->
 
 # Features
 

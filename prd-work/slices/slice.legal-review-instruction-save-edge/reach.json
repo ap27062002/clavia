@@ -1,0 +1,183 @@
+{
+ "slice": "slice.legal-review-instruction-save-edge",
+ "rules": [
+  "legal-review-instruction.save.r.a-rule-it-cannot-follow",
+  "legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+  "legal-review-instruction.save.t.cant-save-that",
+  "legal-review-instruction.save.t.not-allowed",
+  "legal-review-instruction.save.k.bad-input",
+  "legal-review-instruction.save.k.server-check",
+  "legal-review-instruction.save.k.who-may",
+  "legal-review-instruction.save.x.lena-asks-for-an-instruction",
+  "legal-review-instruction.save.x.verify-them-yourself",
+  "legal-review-instruction.r.what-an-instruction-can-change",
+  "legal-review-table.c.may-change-columns",
+  "legal-review-table.r.the-server-checks-every-action",
+  "conv.review-table-chat.r.clavia-never-verifies-unverifies-flags-removes",
+  "conv.review-table-chat.r.someone-asks-something-role-doesnt-allow"
+ ],
+ "reach": [
+  {
+   "kind": "row",
+   "what": "conv.review-table-chat.r.clavia-never-verifies-unverifies-flags-removes",
+   "why": "named by legal-review-instruction.save.r.a-rule-it-cannot-follow; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "conv.review-table-chat.r.someone-asks-something-role-doesnt-allow",
+   "why": "named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "dec.2026-10-27.pm-is-the-reference",
+   "why": "named by legal-review-instruction.save.r.a-rule-it-cannot-follow; named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-answer.verify",
+   "why": "named by legal-review-instruction.save.r.a-rule-it-cannot-follow",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction",
+   "why": "thing of legal-review-instruction.save.r.a-rule-it-cannot-follow; thing of legal-review-instruction.save.r.owner-edit-and-legal-admin-only; thing of legal-review-instruction.save.t.cant-save-that; thing of legal-review-instruction.save.t.not-allowed; thing of legal-review-instruction.save.k.bad-input; thing of legal-review-instruction.save.k.server-check; thing of legal-review-instruction.save.k.who-may; thing of legal-review-instruction.save.x.lena-asks-for-an-instruction; thing of legal-review-instruction.save.x.verify-them-yourself; thing of legal-review-instruction.r.what-an-instruction-can-change",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.change.k.server-check",
+   "why": "names legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.change.k.who-may",
+   "why": "names legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.change.r.change-by-number-or-by-words",
+   "why": "named by legal-review-instruction.save.x.lena-asks-for-an-instruction",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.r.what-an-instruction-can-change",
+   "why": "named by legal-review-instruction.save.r.a-rule-it-cannot-follow; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.remove.k.server-check",
+   "why": "names legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.remove.k.who-may",
+   "why": "names legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.remove.r.answers-already-in-the-table-dont-change",
+   "why": "named by legal-review-instruction.save.x.lena-asks-for-an-instruction",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.save",
+   "why": "action of legal-review-instruction.save.r.a-rule-it-cannot-follow; action of legal-review-instruction.save.r.owner-edit-and-legal-admin-only; action of legal-review-instruction.save.t.cant-save-that; action of legal-review-instruction.save.t.not-allowed; action of legal-review-instruction.save.k.bad-input; action of legal-review-instruction.save.k.server-check; action of legal-review-instruction.save.k.who-may; action of legal-review-instruction.save.x.lena-asks-for-an-instruction; action of legal-review-instruction.save.x.verify-them-yourself",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.save.k.bad-input",
+   "why": "names legal-review-instruction.save.r.a-rule-it-cannot-follow; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.save.k.server-check",
+   "why": "names legal-review-instruction.save.r.owner-edit-and-legal-admin-only; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.save.k.who-may",
+   "why": "names legal-review-instruction.save.r.owner-edit-and-legal-admin-only; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.save.r.a-rule-it-cannot-follow",
+   "why": "seed; named by legal-review-instruction.save.x.verify-them-yourself",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+   "why": "seed; named by legal-review-instruction.save.x.lena-asks-for-an-instruction",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.save.t.cant-save-that",
+   "why": "named by legal-review-instruction.save.r.a-rule-it-cannot-follow; names legal-review-instruction.save.r.a-rule-it-cannot-follow; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.save.t.not-allowed",
+   "why": "named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only; names legal-review-instruction.save.r.owner-edit-and-legal-admin-only; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.save.x.lena-asks-for-an-instruction",
+   "why": "named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.save.x.matt-saves-the-cap-rule",
+   "why": "named by legal-review-instruction.save.r.a-rule-it-cannot-follow; named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-instruction.save.x.verify-them-yourself",
+   "why": "named by legal-review-instruction.save.r.a-rule-it-cannot-follow; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table",
+   "why": "thing of legal-review-table.c.may-change-columns; thing of legal-review-table.r.the-server-checks-every-action",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.c.may-change-columns",
+   "why": "named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.r.the-server-checks-every-action",
+   "why": "named by legal-review-instruction.save.r.owner-edit-and-legal-admin-only; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-table.share",
+   "why": "named by legal-review-instruction.save.r.a-rule-it-cannot-follow",
+   "from": "book"
+  }
+ ]
+}

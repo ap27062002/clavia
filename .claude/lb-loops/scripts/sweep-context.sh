@@ -13,7 +13,7 @@ mkdir -p "$C"
 EX="$(git -C "$R" rev-parse --git-path info/exclude 2>/dev/null || echo .git/info/exclude)"
 mkdir -p "$(dirname "$EX")"; grep -qxF '.loop/' "$EX" 2>/dev/null || echo '.loop/' >> "$EX"
 GH=false
-if command -v gh >/dev/null 2>&1 && gh pr list --state open --limit 200 --json number,title,headRefName,updatedAt \
+if command -v gh >/dev/null 2>&1 && gh pr list --repo unify-apps/legal-brain --state open --limit 200 --json number,title,headRefName,updatedAt \
      --jq '.[] | "#\(.number)\t\(.headRefName)\t\(.updatedAt[:10])\t\(.title)"' > "$C/open-prs.tsv" 2>"$C/gh.log"; then
   GH=true
 else

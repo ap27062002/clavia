@@ -4,7 +4,7 @@ kind: thing
 title: Review table template
 part: part-10-review-tables
 features: [feat.review-table-templates]
-stored_as: planned, one row per review-table template (q.legal-review-table-store)
+stored_as: planned, legal_review_template, one row per review-table template (dec.2026-12-03.review-tables-are-stored-as-their-own-objects)
 parent: none
 held_by: []
 runs: no

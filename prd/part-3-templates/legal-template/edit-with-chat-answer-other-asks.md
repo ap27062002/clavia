@@ -32,7 +32,7 @@ Since chg.2026-11-29.split-edit-with-chat, the asks that change a detail, bundle
 ### What Clavia does with each kind of ask
 
 #### legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail · Change Type, Language, Jurisdiction or Placeholder Style
-**When** the person asks to change the Type, Language, Jurisdiction or Placeholder Style, **the system shall** set it as Details does, by starting legal-template.set-detail or legal-template.set-placeholder-style, and reply "Type set to DPA." and the like (legal-template.edit-with-chat-answer-other-asks.t.detail-set); **when** the new Language is not the language the wording is in, it shall first ask, on a needed question card (kind.template-card.translate-or-only-the-label), "The wording is in English. Translate it into German, make it bilingual, or only change the label?" (legal-template.edit-with-chat-answer-other-asks.t.translate-or-label): Translate and make it bilingual go on as legal-template.start-reworking-with-chat.r.ask-translate-or-bilingual, and only the label sets Language alone.
+**When** the person asks to change the Type, Language, Jurisdiction or Placeholder Style, **the system shall** set it as Details does, by starting legal-template.set-detail or legal-template.set-placeholder-style, and reply "Type set to Data Processing Agreement." and the like, a type by its full name as Details shows it (legal-template.edit-with-chat-answer-other-asks.t.detail-set); **when** the new Language is not the language the wording is in, it shall first ask, on a needed question card (kind.template-card.translate-or-only-the-label), "The wording is in English. Translate it into German, make it bilingual, or only change the label?" (legal-template.edit-with-chat-answer-other-asks.t.translate-or-label): Translate and make it bilingual go on as legal-template.start-reworking-with-chat.r.ask-translate-or-bilingual, and only the label sets Language alone.
 
 ```rule
 id: legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail
@@ -48,6 +48,7 @@ sources:
   - pm:request-2026-11-26-templates.md "Sets it, as in Details"
   - pm:request-2026-11-26-templates.md "Language: setting it to another language than the wording is in asks first:"
   - pm:request-2026-11-26-templates.md "The wording is in English. Translate it into German, make it bilingual, or only change the label?"
+  - pm:answers.md "long for both"
 ```
 
 #### legal-template.edit-with-chat-answer-other-asks.r.ask-several-changes · Several changes in one message
@@ -240,9 +241,9 @@ given:
   - "Customer MSA" is worded in English, type MSA
 when: Grace types "set the type to DPA", then "set the language to German"
 then:
-  - the first reply reads "Type set to DPA."
+  - the first reply reads "Type set to Data Processing Agreement."
   - the second asks "The wording is in English. Translate it into German, make it bilingual, or only change the label?"; she picks only the label
-  - read back: Details after a reload show Type DPA and Language German, and the wording is still English
+  - read back: Details after a reload show Type Data Processing Agreement and Language German, and the wording is still English
 proof: none
 ```
 
@@ -355,7 +356,7 @@ None: it is a part of the run its starter, legal-template.start-editing-with-cha
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-template.edit-with-chat-answer-other-asks.t.detail-set | screen.bot-turn | Type set to DPA. | the detail is set as in Details, and Details shows it | legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail | yes |
+| legal-template.edit-with-chat-answer-other-asks.t.detail-set | screen.bot-turn | Type set to Data Processing Agreement. | the detail is set as in Details, and Details shows it | legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail | yes |
 | legal-template.edit-with-chat-answer-other-asks.t.translate-or-label | screen.question-card | The wording is in English. Translate it into German, make it bilingual, or only change the label? | asked before Language is set to a language the wording is not in; only the label changes Language alone | legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail | yes |
 | legal-template.edit-with-chat-answer-other-asks.t.which-section | screen.question-card | Which section do you mean? | up to four likely sections by name and Something else; nothing changes until it is answered | legal-template.edit-with-chat-answer-other-asks.r.ask-unclear-which-clause-or-field | yes |
 | legal-template.edit-with-chat-answer-other-asks.t.put-back | screen.bot-turn | Put back <section> as it was. | the section reads as before Clavia's last change | legal-template.edit-with-chat-answer-other-asks.r.ask-undo | yes |

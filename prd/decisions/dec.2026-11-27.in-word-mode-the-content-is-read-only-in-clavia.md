@@ -7,6 +7,8 @@ status: agreed
 
 # In Word mode a template's content is read only in Clavia; content changes are made in Word or by asking Clavia in the chat
 
+**Superseded on 2026-12-03** by dec.2026-12-03.templates-have-no-open-in-word: Templates have no Open in Word, no Word mode and no Word file in SharePoint, so what this decided no longer applies. This decision is left standing so that a reader knows what the book said before.
+
 ## 1. Question
 While templates are edited in Word, what still works in Clavia? The earlier answer kept every control but typing (accept or reject a suggestion, Restore this version, field and placeholder controls, the placeholder style) working in Clavia, synced live into Word.
 

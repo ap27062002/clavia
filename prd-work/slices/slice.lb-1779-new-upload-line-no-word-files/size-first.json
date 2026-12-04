@@ -1,0 +1,18 @@
+{
+ "build items": 1,
+ "data moves": 0,
+ "layers": 1,
+ "rows to cover": 1,
+ "rows that need no build": 0,
+ "rows to build": 1,
+ "proofs": 0,
+ "feature": "feat.templates-list",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-3-templates",
+ "rows per task at most": 3,
+ "range": [
+  1,
+  1
+ ]
+}

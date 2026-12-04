@@ -1,0 +1,163 @@
+{
+ "slice": "slice.legal-review-reading-read-the-rest-edge",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-04T01:12:14Z",
+ "seeds": [
+  "legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice",
+  "legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice",
+    "named by legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since"
+   ]
+  },
+  {
+   "id": "legal-review-reading",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-reading/00-about.md",
+   "why": [
+    "thing of legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice",
+    "thing of legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since"
+   ]
+  },
+  {
+   "id": "legal-review-reading.f.columns",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-reading/00-about.md",
+   "why": [
+    "named by legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since"
+   ]
+  },
+  {
+   "id": "legal-review-reading.f.rows",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-reading/00-about.md",
+   "why": [
+    "named by legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice",
+    "named by legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since"
+   ]
+  },
+  {
+   "id": "legal-review-reading.f.state",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-reading/00-about.md",
+   "why": [
+    "named by legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice"
+   ]
+  },
+  {
+   "id": "legal-review-reading.f.total",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-reading/00-about.md",
+   "why": [
+    "named by legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since"
+   ]
+  },
+  {
+   "id": "legal-review-reading.read-the-rest",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-reading/read-the-rest.md",
+   "why": [
+    "action of legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice",
+    "action of legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since"
+   ]
+  },
+  {
+   "id": "legal-review-reading.read-the-rest.k.deleted-link",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-reading/read-the-rest.md",
+   "why": [
+    "names legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since"
+   ]
+  },
+  {
+   "id": "legal-review-reading.read-the-rest.k.empty-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-reading/read-the-rest.md",
+   "why": [
+    "names legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since"
+   ]
+  },
+  {
+   "id": "legal-review-reading.read-the-rest.k.lost-answer",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-reading/read-the-rest.md",
+   "why": [
+    "names legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice"
+   ]
+  },
+  {
+   "id": "legal-review-reading.read-the-rest.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-reading/read-the-rest.md",
+   "why": [
+    "names legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice"
+   ]
+  },
+  {
+   "id": "legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-reading/read-the-rest.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-reading/read-the-rest.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-reading.read-the-rest.x.grace-and-matt-both-press",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-reading/read-the-rest.md",
+   "why": [
+    "named by legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice"
+   ]
+  },
+  {
+   "id": "legal-review-reading.read-the-rest.x.two-rows-removed-meanwhile",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-reading/read-the-rest.md",
+   "why": [
+    "named by legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since"
+   ]
+  },
+  {
+   "id": "legal-review-reading.s.done",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-reading/00-about.md",
+   "why": [
+    "named by legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice"
+   ]
+  },
+  {
+   "id": "legal-review-reading.s.running",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-reading/00-about.md",
+   "why": [
+    "named by legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice",
+    "named by legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since"
+   ]
+  },
+  {
+   "id": "legal-review-reading.s.stopped",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-reading/00-about.md",
+   "why": [
+    "named by legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

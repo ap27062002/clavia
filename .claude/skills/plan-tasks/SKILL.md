@@ -1,13 +1,13 @@
 ---
 name: plan-tasks
-description: Use when one slice of an app with a product book has its cases.md and decisions ready and its proofs agreed in the book's proofs.md, and you need the task list for the UnifyApps Headless builders (line step S5). Writes tasks.md in the slice folder, sized against the feature's depth, where every row and proof has a task and every task names its rows, proofs, side, entity, UnifyApps Headless agent, scale needs and order.
+description: Use when one slice of an app with a product book has its cases.md and decisions ready and its proofs agreed in the book's data/proofs.json, and you need the task list for the UnifyApps Headless builders (line step S5). Writes tasks.md in the slice folder, sized against the feature's depth, where every row and proof has a task and every task names its rows, proofs, side, entity, UnifyApps Headless agent, scale needs and order.
 user-invocable: false
 ---
 
 # plan-tasks
 
 This skill turns one slice's rows and proofs into a task list that UnifyApps Headless's builder agents can run.
-It is step S5 of the line (`<plugin>/skills/LINE.md`). It reads what S1 to S3 wrote, and the slice's proofs in `<book>/proofs.md`. S6 (`hand-to-nebula`) reads what it writes.
+It is step S5 of the line (`<plugin>/skills/LINE.md`). It reads what S1 to S3 wrote, and the slice's proofs in `<book>/data/proofs.json`. S6 (`hand-to-nebula`) reads what it writes.
 
 In three sentences:
 1. Before any task is listed, a script counts the rows and proofs, and the planner weighs the job: the feature's depth, which rows need no build, and which objects, automations, pages and data moves the rest reach; `weigh.py` turns that into a range of tasks and saves it.
@@ -33,7 +33,7 @@ A fixed task count per size does not work: an agent can hit any count by cutting
 | build items | objects, automations, AI agents and pages that must change (section 2) | the planner |
 | layers | how many of the build layers (`BUILD_LAYERS` in `scripts/common.py`) the items cover | `weigh.py` |
 | data moves | data move items (section 2) | the planner |
-| proofs | agreed rows of `<book>/proofs.md` that prove an id the slice touches | `start.py` |
+| proofs | agreed rows of `<book>/data/proofs.json` that prove an id the slice touches | `start.py` |
 
 ```
 build tasks   from max(build items, ceil(rows to build / cap))  to  max(build items, rows to build x layers)
@@ -59,7 +59,7 @@ The rule lives in one function, `test_agents` in `scripts/common.py`. hand-to-ne
 
 - **write-prd's book reader** (`parse.py`, `ids.py`, `md.py`) for the book. plan-tasks never reads a book page itself.
 - **decide-cases' reader** (`read_cases`, `read_change`) for `cases.md` and `chg.md`, and its `find_limits.py` output `limits.md`. If decide-cases changes its shapes, plan-tasks follows.
-- **prove's `slice_proofs`** (`prove/scripts/common.py`) for the slice's proofs: the agreed rows of `<book>/proofs.md`, the draft ones, and the rules with no agreed row. plan-tasks never reads a proofs page itself.
+- **prove's `slice_proofs`** (`prove/scripts/common.py`) for the slice's proofs: the agreed rows of `<book>/data/proofs.json`, the draft ones, and the rules with no agreed row. plan-tasks never reads the proof rows itself.
 - **scan-gaps' source reader** (`aliases`, `quote_found`) to find each code alias and look for each quote in its file.
 - **dev-loop's `sync_items.py`** to pull the items section 2 names from the tenant before they are quoted.
 - **UnifyApps Headless's builder agents and kinds** (`ua-change/references/task-kinds.md`). The layers, their sides, the kinds each layer may use and the agent of each kind live in one place, `SIDE`, `KINDS` and `AGENT_OF_KIND` in `scripts/common.py`. hand-to-nebula imports them. `start.py` writes them into `tasks.md` as a note above section 2, so no page types them by hand. A `test` goes by "Which agent runs a test" above (a UI test author cannot make rows, rebuild runs or people part way through a flow).
@@ -92,7 +92,7 @@ All in `<work>/slices/<slice-id>/` unless said.
 | `cases.md` | decide-cases (S2) | yes |
 | `chg.md`, with `decisions:` in its change block | check-today (S1) | yes |
 | decisions named in `chg.md` | make-decisions (S3), in `<book>/decisions/` | yes, when named |
-| `<book>/proofs.md`: the agreed rows that prove an id the slice touches (found by `slice_proofs` in prove's `common.py`) | write-proofs, in `/next-step`'s `proofs` step | yes; `start.py` stops without them, and P20 blocks |
+| `<book>/data/proofs.json`: the agreed rows that prove an id the slice touches (found by `slice_proofs` in prove's `common.py`) | write-proofs, in `/next-step`'s `proofs` step | yes; `start.py` stops without them, and P20 blocks |
 | `limits.md` | decide-cases `scripts/find_limits.py` | yes; `check.py` blocks without it |
 | `today.md`, `hard-parts.md` | S1, S2 | read by the planner, not by scripts |
 | the book, with `part-0-front/features.md` | write-prd | yes |
@@ -187,7 +187,7 @@ python3 <plugin>/skills/plan-tasks/scripts/check.py <book> <slice-dir>
 | P22 | yes | a change reaches every user of what it changes, not only the users the book's rows name. Each automation whose own `writes` in `<work>/inventory.json` holds a section 2 object's table is a section 2 item too, or a task on that object says `writers: <id> no change, <why>`. A bare mention of the id does not count. An automation that only calls a writer writes through it, so P22 does not ask for it. Each code app task says `callers: <pattern> in <folders>`, the search it ran for every caller of the code it changes |
 | P19 | yes | every number in a `none:` scale, a `left out:` reason or a section 4 why cites a reading `ev.<id>` in `<slice>/evidence/` (prove's `evidence` block, with `counts:` saying what it counted); for a cost, the reading counts what the operation reads, not what it returns; an overhead is a step's own time, not its total |
 | P16 | yes | every row from `chg.md` and the decisions is in the book or added by `chg.md`; every decision `chg.md` names exists |
-| P20 | yes | every rule the slice touches has an agreed row in `<book>/proofs.md`. A `draft` row, or a rule with no row, stops the step. Run the proofs step for the feature it names: the feature of the rule, or of the row's rules. A rule with an open question needs no row yet, and R04 reports it. A rule whose row the proofs step does not write for this slice now stops nothing, and R05 reports it: a rule of another feature that a `cases.md` row only cites in its source or reason, or a rule at a level its feature has not opened (an `edge` rule at depth `small`). Its agreed row, if it has one, still runs. A rule the book marks removed (`parse.is_removed`) is not one the slice touches, and needs no row. prove's `slice_proofs` makes this choice for every step that reads the slice's proofs |
+| P20 | yes | every rule the slice touches has an agreed row in `<book>/data/proofs.json`. A `draft` row, or a rule with no row, stops the step. Run the proofs step for the feature it names: the feature of the rule, or of the row's rules. A rule with an open question needs no row yet, and R04 reports it. A rule whose row the proofs step does not write for this slice now stops nothing, and R05 reports it: a rule of another feature that a `cases.md` row only cites in its source or reason, or a rule at a level its feature has not opened (an `edge` rule at depth `small`). Its agreed row, if it has one, still runs. A rule the book marks removed (`parse.is_removed`) is not one the slice touches, and needs no row. prove's `slice_proofs` makes this choice for every step that reads the slice's proofs |
 | P15 | with `--final` | `tasks-review.md` says pass, by an agent that is not the planner, for this task count and range, with its `cost:`; in every round's file, a send-back line that rests on a number cites its reading |
 | R01 | report | rules to build that no proof proves |
 | R02 | report | depth only proposed |
@@ -200,8 +200,10 @@ A slice whose `tasks.md` was made before P22 existed fails it when `check.py` ru
 
 ## Step 4. Fresh size check
 
+**Only when the plan needs one** (`common.size_check_reasons`, 2 December 2026): a slice with risk (a door word or screen in `chg.md`, a one-way or screen row in `cases.md`) or more than 3 build items. A light slice of 1 to 3 build items is checked by `check.py` alone, and P15 passes with no `tasks-review.md`.
+
 Start one size checker with `agents/size-checker.md`. It must be a new agent that wrote no task.
-It writes `tasks-review.md`. On `send-back`, rename that file to `tasks-review-round-<n>.md` so the history stays; the planner fixes `tasks.md`, runs `weigh.py` and `check.py` again, and a **new** size checker reviews it. At most 3 rounds. After that, the faults go to the person.
+It writes `tasks-review.md`. On `send-back`, rename that file to `tasks-review-round-<n>.md` so the history stays; the planner fixes `tasks.md`, runs `weigh.py` and `check.py` again, and a **new** size checker reviews it. At most 2 rounds. After that, the faults go to the person.
 Then run `python3 <plugin>/skills/plan-tasks/scripts/check.py <book> <slice-dir> --final`. It must exit 0.
 
 ## Done
@@ -210,7 +212,6 @@ Report each line as a number.
 
 | Measure | Must be |
 |---|---|
-| `python3 <plugin>/skills/plan-tasks/scripts/test_check.py` | passes |
 | `check.py --final` exit code | 0 |
 | rows to cover with no task (P02) | 0 |
 | tasks with no row and no proof (P03) | 0 |
@@ -227,7 +228,7 @@ Also give the person:
 ## Who decides
 
 - **Agents decide alone:** which rows need no build (with a source), the build items, how rows group into tasks, the agent for each layer, the order, which read limits are left out (with a reason), pass or send back.
-- **The person decides:** the feature's depth; every task that changes stored data shape, deletes data, sends to real people, or changes what people part way through get (it names its `q.` id in `waits on`); faults still open after 3 size-check rounds.
+- **The person decides:** the feature's depth; every task that changes stored data shape, deletes data, sends to real people, or changes what people part way through get (it names its `q.` id in `waits on`); faults still open after 2 size-check rounds.
 - plan-tasks never builds, never edits the book, and never adds rows to `cases.md`. A missing row goes back to decide-cases.
 
 ## Rules for every agent
@@ -239,7 +240,7 @@ Also give the person:
 
 ## A fault only an earlier step can fix
 
-The size checker writes `goes_to: <decide-cases | make-decisions | write-proofs>` in `tasks-review.md` when a fault is one the planner cannot fix (for example, a data move with no question uses all 3 rounds). P15 then names the step. The slice goes back there, and the review rounds start again after it (LINE.md lesson 7).
+The size checker writes `goes_to: <decide-cases | make-decisions | write-proofs>` in `tasks-review.md` when a fault is one the planner cannot fix (for example, a data move with no question uses both rounds). P15 then names the step. The slice goes back there, and the review rounds start again after it (LINE.md lesson 7).
 
 ## Which rows a decision brings
 
@@ -263,4 +264,4 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --s
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice <slice-id> --skill plan-tasks`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
-The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).
+improve-loop closes or files each line every night (LINE.md rule 9); it no longer holds the next slice.

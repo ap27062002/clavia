@@ -16,17 +16,18 @@ Its definition is `loop.json` next to this file.
 | stage | steps |
 |---|---|
 | setup | `setup` runs `.claude/lb-loops/scripts/sandbox-setup.sh`: bun installs `app/` from `app/bun.lock`, headless Chromium, and a first start of the Vite dev server. It stops the run when `.loop/setup.json` is not green |
-| build | `decide` (solvable, needs PM, needs backend, already fixed, duplicate; short path or full line) → `build` → `checks` |
-| verify on the dev server | `verify` → `verify_fix` + `verify_again` when it failed |
-| regression | `regression_plan` (screens the diff could break) → `regression` (tsc -b, oxlint, full vitest, vite build) → `regression_browser` → `regression_fix` |
-| review | `review` (severity per finding) → `review_fix` → `final_checks` → `final_verify` |
+| build | `decide_facts` (script: earlier PRs and open PRs with their files) → `decide` (solvable, needs PM, needs backend, already fixed, duplicate; short path or full line) → `build_slice` (slice files and book change, by `references/recipes/`) → `design` (prototype markup and CSS written down, accepted differences, before any code) → `design_gate` (`scripts/gate.py design`) → `build` (code and look check) → `build_push` (saves the work on `chore/loop-<runId>-wip`, so a stopped run keeps it) |
+| verify on the dev server | `verify` → `verify_gate` (`scripts/gate.py verify`: every check has a source and a screenshot, every "in" ask has a check, pass agrees with the checks) → `verify_fix` + `verify_again` → `again_gate` when it failed. Later steps read the gate's pass, never the agent's alone |
+| review | `diff_context` → `review` (one read of the diff: findings by severity, and the regression areas it could break) |
+| regression | `regression` (book check, tsc -b, oxlint, full vitest, vite build; the one test run) → `regression_browser` (reuses verify's sign-in and dev server) → `regression_fix` → `review_fix` → `final_checks` (only when a fix changed code after `regression`) → `final_verify` |
 | PR | only when every gate is green: `pr_candidate` → `pr_branch` → `pr_text` (with the proof) → `create_pr` (draft) |
+| ticket | `ticket_note` (always runs: comment, links, status, and the run report; QA sign-in down → Dev Blocked) → `ticket_comment` → `ticket_link` → `ticket_status` |
 | CI | `ci_wait` (`ci-wait.sh`, polls the PR's checks each minute, up to 30 min) → `ci_fix` when checks fail or the PR conflicts with main → `ci_push` (same branch) → `ci_wait_again`. Never merges |
 
 ## Dev server
 
 A dev server does not live from one loop step to the next, so there is no dev server stage.
-- Each browser step runs `bash .loop/dev.sh <route>` at its start, and again when the port stops answering.
+- `verify` runs `bash .loop/dev.sh <route>` once; later browser steps reuse its server and sign-in, and run dev.sh again only when the port stops answering.
   This starts Vite on 127.0.0.1:5173. It proxies `/api` and `/auth` to QA through `app/.env`.
 - `.loop/setup.json` or `.loop/dev.sh` missing means the sandbox was replaced. The step runs the setup script again first.
 - The check stages run `.claude/lb-loops/scripts/sandbox-checks.sh`.
@@ -48,5 +49,5 @@ never push or open a PR (only `pr_branch` pushes).
 
 ## Each run
 
-Each run follows `.claude/commands/lb-build-loop.md` (worker part), after reading `.claude/lb-loops/references/legal-brain.md`.
+Each step follows its file in `.claude/lb-loops/steps/build/`, written for a small model (DeepSeek Flash): see `steps/README.md`.
 A one-way door stops the run with a PM question. With `dryRun` false (the default) it opens its PR.

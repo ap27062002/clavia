@@ -1,5 +1,5 @@
-"""Builds 00-contents.md, generated/, answers/ and the marked blocks in hand pages. A book with no proofs.md
-gets the empty page from the template first (proofs_page.make_empty_page).
+"""Builds 00-contents.md, generated/, answers/ and the marked blocks in hand pages. It leaves
+generated/proofs.md and health.md alone: render.py makes them from the data files.
 
 It never touches hand-written text: a block it writes into a hand page sits between the
 "made by build.py" marks, and check.py strips those blocks before it reads the page.
@@ -18,7 +18,7 @@ import md  # noqa: E402
 from ids import shape, thing_of  # noqa: E402
 from parse import parse, ids_in, thing_parts  # noqa: E402
 import answers  # noqa: E402
-import proofs_page  # noqa: E402
+import render  # noqa: E402
 
 
 def head(pid, title):
@@ -81,10 +81,18 @@ def views(B):
 
     # questions.md
     qs = sorted(questions.values(), key=lambda q: (q.get("door") != "one-way", q.get("status") != "open", q["id"]))
-    rows = [(q["id"], q.get("door"), q.get("status"), q.get("ask"), q.get("default_if_no_answer"), q.get("who"),
+    saved = {r.get("question") for r in B.get("answers", {}).values()}
+
+    def state(q):
+        """open -> answered (a PM answer is saved, carry-in-loop has not verified it) -> verified (in the book)."""
+        if (q.get("status") or "").strip() == "answered":
+            return "verified"
+        return "answered" if q["id"] in saved else (q.get("status") or "open")
+    rows = [(q["id"], q.get("door"), state(q), q.get("ask"), q.get("default_if_no_answer"), q.get("who"),
              ", ".join(md.as_list(q.get("blocks"))), q["_file"]) for q in qs]
     out["generated/questions.md"] = head("book.gen-questions", "Open questions") + \
-        "\nOne-way doors first. A one-way door is hard to undo after people are affected.\n\n" + \
+        ("\nOne-way doors first. A one-way door is hard to undo after people are affected. A question is open, then "
+         "answered (the PM's answer is saved), then verified (carry-in-loop carried it into the book).\n\n") + \
         table(["question", "door", "status", "ask", "if no answer", "who", "blocks", "page"], rows)
 
     # points-at-me.md
@@ -234,25 +242,27 @@ def build(root, dest=None, missing=None):
     An id a row names that no page defines never stops the build: it is written as missing on the
     answer page, and added to the list `missing` as (id, page) when one is given."""
     dest = dest or root
-    if dest == root:   # every book has its proofs page, so write-proofs only adds rows (K36 stays clean)
-        proofs_page.make_empty_page(root)
     B = parse(root)
     out = views(B)
     out.update(answers.pages_with_blocks(B, root))
     if missing is not None:
         missing.extend(sorted(B.get("missing", ())))
     if dest == root:   # a page the build no longer makes is removed, so no stale view stays behind
+        RENDERED = render.PAGES   # render.py's own pages stay
         for sub in ("generated", "answers"):
             d = os.path.join(root, sub)
             if os.path.isdir(d):
                 for n in os.listdir(d):
-                    if n.endswith(".md") and f"{sub}/{n}" not in out:
+                    if n.endswith(".md") and f"{sub}/{n}" not in out and \
+                            not (sub == "generated" and n in RENDERED):
                         os.remove(os.path.join(d, n))
     for rel, text in out.items():
         p = os.path.join(dest, rel)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w") as f:
             f.write(text)
+    if dest == root:
+        render.write(root)
     return sorted(out)
 
 

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-template.r.only-the-allowed-status-changes-are-offered.lb-1778",
+  "kind": "rule-differs",
+  "book_id": "legal-template.r.only-the-allowed-status-changes-are-offered",
+  "part": "part-3-templates",
+  "target_says": "Only the status changes that make sense are offered: When the owner or a Legal Admin opens the Status cell of a template's row or the Status row in its Details, the system shall offer only the changes allowed for its status, Archived for a Draft or a Published template and Draft (Restore) for an Archived one, and never offer Published on a Draft, Draft on a Published template or Published on an Archived one; if such a change is sent anyway, from a page left open or a direct call, then the system shall refuse it on the server with \"Use Publish to publish this template.\", \"Archive it, then restore it as a draft.\" or \"Restore it to a draft first.\" and change nothing; to everyone else the Status is a plain mark and word.",
+  "code_does": "the Status cell on the Templates list and the Status row in Details offer every status — Published on a Draft, Draft on a Published template and Published on an Archived one — and then refuse the pick (Atlas LB-1778)",
+  "source": "fe:clavia/templates/list/toolbar.tsx \"STATUS_ORDER.map((s) => ({\"",
+  "severity": "normal",
+  "slice": "slice.lb-1778-status-menus-offer-only-allowed",
+  "feature": "feat.templates-library.scope.archive",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1778: read on origin/main 95b6e3c6f; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1778",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:screen.templates-list.status-cell-option.lb-1778",
+  "kind": "rule-differs",
+  "book_id": "screen.templates-list.status-cell-option",
+  "part": "part-3-templates",
+  "target_says": "control (words shown): Archived, or Draft for an Archived template: only the changes its status allows, never Published; where: ours: the Status cell's menu; a change that is not allowed is not offered; sent anyway from a page left open, the server refuses it with its message (legal-template.r.only-the-allowed-status-changes-are-offered); action: legal-template.archive or legal-template.restore; who sees it: actor.lawyer, actor.legal-admin, as the owner or a Legal Admin only (legal-template.c.may-manage); source: pm:request-2026-11-26-templates.md \"**Status changes** are made with actions (Publish, Archive, Restore) and also from the list's **Status cell** and the **Status** row in Details — but only the changes that make sense.\" · pm:request-2026-12-02-templates-status-menus.md \"yes raise\"",
+  "code_does": "the Status cell on the Templates list and the Status row in Details offer every status — Published on a Draft, Draft on a Published template and Published on an Archived one — and then refuse the pick (Atlas LB-1778)",
+  "source": "fe:clavia/templates/list/toolbar.tsx \"STATUS_ORDER.map((s) => ({\"",
+  "severity": "normal",
+  "slice": "slice.lb-1778-status-menus-offer-only-allowed",
+  "feature": "feat.templates-library.scope.archive",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1778: read on origin/main 95b6e3c6f; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1778",
+  "hint": "",
+  "keep_near": ""
+ }
+]

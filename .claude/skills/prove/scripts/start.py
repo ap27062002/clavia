@@ -2,7 +2,7 @@
 
 Run:  python3 start.py <book-dir> <slice-dir> --run-by <prover name> --built-by <a,b> --tenant <host>
 
-The slice's proofs are the agreed rows of <book>/proofs.md that prove what the slice touches (common.slice_proofs).
+The slice's proofs are the agreed rows of <book>/data/proofs.json that prove what the slice touches (common.slice_proofs).
 Refuses (exit 1, writes nothing) when release.md (S7) is missing or its front matter is not status: ready,
 when a row of the slice is not agreed yet, or when a rule the slice touches has no agreed row
 (a rule whose status is unknown is reported as waiting on its question).

@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [legal-template-version]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-template.restore-a-version.x.grace-is-in-word-when-v3-comes-back -> legal-template.restore-a-version.x.grace-types-when-v3-comes-back]
 ---
 
 # Restore an older version into the draft
@@ -38,8 +38,8 @@ A version also holds the name and details, and a restore still writes back the w
 (dec.2026-11-27.a-version-holds-the-details-too).
 
 
-**Word mode:** the content is read only in Clavia, yet Restore this version is still offered; a file
-open in Word takes the restored wording at once (legal-template.restore-a-version.r.others-at-work-on-the-draft).
+There is no Word mode since 2026-12-03 (dec.2026-12-03.templates-have-no-open-in-word); a restore while others work on the draft is
+legal-template.restore-a-version.r.others-at-work-on-the-draft.
 ## 2. Rules
 
 #### legal-template.restore-a-version.r.who-may · Only the owner or a Legal Admin restores a version into the draft
@@ -108,30 +108,27 @@ sources:
   - pm:request-2026-11-26-templates.md "An archived template is read only, offered nowhere (Intake, Use Template), and keeps its versions, comments and activity."
 ```
 
-#### legal-template.restore-a-version.r.others-at-work-on-the-draft · A restore while someone has the template open in Word syncs into their file live
-**While** someone has the template open in Word, **when** the owner or a Legal Admin presses Restore this version, **the system shall** write the version over the draft as it stands, the Word edits already synced into it included, and sync the restored wording into the open Word file at once, as a change Clavia makes is synced (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia); an edit still being made in Word lands on the restored draft after it. A restore while someone types in the draft in Clavia writes the version over the draft and shows the restored draft to everyone at once. Unlike Publish (legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft), a restore is not stopped.
+#### legal-template.restore-a-version.r.others-at-work-on-the-draft · A restore while someone else is typing in the draft
+**When** the owner or a Legal Admin presses Restore this version while someone else is typing in the draft in Clavia, **the system shall** write the version over the draft as it stands and show the restored draft to everyone at once; what they type after it lands on the restored draft. A restore is not stopped.
 
 ```rule
 id: legal-template.restore-a-version.r.others-at-work-on-the-draft
-ears: complex
-uses: [legal-template.f.blocks, legal-template.f.editor-file, legal-template.r.in-word-mode-the-content-is-read-only-in-clavia]
-cases: [same-time, changed-while-open, in-progress]
-states: [legal-template.s.open-in-word]
+ears: event
+uses: [legal-template.f.blocks]
+cases: [same-time, changed-while-open]
+states: []
 level: edge
 status: decided
-decision: dec.2026-11-27.in-word-mode-clavias-controls-still-work-and-sync-live
+decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-template.restore-a-version.x.grace-is-in-word-when-v3-comes-back]
+examples: [legal-template.restore-a-version.x.grace-types-when-v3-comes-back]
 sources:
   - pm:request-2026-11-26-templates.md "**Restore this version** writes an old version's wording and fields back into the draft; it publishes nothing."
-  - pm:request-2026-11-26-templates.md "they still work in Clavia and sync into the Word file live; only typing the wording happens in Word."
-  - pm:request-2026-11-26-templates.md "Publish, Versions (view and restore), Share, Archive, Restore, Delete, Clone, Download, comments and the Details tab still work"
 ```
 
-Hitansh Chandra first answered that a restore is stopped while someone is in Word, as Publish is
-(q.legal-template-restore-a-version-while-others-work); his later answer of the same day, that
-Restore this version still works in Word mode and syncs into the Word file live, replaces it
-(dec.2026-11-27.in-word-mode-clavias-controls-still-work-and-sync-live).
+Before Open in Word left Templates on 2026-12-03, the rule was mostly about a person in Word, whose file took the restored wording live
+(dec.2026-11-27.in-word-mode-clavias-controls-still-work-and-sync-live); templates have no Open in Word since
+then (dec.2026-12-03.templates-have-no-open-in-word), and only the part about typing in Clavia stays.
 
 #### legal-template.restore-a-version.r.a-restore-lands-whole-or-not-at-all · A restore lands whole, or not at all
 **If** any write of a restore fails (the draft, the "The text changed since this was suggested" mark on a waiting suggestion, or the Activity line), **then the system shall** leave the draft, the suggestions and Activity as they were before and say the version was not restored.
@@ -160,12 +157,12 @@ rules: [legal-template.restore-a-version.r.who-may, legal-template.restore-a-ver
 case: happy path
 states: [legal-template.s.published]
 given:
-  - "Mutual NDA (UK)" is Published at v4; v3, published on 5 Sep 2026 by Roger Bennett, had no non-solicitation clause and no field Notice address, which v4 and the draft have
+  - "Mutual NDA (UK)" is Published at v4; v3, published on 05 Sep 2026 by Roger Bennett, had no non-solicitation clause and no field Notice address, which v4 and the draft have
 when: Roger opens v3 from Versions ▸ and presses Restore this version
 then:
   - the message says "v3 is restored into the draft."; the page shows the draft, without the non-solicitation clause and without Notice address
   - Activity's top line reads "You restored v3 into the draft"; Details reads "v5 · v4 published"
-  - read back: Priya makes a draft with Use Template; it still has v4's non-solicitation clause; Versions ▸ lists v1 to v4 and the draft, and v3 and v4 read as before
+  - read back: Priya makes a draft with Use Template; it still has v4's non-solicitation clause; Versions ▸ lists v1 to v4, and v3 and v4 read as before
 proof: none
 ```
 
@@ -183,16 +180,16 @@ proof: none
 ```
 
 ```example
-id: legal-template.restore-a-version.x.grace-is-in-word-when-v3-comes-back
+id: legal-template.restore-a-version.x.grace-types-when-v3-comes-back
 rules: [legal-template.restore-a-version.r.others-at-work-on-the-draft]
-case: in-progress
-states: [legal-template.s.open-in-word]
+case: same-time
+states: []
 given:
-  - the company edits templates in Word; Grace owns "Mutual NDA (UK)" and has it open in Word, where her change to clause 6 has synced into the draft
+  - Grace owns "Mutual NDA (UK)" and is typing a change to clause 6 in Clavia
 when: Roger, a Legal Admin, presses Restore this version on v3
 then:
-  - the draft holds v3's wording and fields, clause 6 included, and Grace's open Word file shows v3's wording at once, without her closing it
-  - read back: Grace closes Word with no further edit; Roger reloads the page and the draft holds v3's wording, and the Activity reads "restored v3 into the draft"
+  - the draft holds v3's wording and fields, and Grace's page shows v3's wording at once
+  - read back: Roger reloads the page and the draft holds v3's wording, and the Activity reads "restored v3 into the draft"
 proof: none
 ```
 
@@ -220,16 +217,16 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.restore-a-version~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | the person in Word keeps working; the restored wording syncs into their open file at once, and what they type after lands on it | legal-template.restore-a-version.r.others-at-work-on-the-draft | decided | see legal-template.restore-a-version.r.others-at-work-on-the-draft |
+| legal-template.restore-a-version~legal-template.s.open-in-word | legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a restore meets no Word session | nothing: since 2026-12-03 no template is opened in Word | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) | decided | see legal-template.restore-a-version.r.others-at-work-on-the-draft |
 
-**Word follows Intake.** Someone editing in Word during a restore is treated by Intake's rules for Word sessions ([legal-document.open-in-editor](../../part-4-requests/legal-document/open-in-editor.md), [legal-document.reclaim-as-version](../../part-4-requests/legal-document/reclaim-as-version.md)); once Intake revises them, so does this page.
+Until 2026-12-03 someone editing in Word during a restore was treated by Intake's rules for Word sessions; templates have no Open in Word since then.
 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-template.restore-a-version.k.same-time | same-time | legal-template.restore-a-version.r.others-at-work-on-the-draft |
 | legal-template.restore-a-version.k.copy | copy | n/a: the version's wording and fields are written into the draft; the version itself is not copied as a record and stays as it was |
-| legal-template.restore-a-version.k.outside | outside | n/a: the restore writes the draft inside the app; an open Word file takes the restored wording at once (legal-template.restore-a-version.r.others-at-work-on-the-draft), and a closed one when it is next opened |
+| legal-template.restore-a-version.k.outside | outside | n/a: the restore writes the draft inside the app and sends nothing out |
 | legal-template.restore-a-version.k.who-may | who-may | legal-template.restore-a-version.r.who-may |
 | legal-template.restore-a-version.k.server-check | server-check | legal-template.r.the-server-checks-every-action |
 | legal-template.restore-a-version.k.time | time | n/a: the restore takes effect at once, and its message has no Undo |
@@ -245,13 +242,13 @@ proof: none
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template.restore-a-version.t.restored-into-the-draft | screen.template-page.version-band-restore | v3 is restored into the draft. | v3's wording and fields replace the draft's; nothing is published, and documents are still drafted from the last published version until the next Publish (screen.template-page.publish) | legal-template.restore-a-version.r.writes-the-version-into-the-draft | n/a: no code yet |
-| legal-template.restore-a-version.t.band | screen.template-page.version-band | Viewing v3 · 5 Sep 2026 · Roger Bennett · Back to latest · Restore this version | the older version is read only; Back to latest (screen.template-page.version-band-back) shows the draft again, and Restore this version, for the owner and Legal Admins only, writes it into the draft | legal-template.restore-a-version.r.who-may | n/a: no code yet |
+| legal-template.restore-a-version.t.band | screen.template-page.version-band | Viewing v3 · 05 Sep 2026 · Roger Bennett · Back to latest · Restore this version | the older version is read only; Back to latest (screen.template-page.version-band-back) shows the draft again, and Restore this version, for the owner and Legal Admins only, writes it into the draft | legal-template.restore-a-version.r.who-may | n/a: no code yet |
 
 ## 8. Open questions
 
 ```question
 id: q.legal-template-restore-a-version-while-others-work
-blocks: [legal-template.restore-a-version.r.others-at-work-on-the-draft, legal-template.restore-a-version~legal-template.s.open-in-word]
+blocks: [legal-template.restore-a-version.r.others-at-work-on-the-draft]
 ask: A version is restored into the draft while someone else is typing in it or has it open in Word. What happens to their work?
 options: [an open Word session's changes come into the draft first, then the version replaces the draft, and everyone sees the restored draft at once (recommended) | the restore is refused while anyone has the template open in Word | the Word session's changes are added on top of the restored version when it closes]
 recommended: an open Word session's changes come into the draft first, then the version replaces the draft, and everyone sees the restored draft at once

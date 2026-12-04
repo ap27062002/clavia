@@ -1,7 +1,7 @@
 """Shared by draft.py and check.py.
 
 It reads the four inputs of hand-to-nebula: the book (through write-prd's reader), the slice's proofs
-(agreed rows of <book>/proofs.md), tasks.md and the slice's change note. It also holds the UnifyApps Headless facts:
+(agreed rows of <book>/data/proofs.json), tasks.md and the slice's change note. It also holds the UnifyApps Headless facts:
 which agent builds which kind, which side each agent is on, and which reads each
 agent may use for its read-back.
 """
@@ -316,7 +316,7 @@ def entity_kind(entity):
 
 
 def read_proofs(book_dir, slice_dir):
-    """The slice's proofs, from the agreed rows of <book>/proofs.md (plan-tasks' slice_proofs, which is prove's).
+    """The slice's proofs, from the agreed rows of <book>/data/proofs.json (plan-tasks' slice_proofs, which is prove's).
     ({proof id: expected, quotes off}, {proof id: {oracle, setup, action}}, the lines that stop the step)."""
     B = parse(book_dir)
     S = plan_tasks.slice_proofs(B, book_dir, slice_dir)

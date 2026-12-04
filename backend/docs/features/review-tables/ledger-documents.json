@@ -1,0 +1,272 @@
+[
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Add Documents",
+  "id": "6b113ad0537a650a23715833",
+  "version": 5,
+  "deployedVersion": 5,
+  "linkedToSolution": true,
+  "source": "backend/docs/features/review-tables/automations/review-table-add-documents.ts",
+  "tests": [
+   {
+    "case": "create test table (async start)",
+    "result": "table e_6b11a07b592ad16c7bc7684a",
+    "runId": "6b11a07b52d0f03f29889f68"
+   },
+   {
+    "case": "happy path: 3 files added at the end",
+    "result": "success, rows at next positions",
+    "runId": "6b11a08052d0f03f2988a014"
+   },
+   {
+    "case": "4 parallel adds",
+    "result": "14 unique positions, no duplicates (position reservation)",
+    "runId": "6b11a08d52d0f03f2988a18a; 6b11a08d52d0f03f2988a18d; 6b11a08d52d0f03f2988a189; 6b11a08d52d0f03f2988a18e"
+   },
+   {
+    "case": "not allowed (stranger)",
+    "result": "NOT_ALLOWED, nothing written",
+    "runId": "6b11a0a252d0f03f2988aacd"
+   },
+   {
+    "case": "bad input (wrong file type)",
+    "result": "BAD_INPUT, nothing written",
+    "runId": "6b11a0a352d0f03f2988ab26"
+   },
+   {
+    "case": "repository document gone",
+    "result": "left out, rest added",
+    "runId": "6b11a0a452d0f03f2988ab48"
+   },
+   {
+    "case": "folder picked whole (google-drive)",
+    "result": "rows added, folder watched e_6b11a0a8592ad16c7bc76db0",
+    "runId": "6b11a0a752d0f03f2988ac78"
+   },
+   {
+    "case": "same folder again",
+    "result": "watched once, no second folder row",
+    "runId": "6b11a0aa52d0f03f2988acf6"
+   },
+   {
+    "case": "SharePoint folder with endpoint (v5)",
+    "result": "folder e_6b11a514592ad16c7bc7c351 keeps endpoint",
+    "runId": "6b11a51352d0f03f298a365d"
+   },
+   {
+    "case": "bad folder input (v5)",
+    "result": "BAD_INPUT",
+    "runId": "6b11a51752d0f03f298a374e"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Check Folders",
+  "id": "6b11a17211d71a1b67b187d7",
+  "version": 3,
+  "deployedVersion": 3,
+  "linkedToSolution": true,
+  "source": "backend/docs/features/review-tables/automations/review-table-check-folders.ts",
+  "tests": [
+   {
+    "case": "happy, given listing",
+    "result": "gf4 new, gf2 changed, gf3 removed",
+    "runId": "6b11a24111d71a1b67b5cbbe"
+   },
+   {
+    "case": "put back + better copy not counted as change (folderVersion)",
+    "result": "changed only real edits",
+    "runId": "6b11a33752d0f03f2989811d"
+   },
+   {
+    "case": "no company connection",
+    "result": "read false, why 'no company connection', nothing changed",
+    "runId": "6b11a21652d0f03f29892e5a"
+   },
+   {
+    "case": "empty / unknown table",
+    "result": "nothing to check",
+    "runId": "6b11a21c52d0f03f29892ed9"
+   },
+   {
+    "case": "2 new files",
+    "result": "newFiles 2",
+    "runId": "6b11a3d352d0f03f2989ae4f"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Check Folders Daily",
+  "id": "6b11a37052d0f03f298998a9",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "source": "backend/docs/features/review-tables/automations/review-table-check-folders-daily.ts",
+  "tests": [
+   {
+    "case": "scheduled run (every 24h)",
+    "result": "calls Check Folders for all watching tables",
+    "runId": "6b11a37452d0f03f29899a8f"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Sync",
+  "id": "6b11a2b352d0f03f298961b8",
+  "version": 3,
+  "deployedVersion": 3,
+  "linkedToSolution": true,
+  "source": "backend/docs/features/review-tables/automations/review-table-sync.ts",
+  "dataSource": {
+   "name": "LB_REVIEW_TABLE_SYNC",
+   "id": "e_6b11a4540b6290789578212a"
+  },
+  "tests": [
+   {
+    "case": "counts as owner",
+    "result": "newCount/changedCount, mayRun true",
+    "runId": "6b11a2c352d0f03f29896407"
+   },
+   {
+    "case": "counts as stranger",
+    "result": "not allowed",
+    "runId": "6b11a2c452d0f03f29896456"
+   },
+   {
+    "case": "bad op",
+    "result": "BAD_INPUT",
+    "runId": "6b11a2c652d0f03f298964a3"
+   },
+   {
+    "case": "plan",
+    "result": "folders with newFiles/changed",
+    "runId": "6b11a2c752d0f03f298964e7"
+   },
+   {
+    "case": "apply",
+    "result": "added 1, updated 1, reading update-changed-files started",
+    "runId": "6b11a2d252d0f03f2989663d"
+   },
+   {
+    "case": "apply again (two presses)",
+    "result": "skipped 2, nothing added twice",
+    "runId": "6b11a2d552d0f03f298966b6"
+   },
+   {
+    "case": "apply as stranger",
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a2d752d0f03f298966ed"
+   },
+   {
+    "case": "apply bad file type",
+    "result": "BAD_INPUT",
+    "runId": "6b11a2d852d0f03f29896704"
+   },
+   {
+    "case": "counts returns SharePoint endpoint (v3)",
+    "result": "folders carry id/driveId/endpoint",
+    "runId": "6b11a51652d0f03f298a36c0"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Better Copy",
+  "id": "6b11a30d11d71a1b67ba599e",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "source": "backend/docs/features/review-tables/automations/review-table-better-copy.ts",
+  "dataSource": {
+   "name": "LB_REVIEW_TABLE_BETTER_COPY",
+   "id": "e_6b11a4540b6290789578215a"
+  },
+  "tests": [
+   {
+    "case": "happy",
+    "result": "file replaced, betterCopy true, Unreadable cleared, reading better-copy",
+    "runId": "6b11a31452d0f03f29897236; 6b11a33552d0f03f29898093"
+   },
+   {
+    "case": "bad type",
+    "result": "BAD_INPUT before any change",
+    "runId": "6b11a31552d0f03f298974d4"
+   },
+   {
+    "case": "stranger",
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a31652d0f03f29897517"
+   },
+   {
+    "case": "row gone",
+    "result": "NOT_FOUND",
+    "runId": "6b11a31811d71a1b67ba8c12"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Restore",
+  "id": "6b11641bef58fe79e0a34a19",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "source": "backend/docs/features/review-tables/automations/review-table-restore.ts",
+  "tests": [
+   {
+    "case": "archive first (setup)",
+    "result": "archived",
+    "runId": "6b11a39a11d71a1b67bd2a67"
+   },
+   {
+    "case": "stranger",
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a39e11d71a1b67bd3f57"
+   },
+   {
+    "case": "happy: restore then folder catch-up check",
+    "result": "restored, Check Folders called",
+    "runId": "6b11a3a111d71a1b67bd4933"
+   },
+   {
+    "case": "restore again",
+    "result": "changed false, no history",
+    "runId": "6b11a3a452d0f03f2989a40c"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table List",
+  "id": "6b113bb0537a650a23719c0d",
+  "version": 5,
+  "deployedVersion": 5,
+  "linkedToSolution": true,
+  "source": "backend/docs/features/review-tables/automations/review-table-list.ts",
+  "tests": [
+   {
+    "case": "Legal Admin 520375 sees N new",
+    "result": "newCount 2 on watching table",
+    "runId": "6b11a3e452d0f03f2989b6d7"
+   },
+   {
+    "case": "non-admin / review people",
+    "result": "newCount 0 or not shown",
+    "runId": "6b11a3de…; 6b11a3df…; 6b11a3e6…; 6b11a3e7… (see run list)"
+   }
+  ]
+ },
+ {
+  "kind": "testData",
+  "note": "QA rows made by documents agent; safe to delete",
+  "items": [
+   "table e_6b11a07b592ad16c7bc7684a (owner rttest_docs_owner)",
+   "watched folder e_6b11a0a8592ad16c7bc76db0 (google-drive)",
+   "watched folder e_6b11a514592ad16c7bc7c351 (sharepoint)",
+   "stray table 'RT docs test A' from async run 6b11a05952d0f03f29889327"
+  ]
+ }
+]

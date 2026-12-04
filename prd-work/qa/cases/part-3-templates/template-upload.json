@@ -1146,25 +1146,27 @@
         "upload the file and wait for the blanks card",
         "press Apply",
         "read the chat",
-        "press the folded card",
-        "read it"
+        "press the chevron on the folded line",
+        "read it",
+        "reload the chat"
       ],
       "expected": [
         "screen: a message from the person reads 'Placeholders: 4 applied, 1 kept as written'",
-        "screen: the card shows folded as 'Applied 4 placeholders · 1 kept as written'",
-        "screen: pressing it opens the rows to read, with no tick box or Apply that can be used",
-        "fail if: the card stays open, the counts differ, or the reopened card can be applied again"
+        "screen: the card shows folded inside Clavia's message as 'Applied 4 placeholders · 1 kept as written', with a chevron",
+        "screen: the chevron opens the rows to read, with no tick box or Apply that can be used",
+        "screen: after the reload the same 'Applied 4 placeholders · 1 kept as written' line shows, and its chevron opens the same rows",
+        "fail if: the card stays open, the counts differ, the reopened card can be applied again, or the line is gone after the reload"
       ],
       "oracle": [
         {
           "kind": "conv",
           "ref": "conv.template-drafting.r.after-apply-the-card-folds",
-          "quote": "fold the card to \"Applied N placeholders · M kept as written\""
+          "quote": "fold the card in place inside Clavia's message to \"Applied N placeholders · M kept as written\""
         },
         {
           "kind": "book",
           "ref": "screen.template-blanks-card.reopen",
-          "quote": "opens the folded card to read; nothing changes"
+          "quote": "the chevron opens the applied list to read"
         }
       ],
       "covers_proof": [],

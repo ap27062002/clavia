@@ -7,6 +7,8 @@ status: agreed
 
 # A Commenter sees a template in Clavia only, and Open in Word is hidden from them
 
+**Superseded on 2026-12-03** by dec.2026-12-03.templates-have-no-open-in-word: A Commenter still sees and comments in Clavia only; there is no Open in Word to hide from anyone. This decision is left standing so that a reader knows what the book said before.
+
 ## 1. Question
 The PM said a Commenter sees the template in Clavia only, with Open in Word "either not visible or staying disabled". Which of the two?
 

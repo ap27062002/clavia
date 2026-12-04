@@ -1,7 +1,7 @@
 ---
 id: feat.contract-review-in-editor
 kind: feature
-title: Review a contract inside its editor
+title: Editor review
 part: part-7-contracts
 depth: small
 status: draft
@@ -10,7 +10,7 @@ load: [target.google-docs-sidebar-load]
 cost: [cost.request-doc-playbook-run]
 ---
 
-# Review a contract inside its editor
+# Editor review
 
 Asked for on 2026-11-26 by Vinay Khatri, on Atlas LB-1077 ([request](../../prd-work/pm/request-2026-11-26-google-docs-add-in.md)).
 This part, a small first depth and the Playbook pane ahead of Ask Clavia are his calls; on the night of 2026-11-26 he put Ask Clavia in too. Google Docs is this

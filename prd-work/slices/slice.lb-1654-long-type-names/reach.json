@@ -1,0 +1,725 @@
+{
+ "slice": "slice.lb-1654-long-type-names",
+ "rules": [
+  "q.legal-repository-type-label-short-or-long",
+  "dec.2026-12-02.contract-type-labels-are-the-full-names",
+  "kind.legal-repository-type.mutual-nda",
+  "kind.legal-repository-type.one-way-nda",
+  "kind.legal-repository-type.msa",
+  "kind.legal-repository-type.dpa",
+  "kind.legal-repository-type.sow",
+  "legal-template.r.the-type-is-one-of-the-contract-types",
+  "legal-template.x.the-type-filter-shows-full-names",
+  "legal-template.x.msa-or-dpa-in-german",
+  "legal-template.x.type-msa-plus-one",
+  "legal-template.x.opening-owner-closes-type",
+  "legal-template.x.clear-keeps-published-and-nda",
+  "legal-template.x.counts-with-the-type-filter-on",
+  "legal-template.x.escape-empties-nda",
+  "legal-template.x.dpa-in-french",
+  "legal-template.x.back-to-grouped-published",
+  "legal-template.set-detail.x.nora-finds-dpa",
+  "legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail",
+  "legal-template.edit-with-chat-answer-other-asks.t.detail-set",
+  "legal-template.edit-with-chat-answer-other-asks.x.set-the-language-to-german",
+  "legal-template.describe-use-the-question-sets.x.questions-mutual-nda",
+  "legal-repository-document.set-type.r.the-dropdown-offers-the-eight-types",
+  "legal-repository-document.set-type.x.other-becomes-dpa",
+  "legal-repository-document.x.a-type-change-on-a-hand-set-expired-nda",
+  "legal-repository-document.x.two-types-and-one-status",
+  "legal-repository-document.x.grouped-by-type",
+  "legal-repository-document.x.type-picked-again",
+  "legal-repository-document.x.a-group-header-stays-pinned",
+  "legal-repository-document.x.type-from-the-keyboard",
+  "legal-repository-document.add.x.acme-msa-arrives",
+  "legal-review-row.add-from-the-repository.x.no-match-in-the-picker",
+  "screen.templates-list.filter-type",
+  "screen.repository-details.type-option"
+ ],
+ "reach": [
+  {
+   "kind": "row",
+   "what": "dec.2026-10-27.pm-is-the-reference",
+   "why": "named by legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "dec.2026-11-12.type-is-one-of-seven-or-other",
+   "why": "named by legal-repository-document.set-type.r.the-dropdown-offers-the-eight-types",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "dec.2026-12-02.contract-type-labels-are-the-full-names",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "kind.legal-repository-type.dpa",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "kind.legal-repository-type.msa",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "kind.legal-repository-type.mutual-nda",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "kind.legal-repository-type.one-way-nda",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "kind.legal-repository-type.sow",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document",
+   "why": "thing of legal-repository-document.set-type.r.the-dropdown-offers-the-eight-types; thing of legal-repository-document.set-type.x.other-becomes-dpa; thing of legal-repository-document.x.a-type-change-on-a-hand-set-expired-nda; thing of legal-repository-document.x.two-types-and-one-status; thing of legal-repository-document.x.grouped-by-type; thing of legal-repository-document.x.type-picked-again; thing of legal-repository-document.x.a-group-header-stays-pinned; thing of legal-repository-document.x.type-from-the-keyboard; thing of legal-repository-document.add.x.acme-msa-arrives",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.add",
+   "why": "action of legal-repository-document.add.x.acme-msa-arrives",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.add.r.custom-fields-come-with-it",
+   "why": "named by legal-repository-document.add.x.acme-msa-arrives",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.add.r.one-document-per-passed-import",
+   "why": "named by legal-repository-document.add.x.acme-msa-arrives",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.add.r.the-confidence-is-not-kept",
+   "why": "named by legal-repository-document.add.x.acme-msa-arrives",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.add.x.acme-msa-arrives",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.f.type",
+   "why": "named by legal-repository-document.set-type.r.the-dropdown-offers-the-eight-types",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.s.active",
+   "why": "named by legal-repository-document.add.x.acme-msa-arrives",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.set-type",
+   "why": "action of legal-repository-document.set-type.r.the-dropdown-offers-the-eight-types; action of legal-repository-document.set-type.x.other-becomes-dpa",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.set-type.k.empty-input",
+   "why": "names legal-repository-document.set-type.r.the-dropdown-offers-the-eight-types",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.set-type.r.a-picked-type-is-saved",
+   "why": "named by legal-repository-document.set-type.x.other-becomes-dpa",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.set-type.r.the-dropdown-offers-the-eight-types",
+   "why": "seed; named by legal-repository-document.set-type.x.other-becomes-dpa",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.set-type.x.other-becomes-dpa",
+   "why": "named by legal-repository-document.set-type.r.the-dropdown-offers-the-eight-types; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.x.a-group-header-stays-pinned",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.x.a-type-change-on-a-hand-set-expired-nda",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.x.grouped-by-type",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.x.two-types-and-one-status",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.x.type-from-the-keyboard",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-repository-document.x.type-picked-again",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-row",
+   "why": "thing of legal-review-row.add-from-the-repository.x.no-match-in-the-picker",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-row.add-from-the-repository",
+   "why": "action of legal-review-row.add-from-the-repository.x.no-match-in-the-picker",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-row.add-from-the-repository.r.picker-empty-no-documents-match",
+   "why": "named by legal-review-row.add-from-the-repository.x.no-match-in-the-picker",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-review-row.add-from-the-repository.x.no-match-in-the-picker",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template",
+   "why": "thing of legal-template.r.the-type-is-one-of-the-contract-types; thing of legal-template.x.the-type-filter-shows-full-names; thing of legal-template.x.msa-or-dpa-in-german; thing of legal-template.x.type-msa-plus-one; thing of legal-template.x.opening-owner-closes-type; thing of legal-template.x.clear-keeps-published-and-nda; thing of legal-template.x.counts-with-the-type-filter-on; thing of legal-template.x.escape-empties-nda; thing of legal-template.x.dpa-in-french; thing of legal-template.x.back-to-grouped-published; thing of legal-template.set-detail.x.nora-finds-dpa; thing of legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail; thing of legal-template.edit-with-chat-answer-other-asks.t.detail-set; thing of legal-template.edit-with-chat-answer-other-asks.x.set-the-language-to-german; thing of legal-template.describe-use-the-question-sets.x.questions-mutual-nda",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.describe-ask-the-questions.r.direction-questions-must-be-answered",
+   "why": "named by legal-template.describe-use-the-question-sets.x.questions-mutual-nda",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.describe-ask-the-questions.r.the-questions-are-the-to-decide-items",
+   "why": "named by legal-template.describe-use-the-question-sets.x.questions-mutual-nda",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.describe-name-and-use-files.r.one-way-nda-names",
+   "why": "named by legal-template.describe-use-the-question-sets.x.questions-mutual-nda",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.describe-use-the-question-sets",
+   "why": "action of legal-template.describe-use-the-question-sets.x.questions-mutual-nda",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.describe-use-the-question-sets.r.only-we-or-they-share-makes-a-one-way-nda",
+   "why": "named by legal-template.describe-use-the-question-sets.x.questions-mutual-nda",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.describe-use-the-question-sets.r.question-sets-are-worked-examples",
+   "why": "named by legal-template.describe-use-the-question-sets.x.questions-mutual-nda",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.describe-use-the-question-sets.x.questions-mutual-nda",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.edit-with-chat-answer-other-asks",
+   "why": "action of legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail; action of legal-template.edit-with-chat-answer-other-asks.t.detail-set; action of legal-template.edit-with-chat-answer-other-asks.x.set-the-language-to-german",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail",
+   "why": "seed; named by legal-template.edit-with-chat-answer-other-asks.x.set-the-language-to-german",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.edit-with-chat-answer-other-asks.t.detail-set",
+   "why": "names legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.edit-with-chat-answer-other-asks.t.translate-or-label",
+   "why": "names legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.edit-with-chat-answer-other-asks.x.set-the-language-to-german",
+   "why": "named by legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail; seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.f.jurisdiction",
+   "why": "named by legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.f.language",
+   "why": "named by legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.f.placeholder-style",
+   "why": "named by legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.f.type",
+   "why": "named by legal-template.edit-with-chat-answer-other-asks.r.ask-change-a-detail",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.r.the-type-is-one-of-the-contract-types",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.s.draft",
+   "why": "named by legal-template.set-detail.x.nora-finds-dpa; named by legal-template.edit-with-chat-answer-other-asks.x.set-the-language-to-german",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.set-detail",
+   "why": "action of legal-template.set-detail.x.nora-finds-dpa",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.set-detail.r.the-type-list-is-the-contract-types",
+   "why": "named by legal-template.set-detail.x.nora-finds-dpa",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.set-detail.x.nora-finds-dpa",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.x.back-to-grouped-published",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.x.clear-keeps-published-and-nda",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.x.counts-with-the-type-filter-on",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.x.dpa-in-french",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.x.escape-empties-nda",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.x.msa-or-dpa-in-german",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.x.opening-owner-closes-type",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.x.the-type-filter-shows-full-names",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "legal-template.x.type-msa-plus-one",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "q.legal-repository-type-label-short-or-long",
+   "why": "seed; named by legal-repository-document.set-type.r.the-dropdown-offers-the-eight-types",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "screen.repository-details.type-option",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "row",
+   "what": "screen.templates-list.filter-type",
+   "why": "seed",
+   "from": "book"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/clavia/intake/requestFormTemplates.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/clavia/templates/chat/serverCards.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/data/automationTypes.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/data/bindings.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "app/src/data/intakeActions.ts",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/ENTITY_TYPE/legal_repository_document_26.json",
+   "why": "names table legal_repository_document; names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/ENTITY_TYPE/legal_repository_import_22.json",
+   "why": "names table legal_repository_document; names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/ENTITY_TYPE/legal_template_12.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6af4cc5ab9a14c13dd505758_3.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_53.json",
+   "why": "names table legal_repository_document; names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6af6f0d72b51f02afcc908f1_62.json",
+   "why": "names table legal_repository_document",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_45.json",
+   "why": "names table legal_repository_document",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_41.json",
+   "why": "names table legal_repository_document; names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6af6f0e72b51f02afcc90e53_39.json",
+   "why": "names table legal_repository_document; names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_79.json",
+   "why": "names table legal_repository_document; names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_89.json",
+   "why": "names table legal_repository_document; names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6af6f0ec2b51f02afcc911ad_39.json",
+   "why": "names table legal_repository_document; names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6af9b6f1a8d78841dab06c2b_26.json",
+   "why": "names table legal_repository_document",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6afb32195d7fcf7766854d96_0.json",
+   "why": "names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6afb456e3f798f3a6f5f5042_8.json",
+   "why": "names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6afb81e4ae623e4378f9264b_1.json",
+   "why": "names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6afbed43b9be8c4f63c68b2a_3.json",
+   "why": "names table legal_repository_document",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6afbed6ea59b9024aecbd079_3.json",
+   "why": "names table legal_repository_document; names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6afbf8fa5c264a184168cca7_2.json",
+   "why": "names table legal_repository_document",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6afbf9235c264a184168d8be_0.json",
+   "why": "names table legal_repository_document",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6afc1d82344ac14b392ab115_1.json",
+   "why": "names table legal_repository_document; names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6afc1d88eae5b311f2f5d334_5.json",
+   "why": "names table legal_repository_document; names table legal_repository_import",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_36.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6b04817441f6a14c91d040e4_0.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6b05641b3765934f18495f5c_23.json",
+   "why": "names table legal_template",
+   "from": "code"
+  },
+  {
+   "kind": "file",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6b07e50b7ed5f37af2a640db_3.json",
+   "why": "names table legal_repository_document",
+   "from": "code"
+  },
+  {
+   "kind": "caller",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_6.json",
+   "why": "LB | intake.create_request calls LB | intake.check_details; names automation LB | intake.check_details",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/clavia/assistant/DraftCanvas.tsx",
+   "why": "REQUEST_TYPE_LABEL,",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/clavia/chat/RepositoryPicker.tsx",
+   "why": "import { NO_COUNTERPARTY, TYPE_LABEL } from '@/data/repository'",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/clavia/intake/RequestPage.tsx",
+   "why": "REQUEST_TYPE_LABEL,",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/clavia/repository/RepositoryDocumentPage.tsx",
+   "why": "TYPE_LABEL,",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/clavia/repository/RepositoryListScreen.tsx",
+   "why": "TYPE_LABEL,",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/clavia/requests/NewRequestPage.tsx",
+   "why": "CONTRACT_TYPE_LABEL,",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/clavia/requests/RequestDetailPage.tsx",
+   "why": "CONTRACT_TYPE_LABEL,",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/clavia/requests/RequestsListScreen.tsx",
+   "why": "CONTRACT_TYPE_LABEL,",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/data/contracts.ts",
+   "why": "export const CONTRACT_TYPE_LABEL: Record<string, string> = {",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/data/intakeRecords.ts",
+   "why": "export const REQUEST_TYPE_LABEL = {",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "app/src/data/repository.ts",
+   "why": "export const TYPE_LABEL: Record<RepositoryType, string> = {",
+   "from": "code"
+  },
+  {
+   "kind": "pattern",
+   "what": "backend/entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_4.json",
+   "why": "\"type_label\": {",
+   "from": "code"
+  }
+ ]
+}

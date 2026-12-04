@@ -57,6 +57,15 @@ DOOR_WORDS = {
         r"\b(?:eras(?:e|es|ed|ing)|los(?:e|es|t|ing)|wip(?:e|es|ed|ing)|destroy(?:s|ed|ing)?)\b[^.;]{0,40}"
         r"\b(?:history|logs?|results|send rows?|records)\b",
         r"\b(?:history|logs?|results)\b[^.;]{0,30}\b(?:is |are )?(?:lost|gone|erased|wiped|destroyed)\b",
+        # a delete that cannot be undone, or one that takes other rows with it (a review found "deleting a
+        # project now deletes all its tasks for good" read as light)
+        r"\bfor good\b", r"\b(?:permanently|hard)[- ]delet\w*", r"\bcannot be (?:undone|restored|recovered)\b",
+        r"\bdelet(?:e|es|ed|ing) (?:all|every|each) (?:of )?(?:its |the |their )?\w+",
+    ],
+    # money moved or owed cannot be taken back the way a screen can (a review found "voiding an invoice charges a
+    # refund" read as light)
+    "money": [
+        r"\b(?:charg(?:e|es|ed|ing)|refund\w*|invoic\w+|payments?|payouts?|billing|billed)\b",
     ],
     # e2e2.28: a message that leaves the app cannot be taken back. Email, SMS, a webhook to an outside
     # system, a Salesforce or CRM write, a test run that reaches real people, a reminder that goes again.
@@ -87,6 +96,9 @@ DOOR_WORDS = {
     # approval limit no person asked for, and no test data was big enough to show it.
     "permissions": [
         r"\bpermissions?\b", r"\b(?:write|approve|delete|edit|read) rights?\b", r"\bwho may\b", r"\broles?\b",
+        # who may act widens ("guests can now edit any task")
+        r"\b(?:guests?|anyone|everyone|any user|all users|viewers?|members?|admins?|owners?) (?:can|may|could) "
+        r"(?:now |also )?(?:edit|delete|see|read|write|change|open|share|invite)\b",
         r"\basset\.(?:write|approve|read|delete)\b",
         # Each pattern says a limit is set, not that the word "limit" appears: "max width" and a fix that
         # removes a read limit of 500 are not new limits on people.
@@ -115,6 +127,19 @@ def door_hits(text):
                 out.append((test, m.group(0)))
                 break
     return out
+
+
+def review_reasons(outs):
+    """Why this slice's decisions need the fresh reviewer, or [] when none does. Work follows risk (2 December
+    2026): a one-way outcome, or a two-way one whose words hit a door test (door_hits). A slice of plain
+    two-way picks is checked by script alone, and D16 passes with no review."""
+    why = []
+    for o in outs:
+        if o["b"].get("door", "").strip() == "one-way":
+            why.append(f"{o['id']} is one-way")
+            continue
+        why += [f"{o['id']} names a door ({test}: {words})" for test, words in door_hits(choice_text(o["b"], o.get("steps") or {}))]
+    return why
 
 
 def choice_text(b, steps):
@@ -182,11 +207,7 @@ REVIEW = "decisions-review.md"
 # "## Open findings" in decisions-review.md. review-pack (S10) reads that section and owns its header:
 # the same section and header as proofs.md "6. Open findings" (write-proofs).
 OPEN_SECTION = "Open findings"
-_rp = os.path.join(os.path.dirname(SKILL), "review-pack", "scripts", "common.py")
-_spec = importlib.util.spec_from_file_location("review_pack_common", _rp)
-_review_pack = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_review_pack)
-OPEN_HEADER = _review_pack.OPEN_FINDINGS_HEADER
+OPEN_HEADER = ["finding", "what", "why left open"]
 # The reviewer answers the door tests blind (e2e2.34): blind_doors.py writes each two-way page without its door,
 # the reviewer fills this section of decisions-review.md before it reads the maker's door_tests.
 BLIND_SECTION = "Blind door tests"
@@ -382,17 +403,24 @@ def book_check():
     return _BOOK_CHECK[0]
 
 
-def pm_answered(d, pm_dir):
-    """True when a person's PM answer row backs this book decision page: the page quotes a row of the PM's
-    answer file (pm:<file> "<words>"), the row answers one of the page's questions, and its who cell names
-    the page's decided_by. save_answer.py writes those rows from the person's card; no agent types them
-    (write-prd step 4). So the row, not the page, says a person answered (#235)."""
+def pm_answered(d, B):
+    """True when a person's PM answer row backs this book decision page: the page quotes a PM answer
+    (pm:answers.md "<words>", a row of the book's data/answers.json, or a table row of another file under the pm
+    alias), the row answers one of the page's questions, and its by (or who cell) names the page's decided_by.
+    save_answer.py writes those rows from the person's card; no agent types them (write-prd step 4). So the row,
+    not the page, says a person answered (#235)."""
     bc = book_check()
+    pm_dir = B["aliases"].get("pm")
     who_by = d["block"].get("decided_by", "")
     q_ids = set(md.as_list(d["block"].get("answers")))
     if not pm_dir or not q_ids or not bc.decided_by_person(who_by):
         return False
     for m in SRC.finditer(d["text"]):
+        if m.group(1) == "pm" and m.group(2) == "answers.md":
+            if any(m.group(3) in r["answer"] and bc.answer_bad(r, q_ids) is None and r["by"].lower() in who_by.lower()
+                   for r in B["answers"].values()):
+                return True
+            continue
         if m.group(1) != "pm" or not os.path.isfile(os.path.join(pm_dir, m.group(2))):
             continue
         for ln in read(os.path.join(pm_dir, m.group(2))).splitlines():
@@ -425,11 +453,11 @@ def read_decisions(dec_dir, slice_id, q_ids=()):
     return out
 
 
-def slice_decisions(slice_dir, dec_dir, pm_dir):
+def slice_decisions(slice_dir, dec_dir, B):
     """Every decision page of the slice: its own pages, and the person's book decisions it reuses.
     check.py, list_open.py and name_decisions.py all read this one list, so they agree (#235).
     A page is "reused" when it has no slice key, is agreed, and a person's PM answer row backs it
-    (pm_answered; pm_dir is the book's pm alias). Else a page with no slice key is this slice's own page with
+    (pm_answered; B is the parsed book). Else a page with no slice key is this slice's own page with
     the key missing, and check.py asks it for everything. A reused page's cases are the rows and hard parts of
     the questions it answers in this slice."""
     cases = read_cases(os.path.join(slice_dir, "cases.md"))
@@ -437,7 +465,7 @@ def slice_decisions(slice_dir, dec_dir, pm_dir):
     decs = read_decisions(dec_dir, slice_id_of(slice_dir, cases["fm"]), set(work) | set(cases["questions"]))
     for d in decs:
         d["reused"] = (not d["block"].get("slice", "").strip() and d["fm"].get("status", "").strip() == "agreed"
-                       and pm_answered(d, pm_dir))
+                       and pm_answered(d, B))
         if d["reused"]:
             d["cases"] = [c for q in md.as_list(d["block"].get("answers")) if q in work
                           for c in work[q]["rows"] + work[q]["hps"]]

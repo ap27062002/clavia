@@ -20,8 +20,8 @@ Every move between statuses, and the script or step that makes it, is in
 
 | Atlas status | What happens |
 |---|---|
-| Awaiting Customer | a PM answer is owed. `ask-pm` moves a ticket here from In Dev; `answer.py record` (pm-loop) moves it back to the same dev |
-| Dev Blocked | a stage stopped on something it cannot fix. `unblock` moves it back to In Dev once the reason is gone, and that stage runs again |
+| PM Todo | a PM answer is owed. `ask-pm` moves a ticket here from In Dev; `answer.py record` (pm-loop) moves it back to the same dev |
+| Dev Blocked | a stage stopped on something it cannot fix and the PM cannot fix either. A ticket that needs the PM goes to PM Todo instead. `unblock` moves it back to In Dev once the reason is gone, and that stage runs again |
 | In Dev | `build`: the change, plus its test rows in `tests/automations/<automation id>.json` for a backend change |
 | Dev Testing | `test`: each kind of change the ticket holds is tested its own way (the table below) |
 | Dev Review | `review`: the PR is open and reviewed. **The loop's work on this ticket ends here.** |
@@ -81,8 +81,8 @@ not a separate `claude -p` process):
 | `<plugin>/skills/dev-loop/scripts/action_steps.py <automation id> --action <value>` | prints only the steps one action uses: the common start, the gate, and its branch, with shared steps marked. 2.5k-7k characters instead of the whole 110k-540k export. Prints only when a gate or switch case names that value (EQUAL or IN); inside the branch it keeps both paths of every other test, so no step is missing. Exits 2 otherwise: an action handled only by an else branch, a value no gate names, or an automation with no input action field (most of them). On exit 2 the builder reads the automation with `open_workflow`, as before. | `build`, in each brief |
 | `<plugin>/skills/dev-loop/scripts/check_pr_slice.py --body-file body.md --files-file files.txt` | the PR check's "slice path" job: a PR that changes code or test rows, or closes a gap row, names its slices, ticks short or full, and commits that path's files in each slice folder (the app's `.gitignore` must keep them). | CI, on every PR |
 | `<plugin>/skills/dev-loop/scripts/write_short_slice.py --batch batch.json` | writes `chg.md` for each short-path slice in the batch, so write-back can read it. Writes no proof file: the tests are the book's rows. Never overwrites a file. | `pick`, after `pick.py` |
-| `<plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir>` (`--before-build` before the build) | reads the ticket's agreed rows from `<book>/proofs.md`. Refuses a row still `draft` and a rule with no agreed row. Also refuses a screen row with no run in `evidence.md`, and a run with no address or no text seen. A pass whose text does not hold the row's `screen:` part fails too, and so does a pass of a row that reads or writes stored data with no `backend call`, a failed call or OPTIONS alone. A row whose browser check could not run is `blocked` and exits 3; a result that is not pass, fail or blocked is refused. So does a state table with no answer on the page's selector and on first use, or a named state run only one way. `--done` is for the later re-check of a Done ticket, which may have no such table or column. | `build`, before it starts; `test`, after the browser check |
-| `<plugin>/skills/prove/scripts/record_runs.py <book> <slice-dir> --results <work>/test-runs/latest/results.json --check` | the one done rule. Writes each row's `last run` and `test case` in `<book>/proofs.md` from `evidence.md` and the test rows' results. Exits 0 only when every row of the ticket has a pass with evidence that exists. A `draft` row, or a rule with no row, also stops it. | `test`, last; batch step 5 |
+| `<plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir>` (`--before-build` before the build) | reads the ticket's agreed rows from `<book>/data/proofs.json`. Refuses a row still `draft` and a rule with no agreed row. Also refuses a screen row with no run in `evidence.md`, and a run with no address or no text seen. A pass whose text does not hold the row's `screen:` part fails too, and so does a pass of a row that reads or writes stored data with no `backend call`, a failed call or OPTIONS alone. A row whose browser check could not run is `blocked` and exits 3; a result that is not pass, fail or blocked is refused. So does a state table with no answer on the page's selector and on first use, or a named state run only one way. `--done` is for the later re-check of a Done ticket, which may have no such table or column. | `build`, before it starts; `test`, after the browser check |
+| `<plugin>/skills/prove/scripts/record_runs.py <book> <slice-dir> --results <work>/test-runs/latest/results.json --check` | the one done rule. Writes each row's runs (`<book>/data/runs.json`) and `test case` (`<book>/data/proofs.json`) from `evidence.md` and the test rows' results. Exits 0 only when every row of the ticket has a pass with evidence that exists. A `draft` row, or a rule with no row, also stops it. | `test`, last; batch step 5 |
 | `<plugin>/skills/dev-loop/scripts/check_review.py --slice-dir <dir> --results <results.json> --thread <thread.txt> --changed <file> ...` | refuses a committed `evidence.md` with no result or one that disagrees with the newest run, a result stated only in the PR thread, two notes giving one row two results, a changed script with a home-folder default path, and code keyed on another package's own names (`other-package-names:`) with no test of the installed package. Also an `evidence.md` with no `first use` row, whatever the ticket changed, or one whose `first` or `second` names a run that does not exist or did not pass. Also a changed code file with no passing run of the real app (a unit test is none), and a `siblings:` search that finds a file the PR left alone with no reason. | `review`, before ready or merge |
 | `<plugin>/skills/dev-loop/scripts/sync_atlas.py` (`plan-feature`, `ticket`, `comment`, `decision`, `audit`) | the one script that writes tickets (`<plugin>/skills/LINE.md` rule 16). `plan-feature` prints the tracker calls for one feature: the feature ticket, and one ticket per slice under it. Every slice ticket is filed this way. A slice whose rows name no feature is in no feature's plan. So `plan-feature` refuses while one exists, and names its rows (the list scan-gaps check R3 prints). Give each row a feature with scan-gaps, or pass `--no-feature-group "<name>"` to file them under one ticket by that name. A ticket's text keeps what a person wrote: see lead-loop's stage 2. `atlas_common.py` holds the tracker settings and the gaps reader it shares with pm-loop, lead-loop and doctor-prd. Tested by `test_sync_atlas.py` on `fixtures/sync-atlas/`. | lead-loop stage 2; every stage that files or moves a ticket |
 | `<plugin>/skills/write-prd/book/scripts/check.py <book> --changed-since <ref>` | the book check on changed pages only (about 9 s); the full run is about 20 s and is still the rule before a PR. | `pick`, `review` |
@@ -146,12 +146,12 @@ by script, whether this ticket takes the **short path** or the **full line**.
 `<plugin>/skills/dev-loop/scripts/size_slice.py` reads the ticket and its gap rows and answers one of two words:
 
 - **short**, when all of these hold:
-  1. the slice has 1 to 3 gap rows (from `<work>/gaps/gaps.json`, `status: confirmed`, this slice),
+  1. the slice has 1 to 3 gap rows (from `<book>/data/gaps.json`, `status: confirmed`, this slice),
      or every row it holds is `dropped`: S1 runs first and may find a row was never a real gap, and
      then nothing is left to build,
   2. every one is `severity: normal` (not `high` or higher — read from the ticket's own Severity
      custom field, or the gap row if the ticket has none),
-  3. no PM question is open for this slice (no `status: Awaiting Customer` custom status, no
+  3. no PM question is open for this slice (no `status: PM Todo` custom status, no
      unanswered `question` block on the slice's book pages),
   4. the change note (`chg.md`, which `pick` still writes — see below) touches no stored field
      shape, no send to a real person, and no one already-enrolled person's state — the same
@@ -170,8 +170,19 @@ moves 171 of 467 short-sized slices to full, and rule 5 moves 22.
 A short-path ticket still gets a `today.md` (what the code does now, with sources) — that is
 non-negotiable, because a build must never start from a guess. It skips `cases.md`,
 `hard-parts.md`, `decisions-review.md` and task sizing. Its tests are the agreed rows of
-`<book>/proofs.md` that prove the ids in its `chg.md`, as for every ticket. A full-line ticket runs
+`<book>/data/proofs.json` that prove the ids in its `chg.md`, as for every ticket. A full-line ticket runs
 every S1-S5 skill for real, in order, before `build` starts.
+
+**Work follows risk inside the full line** (2 December 2026). A full-line slice is light when decide-cases'
+`risk_of` finds no risk (no door word, screen or part-way row in `chg.md`; no gap row of a door severity; no delete, step kind or
+personal history row in `cases.md`): S2 starts one code finder and no judge or review, S3 runs no reviewer when every pick is
+two-way, and S5 runs no size checker for 1 to 3 build items. Rule 6 still sends a shared automation to the full
+line, because that is where S2 asks the sibling question (its check C15): does each caller and sibling still
+agree with the change on the same stored value?
+
+**Nothing is built before S1 and S2 are done**, on either path. In LB-1028 the fix was deployed at minute 48,
+before S1 and S2 ended, and the regression it made in a sibling stayed live on shared QA for 54.5 minutes.
+Reproducing the bug on the tenant is fine; saving or deploying a change is not.
 
 **Thinking example.** The ticket was "Name what really blocked a project delete, not always 'it has
 tasks'": 1 gap row, severity normal, book already `decided` with no open question, and the fix is a
@@ -184,10 +195,10 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 ## Subcommands
 
 ### `pick <ticket>`
-- **Reads:** the Atlas ticket (`fetch_issue_details`); the slice's book pages; `<work>/gaps/gaps.json`
+- **Reads:** the Atlas ticket (`fetch_issue_details`); the slice's book pages; `<book>/data/gaps.json`
   for this slice; `tasks.md`/`nebula-brief.md` if they already exist.
 - **Method:**
-  1. Refuse if a PM question is open: ticket status `Awaiting Customer`. `pick.py` refuses it too when an
+  1. Refuse if a PM question is open: ticket status `PM Todo`. `pick.py` refuses it too when an
      open one-way question blocks the slice's rules (a review finding left open is such a question:
      write-prd step 8), and when the slice reaches more than 10 book rules
      (`levels.py`): the ticket goes to `ungrouped` with the reason. State which one.
@@ -230,7 +241,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
      A group may also hold a row with a frontend source (`is_ui`, `ui_tickets`): the same build
      stage makes that frontend change too, so no row is left without an owner.
   5. If `tasks.md` already exists: read it, confirm every row has a task naming a proof, done.
-  6. Else, run `<plugin>/skills/dev-loop/scripts/size_slice.py <slice-id> --gaps <work>/gaps/gaps.json --chg <slice-dir>/chg.md --inventory <work>/inventory.json --out <slice-dir>/size.json` (always pass `--out`: the
+  6. Else, run `<plugin>/skills/dev-loop/scripts/size_slice.py <slice-id> --book <book> --chg <slice-dir>/chg.md --inventory <work>/inventory.json --out <slice-dir>/size.json` (always pass `--out`: the
      saved file is what `check_pick.py`'s P5 checks a plan's own `slice_kind` against, instead of
      trusting an agent's memory of what the script said). **short**: run `check-today` (S1) — write `today.md` and `chg.md`
      for real, through its own `check.py`, 0 blocking, then `write_short_slice.py` (see "Writes (short path)").
@@ -241,8 +252,9 @@ door-word list exists exactly to catch "this looks small but touches someone alr
      the cases grid, decisions and tasks, but not this one: in legal-brain PR #624 a short-sized slice hid
      the one bug that saved data onto the wrong document, and the code finder found its cause. **full**: run check-today through
      plan-tasks (S1-S5) for real, each through its own `check.py`, in order.
-- **Writes:** `today.md`, `chg.md`, `size.json` (always); `finders/code.md` (short path); `cases.md`, `hard-parts.md`,
-  `decisions-review.md`, `questions.md`, `tasks.md` (full line only); Atlas assignee
+- **Writes:** `today.md`, `chg.md`, `size.json` (whenever step 6 runs size_slice.py; a full PR needs none); `finders/code.md` (short path); `cases.md`, `hard-parts.md`,
+  `questions.md`, `tasks.md`, and a review file where the slice's risk needs one (full line only); Atlas assignee.
+  The PR commits only `size_slice.FILES_BY_PATH`; the rest stays in the slice folder
   + status; `batch.json` (pick.py's own grouping, already saved as step 4's first action).
 - **Judged by:** `check.py` of each line skill that ran, 0 blocking; `<plugin>/skills/dev-loop/scripts/check_pick.py` for the
   Atlas-side checks (assignee set, status is In Dev, no open PM question, and with `--size-json`/
@@ -259,7 +271,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   `tasks.md` row with no task; a ticket in `batch.json`'s `ungrouped` (that ticket only).
 
 ### `build <ticket>`
-- **Reads:** `today.md`/`chg.md` (short path) or `tasks.md`/`nebula-brief.md` (full line); the ticket's agreed rows in `<book>/proofs.md`.
+- **Reads:** `today.md`/`chg.md` (short path) or `tasks.md`/`nebula-brief.md` (full line); the ticket's agreed rows in `<book>/data/proofs.json`.
 - **Method:**
   - **Every other use of what you change** (frontend and backend). A fix often goes only where the bug
     report pointed. Other controls or steps built on the same shared piece keep the bug. Before any edit,
@@ -304,12 +316,12 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   - Full line: run `hand-to-nebula` (S6) then `release-to-test` (S7) unchanged.
   - Push the branch; open a **draft PR** with `.github/pull_request_template.md` filled: Book ids
     (the slice id and every rule id touched), "Found by the book, or missed?" (found — name the
-    gap row), proofs linked (the ticket's rows in `<book>/proofs.md`, by id), and "Slice path"
+    gap row), proofs linked (the ticket's rows in `<book>/data/proofs.json`, by id), and "Slice path"
     with one box ticked:
     ```
     ## Slice path
     - [ ] **short**: size_slice.py said short; S1 and the code finder ran (today.md, chg.md, size.json, finders/code.md)
-    - [ ] **full**: S1 to S5 ran (cases.md, hard-parts.md, decisions-review.md, questions.md, tasks.md)
+    - [ ] **full**: S1 to S5 ran (today.md, chg.md, cases.md)
     ```
     Commit that path's files in each slice folder. The PR check (`check_pr_slice.py`, job "slice
     path") refuses a PR that changes code, test rows or gap rows and names no slice, ticks no path
@@ -357,7 +369,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     A new automation has no today's code to fail on. After its build, each row is run once
     against a planted wrong version (a draft with that rule's check taken out) and must FAIL
     there, then pass on the real draft. A row never shown failing is "proved by code read", not a pass.
-  - **Book rows first, no new test file.** A ticket's tests are the agreed rows of `<book>/proofs.md`
+  - **Book rows first, no new test file.** A ticket's tests are the agreed rows of `<book>/data/proofs.json`
     that prove the rules it touches. The same test writer reads them before the build. It writes no
     screen file and no proof file. `python3 <plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir> --before-build`
     exits 0 before the build starts. Exit 1 means a row of the ticket is still `draft`, or a rule it
@@ -459,7 +471,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 
 ### `test <ticket>` — Atlas status Dev Testing
 - **Reads:** the ticket's side (backend, UI or both); its test rows; the ticket's agreed rows in
-  `<book>/proofs.md` (the Atlas "How to check it" steps point to them; the stage runs the rows).
+  `<book>/data/proofs.json` (the Atlas "How to check it" steps point to them; the stage runs the rows).
 - **Method:** for each kind of change the ticket holds (its groups' `work` in `batch.json`, and `ai agent`
   when its parent is the ticket in `atlas.ai_agent_parent`), run that kind's row of "How each kind of change is tested". The notes below say how to
   run each way well; they never decide which way a kind gets.
@@ -542,7 +554,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   `hard-parts.md` names several places one value is written (`becomes: sites: <a>, <b>, ...`),
   a suite asserting only one of them is not done, however green `run_tests.py` is. Last, and the one
   done rule: `python3 <plugin>/skills/prove/scripts/record_runs.py <book> <slice-dir> --results <work>/test-runs/latest/results.json --check`
-  exits 0. It writes each row's `last run` and `test case` in `<book>/proofs.md`; commit that change
+  exits 0. It writes each row's runs and `test case` in `<book>/data/runs.json` and `<book>/data/proofs.json`; commit that change
   with the PR. This stage never edits a book row itself.
 - **Must ask:** a step that would send a real email or touch a real person's data stops and asks.
 - **Stops on:** any row failing; any row blocked (exit 3, Dev Blocked); the host resolving to production; no sign-in (Part 2).
@@ -652,7 +664,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
      `questions:`. Run write-prd's `build.py` and `check.py`.
   2. `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py ask-pm --issue <key> --question q.<id> --book <book> --existing <rows>`.
      Make its two calls in order: the status move, then the comment.
-- **Writes:** the book question; the ticket's "PM question" section and status Awaiting Customer.
+- **Writes:** the book question; the ticket's "PM question" section and status PM Todo.
   Its owner and Dev Category stay.
 - **Judged by:** `ask-pm` exits 0. It refuses a question the book does not hold open, a ticket
   not In Dev, and a question the ticket already asks.
@@ -663,17 +675,18 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 - **Reads:** the ticket as the list tool reads it; the comment that blocked it.
 - **Method:** check the reason is gone (the tool works again, the book is fixed). Then
   `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py unblock --issue <key> --stage <build|test|review> --why "<what changed>" --existing <rows>`,
-  and make its two calls in order. Then run that stage again. A `book-error` block runs `build` again.
+  and make its two calls in order. Then run that stage again.
 - **Judged by:** the stage's own check, run again. If it blocks again, the ticket goes back to Dev Blocked.
 - **Decides alone:** nothing. The owner stays the same.
 
 ### `book-error <ticket> "<what>"`
 - **Reads:** the slice's book pages; `bugs.md`.
-- **Method:** writes the disagreement as a `bugs.md` row (class `book`); moves Atlas to **Dev
-  Blocked** with a comment; files the question in `questions.md`, or routes straight to
+- **Method:** writes the disagreement as a `bugs.md` row (class `book`); moves Atlas to **PM
+  Todo** with a comment, owner and Dev Category kept; files the question in `questions.md`, or routes straight to
   `make-decisions` if it is a one-way door (a door word is present).
 - **Writes:** `bugs.md`, Atlas status + comment, `questions.md`.
-- **Judged by:** the row exists in `bugs.md` with a `source` field; Atlas shows Dev Blocked.
+- **Judged by:** the row exists in `bugs.md` with a `source` field; Atlas shows PM Todo.
+- **Then:** once the PM decides, `answer.py record` sends the ticket back to In Dev, and `build` runs again.
 - **Decides alone:** nothing — this stage is itself a stop.
 - **Must ask:** the similar-miss hunt (CLAUDE.md "A book error has brothers") is not run inside
   this call unless it already happened; name that it is still owed.
@@ -682,9 +695,9 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 ### `improve` — the loop's last stage, every batch
 First `<plugin>/skills/improve-loop/scripts/measure_run.py` on this batch's main transcript and agent
 transcripts; its slow-or-costly rows go into the evidence with everything else.
-- **Reads:** this ticket's slice's `evidence.md`, `went-wrong.md` and `<work>/notes/skills-todo.md`.
-- **Method:** once the ticket reaches Done (or Dev Blocked via `book-error`), run
-  `/improve-loop --from <slice dir>/evidence.md <work>/notes/skills-todo.md`. `improve-loop`
+- **Reads:** this ticket's slice's `evidence.md`, `went-wrong.md` and `<book>/data/lessons.json`.
+- **Method:** once the ticket reaches Done (or PM Todo via `book-error`), run
+  `/improve-loop --from <slice dir>/evidence.md --book <book>` (its lessons are `<book>/data/lessons.json`). `improve-loop`
   groups this run's own open lines by root cause, dedupes against existing GitHub issues, and
   files or comments one `self-improve`-labelled issue per cause.
 - **Writes:** nothing of its own — `improve-loop` owns the GitHub issue and the skills-todo write-back.
@@ -746,7 +759,7 @@ binds it in under a second with no new sign-in.
 
 `<work>/slices/<slice-id>/chg.md` is written by a script, never an agent, for every slice of the
 batch, after step 6 of `pick`. The short path writes no proof file: its tests are the agreed rows of
-`<book>/proofs.md` that prove the ids in `chg.md`.
+`<book>/data/proofs.json` that prove the ids in `chg.md`.
 
 ```
 python3 <plugin>/skills/dev-loop/scripts/write_short_slice.py --batch batch.json
@@ -793,7 +806,7 @@ any code lands; `book-error` exists so a developer under time pressure cannot sk
 ## What went wrong in a run
 
 Write it in `<work>/pilots/dev-loop-<ticket>.md`, a full, timestamped account. Summary rows go in
-`<work>/notes/skills-todo.md` as usual (rule 8 of `<plugin>/skills/LINE.md`).
+`<book>/data/lessons.json` (through `skills_todo.py add`) as usual (rule 8 of `<plugin>/skills/LINE.md`).
 
 ## Batch mode (the only mode)
 
@@ -833,7 +846,7 @@ gap rows' own `source` lines on the full line — the same paths `check_scope.py
 as the ticket's own).
 
 Two tickets may share a batch only when **all** of these hold:
-- neither has an open PM question (no `Awaiting Customer` status, no unanswered `question`
+- neither has an open PM question (no `PM Todo` status, no unanswered `question`
   block) — refused alone, same as `pick`'s single-ticket rule 1;
 - neither slice's severity is `law`, `one-way-door`, `privacy` or `part-way` — the same door
   severities `atlas_common.DOOR_SEVERITIES` treats as "needs a PM"; a door ticket never shares a branch

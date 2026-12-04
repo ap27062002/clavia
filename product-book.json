@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Legal Brain",
-    "slug": "legal-brain"
+    "slug": "legal-brain",
+    "repo": "unify-apps/legal-brain"
   },
   "folders": {
     "book": "prd",
@@ -21,6 +22,7 @@
   "code_reader": "unifyapps",
   "atlas": {
     "team_id": "8646676203",
+    "ai_factory_picks": true,
     "team_name": "Legal BRAIN",
     "ticket_prefix": "LB",
     "project_id": "3549480788",
@@ -32,7 +34,7 @@
       "dev-blocked": "Dev Blocked",
       "dev-review": "Dev Review",
       "done": "Done",
-      "awaiting-pm": "Awaiting Customer",
+      "awaiting-pm": "PM Todo",
       "in-qa": "In QA"
     },
     "fields": {
@@ -70,7 +72,7 @@
         "part-7-contracts": "Contracts",
         "part-8-projects": "Projects",
         "part-9-settings": "Settings",
-      "part-10-review-tables": "Review Tables"
+        "part-10-review-tables": "Review Tables"
       }
     },
     "priority_by_severity": {
@@ -180,7 +182,18 @@
       "pranshu",
       "hitansh",
       "variants",
-      "blank"
+      "blank",
+      "arrow",
+      "icon",
+      "icons",
+      "trash",
+      "unread",
+      "ripple",
+      "pairings",
+      "expired",
+      "receipt",
+      "underlined",
+      "quill"
     ]
   }
 }

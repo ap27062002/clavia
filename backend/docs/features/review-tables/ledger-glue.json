@@ -1,0 +1,47 @@
+[
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Rerun Result",
+  "id": "6b11aef152d0f03f29b5aa98",
+  "version": 1,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "linkRecord": "e_6b11af450b629078957907c6",
+  "file": "automations/review-table-rerun-result.ts",
+  "note": "Made by glue for the toolbar re-run box (legal-review-reading.rerun.r.column-row-or-rows-end-with-one-box, r.show-changed-shows-only-the-changed-rows; LB-1891/LB-1892). Reads only. rowIds are the answer details of the reading's columns whose rerunOutcome is updated/different and whose updatedAt falls in the reading's start..end; an Accept/Reject made later clears rerunOutcome, so an old reading answers fewer rows (the box asks right when the reading ends).",
+  "tests": [
+   { "case": "not on the table (testAsUserId 19752 owner is not Legal on QA)", "result": "NOT_ALLOWED Only the legal team can use Review Tables.", "runId": "6b11b07c52d0f03f29b61b31" },
+   { "case": "no access to the table", "result": "NOT_ALLOWED You do not have access to this table.", "runId": "6b11aeff52d0f03f29b5abd7" },
+   { "case": "reading not on that table", "result": "NOT_FOUND That reading is no longer there.", "runId": "6b11af0252d0f03f29b5ac38" },
+   { "case": "old done reading e_6b1158fa0b62907895701397 (testAsUserId 537565)", "result": "success, rerun-column, changed 1, toChoose 1, rows [] (every row); rowIds [] because the waiting answer was settled later", "runId": "6b11b07a52d0f03f29b61a7c" },
+   { "case": "live from the app (localhost:5990 QA mode, test user): column menu Run again on Term, table e_6b1153430b629078956f2148", "result": "success, changed 1, toChoose 1, rowIds [e_6b11534d0b629078956f2227]; box 'Re-ran Term · 1 changed · 1 to choose', Show changed showed 1 of 3 rows, Dismiss showed 3", "readings": ["e_6b11b147592ad16c7bc9fba4", "e_6b11b15b62607739e9bde7ab", "e_6b11b17162607739e9bdfa18"] }
+  ]
+ },
+ {
+  "kind": "data_source",
+  "name": "LB_REVIEW_TABLE_RERUN_RESULT",
+  "id": "e_6b11af2a0b62907895790447",
+  "automationId": "6b11aef152d0f03f29b5aa98",
+  "note": "code-builder data source (create_code_app_data_sources); data sources cannot be linked to a solution; listed in ledger-datasources.json and callables.ts"
+ },
+ {
+  "kind": "probe",
+  "name": "LB | Review Table Add Documents: folder reaches the automation",
+  "note": "No change made. The Sync data source stores parameters {} yet posted parameters reach the automation.",
+  "tests": [
+   { "case": "bad folder, testAs", "result": "BAD_INPUT A folder names its service and its id.", "runId": "6b11ad3511d71a1b67f232e4" },
+   { "case": "good folder, testAs 531503 testAdmin false (unexpected success)", "result": "wrote probe row e_6b11ad3962607739e9bc6b48 and watched folder e_6b11ad3962607739e9bc6b46", "runId": "6b11ad3811d71a1b67f2436b" },
+   { "case": "clean-up: Remove Rows of the probe row", "result": "removed", "runId": "6b11ad4611d71a1b67f28c8d" },
+   { "case": "clean-up: probe watched folder e_6b11ad3962607739e9bc6b46 set watching false (object apply_record_edits)", "result": "syncCounts folders []" }
+  ]
+ },
+ {
+  "kind": "probe",
+  "name": "LB | Review Table Export Rows (6b113f94537a650a23774990): one call for every format",
+  "note": "No change made to the automation. The app now builds csv, xlsx and the PDF report from its one answer.",
+  "tests": [
+   { "case": "test run, 3 rows x 2 columns", "result": "data {columns, rows[{rowId, document, cells[{columnId, answer, status, citation}]}]}, ~209 ms" },
+   { "case": "live from the app (QA mode): Export > PDF on e_6b1138ea592ad16c7bbb8d6b", "result": "one Export Rows call, file 'RT TEST 2026-12-03.pdf' (%PDF-1.4), toast 'Exported 3 rows to a PDF report…'" }
+  ]
+ }
+]

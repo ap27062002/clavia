@@ -96,7 +96,7 @@ None: no history rule names this action.
 - **lands-where**: n/a, the new reading is filed on the stopped reading's table; nobody picks another.
 - **lost-answer**: [legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice](../part-10-review-tables/legal-review-reading/read-the-rest.md) · A second press reads nothing twice (decided).
 - **numeric-range**: [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (decided).
-- **outside**: [legal-review-reading.start.r.each-cell-is-read-by-the-model](../part-10-review-tables/legal-review-reading/start.md) · Each cell is read by the model, within a cost the book does not yet set (unknown; open: q.legal-review-reading-model-and-cost).
+- **outside**: [legal-review-reading.start.r.each-cell-is-read-by-the-model](../part-10-review-tables/legal-review-reading/start.md) · A smaller model reads the fixed-answer columns, the chat's model reads Free text (decided; answered: q.legal-review-reading-model-and-cost).
 - **outside-must-not-hold**: [conv.review-reading.r.reads-only-that-file](../conventions/review-reading.md) · A cell is answered from its own row's file alone (decided).
 - **outside-value**: [conv.review-reading.r.follows-column-prompt-answer-type-options](../conventions/review-reading.md) · Clavia follows the column, the instructions and the mentioned answers (decided).
 - **part-done**: [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (decided).
@@ -115,13 +115,13 @@ None: no history rule names this action.
 - [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (decided).
 - [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
 - [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (decided).
-- [legal-review-reading.start.r.each-cell-is-read-by-the-model](../part-10-review-tables/legal-review-reading/start.md) · Each cell is read by the model, within a cost the book does not yet set (unknown; open: q.legal-review-reading-model-and-cost).
+- [legal-review-reading.start.r.each-cell-is-read-by-the-model](../part-10-review-tables/legal-review-reading/start.md) · A smaller model reads the fixed-answer columns, the chat's model reads Free text (decided; answered: q.legal-review-reading-model-and-cost).
 - [conv.review-reading.r.reads-only-that-file](../conventions/review-reading.md) · A cell is answered from its own row's file alone (decided).
 - [conv.review-reading.r.follows-column-prompt-answer-type-options](../conventions/review-reading.md) · Clavia follows the column, the instructions and the mentioned answers (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-review-reading-model-and-cost](../part-10-review-tables/legal-review-reading/start.md) (one-way door, open): Which model reads a review table's cells, and what may one reading cost at most? A table may hold 10,000 documents and 100 columns. If no answer: wait.
+- [q.legal-review-reading-model-and-cost](../part-10-review-tables/legal-review-reading/start.md) (one-way door, answered): Which model reads a review table's cells, and what may one reading cost at most? A table may hold 10,000 documents and 100 columns. If no answer: wait.
 - [q.legal-review-reading-how-long-kept](../part-10-review-tables/legal-review-reading/00-about.md) (two-way door, open): How long is a finished or stopped reading kept, with who started it? If no answer: until the table is deleted: it is erased with the table.
 - [q.legal-review-reading-the-rest-after-changes](../part-10-review-tables/legal-review-reading/read-the-rest.md) (two-way door, answered): Read the other N is pressed some time after a Stop. Rows may have been removed or read again since, and someone may press it twice. What does it read? If no answer: only the cells still unread by any reading since the Stop, rows and columns removed left out; N counts what is left; a second press starts nothing.
 

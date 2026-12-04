@@ -1,0 +1,12 @@
+[
+ {
+  "kind": "ai_agent publish", "slug": "publish-agent-v14", "name": "clavia_review_tables_agent", "id": "e_6b113846592ad16c7bbb8757",
+  "host": "qa.unifyapps.com", "date": "2026-12-04",
+  "publishedVersionBefore": 11, "publishedVersionAfter": 14, "wasAtVersion": 11,
+  "published": true, "needsPublish": false, "live": true,
+  "what": "the latest draft, v14, published: the fix-1901-skill edits (draft v12) plus the e2e edits saved on top of them by another session for Harshal Kotti (review-suggestions block, Thanks wording, Document column sort and filter, one overview call per turn)",
+  "code": "agent/clavia_review_tables_agent.instructions.md is the published v14 instructions text, read back after the publish",
+  "skillNote": "skill review-table-chat stays at live v8; the e2e edits are in the agent's instructions copy only (a copilot chat does not load skills)",
+  "tests": "none in this entry: the copilot runs the published agent; the new lines still need a look by a Legal QA user"
+ }
+]

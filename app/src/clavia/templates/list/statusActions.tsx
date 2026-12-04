@@ -8,7 +8,7 @@ import type { MenuEntry } from '@/clavia/chat/PopMenu'
 import type { TemplateStatus } from '@/clavia/data/templates'
 import { UNDO_MS, archiveTemplate, restoreTemplate, undoArchive, undoDelete } from '@/clavia/templates/api/list'
 import { isTemplateError } from '@/clavia/templates/api/_shared'
-import type { StatusTarget } from '@/clavia/templates/list/listModel'
+import { STATUS_LABEL, type StatusTarget } from '@/clavia/templates/list/listModel'
 import { flashTemplate } from '@/clavia/templates/list/listUi'
 
 export const say = (e: unknown) => toast(isTemplateError(e) ? e.message : 'That did not go through. Try again.')
@@ -82,6 +82,19 @@ export const askDelete = (t: StatusTarget, after?: () => void) => useDeleteAsk.s
 export const closeDeleteAsk = () => useDeleteAsk.setState({ t: null, after: undefined })
 
 /* ------------------------------------------------------------------ the Status cell and the Status row */
+
+/**
+ * The changes the Status cell's menu and the Status row's menu offer, by the status the template is in: Archived
+ * for a Draft or a Published one, and the way back for an Archived one. Only these are drawn
+ * (legal-template.r.only-the-allowed-status-changes-are-offered); the refusals below stay as the server's answer
+ * to a change sent anyway, from a page left open or a direct call.
+ */
+export type StatusChange = { status: TemplateStatus; name: string }
+export const STATUS_CHANGES: Record<TemplateStatus, StatusChange[]> = {
+  draft: [{ status: 'archived', name: STATUS_LABEL.archived }],
+  published: [{ status: 'archived', name: STATUS_LABEL.archived }],
+  archived: [{ status: 'draft', name: 'Draft (Restore)' }],
+}
 
 /**
  * legal-template.r.only-the-allowed-status-changes-are-offered: Draft → Archived and Published → Archived archive,

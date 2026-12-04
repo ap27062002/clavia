@@ -1,0 +1,3681 @@
+{
+ "slice": "slice.lb-1988-review-table-cells-and-columns",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-02T17:16:11Z",
+ "seeds": [
+  "feat.review-table-screen",
+  "feat.review-table-columns",
+  "feat.review-table-review",
+  "feat.review-table-reading",
+  "legal-review-answer.verify",
+  "legal-review-answer.flag",
+  "legal-review-answer.edit",
+  "legal-review-answer.accept-rerun",
+  "legal-review-answer.reject-rerun",
+  "legal-review-column.add",
+  "legal-review-column.remove",
+  "legal-review-row.remove"
+ ],
+ "rows": [
+  {
+   "id": "feat.review-table-columns",
+   "kind": "feature",
+   "page": "part-10-review-tables/feature-review-table-columns.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.review-table-reading",
+   "kind": "feature",
+   "page": "part-10-review-tables/feature-review-table-reading.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.review-table-review",
+   "kind": "feature",
+   "page": "part-10-review-tables/feature-review-table-review.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.review-table-screen",
+   "kind": "feature",
+   "page": "part-10-review-tables/feature-review-table-screen.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "kind.legal-review-answer-event.accepted-rerun",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-answer-event.md",
+   "why": [
+    "kind calls legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "kind.legal-review-answer-event.edited",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-answer-event.md",
+   "why": [
+    "kind calls legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "kind.legal-review-answer-event.flagged",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-answer-event.md",
+   "why": [
+    "kind calls legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "kind.legal-review-answer-event.flagged-and-removed-the-verification",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-answer-event.md",
+   "why": [
+    "kind calls legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "kind.legal-review-answer-event.kept-over-rerun",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-answer-event.md",
+   "why": [
+    "kind calls legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "kind.legal-review-answer-event.undid-rerun",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-answer-event.md",
+   "why": [
+    "kind calls legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "kind.legal-review-answer-event.verified",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-answer-event.md",
+   "why": [
+    "kind calls legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "kind.legal-review-answer-event.verified-and-removed-the-flag",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-answer-event.md",
+   "why": [
+    "kind calls legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "kind.legal-review-cell-status.flagged",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-cell-status.md",
+   "why": [
+    "kind calls legal-review-answer.verify",
+    "kind calls legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "kind.legal-review-cell-status.not-applicable",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-cell-status.md",
+   "why": [
+    "kind calls legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "kind.legal-review-cell-status.not-found",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-cell-status.md",
+   "why": [
+    "kind calls legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "kind.legal-review-cell-status.not-yet-verified",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-cell-status.md",
+   "why": [
+    "kind calls legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "kind.legal-review-cell-status.verified",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-cell-status.md",
+   "why": [
+    "kind calls legal-review-answer.verify",
+    "kind calls legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "kind.legal-review-rerun-outcome.different",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-legal-review-rerun-outcome.md",
+   "why": [
+    "kind calls legal-review-answer.accept-rerun",
+    "kind calls legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "kind.review-chat-change.adds",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-chat-change.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-chat-change.removes",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-chat-change.md",
+   "why": [
+    "kind calls legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.anything-else",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.assignment",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.auto-renews",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.change-of-control",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.data-protection-topics",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.end-date",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.fees-value-spend",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.governing-law",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.insurance-audit-service-levels",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.liability-caps",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.our-side",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.parties",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.payment",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.renewal-notice-deadlines",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.signed-by-both",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.start-date-initial-term",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.summary",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-column-topic.termination",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-column-topic.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-table-card.confirm-card",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-table-card.md",
+   "why": [
+    "kind calls legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "kind.review-table-card.what-should-i-look-for",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-table-card.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-table-message.add-documents",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-table-message.md",
+   "why": [
+    "kind calls legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "kind.review-table-message.column-change",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-table-message.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-thoughts-step.added-a-column",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-thoughts-step.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "kind.review-thoughts-step.added-columns",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-thoughts-step.md",
+   "why": [
+    "kind calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-answer",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.k.changed-while-open",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.k.copy",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.k.deleted-link",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.k.empty-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.k.outside",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.k.read-cap",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.k.read-only",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.k.time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.r.accept-makes-the-new-reading-the-answer",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.t.history-accepted",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "row of legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.c.is-counted",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "row of legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.c.is-in-the-queue",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "row of legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.c.verify-all-takes-it",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "row of legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.bad-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.changed-while-open",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.column-type-changed",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.copy",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.deleted-link",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.empty-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.outside",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.read-cap",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.read-only",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.unreadable",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.a-select-answer-is-picked-from-its-options",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.a-yes-no-answer-is-yes-or-no",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.an-edit-while-choices-wait",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.answer-changed-undo",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.card-shows-edited-answer-answer-clavia",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.currency-amount-currency-usd-rule-words",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.date-native-date-picker-typed-jun",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.double-click-edits-in-place",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.edit-turns-the-answer-into-its-field",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.edit-works-in-the-answers-panel",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.empty-unchanged-input-changes-nothing",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.free-text-takes-any-text",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.history-edited-name-clavia-read-value",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.in-review-mode-a-saved-edit-moves-on",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.marking-not-found-not-applicable-edit",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.nothing-on-the-card-says-it-was-edited",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.number-must-hold-number-period-may",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.only-edit-answer-verifies-editing-comment",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.saving-changed-answer-new-answer-replaces",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.the-field-offers-not-found-and-not-applicable",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.the-later-save-wins",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.r.the-reasoning-stays-after-an-edit",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.t.add-the-currency",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.t.answer-changed",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.t.changed-just-now",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.t.enter-a-number",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.t.enter-a-real-date",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.edit.t.history-edited",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/edit.md",
+   "why": [
+    "row of legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.k.changed-while-open",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.k.copy",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.k.deleted-link",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.k.empty-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.k.outside",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.k.read-cap",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.k.read-only",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.k.time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.k.unreadable",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.r.answer-verified-not-sets-flagged-opens",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.r.flag-opens-the-comment-box",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.r.flagging-verified-answer-removes-verification-state",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.r.in-review-mode-the-flagged-answer-stays-in-the-queue",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.r.shown-on-a-verified-answer-too",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.t.history-flagged",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.t.history-flagged-and-removed-the-verification",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.flag.t.say-why",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/flag.md",
+   "why": [
+    "row of legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "legal-review-answer.history.events",
+   "kind": "history",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "history row written by legal-review-answer.verify",
+    "history rule of legal-review-answer",
+    "history row written by legal-review-answer.flag",
+    "history row written by legal-review-answer.edit",
+    "history row written by legal-review-answer.accept-rerun",
+    "history row written by legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.keep.with-its-row-and-column",
+   "kind": "keep",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "keep rule of legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.l.column",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "row of legal-review-answer",
+    "points at legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-answer.l.flagged-by",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "row of legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.l.row",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "row of legal-review-answer",
+    "points at legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-answer.l.verified-by",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "row of legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.read",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-answer/read.md",
+   "why": [
+    "changes a link to legal-review-column",
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-answer.read~legal-review-answer.l.column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-answer/read.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-answer.read~legal-review-answer.l.row",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-answer/read.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.k.changed-while-open",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.k.copy",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.k.deleted-link",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.k.empty-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.k.outside",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.k.read-cap",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.k.read-only",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.k.time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.r.no-message-after-a-reject",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.r.reject-keeps-the-answer-and-drops-the-reading",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.reject-rerun.t.history-kept",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/reject-rerun.md",
+   "why": [
+    "row of legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "legal-review-answer.s.flagged",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "row of legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.s.not-yet-verified",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "row of legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.s.verified",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "row of legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.k.changed-while-open",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.k.copy",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.k.deleted-link",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.k.empty-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.k.outside",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.k.read-cap",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.k.read-only",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.k.time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.k.two-answers",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.k.unreadable",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.r.in-review-mode-verify-moves-on",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.r.off-on-two-possible-answers",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.r.sets-verified-person-today-clears-flag",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.r.undo-puts-back-only-answer-never",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.r.verified-undo-history-verified-verified-removed",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.r.verify-clears-a-flag",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.t.everything-has-been-reviewed",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.t.history-verified",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.t.history-verified-and-removed-the-flag",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.t.nothing-left-to-review",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.t.pick-one-of-the-two-first",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-answer.verify.t.verified",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-answer/verify.md",
+   "why": [
+    "row of legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "legal-review-column",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "legal-review-column.add",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "seed",
+    "seed action",
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-first-columns-from-the-card",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/add-first-columns-from-the-card.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-first-columns-from-the-card~legal-review-column.l.mentions",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-first-columns-from-the-card.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-first-columns-from-the-card~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-first-columns-from-the-card.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-first-columns-from-the-card~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-first-columns-from-the-card.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-first-columns-from-the-card~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-first-columns-from-the-card.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-first-columns-from-the-request",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/add-first-columns-from-the-request.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-first-columns-from-the-request~legal-review-column.l.mentions",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-first-columns-from-the-request.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-first-columns-from-the-request~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-first-columns-from-the-request.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-first-columns-from-the-request~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-first-columns-from-the-request.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-first-columns-from-the-request~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-first-columns-from-the-request.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-from-chat",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/add-from-chat.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-from-chat~legal-review-column.l.mentions",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-from-chat.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-from-chat~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-from-chat.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-from-chat~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-from-chat.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-from-chat~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-from-chat.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-from-templates",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/add-from-templates.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-from-templates~legal-review-column.l.mentions",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-from-templates.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-from-templates~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-from-templates.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-from-templates~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-from-templates.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-from-templates~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-from-templates.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-several",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/add-several.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-several~legal-review-column.l.mentions",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-several.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-several~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-several.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-several~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-several.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-several~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add-several.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.bad-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.call-fails",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.copy",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.deleted-link",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.empty-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.lands-where",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.locked",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.lost-answer",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.numeric-range",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.outside",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.part-done",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.read-cap",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.r.a-blank-name-is-made-from-the-prompt",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.r.a-mention-loop-is-refused",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.r.a-name-already-in-the-table-is-refused",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.r.a-new-select-starts-with-no-options",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.r.add-adds-at-the-end-and-reads-every-document",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.r.at-100-columns-it-is-refused",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.r.each-option-has-a-colour",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.r.owner-edit-legal-admin-add-column",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.r.the-prompt-is-required",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.t.column-limit",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.t.filled-in",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.t.mention-loop",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add.t.name-taken",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add"
+   ]
+  },
+  {
+   "id": "legal-review-column.add~legal-review-column.l.mentions",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add",
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add",
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add",
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.add~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/add.md",
+   "why": [
+    "row of legal-review-column.add",
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.c.may-mention",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "row of legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.discard-preview",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/discard-preview.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.discard-preview~legal-review-answer.l.column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/discard-preview.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.discard-preview~legal-review-column.l.mentions",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/discard-preview.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.discard-preview~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/discard-preview.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.discard-preview~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/discard-preview.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.discard-preview~legal-review-view.l.hidden-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/discard-preview.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.discard-preview~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/discard-preview.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.discard-preview~legal-review-view.l.width-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/discard-preview.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.edit",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/edit.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.edit~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/edit.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.edit~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/edit.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.edit~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/edit.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.history.none",
+   "kind": "history",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "history rule of legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.keep.until-removed",
+   "kind": "keep",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "keep rule of legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.l.from-template",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "row of legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.l.mentions",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "row of legal-review-column",
+    "points at legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.l.table",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "row of legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.move",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/move.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.move~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/move.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.offer-from-a-question",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/offer-from-a-question.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.offer-from-a-question~legal-review-column.l.mentions",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/offer-from-a-question.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.offer-from-a-question~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/offer-from-a-question.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.offer-from-a-question~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/offer-from-a-question.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.offer-from-a-question~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/offer-from-a-question.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview-again",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/preview-again.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview-again~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/preview-again.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview-again~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/preview-again.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview-again~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/preview-again.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview~legal-review-column.l.mentions",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "changes a link to legal-review-column",
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.call-fails",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.changed-while-open",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.confirm-first",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.copy",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.deleted-link",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.empty-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.numeric-range",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.outside",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.part-done",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.read-cap",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.r.a-mention-becomes-plain-text",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.r.goes-at-once-with-undo",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.r.undo-puts-the-column-back",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove.t.removed",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove~legal-review-answer.l.column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "ripple on a link to legal-review-column",
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove~legal-review-column.l.mentions",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "ripple on a link to legal-review-column",
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "ripple on a link to legal-review-column",
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "ripple on a link to legal-review-column",
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove~legal-review-view.l.hidden-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "ripple on a link to legal-review-column",
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "ripple on a link to legal-review-column",
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.remove~legal-review-view.l.width-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/remove.md",
+   "why": [
+    "ripple on a link to legal-review-column",
+    "row of legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "legal-review-column.rename",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/rename.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.rename~legal-review-column.l.mentions",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/rename.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.rename~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/rename.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.run-preview",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/run-preview.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.run-preview~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-column/run-preview.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.s.on-every-document",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "row of legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-column.s.preview",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "row of legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-comment.add",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-comment/add.md",
+   "why": [
+    "changes a link to legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-comment.add~legal-review-comment.l.answer",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-comment/add.md",
+   "why": [
+    "ripple on a link to legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-comment.delete",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-comment/delete.md",
+   "why": [
+    "changes a link to legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-comment.delete~legal-review-comment.l.answer",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-comment/delete.md",
+   "why": [
+    "ripple on a link to legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-comment.edit",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-comment/edit.md",
+   "why": [
+    "changes a link to legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-comment.edit~legal-review-comment.l.answer",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-comment/edit.md",
+   "why": [
+    "ripple on a link to legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-comment.l.answer",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-comment/00-about.md",
+   "why": [
+    "points at legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-comment.reopen",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-comment/reopen.md",
+   "why": [
+    "changes a link to legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-comment.reopen~legal-review-comment.l.answer",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-comment/reopen.md",
+   "why": [
+    "ripple on a link to legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-comment.reply",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-comment/reply.md",
+   "why": [
+    "changes a link to legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-comment.reply~legal-review-comment.l.answer",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-comment/reply.md",
+   "why": [
+    "ripple on a link to legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-comment.resolve",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-comment/resolve.md",
+   "why": [
+    "changes a link to legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-comment.resolve~legal-review-comment.l.answer",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-comment/resolve.md",
+   "why": [
+    "ripple on a link to legal-review-answer"
+   ]
+  },
+  {
+   "id": "legal-review-reading.l.columns",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-reading/00-about.md",
+   "why": [
+    "points at legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-reading.l.rows",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-reading/00-about.md",
+   "why": [
+    "points at legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-reading.read-the-rest",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-reading/read-the-rest.md",
+   "why": [
+    "changes a link to legal-review-column",
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-reading.read-the-rest~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-reading/read-the-rest.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-reading.read-the-rest~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-reading/read-the-rest.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-reading.rerun",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-reading/rerun.md",
+   "why": [
+    "changes a link to legal-review-column",
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-reading.rerun-after-an-instruction",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-reading/rerun-after-an-instruction.md",
+   "why": [
+    "changes a link to legal-review-column",
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-reading.rerun-after-an-instruction~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-reading/rerun-after-an-instruction.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-reading.rerun-after-an-instruction~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-reading/rerun-after-an-instruction.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-reading.rerun-from-chat",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-reading/rerun-from-chat.md",
+   "why": [
+    "changes a link to legal-review-column",
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-reading.rerun-from-chat~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-reading/rerun-from-chat.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-reading.rerun-from-chat~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-reading/rerun-from-chat.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-reading.rerun~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-reading/rerun.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-reading.rerun~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-reading/rerun.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-reading.start",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-reading/start.md",
+   "why": [
+    "changes a link to legal-review-column",
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-reading.start~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-reading/start.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-reading.start~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-reading/start.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-reading.update-changed-files",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-reading/update-changed-files.md",
+   "why": [
+    "changes a link to legal-review-column",
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-reading.update-changed-files~legal-review-reading.l.columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-reading/update-changed-files.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-reading.update-changed-files~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-reading/update-changed-files.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-as-rows",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-row/add-as-rows.md",
+   "why": [
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-as-rows~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/add-as-rows.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-from-a-folder-service",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-row/add-from-a-folder-service.md",
+   "why": [
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-from-a-folder-service~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/add-from-a-folder-service.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-from-chat",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-row/add-from-chat.md",
+   "why": [
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-from-chat~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/add-from-chat.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-from-watched-folders",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-row/add-from-watched-folders.md",
+   "why": [
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.add-from-watched-folders~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/add-from-watched-folders.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.assign",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-row/assign.md",
+   "why": [
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.assign-from-chat",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-row/assign-from-chat.md",
+   "why": [
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.assign-from-chat~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/assign-from-chat.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.assign~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/assign.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.c.is-assigned-to-them",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "row of legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.history.none",
+   "kind": "history",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "history rule of legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.keep.until-removed",
+   "kind": "keep",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "keep rule of legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.l.assignee",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "row of legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.l.repository-document",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "row of legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.l.table",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "row of legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.l.watched-folder",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "row of legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "seed",
+    "seed action",
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove-from-chat",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-row/remove-from-chat.md",
+   "why": [
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove-from-chat~legal-review-answer.l.row",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/remove-from-chat.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove-from-chat~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/remove-from-chat.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.k.changed-while-open",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.k.confirm-first",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.k.copy",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.k.deleted-link",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.k.empty-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.k.input-while-busy",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.k.outside",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.k.read-cap",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.k.time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.r.a-removed-watched-file-is-not-new-again",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.r.a-row-removed-while-someone-works-on-it",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.r.only-the-owner-edit-and-legal-admins-remove",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.r.removes-at-once-and-the-document-stays-where-it-came-from",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.r.several-rows-go-at-once",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.r.undo-puts-the-rows-back",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.t.n-documents-removed",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove.t.removed-from-the-table",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove~legal-review-answer.l.row",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove",
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove",
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove~legal-review-row.l.assignee",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove~legal-review-row.l.repository-document",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove~legal-review-row.l.table",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove~legal-review-row.l.watched-folder",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.remove~legal-review-row.s.assigned",
+   "kind": "partway",
+   "page": "part-10-review-tables/legal-review-row/remove.md",
+   "why": [
+    "row of legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "legal-review-row.s.assigned",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "row of legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.tell-the-assignee",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-row/tell-the-assignee.md",
+   "why": [
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.tell-the-assignee~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/tell-the-assignee.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.unassign",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-row/unassign.md",
+   "why": [
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.unassign~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/unassign.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "changes a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "ripple on a link to legal-review-row"
+   ]
+  },
+  {
+   "id": "legal-review-table.duplicate",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-table/duplicate.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-table.duplicate~legal-review-column.l.mentions",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-table/duplicate.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-table.duplicate~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-table/duplicate.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-table.duplicate~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-table/duplicate.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.change-from-chat",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-view/change-from-chat.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.change-from-chat~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-view/change-from-chat.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.change-from-chat~legal-review-view.l.hidden-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-view/change-from-chat.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.change-from-chat~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-view/change-from-chat.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.filter",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-view/filter.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.filter~legal-review-view.l.filter-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-view/filter.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.hide-column",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-view/hide-column.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.hide-column~legal-review-view.l.hidden-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-view/hide-column.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.l.filter-columns",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-view/00-about.md",
+   "why": [
+    "points at legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.l.hidden-columns",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-view/00-about.md",
+   "why": [
+    "points at legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.l.sort-column",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-view/00-about.md",
+   "why": [
+    "points at legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.l.width-columns",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-view/00-about.md",
+   "why": [
+    "points at legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.resize-column",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-view/resize-column.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.resize-column~legal-review-view.l.width-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-view/resize-column.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.show-column",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-view/show-column.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.show-column~legal-review-view.l.hidden-columns",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-view/show-column.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.sort",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-view/sort.md",
+   "why": [
+    "changes a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "legal-review-view.sort~legal-review-view.l.sort-column",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-view/sort.md",
+   "why": [
+    "ripple on a link to legal-review-column"
+   ]
+  },
+  {
+   "id": "screen.composer.send",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "control calls legal-review-column.add",
+    "control calls legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "screen.question-card.option",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "control calls legal-review-column.add",
+    "control calls legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "screen.review-add-columns-dialog.add-n-columns",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "screen.review-add-columns-dialog.add-to-list",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "screen.review-add-columns-dialog.cancel",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "screen.review-add-columns-dialog.list-edit",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "screen.review-add-columns-menu.manually",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "screen.review-cell-card.accept",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "screen.review-cell-card.edit",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "screen.review-cell-card.edit-field",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "screen.review-cell-card.flag",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "screen.review-cell-card.not-applicable",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "screen.review-cell-card.not-found",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "screen.review-cell-card.reject",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "screen.review-cell-card.verify",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "screen.review-column-card.add",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "screen.review-column-card.option-add",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "screen.review-column-card.prompt",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "screen.review-column-menu.remove",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-column.remove"
+   ]
+  },
+  {
+   "id": "screen.review-column-menu.verify-all-in-this-column",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "screen.review-document-view.entry-accept",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.accept-rerun"
+   ]
+  },
+  {
+   "id": "screen.review-document-view.entry-edit",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "screen.review-document-view.entry-flag",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.flag"
+   ]
+  },
+  {
+   "id": "screen.review-document-view.entry-reject",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.reject-rerun"
+   ]
+  },
+  {
+   "id": "screen.review-document-view.entry-verify",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "screen.review-document-view.verify-all",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.verify"
+   ]
+  },
+  {
+   "id": "screen.review-selection-bar.remove",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "screen.review-table.cell-edit-in-place",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.edit"
+   ]
+  },
+  {
+   "id": "screen.review-table.row-remove",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-row.remove"
+   ]
+  },
+  {
+   "id": "screen.review-template-picker.add-columns",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-column.add"
+   ]
+  },
+  {
+   "id": "screen.review-toast.undo",
+   "kind": "control",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "control calls legal-review-answer.verify",
+    "control calls legal-review-answer.edit",
+    "control calls legal-review-answer.accept-rerun",
+    "control calls legal-review-column.add",
+    "control calls legal-review-column.remove",
+    "control calls legal-review-row.remove"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

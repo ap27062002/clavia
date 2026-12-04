@@ -53,6 +53,24 @@ export const STATUS_ORDER: TemplateStatus[] = ['draft', 'published', 'archived']
 export const STATUS_LABEL: Record<TemplateStatus, string> = { draft: 'Draft', published: 'Published', archived: 'Archived' }
 export const viewLabel = (v: StatusView) => (v === 'all' ? 'All Status' : STATUS_LABEL[v])
 
+/**
+ * The status view's rows for one person (legal-template.r.the-status-view-counts): All Status first, then the
+ * statuses in STATUS_ORDER. A Legal person is offered all three; a Non-legal person is offered Published, and
+ * Draft or Archived only while they are on the share list of a template that row holds
+ * (legal-template.r.a-non-legal-person-sees-published-and-shared-drafts).
+ *
+ * `maySee` is that read: the counts over every template the person may see, with nothing narrowing them. The
+ * counts the rows SHOW are the list's own, narrowed by the search and the filters
+ * (legal-template.r.the-list-counts-follow-the-other-narrowing); a narrowed count cannot decide the row, since a
+ * search matching none of the drafts shared with them would read 0 and take the row away although the share
+ * stands. While that read has not answered, or after it fails, every row is offered, as main did (the PM's Q4,
+ * prd-work/pm/request-2026-12-02-lb-1781-status-view-questions.md): the menu never drops a row it cannot yet judge.
+ */
+export function viewChoices(legal: boolean, maySee: Partial<Record<StatusView, number>> | undefined): StatusView[] {
+  if (!legal && maySee === undefined) return ['all', ...STATUS_ORDER]
+  return ['all', ...STATUS_ORDER.filter((s) => legal || s === 'published' || (maySee?.[s] ?? 0) > 0)]
+}
+
 export type FilterKey = 'type' | 'owner' | 'language' | 'jurisdiction' | 'updated'
 /** On the bar from the start (feat.templates-list.scope.filters). */
 export const BAR_FILTERS: FilterKey[] = ['type', 'owner', 'language']
@@ -152,11 +170,15 @@ const localDay = (ymd: string, end: boolean) => {
   return new Date(y!, m! - 1, d!, end ? 23 : 0, end ? 59 : 0, end ? 59 : 0, end ? 999 : 0).getTime()
 }
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-/** "3–17 Nov", or "28 Oct – 3 Nov" across two months. */
+/**
+ * "3–17 Nov", "28 Oct – 3 Nov" across two months, or the single day "3 Dec" when both ends are the
+ * same day (dec.2026-12-02.a-one-day-range-reads-its-day).
+ */
 export function rangeLabel(v: string): string {
   const [, a, b] = v.split(':')
   const A = new Date(localDay(a!, false))
   const B = new Date(localDay(b!, false))
+  if (a === b) return `${A.getDate()} ${MONTHS[A.getMonth()]}`
   return A.getMonth() === B.getMonth() && A.getFullYear() === B.getFullYear()
     ? `${A.getDate()}–${B.getDate()} ${MONTHS[B.getMonth()]}`
     : `${A.getDate()} ${MONTHS[A.getMonth()]} – ${B.getDate()} ${MONTHS[B.getMonth()]}`

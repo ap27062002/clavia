@@ -1,8 +1,8 @@
 # legal-brain-build-loop: pr_text
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Write the pull request title and body. Read-only.
 READ: .github/pull_request_template.md; prd-work/slices/<slice-id>/size.json (short or full); .loop/proof/match/parity.md when it exists.
 DO:
@@ -20,10 +20,13 @@ DO:
 4. Book only is not empty: the PR adds a rule the book lacked, as an open PM question, and no code.
    a. Title "<LB-n>: ask PM about <what>".
    b. Body: What changed, Book ids, the question and its options, "No code: the build waits for the PM's answer."
-5. Book gaps not empty: add a "## Book gaps: waits for PM" part right after What changed.
-   One line per gap with its question. Do not merge until answered.
+5. Book gaps. Join every gap in "Book gaps found" from FACTS into one list (this was the gaps step):
+   a. The same screen and case appears once.
+   b. Drop a gap only when a prd/ row or PM answer does state that case.
+   c. Not empty: add a "## Book gaps: waits for PM" part right after What changed.
+      One line per gap with its question. Do not merge until answered.
 6. Use only the facts above. An empty fact: write "not run".
 7. Last line, exactly: 🤖 Generated with AI Factory legal-brain-build-loop
 ANSWER (this shape, your values):
-{"title":"LB-123: Reset clears every request filter","body":"## What changed\nReset now clears every filter.\n\n## Book ids\nslice.request-filter-reset\n...\n\n🤖 Generated with AI Factory legal-brain-build-loop"}
-STOP: none. Always answer.
+{"title":"LB-123: Reset clears every request filter","gaps":[],"body":"## What changed\nReset now clears every filter.\n\n## Book ids\nslice.request-filter-reset\n...\n\n🤖 Generated with AI Factory legal-brain-build-loop"}
+STOP: none. Always answer. gaps is the joined list from 5 ([] when none).

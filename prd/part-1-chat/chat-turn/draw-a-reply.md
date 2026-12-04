@@ -180,7 +180,7 @@ None: a running reply is chat-turn.s.running, and its reach row is chat-thread.r
 | chat-turn.draw-a-reply.k.time | time | q.chat-turn-the-step-list-opens-while-it-works-and-folds-when-done |
 | chat-turn.draw-a-reply.k.empty-input | empty-input | chat-turn.draw-a-reply.x.a-reply-with-nothing-to-show |
 | chat-turn.draw-a-reply.k.deleted-link | deleted-link | canvas.open-an-output-from-its-card.r.a-card-never-names-a-thing-that-was-not-made |
-| chat-turn.draw-a-reply.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.draw-a-reply.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 ## 7. Screen text that must match
 None: the words on its controls are the PRD's, and the rules above say what each does.

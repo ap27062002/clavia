@@ -13,12 +13,16 @@ Each line names where its words come from. The action's own page is [part-9-sett
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`).
-- **Started from:** "Download, on the Add-In card" on Settings (Get App & Extension, the only card since Atlas LB-629. It saves clavia-word-add-in.xml, the Word add-in's Office manifest made for this app's own address; on a page that is not https it is turned off (screen.settings.get-app-add-in-not-https). Until 2026-11-16 it read Install and did nothing).
+- **Started from:** "Download, on the Add-In card" on Settings (Get App & Extension, the only card since Atlas LB-629. It saves clavia-word-add-in.xml, the Word add-in's Office manifest made for this app's own address; on a page that is not https it is turned off (screen.settings.get-app-add-in-not-https). Until 2026-11-16 it read Install and did nothing. Since 2026-12-02 it reads Install, and Get App & Extension also lists the Slack app and the Teams app (screen.settings.get-app-install; dec.2026-12-02.get-app-installs-and-word-is-also-a-plugin)).
 - **Where the code starts it:** `screen.settings.get-app-add-in`.
 - **Its own rules:** 3 (3 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
+
+Since 2026-12-02 the button reads Install and marks the add-in installed for the person, as Nishtha
+Sharma chose (dec.2026-12-02.get-app-installs-and-word-is-also-a-plugin); the code still shows
+Download. The file it saves is unchanged.
 
 Download, on the Add-In card of Settings › Get App & Extension, saves the Word add-in's Office
 manifest to the person's computer as `clavia-word-add-in.xml`. The file is made in the browser for
@@ -34,8 +38,8 @@ app; nothing is saved.
 
 ## 2. Rules it follows
 
-#### office-add-in.download-file.r.anyone-signed-in-downloads · Anyone signed in may download the add-in file
-**When** anyone signed in opens Settings › Get App & Extension, **the system shall** show Download on the Add-In card and let them press it; the file holds nothing that needs a server's check.
+#### office-add-in.download-file.r.anyone-signed-in-downloads · Anyone signed in may take the add-in file, by Install since 2026-12-02
+**When** anyone signed in, a legal admin or not, opens Settings › Get App & Extension, **the system shall** show Install on the Word add-in card, which saves the add-in file as Download did and marks it installed for them (ai-agent-user-setting.install-app); the file holds nothing that needs a server's check.
 - Status: decided; answered: q.office-add-in-who-may-download.
 - Example office-add-in.download-file.x.ana-downloads-on-qa: Given Ana, a lawyer, is signed in to Clavia at https://qa.unifyapps.com/c/app-7d0745e1e831. When Ana opens Settings › Get App & Extension and presses Download on the Add-In card. Then her browser saves one file, clavia-word-add-in.xml; read back: the file's pane address is https://qa.unifyapps.com/c/app-7d0745e1e831/word, and its domain list names https://qa.unifyapps.com.
 
@@ -79,7 +83,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **same-time**: n/a, each press makes its own file in that person's browser; two people pressing at once share nothing.
 - **server-check**: n/a, no server is called; the file holds only public addresses and the add-in's Id, which anyone may read.
 - **time**: n/a, the file is made at once; nothing runs on a clock.
-- **who-may**: [office-add-in.download-file.r.anyone-signed-in-downloads](../part-9-settings/office-add-in/download-file.md) · Anyone signed in may download the add-in file (decided; answered: q.office-add-in-who-may-download).
+- **who-may**: [office-add-in.download-file.r.anyone-signed-in-downloads](../part-9-settings/office-add-in/download-file.md) · Anyone signed in may take the add-in file, by Install since 2026-12-02 (decided; answered: q.office-add-in-who-may-download).
 
 ## 8. Where the screen says something else
 

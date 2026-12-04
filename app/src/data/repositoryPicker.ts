@@ -21,6 +21,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { failureMessage, failureResult, useCallable, type AutomationOutcome, type CallableBinding } from './callable'
 import { LEGAL_REPOSITORY_COPY_TO_CHAT, LEGAL_REPOSITORY_GROUPS, LEGAL_REPOSITORY_RESOLVE_LINK } from './callables'
+import { contractTypeLabel } from './contractTypes'
 import { NO_COUNTERPARTY, isNoCounterparty } from './repository'
 
 /** Set one to `null` to switch it off: the picker then says the Repository is not connected yet. */
@@ -124,7 +125,7 @@ export function docOf(v: unknown): PickerDoc {
     counterparty: str(r.counterparty) || counterparties[0] || '',
     counterparties,
     type: str(r.type),
-    typeLabel: str(r.typeLabel) || str(r.type),
+    typeLabel: contractTypeLabel(str(r.type), r.typeLabel),
     owner: str(r.owner),
     format: str(r.format).toUpperCase(),
     modifiedAt: num(r.modifiedAt) || num(r.updatedAt) || num(r.createdOn),
@@ -139,7 +140,8 @@ function facetsOf(v: unknown): PickerFacets | undefined {
       const f = obj(x)
       if (!('value' in f)) return []
       const value = str(f.value)
-      const label = key === 'counterparty' && isNoCounterparty(value) ? NO_COUNTERPARTY : str(f.label) || value
+      // a known type reads the app's own label, never the server's short one (LB-1654)
+      const label = key === 'counterparty' && isNoCounterparty(value) ? NO_COUNTERPARTY : key === 'type' ? contractTypeLabel(value, f.label) : str(f.label) || value
       return [{ value: key === 'counterparty' && isNoCounterparty(value) ? '' : value, label, count: num(f.count) }]
     })
   return { counterparty: list('counterparty'), type: list('type'), format: list('format'), owner: list('owner') }
@@ -153,7 +155,7 @@ function groupOf(v: unknown): PickerGroup {
   return {
     kind,
     value,
-    label: str(g.label) || (kind === 'counterparty' && !value ? NO_COUNTERPARTY : value),
+    label: kind === 'type' ? contractTypeLabel(value, g.label) : str(g.label) || (kind === 'counterparty' && !value ? NO_COUNTERPARTY : value),
     count: num(g.count) || docIds.length,
     docIds,
     shown: arr(g.items).map(docOf).filter((d) => d.id),

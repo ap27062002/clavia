@@ -111,8 +111,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "Messages with Undo stay 10 seconds"
 ```
 
-After the 10 seconds the remove stands. Where the table's own copy of an outside file goes then is
-q.legal-review-row-file-store (legal-review-row.keep.until-removed).
+After the 10 seconds the remove stands. The table's own copy of an outside file is then erased with the row
+(dec.2026-12-03.a-review-tables-outside-files-are-its-own-copy; legal-review-row.keep.until-removed).
 
 #### legal-review-row.remove.r.a-removed-watched-file-is-not-new-again · A file removed from the table is not counted as new in its folder
 **While** a removed row's file is still in its watched folder, **the system shall** not count it towards N new; only a new version of it counts towards M changed.

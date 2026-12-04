@@ -15,7 +15,7 @@ SKILLS = os.path.dirname(SKILL)
 PLUGIN_SCRIPTS = os.path.join(os.path.dirname(SKILLS), "scripts")
 
 NOT_CHECKED = "not checked"
-SERIOUS = {"one-way-door", "money", "privacy", "law"}
+SERIOUS = {"one-way-door", "privacy", "law"}
 
 
 def load(name, path):
@@ -27,6 +27,29 @@ def load(name, path):
     sys.modules[name] = mod
     spec.loader.exec_module(mod)
     return mod
+
+
+def data():
+    """write-prd's data.py: the one reader of <book>/data/<kind>.json."""
+    return load("doctor_prd_data", os.path.join(SKILLS, "write-prd", "book", "scripts", "data.py"))
+
+
+def rows(book, kind):
+    """The rows of <book>/data/<kind>.json, or None when the book has no such file."""
+    d = data()
+    if not os.path.isfile(d.path(book, kind)):
+        return None
+    return d.load(book, kind)
+
+
+def render():
+    """write-prd's render.py: result_of is the one rule of pass, fail or not run."""
+    return load("doctor_prd_render", os.path.join(SKILLS, "write-prd", "book", "scripts", "render.py"))
+
+
+def prove():
+    """prove's common.py: which rules need a proof row, and which rules a row proves."""
+    return load("doctor_prd_prove", os.path.join(SKILLS, "prove", "scripts", "common.py"))
 
 
 def settings():

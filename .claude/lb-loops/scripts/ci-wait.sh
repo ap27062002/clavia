@@ -4,7 +4,7 @@
 #   bash .claude/lb-loops/scripts/ci-wait.sh <branch> <out> [max minutes, default 30]
 #   -> .loop/<out>.json {"checked": bool, "green": bool, "conflict": bool, "pending": bool, "failed": "<failing checks>"}
 #
-# Reads only (gh pr view); never merges. checked is false when gh is missing or cannot see the PR.
+# Reads only (gh pr view); never merges. Always --repo: the sandbox origin is a proxy URL that gh cannot map to GitHub (2026-12-02: 116 of 125 runs never saw CI). checked is false when gh is missing or cannot see the PR.
 set -u
 R=$(git rev-parse --show-toplevel 2>/dev/null || pwd); cd "$R" || exit 1
 B="${1:?branch}"; OUT="${2:?out}"; MAX="${3:-30}"
@@ -13,7 +13,7 @@ write() { printf '%s\n' "$1" > ".loop/$OUT.json"; cat ".loop/$OUT.json"; exit 0;
 command -v gh >/dev/null 2>&1 || write '{"checked": false, "green": false, "conflict": false, "pending": false, "failed": "gh is not in the sandbox"}'
 i=0
 while :; do
-  J=$(gh pr view "$B" --json mergeable,statusCheckRollup 2>/dev/null) || write '{"checked": false, "green": false, "conflict": false, "pending": false, "failed": "gh pr view could not read the PR"}'
+  J=$(gh pr view "$B" --repo unify-apps/legal-brain --json mergeable,statusCheckRollup 2>/dev/null) || write '{"checked": false, "green": false, "conflict": false, "pending": false, "failed": "gh pr view could not read the PR"}'
   S=$(printf '%s' "$J" | node -e '
 let d=""; process.stdin.on("data",c=>d+=c).on("end",()=>{
   const j=JSON.parse(d); const rs=j.statusCheckRollup||[]

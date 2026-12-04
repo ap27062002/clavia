@@ -8,6 +8,7 @@ import re
 from collections import defaultdict
 from functools import lru_cache
 
+import data
 import md
 from ids import shape, thing_of
 
@@ -172,13 +173,12 @@ FRONT_TABLES = {
                       " | ".join(NOT_WRITTEN_HEADER)],
 }
 SLICES_HEADER = "id | trigger | actor | result you can see | rows | blocked by | status"
-# The book's proofs page, the one test store (LINE.md lesson 2: this list is its one home; write-proofs,
-# prove and write-back import it). `expected` is what must be seen; `test case` is the Test Studio case id,
-# "none yet" until a case is made. OLD_PROOFS_COLS is the shape before 2026-11; upgrade_book.py adds the two.
+# The old proofs page's columns. The book no longer has that page: the proofs are rows of data/proofs.json
+# (data.py). convert.py, upgrade_book.py, proofs_page.py, prove and write-proofs still read the old page.
 PROOFS_COLS = ["id", "proves", "setup", "action", "expected", "oracle", "status", "last run", "test case", "source"]
 OLD_PROOFS_COLS = ["id", "proves", "setup", "action", "oracle", "status", "last run", "source"]
-PROOFS_HEADER = " | ".join(PROOFS_COLS)
 NO_CASE_YET = "none yet"
+PROOFS_DATA = "data/proofs.json"   # the name parse gives the proof rows in defs and refs
 JOURNEY_HEADER = "n | action | who | scene | must be seen | wait"
 JOURNEY_HEADING = re.compile(r"^(journey\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*) · (\S.*)$")
 DECISION_KEYS = ["id", "question", "options", "chosen", "reason", "door", "decided_by", "date", "answers", "changes"]
@@ -202,7 +202,7 @@ def strip_code(v):
     # Safe to cache as-is: it always returns a freshly-built str, which a caller cannot mutate.
     v = re.sub(r"`[^`]*`", " ", v)
     v = re.sub(r"\[[^\]]*\]\([^)]*\.md\)", " ", v)  # a link to a page is a path, not an id
-    v = re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", " ", v)   # an email address, like ann@acme.com
+    v = re.sub(r"[\w.+<>-]*@[\w-]+(?:\.[\w-]+)+", " ", v)   # an email address, like ann@acme.com or ann-<run>@acme.example
     v = re.sub(r"[\w./~-]+\.(?:md|json)\b", " ", v)        # a file name, like some-page.md or inventory.json
     v = re.sub(r'"[^"]*"', " ", v)
     return re.sub(r"https?://\S+", " ", v)
@@ -218,6 +218,14 @@ def ids_in(v):
     # callers get a fresh list each time (some do `[x] + ids_in(v)`), so the cached
     # tuple above can never be changed by a caller mutating what ids_in returns.
     return list(_ids_in_cached(v or ""))
+
+
+def unknown_id(B, i):
+    """True when i reads as an id but the book defines no such id, and it is not an old id, a file name
+    (assets.md, inventory.json) or a name the book writes as code (`asset.write`). check.py K03 and
+    the agree of a proof row both ask this, so a row agree takes is one K03 takes."""
+    return (i not in B["defs"] and i not in B["old_ids"] and i not in B["code_words"]
+            and not re.search(r"\.(?:md|json)$", i))
 
 
 def is_na(v):
@@ -315,11 +323,6 @@ def shape_of_page(rel, t, fm, kind, shape_bad):
         for tb in md.tables(t):
             if tb["header"][:1] == ["id"] and " | ".join(tb["header"]) != SLICES_HEADER:
                 shape_bad.append(f"{rel}: table header is not '{SLICES_HEADER}'")
-    if kind == "proofs":
-        heads = [" | ".join(tb["header"]) for tb in md.tables(t) if tb["header"][:1] == ["id"]]
-        if not heads:
-            shape_bad.append(f"{rel}: a proofs page needs its table '{PROOFS_HEADER}'")
-        shape_bad += [f"{rel}: table header '{h}' is not '{PROOFS_HEADER}'" for h in heads if h != PROOFS_HEADER]
     if kind == "decision":
         blocks = list(md.fenced(t, "decision"))
         if len(blocks) != 1 or blocks[0][0].get("id") != pid:
@@ -341,7 +344,7 @@ def shape_of_page(rel, t, fm, kind, shape_bad):
                 shape_bad.append(f"{rel}: change block bug '{bug}' is not a bug id 'bug.<slug>'")
     if kind == "journeys":
         shape_bad += [f"{rel}: {x}" for x in read_journeys(t)[1]]
-    if kind in ("feature", "kinds", "screens", "front", "slices", "proofs", "journeys"):
+    if kind in ("feature", "kinds", "screens", "front", "slices", "journeys"):
         for b in ("rule", "example"):
             if list(md.fenced(t, b)):
                 shape_bad.append(f"{rel}: a {kind} page holds a {b} block")
@@ -461,7 +464,7 @@ def parse(root):
     pages, things, actions = {}, {}, {}
     fields, states, partway_states, reach, links, conds = {}, {}, {}, {}, {}, {}
     verb_rows, history, keeps = defaultdict(lambda: defaultdict(list)), [], []   # thing -> verb -> [rows]
-    rules, examples, questions, decisions, proofs = {}, {}, {}, {}, {}
+    rules, examples, questions, decisions = {}, {}, {}, {}
     ripple, partway, cases, kinds, controls, actors = {}, {}, {}, {}, {}, {}
     screens, screen_cases, choices = {}, {}, {}
     conflicts = {}
@@ -477,6 +480,11 @@ def parse(root):
     decision_ids = []                    # (id, page) from tables on decision pages: names, unless nothing else defines it
     old_ids = defaultdict(list)          # old id -> the pages that list it under old_ids
     live_id_of = {}                      # old id -> the live id that replaced it ("<old> -> <live>")
+
+    # the proof rows and the PM answers are data (data.py), not pages. A proofs.md left at the book's root is
+    # an old book that has not run convert.py; its table is not read.
+    if files.pop("proofs.md", None) is not None:
+        shape_bad.append("proofs.md: proofs moved to data/proofs.json; run convert.py")
 
     for rel, t in files.items():
         code_words.update(re.findall(r"`([a-z][\w-]*\.[a-z][\w-]*)`", t))
@@ -539,7 +547,7 @@ def parse(root):
 
         # fenced blocks
         for bkind, store in (("rule", rules), ("example", examples), ("question", questions),
-                             ("decision", decisions), ("proof", proofs)):
+                             ("decision", decisions)):
             for d, off in md.fenced(t, bkind):
                 bid = d.get("id", "")
                 if bkind != "decision" or bid != pid:   # a decision page's block shares the page id
@@ -612,10 +620,8 @@ def parse(root):
                             refs[i].add(rel)
                     if k == "source":
                         src_cells.append((rel, r["_line"], rid, v))
-                # the word unknown, never a part of an id like task.edit.r.unknown-owner (#275). The proof store's
-                # rows hold test data, and their own status is only draft or agreed, so there unknown is a value
-                if h not in (PROOFS_COLS, OLD_PROOFS_COLS) and \
-                        any(UNKNOWN_WORD.search(v) for k, v in r.items() if k != "_line") and \
+                # the word unknown, never a part of an id like task.edit.r.unknown-owner (#275)
+                if any(UNKNOWN_WORD.search(v) for k, v in r.items() if k != "_line") and \
                         not any(re.search(r"(?<![\w.])q\.[a-z]", strip_code(v)) for k, v in r.items() if k != "_line"):
                     unknown_noq.append(f"{rel}:{r['_line']} {rid}")
                 if h == NOT_WRITTEN_HEADER:
@@ -670,6 +676,18 @@ def parse(root):
                 elif s == "feature-row" and ".scope." in rid:
                     scope_rows[rid] = dict(r, _file=rel)
 
+    proofs, answers = {}, {}
+    for kind, store in (("proofs", proofs), ("answers", answers)):
+        try:
+            store.update((r["id"], r) for r in data.load(root, kind))
+        except data.DataError as e:
+            shape_bad.append(f"data/{kind}.json: {e}")
+    for pid, r in proofs.items():
+        defs[pid].append(PROOFS_DATA)
+        for v in r["proves"] + [r["setup"], r["action"], r["expected"]]:
+            for i in ids_in(str(v)):
+                refs[i].add(PROOFS_DATA)
+
     for rid, rel in decision_ids:
         if rid not in defs:
             defs[rid].append(rel)
@@ -691,7 +709,7 @@ def parse(root):
     return dict(root=root, files=files, notes=notes, defs=defs, refs=refs, bare_refs=bare_refs, pages=pages,
                 things=things, actions=actions, fields=fields, states=states, partway_states=partway_states,
                 reach=reach, links=links, conds=conds, verb_rows=verb_rows, history=history, keeps=keeps,
-                rules=rules, examples=examples, questions=questions, decisions=decisions, proofs=proofs,
+                rules=rules, examples=examples, questions=questions, decisions=decisions, proofs=proofs, answers=answers,
                 ripple=ripple, partway=partway, cases=cases, kinds=kinds, controls=controls, screens=screens, screen_cases=screen_cases, choices=choices, actors=actors, conflicts=conflicts,
                 targets=targets, feature_targets=feature_targets,
                 not_written=not_written, journeys=journeys, journeys_page=journeys_page, screen_texts=screen_texts, scope_rows=scope_rows, code_words=code_words, blank=blank, unknown_noq=unknown_noq, src_cells=src_cells,
@@ -717,7 +735,7 @@ def thing_parts(rel):
     """Order of a page in the book: README, CHANGES, part-0, part-1 ..., screens, slices, proofs, decisions."""
     top = rel.split(os.sep)[0]
     fixed = {"README.md": (0, 0), "CHANGES.md": (0, 1), "screens": (2, 0), "slices.md": (2, 1),
-             "proofs.md": (2, 2), "decisions": (2, 3)}
+             "decisions": (2, 3)}
     if top in fixed:
         return fixed[top]
     m = re.match(r"part-(\d+)-", top)

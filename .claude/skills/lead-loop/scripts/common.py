@@ -1,8 +1,9 @@
 """Shared by every lead-loop script.
 
-lead-loop never reads the book, the gaps file or Atlas a second way: it imports dev-loop's
-own constants and helpers (Atlas team/status/field ids, the gaps.json reader, severity rules,
-book_id shapes), and scan-gaps' own `join.py` for the one path that may touch gaps.json.
+lead-loop never reads the book, the gap list or Atlas a second way: it imports dev-loop's
+own constants and helpers (Atlas team/status/field ids, severity rules, book_id shapes), write-prd's
+data.py for the gap rows in <book>/data/gaps.json, and scan-gaps' own `join.py` for the one path that
+may write them.
 """
 import datetime
 import importlib.util
@@ -87,6 +88,10 @@ slices_for = _load("lead_loop_slices_for", os.path.join(FIX_GROUP_SCRIPTS, "slic
 SCAN_GAPS_SCRIPTS = os.path.join(SKILLS, "scan-gaps", "scripts")
 if SCAN_GAPS_SCRIPTS not in sys.path:
     sys.path.insert(0, SCAN_GAPS_SCRIPTS)
+BOOK_SCRIPTS = os.path.join(SKILLS, "write-prd", "book", "scripts")
+if BOOK_SCRIPTS not in sys.path:
+    sys.path.insert(0, BOOK_SCRIPTS)
+import data  # noqa: E402  (write-prd: the one reader and writer of <book>/data/)
 
 # Re-exported so every lead-loop script imports one module, not two. The Atlas settings are
 # read from product-book.json when first used, so a missing key stops with a plain message there.
@@ -110,13 +115,13 @@ def read_json(p):
         return json.load(fh)
 
 
-def all_gaps_rows(work, statuses=None):
-    """Every row of <work>/gaps/gaps.json, regardless of status (unlike atlas_common's
+def all_gaps_rows(book, statuses=None):
+    """Every row of <book>/data/gaps.json, regardless of status (unlike atlas_common's
     gaps_rows, which defaults to confirmed only -- lead-loop needs to see dropped rows too,
-    to tell 'already closed' from 'never opened'."""
-    p = os.path.join(work, "gaps", "gaps.json")
-    data = read_json(p)
-    rows = data["rows"]
+    to tell 'already closed' from 'never opened'. A book with no gaps file stops."""
+    if not os.path.isfile(data.path(book, "gaps")):
+        raise FileNotFoundError(f"no gap rows: {data.path(book, 'gaps')} does not exist")
+    rows = data.load(book, "gaps")
     if statuses:
         rows = [r for r in rows if r.get("status") in statuses]
     return rows
@@ -147,16 +152,17 @@ def done_time(issue):
 
 
 OLDER, NEWER, UNREAD = "older", "newer", "unread"
-LIST_IN_GIT = "gaps/gaps.json"
+LIST_IN_GIT = "data/gaps.json"
 
 
 class RowHistory:
-    """What git holds of one work folder's gap list. A ticket can only have fixed a row that was open on
-    its slice when it reached Done and has stayed open there since, so this reads the row's status and
-    slice in each commit. Each commit is read once per run, newest first, and only when asked."""
+    """What git holds of one book's gap list, <book>/data/gaps.json. A ticket can only have fixed a row that
+    was open on its slice when it reached Done and has stayed open there since, so this reads the row's status
+    and slice in each commit. Each commit is read once per run, newest first, and only when asked. It reads
+    old copies of the file through git, not data.py: an old copy is never written back."""
 
-    def __init__(self, work):
-        self.work = work
+    def __init__(self, book):
+        self.book = book
         self.commits = {}
         self.rows_by_commit = {}
         self.default_line = (self._git("symbolic-ref", "--short", "refs/remotes/origin/HEAD") or "origin/main").strip()
@@ -164,7 +170,7 @@ class RowHistory:
     def _git(self, *args):
         """git's output, or None when git cannot answer: no git, no repo, no such commit."""
         try:
-            got = subprocess.run(["git", *args], cwd=self.work, capture_output=True, text=True, timeout=60)
+            got = subprocess.run(["git", *args], cwd=self.book, capture_output=True, text=True, timeout=60)
         except (OSError, subprocess.SubprocessError):
             return None
         return got.stdout if got.returncode == 0 else None

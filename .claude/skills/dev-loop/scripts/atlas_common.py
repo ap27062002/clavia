@@ -1,8 +1,8 @@
 """Shared by dev-loop's ticket scripts (`sync_atlas.py`, `slices_for.py`) and the loops that load them.
 
-They never read the book or the gaps file a second way: it imports write-prd's book
-reader the same as every other line skill, and it reads `<work>/gaps/gaps.json` the same
-shape `scan-gaps` writes.
+They never read the book or the gap rows a second way: it imports write-prd's book
+reader the same as every other line skill, and it reads the gap rows from `<book>/data/gaps.json`
+through write-prd's data.py.
 """
 import json
 import os
@@ -21,6 +21,7 @@ try:
     from ids import RESERVED as _NOT_THINGS  # noqa: E402  (first words that start an id that names no thing)
 except ImportError:  # pragma: no cover -- write-prd not beside this skill
     _id_shape, _NOT_THINGS = None, ()
+import data  # noqa: E402  (write-prd's data.py: the one reader of <book>/data/)
 import levels  # noqa: E402  (write-prd's levels.py: a gap's level and the ticket each row goes to)
 import parse as book_parse  # noqa: E402  (write-prd's parse.py: the book's targets)
 
@@ -73,6 +74,7 @@ _ATLAS_KEYS = {
     "ATLAS_FEATURE_OPTION": ("atlas.options.feature", _FIND_FIELD, "optional map"),
     "ATLAS_ASSIGNEES_BY_FEATURE": ("atlas.assignees_by_feature", _FIND_OWNER, "optional map"),
     "ATLAS_WATCHERS": ("atlas.watchers", _FIND_OWNER, "optional list"),
+    "ATLAS_AI_FACTORY_PICKS": ("atlas.ai_factory_picks", "ask who runs AI Factory if it watches this board", "optional value"),
 }
 
 
@@ -348,11 +350,19 @@ def read_json(p):
         return json.load(fh)
 
 
-def gaps_rows(work, statuses=("confirmed",)):
-    """All rows of <work>/gaps/gaps.json, filtered to the statuses given. None keeps every row."""
-    p = os.path.join(work, "gaps", "gaps.json")
-    data = read_json(p)
-    return [r for r in data["rows"] if statuses is None or r.get("status") in statuses]
+def gaps_book(work, book=None):
+    """The book whose data/gaps.json holds the gap rows: `book` when given, else folders.book of the
+    product-book.json around `work`."""
+    return book or str(_settings.load(work).folder("book"))
+
+
+def gaps_rows(work, statuses=("confirmed",), book=None):
+    """All rows of <book>/data/gaps.json, filtered to the statuses given. None keeps every row.
+    The book is `gaps_book(work, book)`. A book with no gaps file stops, as a missing file always did."""
+    book = gaps_book(work, book)
+    if not os.path.isfile(data.path(book, "gaps")):
+        raise FileNotFoundError(f"no gap rows: {data.path(book, 'gaps')} does not exist")
+    return [r for r in data.load(book, "gaps") if statuses is None or r.get("status") in statuses]
 
 
 def feature_of(gap_rows):
@@ -398,11 +408,12 @@ def slices_on_feature(rows, feature):
     return _slices_placed(rows, slice_feature, feature)
 
 
-def slices_in_feature(work, feature, statuses=("confirmed",)):
+def slices_in_feature(work, feature, statuses=("confirmed",), book=None):
     """{slice_id: [gap_row, ...]} for the slices on this feature page. A slice keeps all its rows,
     so two feature runs never file the same slice twice."""
-    mine = slices_on_feature(gaps_rows(work, None), feature)
-    return levels.ticket_slices([r for r in gaps_rows(work, None) if r.get("slice") in mine], statuses)
+    rows = gaps_rows(work, None, book)
+    mine = slices_on_feature(rows, feature)
+    return levels.ticket_slices([r for r in rows if r.get("slice") in mine], statuses)
 
 
 # The Book id of the one group ticket that holds slices whose rows name no feature
@@ -424,11 +435,11 @@ def _scan_gaps_common():
     return _scan_gaps
 
 
-def slices_with_no_feature(work):
+def slices_with_no_feature(work, book=None):
     """{slice_id: [gap_row, ...]} for the slices no feature run files: no row of the slice names a
     feature. Read from the list scan-gaps' check R3 prints (`rows_with_no_feature`), not found a
     second way. A row with no feature inside a slice whose other rows name one is filed with them."""
-    rows = gaps_rows(work)
+    rows = gaps_rows(work, book=book)
     lost = set(_scan_gaps_common().rows_with_no_feature(rows))
     by_slice = {}
     for r in rows:
@@ -464,15 +475,16 @@ def slices_on_module(rows, module):
     return _slices_placed(rows, slice_module, module)
 
 
-def slices_in_module(work, module, statuses=("confirmed",)):
+def slices_in_module(work, module, statuses=("confirmed",), book=None):
     """Group the rows with these statuses of this module's slices by slice id.
 
     Returns {slice_id: [gap_row, ...]}, in the order the rows are first seen. A slice is this
     module's when `slice_module` places it here. The slice then keeps ALL its rows, even one whose
     book id names another module, so no two module runs file the same slice.
     """
-    mine = slices_on_module(gaps_rows(work, None), module)
-    return levels.ticket_slices([r for r in gaps_rows(work, None) if r.get("slice") in mine], statuses)
+    rows = gaps_rows(work, None, book)
+    mine = slices_on_module(rows, module)
+    return levels.ticket_slices([r for r in rows if r.get("slice") in mine], statuses)
 
 
 def ticket_priority(level, severity):

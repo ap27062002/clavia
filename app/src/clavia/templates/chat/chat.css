@@ -93,15 +93,27 @@
 .tb-cb i { width: 8px; height: 1.8px; border-radius: 1px; background: #fff; }
 .tb-cb:disabled { cursor: default; opacity: .55; }
 .tb-ft { display: flex; justify-content: flex-end; margin: 0 -16px; padding: 12px 16px; border-top: 1px solid #f0ede7; }
+/* folded after Apply (screen.template-blanks-card.reopen): one line, the chevron opens the rows to read only */
+.tb.is-folded { padding-bottom: 0; }
+.tb.is-done:not(.is-folded) { padding-bottom: 4px; }
+.tb.is-done .tb-r.is-off .tb-vt { color: var(--text-soft, #4a4745); }
+.tb.is-done .tb-cb, .tb.is-done .tb-cb:disabled { opacity: .45; }
+.tb.is-done .tb-ph-t { cursor: default; }
+.tb-sum { width: 100%; min-height: 46px; border: 0; padding: 0; background: none; font: inherit; text-align: left; color: var(--text, #201f1e); cursor: pointer; grid-template-columns: minmax(0, 1fr) auto; }
+.tb-sum-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-sum-t b { font-weight: 500; }
+.tb-sum-t span { color: var(--text-soft, #4a4745); }
+.tb-chev { display: grid; place-items: center; color: var(--text-faint, #8f8a85); transition: transform .2s ease, color .12s ease; }
+.tb-sum:hover .tb-chev { color: var(--text, #201f1e); }
+.tb-sum[aria-expanded="true"] .tb-chev { transform: rotate(180deg); }
+.tb-sum:focus-visible { outline: 2px solid var(--line-strong, #d9d4cb); outline-offset: 2px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .tb-chev { transition: none; } }
+/* a card in its own message row (LB-1556): under Clavia's words, as wide as the reply */
+.tc-card-in-row { margin-top: 12px; }
+.tc-card-in-row .tb { margin-bottom: 0; }
 /* the card over a server chat's box (LB-1556): the message column's width, as the box under it */
 .tc-server-card { padding: 0 24px; }
 .tc-server-card > * { margin-inline: auto; max-width: 760px; }
-/* folded after Apply: Applied N placeholders · M kept as written, opened to read */
-.tb.tb-fold { padding: 0 16px; }
-.tb-fold-t { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: var(--text-soft, #4a4745); }
-.tb-fold-rows { margin: 0; padding: 0 0 8px; list-style: none; }
-.tb-fold-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 34px; border-top: 1px solid #f0ede7; }
-.tb-fold-rows li.is-off .tb-ph { opacity: .42; text-decoration: line-through; }
 @media (max-width: 720px) { .tc-server-card { padding: 0 16px; } }
 
 /* ── the Upload / Extract dialog ── */
@@ -191,3 +203,25 @@ textarea.tc-ctx-in::placeholder { color: var(--text-faint); }
 .tc-beside-gone { margin: 48px 24px; text-align: center; color: var(--text-soft, #4a4745); font-size: 14px; }
 .tc-lit { animation: tcLit 2.4s var(--ease, ease) both; border-radius: 4px; }
 @keyframes tcLit { 0%, 60% { background: #fff0c7; } 100% { background: transparent; } }
+
+/* ── LB-2019: the template card under the reply that made it (proto:src/artifacts.js artifactCard) ── */
+.tc-made { display: flex; flex-direction: column; gap: 8px; }
+.tc-made .artifact { margin-top: 10px; }
+.tc-made .artifact-ico { padding: 4px 13px; }
+.tc-made-lost { padding: 0 24px 8px; }
+.tc-made-lost > * { margin-inline: auto; max-width: 760px; }
+/* the copilot's own stylesheet zeroes borders inside its thread; the card keeps the design's */
+.cv-copilot-chat .tc-made .artifact { border: 1px solid var(--line); }
+.cv-copilot-chat .tc-made .artifact:hover { border-color: var(--line-strong); }
+.cv-copilot-chat .tc-made .artifact-open { border: 1px solid var(--line); }
+/* the same reset reaches the blanks and grouping cards once they sit in Clavia's message row: their lines come back */
+.cv-copilot-chat .tc-card-in-row .tb { border: 1px solid var(--line, #e6e2dc); }
+.cv-copilot-chat .tc-card-in-row .tb-hd { border-bottom: 1px solid #f0ede7; }
+.cv-copilot-chat .tc-card-in-row .tb-ft, .cv-copilot-chat .tc-card-in-row .tg-out { border-top: 1px solid #f0ede7; }
+.cv-copilot-chat .tc-card-in-row .tq-foot { border-top: 1px solid #f0ede8; }
+.cv-copilot-chat .tc-card-in-row .tg-g { border-top: 1px solid #f0ede7; }
+.cv-copilot-chat .tc-card-in-row .tg-g:first-child { border-top: 0; }
+@media (max-width: 720px) { .tc-made-lost { padding: 0 16px 8px; } }
+/* the card message may also carry an inline thumbnail: should the copilot ever draw its own card in the row, ours is
+   the one shown, so a row never holds two cards (hp.copilot-fills-the-row) */
+[data-message-id]:has(> .tc-made-slot) :is([data-type="interface-thumbnail"], [data-type="card-thumbnail"]) { display: none; }

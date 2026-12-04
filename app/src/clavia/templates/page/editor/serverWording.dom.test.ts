@@ -14,6 +14,7 @@ import { setLatency } from '@/clavia/templates/api/_shared'
 import { forgetServerTemplates } from '@/clavia/templates/api/editorDoc'
 import { fakeTemplateServer, type FakeServer } from '@/clavia/templates/api/__fixtures__/fakeTemplateServer'
 import PageShell from '@/clavia/templates/page/PageShell'
+import { claviaReplyEnded, claviaReplyStarted, useClaviaChange } from '@/clavia/templates/chat/claviaChange'
 
 vi.mock('sonner', () => ({
   toast: Object.assign(vi.fn(), { dismiss: vi.fn() }),
@@ -69,6 +70,7 @@ beforeEach(async () => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   setLatency(0)
   s().reset()
+  useClaviaChange.setState({ started: {}, ended: {}, lit: {} })
   forgetServerTemplates()
   // what the in-memory stand-in holds under the same id must never be drawn
   host = document.createElement('div')
@@ -152,7 +154,7 @@ describe('the template page draws its draft’s wording from the doc (LB-1550)',
     expect(server.doc.blocks[1]!.md).toBe('This agreement is made with {{counterparty}}. Signed in London.')
   })
 
-  it('no editContent (a Commenter): the wording is drawn, read only, with no tip and no Track changes', async () => {
+  it('no editContent (a Commenter): the wording is drawn, read only, with no tip and no editor toolbar', async () => {
     server.get = getAnswer({
       ...RIGHTS,
       change: false,
@@ -248,5 +250,117 @@ describe('the template page draws its draft’s wording from the doc (LB-1550)',
     await act(async () => void window.dispatchEvent(new Event('focus')))
     for (let i = 0; i < 4; i++) await settle()
     expect(paras()[1]!.textContent).toBe('Back again.')
+  })
+})
+
+describe('Clavia’s change lands in the template beside the chat (LB-1983)', () => {
+  const docReads = () => server.calls.filter((c) => c.to === 'doc' && c.p.path === '/api/doc/doc1').length
+
+  it('a reply that ended reads the wording again once, at once, and lights the paragraph whose words changed', async () => {
+    await open()
+    const before = docReads()
+    // Clavia saved its change on the server while the reply ran
+    server.someoneTypes('b2', 'Both parties keep each other’s information confidential.')
+    await act(async () => claviaReplyEnded('tpl-6b0c9f'))
+    for (let i = 0; i < 4; i++) await settle()
+    expect(docReads()).toBe(before + 1)
+    expect(paras()[1]!.textContent).toBe('Both parties keep each other’s information confidential.')
+    expect(paras()[1]!.classList.contains('is-flash')).toBe(true)
+    // the heading did not change: it is not lit
+    expect(paras()[0]!.classList.contains('is-flash')).toBe(false)
+  })
+
+  it('a read of the page’s own while the reply runs (focus, the timer) still leaves the changed paragraph lit at its end', async () => {
+    await open()
+    await act(async () => claviaReplyStarted('tpl-6b0c9f'))
+    server.someoneTypes('b2', 'Both parties keep it confidential.')
+    // the window gets focus while Clavia works: the page reads the change before the reply ends
+    await act(async () => void window.dispatchEvent(new Event('focus')))
+    for (let i = 0; i < 4; i++) await settle()
+    expect(paras()[1]!.textContent).toBe('Both parties keep it confidential.')
+    await act(async () => claviaReplyEnded('tpl-6b0c9f'))
+    for (let i = 0; i < 4; i++) await settle()
+    expect(paras()[1]!.classList.contains('is-flash')).toBe(true)
+    expect(paras()[0]!.classList.contains('is-flash')).toBe(false)
+  })
+
+  it('a reply that changed nothing reads again and lights nothing', async () => {
+    await open()
+    const before = docReads()
+    await act(async () => claviaReplyEnded('tpl-6b0c9f'))
+    for (let i = 0; i < 4; i++) await settle()
+    expect(docReads()).toBe(before + 1)
+    expect(host.querySelector('.mx-doc-body .is-flash')).toBeNull()
+  })
+
+  it('a reply that ended beside another template reads nothing here', async () => {
+    await open()
+    const before = docReads()
+    server.someoneTypes('b2', 'Changed for another template.')
+    await act(async () => claviaReplyEnded('tpl-other'))
+    for (let i = 0; i < 4; i++) await settle()
+    expect(docReads()).toBe(before)
+    expect(paras()[1]!.textContent).not.toContain('Changed for another template.')
+    expect(useClaviaChange.getState().lit['e_6b0c1']).toBeUndefined()
+  })
+
+  it('a paragraph still being typed keeps the person’s words and is not lit', async () => {
+    await open()
+    const p = paras()[1]!
+    await act(async () => {
+      p.append(document.createTextNode(' Typed here.'))
+      p.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    server.someoneTypes('b2', 'Clavia’s words.')
+    await act(async () => claviaReplyEnded('tpl-6b0c9f'))
+    for (let i = 0; i < 4; i++) await settle()
+    expect(paras()[1]!.textContent).toContain('Typed here.')
+    expect(paras()[1]!.classList.contains('is-flash')).toBe(false)
+  })
+
+  it('a paragraph the page read Clavia’s change into, then typed in before the reply ended, is left out of the lit set', async () => {
+    await open()
+    await act(async () => claviaReplyStarted('tpl-6b0c9f'))
+    server.someoneTypes('b2', 'Clavia’s words.')
+    // the page reads the change while the reply runs, then the person types in that paragraph
+    await act(async () => void window.dispatchEvent(new Event('focus')))
+    for (let i = 0; i < 4; i++) await settle()
+    const p = paras()[1]!
+    await act(async () => {
+      p.append(document.createTextNode(' Typed here.'))
+      p.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await act(async () => claviaReplyEnded('tpl-6b0c9f'))
+    for (let i = 0; i < 4; i++) await settle()
+    expect(paras()[1]!.textContent).toContain('Typed here.')
+    expect(paras()[1]!.classList.contains('is-flash')).toBe(false)
+    expect(useClaviaChange.getState().lit['e_6b0c1']).toBeUndefined()
+  })
+
+  it('the first lit paragraph is scrolled into view, but never while the person is in the wording', async () => {
+    const scrolled = vi.fn()
+    const had = HTMLElement.prototype.scrollIntoView
+    HTMLElement.prototype.scrollIntoView = scrolled
+    try {
+      await open()
+      server.someoneTypes('b2', 'Clavia’s first words.')
+      await act(async () => claviaReplyEnded('tpl-6b0c9f'))
+      for (let i = 0; i < 6; i++) await settle()
+      expect(paras()[1]!.classList.contains('is-flash')).toBe(true)
+      expect(scrolled).toHaveBeenCalled()
+      scrolled.mockClear()
+      // the person clicks into the heading: Clavia's next change lights, and the page stays where it is
+      const editable = (paras()[0]!.closest('[contenteditable="true"]') ?? paras()[0]!) as HTMLElement
+      editable.tabIndex = editable.tabIndex < 0 ? 0 : editable.tabIndex
+      await act(async () => editable.focus())
+      expect(paras()[0]!.closest('.mx-doc-body')!.contains(document.activeElement)).toBe(true)
+      server.someoneTypes('b2', 'Clavia’s second words.')
+      await act(async () => claviaReplyEnded('tpl-6b0c9f'))
+      for (let i = 0; i < 6; i++) await settle()
+      expect(paras()[1]!.textContent).toBe('Clavia’s second words.')
+      expect(scrolled).not.toHaveBeenCalled()
+    } finally {
+      HTMLElement.prototype.scrollIntoView = had
+    }
   })
 })

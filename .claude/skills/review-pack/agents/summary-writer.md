@@ -6,7 +6,7 @@ Write the only two lines of `review.md` that a script cannot write: a plain titl
 ## 2. Reads
 Do not start without these.
 - `<plugin>/skills/review-pack/templates/summary.md`.
-- The slice folder: `bugs.md` (when there is one), `today.md`, `chg.md`, `cases.md`, `questions.md`, `release.md`. The slice's proofs are its agreed rows in `<book>/proofs.md`; section 5 of the page lists them with their last run.
+- The slice folder: `bugs.md` (when there is one), `today.md`, `chg.md`, `cases.md`, `questions.md`, `release.md`. The slice's proofs are its agreed rows in `<book>/data/proofs.json`; section 5 of the page lists them with their last run.
 - A first build of the page: `python3 <plugin>/skills/review-pack/scripts/build_review.py <slice-dir> --stdout`. Read sections 1, 5, 6 and 7 before you write a word. Section 1 also lists the bugs, their class and the similar misses.
 - The book pages of the rows in `chg.md`, only to find the plain words for them.
 

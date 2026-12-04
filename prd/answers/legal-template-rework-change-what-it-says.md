@@ -75,7 +75,7 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **copy**: [legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation](../part-3-templates/legal-template/start-reworking-with-chat.md) · "A new template" picked in a template's conversation is described in a new chat (decided).
+- **copy**: [legal-template.start-reworking-with-chat.r.a-new-template-is-made-here](../part-3-templates/legal-template/start-reworking-with-chat.md) · Rework's new template is made in the same chat (decided).
 - **deleted-link**: [legal-template.start-editing-with-chat.r.a-deleted-templates-chat-takes-no-change](../part-3-templates/legal-template/start-editing-with-chat.md) · A deleted template's conversation takes no change (decided; answered: q.legal-template-edit-with-chat-after-delete, q.legal-template-who-reads-a-deleted-templates-conversation).
 - **empty-input**: n/a, a rework starts only from an ask that legal-template.start-editing-with-chat read as a change of scope.
 - **outside**: [conv.template-drafting.r.which-research-service-is-used](../conventions/template-drafting.md) · One named service for web and legal search, sent only the allowed search words (decided).
@@ -92,7 +92,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation](../part-3-templates/legal-template/start-reworking-with-chat.md) · "A new template" picked in a template's conversation is described in a new chat (decided).
+- [legal-template.start-reworking-with-chat.r.a-new-template-is-made-here](../part-3-templates/legal-template/start-reworking-with-chat.md) · Rework's new template is made in the same chat (decided).
 - [legal-template.start-editing-with-chat.r.a-deleted-templates-chat-takes-no-change](../part-3-templates/legal-template/start-editing-with-chat.md) · A deleted template's conversation takes no change (decided; answered: q.legal-template-edit-with-chat-after-delete, q.legal-template-who-reads-a-deleted-templates-conversation).
 - [conv.template-drafting.r.which-research-service-is-used](../conventions/template-drafting.md) · One named service for web and legal search, sent only the allowed search words (decided).
 - [conv.template-drafting.r.search-words-hold-no-client-data](../conventions/template-drafting.md) · Search words hold no client data (decided).

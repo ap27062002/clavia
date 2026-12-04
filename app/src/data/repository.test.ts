@@ -275,7 +275,7 @@ describe("List's answer", () => {
     expect(p.ok).toBe(true)
     if (!p.ok) return
     expect(p.rows.map((r) => r.id)).toEqual(['d1', 'd2'])
-    expect(p.rows[0]).toMatchObject({ typeLabel: 'Mutual NDA', fileFormat: 'pdf' })
+    expect(p.rows[0]).toMatchObject({ typeLabel: 'Mutual Non-Disclosure Agreement', fileFormat: 'pdf' })
     expect(p.rows[1]).toMatchObject({ name: 'Scan', counterparty: '', type: 'other', typeLabel: 'Other', statusLabel: 'Expired', sourceLabel: 'Device upload' })
     expect(p.total).toBe(2)
     expect(p.all).toBe(24)
@@ -451,7 +451,7 @@ describe("Get's answer", () => {
     })
     expect(p.ok).toBe(true)
     if (!p.ok) return
-    expect(p.document).toMatchObject({ id: 'd1', typeLabel: 'MSA', statusLabel: 'Active', signedDate: '2025-03-06', fileUrl: 'u' })
+    expect(p.document).toMatchObject({ id: 'd1', typeLabel: 'Master Services Agreement', statusLabel: 'Active', signedDate: '2025-03-06', fileUrl: 'u' })
     expect(p.fields.map((f) => f.key)).toEqual(['Governing law', 'Effective date'])
     expect(p.fields[1]!.kind).toBe('date')
     expect(p.deleted).toBe(false)
@@ -700,7 +700,8 @@ describe('Update\'s answer (Legal Repository | Update, the n_plan op switch)', (
     expect(p.deleted).toBe(false)
     expect(p.stale).toBe(false)
     expect(p.needsConfirm).toBe(false)
-    expect(p.document).toMatchObject({ id: 'd1', typeLabel: 'MSA' })
+    // the app's own full label, whatever short words the server's TYPES map still sends (LB-1654)
+    expect(p.document).toMatchObject({ id: 'd1', typeLabel: 'Master Services Agreement' })
     expect(p.message).toBe('Type set to MSA by Ravi.')
   })
   it('an unchanged save (the picked value already stood): ok, not changed', () => {

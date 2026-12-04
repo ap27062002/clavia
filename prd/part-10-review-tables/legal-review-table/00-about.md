@@ -4,7 +4,7 @@ kind: thing
 title: Review table
 part: part-10-review-tables
 features: [feat.review-tables-list, feat.review-table-start, feat.review-table-access, feat.review-table-screen, feat.review-table-share-and-export, feat.review-table-lifecycle]
-stored_as: planned, one row per review table (q.legal-review-table-store)
+stored_as: planned, legal_review_table, one row per review table (dec.2026-12-03.review-tables-are-stored-as-their-own-objects)
 parent: none
 held_by: []
 runs: no
@@ -34,8 +34,8 @@ People see it on two screens: the Review Tables list, whose behaviour lives on t
 book has no page for a read, and the table screen beside its chat. **Nothing of it is built.** No code
 does Review tables (inventory of 2026-11-30): every rule here is `decided` from Hitansh Chandra's request
 of 30 Nov 2026 for the PM team (pm:request-2026-11-30-review-tables.md "A review table puts many documents side by side and asks the same questions of each one."),
-or `unknown` with a question, and every action page is `ours: no-code-yet`. How a table is stored is
-q.legal-review-table-store; each `stored as` below names the planned key only.
+or `unknown` with a question, and every action page is `ours: no-code-yet`. A table is its own object, as are its rows, columns, answers, instructions, templates, watched folders,
+views and readings (dec.2026-12-03.review-tables-are-stored-as-their-own-objects); each `stored as` below names the planned key.
 
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
@@ -1491,7 +1491,7 @@ proof: none
 ```
 
 #### legal-review-table.r.last-updated-buckets-and-the-custom-range · The Last updated filter and its custom range
-**The system shall** offer in Last updated: This week, This month, Past 3 months, Older and Custom range…, the custom range as the Templates list's calendar (legal-template.r.the-custom-range-calendar): Monday first, "Pick a start date", then "<start> – pick an end", then "<start> – <end>", Back and Apply, Apply off until both ends are picked, and a range read as "3–17 Nov".
+**The system shall** offer in Last updated: This week, This month, Past 3 months, Older and Custom range…, the custom range as the Templates list's calendar (legal-template.r.the-custom-range-calendar): Monday first, "Pick a start date", then "<start> – pick an end", then "<start> – <end>", Back and Apply, Apply off until both ends are picked, a range of two or more days read as "3–17 Nov", and a range whose start and end are the same day read as that single day, "3 Dec".
 
 ```rule
 id: legal-review-table.r.last-updated-buckets-and-the-custom-range
@@ -1500,13 +1500,27 @@ uses: [legal-review-table.f.last-updated, legal-template.r.the-custom-range-cale
 cases: [time]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.a-one-day-range-reads-its-day
 questions: []
-examples: [legal-review-table.x.three-to-seventeen]
+examples: [legal-review-table.x.three-to-seventeen, legal-review-table.x.one-day]
 sources:
   - pm:request-2026-11-30-review-tables.md "Past 3 months"
   - pm:request-2026-11-30-review-tables.md "Apply off until both ends are picked"
   - pm:request-2026-11-30-review-tables.md "A range reads"
+  - pm:request-2026-12-02-lb-1780-one-day-range.md "the first option: a one-day range reads its single day"
+```
+
+```example
+id: legal-review-table.x.one-day
+rules: [legal-review-table.r.last-updated-buckets-and-the-custom-range]
+case: time
+states: []
+given:
+  - Matt opens Custom range…
+when: he picks 3 Dec, then 3 Dec again, and presses Apply
+then:
+  - the filter reads "3 Dec", with the day once, and the list shows the tables last updated on 3 Dec
+proof: none
 ```
 
 ```example
@@ -2451,6 +2465,40 @@ then:
 proof: none
 ```
 
+#### legal-review-table.r.the-role-check-says-review-tables · The role check says Review Tables, not the Repository
+**While** the Review Tables page is checking whether the signed-in person is on the Legal side, **the system shall** say "Opening Review Tables…"; **when** that check cannot be read, **the system shall** say "Review Tables could not be opened" with a Try again line, naming Review Tables as the Repository's own gate names the Repository, so the shared Legal-only gate takes the page's own name and the Repository keeps "Opening the Repository…" and "The Repository could not be opened" (LB-2006).
+
+```rule
+id: legal-review-table.r.the-role-check-says-review-tables
+ears: state
+uses: [legal-review-table.c.may-see]
+cases: []
+states: []
+status: unknown
+decision: none
+questions: [q.legal-review-table-the-role-check-says-review-tables]
+examples: [legal-review-table.x.the-role-check-on-review-tables]
+proofs: []
+sources:
+  - fe:clavia/repository/LegalOnly.tsx "Opening the Repository…"
+  - fe:clavia/repository/LegalOnly.tsx "The Repository could not be opened"
+```
+
+```example
+id: legal-review-table.x.the-role-check-on-review-tables
+rules: [legal-review-table.r.the-role-check-says-review-tables]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Matt Rivera, a Legal Senior, opens the Review Tables address
+when: the page is checking his Legal role, and then the check cannot be read
+then:
+  - the page says "Opening Review Tables…" while it checks
+  - when the check fails it says "Review Tables could not be opened" with a Try again line
+  - the Repository's own page still says "Opening the Repository…"
+proof: none
+```
+
 ### Messages
 
 #### legal-review-table.r.messages-appear-as-in-intake · Messages appear as in Intake
@@ -2603,8 +2651,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-12-03, for the PM team in chat - pm:answers.md "one object each for the table, the row, the column and the answer, as the book's legal_* layer, with instructions, templates, watched folders, views and readings their own objects". Carried by dec.2026-12-03.review-tables-are-stored-as-their-own-objects
 ```
 
 ```question
@@ -2675,4 +2723,18 @@ level: edge
 who: [product]
 status: answered
 answer: pm:request-2026-12-02-review-tables-new-design.md "stored on the table. A way is added at the end the first time it brings a row in, and stays listed even when its rows are all removed. A duplicate copies the list.": Hitansh Chandra, 2026-12-02, on a question card (round 2 of the 2 Dec request); the recommended option, a one-way door decided as dec.2026-12-02.the-ways-in-are-kept-on-the-table, carried into legal-review-table.f.sources and legal-review-table.r.the-source-column-lists-every-way
+```
+
+```question
+id: q.legal-review-table-the-role-check-says-review-tables
+blocks: [legal-review-table.r.the-role-check-says-review-tables]
+ask: What should the Review Tables page say while it checks a person's Legal role, and when that check fails? The shared Legal-only gate says "Opening the Repository…" while it waits and "The Repository could not be opened" when it fails, on every Legal page it guards.
+options: [say it as the Repository does, naming Review Tables: "Opening Review Tables…" and "Review Tables could not be opened" (recommended) | one plain line for every Legal-only page, such as "Opening…" and "This page could not be opened" | keep the Repository words as they are]
+recommended: say it as the Repository does, naming Review Tables: "Opening Review Tables…" and "Review Tables could not be opened"
+default_if_no_answer: say it as the Repository does, naming Review Tables: "Opening Review Tables…" and "Review Tables could not be opened"
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
 ```

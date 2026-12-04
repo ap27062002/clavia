@@ -5,6 +5,8 @@
     python3 slices_for.py --work <work> --slice slice.task-list-clone,slice.task-list-delete
     python3 slices_for.py --work <work> --atlas-titles titles.json   # {key: title}
 
+The gap rows are read from <book>/data/gaps.json (`--book`, default folders.book).
+
 `--atlas-titles` reads a small JSON file of {issue_key: issue_title} (an agent makes this with
 list_issues; this script has no network call of its own, so it never guesses an Atlas fact). A
 title holding `[slice.<id>]` resolves to that slice; a title with no bracket is skipped and
@@ -44,25 +46,25 @@ import atlas_common as common  # noqa: E402
 TITLE_RE = re.compile(r"\[(slice\.[a-z0-9-]+)\]")
 
 
-def slices_from_module(work, module):
-    grouped = common.slices_in_module(work, module)
+def slices_from_module(work, module, book=None):
+    grouped = common.slices_in_module(work, module, book=book)
     if not grouped:
-        sys.exit(f"no confirmed gaps for module {module!r} in {work}/gaps/gaps.json")
+        sys.exit(f"no confirmed gaps for module {module!r} in {common.gaps_book(work, book)}/data/gaps.json")
     return grouped
 
 
-def slices_from_ids(work, slice_ids):
+def slices_from_ids(work, slice_ids, book=None):
     out = {}
-    all_rows = common.gaps_rows(work, None)
+    all_rows = common.gaps_rows(work, None, book)
     for sid in slice_ids:
         rows = common.levels.slice_rows(all_rows, sid, ("confirmed",), slice_ids)
         if not rows:
-            sys.exit(f"no confirmed gaps for slice {sid!r} in {work}/gaps/gaps.json")
+            sys.exit(f"no confirmed gaps for slice {sid!r} in {common.gaps_book(work, book)}/data/gaps.json")
         out[sid] = rows
     return out
 
 
-def slices_from_atlas_titles(work, titles_path):
+def slices_from_atlas_titles(work, titles_path, book=None):
     with open(titles_path, encoding="utf-8") as fh:
         titles = json.load(fh)
     slice_ids = []
@@ -75,13 +77,13 @@ def slices_from_atlas_titles(work, titles_path):
         slice_ids.append(m.group(1))
     if not slice_ids:
         sys.exit("no Atlas title resolved to a slice id")
-    return slices_from_ids(work, slice_ids)
+    return slices_from_ids(work, slice_ids, book)
 
 
-def module_of_tickets(work, grouped):
+def module_of_tickets(work, grouped, book=None):
     """The one module these tickets' slices sit under, or None when they sit under two. Each slice is
     placed by all its rows (`slice_module`), as filing places it, never by one ticket's rows."""
-    rows = common.gaps_rows(work, None)
+    rows = common.gaps_rows(work, None, book)
     slices = {r["slice"] for mine in grouped.values() for r in mine}
     modules = {common.slice_module([r for r in rows if r.get("slice") == sid]) for sid in slices}
     return modules.pop() if len(modules) == 1 else None
@@ -127,7 +129,7 @@ def main():
     ap.add_argument("--module")
     ap.add_argument("--slice", help="comma-separated slice ids")
     ap.add_argument("--atlas-titles", help="path to a {key: title} JSON file")
-    ap.add_argument("--book", help="the book, so an edge ticket of a feature still at depth small waits, a ticket "
+    ap.add_argument("--book", help="the book, whose data/gaps.json holds the gap rows, so an edge ticket of a feature still at depth small waits, a ticket "
                                    "on too many rules is too big, and a ticket on an unanswered one-way question waits; "
                                    "default: folders.book in product-book.json")
     args = ap.parse_args()
@@ -137,15 +139,15 @@ def main():
         sys.exit("pass exactly one of --module, --slice, --atlas-titles")
 
     if args.module:
-        grouped = slices_from_module(args.work, args.module)
+        grouped = slices_from_module(args.work, args.module, args.book)
         module = args.module
     elif args.slice:
         ids = [s.strip() for s in args.slice.split(",") if s.strip()]
-        grouped = slices_from_ids(args.work, ids)
-        module = module_of_tickets(args.work, grouped)
+        grouped = slices_from_ids(args.work, ids, args.book)
+        module = module_of_tickets(args.work, grouped, args.book)
     else:
-        grouped = slices_from_atlas_titles(args.work, args.atlas_titles)
-        module = module_of_tickets(args.work, grouped)
+        grouped = slices_from_atlas_titles(args.work, args.atlas_titles, args.book)
+        module = module_of_tickets(args.work, grouped, args.book)
 
     print(json.dumps(to_result(module, grouped, args.book), indent=2))
 

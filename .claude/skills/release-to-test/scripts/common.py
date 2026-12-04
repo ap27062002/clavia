@@ -2,7 +2,7 @@
 
 It reads tasks.md, nebula-brief.md, questions.md, chg.md, release.md, release-brief.md
 and the saved UnifyApps Headless reports in build/ and release/.
-The slice's proofs are the agreed rows of <book>/proofs.md, found by prove's slice_proofs.
+The slice's proofs are the agreed rows of <book>/data/proofs.json, found by prove's slice_proofs.
 It uses write-prd's markdown reader and book parser, so ids mean the same thing everywhere.
 """
 import glob
@@ -187,7 +187,7 @@ def load_slice(slice_dir, book_dir=None):
             S["tasks"] += [r for r in tb["rows"] if r.get("id")]
     S["has_layer"] = any("layer" in r for r in S["tasks"])
 
-    # the slice's proofs: the agreed rows of <book>/proofs.md that prove an id the slice touches
+    # the slice's proofs: the agreed rows of <book>/data/proofs.json that prove an id the slice touches
     S["proofs"] = set(prove.slice_proofs(S["book"].B, S["book_dir"], slice_dir)["proofs"]) if S["book"].B else set()
 
     # questions.md (S3, and the move questions this skill adds): book question blocks

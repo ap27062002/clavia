@@ -1,5 +1,6 @@
 // What the Repository list draws, decided without a component in the way so it can be tested
 // (the app's tests run in node, with no DOM).
+import { contractTypeLabel } from '@/data/contractTypes'
 import {
   NO_COUNTERPARTY,
   formatDay,
@@ -21,6 +22,8 @@ export const groupKey = (g: RepositoryGroup) => g.value || '~none'
  */
 export function groupName(groupBy: RepositoryGroupBy | '', g: RepositoryGroup): string {
   if (groupBy === 'counterparty' && isNoCounterparty(g.name || g.value)) return NO_COUNTERPARTY
+  // a Type group reads the app's own label, never the server's short one (LB-1654)
+  if (groupBy === 'type') return contractTypeLabel(g.value, g.name)
   return g.name || g.value
 }
 

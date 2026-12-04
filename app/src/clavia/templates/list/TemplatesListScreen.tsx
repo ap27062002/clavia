@@ -26,7 +26,6 @@ import {
   FILTER_LABEL,
   NUM_COLUMNS,
   STATUS_LABEL,
-  STATUS_ORDER,
   choicesFrom,
   cleanColumns,
   dropEmptyAdded,
@@ -42,14 +41,15 @@ import {
   placeUnder,
   rangeValue,
   toSearch,
+  viewChoices,
   viewLabel,
   type ColumnKey,
   type FilterKey,
   type Row,
   type StatusView,
 } from '@/clavia/templates/list/listModel'
-import { rowMay, rowOf, useTemplateList } from '@/clavia/templates/list/listRead'
-import { readColumns, rememberListSearch, rememberedListSearch, useAddressState, useListUi, usePausedSearch, writeColumns } from '@/clavia/templates/list/listUi'
+import { rowMay, rowOf, useTemplateList, useTemplateMaySee } from '@/clavia/templates/list/listRead'
+import { readColumns, rememberListSearch, rememberedListSearch, searchBoxOpen, useAddressState, useListUi, usePausedSearch, writeColumns } from '@/clavia/templates/list/listUi'
 import { archive, askDelete, restore } from '@/clavia/templates/list/statusActions'
 import { downloadAndSay } from '@/clavia/templates/page/word/downloadEntry'
 import ShareDialog from '@/clavia/templates/page/review/ShareDialog'
@@ -119,6 +119,21 @@ export default function TemplatesListScreen() {
   const rows = useMemo(() => list.rows.map((r) => rowOf(r, nameOf)), [list.rows, nameOf])
   const shown = useMemo(() => placeUnder(rows, under), [rows, under])
   const counts = list.counts
+  // the open rows of the status view come from the person's own may-see, not from these narrowed counts
+  // (legal-template.r.the-status-view-counts): a search or a filter that matches none of their shared drafts
+  // must not take the Draft row away. A Legal person gets every row, so no read is sent for them.
+  const maySee = useTemplateMaySee(list.me?.legal === false)
+  // the rows this person is offered, as the view menu and the address both read them
+  const viewRows = useMemo(() => viewChoices(list.me?.legal !== false, maySee), [list.me?.legal, maySee])
+  // a person left on a view whose row has gone falls back to All Status (LB-1781 Q3): the view lives in the
+  // address, so a Non-legal person sitting on ?view=draft when the draft's share is taken away would otherwise
+  // read a view the menu no longer offers. Only once the may-see read has answered, and only for a person the
+  // server calls Non-legal — a Legal person is offered every row, and a read still in flight or failed leaves
+  // the rows as main showed them (LB-1781 Q4).
+  useEffect(() => {
+    if (maySee === undefined || viewRows.includes(state.view)) return
+    setState((s) => ({ ...s, view: 'all' }))
+  }, [maySee, viewRows, state.view, setState])
   const groups = useMemo(() => (state.group ? groupRows(shown, state.group, list.groups, meId, nameOf) : null), [shown, state.group, list.groups, meId, nameOf])
   const empty = list.loading || list.failed ? null : emptyFor(shown.length, counts, state)
   const [folded, setFolded] = useState<Record<string, true>>({})
@@ -189,6 +204,8 @@ export default function TemplatesListScreen() {
   const searchIn = useRef<HTMLInputElement>(null)
   const writeSearch = useCallback((q: string) => setState((s) => ({ ...s, search: q })), [setState])
   const { typed, setTyped, clear: clearSearch } = usePausedSearch(state.search, writeSearch)
+  // a box holding words stays open, also when the search comes back after the first draw (LB-2123)
+  const searchShown = searchBoxOpen(searchOpen, typed)
 
   // ── files dropped on the list open Upload templates with them (feat.templates-list.scope.drop-files) ──
   const [dropping, setDropping] = useState(false)
@@ -361,7 +378,7 @@ export default function TemplatesListScreen() {
       </div>
       {/* the right end, in the prototype's order: Search, then Group By and Columns (modules.css .mx-bartools order 3) */}
       <div className="tl-bar-r">
-        <div className={`pb-find pb-list-find${searchOpen ? ' is-open' : ''}`}>
+        <div className={`pb-find pb-list-find${searchShown ? ' is-open' : ''}`}>
           <button
             className="pb-find-btn"
             type="button"
@@ -383,7 +400,7 @@ export default function TemplatesListScreen() {
             placeholder="Search templates"
             aria-label="Search templates"
             value={typed}
-            tabIndex={searchOpen ? 0 : -1}
+            tabIndex={searchShown ? 0 : -1}
             onChange={(e) => {
               const v = e.target.value
               setTyped(v)
@@ -422,7 +439,12 @@ export default function TemplatesListScreen() {
   const menu = (() => {
     if (!pop) return null
     if (pop.key === 'view') {
-      const choices: MenuChoice[] = (['all', ...STATUS_ORDER] as StatusView[]).map((v) => ({
+      // the rows this person is offered (legal-template.r.the-status-view-counts): a Non-legal person gets
+      // All Status and Published, and Draft or Archived only while a template of that status is shared with them.
+      // `maySee` is their own may-see, which the search and the filters do not narrow; while it has not answered
+      // every row stays, as main showed it (a Legal person must not lose Draft and Archived to a slow read).
+      // Each row SHOWS the list's own count, which does follow the narrowing (…-the-list-counts-follow-the-other-narrowing)
+      const choices: MenuChoice[] = viewRows.map((v) => ({
         value: v,
         label: viewLabel(v),
         count: counts[v],

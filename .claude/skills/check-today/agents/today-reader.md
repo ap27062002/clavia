@@ -7,7 +7,7 @@ Find hidden links. Flag every place where the book and the code disagree.
 
 ## 2. Reads
 Do not start without these.
-- The ask: the request text, or the gap rows of this slice in `<work>/gaps/gaps.json` (status `confirmed`, `slice` = this slice id), or both.
+- The ask: the request text, or the gap rows of this slice in `<book>/data/gaps.json` (status `confirmed`, `slice` = this slice id), or both.
 - `<plugin>/skills/write-prd/STRUCTURE.md` (ids, rows, answers) and `<plugin>/skills/write-prd/book/templates/change-note.md`.
 - This skill's `templates/today.md` and `templates/chg.md`.
 - `<work>/slices/<slice-id>/touched.json`, made by `scripts/find_touched.py`.

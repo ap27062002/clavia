@@ -22,7 +22,7 @@ owns it. Everything else is built from it.
   starts from the book pages for the things it touches. If the book does not say it, the agent
   does not invent it. It asks, or writes a question in the book.
 - **The PM team is the reference.** Legal Brain copies no other product. A rule becomes `decided`
-  only when a PM answer confirms it. PM answers live in `prd-work/pm/answers.md` and are quoted as
+  only when a PM answer confirms it. PM answers live in `prd/data/answers.json` and are quoted as
   `pm:answers.md "<words>"`. A source names the file and the words, never a line number.
 - **Every rule gets a plain-words test and a proof.** `write-proofs` writes the expected result
   before anything is built. `prove` runs it and saves the evidence. A rule with no proof is not done.
@@ -38,7 +38,7 @@ owns it. Everything else is built from it.
 2. **Agents write the book pages.** Things, actions, rules, links, screens. Every fact they are
    not sure of becomes a question.
 3. **The PM answers the questions in one place.** `/next-step` shows them as question cards
-   (pm-loop `session`), and saves each answer in `prd-work/pm/answers.md`.
+   (pm-loop `session`), and saves each answer in `prd/data/answers.json`.
 4. **The book is ready** when `check.py prd --done` exits 0 (see "Ready" below).
 5. **The work is planned, feature by feature.** A feature is one row of a feature page's "In and
    out" table. Every action page names its home feature (`feature:` in its front matter). Run
@@ -178,7 +178,7 @@ The skills' home is `unify-apps/product-book`, not this repo. They are shared wi
 - Anything app-specific goes in `product-book.json`, never in a skill.
 
 <!-- product-book:start. Written by copy_to_app.py; do not edit by hand. -->
-## Working with the product book (from product-book 0.67.1)
+## Working with the product book (from product-book 0.88.0)
 
 This part is written by the product-book skills and updated with each new version. Do not edit
 it here. Change `templates/claude-md.md` in `unify-apps/product-book`. Write this app's own
@@ -195,9 +195,19 @@ finish it. Nobody writes the steps of a loop in a prompt.
   only one step, it runs without asking. It lists again until nothing is left.
 - **`/next-step <words>`** starts a new app, a new feature or a bug fix from your words. It picks
   the step itself, with no list.
+  A request goes into the feature whose area it is in. A new feature is a new area of the app,
+  named in a few words, such as "Playbooks".
 - **`/next-step <ticket key>`** runs the step for that ticket's status.
 
 The other product-book skills are steps inside it. Nobody calls them by name.
+
+### See the whole book
+
+`python3 .claude/skills/write-prd/book/scripts/book_site.py <book folder> --port 8799`, then open
+`http://127.0.0.1:8799`. The first page lists what is left per feature: open gaps, open questions,
+rules with no test, and tests that are draft, stale, failing or never run. Each feature page lists
+every problem, with a "Copy prompt" button that holds a ready prompt for Claude. It reads the book
+once at start (about a minute on a large book) and writes nothing.
 
 ### Who does what
 
@@ -213,12 +223,14 @@ sees every step.
 - **Every night**, a timer runs `/lead-loop --mode nightly` in a fresh worktree on branch
   `nightly/<date>`. It reviews the feature reviewed longest ago, runs every agreed test, and
   opens one pull request. After a person merges it, the `gaps` step sends its work to the tracker.
+  With `nightly.merge: true`, the night merges that pull request itself when every step and check
+  is green, then sends the work to the tracker and merges that change too. Anything red waits for a person.
 
 ### Rules
 
 - **The book decides.** Every design, plan, piece of code and test starts from the book pages
   it touches. If the book does not say it, do not invent it. Ask, or write a question in the book.
-- **Tests live in the book**, in `proofs.md`, one row per expected result. A ticket is done when
+- **Tests live in the book**, in the book's `data/proofs.json` (shown as `generated/proofs.md`), one row per expected result. A ticket is done when
   its rows pass after its release, with evidence.
 - **Settings come from `product-book.json`.** Never guess an id, and never copy one from an old
   ticket.

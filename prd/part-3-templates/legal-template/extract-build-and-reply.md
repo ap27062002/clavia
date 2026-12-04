@@ -50,23 +50,23 @@ sources:
   - pm:answers.md "on reconnecting, the chat reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again"
 ```
 
-#### legal-template.extract-build-and-reply.r.how-extract-names-a-template · How Extract names a template
-**When** Extract names a template, **the system shall** use the contract type ("Master Services Agreement"), or the other party's role when that is clearer ("Supplier Agreement"), and add the jurisdiction or the language when two templates would otherwise share a name ("MSA (Delaware)"); a name another Published template already has gets a number (conv.template-drafting.r.a-taken-name-gets-a-number).
+#### legal-template.extract-build-and-reply.r.how-extract-names-a-template · How Extract names a template: its type and "Template"
+**When** Extract names a template, **the system shall** name it by its type, the type's short name followed by "Template", as every flow does (conv.template-drafting.r.how-the-name-is-set): **MSA Template**, with no other party's role, jurisdiction or language added. Two templates of one type from one Extract are **MSA Template** and **MSA Template (2)**, since the first is made before the second. Only a template filed under Other is named by the kind of contract read ("Supply Agreement"), or by the other party's role when that is clearer ("Supplier Agreement"). A name already taken gets a number (conv.template-drafting.r.a-taken-name-gets-a-number).
 
 ```rule
 id: legal-template.extract-build-and-reply.r.how-extract-names-a-template
 ears: event
-uses: [legal-template.f.title]
+uses: [legal-template.f.title, legal-template.f.type, conv.template-drafting.r.how-the-name-is-set]
 cases: [same-time]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.new-templates-are-named-by-type
 questions: []
 examples: [legal-template.extract-check-the-contracts.x.four-msas, legal-template.extract-build-and-reply.x.two-msas-two-laws]
 sources:
-  - pm:request-2026-11-26-templates.md "Master Services Agreement"
+  - pm:request-2026-12-03-templates-named-by-type.md "A new template is named by its agreement type and the word Template, for example Mutual NDA Template."
+  - pm:request-2026-12-03-templates-named-by-type.md "Upload and Extract name it the same way."
   - pm:request-2026-11-26-templates.md "with the other party's role when that is clearer"
-  - pm:request-2026-11-26-templates.md "and the jurisdiction or language when two templates would otherwise share a name"
 ```
 
 #### legal-template.extract-build-and-reply.r.wording-per-clause-and-what-is-removed · Wording clause by clause, by the chosen rule; signatures and envelope ids removed
@@ -105,7 +105,7 @@ sources:
 ```
 
 #### legal-template.extract-build-and-reply.r.the-reply-of-extract · The reply of Extract
-**When** Extract has built, **the system shall** reply as legal-template.extract-build-and-reply.t.built shows: "Built <name> as a draft.", then "Where the signed versions differed, I kept what most of them agreed:" with one line per difference giving the value kept, its count ("2 of 3 contracts") and who differed, then the contracts left out with their reasons when there are any, and end "Open it beside this chat to check it, or ask me to change it."; with several templates it starts "Built N templates as drafts." and gives the differences template by template (legal-template.extract-build-and-reply.t.built-several); a line says so when a tie went to the most recently signed.
+**When** Extract has built, **the system shall** reply as legal-template.extract-build-and-reply.t.built shows, in the shape of conv.template-drafting.r.the-reply-after-drafting: one sentence saying what it made, its counts, how many signed contracts it was built from and what the template is ("Your **Master Services Agreement** is ready: 14 sections and 11 fields, built from 3 signed contracts. It is a customer MSA on your paper."); then the wording rule kept, with "Where the signed versions differed, I kept <the rule>:" and one line per difference giving the value kept, its count ("2 of 3 contracts") and who differed, and a line saying so when a tie went to the most recently signed: under **Built from your answers** when the person picked the rule on the wording card or the note set it, and under **Added beyond your answers** with the source "you skipped it: what most of them agreed" when the card was skipped; **Added beyond your answers:** also each other section with how many contracts hold it as its source ("Service levels — in 2 of 3"); **Left out:** every contract and every section left out, each line saying which it is and why ("Kestrel MSA (contract): on the other side's paper.", "Non-solicit (section): in none of the contracts."); **Please check:** what the check found and could not fix; each list only when it has items, the differences part only when the contracts differed (legal-template.extract-build-and-reply.r.one-contract-has-no-differed-part); and end "Open it beside this chat to check it, or ask me to change it."; with several templates it opens "Your N templates are ready as drafts:" naming each with its counts (legal-template.extract-build-and-reply.t.built-several), then gives the lists template by template.
 
 ```rule
 id: legal-template.extract-build-and-reply.r.the-reply-of-extract
@@ -114,10 +114,12 @@ uses: [legal-template.f.title, legal-template.f.blocks]
 cases: []
 states: [legal-template.s.draft]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
 examples: [legal-template.extract-check-the-contracts.x.four-msas]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "The reply after drafting is the one place the plan's lists appear"
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "Built from your answers · Added beyond your answers · Left out · Please check, and opens with one sentence saying what the template is."
   - pm:request-2026-11-26-templates.md "Where the signed versions differed, I kept what most of them agreed:"
   - pm:request-2026-11-26-templates.md "Open it beside this chat to check it, or ask me to change it."
   - pm:request-2026-11-26-templates.md "Several templates:"
@@ -173,8 +175,8 @@ given:
   - Grace's signed MSAs are under Delaware law and under English law
 when: Extract builds the two templates
 then:
-  - they are named "MSA (Delaware)" and "MSA (England and Wales)"; a name already taken would get "(2)"
-  - read back: the Templates list after a reload shows both names
+  - they are named "MSA Template" and "MSA Template (2)", with no law in either name; if "MSA Template" were already taken they would be "MSA Template (2)" and "MSA Template (3)"
+  - read back: the Templates list after a reload shows both names, each with its own Jurisdiction
 proof: none
 ```
 
@@ -210,8 +212,8 @@ Contracts taken as a new version of a kept template are handled on legal-templat
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-template.extract-build-and-reply.t.built | screen.bot-turn | Built <name> as a draft. Where the signed versions differed, I kept what most of them agreed: - Liability cap: 12 months of fees (2 of 3 contracts). Harbor Retail had 24 months. - Notice period: 30 days (3 of 4). Brightwell had 60 days. Left out: Kestrel MSA (on the other side's paper), Acme MSA (not signed by all parties). Open it beside this chat to check it, or ask me to change it. | one Draft at v1 per template is stored and the first opens beside the chat; each line names the value kept, how many contracts had it, and who differed; the left-out line shows only when a contract was left out | legal-template.extract-build-and-reply.r.the-reply-of-extract | yes |
-| legal-template.extract-build-and-reply.t.built-several | screen.bot-turn | Built N templates as drafts. | several templates were stored, each a Draft at v1 with its own card; the differences follow, template by template | legal-template.extract-build-and-reply.r.the-reply-of-extract | yes |
+| legal-template.extract-build-and-reply.t.built | screen.bot-turn | Your <name> is ready: N sections and M fields, built from K signed contracts. It is <what it is>. Built from your answers: What most of them agreed — your answer. Where the signed versions differed, I kept what most of them agreed: - Liability cap: 12 months of fees (2 of 3 contracts). Harbor Retail had 24 months. - Notice period: 30 days (2 of 3 contracts). Brightwell had 60 days. Added beyond your answers: - Services — in all 3 contracts · … Left out: - Kestrel MSA (contract): on the other side's paper. - Acme MSA (contract): not signed by every party. Please check: … Open it beside this chat to check it, or ask me to change it. | one Draft at v1 per template is stored and the first opens beside the chat; the opening says what was made and what it is; the wording rule and its difference lines are under Built from your answers when the person picked it, and under Added beyond your answers (you skipped it) when the card was skipped; each difference line names the value kept, how many contracts had it, and who differed; each other section names how many contracts hold it; Left out names each contract and section left out, saying which it is and why; each list shows only when it has items | legal-template.extract-build-and-reply.r.the-reply-of-extract | yes |
+| legal-template.extract-build-and-reply.t.built-several | screen.bot-turn | Your N templates are ready as drafts: <name> (N sections, M fields) · <name> (N sections, M fields). | several templates were stored, each a Draft at v1 with its own card; the reply's lists follow, template by template, each with its differences | legal-template.extract-build-and-reply.r.the-reply-of-extract | yes |
 
 ## 8. Open questions
 None of its own.

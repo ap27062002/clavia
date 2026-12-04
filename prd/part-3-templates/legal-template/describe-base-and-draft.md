@@ -50,7 +50,7 @@ sources:
 ```
 
 #### legal-template.describe-base-and-draft.r.a-new-version-is-drafted-from-the-kept-template · A new version picked on Existing is drafted from the kept template
-**When** the person picks "A new version of <name>" on Existing and may change <name> (legal-template.c.may-change), **the system shall** ask no Basis and no Stance card, start from <name>'s last **published** wording, sections and fields, write the plan message with Kept, Changed, Added and Leaving out (conv.template-drafting.r.the-plan-labels), ask the question cards for what the ask leaves open as for any Describe, then put the drafted wording into <name>'s draft as legal-template.take-a-new-version-from-a-file.r.a-new-version-goes-into-the-draft says, the step reading legal-template.describe-base-and-draft.t.saved-a-new-version; it makes no new template.
+**When** the person picks "A new version of <name>" on Existing and may change <name> (legal-template.c.may-change), **the system shall** ask no Basis and no Stance card, start from <name>'s last **published** wording, sections and fields, make the plan without posting it, each item resting on <name> vN, changed from vN or added (conv.template-drafting.r.the-plan-labels, conv.template-drafting.r.the-plan-is-made-but-not-shown), ask the question cards for what the ask leaves open as for any Describe, then put the drafted wording into <name>'s draft as legal-template.take-a-new-version-from-a-file.r.a-new-version-goes-into-the-draft says, the step reading legal-template.describe-base-and-draft.t.saved-a-new-version; it makes no new template.
 
 ```rule
 id: legal-template.describe-base-and-draft.r.a-new-version-is-drafted-from-the-kept-template
@@ -59,10 +59,11 @@ uses: [legal-template.c.may-change, legal-template.f.blocks, legal-template.f.fi
 cases: []
 states: [legal-template.s.published]
 status: decided
-decision: dec.2026-12-01.describe-asks-new-or-version-like-upload
+decision: dec.2026-12-03.the-plan-is-made-but-not-shown
 questions: []
 examples: [legal-template.take-a-new-version-from-a-file.x.grace-describes-a-mutual-nda-she-keeps]
 sources:
+  - pm:request-2026-12-03-templates-chat-flow-no-plan.md "This replaces the 26 Nov rule that the plan is a chat message posted before the first question, in Describe, Extract and a change of scope in Edit with Chat alike"
   - pm:request-2026-12-01-templates-describe-new-or-version.md "please make it consistent in PRD"
   - pm:request-2026-11-26-templates.md "Basing it on a template copies its **published** wording and fields into the new draft; the original is untouched."
   - pm:request-2026-11-26-templates.md "Saved a new version of <template> in its draft · N fields"
@@ -337,7 +338,7 @@ None: it is a part of the run its starter, legal-template.start-describing, begi
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template.describe-base-and-draft.t.deal-name-left-as-a-field | screen.bot-turn | <Name> is left as a field, since it changes from deal to deal. | the counterparty named in the description is not written into the wording; Counterparty is a field | legal-template.describe-base-and-draft.r.a-named-counterparty-stays-a-field | yes |
-| legal-template.describe-base-and-draft.t.saved-a-new-version | screen.bot-turn | Saved a new version of <name> in its draft · N fields | the working step when the person picked a new version on Existing: the drafted wording is in the kept template's draft and saved as a version made by Clavia; its published version stays in use; no new template is made | legal-template.describe-base-and-draft.r.a-new-version-is-drafted-from-the-kept-template | yes |
+| legal-template.describe-base-and-draft.t.saved-a-new-version | screen.bot-turn | Saved a new version of <name> in its draft · N fields | the working step when the person picked a new version on Existing: the drafted wording is in the kept template's draft and saved as a version made by Clavia; its published version stays in use; no new template is made; it follows the questions with no plan message before them (dec.2026-12-03.the-plan-is-made-but-not-shown) | legal-template.describe-base-and-draft.r.a-new-version-is-drafted-from-the-kept-template | yes |
 | legal-template.describe-base-and-draft.t.basis-title | screen.question-card | You already have <name> vN. What should I base the new one on? / You already have <n> <type> templates. What should I base the new one on? | the Basis card, shown only when at least one published template of the type exists and the person did not pick a new version on Existing; its options are at most two published templates, Market standard, and Both | legal-template.describe-base-and-draft.r.basis-options | yes |
 
 ## 8. Open questions

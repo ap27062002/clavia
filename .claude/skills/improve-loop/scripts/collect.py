@@ -2,40 +2,30 @@
 """Stage 1 (gather): list every open line a loop run left behind, in one flat shape.
 
 Reads:
-  - <work>/notes/skills-todo.md, "## From line runs" table, every row with status "open"
-    (a "fixed: ..." or "not fixing: ..." row is closed; this script never re-opens it)
+  - <book>/data/lessons.json, through write-prd's data.py: every row with status "open" or "filed"
+    (a "fixed" or "not fixing" row is closed; this script never re-opens it). A filed row keeps its
+    issue as " -> #<n>" at the end of fix_hint, so triage.py's remainder never counts it again.
   - every <work>/pilots/*.md file's "what went wrong" / "problems found" style section
     (a markdown table under a heading matching WENT_WRONG_HEADING, or a numbered list of
     bold-titled items under one of those headings)
 
 Each row becomes one evidence dict: {id, source, where, what, fix_hint}. `where` is the file
 and section/row id it came from, so a GitHub issue can always point back at real evidence --
-never a claim with nothing behind it.
+never a claim with nothing behind it. A lesson keeps its id, todo.<n>, which dedupe.py matches
+in old issue bodies.
 
-    python3 collect.py --work <work> --pilots <work>/pilots > evidence.json
+    python3 collect.py --book <book> --work <work> --pilots <work>/pilots > evidence.json
 
-A row this script cannot turn into {where, what} (an empty cell, a heading with no table or
+A row this script cannot turn into {where, what} (an empty field, a heading with no table or
 list under it) is skipped and counted in "skipped", never silently merged into a neighbour.
 
-Two branches can both append a follow-up row to `notes/skills-todo.md` with the same
-hand-numbered id, or a row can land below the wrong heading with no header/divider above it.
-Either way nothing used to say so (#800's incident: 8 rows lost twice, found only because the
-collected count came up short). This script now reports both instead of silently losing one
-side of a collision or missing a row outside its table: "duplicate_ids" and "orphan_rows" in
-its output. It never fixes either on its own. `check-today/scripts/skills_todo.py add` makes each
-new id from the line's own words, so two branches that add different lines no longer pick the same id.
+data.py refuses a lessons file with a row that does not fit the one shape, or with one id twice
+(#800's incident: two branches each added a row under the same id, and one was lost). Then no
+lesson is read, the reason is in "refused", and this script exits 1. It never fixes the file.
 
-A run can also write a follow-up as a plain prose bullet ("- skill | step | what | fix |
-open, ...") instead of a table row -- the table-matching above already finds a table under any
-heading (it matches by column shape, not heading text, so #835's main claim -- "one hard-coded
-heading" -- no longer holds), but a bullet is not a table row at all and was never read by
-either path (#835's real remainder: a loop run writes a finding in prose, in good faith, and
-nothing reads it again). This script does not try to parse a bullet's free-form text into
-{what, fix_hint} -- the shapes vary too much across runs to do that without guessing -- but it
-does report one, by line, in "unstructured_open_lines", the same "report, never silently lose"
-rule as duplicate_ids and orphan_rows. A person turns one into a real row by hand; a bullet
-whose own text marks it already closed ("DONE", "fixed: ...") is left out, same as a closed
-table row.
+A lesson written to the old page, <work>/notes/skills-todo.md, is never read: a table row
+(`| todo.<n> | ...`) or a prose bullet that marks itself open is listed by line in
+"old_page_lines", so it is moved into data/lessons.json, never lost in silence (#800, #835).
 
 With --prs, it also reads the app repo's merged pull requests (a `gh pr list --json
 number,title,body,url,author,files,additions,deletions` file). Each PR that says the book
@@ -60,12 +50,15 @@ import settings  # noqa: E402
 sys.path.insert(0, HERE)
 import pr_answer  # noqa: E402
 sys.path.append(os.path.join(SKILLS, "check-today", "scripts"))
-from skills_todo import TODO_HEADER, WENT_FILE, WENT_HEADER, table  # noqa: E402  (the one row shape)
+from skills_todo import WENT_FILE, WENT_HEADER, table  # noqa: E402  (a slice's went-wrong.md)
+import data  # noqa: E402  (write-prd: the one reader of <book>/data/lessons.json)
+
+OLD_PAGE = os.path.join("notes", "skills-todo.md")
 
 
-def _work_default():
-    folder = settings.load().folder("work")
-    return str(folder) if folder else "work"
+def _folder_default(name):
+    folder = settings.load().folder(name)
+    return str(folder) if folder else name
 
 WENT_WRONG_HEADING = re.compile(
     r"^#+\s*(what went wrong|problems found|what the pilot found)", re.I
@@ -81,71 +74,49 @@ def read(p):
         return fh.read()
 
 
-ORPHAN_ROW_RE = re.compile(r"^\|\s*([a-z][\w-]*\.\d+)\s*\|")
+OLD_ROW_RE = re.compile(r"^\|\s*(todo\.\d+)\s*\|")
 BULLET_RE = re.compile(r"^-\s")
 BULLET_OPEN_MARK_RE = re.compile(r"\|\s*open\b|(?<![A-Za-z])OPEN:")
-BULLET_CLOSED_MARK_RE = re.compile(r"\bDONE\b|\bfixed:|\bnot fixing:", re.I)
+CLOSED_MARK_RE = re.compile(r"\bDONE\b|\bfixed:|\bnot fixing:", re.I)
 
 
-def from_skills_todo(work):
-    """Returns (rows, all_ids, refused_tables, duplicate_ids, orphan_rows, unstructured_open_lines).
-    `all_ids` is every row id read, open or closed. `refused_tables` is every table whose header is
-    not TODO_HEADER: its rows are not read, so it is reported, never dropped (#19). `duplicate_ids` are
-    ids that appear on more than one row of the recognized table -- the second row shadows the
-    first wherever anything downstream keys evidence by id (`triage.by_id`), so a silent
-    collision must be visible here first. `orphan_rows` are table-row-shaped lines that sit
-    outside any table this script recognizes -- a row pasted under the wrong heading, with no
-    header/divider line above it, which `md.tables()` never sees at all (#800). The table match
-    above is by column shape (TODO_HEADER), not by which markdown heading a table sits under, so
-    a run writing to a second, differently-worded heading is already collected the same way --
-    #835's main claim no longer holds. `unstructured_open_lines` is a different, real shape of
-    the same problem: a plain prose bullet, never a table row at all, that marks itself open
-    (`| open`/`OPEN:`) and does not also mark itself closed. Reported by line, never parsed into
-    a structured row -- the prose shapes vary too much across runs to guess {what, fix_hint}
-    reliably (#835)."""
-    p = os.path.join(work, "notes", "skills-todo.md")
-    if not os.path.isfile(p):
-        return [], set(), [], [], [], []
-    text = read(p)
+def from_lessons(book):
+    """(rows, all_ids, refused). `all_ids` is every lesson id, open or closed. `refused` holds data.py's
+    reason when the file has a row that does not fit or one id twice: then no row is read."""
+    try:
+        lessons = data.load(book, "lessons")
+    except data.DataError as e:
+        return [], set(), [str(e)]
     rows = []
-    seen_ids = set()
-    duplicate_ids = []
-    refused_tables = []
-    consumed_lines = set()
-    for tb in md.tables(text):
-        consumed_lines.update({tb["line"], tb["line"] + 1} | {r["_line"] for r in tb["rows"]})
-        if tb["header"] != TODO_HEADER:
-            refused_tables.append(f"notes/skills-todo.md:{tb['line']}: header '| {' | '.join(tb['header'])} |' "
-                                  f"is not '| {' | '.join(TODO_HEADER)} |'; its {len(tb['rows'])} rows were not read")
+    for r in lessons:
+        if r["status"] not in ("open", "filed"):
             continue
-        for r in tb["rows"]:
-            rid = r["id"]
-            if rid in seen_ids:
-                duplicate_ids.append(rid)
-            seen_ids.add(rid)
-            if r.get("status") != "open":
-                continue
-            rows.append({
-                "id": rid,
-                "source": "skills-todo.md",
-                "where": f"notes/skills-todo.md#{rid} ({r['skill']}/{r['step']}, slice {r['slice']})",
-                "what": r["what"],
-                "fix_hint": r["smallest fix"],
-            })
+        fix = r["smallest_fix"]
+        if r["status"] == "filed":
+            fix = f"{fix} -> #{r['issue']}".strip()
+        rows.append({
+            "id": r["id"],
+            "source": "lessons.json",
+            "where": f"data/lessons.json#{r['id']} ({r['skill']}/{r['step']}, {', '.join(r['evidence']) or 'no evidence'})",
+            "what": r["what"],
+            "fix_hint": fix,
+        })
+    return rows, {r["id"] for r in lessons}, []
 
-    orphan_rows = []
-    unstructured_open_lines = []
-    for i, line in enumerate(text.splitlines(), start=1):
-        if i in consumed_lines:
+
+def old_page_lines(work):
+    """Lesson lines still on the old page, <work>/notes/skills-todo.md, that no script reads any more: a
+    `| todo.<n> |` row that is not closed, and a prose bullet that marks itself open."""
+    p = os.path.join(work, OLD_PAGE)
+    if not os.path.isfile(p):
+        return []
+    out = []
+    for i, line in enumerate(read(p).splitlines(), start=1):
+        if CLOSED_MARK_RE.search(line):
             continue
-        m = ORPHAN_ROW_RE.match(line)
-        if m:
-            orphan_rows.append(f"notes/skills-todo.md:{i} (row for {m.group(1)} outside its table): {line.strip()}")
-            continue
-        if (BULLET_RE.match(line) and BULLET_OPEN_MARK_RE.search(line)
-                and not BULLET_CLOSED_MARK_RE.search(line)):
-            unstructured_open_lines.append(f"notes/skills-todo.md:{i}: {line.strip()}")
-    return rows, seen_ids, refused_tables, duplicate_ids, orphan_rows, unstructured_open_lines
+        if OLD_ROW_RE.match(line) or (BULLET_RE.match(line) and BULLET_OPEN_MARK_RE.search(line)):
+            out.append(f"{OLD_PAGE}:{i}: {line.strip()}")
+    return out
 
 
 def missing_own_lines(slice_dir, all_ids):
@@ -263,8 +234,8 @@ def from_prs(prs_path):
     return rows, summary
 
 
-def collect(work, pilots_dir, prs_path=None, slice_dir=None):
-    todo_rows, all_ids, refused_tables, duplicate_ids, orphan_rows, unstructured_open_lines = from_skills_todo(work)
+def collect(book, work, pilots_dir, prs_path=None, slice_dir=None):
+    todo_rows, all_ids, refused = from_lessons(book)
     rows = todo_rows + from_pilots(pilots_dir)
     pr_summary = None
     if prs_path:
@@ -276,10 +247,9 @@ def collect(work, pilots_dir, prs_path=None, slice_dir=None):
             kept.append(r)
         else:
             skipped.append(r.get("id", "?"))
-    out = {"rows": kept, "skipped": skipped, "refused_tables": refused_tables,
+    out = {"rows": kept, "skipped": skipped, "refused": refused,
            "missing_own_lines": missing_own_lines(slice_dir, all_ids) if slice_dir else [],
-           "duplicate_ids": duplicate_ids, "orphan_rows": orphan_rows,
-           "unstructured_open_lines": unstructured_open_lines}
+           "old_page_lines": old_page_lines(work)}
     if pr_summary is not None:
         out["prs"] = pr_summary
     return out
@@ -287,15 +257,18 @@ def collect(work, pilots_dir, prs_path=None, slice_dir=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--work", default=_work_default())
-    ap.add_argument("--pilots", default=os.path.join(_work_default(), "pilots"))
+    ap.add_argument("--book", default=None, help="the book folder; default: folders.book of the app's settings")
+    ap.add_argument("--work", default=None, help="the work folder; default: folders.work of the app's settings")
+    ap.add_argument("--pilots", default=None, help="default: <work>/pilots")
     ap.add_argument("--prs", help="a `gh pr list --json ...` file of merged pull requests")
     ap.add_argument("--slice", help="this run's slice folder; every todo id its went-wrong.md names must be read")
     args = ap.parse_args()
-    out = collect(args.work, args.pilots, args.prs, args.slice)
+    book = args.book or _folder_default("book")
+    work = args.work or _folder_default("work")
+    out = collect(book, work, args.pilots or os.path.join(work, "pilots"), args.prs, args.slice)
     print(json.dumps(out, indent=2))
-    if out["refused_tables"] or out["missing_own_lines"]:
-        sys.exit("refused: " + "; ".join(out["refused_tables"] + [f"not read: {x}" for x in out["missing_own_lines"]]))
+    if out["refused"] or out["missing_own_lines"]:
+        sys.exit("refused: " + "; ".join(out["refused"] + [f"not read: {x}" for x in out["missing_own_lines"]]))
 
 
 if __name__ == "__main__":

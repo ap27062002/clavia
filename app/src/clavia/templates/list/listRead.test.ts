@@ -86,7 +86,7 @@ describe('what the list reads from the answer', () => {
       name: 'Mutual NDA',
       status: 'published',
       type: 'mutual_nda',
-      typeName: 'Mutual NDA',
+      typeName: 'Mutual Non-Disclosure Agreement', // the app's own label, not the server's short words (LB-1654)
       language: 'English',
       jurisdiction: 'England and Wales',
       fields: 7,

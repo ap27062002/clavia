@@ -65,8 +65,8 @@ Depth: full (dec.2026-11-30.review-tables-depth).
 
 ```question
 id: q.feat-review-table-reading-load-and-cost
-blocks: [feat.review-table-reading]
-ask: How much reading at once and a day, how fast, and what may one cell cost? A reading is a model call per cell over that row's whole file, with text recognition for a scan; a table may hold 10,000 documents and 100 columns, so one reading may be a million cells. Which model reads is q.legal-review-reading-model-and-cost on legal-review-reading/start.md; this asks the numbers. The request gives none.
+blocks: [feat.review-table-reading, legal-review-reading.start.r.a-reading-stays-within-its-cost-ceiling]
+ask: How much reading at once and a day, how fast, and what may one cell cost? A reading is a model call per cell over that row's whole file, with text recognition for a scan; a table may hold 10,000 documents and 100 columns, so one reading may be a million cells. Which model reads is settled (dec.2026-12-03.a-smaller-model-reads-the-fixed-answer-columns: a smaller model for Date, Number, Single select, Multi-select and Yes / No columns, the chat's model for Free text, under one ceiling per reading); this asks the numbers, and the ceiling (legal-review-reading.start.r.a-reading-stays-within-its-cost-ceiling). The request gives none.
 options: [5 readings at once across the company, 20,000 cells a day, a usual column of 200 documents read in under 10 minutes, a cell under 1 cent; 20 readings at once, 200,000 cells a day, a usual column of 2000 documents read in under 30 minutes, a cell under 3 cents]
 recommended: 5 readings at once across the company, 20,000 cells a day, a usual column of 200 documents read in under 10 minutes, a cell under 1 cent
 default_if_no_answer: 5 readings at once across the company, 20,000 cells a day, a usual column of 200 documents read in under 10 minutes, a cell under 1 cent

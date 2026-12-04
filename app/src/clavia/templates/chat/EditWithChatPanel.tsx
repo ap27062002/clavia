@@ -2,14 +2,14 @@
 // its draft, with every control the person may use, opened from a template card in a reply
 // (feat.template-page.scope.beside-the-chat, legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change).
 // The paragraph a change touched is lit and scrolled to. A deleted template keeps the frame open and says so.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CLOSE_D, CONTRACT_D, EXPAND_D, Ic } from '@/clavia/artifact/components/icons'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { BesideChat } from '@/clavia/templates/chat/beside'
 import { TEMPLATE_MARK } from '@/clavia/templates/chat/marks'
 import PageShell from '@/clavia/templates/page/PageShell'
-import { BesideHeaderSlot } from '@/clavia/templates/page/header/besideSlot'
+import { BesideHeaderSlot, BesideNameSlot } from '@/clavia/templates/page/header/besideSlot'
 import { useChatRights } from '@/clavia/templates/chat/rights'
 import { isServerTemplateKey } from '@/clavia/templates/chat/serverChat'
 import '@/clavia/templates/chat/chat.css'
@@ -27,6 +27,11 @@ export default function EditWithChatPanel({ templateId, onClose }: { templateId:
   // the place in this header where the template page draws its version picker, Comments and Publish (area B's
   // BesideActions), so the panel has the one header
   const [slot, setSlot] = useState<HTMLSpanElement | null>(null)
+  // the place the page draws the template's name, renamed where it is written (screen.template-page.beside-name); the
+  // panel draws the plain name until the page claims it (while it reads, and when it is gone or not shared)
+  const [nameEl, setNameEl] = useState<HTMLSpanElement | null>(null)
+  const [named, setNamed] = useState(false)
+  const nameSlot = useMemo(() => ({ el: nameEl, claim: setNamed }), [nameEl])
   const shut = onClose ?? close
 
   // light the changed paragraph and bring it into view
@@ -63,7 +68,8 @@ export default function EditWithChatPanel({ templateId, onClose }: { templateId:
         </div>
         <div className="deck-top-l">
           <div className="deck-title">
-            <span className="deck-title-name">{gone || hidden || !t ? 'Template' : t.name}</span>
+            {!named && <span className="deck-title-name">{gone || hidden || !t ? 'Template' : t.name}</span>}
+            <span className="tpl-beside-name-slot" ref={setNameEl} />
           </div>
         </div>
         <div className="deck-top-actions">
@@ -84,7 +90,9 @@ export default function EditWithChatPanel({ templateId, onClose }: { templateId:
         ) : (
           <BesideChat.Provider value>
             <BesideHeaderSlot.Provider value={slot}>
-              <PageShell key={claviaVersions} templateId={templateId} />
+              <BesideNameSlot.Provider value={nameSlot}>
+                <PageShell key={claviaVersions} templateId={templateId} />
+              </BesideNameSlot.Provider>
             </BesideHeaderSlot.Provider>
           </BesideChat.Provider>
         )}

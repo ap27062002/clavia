@@ -13,7 +13,7 @@ In every shape the one fact pick.py needs is the ticket's readable key and its B
 field (which holds a slice id, `atlas_common.book_id_of("slice", ...)` shape) -- never
 re-derived from the title.
 
-For each ticket: read its slice's gap rows (`<work>/gaps/gaps.json`, `atlas_common`'s
+For each ticket: read its slice's gap rows (`<book>/data/gaps.json`, `atlas_common`'s
 `gaps_rows()`). A plain ticket whose edge ticket is in `--filed`, `--tickets` or `--in-progress` holds main
 rows only (`levels.slice_rows`), so one row never goes to both. `--filed` is required: the rows, with
 customFields, of every ticket of the team, whatever its status. An edge ticket In QA, Done or waiting
@@ -79,7 +79,8 @@ two rows on one frontend file go ahead. "Cannot tell" never reads as "holds noth
     real ticket that pick.py cannot read. It goes in batch.json's `in_progress_unknown` and on stderr, and
     the run goes on: every other ticket on the board should not stop for it. Each backend brief names it.
 
-Also held back in `ungrouped`: a ticket whose rules an open one-way question blocks (the PM answers it
+Also held back in `ungrouped`: a ticket whose every gap row quotes a line that is no longer in its file
+(`quote_gone`: the bug may be fixed already), a ticket whose rules an open one-way question blocks (the PM answers it
 in /next-step first), and a ticket that reaches more book rules than one plan can finish (`levels.py`:
 `slice_waits_on`, `TICKET_RULES_CAP`).
 
@@ -169,7 +170,11 @@ from ids import action_of, shape  # noqa: E402  (write-prd)
 import levels  # noqa: E402  (write-prd: the rows one ticket's slice id holds)
 
 
-gaps_rows = fix_group_common.gaps_rows
+def gaps_rows(book, statuses):
+    """The gap rows of <book>/data/gaps.json with these statuses (atlas_common's reader)."""
+    return fix_group_common.gaps_rows(None, statuses, book=book)
+
+
 SCREEN_ID_SHAPES = fix_group_common.SCREEN_ID_SHAPES
 BookText = hand_to_nebula_common.BookText
 app_data_sources = run_tests.app_data_sources
@@ -331,28 +336,28 @@ def in_progress_problems(records):
     return problems
 
 
-def rows_held_by(record, work):
+def rows_held_by(record, book):
     """(the gap rows one ticket in progress holds, why there are none). A module ticket holds its module's.
     It reads no `filed`: a plain ticket already in progress may be building its slice's edge row, and
     "cannot tell" never reads as "holds nothing"."""
     key, slice_id, problem = ticket_identity(record)
     raw = record.get("book_id") or record.get("slice") or fix_group_common.ticket_book_id(record) or ""
     if raw.startswith("module."):
-        slices = fix_group_common.slices_in_module(work, raw[len("module."):], HOLDING_ROW_STATUSES)
+        slices = fix_group_common.slices_in_module(None, raw[len("module."):], HOLDING_ROW_STATUSES, book=book)
         return [row for rows in slices.values() for row in rows], f"no gap rows found for {raw}"
     if problem:
         return [], problem
-    return levels.slice_rows(gaps_rows(work, HOLDING_ROW_STATUSES), slice_id), f"no gap rows found for {slice_id}"
+    return levels.slice_rows(gaps_rows(book, HOLDING_ROW_STATUSES), slice_id), f"no gap rows found for {slice_id}"
 
 
-def in_progress_items(records, work, actions_by_id, automations_by_id, callables):
+def in_progress_items(records, book, actions_by_id, automations_by_id, callables):
     """({backend item, or a UI row's own id: [tickets in progress that hold it]}, [{ticket, reason}] for each
     ticket pick.py cannot fully read) from the `--in-progress` rows. Read row by row, never through
     build_batch: a ticket build_batch would hold back still has its items open."""
     items, unknown = {}, []
     for record in records:
         key = ticket_key(record)
-        rows, why_none = rows_held_by(record, work)
+        rows, why_none = rows_held_by(record, book)
         if not rows:
             unknown.append({"ticket": key, "reason": why_none})
         for row in rows:
@@ -516,7 +521,44 @@ def _unplaced_reason(row):
 
 
 # ---------------------------------------------------------------- the grouping itself
-def build_batch(tickets, work, actions_by_id, automations_by_id, book_text, tests_dir, data_sources, statuses,
+QUOTED_SOURCE = re.compile(r'^(\w+):(\S+)\s+"(.+)"\s*$')
+
+
+EXPORT_FILE = re.compile(r"^(.+)_(\d+)\.json$")   # a backend export, <id>_<version>.json, as repoint_quotes.py reads it
+
+
+def newest_export(path):
+    """The newest <id>_<version>.json beside a gone export file, or None. sync_items.py keeps only the newest
+    version, so after a fix the quoted remind_3.json is gone and remind_4.json is there. Only the same id counts:
+    remind_all_7.json is another automation."""
+    m = EXPORT_FILE.match(os.path.basename(path))
+    folder = os.path.dirname(path)
+    if not m or not os.path.isdir(folder):
+        return None
+    same = [(int(n.group(2)), name) for name in os.listdir(folder)
+            for n in [EXPORT_FILE.match(name)] if n and n.group(1) == m.group(1)]
+    return os.path.join(folder, max(same)[1]) if same else None
+
+
+def quote_gone(row, aliases):
+    """The file a gap row quotes, when the file is there and the quoted words are not in it: the code changed
+    since the row was confirmed, and the bug may already be fixed. A quoted export file that a sync replaced
+    (remind_3.json gone, remind_4.json there) is read in its newest version. None when the row quotes nothing
+    this can check (no quote, an unknown alias, or a file gone with no newer version). On 2 December 2026 a
+    ticket filed 8 hours after its fix ran 31 minutes before check-today found it already true."""
+    m = QUOTED_SOURCE.match((row.get("source") or "").strip())
+    root = aliases.get(m.group(1)) if m else None
+    path = os.path.join(root, m.group(2)) if root else None
+    if path and not os.path.isfile(path):
+        path = newest_export(path)
+    if not path or not os.path.isfile(path):
+        return None
+    words = m.group(3).replace("\\|", "|").replace('\\"', '"')
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        return None if words in fh.read() else path
+
+
+def build_batch(tickets, book, actions_by_id, automations_by_id, book_text, tests_dir, data_sources, statuses,
                  workflow_dir=None, callables=None, in_progress=None, filed=()):
     """Every gap row is given one piece of work (`work_for_row`). A ticket enters a group only
     when EVERY one of its rows found a place -- a ticket with even one unplaced row goes to
@@ -549,11 +591,18 @@ def build_batch(tickets, work, actions_by_id, automations_by_id, book_text, test
             ungrouped.append({"ticket": key or "(unknown)", "reason": problem})
             continue
 
-        rows = levels.slice_rows(gaps_rows(work, None), slice_id, statuses, filed)
+        rows = levels.slice_rows(gaps_rows(book, None), slice_id, statuses, filed)
         if not rows:
             ungrouped.append({"ticket": key, "reason": f"no {'/'.join(statuses)} gap rows found for slice {slice_id}"})
             continue
 
+        gone = [quote_gone(r, book_text.B.get("aliases", {})) for r in rows]
+        if all(gone):
+            ungrouped.append({"ticket": key, "reason": "the line every gap row quotes is gone from "
+                              + ", ".join(sorted({os.path.relpath(g, ROOT) for g in gone}))
+                              + ": the bug may be fixed already. Run check-today's Step 4 (is it already true?), or "
+                              "repoint the quote, before this ticket enters a batch"})
+            continue
         waits_on = levels.slice_waits_on(book_text.B, rows)
         if waits_on:
             ungrouped.append({"ticket": key, "reason": fix_group_common.waits_words(waits_on)})
@@ -650,8 +699,7 @@ def main(argv=None):
     p.add_argument("--tickets", required=True, help="JSON file: a list of ticket records (see module docstring)")
     p.add_argument("--out", default="batch.json", help="where to write the batch (default: ./batch.json)")
     p.add_argument("--statuses", default="confirmed", help="comma list of gap-row statuses to include (default: confirmed)")
-    p.add_argument("--work", default=str(_S.folder("work")), help="the <work> folder (default: folders.work)")
-    p.add_argument("--book", default=str(_S.folder("book")), help="the book folder (default: folders.book)")
+    p.add_argument("--book", default=str(_S.folder("book")), help="the book folder, whose data/gaps.json holds the gap rows (default: folders.book)")
     p.add_argument("--inventory", default=os.path.join(str(_S.folder("work")), "inventory.json"),
         help="the code reader's inventory.json (default: <work>/inventory.json, where write-prd's reader writes it)")
     p.add_argument("--tests-dir", default=os.path.join(ROOT, "tests", "automations"))
@@ -695,11 +743,11 @@ def main(argv=None):
                 print(f"pick: {path!r}: {problem}", file=sys.stderr)
             return 2
     in_progress_rows, filed_rows = rows_read
-    in_progress, unknown = in_progress_items(in_progress_rows, args.work, actions_by_id, automations_by_id, callables)
+    in_progress, unknown = in_progress_items(in_progress_rows, args.book, actions_by_id, automations_by_id, callables)
     this_batch = {ticket_identity(record)[0] for record in tickets}
     unknown = [u for u in unknown if u["ticket"] not in this_batch]
 
-    groups, ungrouped = build_batch(tickets, args.work, actions_by_id, automations_by_id, book_text,
+    groups, ungrouped = build_batch(tickets, args.book, actions_by_id, automations_by_id, book_text,
                                      args.tests_dir, data_sources, statuses, args.workflow_dir, callables, in_progress,
                                      {ticket_identity(record)[1] for record in in_progress_rows + filed_rows})
 

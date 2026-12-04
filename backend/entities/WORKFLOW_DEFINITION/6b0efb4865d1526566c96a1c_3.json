@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b0efb4865d1526566c96a1c",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b0efb4865d1526566c96a1c",
+  "version": 3,
+  "cachedAt": "2026-12-03T20:51:26.588Z",
+  "source": "qa-export",
+  "ref": {
+    "id": "6b0efb4865d1526566c96a1c",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1796143944098,
+    "deleted": false,
+    "deployedVersion": 4,
+    "deploymentState": {
+      "deployedAt": 1796150200766,
+      "deployedBy": 197540,
+      "deployedDefinitionId": "6b0f13b76f191b1e9a19fe37",
+      "status": "DEPLOYED",
+      "version": 4,
+      "workflowVersion": 3
+    },
+    "description": "Answers one cell again. Comments are kept, the state goes back to not-verified.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_cell",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cell",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cell",
+        "id": "next@n_cell@n_stop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      }
+    ],
+    "id": "6b0efb4865d1526566c96a1c",
+    "lastModifiedBy": 197540,
+    "lastPlatformUpdateBy": 197540,
+    "lastPlatformUpdateOn": 1796150200784,
+    "lcName": "legal review | rerun cell",
+    "modifiedTime": 1796150200784,
+    "name": "Legal Review | Rerun Cell",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "documentIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": []
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "type": "string"
+              },
+              "columnId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "documentId",
+              "columnId"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_cell",
+        "index": 2,
+        "inputs": {
+          "automationId": "6b0efb4665d1526566c960b4",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "documentId": "{{ n_start.outputs.documentId }}",
+            "columnId": "{{ n_start.outputs.columnId }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Answer the cell again",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_stop",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "ok": "{{ n_cell.outputs.ok }}",
+            "message": "{{ n_cell.outputs.message }}",
+            "documentIds": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_cell.outputs.documentIds }}",
+              "items": "{{ n_cell.outputs.documentIds[0] }}"
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197540,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 3,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

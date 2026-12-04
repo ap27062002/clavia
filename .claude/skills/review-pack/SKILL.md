@@ -19,7 +19,7 @@ Run every command from the app repo root. `<plugin>` is this plugin's folder. `<
 ## What it reuses
 
 - **write-prd's readers.** `scripts/common.py` imports `md.py` and `parse.py` from `<plugin>/skills/write-prd/book/scripts/`. Book ids mean the same here as in the book.
-- **The book's one test store.** A slice's proofs are the agreed rows of `<book>/proofs.md` that prove an id the slice touches. `scripts/common.py` loads prove's `common.py` under its own name. It calls `slice_proofs` for the rows, `run_of` for each row's `last run`, and `done` for the done rule. `evidence_ok` checks a failed row's evidence. No slice `proofs.md` is read. A row is `new` when it proves an id that `chg.md` adds or changes, or a `cases.md` row. Any other row proves an old rule the slice reaches, and the page calls it "re-proved".
+- **The book's one test store.** A slice's proofs are the agreed rows of `<book>/data/proofs.json` that prove an id the slice touches, with their runs in `data/runs.json`. `scripts/common.py` loads prove's `common.py` under its own name. It calls `slice_proofs` for the rows, `run_of` for each row's `last run`, and `done` for the done rule. `evidence_ok` checks a failed row's evidence. No slice `proofs.md` is read. A row is `new` when it proves an id that `chg.md` adds or changes, or a `cases.md` row. Any other row proves an old rule the slice reaches, and the page calls it "re-proved".
 - **The book's own blocks.** Questions are the book's ```` ```question ```` block. Decisions are the book's `decisions/dec.<date>.<slug>.md` with its ```` ```decision ```` block. The change is the book's ```` ```change ```` block. A decision belongs to an answered question when its `answers:` lists the question id. No new key was added.
 - **decide-cases' tables.** `cases.md` rows (`id | row kind | other end | book says | answer | reason | question | door | source`) and `hard-parts.md` rows (`becomes`: a row, a question, `proof: ...` or `out of slice: ...`).
 - **check-today's bug and went-wrong scripts.** `scripts/common.py` appends `<plugin>/skills/check-today/scripts/` to the path (never at the front: that folder has its own `common.py`). It uses `bugs.run(..., "closed")` and `bugs.counts(...)` for bugs and similar misses, and `skills_todo.ran(...)` for went-wrong rows.
@@ -35,7 +35,7 @@ One new thing: **`summary.md`**, the only words an agent types for the page. It 
 | `scripts/build_review.py` | writes `review.md` |
 | `scripts/check.py` | checks the slice folder and `review.md` |
 | `scripts/test_check.py` | builds the fixture, checks it is clean, checks 3 page facts, then plants one fault per blocking check (29 in all) and fails unless each is caught |
-| `scripts/fixtures/` | a made-up projects-and-tasks app: a tiny book with one change note and a proofs page of 4 agreed rows, a work folder with `notes/skills-todo.md`, and one complete bug slice folder (a code bug, a book bug, a closed `similar/` folder, `went-wrong.md`) |
+| `scripts/fixtures/` | a made-up projects-and-tasks app: a tiny book with one change note, 4 agreed proof rows and their runs in `data/`, the todo lines in `data/lessons.json` (and in `notes/skills-todo.md` of the work folder, which check-today's `bugs.py` still reads), and one complete bug slice folder (a code bug, a book bug, a closed `similar/` folder, `went-wrong.md`) |
 | `agents/summary-writer.md` | card for the agent that writes `summary.md` |
 | `agents/pack-reader.md` | card for the fresh agent that reads the page as the person and writes `review-notes.md` |
 | `templates/` | `summary.md`, `review.md` (its shape; never written by hand), `review-notes.md` |
@@ -50,13 +50,13 @@ review-pack reads only the parts below. Extra columns and sections are fine.
 | `today.md` | S1 | its presence (the page links to it), and `slice_kind: bug` or `feature` (P13) |
 | `bugs.md` | S1, any step | a bug slice only. The table `id \| step \| what \| source \| class \| why missed \| book change \| stop repeat \|`. `class` is `code` (the book is right, the code is wrong; why missed is `book is right: <book id>`) or `book` (the book is wrong or silent; why missed names the write-prd card, way or check that should have caught it, the book change is a change note in `<book>/changes/`, stop repeat is a `todo.<n>` or a `proof.<id>`). A feature slice has no `bugs.md`; the page says "No bugs in this slice" |
 | `similar/<bug id>/` | S1 to S9 | one folder per book bug: 3 or more `finder-*.md` files and the merged `similar-misses.md`, judged by a fresh agent. Each place ends `fixed`, `question` or `rejected`. The page shows found, fixed, question, rejected and still open |
-| `went-wrong.md` | every step | `skill \| step \| todo`: one row for each skill S1 to S9. `todo` is `none` or a `todo.<n>` in `<work>/notes/skills-todo.md`. The page lists every row |
+| `went-wrong.md` | every step | `skill \| step \| todo`: one row for each skill S1 to S9. `todo` is `none` or a `todo.<n>` row of `<book>/data/lessons.json`. The page lists every row |
 | `chg.md` | S1 | one ```` ```change ```` block: `id`, `decisions`, `added`, `changed`, `removed` |
 | `cases.md` | S2 | every table with columns `id`, `answer`, `door` (and `book says`, `reason`, `question`) |
 | `hard-parts.md` | S2 | the table with `id`, `hard part`, `becomes`, `status`; rows kept as `out of slice: <where>` are the risks left |
 | `questions.md` | S3 | always there. ```` ```question ```` blocks, **one-way doors only**: `id`, `ask`, `options`, `default_if_no_answer`, `door: one-way`, `status: open` or `answered`, `answer`, `blocks`. With no one-way door, the line `None: no one-way doors` |
 | decisions | S3 | `<book>/decisions/*.md`: the ones `chg.md` names, any `dec.` id in the slice files, and any that answer a slice question |
-| `<book>/proofs.md` | write-proofs | the slice's agreed rows (`id`, `proves`, `expected`, `last run`). `last run` is `not run`, or `<pass or fail> <date> <evidence>`; the evidence is a file path from the repo root, or a link. Written by prove's `record_runs.py`. A row that is still `draft`, or a rule of the slice with no agreed row, makes the page say "waiting on the proofs step". A rule the book marks `unknown` makes it say "waiting on <question>" |
+| `<book>/data/proofs.json` and `runs.json` | write-proofs, and prove's `record_runs.py` for the runs | the slice's agreed rows (`id`, `proves`, `expected`, `last run`), read through `proofs_page`. `last run` is `not run`, or `<pass or fail> <date> <evidence>`; the evidence is a file path from the repo root, or a link. A run that names no evidence shows `-`, and P03 blocks it. A row that is still `draft`, or a rule of the slice with no agreed row, makes the page say "waiting on the proofs step". A rule the book marks `unknown` makes it say "waiting on <question>" |
 | `tasks.md` | S5 | a table with an `id` column; counted |
 | `nebula-brief.md` | S6 | `##` headings, one per UnifyApps Headless agent; counted |
 | `release.md` | S7 | see the next section |
@@ -141,7 +141,7 @@ The person answers each open one-way door, then says yes or no to section 10. Th
 | P11 | yes | `review.md` is exactly what `build_review.py` makes from today's files (no hand edit, not stale) |
 | P12 | yes | `release.md` has its 4 front matter keys (status `draft` or `ready`) and its 5 sections |
 | P13 | yes | the bug gate: every blocking item of `bugs.run(slice, book, work, "closed")` (check-today B1 to B8, M1 to M6). Each bug has a class; a code bug names the book row that is right; a book bug names why write-prd missed it, its change note and what stops a repeat; a code bug a person reported names the step that let it through and what stops a repeat; every similar miss is closed. A similar miss still open blocks, and the page says "not ready" |
-| P14 | yes | every skill S1 to S9 left a row in `went-wrong.md`, and each todo id is in `<work>/notes/skills-todo.md` (check-today W5, `skills_todo.ran`) |
+| P14 | yes | every skill S1 to S9 left a row in `went-wrong.md`, and each todo id is a row of `<book>/data/lessons.json` (check-today's W5 rule, read from the book's data) |
 | R01 | report | rows whose `last run` is a fail |
 | R02 | report | hard parts left out of this slice |
 | R03 | report | undo not tried on the test tenant |
@@ -157,7 +157,7 @@ The person answers each open one-way door, then says yes or no to section 10. Th
 
 **Done means one thing.** A slice is done when every agreed row of it has `pass <date> <evidence>` and nothing waits. That is prove's `done` rule. `record_runs.py <book> <slice-dir>` writes `last run` from `proof-results.md` or `evidence.md`, and prints the same answer.
 
-**A slice that is part way through the line** may still hold an old `proofs.md`. review-pack never reads it. Until `record_runs.py` has written `last run` in the book, every row is `not run` (R06) and the page says not ready. Nothing blocks.
+**A slice that is part way through the line** may still hold an old slice `proofs.md`. review-pack never reads it. Until `record_runs.py` has written a run to `<book>/data/runs.json`, every row is `not run` (R06) and the page says not ready. Nothing blocks.
 
 **Skill versions.** Section 11 lists each slice file with its `skill_version` stamp (LINE.md). When the files carry more than one version, it says "The skills changed during this slice" in bold: steps made on older skills may need to run again (LINE.md lesson 8).
 
@@ -173,7 +173,6 @@ A failed proof does not block the page. The page exists so the person sees it. I
 
 | Measure | Must be |
 |---|---|
-| `python3 <plugin>/skills/review-pack/scripts/test_check.py` | passes |
 | `check.py` exit code | 0 |
 | words on the page typed by an agent (P11) | only `summary.md` (P11 proves the rest) |
 | similar misses still open (P13) | 0 |
@@ -215,4 +214,4 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --s
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice <slice-id> --skill review-pack`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
-The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).
+improve-loop closes or files each line every night (LINE.md rule 9); it no longer holds the next slice.

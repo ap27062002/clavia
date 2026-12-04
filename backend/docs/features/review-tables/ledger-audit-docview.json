@@ -1,0 +1,42 @@
+{
+ "slug": "audit-docview",
+ "date": "2026-12-04",
+ "host": "qa.unifyapps.com",
+ "solution": "Legal Brain e_6af4bf612d067e7ff85c719f (QA)",
+ "why": "the document view never drew the uploaded file: no read gave the browser a row's stored file. LB | Review Table Cell was not changed (saved by pm-data as v6 and edited again in the last hour; backend2 may be editing read automations), so a new Row File automation serves readRowFile.",
+ "entries": [
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Row File",
+   "id": "6b11cedf52d0f03f294319ab",
+   "version": 0,
+   "deployedVersion": 1,
+   "linkedToSolution": true,
+   "linkProof": "solution_linked_assets e_6b11cf260b629078957e7883; find_entity_solutions -> direct: Legal Brain e_6af4bf612d067e7ff85c719f",
+   "source": "automations/review-table-row-file.ts",
+   "contract": {
+    "request": {"tableId": "string", "rowId": "string"},
+    "response": "{success:true, name, fileKind: pdf|doc|docx, mimeType, file?: fileDetails {source, sourceType:CLOUD_STORAGE, name, fileType, mimeType} | the Repository document's file, url?: platform path (utility create_unifyapps_path_for_file), gone: '' | 'repository' | 'no-file'} or {success:false, reason: NOT_ALLOWED|NOT_FOUND|BAD_INPUT, message}",
+    "gate": "LB | Review Table Access (caller from the run) with rowIds [rowId]; rowsMissing -> NOT_FOUND; rowsNotMine (View, or Review on a row not theirs) -> NOT_ALLOWED (legal-review-table.c.may-open-the-document)"
+   },
+   "tests": [
+    {"case": "not allowed: Non-Legal caller (tools user 19752)", "input": {"tableId": "e_6b11a0ae62607739e9b9f490", "rowId": "e_6b11c38e592ad16c7bcffc3c"}, "result": "NOT_ALLOWED Only the legal team can use Review Tables.", "runId": "6b11cee752d0f03f29434070"},
+    {"case": "bad input as Non-Legal: refused at the gate first", "input": {"tableId": "", "rowId": ""}, "result": "NOT_ALLOWED", "runId": "6b11ceeb52d0f03f29435166"},
+    {"case": "happy: upload row audit-contract-2.pdf (Legal test user, browser)", "input": {"tableId": "e_6b11a0ae62607739e9b9f490", "rowId": "e_6b11c33d592ad16c7bcff258"}, "result": "success, file {source user-uploads/1/1796326204299/audit-contract-2.pdf, CLOUD_STORAGE}, url /api/file/download/...; the PDF drew in the document view", "runId": "6b11d2a7ae51dd4210a1696b"},
+    {"case": "happy: Repository row R_SoW_Signed (docx, answered cells with citations)", "input": {"tableId": "e_6b11ccaa592ad16c7bd28759", "rowId": "e_6b11ccaf592ad16c7bd2891f"}, "result": "success, the Repository document's file; the Word file drew with the cited clause highlighted", "runId": "6b11d2a7ae51dd4210a1696f"},
+    {"case": "not found: a row not in the table", "input": {"tableId": "e_6b11a0ae62607739e9b9f490", "rowId": "e_nope"}, "result": "NOT_FOUND This document is no longer in the table.", "runId": "6b11d2a8182b44562f61cf6f"},
+    {"case": "bad input as Legal: no table", "input": {"tableId": "", "rowId": ""}, "result": "BAD_INPUT Say which table.", "runId": "6b11d2a9182b44562f61cf75"},
+    {"case": "not found: a table that does not exist", "input": {"tableId": "e_nosuchtable", "rowId": "e_6b11c33d592ad16c7bcff258"}, "result": "NOT_FOUND This table no longer exists.", "runId": "6b11d2aa182b44562f61cf7d"}
+   ],
+   "notTestedLive": "View and Review-on-a-row-not-theirs (no QA table gives the one test user those roles); the branch is the Access automation's rowsNotMine, the same one LB | Review Table Cell uses for citations. A gone Repository document (no such row on QA); covered by RowDocument.dom.test.ts."
+  },
+  {
+   "kind": "dataSource",
+   "name": "LB_REVIEW_TABLE_ROW_FILE",
+   "id": "e_6b11cf0d0b629078957e7735",
+   "automationId": "6b11cedf52d0f03f294319ab",
+   "linkedToSolution": false,
+   "note": "app-7d0745e1e831 (QA); data sources belong to the app's global page and cannot be linked; block added to app/src/data/callables.ts and ledger-datasources.json"
+  }
+ ]
+}

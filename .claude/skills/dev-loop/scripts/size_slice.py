@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """dev-loop pick: decide short vs full line for one slice. A script decides, never a feeling.
 
-    python3 <plugin>/skills/dev-loop/scripts/size_slice.py <slice-id> --gaps <gaps.json> --inventory <inventory.json> [--chg <chg.md>] [--out <path>]
+    python3 <plugin>/skills/dev-loop/scripts/size_slice.py <slice-id> --book <book> --inventory <inventory.json> [--chg <chg.md>] [--out <path>]
 
 Prints one word, "short" or "full", then the reasons, one per line, to stderr.
 Exit code: 0 for short, 1 for full (so a caller can branch on it directly: `if size_slice.py ...; then`).
@@ -43,6 +43,7 @@ SKILLS = os.path.dirname(os.path.dirname(HERE))
 sys.path.append(os.path.join(SKILLS, "make-decisions", "scripts"))
 sys.path.append(HERE)
 from common import door_hits, md, shape  # noqa: E402  (make-decisions, which re-exports write-prd's readers)
+import data  # noqa: E402  (write-prd: the one reader of <book>/data/)
 import levels  # noqa: E402  (write-prd: the rows one ticket's slice id holds)
 
 STORED_SHAPES = ("field", "thing")
@@ -61,12 +62,15 @@ MAX_GAPS = 3
 DOOR_KINDS = ("access", "privacy")
 MAX_CALLERS = 1
 
-# The files each path writes in the slice folder (SKILL.md, pick "Writes"). check_pr_slice.py
-# reads this list, so a PR's tick is checked against the same files pick writes.
+# The slice files a PR commits, by path. check_pr_slice.py reads this list. The PR shows the code, the test rows,
+# the book's data rows and these few files; the line's other files (hard parts, reviews, questions, tasks) stay in
+# the slice folder (2 December 2026: LB-1028's PR had 57 files, 54 of them line paperwork, and dev-loop already
+# said evidence.md is the slice file it commits). A full slice adds only its case list. Only short carries size.json:
+# it is the proof that size_slice.py said short. A full slice needs none, because full is allowed on any slice, and
+# pick step 5 skips size_slice.py for a slice whose tasks.md already exists (it was built on the book line).
 FILES_BY_PATH = {
     "short": ("today.md", "chg.md", "size.json", "finders/code.md"),
-    "full": ("today.md", "chg.md", "cases.md", "hard-parts.md", "decisions-review.md",
-             "questions.md", "tasks.md"),
+    "full": ("today.md", "chg.md", "cases.md"),
 }
 
 
@@ -105,18 +109,11 @@ def read_json(path):
         return json.load(f)
 
 
-def gap_rows_for_slice(gaps_path, slice_id):
-    data = read_json(gaps_path)
-    rows = data if isinstance(data, list) else data.get("rows", data.get("gaps", []))
-    if not isinstance(rows, list):
-        # gaps.json may be a dict keyed by id; fall back to scanning values
-        rows = []
-        for v in data.values() if isinstance(data, dict) else []:
-            if isinstance(v, dict):
-                rows.append(v)
-            elif isinstance(v, list):
-                rows.extend(v)
-    return levels.slice_rows([r for r in rows if isinstance(r, dict)], slice_id, ("confirmed", "dropped"))
+def gap_rows_for_slice(book, slice_id):
+    """The slice's confirmed and dropped rows of <book>/data/gaps.json. A book with no gaps file stops."""
+    if not os.path.isfile(data.path(book, "gaps")):
+        sys.exit(f"no gap rows: {data.path(book, 'gaps')} does not exist")
+    return levels.slice_rows(data.load(book, "gaps"), slice_id, ("confirmed", "dropped"))
 
 
 def chg_text(chg_path):
@@ -126,9 +123,9 @@ def chg_text(chg_path):
         return f.read()
 
 
-def decide(slice_id, gaps_path, chg_path, severity_override, inventory_path=None):
+def decide(slice_id, book, chg_path, severity_override, inventory_path=None):
     reasons = []
-    held = gap_rows_for_slice(gaps_path, slice_id)
+    held = gap_rows_for_slice(book, slice_id)
     rows = [r for r in held if r.get("status") == "confirmed"]
     dropped = [r for r in held if r.get("status") == "dropped"]
     row_ids = sorted(r.get("id", "") for r in rows if r.get("id"))
@@ -140,7 +137,7 @@ def decide(slice_id, gaps_path, chg_path, severity_override, inventory_path=None
         reasons.append(f"0 confirmed gap rows left: all {len(dropped)} of {slice_id}'s rows are dropped, "
                        "so nothing is left to build")
     elif n == 0:
-        reasons.append(f"0 confirmed gap rows for {slice_id} in {gaps_path} (expected 1 to {MAX_GAPS})")
+        reasons.append(f"0 confirmed gap rows for {slice_id} in {data.path(book, 'gaps')} (expected 1 to {MAX_GAPS})")
         ok = False
     elif n > MAX_GAPS:
         reasons.append(f"{n} confirmed gap rows (max for short path is {MAX_GAPS})")
@@ -196,14 +193,14 @@ def decide(slice_id, gaps_path, chg_path, severity_override, inventory_path=None
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("slice_id")
-    ap.add_argument("--gaps", required=True)
+    ap.add_argument("--book", required=True, help="the book, whose data/gaps.json holds the gap rows")
     ap.add_argument("--chg", default=None)
     ap.add_argument("--inventory", default=None, help="the code reader's <work>/inventory.json")
     ap.add_argument("--severity", default=None, help="override: the ticket's own Severity field")
     ap.add_argument("--out", default=None, help="also write the full decision as JSON to this path")
     args = ap.parse_args()
 
-    ok, reasons, row_ids = decide(args.slice_id, args.gaps, args.chg, args.severity, args.inventory)
+    ok, reasons, row_ids = decide(args.slice_id, args.book, args.chg, args.severity, args.inventory)
     decision = "short" if ok else "full"
     print(decision)
     for r in reasons:

@@ -40,7 +40,7 @@ Ready to go live: **yes** | **no** (<n open one-way doors>, <n proofs failed>, <
 <decisions with door two-way, with the reason; cases.md rows whose answer differs from what the book says; a count of the rest>
 
 ## 5. Proofs
-<the slice's agreed rows in <book>/proofs.md, counted from each row's last run; table of rows that prove a rule the change adds or changes, failed first, with result and evidence (a path from the repo root, or a link);
+<the slice's agreed rows in <book>/data/proofs.json, counted from each row's last run; table of rows that prove a rule the change adds or changes, failed first, with result and evidence (a path from the repo root, or a link);
  then the rules and rows that wait ("waiting on <question>" or "waiting on the proofs step"),
  then any row write-back added after prove, with result "added after prove, run next slice">
 

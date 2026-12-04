@@ -1,0 +1,59 @@
+{
+ "slice": "slice.lb-1670-versions-list-no-draft-and-dates",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-02T07:14:56Z",
+ "seeds": [
+  "legal-template-version.r.how-many-versions-the-list-reads",
+  "legal-template-version.r.every-published-version-is-kept-and-opens-read-only",
+  "legal-template.r.dates-on-the-template-page",
+  "legal-template-version.r.every-published-version-is-kept-and-opens-read-only",
+  "legal-template-version.r.how-many-versions-the-list-reads",
+  "legal-template.r.dates-on-the-template-page"
+ ],
+ "rows": [
+  {
+   "id": "legal-template",
+   "kind": "thing",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "thing of legal-template.r.dates-on-the-template-page"
+   ]
+  },
+  {
+   "id": "legal-template-version",
+   "kind": "thing",
+   "page": "part-3-templates/legal-template-version/00-about.md",
+   "why": [
+    "thing of legal-template-version.r.how-many-versions-the-list-reads",
+    "thing of legal-template-version.r.every-published-version-is-kept-and-opens-read-only"
+   ]
+  },
+  {
+   "id": "legal-template-version.r.every-published-version-is-kept-and-opens-read-only",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template-version/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template-version.r.how-many-versions-the-list-reads",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template-version/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.dates-on-the-template-page",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

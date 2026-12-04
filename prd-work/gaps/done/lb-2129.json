@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.template-chat.outputs.lb-2129",
+  "kind": "rule-differs",
+  "book_id": "screen.template-chat.outputs",
+  "part": "part-3-templates",
+  "target_says": "control (words shown): Outputs and files (the aria-label), listing \\<the template's name\\> · Template; where: the chat's header, beside Open \\<the template's name\\>, only while the chat is about two or more templates; one row per template it is about; action: canvas.open-template; who sees it: actor.lawyer, actor.legal-admin, actor.requester, as the chat's own sharing or the template's rights already let them read it; source: fe:clavia/templates/chat/TemplateServerThread.tsx \"outputs={header.outputs}\"",
+  "code_does": "The chat header draws Outputs and files whenever outputs are given, so a template chat about one template shows Open and Outputs and files, both opening the same template",
+  "source": "fe:clavia/chat/CaseChatHeader.tsx \"{outputs ? (\"",
+  "severity": "normal",
+  "slice": "slice.lb-2129-chat-header-outputs-only-for-two-or-more",
+  "feature": "feat.template-page.scope.beside-the-chat",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-2129: read on origin/main b45870532; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-2129",
+  "hint": "",
+  "keep_near": ""
+ }
+]

@@ -8,7 +8,7 @@ live ticket to stay fixed).
         --book <book> --slice <slice-id> --out-dir <dir> --date 2026-10-19
 
 A ticket can hold several questions, one per decision (#920). `record` takes one pick per
-question (`--about` names which), and moves the ticket out of Awaiting Customer only once every
+question (`--about` names which), and moves the ticket out of PM Todo only once every
 question has its own answer. It refuses a question whose rows need more than one book
 question, naming each with its `who:`: one pick would give them all one reason.
 
@@ -19,7 +19,7 @@ status the ticket moves to (SKILL.md "Writes": Dev Todo for a build ticket, Done
 question ticket).
 
 `record` also prints `update_issues_item`: one item for the tracker's `update_issues` tool, by
-name. It moves the status and, because moving a ticket out of Awaiting Customer hands it to a
+name. It moves the status and, because moving a ticket out of PM Todo hands it to a
 dev, clears the PM as assignee and moves the Dev Category off "Product" -- two
 facts `sync_atlas.py plan-feature` set for the PM's own queue that are now stale (#756).
 
@@ -34,10 +34,10 @@ Dev Todo, as below.
 
 A build ticket a dev already holds goes back to that dev. A ticket no dev has touched has the PM
 as owner and Dev Category "Product" (`sync_atlas.py plan-feature` sets both). Any other Dev
-Category means a dev moved it to Awaiting Customer to ask the PM something (`sync_atlas.py
+Category means a dev moved it to PM Todo to ask the PM something (`sync_atlas.py
 ask-pm`). Its owner and Dev Category stay as they are, and only the status moves. It goes back to
 In Dev when `--history` (the tracker's `issue_history` reply, saved as a file) shows it was In Dev
-just before Awaiting Customer. With no history, `record` cannot know, says so in `history_note`,
+just before PM Todo. With no history, `record` cannot know, says so in `history_note`,
 and sends it to Dev Todo.
 
 `record` also prints `atlas_write_order`: make the `update_issues` call before the
@@ -224,14 +224,22 @@ def not_in_book_yet(book, question_id, confirms):
 
 
 def status_before_awaiting(history):
-    """The status name a ticket had just before it last went to Awaiting Customer, read from one
-    `issue_history` reply (its `rows`, field `statusId`). None when the history does not say."""
-    awaiting = common.ATLAS_STATUS["awaiting-pm"]
-    moves = [r for r in (history or {}).get("rows") or []
-             if r.get("field") == "statusId" and r.get("newValue") == awaiting]
-    if not moves:
-        return None
-    return max(moves, key=lambda r: r.get("occurredAt") or 0).get("oldValue")
+    """The status name a ticket had just before it last went to PM Todo, read from one
+    `issue_history` reply (its `rows`, field `statusId`). None when the history does not say.
+    A status the settings no longer name (an old PM status the board moved its tickets out of)
+    is read past, to the status before it."""
+    known = set(common.ATLAS_STATUS.values())
+    rows = [r for r in (history or {}).get("rows") or [] if r.get("field") == "statusId"]
+    target, before = common.ATLAS_STATUS["awaiting-pm"], float("inf")
+    for _ in range(len(rows)):
+        moves = [r for r in rows if r.get("newValue") == target and (r.get("occurredAt") or 0) < before]
+        if not moves:
+            return None
+        last = max(moves, key=lambda r: r.get("occurredAt") or 0)
+        if last.get("oldValue") in known or last.get("oldValue") is None:
+            return last.get("oldValue")
+        target, before = last.get("oldValue"), last.get("occurredAt") or 0
+    return None
 
 
 def answered_move(issue, kind, missing, history):
@@ -269,12 +277,12 @@ def answered_move(issue, kind, missing, history):
         # A dev holds it. No `assignees` and no Dev Category in the item keeps both as they are.
         if history is None:
             back_to, note = "dev-todo", ("no --history given, so record cannot tell if it was In "
-                                         "Dev before Awaiting Customer; it goes to Dev Todo")
+                                         "Dev before PM Todo; it goes to Dev Todo")
         elif status_before_awaiting(history) == common.ATLAS_STATUS["in-dev"]:
-            back_to, note = "in-dev", "the history shows it was In Dev before Awaiting Customer"
+            back_to, note = "in-dev", "the history shows it was In Dev before PM Todo"
         else:
             back_to, note = "dev-todo", ("the history does not show it was In Dev before "
-                                         "Awaiting Customer")
+                                         "PM Todo")
         return {
             "move_to_status": back_to,
             "history_note": note,
@@ -282,7 +290,7 @@ def answered_move(issue, kind, missing, history):
             "atlas_write_order": ATLAS_WRITE_ORDER,
         }
     # `sync_atlas.py plan-feature` put this ticket in the "Product" Dev Category and assigned it to
-    # the PM so it would sit in their own Awaiting Customer queue. Answering it moves the
+    # the PM so it would sit in their own PM Todo queue. Answering it moves the
     # ticket out of the PM's hands into the dev queue, so both of those facts are now
     # stale: a PM left as assignee makes the ticket look already picked up when no dev
     # has touched it, and "Product" is no longer the right Dev Category once a PM
@@ -303,7 +311,7 @@ def answered_move(issue, kind, missing, history):
 
 
 def release_or_wait(out_dir, identifier, questions, answered):
-    """The ticket leaves Awaiting Customer only once every question has its own answer file in
+    """The ticket leaves PM Todo only once every question has its own answer file in
     out_dir. Until then only the comment is posted, and the questions still open are named.
     Then `answered` (from `answered_move`) says where it goes."""
     still_open = [q["about"] or str(n + 1) for n, q in enumerate(questions)
@@ -314,7 +322,7 @@ def release_or_wait(out_dir, identifier, questions, answered):
             "still_open": still_open,
             "update_issues_item": None,
             "atlas_write_order": [
-                "create_comment only: comment_text. The ticket stays in Awaiting Customer "
+                "create_comment only: comment_text. The ticket stays in PM Todo "
                 f"until every question has its own pick; still open: {still_open}"],
         }
     return {"still_open": [], **answered}
@@ -484,7 +492,7 @@ def main():
     r.add_argument("--history", default="",
                    help="the tracker's issue_history reply for this ticket, saved as a file. A "
                         "build ticket a dev holds goes back to In Dev when it shows the ticket was "
-                        "In Dev before Awaiting Customer; without it, Dev Todo")
+                        "In Dev before PM Todo; without it, Dev Todo")
     r.add_argument("--out-dir", required=True)
     r.add_argument("--date", required=True)
     r.set_defaults(func=cmd_record)

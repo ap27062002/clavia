@@ -29,7 +29,7 @@ Any Legal role picks Clone in a template's row ⋯. A dialog "Clone template" of
 (copy)" to start with; Clone makes a new template: a Draft at v1, owned by the person cloning, with
 the wording, fields, details and placeholder style of the one it came from. The owner copies the
 draft; anyone else copies the published version. The copy carries no comments, Activity, versions,
-sharing, conversation or Word file of the original, and its first Activity line says where it came
+sharing or conversation of the original, and its first Activity line says where it came
 from. It is placed under the original in the list and highlighted, and the page stays on the list.
 Clavia never clones a template (conv.template-drafting.r.never-publishes-or-manages-a-template).
 Nothing of it is built (`ours: no-code-yet`).
@@ -103,12 +103,12 @@ The cloner is the copy's owner for good (legal-template.r.the-owner-never-change
 may publish, archive and delete it as any owner may.
 
 #### legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing · The copy carries no comments, Activity, versions or sharing
-**When** a template is cloned, **the system shall** give the copy none of the original's comment threads, Activity lines, published versions, waiting suggestions, share list, conversation or Word file; the copy's Activity starts with one line, "cloned this from <name>", its share list holds only its owner, and it gets a conversation the first time Edit with Chat is used on it.
+**When** a template is cloned, **the system shall** give the copy none of the original's comment threads, Activity lines, published versions, waiting suggestions, share list or conversation; the copy's Activity starts with one line, "cloned this from <name>", its share list holds only its owner, and it gets a conversation the first time Edit with Chat is used on it.
 
 ```rule
 id: legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing
 ears: event
-uses: [legal-template.f.shared-with, legal-template.f.conversation, legal-template.f.versions, legal-template.f.editor-file]
+uses: [legal-template.f.shared-with, legal-template.f.conversation, legal-template.f.versions]
 cases: [copy]
 states: [legal-template.s.draft]
 status: decided
@@ -123,8 +123,7 @@ sources:
 No conversation, because a template's share list is one list with its conversation's chat share
 (legal-template.r.list-share-and-chat-share-are-one-list): a copy that kept the original's chat would
 keep its sharing too. The first Edit with Chat starts one
-(chat-thread.template-thread.r.a-template-with-no-conversation-gets-one). No Word file: the copy's is
-made the first time it is opened in Word (legal-template.open-in-editor).
+(chat-thread.template-thread.r.a-template-with-no-conversation-gets-one).
 
 #### legal-template.clone.r.someone-else-copies-the-published-version · Someone who is not the owner copies the published version
 **When** someone who is not the template's owner clones it, **the system shall** copy its last published version, never its unpublished changes; the owner's clone copies the draft as it stands.
@@ -299,22 +298,21 @@ proof: none
 | legal-template.clone~legal-template.l.owner | legal-template.l.owner | clear | the copy does not keep the original's owner; its owner is the person cloning | legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner | decided | see legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner |
 | legal-template.clone~legal-template.l.shared-with | legal-template.l.shared-with | clear | the copy is shared with no one; the people on the original's list keep their access to the original only | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing | decided | see legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
 | legal-template.clone~legal-template.l.conversation | legal-template.l.conversation | clear | the copy has no conversation; the original's chat stays the original's | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing | decided | see legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
-| legal-template.clone~legal-template.l.editor-session-users | legal-template.l.editor-session-users | clear | the copy has no Word file and no one has it open; its file is made the first time it is opened in Word, and the original's session goes on | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing | decided | see legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
+| legal-template.clone~legal-template.l.editor-session-users | legal-template.l.editor-session-users | n/a: the link is removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) | nothing: no template is opened in Word since 2026-12-03 | n/a: no template has a Word session to copy | decided | see legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
 | legal-template.clone~legal-template-field.l.template | legal-template-field.l.template | copy | the copy holds the same fields, with their names and examples, inside its own row; the original's fields are unchanged | legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner | decided | see legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner |
 | legal-template.clone~legal-template-version.l.template | legal-template-version.l.template | keep | the original's versions stay with it; the copy has none | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing | decided | see legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
 | legal-template.clone~legal-template-suggestion.l.template | legal-template-suggestion.l.template | keep | the original's suggestions stay on it, waiting or settled; the copy has none | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing | decided | see legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
 | legal-template.clone~legal-template-comment.l.template | legal-template-comment.l.template | keep | the original's threads stay on it; the copy has none | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing | decided | see legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
 
 ## 5. People part way through
-None: a clone leaves the original as it was, so a person with the original open in Word goes on there,
-and nobody is part way through anything on the new copy.
+None: a clone leaves the original as it was, and nobody is part way through anything on the new copy.
 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-template.clone.k.same-time | same-time | legal-template.clone.r.two-clones-at-once-make-two-copies |
 | legal-template.clone.k.copy | copy | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
-| legal-template.clone.k.outside | outside | n/a: a clone makes the copy inside the app and sends nothing out; its Word file is made only when it is first opened in Word |
+| legal-template.clone.k.outside | outside | n/a: a clone makes the copy inside the app and sends nothing out |
 | legal-template.clone.k.who-may | who-may | legal-template.clone.r.who-may |
 | legal-template.clone.k.server-check | server-check | legal-template.r.the-server-checks-every-action |
 | legal-template.clone.k.time | time | n/a: the copy is made at the press; nothing waits |

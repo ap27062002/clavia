@@ -200,7 +200,7 @@ def main():
             os.makedirs(os.path.dirname(a.findings) or ".", exist_ok=True)
             with open(a.findings, "a", encoding="utf-8") as f:
                 if not existing:
-                    f.write("# QA findings waiting for the PM\n\nEach line is a failed case the book does not decide: `review: pm`, or a failure the runner classed as a book error. Tick it when a PM answer lands in `prd-work/pm/answers.md` and the book page is updated.\n\n")
+                    f.write("# QA findings waiting for the PM\n\nEach line is a failed case the book does not decide: `review: pm`, or a failure the runner classed as a book error. Tick it when a PM answer lands in `prd/data/answers.json` and the book page is updated.\n\n")
                 f.write("\n".join(add) + "\n")
 
     # ---------------- docx, only when asked: report.md and the Atlas tickets are the report

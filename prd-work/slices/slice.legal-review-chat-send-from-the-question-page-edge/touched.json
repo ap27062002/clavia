@@ -1,0 +1,130 @@
+{
+ "slice": "slice.legal-review-chat-send-from-the-question-page-edge",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-03T21:14:36Z",
+ "seeds": [
+  "legal-review-chat.send-from-the-question-page.r.examples-empty-box-and-draft",
+  "legal-review-chat.send-from-the-question-page.r.the-page-asks-what-you-want-to-find-out",
+  "target.review-table-documents-limit"
+ ],
+ "rows": [
+  {
+   "id": "chat-turn.f.text",
+   "kind": "field",
+   "page": "part-1-chat/chat-turn/00-about.md",
+   "why": [
+    "named by legal-review-chat.send-from-the-question-page.r.examples-empty-box-and-draft",
+    "named by legal-review-chat.send-from-the-question-page.r.the-page-asks-what-you-want-to-find-out"
+   ]
+  },
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-chat.send-from-the-question-page.r.examples-empty-box-and-draft"
+   ]
+  },
+  {
+   "id": "dec.2026-12-02.start-in-chat-is-question-first",
+   "kind": "decision",
+   "page": "decisions/dec.2026-12-02.start-in-chat-is-question-first.md",
+   "why": [
+    "named by legal-review-chat.send-from-the-question-page.r.the-page-asks-what-you-want-to-find-out"
+   ]
+  },
+  {
+   "id": "legal-review-chat",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-chat/00-about.md",
+   "why": [
+    "thing of legal-review-chat.send-from-the-question-page.r.examples-empty-box-and-draft",
+    "thing of legal-review-chat.send-from-the-question-page.r.the-page-asks-what-you-want-to-find-out"
+   ]
+  },
+  {
+   "id": "legal-review-chat.send-from-the-question-page",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-chat/send-from-the-question-page.md",
+   "why": [
+    "action of legal-review-chat.send-from-the-question-page.r.examples-empty-box-and-draft",
+    "action of legal-review-chat.send-from-the-question-page.r.the-page-asks-what-you-want-to-find-out"
+   ]
+  },
+  {
+   "id": "legal-review-chat.send-from-the-question-page.k.empty-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/send-from-the-question-page.md",
+   "why": [
+    "names legal-review-chat.send-from-the-question-page.r.examples-empty-box-and-draft"
+   ]
+  },
+  {
+   "id": "legal-review-chat.send-from-the-question-page.r.examples-empty-box-and-draft",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/send-from-the-question-page.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.send-from-the-question-page.r.the-page-asks-what-you-want-to-find-out",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/send-from-the-question-page.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.send-from-the-question-page.t.all-sources",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-chat/send-from-the-question-page.md",
+   "why": [
+    "names legal-review-chat.send-from-the-question-page.r.the-page-asks-what-you-want-to-find-out"
+   ]
+  },
+  {
+   "id": "legal-review-chat.send-from-the-question-page.t.ask-a-question",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-chat/send-from-the-question-page.md",
+   "why": [
+    "names legal-review-chat.send-from-the-question-page.r.the-page-asks-what-you-want-to-find-out"
+   ]
+  },
+  {
+   "id": "legal-review-chat.send-from-the-question-page.t.what-do-you-want-to-find-out",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-chat/send-from-the-question-page.md",
+   "why": [
+    "names legal-review-chat.send-from-the-question-page.r.the-page-asks-what-you-want-to-find-out"
+   ]
+  },
+  {
+   "id": "legal-review-chat.send-from-the-question-page.x.grace-asks-about-ndas",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-chat/send-from-the-question-page.md",
+   "why": [
+    "named by legal-review-chat.send-from-the-question-page.r.the-page-asks-what-you-want-to-find-out"
+   ]
+  },
+  {
+   "id": "legal-review-chat.send-from-the-question-page.x.only-spaces",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-chat/send-from-the-question-page.md",
+   "why": [
+    "named by legal-review-chat.send-from-the-question-page.r.examples-empty-box-and-draft"
+   ]
+  },
+  {
+   "id": "target.review-table-documents-limit",
+   "kind": "target",
+   "page": "part-0-front/goals-duties-cost.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

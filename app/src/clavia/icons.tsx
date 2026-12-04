@@ -61,6 +61,17 @@ const NAV_PATHS: Record<string, { viewBox: string; body: ReactNode }> = {
       </>
     ),
   },
+  // the Review Tables rail glyph, copied off the reference's sprite (sprite.html, i-review-tables):
+  // a sheet with its header and two columns
+  'review-tables': {
+    viewBox: '0 0 16 16',
+    body: (
+      <>
+        <rect x="2" y="2.5" width="12" height="11" rx="1.6" />
+        <path d="M2 6h12M2 9.5h12M6 6v7.5" />
+      </>
+    ),
+  },
   projects: {
     viewBox: '0 0 16 16',
     body: (

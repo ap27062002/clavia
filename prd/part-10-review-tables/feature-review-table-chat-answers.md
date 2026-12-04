@@ -1,7 +1,7 @@
 ---
 id: feat.review-table-chat-answers
 kind: feature
-title: Answers in the chat
+title: Chat answers
 part: part-10-review-tables
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-review-table-chat-answers-load-and-cost]
 cost: [q.feat-review-table-chat-answers-load-and-cost]
 ---
 
-# Answers in the chat
+# Chat answers
 
 ## 1. Job
 When I have a question about the documents in a table, I want Clavia to answer from the table's own answers, counted from the cells, each cited, saying how many are not verified yet, or from one document when no column has it, or to offer a column first, and to draft the notice or email I need, so I get the answer and its source without building a report by hand.

@@ -1,7 +1,7 @@
 ---
 id: feat.chat-composer
 kind: feature
-title: Bring context into an ask, improve it, and reuse it as a prompt
+title: Chat composer
 part: part-1-chat
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: q.chat-composer-load-in-numbers
 cost: q.chat-composer-cost-in-numbers
 ---
 
-# Bring context into an ask, improve it, and reuse it as a prompt
+# Chat composer
 
 ## 1. Job
 When I am about to ask Clavia something that needs our own papers behind it, I want to pull those papers in from wherever they live, tag the people and resources I mean as I type, have my half-written question tidied into something clear, and keep the question itself so I never write it twice — so the ask carries its context and a prompt that worked is reusable by me and by the firm.

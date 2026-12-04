@@ -164,6 +164,24 @@ sources:
   - pm:request-2026-11-26-templates.md "This template has been deleted."
 ```
 
+#### canvas.open-template.r.the-template-chats-header-brings-it-back · A template chat's header opens its template beside the chat again
+**When** somebody presses Open <the template's name> or picks the template in Outputs and files in a template chat's header, **the system shall** put that template beside the chat again on its latest version (canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version), also after the panel was closed; an Edit with Chat chat names the template it edits, a Describe, Upload or Extract chat names the templates its replies made (the shortcut the one beside the chat, else the first, and Outputs and files every one, shown only while it lists two or more), and a chat with no template yet shows neither control.
+
+```rule
+id: canvas.open-template.r.the-template-chats-header-brings-it-back
+ears: event
+uses: [canvas.f.kind, canvas.f.id, canvas.f.route, legal-template.f.key, legal-template.f.title, canvas.open-template.r.a-template-opens-beside-the-conversation, canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version]
+cases: []
+states: [canvas.s.beside]
+status: decided
+decision: dec.2026-12-03.outputs-and-files-only-when-it-lists-two-or-more
+questions: []
+examples: [canvas.open-template.x.the-header-brings-the-template-back]
+proofs: [proof.tec-the-template-chats-header-brings-its-template-back]
+sources:
+  - pm:request-2026-12-02-template-chat-header-link.md "the template chat's header gets an Open <the template's name> control, and its Outputs and files list holds the template; both open it beside the chat at its latest version"
+```
+
 ## 3. Examples
 
 ```example
@@ -268,6 +286,21 @@ then:
 proof: none
 ```
 
+```example
+id: canvas.open-template.x.the-header-brings-the-template-back
+rules: [canvas.open-template.r.the-template-chats-header-brings-it-back]
+case: n/a: a plain behaviour, not a case
+states: [canvas.s.beside]
+given:
+  - Grace, a Lawyer, owns the Supplier NDA template, a Draft at v2, and opened its chat with Edit with Chat; the template is beside the chat
+when: Grace closes the template with Close, then presses Open Supplier NDA in the chat's header
+then:
+  - Supplier NDA is beside the chat again, on its latest draft, and the address does not change
+  - the header shows no Outputs and files: the chat is about one template, and Open Supplier NDA is its way back
+  - read back: Grace reloads the chat, closes the template again and opens it with Open Supplier NDA, and it shows v2's wording
+proof: proof.tec-the-template-chats-header-brings-its-template-back
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -275,8 +308,7 @@ proof: none
 
 ## 5. People part way through
 None: the canvas holds nobody part way through anything (canvas/00-about.md, section 4), so no reach
-row brings a part-way state to this action. A template's own part-way state, someone with it open in
-Word, belongs to the template page drawn inside the frame (legal-template.s.open-in-word).
+row brings a part-way state to this action, and a template has none since 2026-12-03 (dec.2026-12-03.templates-have-no-open-in-word).
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -297,9 +329,11 @@ Word, belongs to the template page drawn inside the frame (legal-template.s.open
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| canvas.open-template.t.card | screen.bot-turn.artifact-card | the template's name, Template · Draft, and Open | Open puts that template beside the conversation; the conversation stays on screen. Today's card reads Template · Version N in the prototype and navigates away in the code; the request's words and behaviour win | canvas.open-template.r.a-template-opens-beside-the-conversation | yes |
+| canvas.open-template.t.card | screen.bot-turn.artifact-card | the template's name, Template · Draft, and Open | Open puts that template beside the conversation; the conversation stays on screen, also after the panel was closed. The prototype's card reads Template · Version N; the request's words and behaviour win | canvas.open-template.r.a-template-opens-beside-the-conversation | yes |
 | canvas.open-template.t.no-access | screen.bot-turn.artifact-card | You don't have access to this template. Ask its owner to share it. | the canvas opens and shows nothing of the template, because the person may not see it | canvas.open-template.r.who-may-not-see-it-sees-nothing-of-it | yes |
 | canvas.open-template.t.deleted | screen.bot-turn.artifact-card | This template has been deleted. | true, and the canvas stays open with the old key; Close shuts it | canvas.open-template.r.a-gone-template-keeps-the-frame-open | yes |
+| canvas.open-template.t.template-chat-shortcut | screen.template-chat.open-template | Open \<the template's name\> | true, and it is the same control and words a playbook's chat draws (canvas.open-playbook.t.playbook-chat-shortcut): the template comes back beside this chat on its latest version, and the address does not change | canvas.open-template.r.the-template-chats-header-brings-it-back | yes |
+| canvas.open-template.t.template-chat-outputs | screen.template-chat.outputs | Outputs and files, listing \<the template's name\> · Template | true: shown only while the chat is about two or more templates; each is listed once, and picking one puts it beside this chat on its latest version | canvas.open-template.r.the-template-chats-header-brings-it-back | yes |
 
 ## 8. Open questions
 None of its own. Whether a contract card should open beside the conversation as a template card now

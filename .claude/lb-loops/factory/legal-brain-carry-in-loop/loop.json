@@ -1,0 +1,168 @@
+{
+ "id": "e_6b11fbdc331ccc395a015fc0",
+ "properties": {
+  "name": "legal-brain-carry-in-loop",
+  "description": "Carry the PM answers a ticket lists into the book. The ticket names carry-in-loop and lists each question and its saved answer. The loop checks those answers are on main, carries them in with one agent turn, checks the book, and opens one pull request that lists what was carried in, what went back to the PM, and the new questions. Each question goes from answered to verified.",
+  "goal": "Every saved PM answer on main is in the book through one merged pull request, or sent back to the PM with a reason, and every new question it causes is open in the book for the dashboard.",
+  "kind": "PIPELINE",
+  "control": "ENGINE",
+  "status": "PAUSED",
+  "input": {
+   "task": {
+    "type": "text",
+    "required": true,
+    "description": "the ticket text, as the router sends it: it names carry-in-loop and lists the questions to carry in. Plain words with no list carries the oldest saved answers"
+   },
+   "dryRun": {
+    "type": "text",
+    "default": "false",
+    "description": "true: do every step but open no pull request and write no comment"
+   }
+  },
+  "agents": {
+   "coder": "coding_coder_agent"
+  },
+  "defaultScope": [
+   {
+    "kind": "repository",
+    "key": "repo_f5e6269b2f97c684f122570d3f745e59c1304823",
+    "workspace": "e_6afc21a42f94fa6a745d5434"
+   }
+  ],
+  "iteration": {
+   "context": "FRESH",
+   "steps": [
+    {
+     "type": "STAGE",
+     "name": "start",
+     "command": "mkdir -p .loop\nif ! git fetch -q origin +refs/heads/main:refs/remotes/origin/main || ! git checkout -q --detach origin/main; then\n  printf '{\"ready\": false, \"error\": \"could not fetch and check out main\"}\\n' > .loop/start.json; exit 1\nfi\ncat > .loop/ticket.txt <<'EOF_CARRY_IN_TICKET'\n{{task}}\nEOF_CARRY_IN_TICKET\npython3 .claude/skills/pm-loop/scripts/carry_in_loop.py start --ticket .loop/ticket.txt",
+     "parse": ".loop/start.json",
+     "limits": {
+      "timeoutMillis": 900000
+     },
+     "retries": 1,
+     "gitCredential": true,
+     "failWhen": [
+      {
+       "kind": "SETUP",
+       "when": "output.error != null",
+       "reason": "carry-in start failed: {{output.error}}"
+      }
+     ]
+    },
+    {
+     "type": "AGENT_TURN",
+     "name": "carry",
+     "run": "coder",
+     "retries": 1,
+     "with": "Loop carry-in-loop, step \"carry\". Open .claude/skills/pm-loop/loop/carry.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nBrief:\n{{steps.start.output.brief}}",
+     "outputSchema": {
+      "required": [
+       "summary",
+       "files",
+       "left"
+      ]
+     },
+     "when": "start.ready == true",
+     "limits": {
+      "timeoutMillis": 3600000
+     }
+    },
+    {
+     "type": "STAGE",
+     "name": "finish",
+     "command": "python3 .claude/skills/pm-loop/scripts/carry_in_loop.py finish",
+     "parse": ".loop/finish.json",
+     "limits": {
+      "timeoutMillis": 1800000
+     },
+     "retries": 1,
+     "when": "start.ready == true && carry.summary != null",
+     "failWhen": [
+      {
+       "kind": "SETUP",
+       "when": "output.error != null",
+       "reason": "carry-in finish failed: {{output.error}}"
+      }
+     ]
+    },
+    {
+     "type": "STAGE",
+     "name": "pr_branch",
+     "command": "mkdir -p .loop\nprintf '{\"branch\": null}\\n' > .loop/pr-branch.json\nB=$(python3 .claude/scripts/settings.py get folders.book)\nW=$(python3 .claude/scripts/settings.py get folders.work)\ngit checkout -q -B carry-in/{{runId}} || exit 0\ngit add -- \"$B\" \"$W\" && git commit -q -m \"Carry in saved PM answers (carry-in-loop {{runId}})\" || exit 0\nprintf '{\"branch\": \"carry-in/{{runId}}\"}\\n' > .loop/pr-branch.json\ncat .loop/pr-branch.json",
+     "parse": ".loop/pr-branch.json",
+     "limits": {
+      "timeoutMillis": 300000
+     },
+     "retries": 1,
+     "when": "finish.ready_for_pr == true && input.dryRun != 'true'",
+     "gitCredential": true,
+     "push": "carry-in/{{runId}}"
+    },
+    {
+     "type": "ACTION",
+     "name": "create_pr",
+     "when": "pr_branch.branch != null",
+     "action": {
+      "appName": "git_by_unifyapps",
+      "resourceName": "git_by_unifyapps_create_pull_request",
+      "continueOnError": true,
+      "inputs": {
+       "connectionId": "{{scope.workspaceGitConnectionId}}",
+       "sessionId": "{{scope.workspaceSessionId}}",
+       "headBranch": "carry-in/{{runId}}",
+       "baseBranch": "main",
+       "title": "{{steps.finish.output.title}}",
+       "body": "{{steps.finish.output.body}}",
+       "draft": "{{steps.finish.output.draft}}"
+      }
+     }
+    }
+   ]
+  },
+  "doneWhen": [
+   {
+    "type": "PREDICATE",
+    "expression": "start.ready != true || finish.title != null"
+   }
+  ],
+  "stopWhen": {
+   "maxWallClockMillis": 7200000,
+   "maxPasses": 1,
+   "maxCostUsd": 10,
+   "noProgressPasses": 1
+  },
+  "triggers": [
+   {
+    "id": "t1",
+    "type": "MANUAL",
+    "event": false,
+    "scheduled": false,
+    "watch": false,
+    "loopFinished": false
+   }
+  ],
+  "observe": {
+   "notify": {
+    "on": [
+     "needs_human",
+     "done",
+     "stopped",
+     "failed"
+    ],
+    "via": [
+     "in_app"
+    ]
+   }
+  },
+  "outputs": {
+   "why": "steps.start.output.why",
+   "carried": "steps.finish.output.carried",
+   "returned": "steps.finish.output.returned",
+   "new_questions": "steps.finish.output.new_questions",
+   "pr": "steps.create_pr.output"
+  },
+  "overlapPolicy": "SKIP",
+  "maxActiveRuns": 1
+ }
+}

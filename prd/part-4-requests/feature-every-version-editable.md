@@ -1,7 +1,7 @@
 ---
 id: feat.every-version-editable
 kind: feature
-title: Every version of a document is editable
+title: Document versions
 part: part-4-requests
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: n/a: the same people edit the same documents as edit the newest version to
 cost: n/a: no new call kind; every version keeps one editable doc of its own, the versions stored before included, which is storage the PM chose by dec.2026-11-09.every-version-is-editable-the-stored-before-included, and a run or an answer on an older version costs what one on the newest does (cost.request-doc-playbook-run, cost.request-doc-ask-answer)
 ---
 
-# Every version of a document is editable
+# Document versions
 
 Asked for on 2026-11-10 by Apoorva Ankit (PM) on Atlas LB-542 (comment e_6af30fec2a78505607cfce8f), in place of an answer to where an apply on an older version writes ([request](../../prd-work/pm/request-2026-11-10-every-version-editable.md), finding f.2026-11-10-every-version-editable). Sujal Aggarwal ruled the same day that it is a feature of its own, not part of LB-542, and chose full depth on 2026-11-11 (dec.2026-11-11.every-version-editable-depth). The change note is chg.2026-11-10.every-version-editable (LB-561).
 

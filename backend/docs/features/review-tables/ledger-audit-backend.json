@@ -1,0 +1,1105 @@
+{
+ "slug": "backend",
+ "date": "2026-12-04",
+ "host": "qa.unifyapps.com",
+ "solution": "Legal Brain e_6ad809ea14919005cd488483",
+ "linkedToSolutionNote": "not re-read by this audit; ids unchanged so prior links hold",
+ "entries": [
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Access",
+   "id": "6b1136de28436a28f766d612",
+   "version": 5,
+   "deployedVersion": 5,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "testAsUserId removed; caller from RUN.userId only",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Add Columns",
+   "id": "6b113c63537a650a2371c837",
+   "version": 5,
+   "deployedVersion": 5,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4d452d0f03f29fe056f"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Add Comment",
+   "id": "6b113e3728436a28f76b7443",
+   "version": 5,
+   "deployedVersion": 6,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4ea52d0f03f29fe6b8c"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Add Documents",
+   "id": "6b113ad0537a650a23715833",
+   "version": 6,
+   "deployedVersion": 6,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4c652d0f03f29fdbee4"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Answer Row",
+   "id": "6b1154d6e214b10c69fef041",
+   "version": 8,
+   "deployedVersion": 7,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "per-row MQTT removed (batched in Reading Run); no guard (batch child) - safe by state",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Answers",
+   "id": "6b113a7d537a650a2371236f",
+   "version": 2,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c49f52d0f03f29fcffe7"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Archive",
+   "id": "6b116418ef58fe79e0a3488b",
+   "version": 1,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c52652d0f03f29ff797b"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Assign",
+   "id": "6b113bf628436a28f7690dd9",
+   "version": 4,
+   "deployedVersion": 3,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "rttest_ personInfo shortcut removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4d052d0f03f29fdf02e"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Better Copy",
+   "id": "6b11a30d11d71a1b67ba599e",
+   "version": 2,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c57a52d0f03f2900e4c1"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Bulk Edit",
+   "id": "6b11a30652d0f03f29896f0d",
+   "version": 4,
+   "deployedVersion": 4,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c56d52d0f03f2900a4f7"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Cell",
+   "id": "6b113b6c537a650a2371934e",
+   "version": 6,
+   "deployedVersion": 4,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4a752d0f03f29fd22d9"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Chat Answers",
+   "id": "6b11a0c052d0f03f2988afd0",
+   "version": 3,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Chat Document",
+   "id": "6b11a0c152d0f03f2988afd8",
+   "version": 1,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Chat Repository Find",
+   "id": "6b11a0ac52d0f03f2988ad58",
+   "version": 2,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Chat Table",
+   "id": "6b11a0a752d0f03f2988ac58",
+   "version": 4,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Check Folders",
+   "id": "6b11a17211d71a1b67b187d7",
+   "version": 4,
+   "deployedVersion": 4,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "sync-child guard: refuses when LEN(RUN.parentExecutionId)=0",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Check Folders Daily",
+   "id": "6b11a37052d0f03f298998a9",
+   "version": 0,
+   "deployedVersion": 1,
+   "linkedToSolution": null,
+   "changedByAudit": false,
+   "note": "checked, unchanged",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Choose Reading",
+   "id": "6b113a39537a650a2370fb4e",
+   "version": 3,
+   "deployedVersion": 4,
+   "linkedToSolution": null,
+   "changedByAudit": false,
+   "note": "checked, unchanged",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4bc52d0f03f29fd8f4f"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Column Slice",
+   "id": "6b113b29537a650a2371858d",
+   "version": 2,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4a352d0f03f29fd104a"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Comment Erase (internal)",
+   "id": "6b11a0ab52d0f03f2988ad1a",
+   "version": 4,
+   "deployedVersion": 5,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "safe by state: only expired, not-undone undo records",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Create",
+   "id": "6b1163eeb0aff84c019d3bc0",
+   "version": 4,
+   "deployedVersion": 3,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "testMode branch removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c51852d0f03f29ff413c"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Delete",
+   "id": "6b1164497e045315686109b4",
+   "version": 3,
+   "deployedVersion": 3,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c53952d0f03f29ffb30d"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Delete Comment",
+   "id": "6b11a0b111d71a1b67ac12dc",
+   "version": 3,
+   "deployedVersion": 3,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c55e52d0f03f29006281"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Discard Preview",
+   "id": "6b11a40c11d71a1b67bf57cc",
+   "version": 1,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c58352d0f03f29010d57"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Doc Text",
+   "id": "6b11531dbd4e1d2f5de9bd06",
+   "version": 2,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "sync-child guard: refuses when LEN(RUN.parentExecutionId)=0",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Draft Columns",
+   "id": "6b11a49611d71a1b67c21928",
+   "version": 5,
+   "deployedVersion": 4,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "columns checker v5 patch: prompt rule + name filter so drafts named like existing columns are still listed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c58e52d0f03f2901400c"
+    },
+    {
+     "case": "\"governing law\" on table with a Law column",
+     "result": "draft Governing law (free-text) returned, 3.8 s",
+     "runId": "browser"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Duplicate",
+   "id": "6b11644a7e045315686109ce",
+   "version": 3,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "owner filter uses caller id, '-' when blank",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c51f52d0f03f29ff61ef"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Edit Answer",
+   "id": "6b11382128436a28f7678886",
+   "version": 5,
+   "deployedVersion": 5,
+   "linkedToSolution": null,
+   "changedByAudit": false,
+   "note": "checked, unchanged",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4af52d0f03f29fd492f"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Edit Column",
+   "id": "6b113cb3537a650a2371e25d",
+   "version": 4,
+   "deployedVersion": 5,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4d852d0f03f29fe1b54"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Edit Comment",
+   "id": "6b11a0b952d0f03f2988af04",
+   "version": 3,
+   "deployedVersion": 4,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c55752d0f03f290045cd"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Email Export",
+   "id": "6b11a11011d71a1b67af668e",
+   "version": 2,
+   "deployedVersion": 3,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "recipient = gate.myId; sync-child guard (parentLen=0 refuses)",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Erase",
+   "id": "6b11636eb0aff84c019d14f0",
+   "version": 6,
+   "deployedVersion": 5,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "safe by state: refuses while the table exists",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Export Rows",
+   "id": "6b113f94537a650a23774990",
+   "version": 3,
+   "deployedVersion": 3,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c50452d0f03f29fee8d2"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Home Suggest",
+   "id": "6b11ade311d71a1b67f613ce",
+   "version": 1,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Instruction",
+   "id": "6b11a26652d0f03f29894195",
+   "version": 1,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c56752d0f03f29008a1b"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table List",
+   "id": "6b113bb0537a650a23719c0d",
+   "version": 6,
+   "deployedVersion": 3,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4ab52d0f03f29fd3777"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Mark Mentions",
+   "id": "6b11adae11d71a1b67f4d91c",
+   "version": 2,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "sync-child guard: refuses when LEN(RUN.parentExecutionId)=0; proof: Edit Answer child passed, tool-started run refused",
+   "tests": [
+    {
+     "case": "deployed run started from tool (old eq(parent,\"\") guard)",
+     "result": "ran fully - old guard broken",
+     "runId": "6b11b90052d0f03f29ca35f5"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Move Column",
+   "id": "6b113d9628436a28f769f68c",
+   "version": 1,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4e052d0f03f29fe3c3d"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Open",
+   "id": "6b1139e528436a28f768196f",
+   "version": 3,
+   "deployedVersion": 3,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c49852d0f03f29fcd586"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table People",
+   "id": "6b11637fc713d25d8da5d663",
+   "version": 5,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "gate check isOn(gate.success)",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c53f52d0f03f29ffd102"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Purge",
+   "id": "6b113b4528436a28f768eb27",
+   "version": 4,
+   "deployedVersion": 5,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "safe by state: only expired, not-undone undo records",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Reading Run",
+   "id": "6b11579c8a158724af00a881",
+   "version": 4,
+   "deployedVersion": 5,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "compile fix (rpos/racc as =${} formulas); one batched MQTT cells event per group; no guard (async child has no parent id) - safe by state: acts only on running/queued readings",
+   "tests": [
+    {
+     "case": "reading 4 rows after guard removal",
+     "result": "4/4 answers, ~8 s",
+     "runId": "browser"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Reading Start",
+   "id": "6b11582775f0d76534d0b99d",
+   "version": 1,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": false,
+   "note": "checked, unchanged",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c50c52d0f03f29ff07f8"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Reading Stop",
+   "id": "6b11582975f0d76534d0b9db",
+   "version": 0,
+   "deployedVersion": 1,
+   "linkedToSolution": null,
+   "changedByAudit": false,
+   "note": "checked, unchanged",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c51152d0f03f29ff1e6f"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Remove Column",
+   "id": "6b113d9d537a650a2372e86e",
+   "version": 2,
+   "deployedVersion": 3,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4e552d0f03f29fe5350"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Remove Rows",
+   "id": "6b113b52537a650a23718d11",
+   "version": 2,
+   "deployedVersion": 3,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4cc52d0f03f29fdda30"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Rename Table",
+   "id": "6b113f4a537a650a2376b2a2",
+   "version": 1,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4f752d0f03f29feac72"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Rerun Result",
+   "id": "6b11aef152d0f03f29b5aa98",
+   "version": 2,
+   "deployedVersion": 3,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c59352d0f03f29015aa1"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Resolve Comment",
+   "id": "6b113e3b28436a28f76b7ff0",
+   "version": 3,
+   "deployedVersion": 4,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4f252d0f03f29fe96cd"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Restore",
+   "id": "6b11641bef58fe79e0a34a19",
+   "version": 2,
+   "deployedVersion": 3,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c52e52d0f03f29ff97ca"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Row Index",
+   "id": "6b113a50537a650a2371084a",
+   "version": 2,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c49c52d0f03f29fcea6e"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Run Preview",
+   "id": "6b11a3e711d71a1b67be9558",
+   "version": 1,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c57e52d0f03f2900f837"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Save Template",
+   "id": "6b11a44911d71a1b67c0902a",
+   "version": 1,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c58752d0f03f290123c5"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Save View",
+   "id": "6b1138d5537a650a237013bd",
+   "version": 1,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4b452d0f03f29fd645f"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Send Comment",
+   "id": "6b11a14052d0f03f2988dba7",
+   "version": 2,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c54c52d0f03f29000f5b"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Set Review",
+   "id": "6b113917537a650a2370224b",
+   "version": 4,
+   "deployedVersion": 5,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "missing cells/columnId/rowIds read via binding.hasVariable (was MissingPropertyException crash)",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "crash - fixed, see later runs",
+     "runId": "6b11c4b852d0f03f29fd75b5"
+    },
+    {
+     "case": "not allowed, no cells",
+     "input": "test lane as 19752 {tableId,act}",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c70a52d0f03f2908da85"
+    },
+    {
+     "case": "happy verify as hk3",
+     "result": "success, changed 0 (already verified)",
+     "runId": "browser"
+    },
+    {
+     "case": "empty input as hk3",
+     "result": "BAD_INPUT Say which answers.",
+     "runId": "browser"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Share",
+   "id": "6b113f04537a650a23761922",
+   "version": 5,
+   "deployedVersion": 4,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "testMode/testPeople/rttest logic removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4fc52d0f03f29fec1c3"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Start",
+   "id": "6b11a13e52d0f03f2988db8a",
+   "version": 4,
+   "deployedVersion": 5,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c54652d0f03f29fffa42"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Sync",
+   "id": "6b11a2b352d0f03f298961b8",
+   "version": 4,
+   "deployedVersion": 4,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c57352d0f03f2900c0cd"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Tell Mentioned",
+   "id": "6b11b5eb52d0f03f29bd279d",
+   "version": 6,
+   "deployedVersion": 6,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "QA fence + no comment words (lead ask) + state guard",
+   "tests": [
+    {
+     "case": "mention of another person (hk2 531623) sends nothing",
+     "input": "Send Comment as hk3 on e_6b11c100592ad16c7bcf24b2 mentioning 531623",
+     "result": "success:true, sent:false, told:[], skipped:[{531623,'QA fence: only the test user is told'}]; plan empty, no Slack/Teams step ran",
+     "runId": "6b11c65852d0f03f2905085b"
+    },
+    {
+     "case": "forged run (test lane, no saved comment)",
+     "result": "success:false 'The comment is not saved.'",
+     "runId": "6b11c3bd52d0f03f29f886e8"
+    },
+    {
+     "case": "real comment later deleted",
+     "result": "refused",
+     "runId": "6b11c45652d0f03f29fb82ea"
+    }
+   ],
+   "origin": "Created on QA 2026-12-04 00:03 IST, v1 deploy note 'LB-1967 tell the mentioned: first version' (not by this audit); called by LB | Review Table Add Comment (automationId in its code). In no ledger, no repo file before this audit.",
+   "changes": [
+    "v4 (audit): state guard - only a just-saved comment by the run's own person, naming only its mentions",
+    "v5 (lead ask): QA fence - only test user 537565 is messaged, everyone else skipped with why 'QA fence: only the test user is told'; comment words dropped from Slack blocks, Teams card and text (dec.2026-11-30.a-mention-notice-holds-no-comment-words)"
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Tell New People",
+   "id": "6b11a02b52d0f03f29888925",
+   "version": 4,
+   "deployedVersion": 3,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed; caller != by",
+   "tests": []
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Templates",
+   "id": "6b11a0c052d0f03f2988afaa",
+   "version": 1,
+   "deployedVersion": 2,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c54352d0f03f29ffe7b8"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Undo",
+   "id": "6b11396f28436a28f767c07a",
+   "version": 7,
+   "deployedVersion": 5,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "test hooks removed",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c4c252d0f03f29fda520"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Verify Column",
+   "id": "6b1139f4537a650a2370bf39",
+   "version": 4,
+   "deployedVersion": 5,
+   "linkedToSolution": null,
+   "changedByAudit": true,
+   "note": "missing cells/columnId/rowIds read via binding.hasVariable (was MissingPropertyException crash)",
+   "tests": [
+    {
+     "case": "not allowed (Non-Legal 19752) with testAs/testAdmin/testAsUserId/testLegal sent",
+     "result": "crash - fixed, see later runs",
+     "runId": "6b11c4bb52d0f03f29fd8649"
+    },
+    {
+     "case": "not allowed, no column",
+     "input": "test lane as 19752 {tableId}",
+     "result": "NOT_ALLOWED",
+     "runId": "6b11c71852d0f03f2909427b"
+    },
+    {
+     "case": "empty input as hk3",
+     "result": "BAD_INPUT Say which column.",
+     "runId": "browser"
+    },
+    {
+     "case": "happy as hk3 (all verified)",
+     "result": "BAD_INPUT Nothing is left to verify in this column.",
+     "runId": "browser"
+    }
+   ]
+  },
+  {
+   "kind": "automation",
+   "name": "LB | Review Table Probe Run Context (audit, delete me)",
+   "id": "6b11b85752d0f03f29c741b8",
+   "version": 4,
+   "deployedVersion": 4,
+   "linkedToSolution": false,
+   "note": "created by this audit to read RUN context; delete when done",
+   "tests": [
+    {
+     "case": "tool-started deployed run",
+     "result": "parentLen 0; LEN guard hits, eq(x,\"\") does not",
+     "runId": "6b11b91652d0f03f29caa4bf"
+    },
+    {
+     "case": "async child",
+     "result": "parentLen 0, rootLen 0",
+     "runId": "6b11c34752d0f03f29f6361d"
+    }
+   ]
+  },
+  {
+   "kind": "record",
+   "name": "RT AUDIT backend 2026-12-04 (Claude, delete me)",
+   "id": "e_6b11c100592ad16c7bcf24b2",
+   "note": "audit table, deleted through Delete callable at end",
+   "tests": [
+    {
+     "case": "delete",
+     "result": "success, deleted:true",
+     "runId": "browser"
+    }
+   ]
+  }
+ ],
+ "scale": {
+  "table": "e_6b113c860b629078956a0378 (10k rows, 3 cols)",
+  "open_ms": "750-860",
+  "rowIndex_2000_chunk_ms": "1300-2900 (5 parallel ~1.4 s total)",
+  "answers_60_ms": 575,
+  "answers_1500_ms": 2100,
+  "columnSlice_5000_ms": "1600-2500",
+  "cell_ms": "1200-1700",
+  "reading_4_rows_s": 8,
+  "hotSpot": "Access child call 0.5-1.2 s of every call"
+ }
+}

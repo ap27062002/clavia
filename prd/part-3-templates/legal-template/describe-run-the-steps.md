@@ -176,7 +176,7 @@ when: Describe runs
 then:
   - step 1, the card reads "A proof-of-concept (PoC) agreement lets a possible customer use our product for a limited time to test it before buying. Is that what you mean?" with Yes and Something else
   - step 2, research reads 3 signed pilot agreements in the Repository, 4 market PoC agreements and the company's MSA v6
-  - step 3, the plan message lists Scope and success criteria · PoC period · Fees · Data used · Feedback and IP · Confidentiality (our Mutual NDA) · As is, no warranty · Liability cap (from our MSA) · Moving to a paid contract · Ending and returning data
+  - step 3, the plan, which no message shows, holds Scope and success criteria · PoC period · Fees · Data used · Feedback and IP · Confidentiality (our Mutual NDA) · As is, no warranty · Liability cap (from our MSA) · Moving to a paid contract · Ending and returning data; Clavia says in one line what it read, and after drafting the reply names each of these sections under Built from your answers or Added beyond your answers
   - step 4, the questions are Free or paid? · How long? (30, 60 or 90 days, Recommended from what most of the signed pilots used) · Whose data? · Who owns feedback? · At the end, does it end or move onto our MSA?
   - step 5, had nothing reliable been found, Clavia would say so and ask how to go on (kind.template-card.nothing-reliable-found)
   - read back: the template beside the chat after a reload is "PoC agreement", type Other, Draft v1, with the sections of the plan

@@ -1,0 +1,1385 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b123e28d0692c47f28ed2e0",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b123e28d0692c47f28ed2e0",
+  "version": 2,
+  "cachedAt": "2026-12-04T04:18:07.092Z",
+  "source": "qa-export",
+  "ref": {
+    "id": "6b123e28d0692c47f28ed2e0",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1796357672380,
+    "deleted": false,
+    "deployedVersion": 2,
+    "deploymentState": {
+      "deployedAt": 1796357774851,
+      "deployedBy": 197540,
+      "deployedDefinitionId": "6b123e8ed0692c47f28eea91",
+      "status": "DEPLOYED",
+      "version": 2,
+      "workflowVersion": 2
+    },
+    "description": "Comment threads on one cell of a review table (legal-review-comment): add, reply, edit, delete, undo, resolve, reopen. Threads live at cells.<columnId>.comments on the document, replies nested, with a resolved flag; openComments counts the open ones and every act writes one History line (never the words) at cells.<columnId>.history. Who may (legal-review-table.r.what-each-role-can-do): the table's owner, its people (pageInputs.people, edit | review | view), everyone in Legal when generalAccess is everyone-in-legal, and Legal Admins, read from legal_intake_settings.legalAccess as Intake reads them (an unset setting refuses everyone). Anyone on the table comments and replies; edit is the author's only; delete is the author's, the owner's or a Legal Admin's; resolve and reopen add Edit people; nothing changes on an archived table. Words are required; mentions only of Legal people who can open the table (mentionIssues says who and why). A reply reopens a resolved thread. Undo puts back a delete, resolve or reopen within 10 s for the person who did it; a delete starts a background erase run that drops the comment for good after that. The people a mention tells (never the author; on an edit only the newly added) are told in the background through LB | Review Table Tell Mentioned. The save is guarded on the cell's commentsRv, so two acts at once never lose one and a comment never conflicts with Answer Cell.",
+    "edges": [
+      {
+        "fromNodeId": "n_isErase",
+        "id": "if@n_isErase@n_wait",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wait",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_isErase",
+        "id": "next@n_isErase@n_doc",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_doc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_isErase",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_isErase",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wait",
+        "id": "next@n_wait@n_doc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_doc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_doc",
+        "id": "next@n_doc@n_art",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_art",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_art",
+        "id": "next@n_art@n_set",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_set",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_set",
+        "id": "next@n_set@n_myroles",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_myroles",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_myroles",
+        "id": "next@n_myroles@n_keys",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_keys",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_keys",
+        "id": "next@n_keys@n_list",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_list",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_list",
+        "id": "next@n_list@n_each",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_each",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_each",
+        "id": "loop@n_each@n_mroles",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mroles",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_mroles",
+        "id": "next@n_mroles@n_add",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_add",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_add",
+        "id": "next@n_add@n_each",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_each",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_each",
+        "id": "next@n_each@n_edit",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_edit",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_edit",
+        "id": "next@n_edit@n_ok",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ok",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ok",
+        "id": "if@n_ok@n_first",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_first",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ok",
+        "id": "next@n_ok@n_bad",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bad",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_first",
+        "id": "if@n_first@n_init",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_init",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_first",
+        "id": "next@n_first@n_save",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_save",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_init",
+        "id": "next@n_init@n_save",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_save",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_save",
+        "id": "next@n_save@n_landed",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_landed",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_landed",
+        "id": "if@n_landed@n_tellQ",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tellQ",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_landed",
+        "id": "next@n_landed@n_conflict",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_conflict",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tellQ",
+        "id": "if@n_tellQ@n_tell",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tell",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_tellQ",
+        "id": "next@n_tellQ@n_eraseQ",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eraseQ",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tell",
+        "id": "next@n_tell@n_eraseQ",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eraseQ",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_eraseQ",
+        "id": "if@n_eraseQ@n_erase",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_erase",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_eraseQ",
+        "id": "next@n_eraseQ@n_stop",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_erase",
+        "id": "next@n_erase@n_stop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      }
+    ],
+    "entityType": "WORKFLOW_DEFINITION",
+    "id": "6b123e28d0692c47f28ed2e0",
+    "lastModifiedBy": 197540,
+    "lastPlatformUpdateBy": 197540,
+    "lastPlatformUpdateOn": 1796357774920,
+    "lcName": "legal review | comments",
+    "modifiedTime": 1796357774920,
+    "name": "Legal Review | Comments",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "documentIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "threadId": {
+                "type": "string"
+              },
+              "replyId": {
+                "type": "string"
+              },
+              "notices": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "comments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "openComments": {
+                "type": "integer"
+              },
+              "mentionIssues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": []
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "type": "string"
+              },
+              "columnId": {
+                "type": "string"
+              },
+              "op": {
+                "type": "string",
+                "description": "add | reply | edit | delete | undo | resolve | reopen (erase: the background run a delete starts)"
+              },
+              "threadId": {
+                "type": "string",
+                "description": "the thread; every op but add"
+              },
+              "replyId": {
+                "type": "string",
+                "description": "a reply inside the thread, for edit, delete and undo of a reply"
+              },
+              "words": {
+                "type": "string",
+                "description": "the comment's text, for add, reply and edit"
+              },
+              "mentions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "user ids @mentioned in the words"
+              },
+              "flagReason": {
+                "type": "string",
+                "description": "set when the comment was sent from the Flag box"
+              }
+            },
+            "required": [
+              "documentId",
+              "columnId",
+              "op"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 447,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_isErase",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_start.outputs.op }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "erase"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "The background erase?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "delay",
+          "resourceVersion": 349,
+          "resourceName": "delay_for",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isErase@_rr-1@y",
+        "id": "n_wait",
+        "index": 3,
+        "inputs": {
+          "duration": 13,
+          "unit": "SECONDS"
+        },
+        "skip": false,
+        "subTitle": "Wait out the Undo time",
+        "title": "Wait out the Undo time",
+        "type": "DELAY"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 395,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_doc",
+        "index": 4,
+        "inputs": {
+          "object_type": "legal_review_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "The document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 395,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_art",
+        "index": 5,
+        "inputs": {
+          "object_type": "e_artifact_detail",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_doc.outputs.properties.reviewTableId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Its review table",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1150,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_set",
+        "index": 6,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "includeTotalCount": false,
+          "readThroughSessionVariables": false,
+          "fields": [
+            "id",
+            "properties.legalAccess"
+          ]
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Who counts as Legal (Intake settings)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceVersion": 25069,
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_myroles",
+        "index": 7,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_set.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_set.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "My roles in the Clavia app",
+        "title": "My roles in the Clavia app",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_keys",
+        "index": 8,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mentions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nList l = (binding.hasVariable('mentions') && mentions instanceof Collection) ? (mentions as List) : []\nreturn [ids: l.collect { str(it) }.findAll { it && it != 'null' }.unique().take(51)]",
+          "captureStdOutput": false,
+          "parameters": {
+            "mentions": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_start.outputs.mentions }}",
+              "items": "{{ n_start.outputs.mentions[0] }}"
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The people mentioned",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceVersion": 810,
+          "resourceName": "variable_by_unifyapps_create_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_list",
+        "index": 9,
+        "inputs": {
+          "createList": {
+            "ua:type": "mappedArray"
+          },
+          "ua:title": "roles",
+          "ua:list_type": "OBJECT"
+        },
+        "skip": false,
+        "subTitle": "Their roles (list)",
+        "title": "Their roles (list)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceVersion": 463,
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_each",
+        "index": 10,
+        "inputs": {
+          "repeatMode": "SINGLE",
+          "listSource": "{{ n_keys.outputs.result.ids }}",
+          "captureIterations": false
+        },
+        "skip": false,
+        "subTitle": "Loop",
+        "title": "Each person mentioned",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceVersion": 25069,
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_each@_rr-1@l",
+        "id": "n_mroles",
+        "index": 11,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_set.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_set.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ n_each.outputs.item }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Their roles in the Clavia app",
+        "title": "Their roles in the Clavia app",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceVersion": 68,
+          "resourceName": "variable_by_unifyapps_add_item_to_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_each@_rr-1@l",
+        "id": "n_add",
+        "index": 12,
+        "inputs": {
+          "itemToAdd": {
+            "id": "{{ n_each.outputs.item }}",
+            "roles": "{{ n_mroles.outputs.userRoles }}"
+          },
+          "insertLocation": "END",
+          "captureAddedItem": false,
+          "listName": "{{ n_list.outputs.items[0] }}"
+        },
+        "skip": false,
+        "subTitle": "Keep them",
+        "title": "Keep them",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_edit",
+        "index": 13,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "first": {
+                "type": "boolean"
+              },
+              "rv": {
+                "type": "integer"
+              },
+              "rvProperty": {
+                "type": "string"
+              },
+              "updates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "threadId": {
+                "type": "string"
+              },
+              "replyId": {
+                "type": "string"
+              },
+              "notices": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "comments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "openComments": {
+                "type": "integer"
+              },
+              "tell": {
+                "type": "boolean"
+              },
+              "erase": {
+                "type": "boolean"
+              },
+              "tableId": {
+                "type": "string"
+              },
+              "mentionIssues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "artifact": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "op": {
+                "type": "string"
+              },
+              "columnId": {
+                "type": "string"
+              },
+              "callerId": {
+                "type": "string"
+              },
+              "threadId": {
+                "type": "string"
+              },
+              "replyId": {
+                "type": "string"
+              },
+              "words": {
+                "type": "string"
+              },
+              "mentions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "flagReason": {
+                "type": "string"
+              },
+              "legalAccess": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "myRoles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "mentionRoles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nlong UNDO_MS = 10000L\nlong now = nowMs()\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\ndef ids = { Object o -> asList(o instanceof Collection ? (o as List) : null).collect { str(it) }.findAll { it && it != 'null' } }\ndef rt = { Object r -> r instanceof Collection ? String.valueOf(r as List) : (r == null ? '' : String.valueOf(r)) }\ndef holds = { String t, List l -> t != '' && l.any { t.contains(it) } }\nMap doc = asMap(g('document')), art = asMap(g('artifact'))\nMap props = asMap(doc.properties), ap = asMap(art.properties), pi = asMap(ap.pageInputs)\nString op = str(g('op')); if (op == 'restore') op = 'undo'\nString colId = str(g('columnId'))\nString me = str(g('callerId')); if (me ==~ /-?\\d+\\.0+/) me = me.substring(0, me.indexOf('.'))\nString threadId = str(g('threadId')), replyId = str(g('replyId')), words = str(g('words'))\nObject flag = g('flagReason')\nList ments = ids(g('mentions')).unique()\ndef no = { String why, List issues = [] -> [ok: false, message: why, rv: 0L, rvProperty: '', first: false, updates: [], threadId: threadId, replyId: replyId,\n                                          notices: [], comments: [], openComments: 0, tell: false, erase: false, tableId: '', mentionIssues: issues] }\nif (!doc.id) return no('not-found: this document is no longer in the table')\nif (!art.id) return no('not-found: this table no longer exists')\nif (!asList(pi.columns).any { str(asMap(it).id) == colId }) return no('not-found: column ' + colId)\n\n// who is who: Intake's rule (legal-request.r.a-person-is-one-team-and-one-role), no ids in code, an unset setting refuses\nMap la = asMap(g('legalAccess'))\nList side = ids(la.legalSideRoleIds), nonSide = ids(la.nonLegalSideRoleIds), adminL = ids(la.adminRoleIds), senior = ids(la.seniorRoleIds), junior = ids(la.juniorRoleIds)\nboolean accessSet = side && nonSide && adminL && senior && junior\nMap textOf = [:]\nasList(g('mentionRoles')).each { Object o -> Map x = asMap(o); textOf[str(x.id)] = rt(x.roles) }\ntextOf[me] = rt(g('myRoles'))\ndef legalOf = { String pid -> accessSet && holds(textOf[pid] ?: '', side) }\ndef adminOf = { String pid -> legalOf(pid) && holds(textOf[pid] ?: '', adminL) }\nString tableOwner = str(art.ownerUserId)\nList shared = asList(pi.people).collect { asMap(it) }\nString general = str(pi.generalAccess) ?: 'restricted'\nboolean archived = (str(pi.status) ?: str(ap.status)) == 'archived'\n// legal-review-table.r.what-each-role-can-do: owner, admin, the people's edit | review | view, everyone-in-legal as view\ndef roleOf = { String pid ->\n    if (pid == tableOwner) return 'owner'\n    if (adminOf(pid)) return 'admin'\n    String r = str(shared.find { str(it.userId ?: it.personId) == pid }?.role)\n    if (r in ['edit', 'review', 'view']) return r\n    (general == 'everyone-in-legal' && legalOf(pid)) ? 'view' : ''\n}\n\nMap cell = asMap(asMap(props.cells)[colId])\nObject rvRaw = cell.commentsRv\nboolean first = !(rvRaw instanceof Number)\nlong rv = first ? 0L : ((Number) rvRaw).longValue()\ndef gone = { Map c -> c.deleted == true && (now - (c.deletedAt instanceof Number ? ((Number) c.deletedAt).longValue() : 0L)) > UNDO_MS + 2000L }\nList raw = asList(cell.comments).collect { [:] + asMap(it) }\nint before = raw.size() + raw.sum(0) { asList(it.replies).size() }\nSet goneIds = (raw.findAll { gone(it) }.collect { str(it.id) } + raw.collectMany { asList(it.replies).collect { asMap(it) }.findAll { gone(it) }.collect { str(it.id) } }) as Set\nList threads = raw.findAll { !gone(it) }\nthreads.each { Map t -> t.replies = asList(t.replies).collect { [:] + asMap(it) }.findAll { !gone(it) } }\nint after = threads.size() + threads.sum(0) { asList(it.replies).size() }\nList history = asList(cell.history).collect { asMap(it) }\ndef line = { String kind, String tid, String rid -> Map h = [kind: kind, by: me, at: now, threadId: tid]; if (rid) h.replyId = rid; history << h }\ndef newId = { String p -> p + UUID.randomUUID().toString().replace('-', '').substring(0, 12) }\nString role = ''\nString msg = ''\nList notices = []\n\nif (op == 'erase') {\n    // the background run a delete starts: nothing but dropping what passed its Undo time; no caller checks, nothing else changes\n    if (after == before) return no('nothing to erase')\n    msg = 'erased'\n} else {\n    if (!me || me in ['0', '-1']) return no('not-allowed: sign in to comment')\n    if (!accessSet) return no('not-allowed: who counts as Legal is not set up on this tenant (Settings, legalAccess)')\n    if (!legalOf(me)) return no('not-allowed: only the legal team can use Review Tables')\n    role = roleOf(me)\n    if (!role) return no('not-allowed: you do not have access to this table')\n    if (archived) return no('not-allowed: this table is archived, so nothing in it changes')\n    boolean full = role in ['owner', 'admin']\n    Map th = threadId ? threads.find { str(it.id) == threadId } : null\n    Map target = th\n    if (th && replyId) target = asList(th.replies).find { str(asMap(it).id) == replyId }\n    if (op in ['add', 'reply', 'edit'] && !words) return no('invalid: a comment cannot be empty')\n    if (op in ['reply', 'edit', 'delete', 'undo', 'resolve', 'reopen'] && !threadId) return no('invalid: say which comment (threadId)')\n    if (op in ['reply', 'edit', 'resolve', 'reopen'] && (th == null || th.deleted == true)) return no('not-found: the thread was deleted')\n    if (op == 'undo' && target == null && (replyId ?: threadId) in goneIds) return no('conflict: it is too late to undo that')\n    if (op in ['edit', 'delete', 'undo'] && target == null) return no('not-found: this comment was deleted')\n    if (op in ['add', 'reply', 'edit']) {\n        // legal-review-comment.add.r.a-non-legal-person-cant-be-mentioned, r.mentioning-someone-without-access-asks-and-shares-with-view\n        if (ments.size() > 50) return no('invalid: a comment can mention at most 50 people')\n        List notLegal = ments.findAll { it != me && !legalOf(it) }\n        if (notLegal) return no('invalid: someone mentioned is not on the Legal team, so they cannot be mentioned', notLegal.collect { [personId: it, why: 'not-legal'] })\n        List noAccess = ments.findAll { it != me && !roleOf(it) }\n        if (noAccess) return no((full || role == 'edit') ? 'not-allowed: share the table with them first, then mention them' : 'not-allowed: someone mentioned cannot open this table',\n                                noAccess.collect { [personId: it, why: 'cannot-open'] })\n    }\n    def act = { Map t, String a -> t.lastAct = [act: a, by: me, at: now] }\n    if (op == 'add') {\n        String id = newId('t_')\n        Map t = [id: id, by: me, at: now, words: words, mentions: ments, resolved: false, replies: []]\n        if (flag != null && str(flag) && str(flag) != 'false') t.flagReason = str(flag)\n        threads << t; threadId = id\n        notices = ments.findAll { it != me }\n        line('commented', id, ''); msg = 'Comment added'\n    } else if (op == 'reply') {\n        String id = newId('r_')\n        th.replies = asList(th.replies) + [[id: id, by: me, at: now, words: words, mentions: ments]]\n        replyId = id\n        line('replied', threadId, id)\n        if (th.resolved == true) { th.resolved = false; th.reopenedAt = now; line('reopened-a-comment', threadId, '') }\n        notices = ments.findAll { it != me }; msg = 'Reply sent'\n    } else if (op == 'edit') {\n        if (target.deleted == true) return no('not-found: this comment was deleted')\n        if (str(target.by) != me) return no('not-allowed: only the person who wrote a comment can edit it')\n        List was = ids(target.mentions)\n        target.words = words; target.mentions = ments; target.edited = true; target.editedAt = now\n        notices = ments.findAll { it != me && !(it in was) }; msg = 'Comment edited'\n    } else if (op == 'delete') {\n        if (target.deleted == true) return no('not-found: this comment was deleted already')\n        if (!(str(target.by) == me || full)) return no('not-allowed: only the person who wrote it, the table owner and Legal Admins can delete a comment')\n        target.deleted = true; target.deletedAt = now; target.deletedBy = me\n        act(target, 'delete')\n        line('deleted-a-comment', threadId, replyId)\n        msg = replyId ? 'Reply deleted' : 'Comment deleted'\n    } else if (op == 'resolve' || op == 'reopen') {\n        if (!(str(th.by) == me || full || role == 'edit')) return no('not-allowed: only the person who wrote it, the owner, Edit people and Legal Admins can ' + op + ' a comment')\n        boolean toResolved = op == 'resolve'\n        if ((th.resolved == true) == toResolved) return no('conflict: this comment is ' + (toResolved ? 'resolved' : 'open') + ' already')\n        th.resolved = toResolved\n        if (toResolved) { th.resolvedBy = me; th.resolvedAt = now } else { th.reopenedAt = now }\n        act(th, op)\n        line(toResolved ? 'resolved-a-comment' : 'reopened-a-comment', threadId, ''); msg = toResolved ? 'Thread resolved' : 'Thread reopened'\n    } else if (op == 'undo') {\n        // legal-review-table.r.undo-stays-10-seconds: the last delete, resolve or reopen, by the person who did it\n        Map last = asMap(target.lastAct)\n        if (!last || str(last.by) != me) return no('not-allowed: only the person who did it can undo it')\n        long at = last.at instanceof Number ? ((Number) last.at).longValue() : 0L\n        if (now - at > UNDO_MS + 2000L) return no('conflict: it is too late to undo that')\n        String was = str(last.act)\n        if (was == 'delete') {\n            if (target.deleted != true) return no('conflict: that was undone already')\n            target.remove('deleted'); target.remove('deletedAt'); target.remove('deletedBy')\n            line('restored-a-comment', threadId, replyId); msg = 'Comment back'\n        } else if (was == 'resolve' || was == 'reopen') {\n            boolean back = was == 'reopen'\n            if ((target.resolved == true) == back) return no('conflict: that was undone already')\n            target.resolved = back\n            line(back ? 'resolved-a-comment' : 'reopened-a-comment', threadId, ''); msg = back ? 'Thread resolved' : 'Thread reopened'\n        } else return no('conflict: there is nothing to undo')\n        target.remove('lastAct')\n    } else return no('invalid: op must be add, reply, edit, delete, undo, resolve or reopen')\n}\nint open = threads.count { Map t -> t.deleted != true && t.resolved != true } as int\nString base = 'properties.cells.' + colId + '.'\nList updates = [[actionType: 'SET', fieldName: base + 'comments', setValue: threads],\n                [actionType: 'SET', fieldName: base + 'history', setValue: history],\n                [actionType: 'SET', fieldName: base + 'openComments', setValue: open],\n                [actionType: 'SET', fieldName: base + 'commentsRv', setValue: rv + 1]]\nList visible = threads.findAll { it.deleted != true }.collect { Map t -> t + [replies: asList(t.replies).findAll { asMap(it).deleted != true }] }\nreturn [ok: true, message: msg, first: first, rv: rv, rvProperty: base + 'commentsRv', updates: updates, threadId: threadId, replyId: replyId,\n        notices: notices.unique(), comments: visible, openComments: open, tell: notices.size() > 0, erase: op == 'delete',\n        tableId: str(art.id), mentionIssues: []]",
+          "captureStdOutput": false,
+          "parameters": {
+            "document": "{{ n_doc.outputs }}",
+            "artifact": "{{ n_art.outputs }}",
+            "op": "{{ n_start.outputs.op }}",
+            "columnId": "{{ n_start.outputs.columnId }}",
+            "callerId": "{{ __RUN__.outputs.userId }}",
+            "threadId": "{{ n_start.outputs.threadId }}",
+            "replyId": "{{ n_start.outputs.replyId }}",
+            "words": "{{ n_start.outputs.words }}",
+            "mentions": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_keys.outputs.result.ids }}",
+              "items": "{{ n_keys.outputs.result.ids[0] }}"
+            },
+            "flagReason": "{{ n_start.outputs.flagReason }}",
+            "legalAccess": "{{ n_set.outputs.objects[0].properties.legalAccess }}",
+            "myRoles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_myroles.outputs.userRoles }}",
+              "items": "{{ n_myroles.outputs.userRoles[0] }}"
+            },
+            "mentionRoles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_list.outputs.items }}",
+              "items": "{{ n_list.outputs.items[0] }}"
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The cell's comments after this act",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 447,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_ok",
+        "index": 14,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_edit.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Allowed?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ok@_rr-1@n",
+        "id": "n_bad",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "message": "{{ n_edit.outputs.result.message }}",
+            "documentIds": [],
+            "threadId": "{{ n_edit.outputs.result.threadId }}",
+            "replyId": "{{ n_edit.outputs.result.replyId }}",
+            "notices": [],
+            "comments": [],
+            "openComments": 0,
+            "mentionIssues": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_edit.outputs.result.mentionIssues }}",
+              "items": "{{ n_edit.outputs.result.mentionIssues[0] }}"
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 447,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ok@_rr-1@y",
+        "id": "n_first",
+        "index": 16,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_edit.outputs.result.first }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "First comments on this cell?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1306,
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_first@n_ok@_rr-1@y@y",
+        "id": "n_init",
+        "index": 17,
+        "inputs": {
+          "numberOfRecordsToUpdate": "SINGLE",
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.documentId }}"
+                }
+              },
+              {
+                "property": "{{ n_edit.outputs.result.rvProperty }}",
+                "filter": {
+                  "operator": "MISSING"
+                }
+              }
+            ]
+          },
+          "object_type": "legal_review_document",
+          "skipIfBlank": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "{{ n_edit.outputs.result.rvProperty }}",
+              "setValue": 0
+            }
+          ],
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Start the cell's comment version",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1306,
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ok@_rr-1@y",
+        "id": "n_save",
+        "index": 18,
+        "inputs": {
+          "numberOfRecordsToUpdate": "SINGLE",
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.documentId }}"
+                }
+              },
+              {
+                "property": "{{ n_edit.outputs.result.rvProperty }}",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_edit.outputs.result.rv }}"
+                }
+              }
+            ]
+          },
+          "object_type": "legal_review_document",
+          "skipIfBlank": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_edit.outputs.result.updates }}",
+            "items": {
+              "actionType": "{{ n_edit.outputs.result.updates[0].actionType }}",
+              "fieldName": "{{ n_edit.outputs.result.updates[0].fieldName }}",
+              "setValue": "{{ n_edit.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Save the comments (guarded)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 447,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ok@_rr-1@y",
+        "id": "n_landed",
+        "index": 19,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_save.outputs.result }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Landed?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_landed@n_ok@_rr-1@y@n",
+        "id": "n_conflict",
+        "index": 20,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "message": "conflict: someone changed these comments at the same time; try again",
+            "documentIds": [],
+            "threadId": "",
+            "replyId": "",
+            "notices": [],
+            "comments": [],
+            "openComments": 0,
+            "mentionIssues": []
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 447,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_landed@n_ok@_rr-1@y@y",
+        "id": "n_tellQ",
+        "index": 21,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_edit.outputs.result.tell }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Anyone to tell?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_tellQ@n_landed@n_ok@_rr-1@y@y@y",
+        "id": "n_tell",
+        "index": 22,
+        "inputs": {
+          "automationId": "6b11b5eb52d0f03f29bd279d",
+          "runtimeConnections": {},
+          "synchronous": false,
+          "triggerWorkflowWithRuntimeType": "DEFAULT",
+          "parameters": {
+            "tableId": "{{ n_edit.outputs.result.tableId }}",
+            "rowId": "{{ n_start.outputs.documentId }}",
+            "columnId": "{{ n_start.outputs.columnId }}",
+            "threadId": "{{ n_edit.outputs.result.threadId }}",
+            "replyId": "{{ n_edit.outputs.result.replyId }}",
+            "authorId": "{{ __RUN__.outputs.userId }}",
+            "personIds": "{{ n_edit.outputs.result.notices }}",
+            "snippet": "{{ n_start.outputs.words }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Tell the people mentioned (in the background)",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 447,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_landed@n_ok@_rr-1@y@y",
+        "id": "n_eraseQ",
+        "index": 23,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_edit.outputs.result.erase }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "A delete?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_eraseQ@n_landed@n_ok@_rr-1@y@y@y",
+        "id": "n_erase",
+        "index": 24,
+        "inputs": {
+          "automationId": "6b123e28d0692c47f28ed2e0",
+          "runtimeConnections": {},
+          "synchronous": false,
+          "triggerWorkflowWithRuntimeType": "DEFAULT",
+          "parameters": {
+            "documentId": "{{ n_start.outputs.documentId }}",
+            "columnId": "{{ n_start.outputs.columnId }}",
+            "op": "erase"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Erase it for good after the Undo time (in the background)",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_landed@n_ok@_rr-1@y@y",
+        "id": "n_stop",
+        "index": 25,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "message": "{{ n_edit.outputs.result.message }}",
+            "documentIds": [
+              "{{ n_start.outputs.documentId }}"
+            ],
+            "threadId": "{{ n_edit.outputs.result.threadId }}",
+            "replyId": "{{ n_edit.outputs.result.replyId }}",
+            "notices": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_edit.outputs.result.notices }}",
+              "items": "{{ n_edit.outputs.result.notices[0] }}"
+            },
+            "comments": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_edit.outputs.result.comments }}",
+              "items": "{{ n_edit.outputs.result.comments[0] }}"
+            },
+            "openComments": "{{ n_edit.outputs.result.openComments }}",
+            "mentionIssues": []
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197540,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 2
+  }
+}

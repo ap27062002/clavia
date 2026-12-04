@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Picks the rows the fresh reviewer must re-check.
+"""Picks the rows the fresh reviewer must re-check, from the folder's gap list (data/gaps.json for the full list).
 
     python3 scripts/pick_sample.py <gaps-dir> --round <n> [--share 0.2]
 
@@ -14,7 +14,7 @@ import math
 import os
 import random
 
-from common import load_json, save_json
+from common import list_rows, save_json
 
 
 def pick(rows, share, seed):
@@ -48,7 +48,7 @@ def main():
     ap.add_argument("--round", type=int, required=True)
     ap.add_argument("--share", type=float, default=0.2)
     args = ap.parse_args()
-    rows = load_json(os.path.join(args.gaps_dir, "gaps.json"))["rows"]
+    rows = list_rows(args.gaps_dir)
     got = pick(rows, args.share, args.round)
     path = os.path.join(args.gaps_dir, "review", f"sample-round-{args.round}.json")
     save_json(path, got)

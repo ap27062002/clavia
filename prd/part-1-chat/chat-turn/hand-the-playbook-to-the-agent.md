@@ -69,13 +69,15 @@ ears: event
 uses: [obj-lb-playbook.c.may-see]
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.chat-thread-which-playbook-a-summary-memo-or-list-uses, q.chat-turn-hand-the-playbook-which-version-for-a-summary-memo-or-list]
+status: decided
+decision: dec.2026-12-03.a-summary-memo-or-list-is-set-against-the-latest-published-playbook
+questions: []
 examples: [chat-turn.hand-the-playbook-to-the-agent.x.a-summary-is-handed-its-playbook]
 proofs: []
 sources:
+  - pm:answers.md "the latest published version, named in the output"
   - pm:request-2026-11-18-chat-prd.md "R-7.1 Produce a summary document: header block (agreement, parties, status, prepared by), overview, key terms, dates, obligations, points that differ from the current playbook."
+  - pm:answers.md "they ask which playbook in the chat when none was named, as the redline job does"
 ```
 
 **Which playbook waits on the PM**, in q.chat-thread-which-playbook-a-summary-memo-or-list-uses.
@@ -130,7 +132,7 @@ chat-thread.reach.running-turn.
 | chat-turn.hand-the-playbook-to-the-agent.k.time | time | q.chat-turn-mark-up-a-document-which-playbook-version |
 | chat-turn.hand-the-playbook-to-the-agent.k.empty-input | empty-input | chat-thread.redline-against-a-playbook.r.a-file-with-no-playbook-is-asked-about |
 | chat-turn.hand-the-playbook-to-the-agent.k.deleted-link | deleted-link | q.chat-turn-mark-up-a-document-a-card-keeps-the-playbooks-words |
-| chat-turn.hand-the-playbook-to-the-agent.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.hand-the-playbook-to-the-agent.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.hand-the-playbook-to-the-agent.k.read-cap | read-cap | n/a: it hands every position of one playbook, and no position is left out |
 
 ## 7. Screen text that must match
@@ -148,6 +150,6 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "the latest published version, named in the output": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.a-summary-memo-or-list-is-set-against-the-latest-published-playbook
 ```

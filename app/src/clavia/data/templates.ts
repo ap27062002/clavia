@@ -11,25 +11,39 @@
 // (square, parentheses, curly, double, merge) is the template's `placeholderStyle`
 // (kinds-legal-template-placeholder-style.md); see `drawPlaceholder`.
 import { SEED_ROWS } from '@/clavia/data/templateSeed'
+import { CONTRACT_TYPE_FULL_LABEL, CONTRACT_TYPE_VALUES, isContractType, type ContractTypeValue } from '@/data/contractTypes'
 
 /* ------------------------------------------------------------------ closed lists (kinds) */
 
 /** legal-template.f.status: the three states (legal-template.r.three-statuses). */
 export type TemplateStatus = 'draft' | 'published' | 'archived'
 
-/** legal-template.f.type: the Repository's seven contract types plus Other (kind.legal-repository-type). */
-export type ContractType = 'mutual_nda' | 'one_way_nda' | 'msa' | 'dpa' | 'sow' | 'order_form' | 'notice_of_non_renewal' | 'other'
-export const CONTRACT_TYPES: { value: ContractType; label: string }[] = [
-  { value: 'mutual_nda', label: 'Mutual NDA' },
-  { value: 'one_way_nda', label: 'One-way NDA' },
-  { value: 'msa', label: 'MSA' },
-  { value: 'dpa', label: 'DPA' },
-  { value: 'sow', label: 'SOW' },
-  { value: 'order_form', label: 'Order Form' },
-  { value: 'notice_of_non_renewal', label: 'Notice of Non-renewal' },
-  { value: 'other', label: 'Other' },
-]
-export const typeLabel = (t: ContractType) => CONTRACT_TYPES.find((x) => x.value === t)?.label ?? 'Other'
+/** legal-template.f.type: the Repository's seven contract types plus Other (kind.legal-repository-type).
+ * The labels are the one list in `@/data/contractTypes`, which the Repository reads too (LB-1654). */
+export type ContractType = ContractTypeValue
+export const CONTRACT_TYPES: { value: ContractType; label: string }[] = CONTRACT_TYPE_VALUES.map((value) => ({ value, label: CONTRACT_TYPE_FULL_LABEL[value] }))
+export const typeLabel = (t: ContractType) => (isContractType(t) ? CONTRACT_TYPE_FULL_LABEL[t] : 'Other')
+
+/**
+ * A new template's name (LB-2139, conv.template-drafting.r.how-the-name-is-set): the type's short name and "Template",
+ * "Mutual NDA Template", the same in Describe, Upload and Extract; a taken name gets its number on the server. The short
+ * names are the type list as first written (pm:request-2026-11-12-repository.md), the server's own TYPE_LABEL; the label
+ * shown for a type stays the full name (typeLabel). Other, or a type not in the list, has none: that template keeps the
+ * name its flow gives it.
+ */
+const TYPE_SHORT_NAME: Readonly<Record<Exclude<ContractType, 'other'>, string>> = {
+  mutual_nda: 'Mutual NDA',
+  one_way_nda: 'One-way NDA',
+  msa: 'MSA',
+  dpa: 'DPA',
+  sow: 'SoW',
+  order_form: 'Order Form',
+  notice_of_non_renewal: 'Notice of Non-renewal',
+}
+export function newTemplateName(type: unknown): string | undefined {
+  if (!isContractType(type) || type === 'other') return undefined
+  return `${TYPE_SHORT_NAME[type]} Template`
+}
 
 /** legal-template.f.placeholder-style (kinds-legal-template-placeholder-style.md). Square is the default. */
 export type PlaceholderStyle = 'square' | 'parentheses' | 'curly' | 'double' | 'merge'

@@ -7,6 +7,8 @@ status: agreed
 
 # The Word file shows every waiting suggestion as a tracked change, and the owner or a Legal Admin may settle them in Word
 
+**Superseded on 2026-12-03** by dec.2026-12-03.templates-have-no-open-in-word: Templates have no Open in Word, no Word mode and no Word file in SharePoint, so what this decided no longer applies. This decision is left standing so that a reader knows what the book said before.
+
 ## 1. Question
 A template has one Word file. Does it show the suggestions waiting in Clavia, and may they be accepted or rejected in Word?
 

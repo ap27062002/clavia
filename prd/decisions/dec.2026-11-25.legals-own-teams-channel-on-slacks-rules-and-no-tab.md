@@ -7,6 +7,8 @@ status: agreed
 
 # Teams has exactly one channel of legal's own, named by a Legal Admin when Teams is connected, as for Slack; the Request legal tab and its pinned post are out
 
+> **Replaced in part on 2026-12-02 by [dec.2026-12-02.three-ways-to-reach-clavia](dec.2026-12-02.three-ways-to-reach-clavia.md).**
+
 ## 1. Question
 Her Teams request of 2026-11-25 put a Request legal tab and a pinned post in "the Legal requests
 channel", and every message in legal's own Teams channel was made to get a reply asking whether it

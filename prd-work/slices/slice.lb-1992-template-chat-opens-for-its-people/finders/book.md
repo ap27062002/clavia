@@ -1,0 +1,15 @@
+---
+finder: book
+slice: slice.lb-1992-template-chat-opens-for-its-people
+status: done
+---
+
+# Hard parts found by reading: book
+
+| id | hard part | why it is hard for this change | evidence |
+|---|---|---|---|
+| book.1 | After a template is deleted, the people who had its conversation must keep reading and sending in it from a list kept on the conversation at the delete; nothing keeps that list, so they are sent Home. | The change takes its grant from the live template's rights. A deleted template answers nothing, so the grant goes away at the very moment the book says these people keep the chat and see the box line "This template was deleted." | chat-thread.r.a-templates-conversation-is-read-by-its-templates-people · legal-template.start-editing-with-chat.r.a-deleted-templates-chat-takes-no-change |
+| book.2 | The read rule does not depend on how the chat is opened ("whether or not they started it"; read "from History"). The change grants access only on the Edit with Chat address. | An archived template offers no Edit with Chat, and the book says its conversation "can still be read from History" with the archived box line. Every way into the kept chat other than Edit with Chat must give the same people the same access, or the fix only covers one door. | chat-thread.r.a-templates-conversation-is-read-by-its-templates-people · legal-template.edit-with-chat-land-the-change.r.an-archived-template-takes-no-change |
+| book.3 | The book makes the template's share list and the chat's share one list. Under that rule, an Editor or Commenter is already on the chat's share, so only a Legal Admin, or an owner who did not start the chat, would ever need a grant. | LB-1992 says Editors and Commenters are sent Home too. That means the chat's own share and the template's rights (Read get) disagree today. The client grant hides the drift instead of fixing it, and "removing a person takes their access away at once" now hangs on two lists. | legal-template.r.list-share-and-chat-share-are-one-list · chat-thread.template-thread.r.who-may |
+| book.4 | One chat can be the conversation of several templates. Their share lists are kept equal, but their statuses are not: template A archived and template B a draft share one chat. | The change decides the box from the template on the address. The same person in the same chat gets the archived line (no send) when they come from A and a working box when they come from B, and the book never says which wins for the chat itself. | chat-thread.template-thread.x.one-chat-three-templates · chat-thread.template-thread.r.one-chat-for-templates-shared-with-different-people |
+| book.5 | For a Commenter on an archived template, two box lines apply: the commenter line and the archived line. The book does not say which one is shown. | The change draws one line in the box's place and picks the archived line first. No rule orders the two, so a test written from either row can fail a correct build. | legal-template.start-editing-with-chat.t.commenter-box · legal-template.edit-with-chat-land-the-change.t.archived-box |

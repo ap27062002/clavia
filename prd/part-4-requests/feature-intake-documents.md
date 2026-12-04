@@ -1,14 +1,14 @@
 ---
 id: feat.intake-documents
 kind: feature
-title: A request's documents
+title: Request documents
 part: part-4-requests
 depth: small
 status: draft
 actors: [actor.lawyer, actor.clavia]
 ---
 
-# A request's documents
+# Request documents
 
 This feature was **out** of the 2026-10-28 run, by [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md), and it is **in** again from 2026-10-30, by [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md), which replaced that decision once file storage had landed.
 

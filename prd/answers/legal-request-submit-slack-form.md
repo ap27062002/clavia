@@ -34,7 +34,8 @@ Two of Nishtha Sharma's words met a decision of Apoorva Ankit's, and she answere
 2026-11-21. The form raises at once, with no reading shown and no confirm, because the fields are the
 person's own words (dec.2026-11-21.the-slack-form-raises-at-once); every other doorway still says what
 it read and waits. A form with no due date makes a request with no due date, and legal sets one later
-(dec.2026-11-21.a-form-with-no-due-date-has-none); every other request still gets one stamped.
+(dec.2026-11-21.a-form-with-no-due-date-has-none); a channel ask or a mail raised with none has none too
+(dec.2026-11-27.a-channel-ask-with-no-due-date-has-none, legal-request.raise-from-mail.r.a-mail-with-no-due-date).
 
 (from [part-4-requests/legal-request/submit-slack-form.md](../part-4-requests/legal-request/submit-slack-form.md))
 

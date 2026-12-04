@@ -32,7 +32,7 @@ no longer in the folder keeps its row, which reads "No longer in the folder", wi
 itself: the counts wait for Sync on the table's toolbar, whose one press runs legal-review-row.add-from-watched-folders and
 legal-review-reading.update-changed-files (dec.2026-12-02.sync-replaces-the-watched-folder-bar). The list keeps the "N new"
 mark beside the table's name, and no changed mark (legal-review-table.r.the-changed-mark-on-the-list). On Restore, files that arrived while the table was archived
-count as new. How the changes are noticed is q.legal-review-watched-folder-how-noticed. Nothing of it is
+count as new. How the changes are noticed is legal-review-watched-folder.notice-changes.r.how-changes-are-noticed. Nothing of it is
 built (`ours: no-code-yet`).
 
 ## 2. Rules
@@ -201,26 +201,29 @@ Group 9's answer settles it (q.legal-review-watched-folder-changes-while-paused)
 once on Restore. The request names only new files on Restore.
 
 #### legal-review-watched-folder.notice-changes.r.how-changes-are-noticed · How the changes reach the app
-**When** SharePoint, Google Drive, OneDrive or Dropbox reports a change in a watched folder through the company connection, **the system shall** take it as the change notice, and a daily check of each watched folder shall catch any change a notice missed.
+**When** SharePoint, Google Drive, OneDrive or Dropbox reports a change in a watched folder through the company connection, **the system shall** take it as the change notice only once it is checked as coming from that connection, count a change seen twice once, and check each watched folder once a day to catch any change a notice missed.
 
 ```rule
 id: legal-review-watched-folder.notice-changes.r.how-changes-are-noticed
 ears: event
 uses: [legal-review-watched-folder.f.folder, legal-review-watched-folder.f.provider]
-cases: [same-time, server-check, part-done]
+cases: [same-time, server-check, part-done, call-fails]
 states: [legal-review-watched-folder.s.watching]
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-12-03.watched-folders-are-noticed-by-the-providers-change-notices
 questions: [q.legal-review-watched-folder-how-noticed]
 examples: [legal-review-watched-folder.notice-changes.x.a-missed-notice]
+remembers: each new or changed file already counted for the folder, in legal-review-watched-folder.f.new-files and legal-review-watched-folder.f.changed-files, until Sync adds or reads it, or the file is removed
 sources:
   - pm:request-2026-11-30-review-tables.md "New files, changed files and removed files in a watched folder are noticed and shown"
   - pm:request-2026-12-02-review-tables-new-design.md "yes. A picked OneDrive or Dropbox folder is watched like a SharePoint or Google Drive one."
+  - pm:answers.md "the provider's change notices through the company connection, checked as coming from that connection, with a daily check of each folder as a backstop; a change seen twice counts once"
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-watched-folder-how-noticed; the request
-says only that changes are noticed, through the company's one connection
-(dec.2026-11-12.one-company-connection).
+Hitansh Chandra took the recommended option on 2026-12-03, for the PM team
+(dec.2026-12-03.watched-folders-are-noticed-by-the-providers-change-notices); the request says only that changes
+are noticed, through the company's one connection (dec.2026-11-12.one-company-connection). A notice that does not
+check out as coming from that connection is ignored, and the daily check finds any real change it was about.
 
 ## 3. Examples
 
@@ -336,16 +339,16 @@ nothing enters the table until a person presses a button.
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-watched-folder.notice-changes.k.same-time | same-time | q.legal-review-watched-folder-how-noticed |
+| legal-review-watched-folder.notice-changes.k.same-time | same-time | legal-review-watched-folder.notice-changes.r.how-changes-are-noticed |
 | legal-review-watched-folder.notice-changes.k.copy | copy | legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders |
 | legal-review-watched-folder.notice-changes.k.outside | outside | n/a: it only reads SharePoint or Google Drive through the company connection and changes nothing there; it sends nobody a notice |
 | legal-review-watched-folder.notice-changes.k.who-may | who-may | legal-review-watched-folder.notice-changes.r.only-while-watching |
-| legal-review-watched-folder.notice-changes.k.server-check | server-check | q.legal-review-watched-folder-how-noticed |
+| legal-review-watched-folder.notice-changes.k.server-check | server-check | legal-review-watched-folder.notice-changes.r.how-changes-are-noticed |
 | legal-review-watched-folder.notice-changes.k.time | time | legal-review-watched-folder.notice-changes.x.files-while-archived |
 | legal-review-watched-folder.notice-changes.k.empty-input | empty-input | legal-review-watched-folder.notice-changes.r.a-new-file-of-another-type |
 | legal-review-watched-folder.notice-changes.k.deleted-link | deleted-link | legal-review-watched-folder.r.a-gone-folder-changes-nothing |
 | legal-review-watched-folder.notice-changes.k.part-done | part-done | legal-review-watched-folder.notice-changes.r.how-changes-are-noticed |
-| legal-review-watched-folder.notice-changes.k.call-fails | call-fails | q.legal-review-watched-folder-how-noticed |
+| legal-review-watched-folder.notice-changes.k.call-fails | call-fails | legal-review-watched-folder.notice-changes.r.how-changes-are-noticed |
 | legal-review-watched-folder.notice-changes.k.read-cap | read-cap | n/a: it reads only the rows of the one table that came from this folder, at most 10,000 (legal-review-table.r.at-most-10000-documents), to tell a new file from a changed one |
 | legal-review-watched-folder.notice-changes.k.file-back | file-back | legal-review-watched-folder.notice-changes.r.a-removed-file-put-back-is-its-row-again |
 
@@ -381,8 +384,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-12-03, for the PM team in chat - pm:answers.md "the provider's change notices through the company connection, checked as coming from that connection, with a daily check of each folder as a backstop; a change seen twice counts once". Carried by dec.2026-12-03.watched-folders-are-noticed-by-the-providers-change-notices
 ```
 
 ```question

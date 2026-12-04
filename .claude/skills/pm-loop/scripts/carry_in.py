@@ -4,14 +4,15 @@
     python3 carry_in.py start --book <book> --pm <work>/pm [--size 5] [--all]
     python3 carry_in.py check --book <book> --pm <work>/pm
 
-`start` takes the saved answers not yet carried in: rows in `<pm>/answers.md` whose question is
+`start` takes the saved answers not yet carried in: rows of `<book>/data/answers.json` whose question is
 still open, in the book or in a slice's questions.md, oldest first. One question is one answer, even
 when two slices hold its id. It starts a batch only when there are `--size` of them, or with `--all`
 (the PM said "done"). Only one run at a time: it refuses while a batch is running. It writes the
 batch to `<pm>/carry-in.json` and prints the brief for the run (`agents/carry-in.md`).
 
 `check` reads the book after the run and, for each answer in the batch, checks that:
-1. the question is `status: answered`, and its `answer` quotes its row, `pm:answers.md`;
+1. the question is `status: answered`, and its `answer` quotes its row: the words of a
+   `pm:answers.md "<words>"` citation are in the `answer` of its `<book>/data/answers.json` row;
 2. no rule or row still waits on it (write-prd's K50, for this question only);
 3. a one-way door has a decision page that `answers:` it, decided by a person, never `agent`.
 For a slice question it checks there is one person's book decision for it: a page with no `slice:`
@@ -51,20 +52,22 @@ def open_ids(book, pm, B):
     return sorted(ids)
 
 
-def start(book, pm, size=5, all_=False):
+def start(book, pm, size=5, all_=False, only=None):
+    """`only`: carry in just these question ids (a carry-in-loop ticket's list), when they wait."""
     state = next_questions.read_state(pm)
     if state["running"]:
         raise Refused(f"a batch is running: {state['running']['ids']}. Run `carry_in.py check` first")
     items, _ = next_questions.all_items(book, pm)
-    waiting = [i for i in items if i["row"] and not next_questions.is_returned(i, state)]
-    waiting.sort(key=lambda i: i["row"]["line"])
+    waiting = [i for i in items if i["row"] and not next_questions.is_returned(i, state)
+               and (only is None or i["id"] in only)]
+    waiting.sort(key=lambda i: (i["row"]["date"], i["id"]))
     if not waiting or (len(waiting) < size and not all_):
         return None
     batch = waiting if all_ else waiting[:size]
     B = parse(book)
     state["running"] = {
         "ids": [i["id"] for i in batch],
-        "lines": {i["id"]: i["row"]["line"] for i in batch},
+        "answer_counts": {i["id"]: i["row"]["n_answers"] for i in batch},
         "answers": {i["id"]: i["row"]["answer"] for i in batch},
         "open_before": open_ids(book, pm, B),
         "started": datetime.datetime.now().isoformat(timespec="seconds"),
@@ -80,14 +83,14 @@ def brief(book, pm, batch):
         lines.append("Book answers to carry in:")
     for i in in_book:
         r = i["row"]
-        lines.append(f"- {i['id']} ({i['door']}), answers.md line {r['line']}, {r['who']}, {r['date']}: "
+        lines.append(f"- {i['id']} ({i['door']}), {r['id']}, {r['by']}, {r['date']}: "
                      f"\"{r['answer']}\". Question in {i['q']['_file']}.")
     in_slices = [i for i in batch if i.get("slices")]
     if in_slices:
         lines.append("Slice answers to carry in (one person's book decision per question, no slice: key):")
     for i in in_slices:
         r = i["row"]
-        lines.append(f"- {i['id']} (one-way), answers.md line {r['line']}, person: {r['who']}, {r['date']}: "
+        lines.append(f"- {i['id']} (one-way), {r['id']}, person: {r['by']}, {r['date']}: "
                      f"\"{r['answer']}\". Question in {i['q']['_file']}. Slices that hold it: {', '.join(i['slices'])}.")
     dirs = sorted({d for i in in_slices for d in i["slice_dirs"]})
     if dirs:
@@ -101,7 +104,7 @@ def brief(book, pm, batch):
 
 def problems(B, qid, row_answer):
     """Why book question qid is not carried into the book yet, as a list (empty when it is).
-    row_answer None skips the quote check: `answer.py record` asks this with no answers.md row."""
+    row_answer None skips the quote check: `answer.py record` asks this with no data/answers.json row."""
     q = B["questions"].get(qid, {})
     out = []
     if q.get("status", "").strip() != "answered":
@@ -129,7 +132,7 @@ def quotes(d, words):
     return any(m["alias"] == "pm" and m["quote"] in words for m in SRC.finditer(d["text"]))
 
 
-def slice_problems(book, pm, run, qids):
+def slice_problems(book, pm, run, qids, B):
     """{q id: [problem]} for the slice questions of one batch. make-decisions' check.py runs once per slice."""
     mdc, mdcheck = next_questions.make_decisions()
     dec_dir = os.path.join(book, "decisions")
@@ -140,7 +143,7 @@ def slice_problems(book, pm, run, qids):
         lines[sdir] = [x for _cid, blocking, _n, items in mdcheck.run(sdir, book, dec_dir,
                                                                       standing_path=standing if os.path.exists(standing) else None)
                        if blocking for x in items]
-        decs[sdir] = mdc.slice_decisions(sdir, dec_dir, pm)
+        decs[sdir] = next_questions.slice_decisions(mdc, sdir, dec_dir, B)
     out = {}
     for qid in qids:
         bad = [] if holders.get(qid) else ["no slice's questions.md holds it now"]
@@ -171,7 +174,7 @@ def check(book, pm):
     B = parse(book)
     # a question the book does not hold is a slice question (a batch an older version started also
     # names its slice folders under "slices"; the folders are found again from the question id)
-    in_slice = slice_problems(book, pm, run, [q for q in run["ids"] if q not in B["questions"]])
+    in_slice = slice_problems(book, pm, run, [q for q in run["ids"] if q not in B["questions"]], B)
     carried, returned = [], {}
     for qid in run["ids"]:
         if qid in B["questions"]:
@@ -179,7 +182,7 @@ def check(book, pm):
         else:
             bad = in_slice.get(qid, [])
         if bad:
-            returned[qid] = {"reason": "; ".join(bad), "after_line": run["lines"].get(qid)}
+            returned[qid] = {"reason": "; ".join(bad), "after_answers": run["answer_counts"].get(qid)}
         else:
             carried.append(qid)
             state["returned"].pop(qid, None)

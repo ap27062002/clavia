@@ -58,8 +58,8 @@ written straight onto the element and nothing else is told, so neither the canva
 conversation is rebuilt on every pointer move. The width that is finally kept is worked out the same
 way as every step of the drag, from the same two limits, so the line does not jump when it is let go.
 
-#### canvas.set-width.r.neither-side-may-be-squeezed-away · Neither side can be dragged away: 380 pixels for the canvas, 360 for the conversation
-**When** the line is dragged past either limit, **the system shall** hold it at the limit rather than following the pointer, keeping the canvas at least 380 pixels wide and leaving the conversation at least 360 pixels, so a drag cannot hide either side.
+#### canvas.set-width.r.neither-side-may-be-squeezed-away · The split stays between 30/70 and 50/50: the canvas 50 to 70 per cent, the conversation 50 to 30
+**When** the line is dragged past either limit, **the system shall** hold it at the limit rather than following the pointer, keeping the canvas between 50 and 70 per cent of the space it shares with the conversation beside the rail, so the conversation keeps between 50 and 30 per cent and a drag cannot hide either side; **and while** the window is resized after a drag, **the system shall** hold the dragged width inside the same two limits.
 
 ```rule
 id: canvas.set-width.r.neither-side-may-be-squeezed-away
@@ -67,20 +67,28 @@ ears: event
 uses: [canvas.f.width]
 cases: []
 states: [canvas.s.beside]
-status: today
-decision: none
+status: decided
+decision: dec.2026-12-03.the-chat-and-its-panel-split-30-70-to-50-50
 questions: []
 examples: [canvas.set-width.x.neither-side-may-be-squeezed-away]
 proofs: []
 sources:
-  - fe:clavia/shared/splitDrag.ts "Math.max(PANE_MIN, Math.min(right - x, hostWidth - PAGE_MIN))"
-  - fe:clavia/artifact/ArtifactPanel.tsx "end: (w) => setWidth(w),"
+  - pm:request-2026-12-03-chat-and-panel-split.md "When the panel is expanded to its widest, the chat takes 30% and the template 70%. At its narrowest, the chat and the template take 50% each."
+  - fe:clavia/shared/splitDrag.ts "Math.min(room * CANVAS_MAX, Math.max(room * CANVAS_MIN, w))"
+  - fe:clavia/artifact/ArtifactPanel.tsx "clamp: clampCanvasWidth,"
+  - fe:clavia/shared/splitDrag.ts "clamp(var(--artifact-min), ${w}px, var(--artifact-max))"
+  - fe:clavia/Shell.tsx "canvasWidthStyle(artifactW)"
+  - fe:clavia/artifact/ArtifactPanel.tsx "move: (w) => main.style.setProperty('--artifact-w', canvasWidthStyle(w)),"
+  - fe:clavia/clavia.css "--artifact-max: calc((100% - 7px - var(--comments-w)) * 0.7);"
 ```
 
-The two limits are not the same number and are not meant to be: the canvas's floor is a width, and
-the conversation's floor is taken off the main area's own width, so on a narrow window the second
-limit is the one that bites. Below 1000 pixels neither matters, because the canvas covers the
-conversation at that width and the line takes no pointer
+**The space and the two limits.** The space is the main area beside the rail, less the 7-pixel line between the
+two sides; the rail is not counted. The limits are shares of it and nothing else: the 380-pixel floor for the canvas and
+the 360-pixel floor for the conversation that held the line until 2026-12-03 are gone
+(dec.2026-12-03.the-chat-and-its-panel-split-30-70-to-50-50, Atlas LB-2135), because on most laptop windows they kept
+the conversation over 30 per cent, and on a small one pushed the canvas under 50. These limits apply in each of the chats
+canvas.lay-out-the-chat-and-the-panel.r.the-chat-narrows-and-the-panel-takes-the-rest names. A request's own page and its document pane are not a chat and keep their pixel floors. Below 1000 pixels
+the limits do not matter, because the canvas covers the conversation at that width
 (canvas.r.on-a-narrow-window-it-covers-the-conversation).
 
 #### canvas.set-width.r.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen · The line cannot be dragged with nothing open, or while the canvas is full screen
@@ -100,7 +108,7 @@ proofs: []
 sources:
   - fe:clavia/Shell.tsx "data-artifact={artifact ? 'open' : 'closed'}"
   - fe:clavia/clavia.css ".split { pointer-events: none; }"
-  - fe:clavia/artifact/ArtifactPanel.tsx "tabIndex={0} onPointerDown={drag} />"
+  - fe:clavia/artifact/ArtifactPanel.tsx "onPointerDown={drag}"
 ```
 
 **Two states and no more.** The second source is a substring of a rule written across two lines, one
@@ -254,9 +262,10 @@ given:
   - Priya has a canvas open beside a conversation on a 1600-pixel window
 when: Priya drags the line as far right as the pointer will go, and then as far left
 then:
-  - dragging right stops with the canvas 380 pixels wide, with the rest to the conversation
-  - dragging left stops with 360 pixels left for the conversation, with the rest to the canvas
+  - dragging right stops with the canvas and the conversation 50 per cent each of the space beside the rail
+  - dragging left stops with the canvas at 70 per cent and the conversation at 30
   - neither side is ever hidden by a drag, however far the pointer goes past the line
+  - read back: when she then makes the window narrower, still wider than 1000 pixels, the split stays between 30/70 and 50/50
 proof: none
 ```
 
@@ -344,7 +353,7 @@ wait.
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | canvas.set-width.t.separator | screen.canvas.resize | Resize artifact panel, announced as a separator the person can focus | the name is true of what the line is for and false of what the person focusing it can do: the line answers a pointer only, so a person who reached it by the keyboard is told there is a resize and has no key that performs it. Under canvas.set-width.r.the-keyboard-moves-the-line the words stay exactly as they are and the keys catch up with them, so this row's mismatch closes by the behaviour changing and not by any wording | canvas.set-width.r.the-keyboard-moves-the-line | no |
-| canvas.set-width.t.no-limit-shown | screen.canvas.resize | nothing: the line stops and says nothing | the drag stops at 380 pixels for the canvas and 360 for the conversation, and the only sign of either limit is the line refusing to move further. That is the right amount to say for a drag, and it is written here so the limits are not read as a bug | canvas.set-width.r.neither-side-may-be-squeezed-away | yes |
+| canvas.set-width.t.no-limit-shown | screen.canvas.resize | nothing: the line stops and says nothing | the drag stops at 50/50 one way and at 70 per cent for the canvas and 30 for the conversation the other, and the only sign of either limit is the line refusing to move further. That is the right amount to say for a drag, and it is written here so the limits are not read as a bug | canvas.set-width.r.neither-side-may-be-squeezed-away | yes |
 
 ## 8. Open questions
 

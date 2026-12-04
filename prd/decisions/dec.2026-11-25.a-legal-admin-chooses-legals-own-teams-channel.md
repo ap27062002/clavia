@@ -7,6 +7,8 @@ status: agreed
 
 # A Legal Admin chooses legal's own Teams channel and its name, and the app gives the means to add the Request legal tab to it
 
+> **Replaced on 2026-12-02 by [dec.2026-12-02.three-ways-to-reach-clavia](dec.2026-12-02.three-ways-to-reach-clavia.md).**
+
 ## 1. Question
 On 2026-11-25 Teams' Legal requests channel was made a channel of legal's own, where every message gets a reply from Clavia asking whether it was for legal. Which Teams channel is it, who names it, and how many may there be?
 

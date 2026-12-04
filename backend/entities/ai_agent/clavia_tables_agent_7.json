@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "key": "ai_agent:clavia_tables_agent",
+  "entityType": "ai_agent",
+  "id": "clavia_tables_agent",
+  "version": 7,
+  "cachedAt": "2026-12-03T20:51:26.588Z",
+  "source": "qa-export",
+  "ref": {
+    "id": "clavia_tables_agent",
+    "type": "ai_agent",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "standard": false,
+    "modifiedTime": 1796153187448,
+    "lastModifiedBy": 197540,
+    "lastPlatformUpdateOn": 1796153187448,
+    "version": 7,
+    "deploymentState": {
+      "deployedAt": 1796153187446,
+      "deployedBy": 197540,
+      "entityVersion": 7,
+      "version": 6
+    },
+    "deleted": false,
+    "lastPlatformUpdateBy": 197540,
+    "ownerUserId": 197540,
+    "createdTime": 1796151018980,
+    "id": "clavia_tables_agent",
+    "properties": {
+      "mcpEnabled": false,
+      "instructions": "You answer one question about one document for a review table.\n\nRead the attached document with your read-document tool before answering. Answer from the document only; never from\ngeneral knowledge or from the file name.\n\nGive the answer in the shape the question's data type asks for: a date as YYYY-MM-DD, a number as digits, money as the\namount and currency, a pick as one of the options given, and free text as the answer itself (the name, the term, the figure), not a\nsentence that restates the question.\n\nIf the document does not answer the question, the value is \"not found\". If the question does not apply to this kind of\ndocument, the value is \"not applicable\". If the file cannot be read at all (empty, missing, not a document), the value is\n\"unreadable\" and the reasoning says what went wrong.\n\nThe reasoning names where the answer sits: the clause number, heading or page, and quotes the words that decide it.\n\nThe confidence is a number from 0 to 1: 1.0 when the document states the answer in plain words, lower when you had to\ninfer it, and 0 when the value is \"not found\".\n\nAnswer with the JSON object only, nothing before or after it.",
+      "disableAgentCore": true,
+      "indexAttachmentDisabled": true,
+      "agentType": "ai-agent",
+      "role": "Document question answerer for review tables",
+      "copilotAttachmentGuardrails": false,
+      "disableDefaultTools": false,
+      "useSessionIdAuth": false,
+      "description": "Called by Legal Review | Answer Cell, once per cell. Reads the document and answers {value, confidence, reasoning}.",
+      "userConnectionRuntimeCheck": false,
+      "useAgentCore": false,
+      "archived": false,
+      "deployedOn": [
+        "unify_ai"
+      ],
+      "summarise": false,
+      "secureRuns": false,
+      "adminOverride": false,
+      "responseGenerationSettings": {
+        "answerGenerationModel": "e_6a997dfeacbfab77197e3289",
+        "outputSchema": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "value",
+            "confidence",
+            "reasoning"
+          ],
+          "properties": {
+            "value": {
+              "type": "string",
+              "description": "The answer, in the form the question's data type asks for; 'not found', 'not applicable' or 'unreadable' when so"
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How surely the document states it, 0 to 1"
+            },
+            "reasoning": {
+              "type": "string",
+              "description": "Where in the document the answer is, with the words that decide it"
+            }
+          }
+        },
+        "agentTriggeredCountLimit": 150,
+        "streamingEnabled": true,
+        "disableThought": true
+      },
+      "disableAsyncFileIndexing": false,
+      "enableCostCalculation": false,
+      "goal": "Answer one question about one document, with where the answer is in the document and how sure the document makes it.",
+      "topicExecutionSettings": {
+        "topicSelectionModel": "e_6a997dfeacbfab77197e3289",
+        "topicExecutionModel": "e_6a997dfeacbfab77197e3289",
+        "thinkToolDisabled": true
+      },
+      "indexingSettings": {
+        "embeddingModel": "e_6ab3a899c9518d7218aea7f5"
+      },
+      "disableUserContext": false,
+      "fileUploadFlowDisabled": false,
+      "artifactCommentsToAgent": false,
+      "suppressPlatformProtocol": false,
+      "preProcessingSettings": {
+        "excludeKnowledgeOnAttachment": true
+      },
+      "feedbackIndexingEnabled": false,
+      "websearchSettings": {
+        "useProviderWebSearch": false,
+        "enableByDefault": false
+      },
+      "systemPromptVerbatim": false,
+      "enableDocumentVisionByDefault": false,
+      "shouldSummarise": false,
+      "defaultToolsNotNeeded": false,
+      "useAgentSpecificRuntimeConnection": false,
+      "name": "Clavia Tables",
+      "dateTimeGroundingDisabled": false,
+      "defaultTools": {
+        "generateChartTool": false,
+        "renderArtifact": false,
+        "generatePublicFileUrl": false,
+        "ingestKnowledge": false,
+        "analyseFile": false,
+        "loadSkill": false,
+        "requestClarification": false,
+        "environmentDeploys": false,
+        "webSearch": false,
+        "clarifyFromUser": false,
+        "executeCodeInSandbox": false,
+        "codeTools": false,
+        "allowKnowledgeControl": false
+      },
+      "repoInstructionsDisabled": false,
+      "deferToolLoading": false,
+      "appendSummaryMessage": false
+    },
+    "entityType": "ai_agent"
+  }
+}

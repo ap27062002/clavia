@@ -52,8 +52,9 @@ assignment message is one of those switches
 (dec.2026-11-27.the-digest-and-the-assignment-message-are-switches-on-until-turned-off).
 
 **By email too, 2026-12-01.** On that day the PM added Outlook and Gmail as a third way to tell the
-assignee. Each person turns it on or off for Slack and Teams and for email, and email starts on only for people
-Clavia cannot find in Slack or Teams (dec.2026-12-01.digest-and-assignment-by-email-person-picks).
+assignee. Since 2026-12-02 each person turns it on or off for each plugin kind, Slack, Microsoft Teams, Gmail
+and Outlook, email off at the start (dec.2026-12-02.one-notification-switch-per-plugin-kind); the
+chat switch and email switch of 1 December no longer exist.
 The email comes from legal's connected Outlook or Gmail mailbox, to the person's login email, signed
 with the legal team's name (dec.2026-12-01.digest-and-assignment-emails-come-from-legals-mailbox), in
 Clavia's plain email format.
@@ -85,22 +86,23 @@ Legal side, picked by a legal admin
 (legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins).
 
 #### legal-activity.tell-the-assignee.r.only-while-the-message-is-on · No assignment message for a person who turned it off
-**While** a person has turned their assignment message off for a channel, Slack and Teams or email, **the system shall** send them no assignment message on that channel when a request is assigned to them, and keep the assignment as made.
+**While** a person has turned Requests assigned to me off for a plugin kind, Slack, Microsoft Teams, Gmail or Outlook, **the system shall** send them no assignment message there when a request is assigned to them, and keep the assignment as made.
 
 ```rule
 id: legal-activity.tell-the-assignee.r.only-while-the-message-is-on
 ears: state
-uses: [legal-request.f.assignee]
+uses: [legal-request.f.assignee, ai-agent-user-setting.f.notify-slack, ai-agent-user-setting.f.notify-teams, ai-agent-user-setting.f.notify-gmail, ai-agent-user-setting.f.notify-outlook]
 cases: [who-receives, empty-input]
 states: []
 level: main
 status: decided
-decision: dec.2026-12-01.digest-and-assignment-by-email-person-picks
+decision: dec.2026-12-02.one-notification-switch-per-plugin-kind
 questions: [q.ai-agent-user-setting-which-notifications-a-person-sets]
 examples: [legal-activity.tell-the-assignee.x.sam-turned-the-message-off]
 sources:
   - pm:answers.md "the daily digest (with its time) and the assignment message, both switchable, both on until the person turns one off"
   - pm:request-2026-12-01-digest-and-assignment-by-email.md "each person turns Slack/Teams and email on or off for each message"
+  - pm:request-2026-12-02-settings-plugins.md "Requests assigned to me"
 ```
 
 The switches are set on ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message
@@ -108,8 +110,8 @@ since 2026-12-01; before, one switch was set on ai-agent-user-setting.set-digest
 Where it is stored goes with q.ai-agent-user-setting-where-the-digest-time-is-kept. The request
 still shows in the person's next digest, if their digest is on.
 
-#### legal-activity.tell-the-assignee.r.slack-and-teams-alike · The message goes in Slack, in Teams and by email, with the same details
-**Where** Slack, Teams or an Outlook or Gmail mailbox of legal's is connected, **the system shall** send the assignment message there, with the same words and the same parts in Slack and Teams, and the same details in the email, in the plain email format.
+#### legal-activity.tell-the-assignee.r.slack-and-teams-alike · The message goes to each kind switched on that has a live plugin, with the same details
+**Where** a plugin of a kind is Live and the person's Requests assigned to me switch for that kind is on, **the system shall** send the assignment message there, with the same words and the same parts in Slack and Teams, and the same details in each email, in the plain email format.
 
 ```rule
 id: legal-activity.tell-the-assignee.r.slack-and-teams-alike
@@ -118,17 +120,18 @@ uses: [legal-request.f.assignee]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-12-01.digest-and-assignment-by-email-person-picks
+decision: dec.2026-12-02.one-notification-switch-per-plugin-kind
 questions: []
 examples: [legal-activity.tell-the-assignee.x.matt-is-told-in-teams, legal-activity.tell-the-assignee.x.lena-is-told-by-email]
 sources:
   - pm:request-2026-11-27-assignment-and-daily-digest.md "Slack and Teams (Recommended)"
   - pm:request-2026-11-27-assignment-and-daily-digest.md "both get the assignment message and the digest, so the two stay alike"
   - pm:request-2026-12-01-digest-and-assignment-by-email.md "I also want digest and assignee messages on gmail and outlook"
+  - pm:request-2026-12-02-settings-plugins.md "One row per notification plugin: Slack, Microsoft Teams, Gmail, Outlook (Word is not a notification channel)."
 ```
 
-#### legal-activity.tell-the-assignee.r.when-both-are-connected · A person reached on more than one channel
-**When** the person assigned can be reached on more than one channel whose switch is on, Slack, Teams or email, **the system shall** send the assignment message on each of them.
+#### legal-activity.tell-the-assignee.r.when-both-are-connected · A person with more than one kind on
+**When** the person assigned has Requests assigned to me on for more than one kind with a Live plugin, **the system shall** send the assignment message in each, an email by Gmail and an email by Outlook counting as one each.
 
 ```rule
 id: legal-activity.tell-the-assignee.r.when-both-are-connected
@@ -138,12 +141,13 @@ cases: [outside]
 states: []
 level: edge
 status: decided
-decision: dec.2026-12-01.digest-and-assignment-by-email-person-picks
+decision: dec.2026-12-02.one-notification-switch-per-plugin-kind
 questions: [q.legal-activity-assignee-message-slack-and-teams-both-connected]
 examples: [legal-activity.tell-the-assignee.x.ana-is-in-both]
 sources:
   - pm:answers.md "to both, so each app shows the same thing"
   - pm:request-2026-11-27-assignment-and-daily-digest.md "both get the assignment message and the digest, so the two stay alike"
+  - pm:request-2026-12-02-settings-plugins.md "Gmail and Outlook both on means one email from each"
 ```
 
 #### legal-activity.tell-the-assignee.r.what-the-message-shows · The message's header, number, title, who assigned it, key details and a View button
@@ -271,24 +275,25 @@ sources:
   - pm:request-2026-11-27-assignment-and-daily-digest.md "When a request is assigned to a person, that person gets a direct message"
 ```
 
-#### legal-activity.tell-the-assignee.r.no-slack-or-teams-match · A person Clavia cannot find in Slack or Teams gets the email, or nothing
-**If** the person assigned cannot be found in the connected Slack or Teams by their login email, or the request holds only an assignee name and no user, **then the system shall** send no assignment message there, send it by email when there is a user whose email switch is on and legal has a mailbox connected, and leave the assignment standing.
+#### legal-activity.tell-the-assignee.r.no-slack-or-teams-match · A person Clavia cannot find in Slack or Teams gets nothing there
+**If** the person assigned cannot be found in a live Slack or Teams plugin's workspace by their login email, or the request holds only an assignee name and no user, **then the system shall** send no assignment message there, send it by email only where a user turned Gmail or Outlook on, and leave the assignment standing.
 
 ```rule
 id: legal-activity.tell-the-assignee.r.no-slack-or-teams-match
 ears: unwanted
-uses: [legal-request.f.assignee, legal-request.f.assignee-name, ai-agent-user-setting.f.assignment-by-email]
+uses: [legal-request.f.assignee, legal-request.f.assignee-name, ai-agent-user-setting.f.notify-slack, ai-agent-user-setting.f.notify-teams, ai-agent-user-setting.f.notify-gmail, ai-agent-user-setting.f.notify-outlook]
 cases: [deleted-link, empty-input]
 states: []
 level: edge
 status: decided
-decision: dec.2026-12-01.digest-and-assignment-by-email-person-picks
+decision: dec.2026-12-02.one-notification-switch-per-plugin-kind
 questions: [q.legal-activity-assignee-message-no-slack-or-teams-match]
 examples: [legal-activity.tell-the-assignee.x.lena-is-not-in-slack, legal-activity.tell-the-assignee.x.lena-is-told-by-email, legal-activity.tell-the-assignee.x.grace-is-told-in-slack]
 sources:
   - pm:answers.md "nothing is sent there, and the assignment stands"
   - pm:request-2026-12-01-digest-and-assignment-by-email.md "email is on by default only for people Clavia can't find in Slack or Teams"
   - pm:request-2026-11-27-assignment-and-daily-digest.md "When a request is assigned to a person, that person gets a direct message"
+  - pm:request-2026-12-02-settings-plugins.md "Yes, per plugin, email off (Recommended)"
 ```
 
 The person is looked for the same way a channel sender is matched, by the login email address
@@ -314,13 +319,13 @@ sources:
   - pm:request-2026-11-27-assignment-and-daily-digest.md "When a request is assigned to a person, that person gets a direct message"
 ```
 
-#### legal-activity.tell-the-assignee.r.by-email-from-legals-mailbox · By email, from legal's connected mailbox, to the person's login email
-**Where** legal has an Outlook or Gmail mailbox connected and the person assigned has their assignment email switch on, **the system shall** send the assignment message as an email from that mailbox to their login email, signed with the legal team's name, and send no assignment email while no mailbox is connected.
+#### legal-activity.tell-the-assignee.r.by-email-from-legals-mailbox · By email from the oldest live mailbox of each kind switched on, to the person's login email
+**Where** the person assigned has Requests assigned to me on for Gmail or Outlook and a plugin of that kind is Live, **the system shall** send the assignment message as an email from the oldest live mailbox of that kind to their login email, signed with the legal team's name.
 
 ```rule
 id: legal-activity.tell-the-assignee.r.by-email-from-legals-mailbox
 ears: optional
-uses: [ai-agent-user-setting.f.assignment-by-email, legal-intake-settings.f.channels, legal-intake-settings.f.email-team-name, legal-request.f.assignee]
+uses: [ai-agent-user-setting.f.notify-gmail, ai-agent-user-setting.f.notify-outlook, legal-plugin.f.mailbox, legal-plugin.f.set-up-at, legal-intake-settings.f.email-team-name, legal-request.f.assignee]
 cases: [outside, empty-input]
 states: []
 level: main
@@ -331,6 +336,7 @@ examples: [legal-activity.tell-the-assignee.x.lena-is-told-by-email, legal-activ
 sources:
   - pm:request-2026-12-01-digest-and-assignment-by-email.md "Legal's connected mailbox (Recommended)"
   - pm:request-2026-12-01-digest-and-assignment-by-email.md "the same Outlook or Gmail mailbox Clavia already sends from, with the team name the legal admin set; with no mailbox connected, no emails are sent"
+  - pm:request-2026-12-02-settings-plugins.md "emails go from the oldest live mailbox of that kind"
 ```
 
 #### legal-activity.tell-the-assignee.r.what-the-email-shows · The assignment email: the request as a bold heading, who assigned it, its key details and View Request ↗
@@ -359,22 +365,24 @@ says Clavia assigned it under the rule's name, as in Slack
 (legal-activity.tell-the-assignee.r.assigned-by-a-routing-rule). A detail the request lacks is left
 out, as in Slack and Teams.
 
-#### legal-activity.tell-the-assignee.r.which-mailbox-sends · Which mailbox sends when legal has both Outlook and Gmail connected
-**When** legal has both an Outlook and a Gmail mailbox connected, **the system shall** send the assignment email and the digest email from the mailbox legal connected first, and from the other while that one is disconnected. Not settled: q.legal-activity-assignment-and-digest-email-which-mailbox.
+#### legal-activity.tell-the-assignee.r.which-mailbox-sends · Each email goes from the oldest live mailbox of its kind
+**When** an assignment email or a digest email is due by Gmail or by Outlook, **the system shall** send it from the live mailbox of that kind whose setup finished first, and send one by each kind the person has on.
 
 ```rule
 id: legal-activity.tell-the-assignee.r.which-mailbox-sends
 ears: event
-uses: [legal-intake-settings.f.channels]
+uses: [legal-plugin.f.mailbox, legal-plugin.f.set-up-at, legal-plugin.f.status]
 cases: [outside-value]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-12-02.one-notification-switch-per-plugin-kind
 questions: [q.legal-activity-assignment-and-digest-email-which-mailbox]
 examples: [legal-activity.tell-the-assignee.x.lena-is-told-by-email]
 sources:
   - pm:request-2026-12-01-digest-and-assignment-by-email.md "the same Outlook or Gmail mailbox Clavia already sends from"
+  - pm:request-2026-12-02-settings-plugins.md "One row per kind (Recommended)"
+  - pm:request-2026-12-02-settings-plugins.md "emails go from the oldest live mailbox of that kind; Gmail and Outlook both on means one email from each"
 ```
 
 #### legal-activity.tell-the-assignee.r.the-subject-of-the-assignment-email · The assignment email's subject
@@ -443,7 +451,7 @@ rules: [legal-activity.tell-the-assignee.r.no-slack-or-teams-match, legal-activi
 case: deleted-link
 states: []
 given:
-  - Slack and legal's Outlook mailbox are connected; the team name for emails is Acme Legal; Lena, a legal admin, has no Slack account with her login email and never set her notifications
+  - Slack and an Outlook plugin are Live; the team name for emails is Acme Legal; Lena, a legal admin, has no Slack account with her login email and turned Outlook on for Requests assigned to me
   - RQ-1064, Supplier MSA review, asked by Priya, counterparty Northwind, due Friday, 18 December, is unassigned
 when: Roger assigns RQ-1064 to Lena
 then:
@@ -578,7 +586,7 @@ rules: [legal-activity.tell-the-assignee.r.no-slack-or-teams-match, legal-activi
 case: deleted-link
 states: []
 given:
-  - Slack is connected and legal has no Outlook or Gmail mailbox connected; Lena, a legal admin, has no Slack account with her login email
+  - Slack and a Gmail plugin are Live; Lena, a legal admin, has never set her notifications, so Gmail and Outlook are off for her, and has no Slack account with her login email
 when: Roger assigns RQ-1064 to Lena
 then:
   - no message is sent, in Slack or by email, and the assignment stands
@@ -639,8 +647,8 @@ default_if_no_answer: the mailbox legal connected first, and the other while tha
 door: two-way
 level: edge
 who: engineering
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-12-02-settings-plugins.md "One row per kind (Recommended)": the oldest live mailbox of that kind; Gmail and Outlook both on means one email from each. Carried by dec.2026-12-02.one-notification-switch-per-plugin-kind
 ```
 
 ```question

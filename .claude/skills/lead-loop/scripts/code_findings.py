@@ -17,13 +17,14 @@ route gap          -> one gap row in <work>/gaps/done/<part>-nightly-<date>.json
                       slice's trigger's in slices.md, else the one the list or tonight's rows already give
                       that slice, else the finding's "feature", else the book's for its book id. With none
                       it is refused: check.py G12 would block it.
-route book-error   -> one bullet in <work>/findings/<part>.md
-route code-quality -> one bullet in <work>/findings/code-quality.md
+route book-error   -> one open row in <book>/data/findings.json, kind book-error, part <part>
+route code-quality -> one open row in <book>/data/findings.json, kind code-quality, part code-quality
+                      (write-prd's data.py writes both; the book is the one B was parsed from)
 A book-error of kind not-in-book (code behaviour no book row names) is also listed in
 <work>/nightly/<date>/not-in-book.json, with its F- id, so N3 writes it into the book.
 Every kept finding carries fix_size (small, medium or large), touches (the files and features the
 fix changes) and user_impact (what goes wrong for a person, and how often). They go on the gap
-row, or on a "fix:" line under the bullet. There is no cap: every kept finding is written, so a
+row, or on a "fix:" line in the finding's options (with a "missed by:" line for a book error). There is no cap: every kept finding is written, so a
 big night loses nothing. report.json gets each written finding in `findings`, for the PR body.
 """
 import argparse
@@ -79,12 +80,11 @@ def _add_finding():
 
 
 ADD_FINDING = _add_finding()
-_append = ADD_FINDING.append
 
 
-def _new_id(findings_dir, date, word, what):
-    """F-<date>-<6 digits> from the finding's own words, free in the whole findings folder."""
-    return ADD_FINDING.new_id(date, word, what, ADD_FINDING.folder_text(findings_dir))
+def _new_id(taken, date, word, what):
+    """F-<date>-<6 digits> from the finding's own words (add_finding.py's new_id), free among the ids `taken`."""
+    return ADD_FINDING.new_id(date, word, what, " ".join(sorted(taken)))
 
 
 def plain_source(source):
@@ -112,11 +112,10 @@ def alias_map(work):
     return _scan_common().aliases(inv, [str(_settings().folder("book"))], work)
 
 
-def slice_homes_on_list(work, sc):
-    """{slice: feature} of the slices the gap list holds, so a new row of a slice names the same feature.
-    A slice's feature is dev-loop's `slice_scope_row`, the one rule filing places it by."""
-    path = os.path.join(work, "gaps", "gaps.json")
-    rows = sc.load_json(path).get("rows", []) if os.path.exists(path) else []
+def slice_homes_on_list(book, sc):
+    """{slice: feature} of the slices the gap list (<book>/data/gaps.json) holds, so a new row of a slice names
+    the same feature. A slice's feature is dev-loop's `slice_scope_row`, the one rule filing places it by."""
+    rows = sc.data.load(book, "gaps")
     by_slice = {}
     for r in rows:
         if r.get("slice"):
@@ -134,7 +133,7 @@ def gap_row(f, part, date, sc, B):
 
 
 def fix_line(f):
-    return f"  - fix: {f['fix_size']} · touches: {', '.join(f['touches'])} · impact: {one_line(f['user_impact'])}"
+    return f"fix: {f['fix_size']} · touches: {', '.join(f['touches'])} · impact: {one_line(f['user_impact'])}"
 
 
 def one_line(text):
@@ -181,7 +180,7 @@ def refused(f, fid, why):
 def route(judged, work, part, date, alias_map, B):
     sc = _scan_common()
     out = {"gap_rows": [], "book_errors": [], "code_quality": [], "not_in_book": [], "not_written": [], "refused": []}
-    kept, homes = [], slice_homes_on_list(work, sc)
+    kept, homes = [], slice_homes_on_list(B["root"], sc)
     for f in judged:
         if not isinstance(f, dict) or f.get("verdict") != "kept":
             continue
@@ -205,32 +204,33 @@ def route(judged, work, part, date, alias_map, B):
     order = sc.SEVERITIES
     kept.sort(key=lambda f: (order.index(f["severity"]) if f.get("severity") in order else len(order),
                              ROUTE_ORDER.get(f.get("route"), 3)))
-    findings_dir = os.path.join(work, "findings")
-    os.makedirs(findings_dir, exist_ok=True)
+    findings = sc.data.load(B["root"], "findings")
+    written = len(findings)
     for f in kept:
         if f["route"] == "gap":
             out["gap_rows"].append(gap_row(f, part, date, sc, B))
         else:
             word = "book-error" if f["route"] == "book-error" else "code-quality"
-            target = f"{part}.md" if f["route"] == "book-error" else "code-quality.md"
-            path = os.path.join(findings_dir, target)
+            where = part if f["route"] == "book-error" else "code-quality"
             tail = f"{one_line(f['code_does'])} ({f['source']})"
-            had = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
-            if tail in had:
+            # an open finding only: one found again after it was closed is written again, as a new finding
+            had = next((r for r in findings if r["status"] == "open"
+                        and (r["kind"], r["part"], r["text"]) == (word, where, tail)), None)
+            if had:
                 out["not_written"].append({"id": f["id"], "why": "already written"})
                 if f.get("kind") == NOT_IN_BOOK:
                     # a re-run lists it for N3 again, under the id it got the first time
-                    line = next(l for l in had.splitlines() if tail in l)
-                    out["not_in_book"].append(dict(f, finding_id=re.search(r"F-[\d-]+\d", line).group(0), new=False))
+                    out["not_in_book"].append(dict(f, finding_id=had["id"], new=False))
                 continue
-            fid = _new_id(findings_dir, date, word, tail)
-            line = f"- **{word}** {fid} · {tail}"
-            if f["route"] == "book-error":
-                line += f"\n  - missed by: {f.get('missed_by', 'unknown')}"
-            _append(path, line + "\n" + fix_line(f))
+            fid = _new_id({r["id"] for r in findings}, date, word, tail)
+            options = [f"missed by: {f.get('missed_by', 'unknown')}"] if f["route"] == "book-error" else []
+            findings.append({"id": fid, "kind": word, "part": where, "text": tail, "options": options + [fix_line(f)],
+                             "found_by": "lead-loop-nightly", "date": date, "status": "open"})
             out["book_errors" if f["route"] == "book-error" else "code_quality"].append(dict(f, finding_id=fid))
             if f.get("kind") == NOT_IN_BOOK:
                 out["not_in_book"].append(dict(f, finding_id=fid, new=True))
+    if len(findings) > written:
+        sc.data.save(B["root"], "findings", findings)
     if out["gap_rows"]:
         path = os.path.join(work, "gaps", "done", f"{part}-nightly-{date}.json")
         kept_before = (sc.load_json(path).get("rows") or []) if os.path.exists(path) else []
@@ -269,7 +269,12 @@ if __name__ == "__main__":
         with open(done, encoding="utf-8") as fh:
             had = {r.get("id") for r in (json.load(fh).get("rows") or [])}
     with open(a.judged, encoding="utf-8") as fh:
-        got = route(json.load(fh), a.work, part, date, alias_map(a.work), sc.parse(book))
+        judged = json.load(fh)
+    try:
+        got = route(judged, a.work, part, date, alias_map(a.work), sc.parse(book))
+    except sc.data.DataError as e:
+        print(f"refused: {e}")
+        raise SystemExit(1)
     report.setdefault("counts", {})
     report.setdefault("failures", [])
     report.setdefault("not_written", [])

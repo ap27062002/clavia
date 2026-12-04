@@ -1,13 +1,13 @@
 # legal-brain-build-loop: review_fix
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Fix the review findings.
 READ: each finding's file and line; the prd/ rows of the ticket.
 DO:
-1. Sandbox rules 7 and 8.
-2. No findings: change nothing and answer {"summary":"no findings to fix","fixed":[],"notFixed":[],"stop":false}.
+1. Do SETUP.
+2. IF there are no findings: change nothing and answer {"summary":"no findings to fix","fixed":[],"notFixed":[],"stop":false}.
 3. Fix every blocker and every major.
    Fix a minor too, unless it is outside the ticket. Then put it in notFixed with why.
 4. Build only what the book says. Keep the diff to the ask.

@@ -14,7 +14,7 @@ writes_history: [kind.legal-template-activity.opened-in-word]
 edits_kinds: [kind.legal-template-editor]
 reads: [legal-intake-settings]
 ours: no-code-yet
-status: draft
+status: removed
 old_ids: [legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download -> legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in, legal-template.open-in-editor.x.no-sharepoint-downloads -> legal-template.open-in-editor.x.no-sharepoint-asks-to-sign-in, legal-template.open-in-editor.x.clavia-mode-offers-download -> legal-template.open-in-editor.x.clavia-mode-has-no-open-in-word, legal-template.open-in-editor.x.matt-cannot-accept-in-word -> legal-template.open-in-editor.x.matt-accepts-in-word, legal-template.open-in-editor.x.a-suggestion-made-in-clavia-reaches-the-open-file -> legal-template.open-in-editor.x.a-tracked-change-reaches-clavia-live]
 ---
 
@@ -25,6 +25,13 @@ old_ids: [legal-template.open-in-editor.r.no-editor-connected-falls-back-to-down
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Removed on 2026-12-03** (dec.2026-12-03.templates-have-no-open-in-word): templates have no Open in Word.
+A template is edited only in Clavia, in Clavia's own .docx editor on the template page or by asking Clavia
+in its chat (legal-template.r.wording-changes-in-clavia-only). Open in Word is gone from the template page, for every role and in every state. No Word file is made in
+SharePoint for a template, and no Word session is opened or followed. Download stays (legal-template.download).
+Open in Word on a request's documents in Intake is not changed. Nothing of it was built. What follows is the
+action as it was.
+
 **Open in Word** is offered only while the company edits templates in Word
 (legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode); in Clavia mode there is no Open in
 Word button at all (dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle). In Word mode it works as in Intake: through the company's one SharePoint
@@ -60,8 +67,8 @@ ears: state
 uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-change, legal-template.f.owner, legal-template.f.shared-with]
 cases: [who-may]
 states: [legal-template.s.draft, legal-template.s.published]
-status: decided
-decision: dec.2026-11-27.editors-edit-the-draft-directly
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.open-in-editor.x.three-people-press-open-in-word, legal-template.open-in-editor.x.grace-opens-the-nda-first]
 sources:
@@ -84,8 +91,8 @@ uses: [legal-template.c.is-read-only-for-the-person, legal-template.c.may-change
 cases: [who-may, server-check]
 states: []
 level: edge
-status: decided
-decision: dec.2026-11-27.a-commenter-sees-the-template-in-clavia-only
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.open-in-editor.x.three-people-press-open-in-word]
 sources:
@@ -106,8 +113,8 @@ ears: state
 uses: [legal-template.c.wording-is-edited-in-word, legal-intake-settings.f.template-edit-mode]
 cases: [locked, server-check]
 states: []
-status: decided
-decision: dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.open-in-editor.x.clavia-mode-has-no-open-in-word, legal-template.open-in-editor.x.three-people-press-open-in-word]
 sources:
@@ -121,7 +128,7 @@ rules: [legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode]
 case: locked
 states: [legal-template.s.published]
 given:
-  - the company edits templates in Clavia; Roger owns "Mutual NDA (UK)"
+  - Roger owns "Mutual NDA (UK)"
 when: Roger opens its page, and then sends an open in Word straight to the server
 then:
   - the header shows no Open in Word button; the open sent to the server is refused, no Word session opens and Activity has no "opened in Word"
@@ -138,8 +145,8 @@ ears: event
 uses: [legal-template.f.editor-file, legal-document.open-in-editor.r.word-sync-signs-in-through-one-workspace-connection]
 cases: [outside]
 states: [legal-template.s.open-in-word]
-status: decided
-decision: dec.2026-11-26.word-edits-go-into-the-draft
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.open-in-editor.x.grace-opens-the-nda-first]
 sources:
@@ -160,8 +167,8 @@ ears: event
 uses: [legal-intake-settings.f.template-library-folder]
 cases: []
 states: []
-status: decided
-decision: dec.2026-11-26.word-edits-go-into-the-draft
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.open-in-editor.x.grace-opens-the-nda-first]
 sources:
@@ -178,8 +185,8 @@ ears: event
 uses: [legal-template.f.editor-file, legal-template.f.blocks, legal-template.f.placeholder-style]
 cases: [same-time]
 states: []
-status: decided
-decision: dec.2026-11-26.word-edits-go-into-the-draft
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.open-in-editor.x.grace-opens-the-nda-first, legal-template.open-in-editor.x.roger-joins-graces-file]
 sources:
@@ -196,8 +203,8 @@ ears: state
 uses: [legal-template.f.editor-file, legal-template.f.blocks]
 cases: [changed-while-open]
 states: [legal-template.s.open-in-word]
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.open-in-editor.x.roger-watches-grace-in-word]
 sources:
@@ -217,8 +224,8 @@ ears: event
 uses: [legal-template.c.wording-is-edited-in-word, legal-intake-settings.f.template-library-folder, legal-template.f.blocks]
 cases: [outside]
 states: []
-status: decided
-decision: dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.open-in-editor.x.no-sharepoint-asks-to-sign-in]
 sources:
@@ -243,7 +250,7 @@ cases: []
 states: []
 level: edge
 status: removed
-decision: dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: []
 sources:
@@ -263,8 +270,8 @@ uses: [legal-template.c.is-read-only, legal-template.download]
 cases: [locked]
 states: [legal-template.s.archived]
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.open-in-editor.x.old-msa-has-no-open-in-word, legal-template.open-in-editor.x.grace-opens-the-nda-first]
 sources:
@@ -283,8 +290,8 @@ uses: [legal-template.f.editor-file, legal-template-suggestion.f.author, legal-t
 cases: [same-time, outside-must-not-hold, in-progress]
 states: [legal-template.s.open-in-word]
 level: edge
-status: decided
-decision: dec.2026-11-27.the-word-file-holds-every-waiting-suggestion
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.open-in-editor.x.matt-and-ana-review-in-word, legal-template.open-in-editor.x.a-tracked-change-reaches-clavia-live]
 sources:
@@ -310,8 +317,8 @@ uses: [legal-template-suggestion.f.state, legal-template.c.may-change, legal-tem
 cases: [who-may, in-progress]
 states: [legal-template.s.open-in-word, legal-template-suggestion.s.waiting]
 level: edge
-status: decided
-decision: dec.2026-11-27.word-is-trusted-as-it-is
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template.open-in-editor.x.roger-accepts-matts-change-in-word, legal-template.open-in-editor.x.matt-accepts-in-word]
 sources:
@@ -333,7 +340,7 @@ uses: []
 cases: [who-may]
 states: []
 status: removed
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: []
 sources:

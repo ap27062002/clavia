@@ -64,11 +64,11 @@ def run(slice_dir, book_dir, results=None, after_release=False):
         rows = {r["proof"]: r["expected"] for r in rows_of(b, "Proofs it must pass")}
         for p in named:
             if p not in proofs:
-                bad.append(f"{b['head_id']}: {p} is not an agreed row of <book>/proofs.md for this slice")
+                bad.append(f"{b['head_id']}: {p} is not an agreed row of <book>/data/proofs.json for this slice")
             elif p not in rows:
                 bad.append(f"{b['head_id']}: {p} has no row under Proofs it must pass")
             elif norm(rows[p]) != norm(proofs[p]):
-                bad.append(f"{b['head_id']}: {p} expected differs from <book>/proofs.md")
+                bad.append(f"{b['head_id']}: {p} expected differs from <book>/data/proofs.json")
         for p in rows:
             if p not in named:
                 bad.append(f"{b['head_id']}: {p} has a row but is not in the brief block")

@@ -1,7 +1,7 @@
 ---
 id: feat.review-table-review
 kind: feature
-title: Review the answers
+title: Answer review
 part: part-10-review-tables
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-review-table-review-load-and-cost]
 cost: [q.feat-review-table-review-load-and-cost]
 ---
 
-# Review the answers
+# Answer review
 
 ## 1. Job
 When Clavia has filled in a table, I want to check each answer against its clause and verify it, correct it, flag it or put back an earlier value, one by one or a row at a time, and work through what needs review in a queue, so the table ends with every answer checked by a person.

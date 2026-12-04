@@ -97,7 +97,7 @@ sources:
 ```rule
 id: chat-thread.template-thread.r.a-template-with-no-conversation-gets-one
 ears: unwanted
-uses: [legal-template.f.conversation, legal-template.f.shared-with, legal-template.f.owner, legal-template.f.status, legal-template.f.editor-file, chat-thread.f.messages, chat-thread.f.title, chat-thread.playbook-thread.r.a-new-chat-greets, legal-template.r.a-deleted-conversation-clears-the-link]
+uses: [legal-template.f.conversation, legal-template.f.shared-with, legal-template.f.owner, legal-template.f.status, chat-thread.f.messages, chat-thread.f.title, chat-thread.playbook-thread.r.a-new-chat-greets, legal-template.r.a-deleted-conversation-clears-the-link]
 cases: [empty-input, call-fails]
 states: []
 remembers: legal-template.f.conversation, until that chat is deleted (legal-template.r.a-deleted-conversation-clears-the-link)
@@ -398,4 +398,18 @@ level: edge
 who: [product]
 status: answered
 answer: none
+```
+
+```question
+id: q.chat-thread-template-thread-two-comment-buttons
+blocks: [screen.thread-screen.comment]
+ask: In a template's conversation with the template open beside it, the chat's header shows Comment (screen.thread-screen.comment), which comments on the conversation, right next to the template's own Comment (screen.template-page.comments), which comments on the template's words. Both draw the same comment mark, so a person cannot tell which is which. What should the chat's header show while the template is open beside it?
+options: [hide the chat's own Comment in a template's conversation while the template is open beside it, and keep the template's Comment; the chat's Comment comes back when the template is closed (recommended) | keep both, and give the chat's its own words, Comment on this chat, as its label and tooltip, so the two read differently | keep both as they are today]
+recommended: hide the chat's own Comment in a template's conversation while the template is open beside it, and keep the template's Comment; the chat's Comment comes back when the template is closed
+default_if_no_answer: hide the chat's own Comment in a template's conversation while the template is open beside it, and keep the template's Comment; the chat's Comment comes back when the template is closed
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: keep both as they are today, Vinay Khatri on 2026-12-02 — pm:request-2026-12-02-template-beside-chat-rename-answers.md "Two Comment buttons beside the chat (q.chat-thread-template-thread-two-comment-buttons): keep both: the chat's own Comment and the template's own Comment both stay, and nothing changes" (dec.2026-12-02.a-templates-chat-keeps-both-comment-buttons)
 ```

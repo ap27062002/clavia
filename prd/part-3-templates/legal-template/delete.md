@@ -15,7 +15,7 @@ edits_kinds: []
 reads: []
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-template.delete.x.delete-while-matt-is-in-word -> legal-template.delete.x.delete-while-matt-has-it-open]
 ---
 
 # Delete a template, after a dialog, with Undo
@@ -108,14 +108,14 @@ sources:
 ```rule
 id: legal-template.delete.r.what-a-delete-takes
 ears: event
-uses: [legal-template.f.versions, legal-template.f.field-list, legal-template.f.editor-file, legal-template.f.conversation, legal-template.f.owner, legal-template.f.shared-with]
+uses: [legal-template.f.versions, legal-template.f.field-list, legal-template.f.blocks, legal-template.f.conversation, legal-template.f.owner, legal-template.f.shared-with]
 cases: [link, time, in-progress]
 states: [legal-template.s.open-in-word]
 level: main
 status: decided
 decision: dec.2026-11-27.a-template-delete-is-for-good
 questions: []
-examples: [legal-template.delete.x.old-msa-gone-for-good, legal-template.delete.x.delete-while-matt-is-in-word]
+examples: [legal-template.delete.x.old-msa-gone-for-good, legal-template.delete.x.delete-while-matt-has-it-open]
 sources:
   - pm:request-2026-11-26-templates.md "It is removed from Templates for everyone. Documents already drafted from it are not changed."
   - pm:request-2026-11-26-templates.md "(while the message is on screen). Undo puts it back where it was, highlighted."
@@ -186,7 +186,7 @@ sources:
 ```rule
 id: legal-template.delete.r.a-delete-that-stops-part-way
 ears: unwanted
-uses: [legal-template.f.editor-file]
+uses: [legal-template.f.blocks]
 cases: [part-done, call-fails]
 states: []
 level: edge
@@ -261,15 +261,15 @@ proof: none
 ```
 
 ```example
-id: legal-template.delete.x.delete-while-matt-is-in-word
+id: legal-template.delete.x.delete-while-matt-has-it-open
 rules: [legal-template.delete.r.what-a-delete-takes]
 case: in-progress
-states: [legal-template.s.open-in-word]
+states: []
 given:
-  - Matt Rivera, an Editor, has "DPA (EU)" open in Word in Reviewing
+  - Matt Rivera, an Editor, has "DPA (EU)" open on its template page in Clavia
 when: Roger deletes it and the message goes
 then:
-  - Matt's session ends, its changes not yet back are lost with the template, and the Word file is gone from the library folder
+  - Matt's next change is refused, and the template's stored .docx file goes with it
   - read back: Matt goes back to Clavia; the template page reads "This template has been deleted."
 proof: none
 ```
@@ -321,10 +321,10 @@ rules: [legal-template.delete.r.a-delete-that-stops-part-way]
 case: call-fails
 states: []
 given:
-  - Roger's delete of "Old MSA" removes the template, its versions and its threads, and SharePoint does not answer for its Word file
+  - Roger's delete of "Old MSA" removes the template, its versions and its threads, and the file store does not answer for its .docx file
 when: Grace searches Templates for "Old MSA" a minute later
 then:
-  - the list does not show it, and the Word file is removed on a later retry with nothing for anyone to do
+  - the list does not show it, and the .docx file is removed on a later retry with nothing for anyone to do
 proof: none
 ```
 
@@ -342,14 +342,14 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.delete~legal-template.s.open-in-word | legal-template.s.open-in-word | clear | the Word session ends when the delete is final; its changes not yet back go with the template | legal-template.delete.r.what-a-delete-takes | decided | see legal-template.delete.r.what-a-delete-takes |
+| legal-template.delete~legal-template.s.open-in-word | legal-template.s.open-in-word | n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a delete ends no Word session | nothing: since 2026-12-03 no template is opened in Word | n/a: removed with Open in Word (dec.2026-12-03.templates-have-no-open-in-word) | decided | see legal-template.delete.r.what-a-delete-takes |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-template.delete.k.same-time | same-time | legal-template.delete.x.two-people-delete-one-template |
 | legal-template.delete.k.copy | copy | n/a: a delete copies nothing; a clone made before it is a template of its own and stays (legal-template.clone) |
-| legal-template.delete.k.outside | outside | n/a: the delete removes the template's Word file from the shared library folder and sends nothing else out of the app; that file is the template's own, not another system's record |
+| legal-template.delete.k.outside | outside | n/a: the delete sends nothing out of the app; the .docx file it removes is the template's own, kept in Clavia |
 | legal-template.delete.k.who-may | who-may | legal-template.delete.r.who-may |
 | legal-template.delete.k.server-check | server-check | legal-template.r.the-server-checks-every-action |
 | legal-template.delete.k.time | time | legal-template.delete.r.the-template-goes-and-undo-shows |

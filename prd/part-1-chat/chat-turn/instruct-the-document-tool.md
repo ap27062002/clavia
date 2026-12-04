@@ -92,7 +92,7 @@ None: nobody is part way through anything when the agent's setup is saved. A rep
 | chat-turn.instruct-the-document-tool.k.empty-input | empty-input | q.chat-thread-build-a-deal-review-pack-nothing-to-build-from |
 | chat-turn.instruct-the-document-tool.k.deleted-link | deleted-link | n/a: it reads no record of this app; it is setup of the agent |
 | chat-turn.instruct-the-document-tool.k.outside-value | outside-value | n/a: the agent's setup names the platform's own tool, and no value of an outside system is sent |
-| chat-turn.instruct-the-document-tool.k.outside-must-not-hold | outside-must-not-hold | q.chat-thread-what-a-job-sends-out-must-not-hold |
+| chat-turn.instruct-the-document-tool.k.outside-must-not-hold | outside-must-not-hold | n/a: settled by dec.2026-12-04.a-job-sends-out-the-words-it-drafted, which answered q.chat-thread-what-a-job-sends-out-must-not-hold: what this job hands to people outside the app is the words it drafted, as they stand, with no strip step before it goes |
 
 ## 7. Screen text that must match
 None: this setup draws nothing in the app.

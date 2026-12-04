@@ -1,0 +1,285 @@
+[
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Send Comment",
+  "id": "6b11a14052d0f03f2988dba7",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "dataSource": "e_6b11a3e40b6290789578187c",
+  "tests": [
+   {
+    "case": "happy: Edit person mentions a Legal person with access",
+    "input": "rt_edit, mentions [531754]",
+    "result": "success, notices [531754]",
+    "runId": "6b11a35f11d71a1b67bc08f6"
+   },
+   {
+    "case": "bad input: mention a non-legal person",
+    "input": "mentions [19752]",
+    "result": "BAD_INPUT isn't on the Legal team",
+    "runId": "6b11a36252d0f03f29899444"
+   },
+   {
+    "case": "not allowed: caller has no access",
+    "input": "testAs rt_stranger",
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a36452d0f03f298994f3"
+   },
+   {
+    "case": "bad input: empty words",
+    "input": "words '  '",
+    "result": "BAD_INPUT Write a comment first.",
+    "runId": "6b11a36652d0f03f29899573"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Add Comment",
+  "id": "6b113e3728436a28f76b7443",
+  "version": 2,
+  "deployedVersion": 3,
+  "linkedToSolution": true,
+  "change": "mentions checked and kept, notices list, reply bumps thread rv (guard), reply to a deleted thread NOT_FOUND",
+  "tests": [
+   {
+    "case": "mention of a view person",
+    "input": "rt_view mentions 531754",
+    "result": "success notices [531754]",
+    "runId": "6b11a14f52d0f03f2988dd61"
+   },
+   {
+    "case": "non-legal mention",
+    "input": "19752",
+    "result": "BAD_INPUT",
+    "runId": "6b11a15252d0f03f2988de4d"
+   },
+   {
+    "case": "mention of a person without access (view caller)",
+    "input": "525105",
+    "result": "NOT_ALLOWED can't open this table",
+    "runId": "6b11a15452d0f03f2988df08"
+   },
+   {
+    "case": "mention without access (edit caller)",
+    "input": "525105",
+    "result": "NOT_ALLOWED share first",
+    "runId": "6b11a15552d0f03f2988df7f"
+   },
+   {
+    "case": "self mention",
+    "input": "author mentions self",
+    "result": "notices []",
+    "runId": "6b11a15d52d0f03f2988e1d0"
+   },
+   {
+    "case": "empty",
+    "input": "words ''",
+    "result": "BAD_INPUT",
+    "runId": "6b11a16052d0f03f2988e24f"
+   },
+   {
+    "case": "reply with mention",
+    "input": "threadId",
+    "result": "success",
+    "runId": "6b11a16152d0f03f2988e296"
+   },
+   {
+    "case": "reply on legacy thread sets rv",
+    "input": "threadId TH1",
+    "result": "success, rv 1",
+    "runId": "6b11a2ce52d0f03f298965d4"
+   },
+   {
+    "case": "reply to a deleted thread",
+    "input": "TH2 deleted",
+    "result": "NOT_FOUND This thread was deleted.",
+    "runId": "6b11a34f52d0f03f29898c9d"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Edit Comment",
+  "id": "6b11a0b952d0f03f2988af04",
+  "version": 1,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "dataSource": "e_6b11a3e50b62907895781881",
+  "tests": [
+   {
+    "case": "not allowed: not the author",
+    "input": "owner edits rt_view's comment",
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a16e52d0f03f2988e592"
+   },
+   {
+    "case": "bad input: empty",
+    "input": "words ''",
+    "result": "BAD_INPUT",
+    "runId": "6b11a17252d0f03f2988e9cc"
+   },
+   {
+    "case": "happy: new mention told",
+    "input": "adds 531023",
+    "result": "success notices [531023]",
+    "runId": "6b11a17511d71a1b67b1905e"
+   },
+   {
+    "case": "reply edited by its author",
+    "input": "replyId",
+    "result": "success edited",
+    "runId": "6b11a17d52d0f03f2988ef84"
+   },
+   {
+    "case": "reply edited by another",
+    "input": "replyId other",
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a18052d0f03f2988f07d"
+   },
+   {
+    "case": "guarded reply edit (rv 1 -> 2)",
+    "input": "rt_review",
+    "result": "success, rv 2",
+    "runId": "6b11a2db52d0f03f29896766"
+   },
+   {
+    "case": "reply gone",
+    "input": "replyId cr_nope",
+    "result": "NOT_FOUND",
+    "runId": "6b11a2df52d0f03f29896865"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Delete Comment",
+  "id": "6b11a0b111d71a1b67ac12dc",
+  "version": 1,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "dataSource": "e_6b11a3e50b629078957818ad",
+  "tests": [
+   {
+    "case": "not allowed: view person deletes other's",
+    "input": "rt_view",
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a34852d0f03f29898767"
+   },
+   {
+    "case": "bad input: no threadId",
+    "input": "{}",
+    "result": "BAD_INPUT Say which comment.",
+    "runId": "6b11a34952d0f03f29898937"
+   },
+   {
+    "case": "owner deletes a reply (guarded), undoRef",
+    "input": "replyId",
+    "result": "success undoRef u_050652...",
+    "runId": "6b11a2e552d0f03f29896995"
+   },
+   {
+    "case": "owner deletes whole thread",
+    "input": "TH2",
+    "result": "success, deleted",
+    "runId": "6b11a33752d0f03f2989811c"
+   },
+   {
+    "case": "Undo via LB | Review Table Undo",
+    "input": "undoRef",
+    "result": "thread back",
+    "runId": "6b11a33d52d0f03f2989834e"
+   },
+   {
+    "case": "Legal Admin deletes any",
+    "input": "testAdmin",
+    "result": "success",
+    "runId": "6b11a34b52d0f03f29898ae3"
+   },
+   {
+    "case": "deleted twice",
+    "input": "TH2 again",
+    "result": "NOT_FOUND",
+    "runId": "6b11a34d11d71a1b67bbb3fb"
+   },
+   {
+    "case": "author deletes own reply",
+    "input": "rt_review",
+    "result": "success",
+    "runId": "6b11a3ab52d0f03f2989a50c"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Comment Erase (internal)",
+  "id": "6b11a0ab52d0f03f2988ad1a",
+  "version": 1,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "tests": [
+   {
+    "case": "reply erased after Undo time (guarded on rv)",
+    "input": "from reply delete",
+    "result": "replies [] rv 4",
+    "runId": "6b11a2e652d0f03f298969c5"
+   },
+   {
+    "case": "undone delete is not erased",
+    "input": "token used",
+    "result": "thread kept",
+    "runId": "6b11a33752d0f03f29898128"
+   },
+   {
+    "case": "whole thread erased",
+    "input": "admin delete",
+    "result": "record GONE",
+    "runId": "6b11a34b52d0f03f29898af3"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Review Table Cell",
+  "id": "6b113b6c537a650a2371934e",
+  "version": 4,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "change": "deleted replies hidden; edited and mentions returned on threads and replies",
+  "tests": [
+   {
+    "case": "happy: deleted reply hidden, mentions/edited back",
+    "input": "531754",
+    "result": "comments ok",
+    "runId": "6b11a3c211d71a1b67bdd9ef"
+   },
+   {
+    "case": "not allowed",
+    "input": "525105",
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a3c911d71a1b67bdff68"
+   },
+   {
+    "case": "bad input: no column",
+    "input": "no rowId/columnId",
+    "result": "NOT_FOUND This column no longer exists.",
+    "runId": "6b11a3cb52d0f03f2989ac56"
+   }
+  ]
+ },
+ {
+  "kind": "object-field",
+  "name": "legal_review_comment.rv",
+  "id": "legal_review_comment",
+  "version": 1,
+  "linkedToSolution": "object already in solution (phase 1)",
+  "note": "optional number; bumped by each reply change; guards the replies list"
+ },
+ {
+  "kind": "testData",
+  "name": "RT collab test (Claude, delete me)",
+  "id": "e_6b11a12062607739e9ba37cc",
+  "note": "test table + rows/threads made by collab; safe to delete"
+ }
+]

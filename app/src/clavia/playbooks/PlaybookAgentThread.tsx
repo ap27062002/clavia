@@ -33,6 +33,7 @@ import { CopilotConfigType, useCopilotConfig } from '@unifyapps/app-builder-sdk/
 import { ENTITY, isLegalAdmin, isOwner, usePlaybook, usePlaybookClauses, usePlaybookVersions, useRefresh, useSavePlaybookChatId, useSignedInUser } from '@/data'
 import { useReadConversation } from '@/data/copilotCase'
 import type { ComposerExtra } from '@/data/composerAttachments'
+import { composerSendParams } from '@/data/modelPick'
 import { useRecentCases, useRereadCaseLists, type CaseListTag } from '@/data/chatCase'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CopilotDock from '@/clavia/chat/CopilotDock'
@@ -414,14 +415,6 @@ function PlaybookCopilot({
             name: isNew ? "Clavia's playbook" : playbook?.name || 'Untitled playbook',
             open: () => openCard.current?.(),
           }}
-          // "Outputs and files" (LB-229): the playbook this chat works on, opened beside it; Build
-          // with AI's, the one Clavia has built, brought in first
-          outputs={[
-            {
-              label: isNew ? "Clavia's playbook" : `${playbook?.name || 'Untitled playbook'} · Playbook`,
-              open: () => openCard.current?.(),
-            },
-          ]}
         />
         {/* the chat stays hidden while its access is checked: the ring and words in its place (LB-571) */}
         {hiding && !accessCheckFailed && <PageLoader label="Opening this chat…" />}
@@ -551,12 +544,16 @@ function SendOnce({
       markSent(sentKey)
       clearInterval(t)
       // a message attachment is the copilot's own FileType for a finished upload; skills and tagged
-      // resources ride as CopilotDock's send carries them (chat-thread.tag-in-an-ask)
+      // resources ride as CopilotDock's send carries them (chat-thread.tag-in-an-ask), and the
+      // ticked tools and any model pick ride the same way (LB-1764): this send builds its own
+      // message, so without that a Web search or Deep research tick never reached the agent
+      const caseParams = composerSendParams(extra).createCaseParams
       sendMessage({
         message: text,
         ...(extra?.attachments?.length ? { attachments: extra.attachments } : {}),
         ...(extra?.skillIds?.length ? { skillIds: extra.skillIds } : {}),
         ...(extra?.mentions?.length ? { referenceMentions: extra.mentions } : {}),
+        ...(caseParams ? { createCaseParams: caseParams } : {}),
       } as Parameters<typeof sendMessage>[0])
     }, 30)
     return () => clearInterval(t)

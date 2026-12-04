@@ -1,0 +1,40 @@
+{
+ "slice": "slice.lb-1778-status-menus-offer-only-allowed",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-02T06:37:30Z",
+ "seeds": [
+  "legal-template.r.only-the-allowed-status-changes-are-offered",
+  "screen.templates-list.status-cell-option",
+  "legal-template.r.only-the-allowed-status-changes-are-offered",
+  "screen.templates-list.status-cell-option"
+ ],
+ "rows": [
+  {
+   "id": "legal-template",
+   "kind": "thing",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "thing of legal-template.r.only-the-allowed-status-changes-are-offered"
+   ]
+  },
+  {
+   "id": "legal-template.r.only-the-allowed-status-changes-are-offered",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.templates-list.status-cell-option",
+   "kind": "control",
+   "page": "screens/part-3-templates.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

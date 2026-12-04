@@ -7,6 +7,8 @@ status: agreed
 
 # The Word file is the draft's wording, kept in the app's own file storage
 
+**Superseded on 2026-12-03** by dec.2026-12-03.templates-have-no-open-in-word: Templates have no Open in Word, no Word mode and no Word file in SharePoint, so what this decided no longer applies. This decision is left standing so that a reader knows what the book said before.
+
 ## 1. Question
 The wording is shown laid out as its Word file (numbering, headings, bold, tables). Today a template keeps its wording as plain paragraphs (`blocks`). Where is the draft's wording kept?
 

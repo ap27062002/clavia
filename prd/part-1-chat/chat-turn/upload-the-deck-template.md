@@ -46,13 +46,14 @@ ears: event
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.chat-turn-build-a-deck-which-template]
+status: decided
+decision: dec.2026-12-04.a-deck-is-built-on-the-firms-own-template
+questions: []
 examples: [chat-turn.build-a-deck.x.a-pack-gets-its-deck, chat-turn.upload-the-deck-template.x.the-firms-template-is-uploaded]
 proofs: []
 sources:
   - pm:request-2026-11-18-chat-prd.md "R-2.1 Build four artifacts from the redline as it stands: issues table, 5-slide deck, summary memo, email to the counterparty contact."
+  - pm:answers.md "the firm's own PowerPoint deck, with a plain default template until the firm gives one"
 ```
 
 **No deck can be built until a template is set.** The platform does not offer its deck tool to an
@@ -67,13 +68,15 @@ ears: event
 uses: []
 cases: [who-may]
 states: []
-status: unknown
-decision: none
-questions: [q.chat-turn-build-a-deck-which-template, q.chat-turn-upload-the-deck-template-who-and-where]
+status: decided
+decision: dec.2026-12-03.a-legal-admin-uploads-the-deck-template-in-settings
+questions: []
 examples: [chat-turn.upload-the-deck-template.x.the-firms-template-is-uploaded]
 proofs: []
 sources:
+  - pm:answers.md "a legal admin, in Settings › General under Workspace"
   - pm:request-2026-11-18-chat-prd.md "R-2.1 Build four artifacts from the redline as it stands: issues table, 5-slide deck, summary memo, email to the counterparty contact."
+  - pm:answers.md "the firm's own PowerPoint deck, with a plain default template until the firm gives one"
 ```
 
 **The PRD does not say who gives the template.** That a person uploads it, and that the person is a legal
@@ -92,7 +95,7 @@ given:
 when: Lena uploads the firm's PowerPoint file in Settings
 then:
   - the file becomes the template of the agent's deck tool
-  - whether Ana, a lawyer, may upload one too waits on q.chat-turn-upload-the-deck-template-who-and-where
+  - Ana, a lawyer, may not upload one: dec.2026-12-03.a-legal-admin-uploads-the-deck-template-in-settings gives it to a legal admin
   - read back: Ana's next deal review pack builds a deck on the firm's template, and the deck downloaded from its card has the firm's look
 proof: none
 ```
@@ -112,8 +115,8 @@ already built keeps its template.
 | chat-turn.upload-the-deck-template.k.outside | outside | chat-turn.upload-the-deck-template.r.a-legal-admin-uploads-the-template |
 | chat-turn.upload-the-deck-template.k.who-may | who-may | q.chat-turn-upload-the-deck-template-who-and-where |
 | chat-turn.upload-the-deck-template.k.time | time | n/a: nothing turns on a date or a timer |
-| chat-turn.upload-the-deck-template.k.empty-input | empty-input | q.chat-turn-build-a-deck-which-template |
-| chat-turn.upload-the-deck-template.k.deleted-link | deleted-link | q.chat-turn-build-a-deck-which-template |
+| chat-turn.upload-the-deck-template.k.empty-input | empty-input | n/a: settled by dec.2026-12-04.a-deck-is-built-on-the-firms-own-template, which answered q.chat-turn-build-a-deck-which-template: a deck is built on the firm's own PowerPoint template, with a plain default shipped until the firm gives one, so the platform's deck tool is never offered with no template set |
+| chat-turn.upload-the-deck-template.k.deleted-link | deleted-link | n/a: settled by dec.2026-12-04.a-deck-is-built-on-the-firms-own-template, which answered q.chat-turn-build-a-deck-which-template: a deck is built on the firm's own PowerPoint template, with a plain default shipped until the firm gives one, so the platform's deck tool is never offered with no template set |
 | chat-turn.upload-the-deck-template.k.server-check | server-check | q.chat-turn-upload-the-deck-template-who-and-where |
 | chat-turn.upload-the-deck-template.k.outside-value | outside-value | chat-turn.upload-the-deck-template.r.a-legal-admin-uploads-the-template |
 | chat-turn.upload-the-deck-template.k.outside-must-not-hold | outside-must-not-hold | q.chat-turn-upload-the-deck-template-who-and-where |
@@ -122,7 +125,7 @@ already built keeps its template.
 | chat-turn.upload-the-deck-template.k.changed-while-open | changed-while-open | q.chat-turn-upload-the-deck-template-who-and-where |
 
 ## 7. Screen text that must match
-None: the control's words wait on q.chat-turn-upload-the-deck-template-who-and-where.
+None: the control's words are the screens page's, under dec.2026-12-03.a-legal-admin-uploads-the-deck-template-in-settings.
 
 ## 8. Open questions
 
@@ -136,8 +139,8 @@ default_if_no_answer: the firm's own PowerPoint deck, with a plain default templ
 door: two-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, the recommended one and this two-way door's own default, Apoorva Ankit on 2026-12-04 - pm:answers.md "the firm's own PowerPoint deck, with a plain default template until the firm gives one". Carried by dec.2026-12-04.a-deck-is-built-on-the-firms-own-template
 ```
 
 ```question
@@ -150,6 +153,6 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "a legal admin, in Settings › General under Workspace": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.a-legal-admin-uploads-the-deck-template-in-settings
 ```

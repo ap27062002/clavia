@@ -1,7 +1,7 @@
 ---
 id: feat.repository-add
 kind: feature
-title: Add signed documents
+title: Repository upload
 part: part-6-vault
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-repository-add-load-and-cost]
 cost: [q.feat-repository-add-load-and-cost]
 ---
 
-# Add signed documents
+# Repository upload
 
 ## 1. Job
 When a contract has been signed, wherever it was signed, I want to bring it into one place in a few clicks, from my computer, SharePoint, Google Drive or straight from DocuSign, and have anything that is not fully signed kept out, so I can trust that the Repository holds only what was actually agreed.

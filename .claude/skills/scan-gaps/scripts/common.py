@@ -23,6 +23,7 @@ if not os.path.isdir(BOOK_SCRIPTS):
     sys.exit(f"write-prd not found at {BOOK_SCRIPTS}. scan-gaps needs it beside this skill.")
 sys.path.insert(0, BOOK_SCRIPTS)
 
+import data  # noqa: E402  (write-prd: the one reader and writer of <book>/data/)
 import md  # noqa: E402,F401  (write-prd)
 from ids import FIND as ID_FIND, action_of, kind_id, shape, thing_of  # noqa: E402,F401  (write-prd)
 from levels import LEVELS, is_edge_rule, own_feature  # noqa: E402,F401  (write-prd: main and edge)
@@ -70,15 +71,16 @@ KINDS = {
                            "or a reader reads a stored field no writer sets any more; or one read of a thing's rows "
                            "lacks a field that a near copy of the read names",
 }
-# worst first; gaps.md lists rows in this order
-SEVERITIES = ["one-way-door", "money", "privacy", "law", "part-way", "normal"]
-STATUSES = ["candidate", "confirmed", "dropped"]
+# worst first; gaps.md lists rows in this order. The one list is write-prd's data.py.
+SEVERITIES = data.SEVERITIES
+# a row's status, from data.py's one list: fixed is a row a change closed, and names it in fixed_by
+STATUSES = data.SPECS["gaps"]["enums"]["status"]
 # feature: the row's home feature, a scope row id (feat.<page>.scope.<row>). Every row of one
 # slice names the same one (check.py G12).
 # level: main, edge or blank, copied from the rule the row's book id names (write-prd K79).
 # Blank, or no key on an old row: write-prd's levels.gap_level decides from the row's kind and id.
 ROW_KEYS = ["id", "kind", "book_id", "part", "target_says", "code_does", "source", "severity",
-            "slice", "feature", "level", "status", "reason", "found_by", "hint", "keep_near", "reader"]
+            "slice", "feature", "level", "status", "reason", "found_by", "hint", "keep_near", "reader", "fixed_by"]
 UNPLACED = "unplaced"
 HAZARD_ID = "seed:hazard-"   # a row for a known trap: a confirmed one names its reader (join.py)
 
@@ -91,6 +93,41 @@ def work_dir(book):
     if s.folder("book") and str(s.folder("book")) == here and s.folder("work"):
         return str(s.folder("work"))
     return here + "-work"
+
+
+def full_list_folder(book):
+    """The work folder of the book's full gap list: <work>/gaps. Its joined rows live in <book>/data/gaps.json.
+    Any other gaps folder (a scoped run's only-<scope>/, a night's scratch folder) keeps its own gaps.json."""
+    return os.path.join(work_dir(book), "gaps")
+
+
+def folder_head(gaps_dir):
+    """What find.py wrote at the top of the folder's candidates.json: book, as_built, inventory, made_at, only.
+    {} when the folder has none."""
+    p = os.path.join(gaps_dir, "candidates.json")
+    return {k: v for k, v in load_json(p).items() if k != "rows"} if os.path.isfile(p) else {}
+
+
+def list_book(gaps_dir):
+    """The book whose data/gaps.json holds this folder's joined rows, or None when the folder keeps its own
+    gaps.json. The inverse of full_list_folder, read from the folder's own path, so a clone or a worktree finds
+    its own book: <work>/gaps of the app's settings is folders.book's, and <book>-work/gaps is <book>'s."""
+    here = os.path.realpath(gaps_dir)
+    if os.path.basename(here) != "gaps":
+        return None
+    work = os.path.dirname(here)
+    s = settings.load(work)
+    if s.folder("work") and s.folder("book") and os.path.realpath(s.folder("work")) == work:
+        return str(s.folder("book"))
+    if work.endswith("-work") and os.path.isdir(work[:-len("-work")]):
+        return work[:-len("-work")]
+    return None
+
+
+def list_rows(gaps_dir):
+    """The joined rows of a gaps folder: the book's data/gaps.json for the full list, else <folder>/gaps.json."""
+    book = list_book(gaps_dir)
+    return data.load(book, "gaps") if book else load_json(os.path.join(gaps_dir, "gaps.json")).get("rows", [])
 
 
 def row(kind, book_id, part, target_says, code_does, source="", severity="normal", slice_="", feature="",

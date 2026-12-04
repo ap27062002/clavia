@@ -34,7 +34,7 @@ When an ask in a template's conversation changes its scope (add a clause or a se
 jurisdiction or make a version for another country, find what is missing, translate or make it
 bilingual, or any of the cases of changing a template the company keeps), legal-template.edit-with-chat
 hands it here. Clavia then runs all six steps on the part the ask touches: it settles where to look and
-reads, writes the plan message, asks the decisions with question cards, drafts in the company's style,
+reads, makes its plan without posting it, asks the decisions with question cards, drafts in the company's style,
 checks, and replies as after drafting (conv.template-drafting.r.the-reply-after-drafting). The change
 goes into the draft directly, for the owner, a Legal Admin or an Editor alike, as on
 legal-template.edit-with-chat (legal-template.edit-with-chat-land-the-change.r.each-change-is-saved-in-the-draft,
@@ -45,7 +45,7 @@ Word mode it changes content that is read only in Clavia, and syncs live into an
 that changes the draft is kept as a new version too (legal-template-version.r.each-clavia-change-saves-a-version). Nothing of this is built (`ours: no-code-yet`).
 
 Who may send is legal-template.start-editing-with-chat.r.who-may-send. The six steps, where to look, the plan
-message, the sources and the check are on `conv.template-drafting`.
+(made but not posted), the sources and the check are on `conv.template-drafting`.
 
 (from [part-3-templates/legal-template/rework-with-chat.md](../part-3-templates/legal-template/rework-with-chat.md))
 

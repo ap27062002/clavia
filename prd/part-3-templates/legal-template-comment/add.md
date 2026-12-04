@@ -191,8 +191,8 @@ sources:
   - pm:answers.md "send stays off while it is empty or only spaces; spaces at either end are dropped and line breaks kept; no length limit beyond what Intake's comments take"
 ```
 
-#### legal-template-comment.add.r.a-comment-made-in-word · A comment made in Word comes back as a thread, and threads show in Word
-**When** the owner, a Legal Admin or an Editor adds a comment in Word while the template is open there, **the system shall** bring it back as a thread tied to its words, with them as its author, when the Word session's changes come back, and show the template's threads in the Word file, both ways as Intake carries comments between Word and the app; a Commenter cannot open the template in Word, so comments only in Clavia.
+#### legal-template-comment.add.r.a-comment-made-in-word · (removed) A comment made in Word comes back as a thread, and threads show in Word
+Removed on 2026-12-03 by dec.2026-12-03.templates-have-no-open-in-word: templates have no Open in Word, so every comment is made in Clavia. As it was: **When** the owner, a Legal Admin or an Editor adds a comment in Word while the template is open there, **the system shall** bring it back as a thread tied to its words, with them as its author, when the Word session's changes come back, and show the template's threads in the Word file, both ways as Intake carries comments between Word and the app; a Commenter cannot open the template in Word, so comments only in Clavia.
 
 ```rule
 id: legal-template-comment.add.r.a-comment-made-in-word
@@ -201,8 +201,8 @@ uses: [legal-template.c.may-comment, legal-template-comment.f.anchor, legal-temp
 cases: [outside]
 states: [legal-template.s.open-in-word]
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-03.templates-have-no-open-in-word
 questions: []
 examples: [legal-template-comment.add.x.roger-comments-in-word]
 sources:
@@ -211,9 +211,8 @@ sources:
   - pm:answers.md "yes, both ways, as Intake carries comments between Word and the app"
 ```
 
-The request gives the Commenter's comments as "in Clavia only" and the owner's and Editor's as "Yes",
-and says nothing of Word comments. Intake carries comments both ways between Word and the app
-(dec.2026-10-31.comment-word-sync-in-full).
+Every comment on a template is made in Clavia since 2026-12-03, for everyone. Intake still carries
+comments both ways between Word and the app for a request's documents (dec.2026-10-31.comment-word-sync-in-full).
 
 #### legal-template-comment.add.r.comments-on-an-older-version · No comment on an older version's words
 **While** an older version is on show, **the system shall** offer no Comment on its selected words, and keep + Comment, replies and the thread ⋯ as on the latest.

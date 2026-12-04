@@ -58,12 +58,13 @@ ears: event
 uses: []
 cases: [outside]
 states: []
-status: unknown
-decision: none
-questions: [q.canvas-citation-chips-on-export]
+status: decided
+decision: dec.2026-12-03.a-chip-is-taken-out-when-the-work-leaves
+questions: []
 examples: [canvas.export-a-document.x.a-cited-memo-is-exported]
 proofs: []
 sources:
+  - pm:answers.md "a chip is taken out, so the file holds only the prose"
   - pm:request-2026-11-18-chat-prd.md "5. Export parity: what the panel shows is what exports"
   - pm:request-2026-11-18-chat-prd.md "1. Traceability: every claim in chat, memo, table, deck or email cites a clause"
 ```
@@ -82,7 +83,7 @@ then:
   - her two sentences are in a second colour in the panel, apart from Clavia's changes
   - the exported file carries them as revisions under her name, beside Clavia's, so Word shows who wrote what
   - the tag offers a searchable list of requests with the likely matches first, and the one she picks takes the redline
-  - read back: opening the exported file in Word shows two authors on the revisions, and the tag names the request she chose (whether the request itself then holds the redline waits on q.canvas-a-redline-tag-writes-to-intake)
+  - read back: opening the exported file in Word shows two authors on the revisions, and the tag names the request she chose (the request itself then holds the redline, as dec.2026-12-04.a-redline-tag-really-reaches-the-intake-request settles)
 proof: none
 ```
 
@@ -132,7 +133,7 @@ None: it acts in one person's own panel, and nobody else is part way through it.
 | canvas.export-a-document.k.time | time | n/a: nothing turns on a date or a timer |
 | canvas.export-a-document.k.empty-input | empty-input | q.canvas-a-clean-export-takes-open-changes-as-proposed |
 | canvas.export-a-document.k.deleted-link | deleted-link | n/a: it reads no other stored thing; it exports the document in the panel |
-| canvas.export-a-document.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| canvas.export-a-document.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | canvas.export-a-document.k.outside-value | outside-value | canvas.r.what-the-panel-shows-is-what-leaves |
 | canvas.export-a-document.k.outside-must-not-hold | outside-must-not-hold | canvas.export-a-document.r.a-chip-is-kept-as-a-footnote-when-the-work-leaves |
 | canvas.export-a-document.k.input-while-busy | input-while-busy | q.canvas-the-export-dialog-keys-and-states |

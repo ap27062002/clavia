@@ -1,0 +1,284 @@
+[
+ {
+  "kind": "automation",
+  "slug": "chatchanges",
+  "name": "LB | Review Table Instruction",
+  "id": "6b11a26652d0f03f29894195",
+  "version": 0,
+  "deployedVersion": 1,
+  "linkedToSolution": true,
+  "solutionLinkRecord": "e_6b11a3aa0b629078957812b1",
+  "file": "automations/review-table-instruction.ts",
+  "source": "/tmp/lbrt-be/chatchanges (a-instruction.mjs + src/instruction.groovy)",
+  "book": [
+   "legal-review-instruction.save",
+   "legal-review-instruction.change",
+   "legal-review-instruction.remove",
+   "list-instructions"
+  ],
+  "tests": [
+   {
+    "case": "owner saves #1",
+    "input": {
+     "tableId": "e_6b11a27062607739e9ba8655",
+     "act": "save",
+     "testAs": "cctest_owner"
+    },
+    "result": "success, number 1",
+    "runId": "6b11a28f52d0f03f29895597"
+   },
+   {
+    "case": "Edit person saves #2",
+    "input": {
+     "testAs": "cctest_edit"
+    },
+    "result": "success, number 2",
+    "runId": "6b11a29052d0f03f2989565d"
+   },
+   {
+    "case": "save #3",
+    "input": {
+     "testAs": "cctest_owner"
+    },
+    "result": "success",
+    "runId": "6b11a2ac11d71a1b67b831ee"
+   },
+   {
+    "case": "change #2 keeps number, maker, date",
+    "input": {
+     "act": "change",
+     "number": 2
+    },
+    "result": "success",
+    "runId": "6b11a2ae52d0f03f298960cc"
+   },
+   {
+    "case": "remove #1, rest numbered 1, 2",
+    "input": {
+     "act": "remove",
+     "number": 1
+    },
+    "result": "success",
+    "runId": "6b11a2af52d0f03f298960fb"
+   },
+   {
+    "case": "View person lists (read back from storage)",
+    "input": {
+     "act": "list",
+     "testAs": "cctest_view"
+    },
+    "result": "success, 1 and 2",
+    "runId": "6b11a2b152d0f03f29896138"
+   },
+   {
+    "case": "Review person saves",
+    "input": {
+     "testAs": "cctest_rev"
+    },
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a29c52d0f03f29895b97"
+   },
+   {
+    "case": "rule about verifying",
+    "input": {
+     "rule": "verify every answer you are sure of"
+    },
+    "result": "BAD_INPUT",
+    "runId": "6b11a29d52d0f03f29895bc6"
+   },
+   {
+    "case": "remove #9",
+    "input": {
+     "act": "remove",
+     "number": 9
+    },
+    "result": "NOT_FOUND",
+    "runId": "6b11a29f52d0f03f29895c77"
+   },
+   {
+    "case": "empty rule",
+    "input": {
+     "rule": "  "
+    },
+    "result": "BAD_INPUT",
+    "runId": "6b11a2a052d0f03f29895d0a"
+   },
+   {
+    "case": "person not on the table",
+    "input": {
+     "testAs": "stranger"
+    },
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a2a211d71a1b67b7f93d"
+   },
+   {
+    "case": "real caller (builder account, not legal) through the gate",
+    "input": {
+     "act": "list"
+    },
+    "result": "NOT_ALLOWED Only the legal team",
+    "runId": "6b11a2b352d0f03f2989618a"
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "slug": "chatchanges",
+  "name": "LB | Review Table Bulk Edit",
+  "id": "6b11a30652d0f03f29896f0d",
+  "version": 2,
+  "deployedVersion": 2,
+  "linkedToSolution": true,
+  "solutionLinkRecord": "e_6b11a3ab0b629078957812b8",
+  "file": "automations/review-table-bulk-edit.ts",
+  "source": "/tmp/lbrt-be/chatchanges (a-bulk-edit.mjs + src/bulk-keys.groovy, src/bulk-edit.groovy)",
+  "book": [
+   "legal-review-answer.change-from-chat"
+  ],
+  "tests": [
+   {
+    "case": "plan all, not named: verified left out, unreadable skipped",
+    "input": {
+     "tableId": "e_6b11a27062607739e9ba8655",
+     "act": "plan",
+     "all": true,
+     "testAs": "cctest_owner"
+    },
+    "result": "1 item, verifiedLeft 1",
+    "runId": "6b11a31a52d0f03f298975ae"
+   },
+   {
+    "case": "plan named: verified included",
+    "input": {
+     "act": "plan",
+     "named": true
+    },
+    "result": "2 items",
+    "runId": "6b11a31c52d0f03f2989765d"
+   },
+   {
+    "case": "apply: one changed, one changed since the plan left out, mentioning answer marked Needs review",
+    "input": {
+     "act": "apply",
+     "testAs": "cctest_edit"
+    },
+    "result": "changed 1, leftOut 1, marked Notice deadline 1; read back: verified, editedByHand, row letters V and N",
+    "runId": "6b11a32252d0f03f2989784d"
+   },
+   {
+    "case": "apply then Undo (LB | Review Table Undo) puts answer and mention back",
+    "input": {
+     "act": "apply"
+    },
+    "result": "success; read back 60 days, not edited, needsReview false",
+    "runId": "6b11a35152d0f03f29898d17",
+    "undoRunId": "6b11a35552d0f03f29898f09"
+   },
+   {
+    "case": "v2 answers undoRef (token keys are masked)",
+    "input": {
+     "act": "apply"
+    },
+    "result": "undoRef string; Undo success",
+    "runId": "6b11a38552d0f03f29899e30",
+    "undoRunId": "6b11a38852d0f03f29899f48"
+   },
+   {
+    "case": "View person",
+    "input": {
+     "testAs": "cctest_view"
+    },
+    "result": "NOT_ALLOWED",
+    "runId": "6b11a36052d0f03f2989931c"
+   },
+   {
+    "case": "Review person: rows not assigned counted notAllowed",
+    "input": {
+     "testAs": "cctest_rev",
+     "all": true
+    },
+    "result": "1 item, notAllowed 1",
+    "runId": "6b11a36152d0f03f298993c8"
+   },
+   {
+    "case": "bad date",
+    "input": {
+     "value": "next spring"
+    },
+    "result": "BAD_INPUT",
+    "runId": "6b11a36252d0f03f29899441"
+   },
+   {
+    "case": "value not an option",
+    "input": {
+     "value": "Texas"
+    },
+    "result": "BAD_INPUT Texas isn’t one of Governing law’s options",
+    "runId": "6b11a36352d0f03f298994b3"
+   },
+   {
+    "case": "column gone",
+    "input": {
+     "columnId": "e_nope"
+    },
+    "result": "NOT_FOUND",
+    "runId": "6b11a36552d0f03f2989951b"
+   },
+   {
+    "case": "Review person fills an empty cell on own row (new answer)",
+    "input": {
+     "testAs": "cctest_rev",
+     "value": "new york"
+    },
+    "result": "changed 1; read back New York, opts o2, verified",
+    "runId": "6b11a36652d0f03f29899580"
+   }
+  ]
+ },
+ {
+  "kind": "testData",
+  "slug": "chatchanges",
+  "note": "own QA test table, made by this agent; test persons only",
+  "table": "e_6b11a27062607739e9ba8655",
+  "columns": {
+   "Notice period": "e_6b11a2790b629078957800b5",
+   "Governing law": "e_6b11a2790b629078957800b6",
+   "Notice deadline (mentions Notice period)": "e_6b11a28862607739e9ba8aee"
+  },
+  "rows": [
+   "e_6b11a27962607739e9ba8867",
+   "e_6b11a27962607739e9ba8868",
+   "e_6b11a27962607739e9ba8869 (unreadable)"
+  ],
+  "people": {
+   "owner": "cctest_owner",
+   "edit": "cctest_edit",
+   "review": "cctest_rev",
+   "view": "cctest_view"
+  }
+ },
+ {
+  "kind": "dataSource",
+  "name": "LB_REVIEW_TABLE_INSTRUCTION",
+  "id": "e_6b11a3eb0b629078957818ec",
+  "see": "ledger-datasources.json"
+ },
+ {
+  "kind": "dataSource",
+  "name": "LB_REVIEW_TABLE_BULK_EDIT",
+  "id": "e_6b11a3eb0b62907895781904",
+  "see": "ledger-datasources.json"
+ },
+ {
+  "kind": "reused",
+  "name": "LB | Review Table Reading Start",
+  "id": "6b11582775f0d76534d0b99d",
+  "use": "rerunAfterInstruction sends kind rerun-after-an-instruction; not changed"
+ },
+ {
+  "kind": "reused",
+  "name": "LB | Review Table Undo",
+  "id": "6b11396f28436a28f767c07a",
+  "use": "Bulk Edit writes an 'answers' undo record; not changed"
+ }
+]

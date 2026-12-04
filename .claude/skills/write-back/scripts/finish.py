@@ -5,22 +5,21 @@
 
 Refuses, and changes nothing, while write-back.md has a "todo" cell or the book's own check
 (write-prd check.py) has a blocking count above 0. Then:
-  1. each row in section 3 is set to dropped, reason "fixed: <proof> (<chg id>)", in the scan-gaps
-     done/ file that holds it (or done/write-back.json), and scan-gaps join.py rebuilds gaps.json;
+  1. each row in section 3 is set to fixed in <book>/data/gaps.json, fixed_by <chg id>, reason
+     "fixed: <proof> (<chg id>)" (data.py writes it);
   2. the change note moves from changes/open/ to changes/done/ with status agreed;
   3. CHANGES.md gets one line, newest first;
   4. build.py runs again, write-back.md gets status done, and this skill's check.py runs.
 """
 import argparse
 import datetime
-import glob
 import os
 import re
 import subprocess
 import sys
 
-from common import (FINISH_WRITES, GAP_SCRIPTS, HERE, TODO, book_check, book_faults, WB_FILE, WB_SECTIONS, find_change, fixed_reason, load_json, md, parse,
-                    passed, proof_results, read, save_json, section_rows, slice_proofs, write)
+from common import (FINISH_WRITES, HERE, TODO, book_check, book_faults, data, WB_FILE, WB_SECTIONS, find_change, fixed_reason,
+                    load_json, md, parse, passed, proof_results, read, section_rows, slice_proofs, write)
 import build  # noqa: E402  (write-prd)
 
 
@@ -48,32 +47,19 @@ def fill_reasons(wb, chg):
     return "".join(out)
 
 
-def close_gaps(gaps_dir, rows, chg):
-    """Write status dropped and the fixed reason into the done/ file that holds each row."""
-    done_dir = os.path.join(gaps_dir, "done")
-    os.makedirs(done_dir, exist_ok=True)
+def close_gaps(book, rows, chg):
+    """Set each section 3 row to fixed in data/gaps.json: fixed_by the change, and the fixed reason.
+    Returns the gap ids that are not rows of data/gaps.json; then nothing is written."""
     want = {r["gap"].strip(): fixed_reason(r["proof"].strip(), chg) for r in rows}
-    left = dict(want)
-    for path in sorted(glob.glob(os.path.join(done_dir, "*.json"))):
-        data = load_json(path)
-        lst = data.get("rows", []) if isinstance(data, dict) else data
-        hit = False
-        for r in lst:
-            if r.get("id") in left:
-                r["status"], r["reason"] = "dropped", left.pop(r["id"])
-                hit = True
-        if hit:
-            save_json(path, data)
-    if left:
-        cand = {r["id"]: r for r in load_json(os.path.join(gaps_dir, "candidates.json")).get("rows", [])}
-        own = os.path.join(done_dir, "write-back.json")
-        data = load_json(own) if os.path.isfile(own) else {"rows": []}
-        for gid, reason in left.items():
-            row = dict(cand.get(gid, {"id": gid}), status="dropped", reason=reason, found_by="write-back")
-            data["rows"].append(row)
-        save_json(own, data)
-    res = subprocess.run([sys.executable, os.path.join(GAP_SCRIPTS, "join.py"), gaps_dir], capture_output=True, text=True)
-    return res.returncode, (res.stdout + res.stderr).strip()
+    gaps = data.load(book, "gaps")
+    missing = sorted(set(want) - {g["id"] for g in gaps})
+    if missing:
+        return missing
+    for g in gaps:
+        if g["id"] in want:
+            g.update(status="fixed", fixed_by=chg, reason=want[g["id"]])
+    data.save(book, "gaps", gaps)
+    return []
 
 
 def add_changes_line(book, line):
@@ -119,11 +105,12 @@ def main(argv=None):
     gaps = fm.get("gaps", "none")
     rows3 = section_rows(wb, "3. Gaps closed")
     if rows3 and gaps != "none":
-        code, out = close_gaps(gaps, rows3, chg)
-        print(out)
-        if code:
-            print("refused: scan-gaps join.py failed; the change note was not moved")
+        missing = close_gaps(book, rows3, chg)
+        if missing:
+            print(f"refused: section 3 names gaps that are not in data/gaps.json: {', '.join(missing)}; "
+                  "the change note was not moved")
             return 1
+        print(f"closed {len(rows3)} gaps in data/gaps.json")
     if FINISH_WRITES in wb:
         wb = fill_reasons(wb, chg)
         write(wb_path, wb)

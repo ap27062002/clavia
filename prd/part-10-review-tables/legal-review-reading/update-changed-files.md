@@ -61,7 +61,7 @@ sources:
 
 The row keeps its assignee, its comments and its answers' History; the reading of the new version sets the row
 Unreadable only if that version gives no text (conv.review-reading.r.scanned-pdfs-read-text-recognition-file).
-Where the table's copy of the new version is kept is q.legal-review-row-file-store. The decisions log's P1 had
+The table's copy of the new version is kept in the app's file storage, as every outside file is (dec.2026-12-03.a-review-tables-outside-files-are-its-own-copy). The decisions log's P1 had
 Update keep verified answers; the description has them read and wait for Accept or Reject. The 2 Dec 2026 request
 says both: Sync keeps verified answers, and a re-run that differs from one still offers Accept or Reject.
 

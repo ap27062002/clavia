@@ -4,6 +4,9 @@
 Write one title for each slice of one feature. The title is what a lead reads on the board.
 They must know what is wrong, for whom, in 10 seconds, without opening the ticket or the book.
 
+Then say which slices must be built before another. AI Factory picks every Dev Todo ticket at once,
+in no order. A ticket that waits is filed in Dev Blocked, and AI Factory starts it once its blockers are done.
+
 ## 2. Reads
 - The todo list: `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py titles --work <work> --book <book> --feature <feature id>`.
   Each item has the slice id, its title now (if any), why that title was refused, and its gap
@@ -25,8 +28,23 @@ For each slice in the todo list:
    refuses one, add it to `plain.allowed_words` in `product-book.json`. A name (a product, a person)
    goes there too. Never rename the thing to pass the check. A capital letter does not pass it.
 
+### Blocked by
+After the titles, read the slices of the feature again as a set. For each slice, ask: can it be built
+and checked on its own, before any other slice of the list is built?
+- No, when it uses a screen, a field, an object or an automation that another slice makes. Then it is
+  blocked by that slice.
+- Also no, when another slice is the main case and this one is its edge case (`-edge` in the id).
+- Yes in every other case. Two slices on the same screen are not blocked by each other.
+
+Most slices are blocked by none. Never list one only to set a nice order: a wrong block stops work for nothing.
+At most 8 per slice. No loops: A blocked by B, and B by A, is refused.
+
 ## 4. Write
 Add each title to `<work>/gaps/titles.json`, an object of slice id to title, sorted by slice id.
+Add each slice that is blocked to `<work>/gaps/blocked-by.json`, an object of slice id to the list of slice
+ids it waits for. A slice left out keeps the list its ticket has now. To take a list away, write `[]`.
+Keep the entries of other features. A ticket goes to Dev Blocked only when its Dev Category is UI or UI+BE,
+since AI Factory moves only those back.
 Then run `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py titles --work <work> --check`
 and the todo command again. Both must be empty: fix every title they list.
 

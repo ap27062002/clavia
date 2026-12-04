@@ -4,10 +4,10 @@
     python3 next_questions.py --book <book> --pm <work>/pm [--skip q.a,q.b] [--limit 3]
 
 A question is one of two kinds:
-- a book question: an open `question` block in the book. Its answer is a row in `<pm>/answers.md`
+- a book question: an open `question` block in the book. Its answer is a row in `<book>/data/answers.json`
   (write-prd step 4's file). It waits until the background run gives the question `status: answered`.
 - a slice question: a one-way door in `<work>/slices/<slice-id>/questions.md` (make-decisions), where
-  `<work>` is the folder that holds `<pm>`. Its answer is a row in `<pm>/answers.md` too. It waits until
+  `<work>` is the folder that holds `<pm>`. Its answer is a row in `<book>/data/answers.json` too. It waits until
   a person's book decision answers it: a decision page with no `slice:` key that quotes that row
   (make-decisions' `slice_decisions`, "reused"). Such a page answers it for every slice that holds it,
   so a slice made later never asks it again.
@@ -95,6 +95,14 @@ def slice_folders(pm):
     return out
 
 
+def slice_decisions(mdc, sdir, dec_dir, B):
+    """make-decisions' list of the slice's decision pages. A slice made before its cases step has no
+    cases.md and no decision pages yet, so its list is empty."""
+    if not os.path.exists(os.path.join(sdir, "cases.md")):
+        return []
+    return mdc.slice_decisions(sdir, dec_dir, B)
+
+
 def answered_by_person(decs, qid, sid, mdc):
     """A page of the slice's list answers the question for a person: a person's book decision (reused),
     or, from before one page per question, the slice's own page decided by a person."""
@@ -107,11 +115,11 @@ def answered_by_person(decs, qid, sid, mdc):
 def slice_items(book, pm, B=None):
     """The slice questions not carried in yet, one item per question id: those no person's decision
     answers yet, and those the background run sent back. Same shape as `pm_questions.collect`'s items,
-    plus `slices` and `slice_dirs` (every slice that holds it). `row` is its last answers.md row."""
+    plus `slices` and `slice_dirs` (every slice that holds it). `row` is its newest answer row."""
     mdc, _ = make_decisions()
     B = B if B is not None else parse(book)
     pages = levels.feature_pages(B)
-    rows = {r["question"]: r for r in pm_questions.answer_rows(os.path.join(pm, "answers.md"))}   # the last row wins
+    rows = pm_questions.last_answers(B)
     returned = read_state(pm)["returned"]
     dec_dir = os.path.join(book, "decisions")
     items, decs = {}, {}
@@ -123,7 +131,7 @@ def slice_items(book, pm, B=None):
                 continue
             sid = mdc.slice_id_of(sdir, md.front_matter(mdc.read(path)))
             if sdir not in decs:
-                decs[sdir] = mdc.slice_decisions(sdir, dec_dir, pm)
+                decs[sdir] = slice_decisions(mdc, sdir, dec_dir, B)
             if qid not in returned and answered_by_person(decs[sdir], qid, sid, mdc):
                 continue
             if qid not in items:
@@ -135,11 +143,13 @@ def slice_items(book, pm, B=None):
     return list(items.values())
 
 
-def all_items(book, pm):
-    """Book questions (write-prd's `collect`), then slice questions whose id the book does not use."""
-    B = parse(book)
-    items, titles = pm_questions.collect(book, pm, B)
-    seen = {i["id"] for i in items}
+def all_items(book, pm, B=None):
+    """Book questions (write-prd's `collect`), then slice questions whose id the book does not use.
+    A slice question the book already holds, open or answered, is the book's: the book's answer settles it,
+    and `save_answer.py` refuses a second one. B is the parsed book, when the caller already has it."""
+    B = B if B is not None else parse(book)
+    items, titles = pm_questions.collect(book, B)
+    seen = {i["id"] for i in items} | set(B["questions"])
     return items + [i for i in slice_items(book, pm, B) if i["id"] not in seen], titles
 
 
@@ -166,12 +176,12 @@ def blocked_ids(q):
 
 
 def is_returned(item, state):
-    """A returned question stays returned until the PM saves a new answer after it: a new row in
-    answers.md. (A batch an older version returned may have no line: any row is then new.)"""
+    """A returned question stays returned until the PM saves a new answer after it: the question has more
+    answer rows than when it was returned."""
     r = state["returned"].get(item["id"])
     if not r:
         return False
-    return not item["row"] or item["row"]["line"] <= (r.get("after_line") or 0)
+    return not item["row"] or item["row"]["n_answers"] <= (r.get("after_answers") or 0)
 
 
 def ask_order(ready):
@@ -192,9 +202,10 @@ def ask_order(ready):
     return out
 
 
-def pick(book, pm, skip=(), limit=None, only=None):
-    """`only`: group names; keep only the returned and ready questions those groups answer first."""
-    items, _titles = all_items(book, pm)
+def pick(book, pm, skip=(), limit=None, only=None, B=None):
+    """`only`: group names; keep only the returned and ready questions those groups answer first.
+    B is the parsed book, when the caller already has it (book_site.py does)."""
+    items, _titles = all_items(book, pm, B)
     app = groups.app_groups(groups.load(book))
     for i in items:
         i["group"] = groups.question_groups(i["q"], app)[0]

@@ -1,6 +1,6 @@
 ---
 name: pm-loop
-description: "Use when /next-step needs the PM: answering the open book and slice questions as cards in one session (the one place a person answers a question), checking a ticket is ready for a dev to start, adding a new feature book-first, or accepting work that reached Done. The PM decides one-way doors and accepts finished work; every write it makes goes to Atlas and the book, never anywhere else."
+description: "Use when /next-step needs the PM: answering the open book and slice questions as cards in one session, or saving the answers a PM picked on the book's dashboard, checking a ticket is ready for a dev to start, adding a new feature book-first, or accepting work that reached Done. The PM decides one-way doors and accepts finished work; every write it makes goes to Atlas and the book, never anywhere else."
 ---
 
 # pm-loop
@@ -17,7 +17,7 @@ In three sentences:
 1. `session` is the one queue of questions: the PM answers book questions and slice questions as
    cards, one at a time, and a background run carries the answers into the book and onto the
    tickets that asked them.
-2. Intake (`/pm-loop`) lists the PM's Awaiting Customer tickets, so a ticket whose questions are
+2. Intake (`/pm-loop`) lists the PM's PM Todo tickets, so a ticket whose questions are
    all answered moves on and a question no ticket carries is still asked. A build ticket moves
    to Dev Todo. A question ticket, which only asks the PM, moves to Done once the book holds the
    answer.
@@ -25,8 +25,12 @@ In three sentences:
    starts, before a feature becomes a ticket, and before Done work is accepted: a
    script count decides each one, never a feeling.
 
-There is no other way to answer. The PM never types rows into `answers.md` by hand, and there is
-no per-ticket `answer` command: both are gone, so every answer has one shape and one path.
+The PM may also pick answers on the book's dashboard (`book_site.py`, its Questions tab). The page shows the
+same cards in the same order (`next_questions.pick`, `question_card.options`), saves nothing, and copies one prompt
+that lists each question id with its letter and option text, or the PM's own words. The PM pastes it, and
+`paste` below runs it: save, one pull request, no question in chat. Every answer still has one path:
+`save_answer.py`. The PM never types rows into `<book>/data/answers.json` by hand, and there is no per-ticket
+`answer` command.
 Never opens `skills/write-prd/eval/`.
 
 ## Job
@@ -42,8 +46,8 @@ book, never from the repo.
 | the PM's tickets | Atlas, the project in `atlas.project_id`, the team in `atlas.team_id`; `list_issues` on the project (with `teamId`) filtered to `status IN [<atlas.statuses.awaiting-pm>]`, with `fields: [customFields, createdAt]`, sorted by created, oldest first. A row holds the status name and custom fields by field name |
 | each ticket's own text | `fetch_issue_details` -- the ticket's own description already carries its plain question, lettered options, and "(book's answer)" on the book's own pick (written there by `sync_atlas.py plan-feature`, see "Known gap this skill fixes" below) |
 | the book's decisions | `<book>/decisions/dec.<date>.<slug>.md` -- whether a one-way door is already decided, and by whom |
-| the gap list | `<work>/gaps/gaps.json` (`scan-gaps`'s own file; read through dev-loop's `atlas_common.py`, never copied) |
-| a slice's own work | `<work>/slices/<slice-id>/review.md`, and its `chg.md` and `cases.md` (they name the ids the slice touches). Its proofs are rows of `<book>/proofs.md`, found by prove's `slice_proofs` |
+| the gap list | `<book>/data/gaps.json` (`scan-gaps`'s rows; read through write-prd's `data.py`, never copied) |
+| a slice's own work | `<work>/slices/<slice-id>/review.md`, and its `chg.md` and `cases.md` (they name the ids the slice touches). Its proofs are rows of `<book>/data/proofs.json`, found by prove's `slice_proofs` |
 | the custom fields | The names in `atlas.fields.*` (book_id, dev_category), `atlas.options.dev_category` and `atlas.statuses.*` (awaiting-pm, dev-todo, done), as the board shows them. A missing key stops the script and names the key. Re-read with `fetch_custom_fields` / `fetch_statuses` before trusting these past this one list, the same rule dev-loop's `sync_atlas.py` follows |
 
 ## Method
@@ -79,13 +83,13 @@ run carries saved answers into the book while the PM keeps going. In three sente
    doors first, and features take turns. An `edge` question of a feature still at depth small waits
    in `later` (write-prd CONTRACT.md K79).
 2. `save_answer.py` saves the answer and prints the next card: every answer is one row in
-   `<work>/pm/answers.md` (write-prd Way 2 step 4's own file), a slice answer too. No agent runs
+   `<book>/data/answers.json` (a book cites it as `pm:answers.md "<words>"`), a slice answer too. No agent runs
    between two questions.
 3. `carry_in.py` hands each batch of saved answers to one background run, then checks the run
    carried each one in; an answer it could not carry in comes back to the PM with the reason.
 
 One slice question has one answer, kept in one place, even when two slices hold its id
-(`q.<thing>-<slug>`): its answers.md row. The background run writes one person's book decision for it:
+(`q.<thing>-<slug>`): its `data/answers.json` row. The background run writes one person's book decision for it:
 a page with no `slice:` key, `status: agreed`, that quotes the row (make-decisions' "A person's book
 decision can be the outcome"). Then it runs `name_decisions.py` and `check.py` once per slice that
 holds the question; `name_decisions.py` writes the answer into each slice's `cases.md`, `chg.md` and
@@ -123,6 +127,33 @@ with make-decisions' own `read_questions` and `slice_decisions`.
 Never let an agent answer for the PM. `save_answer.py` refuses `--who agent`, and `carry_in.py check`
 sends back a one-way door whose decision page is not decided by a person.
 
+### `paste` (answers from the dashboard, one pull request)
+The PM pastes the dashboard's prompt. Claude saves the answers in a pull request and files one
+ticket that starts `carry-in-loop`. Claude never asks the PM anything, and never carries answers in
+here: the loop does that after the merge (`loop/carry-in-loop.md`).
+The question is then **answered**. It is **verified** once the loop's pull request merges
+(skills/LINE.md, "Question states").
+
+1. **Branch.** `git fetch origin main`, then a new git worktree on a new branch
+   `pm-answers/<first name>-<date>-<hhmm>` from `origin/main`. Every step below runs in it, so the
+   PM's own checkout is not touched and two PMs never share a branch.
+2. **Save.** For each answer, check its pick's option text against `question_card.py` first, then
+   run `save_answer.py` with `--who` and `--date` from the prompt. A pick whose text changed, or
+   that `save_answer.py` refuses, is not saved: keep it for the pull request text. Never ask.
+3. **One pull request.** Commit `<book>/data/answers.json` only, push, and open one pull request to
+   main. Its text lists the answers saved, and each pick not saved with the reason.
+4. **One ticket.** `python3 <plugin>/skills/pm-loop/scripts/carry_in_loop.py ticket --pr <link>` prints its
+   title and text. The text says "Run this ticket with <app.slug>-carry-in-loop", so AI Factory's
+   router picks that loop, and lists every question to carry in with its answer, who gave it and when. The loop
+   carries exactly that list. `create_issue` on `atlas.team_id` and `atlas.project_id`, status
+   `atlas.statuses.dev-todo`, Dev Category `atlas.options.dev_category.UI+BE` (the router takes only
+   UI or UI+BE today), with that title and text (Atlas wants TipTap: a paragraph per line, a bullet
+   list for the questions). Until the pull request merges, each run fails with "merge the answers
+   pull request first", and the router tries again later.
+5. **Tell the PM, in one line.** Merge the pull request now: AI Factory picks the ticket up by
+   itself. A ticket that runs 3 times before the merge, about 10 to 20 minutes, goes to Dev Blocked;
+   moving it back to Dev Todo after the merge runs it.
+
 ### `is-ready <TICKET>`
 1. `fetch_issue_details <TICKET>` for its Book id (a `slice.<id>`).
 2. `python3 <plugin>/skills/pm-loop/scripts/is_ready.py --work <work> --book <book> --slice <slice-id> [--check-blocking
@@ -133,7 +164,9 @@ sends back a one-way door whose decision page is not decided by a person.
    guesses yes.
 
 ### `add-feature "<request>"`
-1. The PM's words go into write-prd's Way 3 ("updating a book",
+1. Find the feature whose area the request is in, and add the request as its scope row. Add a feature
+   only for a new area of the app (write-prd K112).
+   The PM's words go into write-prd's Way 3 ("updating a book",
    `skills/write-prd/SKILL.md`): a change note, `build.py`, `check.py`.
 2. `python3 <plugin>/skills/pm-loop/scripts/add_feature.py check --book <book> --change-note chg.<date>.<slug>` refuses a
    ticket until the change note has no `unknown` row and `check.py` reports 0 blocking.
@@ -187,7 +220,7 @@ sends back a one-way door whose decision page is not decided by a person.
 | File | Where |
 |---|---|
 | `<book>/decisions/dec.<date>.<slug>.md` | by `sync_atlas.py decision`, called from `answer.py record`'s printed command (the carry-in run); `decided_by` is always the PM's real name; refused rather than written if it would be missing a key check.py's K05 treats as blocking |
-| the PM's own words | `<work>/pm/answers.md`, by `save_answer.py`; then `<work>/slices/<slice-id>/<TICKET>-answer.md`, by `answer.py record` |
+| the PM's own words | `<book>/data/answers.json`, by `save_answer.py`; then `<work>/slices/<slice-id>/<TICKET>-answer.md`, by `answer.py record` |
 | an Atlas comment, status move, cleared assignee and fixed Dev Category | by the agent, from `answer.py record`'s / `review_done`'s printed text -- this skill prints the call, it never calls Atlas itself (same rule as `sync_atlas.py`). Once every question on a ticket has its pick, a build ticket moves to Dev Todo with no assignee and Dev Category UI+BE. A question ticket (a "Question for the PM" section and no change list, `pm_question.ticket_kind`) has nothing left for a dev: it moves to Done, keeps the PM as assignee and Dev Category Product, but only once the book holds the answer (`carry_in.problems`). Until then `record` prints `not_in_book_yet` and the ticket stays. A build ticket a dev holds (Dev Category not Product, often one the dev moved with dev-loop `ask-pm`) keeps its owner and Dev Category. It goes back to In Dev when `--history` shows it was In Dev before, else Dev Todo. Every move is in `skills/dev-loop/ticket-statuses.md` |
 | the ticket file every later step reads | `read_ticket.py`'s own `--out` path (Stage 0); never Atlas, never the book |
 | `<work>/notes/skills-todo.md` | one line per run that stops (a missing question, a failed `is-ready` point, a ticket with no `review.md`), same shape every line skill uses (LINE.md rule 8) |
@@ -252,9 +285,11 @@ real ticket is fixed by hand).
 | `scripts/groups.py` | `session` -- the groups an app has, which group answers a question, and who may answer it |
 | `scripts/next_questions.py` | `session` -- the questions the PM can answer now (book and slice `questions.md`): returned, ready, held, waiting |
 | `scripts/question_card.py` | `session` -- one question as a card with lettered options |
-| `scripts/save_answer.py` | `session` -- saves one answer as an `answers.md` row and prints the next card |
+| `scripts/save_answer.py` | `session` -- saves one answer as a `<book>/data/answers.json` row and prints the next card |
 | `scripts/carry_in.py` | `session` -- starts one background batch, then checks each answer in it was carried in |
 | `agents/carry-in.md` | card for the background run that carries a batch of answers into the book |
+| `scripts/carry_in_loop.py` | carry-in-loop's two script steps: `start` picks up to 5 saved answers on main, `finish` checks them and writes the pull request text |
+| `loop/carry-in-loop.md`, `loop/loop.json`, `loop/carry.md` | carry-in-loop on AI Factory: its page, its definition, and its one agent step |
 | `scripts/test_answer_session.py` | 40 questions, old flow against the new one, with planted faults |
 | `scripts/is_ready.py` | `is-ready` -- the 9 ready points, by script where one exists |
 | `scripts/add_feature.py` | `add-feature` -- the book-first gate before a ticket is filed |

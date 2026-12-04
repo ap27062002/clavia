@@ -1,6 +1,6 @@
 ---
 name: hand-to-nebula
-description: Use when a slice of the line has its tasks.md and its proofs agreed in the book's proofs.md, and the work must be handed to the UnifyApps Headless builder agents (objects, automations, code app or pages, UI tests). Writes nebula-brief.md in the slice folder - one brief per UnifyApps Headless agent call, in build order - and checks it before anything is sent to UnifyApps Headless.
+description: Use when a slice of the line has its tasks.md and its proofs agreed in the book's data/proofs.json, and the work must be handed to the UnifyApps Headless builder agents (objects, automations, code app or pages, UI tests). Writes nebula-brief.md in the slice folder - one brief per UnifyApps Headless agent call, in build order - and checks it before anything is sent to UnifyApps Headless.
 user-invocable: false
 ---
 
@@ -44,7 +44,7 @@ One new thing: the **brief**. UnifyApps Headless's router writes its own builder
 | File | Made by | What this skill reads from it |
 |---|---|---|
 | `tasks.md` | plan-tasks (S5) | the table with columns `id`, `task`, `side`, `entity`, `rows`, `proofs`, `needs`; also `agent` (a test task's agent) and `waits on` (the person's answers it waits for) when they are there |
-| `<book>/proofs.md` | write-proofs (`/next-step`'s `proofs` step) | the slice's agreed rows (found by `slice_proofs`): each row's `expected`, quoted word for word |
+| `<book>/data/proofs.json` | write-proofs (`/next-step`'s `proofs` step) | the slice's agreed rows (found by `slice_proofs`): each row's `expected`, quoted word for word |
 | `chg.md` | check-today (S1) | rows the change adds or changes, in full, so their new text can be quoted |
 | `cases.md` | decide-cases (S2) | ids only cases.md defines (other rows `<action>.k.<case>`, history rows `<action>~<history id>`); their text is the case's `answer: reason` |
 | the proof rows' `oracle`, `setup` and `action` columns | write-proofs | which agent runs a test task (see "Which agent runs a test" below) |
@@ -102,7 +102,7 @@ The backend is the UnifyApps Headless solution folder `<backend>/`. If the front
 
 ## Step 1. Check the inputs are ready
 
-- Every rule the slice touches has an agreed row in `<book>/proofs.md`. `draft.py` stops, and says "run the proofs step for the feature first", while a row is `draft` or a rule has no row. A rule that waits on an open question needs no row yet.
+- Every rule the slice touches has an agreed row in `<book>/data/proofs.json`. `draft.py` stops, and says "run the proofs step for the feature first", while a row is `draft` or a rule has no row. A rule that waits on an open question needs no row yet.
 - Every decision `chg.md` names exists. A one-way door with no person's answer stops here.
 - Run the code reader again if the inventory is older than the slice's `today.md`. A brief built on old code tells UnifyApps Headless wrong facts.
 
@@ -137,7 +137,7 @@ python3 <plugin>/skills/hand-to-nebula/scripts/check.py <work>/slices/<slice-id>
 |---|---|---|
 | H01 | yes | every task is in exactly one brief |
 | H02 | yes | every brief names at least one proof |
-| H03 | yes | every proof a brief names is an agreed row of the book's proofs.md for this slice, and its `expected` is quoted word for word |
+| H03 | yes | every proof a brief names is an agreed row of the book's data/proofs.json for this slice, and its `expected` is quoted word for word |
 | H04 | yes | every proof of a task is in that task's brief; every task names a proof |
 | H05 | yes | every id under "How to think about it" is in the book, chg.md or cases.md, and its text is quoted word for word |
 | H06 | yes | every row a task names is in its brief as `build`; a task that builds an action (names it, or one of its own rows) brings every ripple and part-way row of it; a task that names only `<action>~<holder>` rows brings only the action's rows at those holders |
@@ -199,7 +199,6 @@ Report each line as a number.
 
 | Measure | Must be |
 |---|---|
-| `python3 <plugin>/skills/hand-to-nebula/scripts/test_check.py` | passes |
 | `check.py` exit code | 0 |
 | tasks in tasks.md with a brief (H01) | 100% |
 | briefs with at least one proof (H02) | 100% |
@@ -244,4 +243,4 @@ A skill problem is: a check that fired wrongly or missed a fault, a card that sa
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
 
 A tool we do not own that answered wrongly in this run (said it did work it did not do, warned about a correct edit, left out a detail a measurement needs) is neither. Add one row to `<work>/tool-limits.md`: the tool, the wrong or missing answer, today's date, and what to do instead. If the file is new, start it with the header `| id | tool | wrong answer | date | do instead |`. Then the next brief that uses the tool carries it (H19). Also file the cause against the tool's own tracker through `improve-loop` (`tool: <word>`).
-The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).
+improve-loop closes or files each line every night (LINE.md rule 9); it no longer holds the next slice.

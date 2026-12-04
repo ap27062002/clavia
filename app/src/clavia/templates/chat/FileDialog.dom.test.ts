@@ -9,6 +9,20 @@ import FileDialog from '@/clavia/templates/chat/FileDialog'
 
 vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { dismiss: vi.fn(), error: vi.fn() }) }))
 
+// LB-1776: the Add menus read the company's SharePoint connection; it is not connected by default,
+// as the chat composer's own Add-menu test fakes it (Composer.plus-menu.dom.test.ts). A test below
+// turns the connection on to exercise the row's wiring.
+const sp = vi.hoisted(() => ({ row: 'unavailable' as string, baseUrl: undefined as string | undefined }))
+vi.mock('@/clavia/chat/useSharePoint', () => ({
+  useSharePoint: () => ({ row: sp.row, baseUrl: sp.baseUrl, refetchToken: async () => '', connect: () => undefined }),
+}))
+// Microsoft's own picker is faked, as useSharePointSource.dom.test.ts fakes it: what is checked here
+// is that pressing the row opens it on the company's connection.
+vi.mock('@/clavia/chat/SharePointPicker', async () => {
+  const { createElement } = await import('react')
+  return { SharePointPicker: ({ baseUrl }: { baseUrl: string }) => createElement('div', { 'data-testid': 'sp-picker', 'data-base': baseUrl }) }
+})
+
 // LB-1678: the Repository picker is the composer's, faked to pick two documents; the copy and Continue's check are faked
 // too (repositoryFiles.test.ts holds their mapping)
 const repo = vi.hoisted(() => ({
@@ -40,6 +54,8 @@ beforeEach(() => {
   host = document.createElement('div')
   document.body.append(host)
   root = createRoot(host)
+  sp.row = 'unavailable'
+  sp.baseUrl = undefined
 })
 afterEach(() => {
   act(() => root.unmount())
@@ -161,10 +177,24 @@ describe('FileDialog Add From the Repository (LB-1678)', () => {
     expect(addFrom()).toBeUndefined()
   })
 
+  it('offers the SharePoint row once the company connection is there, and it opens the company picker', async () => {
+    sp.row = 'add'
+    sp.baseUrl = 'https://contoso.sharepoint.com'
+    openWith({ repository: true })
+    await act(async () => addFrom()!.click())
+    expect([...document.querySelectorAll('[role="menuitem"]')].map((b) => b.textContent?.trim())).toEqual(['Repository', 'SharePoint'])
+    await act(async () => item('SharePoint')!.click())
+    const picker = document.querySelector('[data-testid="sp-picker"]')
+    expect(picker).not.toBeNull()
+    expect(picker!.getAttribute('data-base')).toBe('https://contoso.sharepoint.com')
+  })
+
   it('offers the Repository alone, and lists what was picked with the Repository mark', async () => {
     openWith({ repository: true })
     await act(async () => addFrom()!.click())
-    expect([...document.querySelectorAll('[role="menuitem"]')].map((b) => b.textContent?.trim())).toEqual(['Repository'])
+    // LB-1776: with the connection unreadable the SharePoint row is greyed "SharePoint isn’t available",
+    // beside the Repository (legal-template.describe-name-and-use-files.r.a-source-being-read-is-greyed)
+    expect([...document.querySelectorAll('[role="menuitem"]')].map((b) => b.textContent?.trim())).toEqual(['Repository', 'SharePoint isn’t available'])
     await act(async () => item('Repository')!.click())
     await act(async () => document.querySelector<HTMLButtonElement>('[data-testid="repo-pick"]')!.click())
     await settle()

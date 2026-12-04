@@ -139,7 +139,7 @@ def main():
     # home pages first (part-*, conventions, screens, proofs), then journeys, then answers/changes/generated last,
     # so an id maps to the page that defines it, not to a change note or an answers page that cites it
     def rank(rel):
-        if rel.startswith(("prd/part-", "prd/conventions/", "prd/screens/")) or rel in ("prd/proofs.md", "prd/journeys.md"):
+        if rel.startswith(("prd/part-", "prd/conventions/", "prd/screens/")) or rel == "prd/journeys.md":
             return 0
         if rel.startswith("prd/decisions/"):
             return 1
@@ -259,25 +259,31 @@ def main():
         for sc in f["screens"]:
             s = screens.setdefault(sc, {"id": sc, "part": f["part"], "headings": set(), "controls": {}, "states": {}, "proto_files": set(), "fe_files": set(), "features": set()})
             s["features"].add(f["id"])
-    # proofs' Screen states + proofs per feature
-    proofs_text = pages.get("prd/proofs.md", ("", {}))[0]
-    for header, rows in tables(proofs_text):
-        if header[:3] == ["screen", "state", "rows"]:
-            for r in rows_as_dicts((header, rows)):
-                sc = r["screen"]
-                s = screens.setdefault(sc, {"id": sc, "part": None, "headings": set(), "controls": {}, "states": {}, "proto_files": set(), "fe_files": set(), "features": set()})
-                s["states"][r["state"]] = r["rows"]
-        if header[:2] == ["id", "proves"]:
-            for r in rows_as_dicts((header, rows)):
-                pid = r["id"]
-                proves = re.findall(r"[a-z0-9][a-z0-9.~-]+", r.get("proves", ""))
-                seen = set()
-                for pv in proves:
-                    act_id = pv.split(".r.")[0].split("~")[0].split(".k.")[0]
-                    feat_id = actions.get(act_id, {}).get("feature")
-                    if feat_id in features and feat_id not in seen:
-                        features[feat_id]["proofs"].append({"id": pid, "status": r.get("status"), "last_run": r.get("last run")})
-                        seen.add(feat_id)
+    # proofs' screen states + proofs per feature: the book's data (prd/data/states.json, proofs.json, since #1214)
+    def data_rows(name):
+        try:
+            return json.load(open(os.path.join(prd, "data", name), encoding="utf-8")).get("rows", [])
+        except Exception:
+            return []
+    for r in data_rows("states.json"):
+        sc = r.get("screen")
+        if not sc:
+            continue
+        s = screens.setdefault(sc, {"id": sc, "part": None, "headings": set(), "controls": {}, "states": {}, "proto_files": set(), "fe_files": set(), "features": set()})
+        rows_ = r.get("rows")
+        s["states"][r.get("state")] = ", ".join(rows_) if isinstance(rows_, list) else (rows_ or "")
+    for r in data_rows("proofs.json"):
+        pid = r.get("id")
+        proves = r.get("proves") or []
+        if isinstance(proves, str):
+            proves = re.findall(r"[a-z0-9][a-z0-9.~-]+", proves)
+        seen = set()
+        for pv in proves:
+            act_id = pv.split(".r.")[0].split("~")[0].split(".k.")[0]
+            feat_id = actions.get(act_id, {}).get("feature") or (r.get("feature") if r.get("feature") in features else None)
+            if feat_id in features and feat_id not in seen:
+                features[feat_id]["proofs"].append({"id": pid, "status": r.get("status"), "last_run": r.get("last_run", "not run")})
+                seen.add(feat_id)
 
     # screens no feature names: one synthetic feature per part, so the ui and access grids still cover them
     orphans = defaultdict(list)

@@ -3,13 +3,13 @@ id: legal-intake-settings.connect-gmail-mailbox
 kind: action
 thing: legal-intake-settings
 verb: domain
-title: Connect a Gmail mailbox so Clavia can hear asks there
-feature: feat.intake-channels.scope.four-channels
+title: Set up a Gmail plugin so Clavia hears its intake mailbox
+feature: feat.intake-channels.scope.plugin-setup
 who_may: [actor.legal-admin]
-started_from: [actor.legal-admin, screen.deployments.gmail-connect]
+started_from: [screen.settings.plugin-setup-gmail-finish, screen.settings.plugin-setup-mailbox-hide]
 started_by: []
 touches: []
-writes_fields: [legal-intake-settings.f.email-team-name]
+writes_fields: [legal-intake-settings.f.email-team-name, legal-plugin.f.status, legal-plugin.f.connection, legal-plugin.f.mailbox, legal-plugin.f.created-by, legal-plugin.f.set-up-at]
 writes_history: []
 edits_kinds: []
 reads: []
@@ -18,35 +18,38 @@ status: draft
 old_ids: []
 ---
 
-# Connect a Gmail mailbox so Clavia can hear asks there
+# Set up a Gmail plugin so Clavia hears its intake mailbox
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-intake-settings-connect-gmail-mailbox.md](../../answers/legal-intake-settings-connect-gmail-mailbox.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Not built yet (`ours: no-code-yet`). Legal's Gmail mailbox, connected once by a legal admin. Gmail is marked gated on kinds-legal-request-source.md, and the PM named it for Intake part 2.
+Not built yet (`ours: no-code-yet`). A legal admin sets up a Gmail plugin from Settings › Plugins: it
+connects one shared intake mailbox by Google sign-in, in two steps, and Clavia then picks up every
+request sent to it. There may be several Gmail plugins (dec.2026-12-02.several-plugins-of-one-kind).
+The Outlook plugin's setup is the same with a Microsoft sign-in
+(legal-intake-settings.connect-outlook-mailbox).
 
 ## 2. Rules
 
-#### legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connected · It listens only while a Gmail mailbox is connected, and says so where channels are connected
-**While** no Gmail mailbox is connected, **the system shall** let Gmail asks reach nobody, and the place where a legal admin connects channels shows Gmail as Not connected; whether that is the Channels tab the PM chose or the design's Deployments is q.legal-intake-settings-where-channels-are-connected.
+#### legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connected · It listens only where a Gmail plugin is Live
+**While** no Gmail plugin is Live on a mailbox, **the system shall** let mail to it reach nobody; on Plugins a stopped one reads Disconnected, and an unfinished setup leaves no row.
 
 ```rule
 id: legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connected
 ears: state
-uses: [legal-request.f.source]
+uses: [legal-plugin.f.status, legal-plugin.f.mailbox]
 cases: [outside, deleted-link]
 states: []
-status: conflict
-decision: none
-questions: [q.legal-intake-settings-where-channels-are-connected]
+level: main
+status: decided
+decision: dec.2026-12-02.plugins-under-connections
+questions: []
 examples: [legal-intake-settings.connect-gmail-mailbox.x.not-connected]
-proofs: []
 sources:
-  - pm:answers.md "SharePoint and DocuSign are the organization's connections and Outlook is each person's own"
-  - pm:answers.md "a Channels tab of its own in Settings, gated to a Legal Admin, leaving Connectors for the document tools"
-  - pm:request-2026-11-21-channel-deploy.md "The account menu: Settings, Deployments."
+  - pm:request-2026-12-02-settings-plugins.md "Live (green tick) or Disconnected (grey ring) — only these two states"
+  - pm:request-2026-12-02-settings-plugins.md "Yes, Plugins (Recommended)"
 ```
 
 #### legal-intake-settings.connect-gmail-mailbox.r.what-the-app-may-read · Connecting a Gmail mailbox gives the app only what the doorways need
@@ -68,27 +71,32 @@ sources:
   - pm:answers.md "a Channels tab of its own in Settings, gated to a Legal Admin, leaving Connectors for the document tools"
 ```
 
-#### legal-intake-settings.connect-gmail-mailbox.r.which-mailbox · One legal mailbox on Gmail is connected
-**When** Gmail is linked, **the system shall** read the single legal address named, and no person's inbox.
+#### legal-intake-settings.connect-gmail-mailbox.r.which-mailbox · Each Gmail plugin listens to one shared intake mailbox, never a person's own
+**When** a Gmail plugin is set up, **the system shall** read the one shared intake mailbox it signed in as, and no person's own inbox.
 
 ```rule
 id: legal-intake-settings.connect-gmail-mailbox.r.which-mailbox
 ears: event
-uses: [legal-request.f.where]
+uses: [legal-plugin.f.mailbox]
 cases: [outside]
 states: []
+level: main
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.several-plugins-of-one-kind
 questions: []
 examples: [legal-intake-settings.connect-gmail-mailbox.x.what-is-granted]
-proofs: []
 sources:
-  - pm:answers.md "Email is the same shape"
-  - pm:answers.md "one shared legal mailbox, connected once by a Legal Admin, separate from the personal Outlook row that Email with Outlook uses"
+  - pm:request-2026-12-02-settings-plugins.md "Email plugins connect one shared intake mailbox by OAuth in two steps; Clavia then picks up every request sent to it."
+  - pm:request-2026-12-02-settings-plugins.md "Use the shared inbox people send legal requests to, not your own account."
+  - pm:request-2026-12-02-settings-plugins.md "Yes, several instances (Recommended)"
 ```
 
+Before 2026-12-02 the book held a single legal mailbox for all of Intake
+(q.legal-request-channel-which-mailbox-listens). Now every Gmail plugin names its own, and a tenant
+may have several.
+
 #### legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox · Connecting Gmail signs in as the legal mailbox, puts Clavia on it, and calls it connected only once it listens
-**When** a legal admin finishes connecting Gmail, **the system shall** make the Gmail connection signed in as legal's mailbox, deploy Clavia to it, save the one deployment record that joins Clavia, the connection and the listener, and show Gmail as connected only once the listener reads as live. A second press while it runs starts nothing new.
+**When** Finish is pressed at the end of a Gmail setup, **the system shall** put Clavia on the picked mailbox, save the deployment record that joins Clavia, the connection and the listener, and show the plugin Live only once the listener reads as live. A second press while it runs starts nothing new.
 
 ```rule
 id: legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox
@@ -98,8 +106,8 @@ cases: [outside, part-done]
 states: []
 status: unknown
 decision: none
-questions: [q.legal-intake-settings-where-channels-are-connected, q.legal-intake-settings-how-a-channel-connection-is-made]
-remembers: the one deployment record for Gmail, until a legal admin disconnects Gmail
+questions: [q.legal-intake-settings-how-a-channel-connection-is-made]
+remembers: the plugin's deployment record, until the tenant is gone, as a plugin is never deleted and Re-authorize reuses it
 examples: [legal-intake-settings.connect-gmail-mailbox.x.lena-connects-gmail]
 proofs: []
 sources:
@@ -107,44 +115,41 @@ sources:
   - pm:request-2026-11-21-channel-deploy.md "The admin signs in as the legal mailbox, never as a lawyer's own account."
 ```
 
-#### legal-intake-settings.connect-gmail-mailbox.r.shows-listening-and-the-mailbox · A connected Gmail shows Listening and the address it listens to
-**While** Gmail is connected, **the system shall** show it as listening, with the address of the mailbox the connection signed in as, and nothing to paste.
+#### legal-intake-settings.connect-gmail-mailbox.r.shows-listening-and-the-mailbox · A live email plugin's page shows its intake mailbox
+**While** a Gmail or Outlook plugin is Live, **the system shall** show, under Intake inbox on its page, the mailbox it signed in as, as a chip, and nothing to paste.
 
 ```rule
 id: legal-intake-settings.connect-gmail-mailbox.r.shows-listening-and-the-mailbox
 ears: state
-uses: [legal-request.f.where]
+uses: [legal-plugin.f.mailbox]
 cases: [call-fails]
-states: []
-status: unknown
-decision: none
-questions: [q.legal-intake-settings-a-paused-or-failed-channel]
+states: [legal-plugin.s.live]
+level: edge
+status: decided
+decision: dec.2026-12-02.plugins-under-connections
+questions: []
 examples: [legal-intake-settings.connect-gmail-mailbox.x.lena-connects-gmail]
-proofs: []
 sources:
-  - pm:request-2026-11-21-channel-deploy.md "The app shows the channel as listening. The trigger checks the mailbox every 10 seconds, so there is no URL."
-  - pm:request-2026-11-21-channel-deploy.md "Intake inbox: Requests sent here are picked up by Clavia."
+  - pm:request-2026-12-02-settings-plugins.md "On the plugin page (live only) — an Intake inbox section:"
+  - pm:request-2026-12-02-settings-plugins.md "The connected mailbox as a chip."
 ```
 
-The design draws the inbox address as fixed words. The mailbox is the one the admin signed in as,
-so the address comes from the connection.
-
-#### legal-intake-settings.connect-gmail-mailbox.r.always-cc · Whether people are copied on every reply Clavia sends from the mailbox
-**When** Clavia replies from legal's mailbox, **the system shall** copy the people q.legal-intake-settings-gmail-always-cc settles, and nobody else.
+#### legal-intake-settings.connect-gmail-mailbox.r.always-cc · Always CC is set on the plugin's page
+**When** Clavia replies from a Gmail or Outlook plugin's mailbox to an ask sent to it, **the system shall** copy that plugin's Always CC as legal-plugin.set-always-cc.r.who-is-copied-and-on-what says, and nobody else.
 
 ```rule
 id: legal-intake-settings.connect-gmail-mailbox.r.always-cc
 ears: event
-uses: [legal-request.f.where]
+uses: [legal-plugin.f.always-cc]
 cases: [outside-must-not-hold]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-intake-settings-gmail-always-cc]
+level: edge
+status: decided
+decision: dec.2026-12-02.always-cc-takes-any-address-on-intake-replies
+questions: []
 examples: [legal-intake-settings.connect-gmail-mailbox.x.lena-connects-gmail]
-proofs: []
 sources:
-  - pm:request-2026-11-21-channel-deploy.md "Always CC: These people are copied on every reply Clavia sends to a requester."
+  - pm:request-2026-12-02-settings-plugins.md "Any address, intake only (Recommended)"
 ```
 
 #### legal-intake-settings.connect-gmail-mailbox.r.which-senders-are-heard · Whose mail the mailbox hears
@@ -165,23 +170,90 @@ sources:
   - pm:answers.md "Mail sent or copied to that address is an ask for legal"
 ```
 
-#### legal-intake-settings.connect-gmail-mailbox.r.one-deployment-per-mailbox · One deployment of Clavia per mailbox
-**If** legal's Gmail mailbox already has a deployment of Clavia (made from the app, on the platform, or by another legal admin or a retry at the same moment), **then the system shall** do what q.legal-intake-settings-one-deployment-per-channel settles, and never leave two listeners on one mailbox, which would answer every mail twice.
+#### legal-intake-settings.connect-gmail-mailbox.r.one-deployment-per-mailbox · A mailbox another live plugin uses may be picked again, and then Clavia answers twice
+**When** a legal admin picks, at Choose a connection, a mailbox another live plugin already listens to, **the system shall** allow it, and both plugins hear and answer every mail to it.
 
 ```rule
 id: legal-intake-settings.connect-gmail-mailbox.r.one-deployment-per-mailbox
-ears: unwanted
-uses: [legal-request.f.source]
+ears: event
+uses: [legal-plugin.f.connection, legal-plugin.f.mailbox]
 cases: [same-time]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-intake-settings-one-deployment-per-channel]
+level: edge
+status: decided
+decision: dec.2026-12-02.a-connection-may-serve-several-plugins
+questions: []
 examples: [legal-intake-settings.connect-gmail-mailbox.x.lena-connects-gmail]
-proofs: []
 sources:
-  - pm:answers.md "one shared legal mailbox, connected once by a Legal Admin"
+  - pm:request-2026-12-02-settings-plugins.md "Allow it"
+  - pm:request-2026-12-02-settings-plugins.md "any connection can be picked; two live plugins on one connection answer twice; it is the admin's call"
 ```
+
+The id keeps its old words.
+
+#### legal-intake-settings.connect-gmail-mailbox.r.the-two-steps · Gmail setup is two steps: choose a mailbox, then turn it on
+**When** a legal admin sets up Gmail, **the system shall** show the step Choose a connection, Pick the mailbox Clavia listens to, or add a new one., listing the tenant's mailboxes as a radio list with Continue and + Add a connection, or There is no Gmail connection on this tenant yet. with + Add a connection when there is none, then the step Turn it on, Clavia starts picking up requests sent to that inbox.; and **when** Finish is pressed, **the system shall** close setup, set the plugin Live, and show the toast Clavia is listening to {Mailbox}.
+
+```rule
+id: legal-intake-settings.connect-gmail-mailbox.r.the-two-steps
+ears: event
+uses: [legal-plugin.f.mailbox, legal-plugin.f.status]
+cases: [empty-input, outside]
+states: []
+level: main
+status: decided
+decision: dec.2026-12-02.plugin-setup-follows-the-doc
+questions: []
+examples: [legal-intake-settings.connect-gmail-mailbox.x.lena-connects-gmail]
+sources:
+  - pm:request-2026-12-02-settings-plugins.md "Pick the mailbox Clavia listens to, or add a new one."
+  - pm:request-2026-12-02-settings-plugins.md "There is no Gmail connection on this tenant yet."
+  - pm:request-2026-12-02-settings-plugins.md "Clavia starts picking up requests sent to that inbox."
+  - pm:request-2026-12-02-settings-plugins.md "Finish closes setup, sets the plugin Live, and shows a toast confirming Clavia is listening to the mailbox."
+```
+
+#### legal-intake-settings.connect-gmail-mailbox.r.the-mailbox-sign-in · + Add a connection signs in as the team's legal mailbox
+**When** a legal admin presses + Add a connection, **the system shall** open Sign in with Google for Gmail, or Sign in with Microsoft for Outlook, saying Sign in as your team's legal mailbox and Use the shared inbox people send legal requests to, not your own account., with an Email box that refuses an invalid address with Enter a valid email address; and once the sign-in succeeds, **the system shall** add the mailbox at the top of the list, pick it, and sum the step up as Using and the address.
+
+```rule
+id: legal-intake-settings.connect-gmail-mailbox.r.the-mailbox-sign-in
+ears: event
+uses: [legal-plugin.f.mailbox, legal-plugin.f.connection]
+cases: [empty-input, outside-value]
+states: []
+level: edge
+status: decided
+decision: dec.2026-12-02.plugin-setup-follows-the-doc
+questions: []
+examples: [legal-intake-settings.connect-gmail-mailbox.x.lena-connects-gmail]
+sources:
+  - pm:request-2026-12-02-settings-plugins.md "Sign in as your team's legal mailbox"
+  - pm:request-2026-12-02-settings-plugins.md "Use the shared inbox people send legal requests to, not your own account."
+  - pm:request-2026-12-02-settings-plugins.md "After sign-in the new mailbox is added to the top of the list and selected."
+```
+
+#### legal-intake-settings.connect-gmail-mailbox.r.hide-a-mailbox · The × on a mailbox hides it from the list, and a mailbox in use has none
+**When** a legal admin presses the × on a mailbox in the Choose a connection list, **the system shall** take it off that list only and delete no connection; and **while** a live plugin uses a mailbox, **the system shall** show no × on it.
+
+```rule
+id: legal-intake-settings.connect-gmail-mailbox.r.hide-a-mailbox
+ears: event
+uses: [legal-plugin.f.connection]
+cases: [deleted-link, scope]
+states: []
+level: edge
+status: decided
+decision: dec.2026-12-02.a-mailbox-x-only-hides-it
+questions: []
+examples: [legal-intake-settings.connect-gmail-mailbox.x.lena-hides-an-old-mailbox]
+sources:
+  - pm:request-2026-12-02-settings-plugins.md "Existing mailboxes as a radio list; each has an × to remove it from the list."
+  - pm:request-2026-12-02-settings-plugins.md "Hide it, not if in use (Recommended)"
+  - pm:request-2026-12-02-settings-plugins.md "removes it from that list only, the connection is not deleted; no × on a mailbox a live plugin uses"
+```
+
+Where a hidden mailbox is remembered, so it stays off the list, goes with
+q.legal-plugin-how-a-plugin-is-stored.
 
 #### legal-intake-settings.connect-gmail-mailbox.r.the-team-name-for-emails · A legal admin sets the team name emails sign off with, on the mailbox connection
 **When** a legal admin saves Team name for emails on the Gmail mailbox connection, **the system shall** store the same one value, legal-intake-settings.f.email-team-name, so Outlook and Gmail sign off alike, falling back to the company name plus Legal while it is empty.
@@ -207,17 +279,32 @@ sources:
 
 ```example
 id: legal-intake-settings.connect-gmail-mailbox.x.lena-connects-gmail
-rules: [legal-intake-settings.connect-gmail-mailbox.r.one-deployment-per-mailbox, legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox, legal-intake-settings.connect-gmail-mailbox.r.shows-listening-and-the-mailbox, legal-intake-settings.connect-gmail-mailbox.r.always-cc, legal-intake-settings.connect-gmail-mailbox.r.which-senders-are-heard]
+rules: [legal-intake-settings.connect-gmail-mailbox.r.one-deployment-per-mailbox, legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox, legal-intake-settings.connect-gmail-mailbox.r.shows-listening-and-the-mailbox, legal-intake-settings.connect-gmail-mailbox.r.always-cc, legal-intake-settings.connect-gmail-mailbox.r.which-senders-are-heard, legal-intake-settings.connect-gmail-mailbox.r.the-two-steps, legal-intake-settings.connect-gmail-mailbox.r.the-mailbox-sign-in]
 case: outside
 states: []
 given:
-  - Lena, a legal admin, can sign in as legal@ the company's shared legal mailbox
-  - Gmail is not connected
-when: Lena connects Gmail and signs in as the legal mailbox
+  - Lena is a legal admin; the tenant has no Gmail connection
+when: Lena adds Gmail, presses + Add a connection, types legal@ and then legal@lumen.com, signs in, presses Continue and Finish
 then:
-  - the Gmail connection is made, Clavia is deployed to it, and one deployment record joins them
-  - Gmail shows Listening and the address legal@, with nothing to paste
-  - read back: Priya mails legal@, and within 5 minutes her mail is heard and Clavia replies
+  - legal@ is refused with Enter a valid email address
+  - legal@lumen.com is added at the top of the list and picked, and the step sums up Using legal@lumen.com
+  - the toast Clavia is listening to legal@lumen.com shows
+  - read back: Gmail's page shows legal@lumen.com as a chip under Intake inbox, and a mail to it from anyone is heard
+proof: none
+```
+
+```example
+id: legal-intake-settings.connect-gmail-mailbox.x.lena-hides-an-old-mailbox
+rules: [legal-intake-settings.connect-gmail-mailbox.r.hide-a-mailbox]
+case: deleted-link
+states: []
+given:
+  - the tenant has the mailboxes old-legal@lumen.com and legal@lumen.com; a live Gmail plugin uses legal@lumen.com
+when: Lena adds Gmail 2 and presses × on old-legal@lumen.com
+then:
+  - old-legal@lumen.com leaves the list and its connection is not deleted
+  - legal@lumen.com shows no ×
+  - read back: the platform still holds the old-legal@lumen.com connection
 proof: none
 ```
 
@@ -227,12 +314,11 @@ rules: [legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connect
 case: deleted-link
 states: []
 given:
-  - nobody has connected a Gmail mailbox
-when: Priya asks legal through a Gmail mailbox
+  - no Gmail plugin is Live on legal@lumen.com
+when: Omar mails legal@lumen.com
 then:
-  - nothing is noticed and nothing comes back
-  - the place where channels are connected shows Gmail as Not connected
-  - read back: after an admin connects a Gmail mailbox, Priya's next ask is noticed; the old one is not
+  - Clavia hears nothing and does not reply
+  - read back: Plugins shows no Live Gmail
 proof: none
 ```
 
@@ -278,10 +364,10 @@ None: nobody is part way through anything when a channel is connected.
 | legal-intake-settings.connect-gmail-mailbox.k.changed-while-open | changed-while-open | n/a: Team name for emails is one value; the save that lands last is the one kept |
 | legal-intake-settings.connect-gmail-mailbox.k.copy | copy | n/a: a connection is never copied |
 | legal-intake-settings.connect-gmail-mailbox.k.outside | outside | legal-intake-settings.connect-gmail-mailbox.r.what-the-app-may-read |
-| legal-intake-settings.connect-gmail-mailbox.k.who-may | who-may | legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox |
-| legal-intake-settings.connect-gmail-mailbox.k.server-check | server-check | legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connected |
-| legal-intake-settings.connect-gmail-mailbox.k.time | time | n/a: a connection holds until an admin removes it on the platform |
-| legal-intake-settings.connect-gmail-mailbox.k.empty-input | empty-input | legal-intake-settings.connect-gmail-mailbox.r.which-senders-are-heard |
+| legal-intake-settings.connect-gmail-mailbox.k.who-may | who-may | legal-plugin.r.only-a-legal-admin |
+| legal-intake-settings.connect-gmail-mailbox.k.server-check | server-check | legal-plugin.r.only-a-legal-admin |
+| legal-intake-settings.connect-gmail-mailbox.k.time | time | n/a: a plugin holds until a legal admin disconnects it |
+| legal-intake-settings.connect-gmail-mailbox.k.empty-input | empty-input | legal-intake-settings.connect-gmail-mailbox.r.the-two-steps |
 | legal-intake-settings.connect-gmail-mailbox.k.deleted-link | deleted-link | legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connected |
 | legal-intake-settings.connect-gmail-mailbox.k.read-cap | read-cap | n/a: it reads nothing of the app |
 | legal-intake-settings.connect-gmail-mailbox.k.outside-value | outside-value | legal-intake-settings.connect-gmail-mailbox.r.what-the-app-may-read |
@@ -290,7 +376,7 @@ None: nobody is part way through anything when a channel is connected.
 | legal-intake-settings.connect-gmail-mailbox.k.call-fails | call-fails | legal-intake-settings.connect-gmail-mailbox.r.shows-listening-and-the-mailbox |
 
 ## 7. Screen text that must match
-None: Gmail's words (Connect, Intake inbox, Always CC, Disconnect) are drawn once on screen.deployments in screens/part-9-settings.md, from the design.
+None: not built yet, so no screen text is checked against code. The words the doc gives, drawn in screens/part-9-settings.md, are screen.settings.plugin-setup: Choose a connection; Pick the mailbox Clavia listens to, or add a new one.; Continue; + Add a connection; There is no Gmail connection on this tenant yet.; Sign in with Google; Sign in with Microsoft; Sign in as your team's legal mailbox; Enter a valid email address; Turn it on; Clavia starts picking up requests sent to that inbox.; Finish — screen.settings.plugin-page: Intake inbox — screen.settings.toast: Clavia is listening to {Mailbox}.
 
 ## 8. Open questions
 
@@ -304,7 +390,7 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-12-02-settings-plugins.md "Any address, intake only (Recommended)": any valid address, outside the company too, on Clavia's replies to asks in that mailbox only. Carried by dec.2026-12-02.always-cc-takes-any-address-on-intake-replies
 ```
 

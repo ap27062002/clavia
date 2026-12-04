@@ -14,7 +14,7 @@ writes_history: []
 edits_kinds: []
 reads: [legal-repository-document]
 ours: no-code-yet
-status: draft
+status: removed
 old_ids: [canvas.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see -> chat-thread.build-a-renewal-calendar.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see, canvas.r.the-calendar-shows-tiles-a-grid-and-the-clause-behind-every-date -> chat-turn.build-a-calendar.r.the-calendar-shows-tiles-a-grid-and-the-clause-behind-every-date, canvas.r.a-filter-asked-for-in-the-chat-drives-the-calendar -> chat-turn.build-a-calendar.r.a-filter-asked-for-in-the-chat-drives-the-calendar, canvas.r.a-calendar-leaves-as-a-feed-or-a-sheet-and-can-tell-the-owners -> chat-turn.build-a-calendar.r.a-calendar-leaves-as-a-feed-or-a-sheet-and-can-tell-the-owners, chat-turn.r.a-calendar-reply-leads-with-what-is-about-to-bite -> chat-thread.build-a-renewal-calendar.r.a-calendar-reply-leads-with-what-is-about-to-bite, canvas.x.a-calendar-is-built-over-the-repository -> chat-thread.build-a-renewal-calendar.x.a-calendar-is-built-over-the-repository, canvas.x.the-calendar-is-narrowed-from-the-chat -> chat-turn.build-a-calendar.x.the-calendar-is-narrowed-from-the-chat, chat-turn.x.a-calendar-reply-and-an-inbox-reply -> chat-thread.build-a-renewal-calendar.x.a-calendar-reply-and-an-inbox-reply]
 ---
 
@@ -44,8 +44,8 @@ ears: event
 uses: []
 cases: [who-may]
 states: []
-status: decided
-decision: dec.2026-11-01.teams-and-roles-decide-visibility
+status: removed
+decision: dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase
 questions: [q.chat-thread-build-a-renewal-calendar-a-bundle-of-files]
 examples: [chat-thread.build-a-renewal-calendar.x.a-calendar-is-built-over-the-repository]
 proofs: []
@@ -69,8 +69,8 @@ ears: event
 uses: []
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase
 questions: [q.chat-thread-build-a-renewal-calendar-a-contract-it-could-not-read, q.chat-thread-build-a-renewal-calendar-the-follow-ups]
 examples: [chat-thread.build-a-renewal-calendar.x.a-calendar-reply-and-an-inbox-reply]
 proofs: []
@@ -132,16 +132,16 @@ of this book holds its id.
 |---|---|---|
 | chat-thread.build-a-renewal-calendar.k.same-time | same-time | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.build-a-renewal-calendar.k.copy | copy | n/a: a run of the job is not a record, and a conversation is never copied |
-| chat-thread.build-a-renewal-calendar.k.outside | outside | q.chat-thread-build-a-renewal-calendar-email-to-owners |
+| chat-thread.build-a-renewal-calendar.k.outside | outside | n/a: settled by dec.2026-12-04.a-notice-is-pre-filled-from-the-notices-clause, which answered q.chat-thread-build-a-renewal-calendar-drafting-a-notice: To is pre-filled from the contract's own notices clause, with that clause shown beside the draft; with no clause found, or none Clavia can parse, To is blank and the draft says why |
 | chat-thread.build-a-renewal-calendar.k.who-may | who-may | chat-thread.build-a-renewal-calendar.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see |
-| chat-thread.build-a-renewal-calendar.k.time | time | chat-thread.build-a-renewal-calendar.r.a-calendar-reply-leads-with-what-is-about-to-bite |
+| chat-thread.build-a-renewal-calendar.k.time | time | n/a: settled by dec.2026-12-04.a-renewal-with-no-period-is-checked-by-hand, which answered q.chat-thread-build-a-renewal-calendar-a-renewal-with-no-period-stated: a contract that renews with no period stated is shown with Check it by hand and no worked-out dates, and nothing of it goes into the .ics feed |
 | chat-thread.build-a-renewal-calendar.k.empty-input | empty-input | q.chat-thread-build-a-renewal-calendar-no-dates |
 | chat-thread.build-a-renewal-calendar.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
 | chat-thread.build-a-renewal-calendar.k.read-cap | read-cap | q.chat-thread-build-a-renewal-calendar-how-many-contracts |
 | chat-thread.build-a-renewal-calendar.k.input-while-busy | input-while-busy | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.build-a-renewal-calendar.k.outside-value | outside-value | q.chat-thread-build-a-renewal-calendar-email-to-owners |
-| chat-thread.build-a-renewal-calendar.k.outside-must-not-hold | outside-must-not-hold | q.chat-thread-what-a-job-sends-out-must-not-hold |
-| chat-thread.build-a-renewal-calendar.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.build-a-renewal-calendar.k.outside-must-not-hold | outside-must-not-hold | n/a: settled by dec.2026-12-04.a-job-sends-out-the-words-it-drafted, which answered q.chat-thread-what-a-job-sends-out-must-not-hold: what this job hands to people outside the app is the words it drafted, as they stand, with no strip step before it goes |
+| chat-thread.build-a-renewal-calendar.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 ## 7. Screen text that must match
 None: the words a person sees before Send are the pill's prompt, which kinds-chat-job.md lists, and
@@ -158,8 +158,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "the app opens one draft per owner in the email surface, addressed to the owner the Repository names for each contract, and nothing goes until the person presses Send there": Apoorva Ankit, 2026-12-03, the recommended option. Carried by dec.2026-12-03.the-calendar-opens-one-deadline-draft-per-owner
 ```
 
 ```question
@@ -214,8 +214,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, and the recommended one, Apoorva Ankit on 2026-12-04 - pm:answers.md "the contract is shown with Check it by hand and no worked-out dates". Carried by dec.2026-12-04.a-renewal-with-no-period-is-checked-by-hand
 ```
 
 ```question
@@ -306,14 +306,14 @@ answer: none
 id: q.chat-thread-build-a-renewal-calendar-drafting-a-notice
 blocks: [chat-thread.build-a-renewal-calendar.k.outside, chat-turn.build-a-calendar.k.outside-value]
 ask: In the shared Chat prototype Draft non-renewal notice, or Draft extension notice for a contract with an option, drafts an email to the other side with the contract attached, saying by when it must reach them and to check the notices clause for the address. It refuses when the contract does not renew itself, has no option, or could not be read. A notice goes to a real person outside, so it waits for you. Who really sends an email is q.chat-thread-a-job-email-is-really-sent; this asks who the notice is addressed to. Who is it addressed to?
-options: [To is left for the person to fill from the notices clause | the other side's contact, as the shared Chat prototype does]
+options: [To is left for the person to fill from the notices clause | the other side's contact, as the shared Chat prototype does | Clavia reads the contract's notices clause and pre-fills To from it, showing the clause it used beside the draft so the person can check it]
 recommended: To is left for the person to fill from the notices clause
 default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the third option, which she gave herself and which was added to this question rather than bent into one of the two the book offered, Apoorva Ankit on 2026-12-04 - pm:answers.md "Clavia reads the contract's notices clause and pre-fills To from it, showing the clause it used beside the draft so the person can check it". Carried by dec.2026-12-04.a-notice-is-pre-filled-from-the-notices-clause
 ```
 
 ```question

@@ -14,6 +14,7 @@ import { useUserProfile } from '@/data/userProfile'
 import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { canvasWidthStyle } from '@/clavia/shared/splitDrag'
 import { caseChatPath, useAgentConversations, useRereadCaseLists, type RailConversation } from '@/data/chatCase'
 import { useChatRowMenu } from '@/clavia/history/chatRowActions'
 import { railHiddenFor, useRailStore } from '@/clavia/railStore'
@@ -235,7 +236,8 @@ export default function Shell() {
         className="main"
         data-artifact={artifact ? 'open' : 'closed'}
         data-expanded={String(!!artifact && expanded)}
-        style={artifactW ? ({ '--artifact-w': `${artifactW}px` } as React.CSSProperties) : undefined}
+        // a dragged width stays inside the same 50%-70% share when the window is resized afterwards (LB-2135)
+        style={artifactW ? ({ '--artifact-w': canvasWidthStyle(artifactW) } as React.CSSProperties) : undefined}
       >
         <section className="view">
           {/* the Repository's uploads outlive its page: a card closed while its files are

@@ -107,12 +107,14 @@ ears: event
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.canvas-what-a-reload-keeps, q.chat-turn-where-an-output-is-kept]
+status: decided
+decision: dec.2026-12-03.a-panel-keeps-every-decision-through-a-reload
+questions: []
 examples: [chat-turn.show-tracked-changes-on-a-document.x.the-review-state-reaches-the-pack]
 proofs: []
 sources:
+  - pm:answers.md "every decision the person made is saved: accept and reject state, applied proposals, a table's columns and filter, done ticks, so a reload shows the work as they left it"
+  - pm:answers.md "only people who may open the conversation may open its outputs; an output is kept as long as its conversation, and deleting the conversation erases every output and every version of it"
   - pm:request-2026-11-18-chat-prd.md "R-2.5 Artifacts reflect accept/reject state at build time."
 ```
 
@@ -129,14 +131,17 @@ ears: event
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.canvas-the-chat-editor-is-the-request-pages-editor, q.canvas-what-a-reload-keeps, q.chat-turn-where-an-output-is-kept, q.chat-turn-which-chat-shows-the-outputs]
+status: decided
+decision: dec.2026-12-03.a-panel-keeps-every-decision-through-a-reload
+questions: [q.chat-turn-which-chat-shows-the-outputs]
 examples: [chat-turn.show-tracked-changes-on-a-document.x.each-change-is-settled-on-its-own]
 proofs: []
 sources:
+  - pm:answers.md "every decision the person made is saved: accept and reject state, applied proposals, a table's columns and filter, done ticks, so a reload shows the work as they left it"
+  - pm:answers.md "only people who may open the conversation may open its outputs; an output is kept as long as its conversation, and deleting the conversation erases every output and every version of it"
   - pm:request-2026-11-18-chat-prd.md "R-1.3 Open the redline in the editor"
   - pm:request-2026-11-18-chat-prd.md "With Show changes on, a card per change shows the edit"
+  - pm:answers.md "one editor, the request page's way: it also opens a document sent in the chat, with editing and the playbook on for that document only"
 ```
 
 **Which editor is the main question for the PM**: q.canvas-the-chat-editor-is-the-request-pages-editor.
@@ -291,7 +296,7 @@ chat-thread.compare-two-versions~chat-turn.s.running).
 | chat-turn.show-tracked-changes-on-a-document.k.empty-input | empty-input | canvas.open-an-output-from-its-card.x.no-card-for-a-doc-that-was-never-made |
 | chat-turn.show-tracked-changes-on-a-document.k.deleted-link | deleted-link | q.chat-turn-mark-up-a-document-a-card-keeps-the-playbooks-words |
 | chat-turn.show-tracked-changes-on-a-document.k.read-cap | read-cap | n/a: it reads one playbook, the one the job hands it, and never a list. Which playbooks the redline job offers is chat-thread.redline-against-a-playbook.k.read-cap |
-| chat-turn.show-tracked-changes-on-a-document.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.show-tracked-changes-on-a-document.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 ## 7. Screen text that must match
 None: the words in the document are the person's and the changes the rules above make. The editor's own

@@ -17,7 +17,7 @@ Each line names where its words come from. The action's own page is [part-3-temp
 - **Where the code starts it:** `screen.template-delete-dialog.delete`.
 - **Its own rules:** 8 (8 decided).
 - **Linked things it reaches:** 14 rows. **People part way through:** 1 rows.
-- **At a glance:** canvas.l.template → keep; legal-request.l.templates → keep; legal-template-comment.l.template → cascade; legal-template-field.l.template → cascade; legal-template-suggestion.l.template → cascade; legal-template-version.l.template → cascade; legal-template.l.conversation → keep; canvas.l.template → keep; legal-request.l.templates → keep; legal-template-comment.l.template → cascade; legal-template-field.l.template → cascade; legal-template-suggestion.l.field → keep; legal-template-suggestion.l.template → cascade; legal-template-version.l.template → cascade; people in legal-template.s.open-in-word → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **At a glance:** canvas.l.template → keep; legal-request.l.templates → keep; legal-template-comment.l.template → cascade; legal-template-field.l.template → cascade; legal-template-suggestion.l.template → cascade; legal-template-version.l.template → cascade; legal-template.l.conversation → keep; canvas.l.template → keep; legal-request.l.templates → keep; legal-template-comment.l.template → cascade; legal-template-field.l.template → cascade; legal-template-suggestion.l.field → keep; legal-template-suggestion.l.template → cascade; legal-template-version.l.template → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -43,7 +43,7 @@ Activity goes with it.
 #### legal-template.delete.r.who-may · Only the owner or a Legal Admin deletes, in any status
 **The system shall** offer Delete in the row ⋯ and in Name ▾ of a template, in any status, only to its owner and Legal Admins, and accept a delete only from them.
 - Status: decided.
-- Uses the test [legal-template.c.may-manage](../part-3-templates/legal-template/00-about.md) (may manage this template): the person owns the template or is a Legal Admin. Then they may publish, archive, restore and delete it, restore an older version into the draft, change its status from the Status cell or Details, and accept or reject suggestions in Clavia, in any status the action allows. Editors and Commenters never may; in Word, whatever Word lets a person do to a tracked change counts (dec.2026-11-27.word-is-trusted-as-it-is). Who shares is not this test: the owner, a Legal Admin or an Editor shares from list Share (legal-template.share.r.who-may)
+- Uses the test [legal-template.c.may-manage](../part-3-templates/legal-template/00-about.md) (may manage this template): the person owns the template or is a Legal Admin. Then they may publish, archive, restore and delete it, restore an older version into the draft, change its status from the Status cell or Details, and accept or reject suggestions in Clavia, in any status the action allows. Editors and Commenters never may. Who shares is not this test: the owner, a Legal Admin or an Editor shares from list Share (legal-template.share.r.who-may)
 - Example legal-template.delete.x.nora-has-no-delete: Given Nora, a Legal Junior, neither owns "Vendor MSA" nor is a Legal Admin. When Nora opens its row ⋯ and Name ▾. Then neither offers Delete; a delete call Nora sends straight to the server is refused, and "Vendor MSA" stays in the list.
 - Example legal-template.delete.x.grace-deletes-and-undoes: Given Grace, a Legal Senior, owns the Draft "SoW (US)", with 3 fields and 1 open thread. When Grace deletes it in the dialog, then presses Undo 4 seconds into "SoW (US) deleted.". Then the row left the list at once, and comes back in its place, highlighted once; read back: Grace opens "SoW (US)"; its 3 fields, its thread and its Activity are as before.
 
@@ -61,7 +61,7 @@ Activity goes with it.
 **When** the "<name> deleted." message goes without Undo, **the system shall** remove the template for good with its published versions, its fields, its suggestions, its comment threads, its Activity and its Word file, keep its conversation in History with the people who had it at that moment, kept on the conversation as its readers (chat-thread.r.a-templates-conversation-is-read-by-its-templates-people, dec.2026-11-27.a-deleted-templates-chat-stays-with-its-people), leave documents drafted from it as they are, and end any Word session open on it.
 - Status: decided.
 - Example legal-template.delete.x.old-msa-gone-for-good: Given "Old MSA" is Archived with v1 to v3, 4 fields, 2 threads and a Word file; Priya's request LR-0388 holds a document drafted from v2; it was made in a chat now in History. When Roger deletes it and lets "Old MSA deleted." go. Then its versions, fields, threads, Activity and Word file are gone, and the chat stays in History; the document in LR-0388 is unchanged; read back: Grace reloads Templates on All Status and searches "Old MSA": nothing; a link to it reads "This template has been deleted."; LR-0388's document reads as before.
-- Example legal-template.delete.x.delete-while-matt-is-in-word: Given Matt Rivera, an Editor, has "DPA (EU)" open in Word in Reviewing. When Roger deletes it and the message goes. Then Matt's session ends, its changes not yet back are lost with the template, and the Word file is gone from the library folder; read back: Matt goes back to Clavia; the template page reads "This template has been deleted.".
+- Example legal-template.delete.x.delete-while-matt-has-it-open: Given Matt Rivera, an Editor, has "DPA (EU)" open on its template page in Clavia. When Roger deletes it and the message goes. Then Matt's next change is refused, and the template's stored .docx file goes with it; read back: Matt goes back to Clavia; the template page reads "This template has been deleted.".
 
 #### legal-template.delete.r.a-deleted-template-is-offered-nowhere · A deleted template is offered nowhere
 **When** a template is deleted, **the system shall** offer it no longer in Intake (the New Request form's "Our templates", the Slack and Teams forms, Submit with AI) nor in Use Template, and a form where it was picked shall say it is no longer available, by Intake's rule.
@@ -83,7 +83,7 @@ Activity goes with it.
 #### legal-template.delete.r.a-delete-that-stops-part-way · A delete that stops part way finishes on retry
 **If** a delete stops part way (the template is gone but a version, a suggestion, a thread or its Word file is not), **then the system shall** retry the rest by itself, keep the template off every list and read it as deleted meanwhile, and, when it still cannot finish, bring it back with a message that it could not be fully deleted, so Delete can be pressed again. It retries up to 3 times over 10 minutes; then the template comes back, and the person who deleted it is told by a message on the Templates list the next time they open it (a notice wherever they are waits for notifications, later).
 - Status: decided; answered: q.legal-template-delete-retries-and-who-is-told.
-- Example legal-template.delete.x.sharepoint-does-not-answer: Given Roger's delete of "Old MSA" removes the template, its versions and its threads, and SharePoint does not answer for its Word file. When Grace searches Templates for "Old MSA" a minute later. Then the list does not show it, and the Word file is removed on a later retry with nothing for anyone to do.
+- Example legal-template.delete.x.sharepoint-does-not-answer: Given Roger's delete of "Old MSA" removes the template, its versions and its threads, and the file store does not answer for its .docx file. When Grace searches Templates for "Old MSA" a minute later. Then the list does not show it, and the .docx file is removed on a later retry with nothing for anyone to do.
 
 ## 3. What happens to linked things
 
@@ -125,8 +125,7 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
 
 ## 4. People part way through
 
-- **Has the template open in Word on legal-template** (`legal-template.s.open-in-word`): **clear**. The Word session ends when the delete is final; its changes not yet back go with the template.
-  - Rule [legal-template.delete.r.what-a-delete-takes](../part-3-templates/legal-template/delete.md) · What a delete takes, and when it is final (its words are above).
+- **Has the template open in Word (removed) on legal-template** (`legal-template.s.open-in-word`): **n/a: nobody opens a template in Word since dec.2026-12-03.templates-have-no-open-in-word, so a delete ends no Word session**. Nothing: since 2026-12-03 no template is opened in Word.
 
 ## 5. Step kinds and triggers it reaches
 
@@ -141,13 +140,13 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **call-fails**: [legal-template.delete.x.sharepoint-does-not-answer](../part-3-templates/legal-template/delete.md). Given Roger's delete of "Old MSA" removes the template, its versions and its threads, and SharePoint does not answer for its Word file. When Grace searches Templates for "Old MSA" a minute later. Then the list does not show it, and the Word file is removed on a later retry with nothing for anyone to do.
+- **call-fails**: [legal-template.delete.x.sharepoint-does-not-answer](../part-3-templates/legal-template/delete.md). Given Roger's delete of "Old MSA" removes the template, its versions and its threads, and the file store does not answer for its .docx file. When Grace searches Templates for "Old MSA" a minute later. Then the list does not show it, and the .docx file is removed on a later retry with nothing for anyone to do.
 - **changed-while-open**: [legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends](../part-3-templates/legal-template/delete.md) · A gone template refuses what a page still showing it sends (decided).
 - **confirm-first**: [legal-template.delete.r.asks-first](../part-3-templates/legal-template/delete.md) · Delete asks first, naming the template (decided).
 - **copy**: n/a, a delete copies nothing; a clone made before it is a template of its own and stays (legal-template.clone).
 - **deleted-link**: [legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends](../part-3-templates/legal-template/delete.md) · A gone template refuses what a page still showing it sends (decided).
 - **empty-input**: n/a, Delete takes no input; it acts on the one template whose row or page it is in.
-- **outside**: n/a, the delete removes the template's Word file from the shared library folder and sends nothing else out of the app; that file is the template's own, not another system's record.
+- **outside**: n/a, the delete sends nothing out of the app; the .docx file it removes is the template's own, kept in Clavia.
 - **part-done**: [legal-template.delete.r.a-delete-that-stops-part-way](../part-3-templates/legal-template/delete.md) · A delete that stops part way finishes on retry (decided; answered: q.legal-template-delete-retries-and-who-is-told).
 - **same-time**: [legal-template.delete.x.two-people-delete-one-template](../part-3-templates/legal-template/delete.md). Given Grace and Roger both have the list open on "SoW (US)", which Grace owns. When both delete it, and Grace's message goes first. Then Grace's delete takes it; Roger's, when his message goes, is refused as deleted and changes nothing.
 - **server-check**: [legal-template.r.the-server-checks-every-action](../part-3-templates/legal-template/00-about.md) · The server checks every action (decided).

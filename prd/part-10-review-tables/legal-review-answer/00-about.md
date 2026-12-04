@@ -4,7 +4,7 @@ kind: thing
 title: Review table answer
 part: part-10-review-tables
 features: [feat.review-table-review, feat.review-table-reading, feat.review-table-screen]
-stored_as: "planned: one record per answer, one per row and column (q.legal-review-table-store)"
+stored_as: "planned: legal_review_answer, one record per answer, one per row and column (dec.2026-12-03.review-tables-are-stored-as-their-own-objects)"
 parent: none
 held_by: []
 runs: no

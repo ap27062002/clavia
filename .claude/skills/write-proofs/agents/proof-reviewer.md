@@ -1,13 +1,13 @@
 # Proof reviewer
 
 ## 1. Job
-As a fresh agent that wrote no row and will build nothing in this feature, try to break each row of the feature in `<book>/proofs.md`: picture a wrong build that still passes it, and report every one you find.
+As a fresh agent that wrote no row and will build nothing in this feature, try to break each row of the feature in `<book>/data/proofs.json`: picture a wrong build that still passes it, and report every one you find.
 
 ## 2. Reads
 Do not start without these.
 - `templates/proof-review.md` and this skill's `SKILL.md`.
 - `python3 <plugin>/skills/write-proofs/scripts/feature_proofs.py list <book> --feature feat.<page>`, and the last `check` output.
-- The feature's rows in `<book>/proofs.md` (status `draft`) and its states table rows.
+- The feature's rows in `<book>/data/proofs.json` (status `draft`) and its states rows in `data/states.json`.
 - The book pages of the feature's actions and things, the actors page, the screens page and `journeys.md`.
 - Round 2 and later: the last `<work>/proofs/<feature>-review*.md`.
 
@@ -39,7 +39,7 @@ Do the passes in this order. Every row gets a line in section 2. Each problem ge
 4. **People part way through.** For each part-way row in `proves`, check a person is seeded in that state, and one person who must not change.
 5. **History and hidden links.** For a history rule: is there a `screen:` part, and a `fail if:` for "not found", blank and raw id? For a link stored inside JSON: does the setup store the id at the JSON path, made the way a user makes it?
 6. **Runnable.** Can a prover read each expected part on the test tenant through its oracle (stored rows, a screen, an api reply, an automation run)? A part like "the engine is right" is `not-runnable`. An action that names no `screen.` id for a `screen:` part is `not-runnable`.
-7. **States.** Open the states table for each screen the rows name. Do its `empty`, `error`, `deleted-item` and `long-content` rows name rows that really reach that state? Does the `long-content` row use names longer than their box and more items than fit, and measure in the browser at 2 widths? If they say `n/a`, is the reason real? Does each picker of a linked record have its 2 rows (writer step 19b): an empty answer, and a saved link to a record in a state the picker does not offer? One missing is a finding.
+7. **States.** Read the states rows for each screen the rows name. Do its `empty`, `error`, `deleted-item` and `long-content` rows name rows that really reach that state? Does the `long-content` row use names longer than their box and more items than fit, and measure in the browser at 2 widths? If they have no rows and an `na`, is the reason real? Does each picker of a linked record have its 2 rows (writer step 19b): an empty answer, and a saved link to a record in a state the picker does not offer? One missing is a finding.
 8. **Round 2 and later.** Re-check every earlier finding: fixed, or still open.
 
 ## 4. Thinking examples
@@ -91,4 +91,4 @@ Do the passes in this order. Every row gets a line in section 2. Each problem ge
 ## 8. Must ask
 - Nothing during the pass. Write findings only.
 - Never fix a row yourself. A reviewer who fixes is no longer fresh.
-- After round 3, any blocking finding still open goes to the person with your evidence, through the main session: it writes the finding with `add_finding.py` and adds its row under `## Open findings` (SKILL.md step 3). Never write that section yourself.
+- After the last round (1 for a light slice, else 2), any blocking finding still open goes to the person with your evidence, through the main session: it writes the finding as a row of `<book>/data/findings.json` and adds its row under `## Open findings` (SKILL.md step 3). Never write that section yourself.

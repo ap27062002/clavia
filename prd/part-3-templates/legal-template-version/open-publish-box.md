@@ -100,8 +100,7 @@ sources:
   - pm:request-2026-11-26-templates.md "Publish with suggestions waiting: allowed, with a warning (10.1)."
 ```
 
-The count is of suggestions in Waiting on this template, every change Word tracked that is still waiting,
-whoever made it in Word, and everyone who can see the draft sees all of them (legal-template-suggestion.r.who-sees-the-marks). For exactly one waiting
+The count is of suggestions in Waiting on this template, whoever made them, and everyone who can see the draft sees all of them (legal-template-suggestion.r.who-sees-the-marks). For exactly one waiting
 suggestion this line does not show: the singular line of legal-template-version.open-publish-box.r.one-suggestion-waiting-words shows instead.
 
 #### legal-template-version.open-publish-box.r.a-restored-draft-is-published-with-publish · A Draft brought back from the archive is published with Publish
@@ -254,7 +253,7 @@ proof: none
 None: opening the box changes no link.
 
 ## 5. People part way through
-None: opening the box reads the template and moves nothing on it; a person in Word is met by the publish itself (legal-template-version.publish~legal-template.s.open-in-word).
+None: opening the box reads the template and moves nothing on it.
 
 ## 6. Other cases
 | id | case | rule, example or reason |

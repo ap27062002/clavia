@@ -7,7 +7,7 @@ Turn one slice's rows and its proof rows into `tasks.md`: first weigh the job an
 Do not start without these.
 - `<slice-dir>/cases.md` (decide-cases), `chg.md` (check-today), `limits.md` (decide-cases `find_limits.py`), `today.md` and `hard-parts.md` if they exist.
 - The decisions `chg.md` names, in `<book>/decisions/`.
-- The slice's proof rows in `<book>/proofs.md`: the agreed rows that prove an id the slice touches. `start.py` lists them above the tasks table. Read each row's oracle, setup, action and expected.
+- The slice's proof rows in `<book>/data/proofs.json`: the agreed rows that prove an id the slice touches. `start.py` lists them above the tasks table. Read each row's oracle, setup, action and expected.
 - The book pages of every touched action and thing. Their rules hold the code sources.
 - `<book>/part-0-front/features.md`: the depth of the feature the slice belongs to.
 - `<work>/inventory.json` (write-prd's code reader): the ids of the things, automations and screens.

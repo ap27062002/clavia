@@ -7,7 +7,7 @@ own header and overlays before it reads anything.
 
     python3 <plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir> [--before-build | --done]
 
-The slice's rows are the agreed rows of <book>/proofs.md that prove an id the slice touches
+The slice's rows are the agreed rows of <book>/data/proofs.json that prove an id the slice touches
 (prove's slice_proofs). A screen row is one whose `expected` cell has a `screen:` part. The book holds
 no URL: the test author turns each `screen.` id in the row's action into an address.
 
@@ -34,8 +34,7 @@ never skipped and never passed: its `seen` says why, and no address is needed. A
 (`skipped`, `n/a`) is refused. A blocked row makes the check exit 3, so the ticket goes to Dev Blocked
 with that reason and review (`check_review.py`) refuses the PR until the row runs.
 
-A message built from per-item outcomes is three rows on one rule (write-proofs), so each is a screen
-row here. The states every screen must answer are write-proofs' P25 on the proofs page.
+A message built from per-item outcomes is three rows on one rule, so each is a screen row here.
 
 A run sees only the state it happened to be in, so a read tied to the wrong workspace, or a guard that
 needs an id the first message does not have yet, passes and ships. So evidence.md also has this table:
@@ -90,7 +89,14 @@ def load(name, relative):
 
 
 prove = load("prove_common", "prove/scripts/common.py")
-proofs = load("write_proofs_common", "write-proofs/scripts/common.py")
+PART = re.compile(r";\s*(?=(?:screen|stored|api|run|fail if):)")
+
+
+def parts(expected):
+    """An expected cell, unquoted and split into its tagged parts ("screen: ...", "stored: ...")."""
+    v = (expected or "").strip()
+    v = v[1:-1] if len(v) >= 2 and v[0] == v[-1] == '"' else v
+    return [p.strip() for p in PART.split(v) if p.strip()]
 
 
 def cell(row, name):
@@ -114,8 +120,8 @@ def place_of(address, page=""):
 
 def needs_call(row):
     """A row whose book expected part reads or writes stored data: a `stored:` part or a stored oracle."""
-    parts = proofs.parts(proofs.unquoted(row.get("expected")))
-    return any(p.startswith("stored:") for p in parts) or "stored" in (row.get("oracle") or "").lower()
+    parts_ = parts(row.get("expected"))
+    return any(p.startswith("stored:") for p in parts_) or "stored" in (row.get("oracle") or "").lower()
 
 
 def call_fault(pid, run, row):
@@ -150,8 +156,8 @@ def squeeze(text):
 
 def screen_texts(row):
     """The text of each `screen:` part of a book row's expected cell."""
-    parts = proofs.parts(proofs.unquoted(row.get("expected")))
-    return [squeeze(p.split(":", 1)[1]) for p in parts if p.startswith("screen:")]
+    parts_ = parts(row.get("expected"))
+    return [squeeze(p.split(":", 1)[1]) for p in parts_ if p.startswith("screen:")]
 
 
 def row_faults(found):

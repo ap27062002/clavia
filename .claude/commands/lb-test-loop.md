@@ -5,7 +5,7 @@ argument-hint: "<LB-n | feat.<page> | <id prefix>,... | proof.<id>,... | slice d
 
 # lb-test-loop: prove it on the tenant, then keep it proved
 
-Each agreed row of `prd/proofs.md` is one expected result, written before the build by an agent that did not
+Each agreed row of `prd/data/proofs.json` is one expected result, written before the build by an agent that did not
 build it. Never invent a scenario. Run those rows where people use the app, by hand first. Only then turn the
 screen rows into Test Studio cases, so the nightly run (`lead-loop`, `all_rows.py`) checks them every night.
 

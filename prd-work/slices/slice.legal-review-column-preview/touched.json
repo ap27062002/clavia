@@ -1,0 +1,312 @@
+{
+ "slice": "slice.legal-review-column-preview",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-04T00:15:02Z",
+ "seeds": [
+  "legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order",
+  "legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole",
+  "legal-review-column.preview.r.preview-on-5-from-the-dialog",
+  "legal-review-column.preview.r.preview-only-from-add-column-and-add-columns",
+  "legal-review-column.preview.r.other-rows-show-not-run-yet",
+  "legal-review-column.preview.r.while-in-preview"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order",
+    "named by legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole",
+    "named by legal-review-column.preview.r.preview-on-5-from-the-dialog",
+    "named by legal-review-column.preview.r.preview-only-from-add-column-and-add-columns",
+    "named by legal-review-column.preview.r.other-rows-show-not-run-yet",
+    "named by legal-review-column.preview.r.while-in-preview"
+   ]
+  },
+  {
+   "id": "legal-review-column",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "thing of legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order",
+    "thing of legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole",
+    "thing of legal-review-column.preview.r.preview-on-5-from-the-dialog",
+    "thing of legal-review-column.preview.r.preview-only-from-add-column-and-add-columns",
+    "thing of legal-review-column.preview.r.other-rows-show-not-run-yet",
+    "thing of legal-review-column.preview.r.while-in-preview"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-first-columns-from-the-card",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/add-first-columns-from-the-card.md",
+   "why": [
+    "named by legal-review-column.preview.r.preview-only-from-add-column-and-add-columns"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-first-columns-from-the-request",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/add-first-columns-from-the-request.md",
+   "why": [
+    "named by legal-review-column.preview.r.preview-only-from-add-column-and-add-columns"
+   ]
+  },
+  {
+   "id": "legal-review-column.add-from-chat",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/add-from-chat.md",
+   "why": [
+    "named by legal-review-column.preview.r.preview-only-from-add-column-and-add-columns"
+   ]
+  },
+  {
+   "id": "legal-review-column.discard-preview",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/discard-preview.md",
+   "why": [
+    "named by legal-review-column.preview.r.while-in-preview"
+   ]
+  },
+  {
+   "id": "legal-review-column.f.position",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "named by legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order"
+   ]
+  },
+  {
+   "id": "legal-review-column.f.preview",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "named by legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order",
+    "named by legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole",
+    "named by legal-review-column.preview.r.preview-on-5-from-the-dialog",
+    "named by legal-review-column.preview.r.other-rows-show-not-run-yet",
+    "named by legal-review-column.preview.r.while-in-preview"
+   ]
+  },
+  {
+   "id": "legal-review-column.offer-from-a-question",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/offer-from-a-question.md",
+   "why": [
+    "named by legal-review-column.preview.r.preview-only-from-add-column-and-add-columns"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "action of legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order",
+    "action of legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole",
+    "action of legal-review-column.preview.r.preview-on-5-from-the-dialog",
+    "action of legal-review-column.preview.r.preview-only-from-add-column-and-add-columns",
+    "action of legal-review-column.preview.r.other-rows-show-not-run-yet",
+    "action of legal-review-column.preview.r.while-in-preview"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.k.fewer-than-5-rows",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "names legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.k.lands-where",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "names legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.r.other-rows-show-not-run-yet",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.r.preview-on-5-from-the-dialog",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.r.preview-only-from-add-column-and-add-columns",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.r.while-in-preview",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.t.in-preview-box",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "names legal-review-column.preview.r.while-in-preview"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.t.n-columns-previewed",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "named by legal-review-column.preview.r.preview-on-5-from-the-dialog",
+    "names legal-review-column.preview.r.preview-on-5-from-the-dialog"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.t.not-run-yet",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "names legal-review-column.preview.r.other-rows-show-not-run-yet"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.t.previewed",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "named by legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order",
+    "names legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.t.reading-the-first-5",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "names legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.x.a-table-of-3",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "named by legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.x.grace-previews-cap-amount",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "named by legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order",
+    "named by legal-review-column.preview.r.other-rows-show-not-run-yet"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.x.the-chat-never-previews",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "named by legal-review-column.preview.r.preview-only-from-add-column-and-add-columns"
+   ]
+  },
+  {
+   "id": "legal-review-column.preview.x.three-columns-on-5",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-column/preview.md",
+   "why": [
+    "named by legal-review-column.preview.r.preview-on-5-from-the-dialog",
+    "named by legal-review-column.preview.r.while-in-preview"
+   ]
+  },
+  {
+   "id": "legal-review-column.run-preview",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-column/run-preview.md",
+   "why": [
+    "named by legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole",
+    "named by legal-review-column.preview.r.while-in-preview"
+   ]
+  },
+  {
+   "id": "legal-review-column.s.preview",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "named by legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order",
+    "named by legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole",
+    "named by legal-review-column.preview.r.preview-on-5-from-the-dialog",
+    "named by legal-review-column.preview.r.other-rows-show-not-run-yet",
+    "named by legal-review-column.preview.r.while-in-preview"
+   ]
+  },
+  {
+   "id": "legal-review-reading.s.running",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-reading/00-about.md",
+   "why": [
+    "named by legal-review-column.preview.r.while-in-preview"
+   ]
+  },
+  {
+   "id": "legal-review-reading.start",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-reading/start.md",
+   "why": [
+    "named by legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order",
+    "named by legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole",
+    "named by legal-review-column.preview.r.preview-on-5-from-the-dialog"
+   ]
+  },
+  {
+   "id": "legal-review-table.r.preview-reads-the-first-5-in-the-current-order",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order"
+   ]
+  },
+  {
+   "id": "legal-review-view.f.sort",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-view/00-about.md",
+   "why": [
+    "named by legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

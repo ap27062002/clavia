@@ -1,14 +1,14 @@
 ---
 id: feat.chat-canvas
 kind: feature
-title: The canvas beside the conversation
+title: Canvas
 part: part-1-chat
 depth: full
 status: draft
 actors: [actor.lawyer]
 ---
 
-# The canvas beside the conversation
+# Canvas
 
 ## 1. Job
 When Clavia is working on something for me, I want to watch the thing itself change beside the conversation rather than read about it, so I can see what my last message did without leaving the chat.
