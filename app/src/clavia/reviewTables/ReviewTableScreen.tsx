@@ -55,6 +55,7 @@ import {
   COLUMN_LIMIT,
   columnNameRefusal,
   columnRefusal,
+  discardPreviewColumn,
   discardPreviewColumns,
   editColumn,
   fileKindOf,
@@ -156,6 +157,12 @@ const MAX_DOCUMENTS = 10_000
 /** How long the toolbar box reads "Previewing N columns…" after a preview starts, so the reading
  *  state is shown before it ends (legal-review-column.preview.r.while-in-preview). */
 const PREVIEW_READING_MS = 900
+
+/** What the toolbar's Discard says (legal-review-column.discard-preview.t.discarded). */
+const DISCARDED_PREVIEW_WORDS = 'Discarded the preview'
+
+/** What one discarded preview column says (legal-review-column.discard-preview.t.removed-the-preview). */
+const removedPreviewWords = (name: string) => `Removed the preview of ${name}`
 
 /** The first sentence of every past-100 message (legal-review-column.add-several.t.some-left-out). */
 const COLUMN_LIMIT_LEAD = 'A table can have up to 100 columns.'
@@ -503,8 +510,15 @@ export default function ReviewTableScreen() {
     const gone = await discardPreviewColumns(table.id)
     if (gone) {
       setPreviewReading(false)
-      say('Discarded the preview')
+      say(DISCARDED_PREVIEW_WORDS)
     }
+  }
+  /** One preview column discarded, from the card's × or the column menu's Delete column: it and its
+   *  answers go with no Undo, the other preview columns stay
+   *  (legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu). */
+  const doDiscardPreviewColumn = async (column: ReviewTableColumn) => {
+    const gone = await discardPreviewColumn(table.id, column.id)
+    if (gone) say(removedPreviewWords(column.name))
   }
   const doRunAllPreview = async () => {
     const ran = await runPreviewColumns(table.id)
@@ -664,10 +678,19 @@ export default function ReviewTableScreen() {
       setSelected(new Set())
     }
   }
+  /** Delete column: a preview column goes with no Undo through the discard; any other column keeps
+   *  removeColumn and its 10-second Undo
+   *  (legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu,
+   *  legal-review-column.remove.r.goes-at-once-with-undo). */
   const doRemoveColumn = async (columnId: string) => {
     const column = data.columns.find((c) => c.id === columnId)
+    if (!column) return
+    if (column.preview) {
+      await doDiscardPreviewColumn(column)
+      return
+    }
     const removed = await removeColumn(table.id, columnId)
-    if (removed) say(`${column?.name ?? 'The column'} removed.`, removed)
+    if (removed) say(`${column.name} removed.`, removed)
   }
   /** Saving the field a double-click opened in the cell (legal-review-answer.edit.r.double-click-edits-in-place). */
   const saveInCell = (rowId: string, columnId: string) => {
@@ -1165,8 +1188,10 @@ export default function ReviewTableScreen() {
           column={columnCard === 'new' ? null : columnCard}
           columns={data.columns}
           rowIds={rows.map((r) => r.id)}
+          previewBusy={previewReading}
           onClose={() => setColumnCard(null)}
           onSaved={(what) => { setColumnCard(null); say(what) }}
+          onDiscardPreview={(column) => { setColumnCard(null); void doDiscardPreviewColumn(column) }}
           onPreviewed={(column) => {
             // the card stays open with its own reading line, as the prototype's does, and the table
             // moves to the new column
@@ -1252,7 +1277,12 @@ export default function ReviewTableScreen() {
     items.push({ label: 'Filter by this column', icon: 'filterCol', more: true, run: () => toast.info('Filtering comes with LB-1989.') })
     items.push({ rule: true })
     items.push({ label: 'Hide column', icon: 'hideCol', run: () => setHidden((h) => [...h, columnId]) })
-    if (mayChange) items.push({ label: 'Delete column', icon: 'trash', danger: true, run: () => void doRemoveColumn(columnId) })
+    // a preview column's Delete column is off while its 5 rows are still being read, as the toolbar's
+    // Discard is (legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu)
+    if (mayChange) {
+      const busy = !!column.preview && previewReading
+      items.push({ label: 'Delete column', icon: 'trash', danger: true, disabled: busy, run: () => void doRemoveColumn(columnId) })
+    }
     return items
   }
 }
@@ -1502,9 +1532,11 @@ function ColumnCard({
   column,
   columns,
   rowIds,
+  previewBusy,
   onClose,
   onSaved,
   onPreviewed,
+  onDiscardPreview,
 }: {
   tableId: string
   column: ReviewTableColumn | null
@@ -1513,10 +1545,15 @@ function ColumnCard({
   /** The rows in the order the person sees them; a preview reads the first PREVIEW_SIZE of them
    *  (legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order). */
   rowIds: string[]
+  /** A preview's 5 rows are still being read, so the card's × is off
+   *  (legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu). */
+  previewBusy: boolean
   onClose: () => void
   onSaved: (what: string) => void
   /** A preview column was added: the screen reads it and shows the toolbar's box. */
   onPreviewed: (column: ReviewTableColumn) => void
+  /** × on a preview column takes it and its answers out, with no ask and no Undo. */
+  onDiscardPreview: (column: ReviewTableColumn) => void
 }) {
   const [name, setName] = useState(column?.name ?? '')
   const [question, setQuestion] = useState(() => (column ? promptText(column.question, columns) : ''))
@@ -1530,6 +1567,9 @@ function ColumnCard({
   // (legal-review-column.preview.t.reading-the-first-5)
   const [previewing, setPreviewing] = useState(false)
   const [previewed, setPreviewed] = useState('')
+  // the column this card previewed, so its × takes that preview column and its answers out
+  // (legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu)
+  const [previewedColumn, setPreviewedColumn] = useState<ReviewTableColumn | null>(null)
   const readTimer = useRef<number | null>(null)
   useEffect(() => () => { if (readTimer.current) window.clearTimeout(readTimer.current) }, [])
   const canSave = !!question.trim()
@@ -1596,6 +1636,7 @@ function ColumnCard({
     }
     const added = await addColumn(tableId, columnName(), question.trim(), type, { preview: true, rowIds })
     if (!added) return
+    setPreviewedColumn(added)
     setPreviewing(true)
     setPreviewed('')
     if (readTimer.current) window.clearTimeout(readTimer.current)
@@ -1606,11 +1647,24 @@ function ColumnCard({
     onPreviewed(added)
   }
 
+  const cardPreviewColumn = previewedColumn ?? (column?.preview ? column : null)
+  /** × on the card: a preview column goes with its answers, with no ask and no Undo; any other column's
+   *  × only closes the card
+   *  (legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu). Off while that
+   *  column's 5 rows are still being read, as the toolbar's Discard is. */
+  const closeCard = () => {
+    if (cardPreviewColumn && !(previewing || previewBusy)) {
+      onDiscardPreview(cardPreviewColumn)
+      return
+    }
+    onClose()
+  }
+
   return (
     <aside ref={card} className="ced cf2" role="dialog" aria-label={column ? 'Edit column' : 'Add column'}>
       <div className="cf2-h">
         <b>{column ? 'Edit column' : 'Add column'}</b>
-        <button type="button" className="cf2-x" aria-label="Close" onClick={onClose}>{P(IC.x)}</button>
+        <button type="button" className="cf2-x" aria-label="Close" disabled={!!cardPreviewColumn && (previewing || previewBusy)} onClick={closeCard}>{P(IC.x)}</button>
       </div>
       <label className="cf2-l">Column name</label>
       <input

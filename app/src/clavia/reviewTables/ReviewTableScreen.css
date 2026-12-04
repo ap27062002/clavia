@@ -394,6 +394,8 @@
 .rv-page .ced.cf2 .cf2-x { width: 24px; height: 24px; margin-right: -4px; border-radius: 7px; display: grid; place-items: center; color: var(--ink-3); }
 .rv-page .ced.cf2 .cf2-x:hover { background: var(--cv-hover); color: var(--ink); }
 .rv-page .ced.cf2 .cf2-x svg { width: 14px; height: 14px; }
+.rv-page .ced.cf2 .cf2-x:disabled { color: var(--ink-ph); cursor: default; }
+.rv-page .ced.cf2 .cf2-x:disabled:hover { background: none; color: var(--ink-ph); }
 .rv-page .ced.cf2 .cf2-l { display: block; margin: 10px 0 5px; font-size: 12px; color: var(--ink-2); }
 .rv-page .ced.cf2 .cf2-in, .rv-page .ced.cf2 .cf2-fmt {
   display: flex; align-items: center; gap: 9px; width: 100%; box-sizing: border-box;

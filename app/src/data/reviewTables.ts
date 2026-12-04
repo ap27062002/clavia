@@ -1013,19 +1013,54 @@ export async function runPreviewColumns(tableId: string): Promise<number> {
 }
 
 /**
+ * A column that is going turns a mention of it in every other column's prompt into the words of its
+ * name, as plain text (legal-review-column.discard-preview~legal-review-column.l.mentions, which answers
+ * `clear` and leaves it as legal-review-column.remove.r.a-mention-becomes-plain-text does).
+ */
+function mentionsBecomePlainText(columns: ReviewTableColumn[], columnId: string, name: string): void {
+  for (const c of columns) {
+    if (c.id === columnId) continue
+    c.question = c.question.replace(new RegExp(`@${columnId}(?![A-Za-z0-9])`, 'g'), name)
+  }
+}
+
+/**
  * Discard, the toolbar preview box's own control: every preview column of the table goes with its
  * answers, with no ask first and no Undo
  * (legal-review-column.discard-preview.r.discard-removes-every-preview-column).
  */
 export async function discardPreviewColumns(tableId: string): Promise<number> {
   return held(() => {
-    const gone = store.columns.filter((c) => c.tableId === tableId && c.preview).map((c) => c.id)
-    if (!gone.length) return 0
+    const columns = store.columns.filter((c) => c.tableId === tableId)
+    const going = columns.filter((c) => c.preview)
+    if (!going.length) return 0
+    for (const c of going) mentionsBecomePlainText(columns, c.id, c.name)
+    const gone = going.map((c) => c.id)
     store.columns = store.columns.filter((c) => !gone.includes(c.id))
     store.answers = store.answers.filter((a) => !gone.includes(a.columnId))
     store.comments = store.comments.filter((c) => !gone.includes(c.columnId))
     touch(tableId, 'discarded a preview')
     return gone.length
+  })
+}
+
+/**
+ * Discard one preview column, from its card's × or its menu's Delete column: that column goes with its
+ * answers and comments, with no ask first and no Undo, and every other preview column stays as it is
+ * (legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu). Returns whether it
+ * went: a column that is no longer a preview is refused, and goes with removeColumn instead.
+ */
+export async function discardPreviewColumn(tableId: string, columnId: string): Promise<boolean> {
+  return held(() => {
+    const columns = store.columns.filter((c) => c.tableId === tableId)
+    const column = columns.find((c) => c.id === columnId)
+    if (!column?.preview) return false
+    mentionsBecomePlainText(columns, columnId, column.name)
+    store.columns = store.columns.filter((c) => c.id !== columnId)
+    store.answers = store.answers.filter((a) => a.columnId !== columnId)
+    store.comments = store.comments.filter((c) => c.columnId !== columnId)
+    touch(tableId, 'discarded a preview')
+    return true
   })
 }
 
