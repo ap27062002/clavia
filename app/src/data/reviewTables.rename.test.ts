@@ -1,21 +1,70 @@
+// Renaming a table (LB-1955): the store keeps the later save when two people rename at once and
+// shows it to the other live, and a name is kept to 100 characters with an empty name keeping the
+// old one (legal-review-table.rename.r.two-saves-at-once-the-later-wins,
+// legal-review-table.r.table-name-100-characters-empty-name).
 // A column renamed to a name the table has, or to nothing, keeps its old name
 // (legal-review-column.rename.r.a-taken-or-empty-name), and a rename renames every mention
 // (legal-review-column.rename.r.renaming-renames-the-mention).
+import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   addColumn,
   columnNameKey,
   editColumn,
+  getReviewTable,
   listColumns,
   promptStored,
   promptText,
+  renameReviewTable,
   resetReviewTables,
   setReviewTablesLatency,
+  watchReviewTables,
 } from './reviewTables'
 
 beforeEach(() => {
   resetReviewTables()
   setReviewTablesLatency(0)
+})
+
+describe('renaming a table (LB-1955)', () => {
+  it('keeps the later save when two people rename at once, and shows it to the other live', async () => {
+    const seen: string[] = []
+    const off = watchReviewTables(() => {
+      void getReviewTable('rt-supplier').then((t) => {
+        if (t) seen.push(t.name)
+      })
+    })
+
+    // Grace renames it, then Matt, a moment later, renames it again: no refusal.
+    await expect(renameReviewTable('rt-supplier', 'Renewals 2026')).resolves.toBeTruthy()
+    await expect(renameReviewTable('rt-supplier', 'Supplier renewals Q1')).resolves.toBeTruthy()
+    off()
+
+    // the later name stands for both
+    expect((await getReviewTable('rt-supplier'))?.name).toBe('Supplier renewals Q1')
+    // the store told the open screen on every change, so the other person sees it live
+    expect(seen).toContain('Renewals 2026')
+    expect(seen).toContain('Supplier renewals Q1')
+  })
+
+  it('keeps a name to at most 100 characters', async () => {
+    const long = 'x'.repeat(140)
+    const t = await renameReviewTable('rt-supplier', long)
+    expect(t?.name).toHaveLength(100)
+    expect((await getReviewTable('rt-supplier'))?.name).toHaveLength(100)
+  })
+
+  it('keeps the old name in place of an empty one', async () => {
+    const before = (await getReviewTable('rt-supplier'))?.name
+    await expect(renameReviewTable('rt-supplier', '   ')).resolves.toBe(null)
+    expect((await getReviewTable('rt-supplier'))?.name).toBe(before)
+  })
+
+  it("cites the book's current rule id for the rename, not the old one", () => {
+    const src = readFileSync(new URL('./reviewTables.ts', import.meta.url), 'utf8')
+    expect(src).toContain('legal-review-table.r.table-name-100-characters-empty-name')
+    expect(src).not.toMatch(/legal-review-table\.r\.table-name-100-characters(?![-\\w])/)
+  })
 })
 
 const byName = async (tableId: string, name: string) =>

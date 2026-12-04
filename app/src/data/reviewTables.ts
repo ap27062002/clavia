@@ -445,7 +445,7 @@ export async function createReviewTable(name: string, sources: ReviewTableSource
   })
 }
 
-/** Rename a table; an empty name keeps the old one (legal-review-table.r.table-name-100-characters). */
+/** Rename a table; an empty name keeps the old one (legal-review-table.r.table-name-100-characters-empty-name). */
 export async function renameReviewTable(tableId: string, name: string): Promise<ReviewTableRecord | null> {
   return held(() => {
     const t = store.tables.find((x) => x.id === tableId)

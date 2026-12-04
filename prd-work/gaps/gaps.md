@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**900 confirmed, 0 still to check, 713 dropped.**
+**902 confirmed, 0 still to check, 713 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 3 |
 | privacy | 17 |
 | part-way | 1 |
-| normal | 879 |
+| normal | 881 |
 
 | kind | rows |
 |---|---|
 | missing-action | 283 |
 | marked-not-built | 15 |
 | missing-screen-control | 63 |
-| rule-differs | 489 |
+| rule-differs | 491 |
 | privacy | 2 |
 | access | 28 |
 | stale-code | 9 |
@@ -397,6 +397,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-request-working-card-every-wait | 7 |
 | slice.legal-review-row-add-from-the-repository-edge | 2 |
 | slice.legal-review-table-delete-edge | 1 |
+| slice.legal-review-table-rename-edge | 2 |
 | slice.legal-template-archive | 3 |
 | slice.legal-template-clone | 3 |
 | slice.legal-template-comment-add | 7 |
@@ -560,7 +561,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | conventions | 3 |
 | part-1-chat | 175 |
-| part-10-review-tables | 30 |
+| part-10-review-tables | 32 |
 | part-2-playbooks | 104 |
 | part-3-templates | 172 |
 | part-4-requests | 226 |
@@ -605,7 +606,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (879)
+## Confirmed: normal (881)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -813,6 +814,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-review-row.remove.lb-1988 | rule-differs | legal-review-row.remove | the book row legal-review-row.remove | the table screen review/0, its cells, column card and Add columns dialog do not exist; its row menu, delete dialog and Edit question only toast a placeholder (Atlas LB-1988) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "the table itself" | slice.lb-1988-review-table-cells-and-columns |
 | rule-differs:legal-review-table.delete.r.a-gone-table-refuses-what-an-open-page-sends.lb-1951 | rule-differs | legal-review-table.delete.r.a-gone-table-refuses-what-an-open-page-sends | A call that reaches a deleted table changes nothing: If anything reaches a table after it was deleted (a second delete, a save from a page still open, a reading's next answer), then the system shall write nothing and close that page with "This review table was deleted." (legal-review-table.r.losing-access-closes-the-table-with-its-message). | setAnswer writes a new answer for any tableId, deleted or not, and no delete call reaches deleteReviewTable, so a save onto a gone table is written (Atlas LB-1951) | fe:data/reviewTables.ts "const found = store.answers.find" | slice.legal-review-table-delete-edge |
 | rule-differs:legal-review-table.r.for-the-legal-team-only.lb-1986 | rule-differs | legal-review-table.r.for-the-legal-team-only | Review tables are for the Legal team only: The system shall show Review Tables, in the navigation after the Repository, its list and every table only to people on the Legal side (Legal Admin, Legal Senior, Legal Junior), and to no Non-legal person. | no Review Tables rail item, no /review-tables route and no list page exist: app/src/clavia/railNav.ts ALL_NAV goes Repository, Agents, Contracts, Projects, and app/src/App.tsx has no /review-tables route (Atlas LB-1986) | fe:clavia/railNav.ts "{ to: '/repository', label: 'Repository', icon: 'vault', legalOnly: true }" | slice.lb-1986-review-tables-list-foundation |
+| rule-differs:legal-review-table.r.table-name-100-characters-empty-name.lb-1955 | rule-differs | legal-review-table.r.table-name-100-characters-empty-name | A name is up to 100 characters, and an empty name keeps the old one: If a name is longer than 100 characters, or a rename leaves it empty, the system shall keep a table name to at most 100 characters and keep the old name in place of an empty one. | the doc comment above renameReviewTable cites the old rule id legal-review-table.r.table-name-100-characters, which the book no longer has; the book's rule for the trim, the 100-character cut and the empty name keeping the old one is legal-review-table.r.table-name-100-characters-empty-name (Atlas LB-1955) | fe:data/reviewTables.ts "export async function renameReviewTable(tableId: string, name: string)" | slice.legal-review-table-rename-edge |
+| rule-differs:legal-review-table.rename.r.two-saves-at-once-the-later-wins.lb-1955 | rule-differs | legal-review-table.rename.r.two-saves-at-once-the-later-wins | Two saves at once: the later one wins, live: If two people rename the table, or press Done in Share, at the same moment, then the system shall keep the later save and show it to the other person live, with no refusal. | the in-memory sample store keeps one name per table and tells every open screen through changed(), so the later rename wins and is shown live with no refusal; there is no backend, so two separate browsers share nothing, and the store's own doc comment cites the retired id legal-review-table.r.table-name-100-characters (Atlas LB-1955) | fe:data/reviewTables.ts "for (const l of listeners) l()" | slice.legal-review-table-rename-edge |
 | rule-differs:screen.review-create-page.lb-1987 | rule-differs | screen.review-create-page | the book row screen.review-create-page | no Create page exists: no route, no back link, no heading New review table, no ask box, no chips and no + menu, and nothing refuses a file that is not PDF, DOC or DOCX (Atlas LB-1987) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "Start from a template opens the Create page with LB-1987." | slice.lb-1987-create-new-review-table-page |
 | rule-differs:screen.review-tables-list.lb-1986 | rule-differs | screen.review-tables-list | the book row screen.review-tables-list | no Review Tables rail item, no /review-tables route and no list page exist: app/src/clavia/railNav.ts ALL_NAV goes Repository, Agents, Contracts, Projects, and app/src/App.tsx has no /review-tables route (Atlas LB-1986) | fe:clavia/railNav.ts "{ to: '/repository', label: 'Repository', icon: 'vault', legalOnly: true }" | slice.lb-1986-review-tables-list-foundation |
 | access:obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | access | obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | Only someone on the Legal team may copy a playbook; anyone else is refused and nothing is written. | Duplicate v2 checks no Legal role. Anyone may copy a published playbook, and its owner any version. | live:playbook.duplicate.v2.ts "Duplicates a playbook (anyone may;" | slice.obj-lb-playbook-lb-playbook-duplicate |

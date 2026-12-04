@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-review-table.rename.r.two-saves-at-once-the-later-wins.lb-1955",
+  "kind": "rule-differs",
+  "book_id": "legal-review-table.rename.r.two-saves-at-once-the-later-wins",
+  "part": "part-10-review-tables",
+  "target_says": "Two saves at once: the later one wins, live: If two people rename the table, or press Done in Share, at the same moment, then the system shall keep the later save and show it to the other person live, with no refusal.",
+  "code_does": "the in-memory sample store keeps one name per table and tells every open screen through changed(), so the later rename wins and is shown live with no refusal; there is no backend, so two separate browsers share nothing, and the store's own doc comment cites the retired id legal-review-table.r.table-name-100-characters (Atlas LB-1955)",
+  "source": "fe:data/reviewTables.ts \"for (const l of listeners) l()\"",
+  "severity": "normal",
+  "slice": "slice.legal-review-table-rename-edge",
+  "feature": "feat.review-table-lifecycle.scope.rename",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1955: read on origin/main 217936b40; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1955",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-review-table.r.table-name-100-characters-empty-name.lb-1955",
+  "kind": "rule-differs",
+  "book_id": "legal-review-table.r.table-name-100-characters-empty-name",
+  "part": "part-10-review-tables",
+  "target_says": "A name is up to 100 characters, and an empty name keeps the old one: If a name is longer than 100 characters, or a rename leaves it empty, the system shall keep a table name to at most 100 characters and keep the old name in place of an empty one.",
+  "code_does": "the doc comment above renameReviewTable cites the old rule id legal-review-table.r.table-name-100-characters, which the book no longer has; the book's rule for the trim, the 100-character cut and the empty name keeping the old one is legal-review-table.r.table-name-100-characters-empty-name (Atlas LB-1955)",
+  "source": "fe:data/reviewTables.ts \"export async function renameReviewTable(tableId: string, name: string)\"",
+  "severity": "normal",
+  "slice": "slice.legal-review-table-rename-edge",
+  "feature": "feat.review-table-lifecycle.scope.rename",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1955: read on origin/main 217936b40; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1955",
+  "hint": "",
+  "keep_near": ""
+ }
+]
