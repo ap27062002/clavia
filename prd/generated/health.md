@@ -19,7 +19,7 @@
 | feat.chat-unlock-a-locked-file | 11 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.contract-review-in-editor | 42 | 38 | 1 | 0 | 38 | 0 | 5 | 0 | 0 | 43 | never |
 | feat.every-version-editable | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
-| feat.intake-channels | 413 | 360 | 10 | 11 | 128 | 89 | 0 | 0 | 0 | 217 | never |
+| feat.intake-channels | 414 | 360 | 10 | 11 | 128 | 89 | 0 | 0 | 0 | 217 | never |
 | feat.intake-documents | 173 | 81 | 5 | 0 | 45 | 19 | 12 | 0 | 0 | 76 | never |
 | feat.intake-list | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.intake-requester-view | 2 | 2 | 0 | 0 | 6 | 1 | 0 | 0 | 0 | 7 | never |
@@ -65,6 +65,6 @@
 | feat.templates-list | 8 | 8 | 0 | 0 | 7 | 0 | 3 | 0 | 0 | 10 | never |
 | feat.use-template | 7 | 7 | 0 | 0 | 13 | 0 | 3 | 0 | 0 | 16 | never |
 | feat.web-review-redline | 18 | 1 | 4 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | never |
-| **total** | **3389** | **1629** | **64** | **20** | **1051** | **295** | **168** | **0** | **0** | **1514** | **never** |
+| **total** | **3407** | **1633** | **67** | **24** | **1051** | **295** | **168** | **0** | **0** | **1514** | **never** |
 
-1629 of 3389 rules have a proof row. 0 of 1514 proof rows pass now.
+1633 of 3407 rules have a proof row. 0 of 1514 proof rows pass now.

@@ -197,8 +197,8 @@ sources:
 The PM settled five doorways on 2026-11-20 and exactly one channel of legal's own. Since 2026-12-02 a
 legal admin picks the ways in for each Slack plugin, and any number of dedicated channels.
 
-#### legal-intake-settings.connect-slack.r.the-connection-form · A new Slack connection takes a name and three secrets, and Create waits for all four
-**When** a legal admin presses + Create new connection, **the system shall** show Connection name, prefilled Clavia — Slack connection, and Bot Token, User Token and Client Secret, each secret hidden with show and hide and each with its help line, keep Create greyed until every field has a value, and return to the steps on Cancel; and **when** Create is pressed, **the system shall** make the Slack connection from them.
+#### legal-intake-settings.connect-slack.r.the-connection-form · A new Slack connection takes a name and four secrets, and Create waits for all five
+**When** a legal admin presses + Create new connection, **the system shall** show Connection name, prefilled Clavia — Slack connection, and Bot Token, User Token, Client Secret and Signing Secret, each secret hidden with show and hide and each with its help line, keep Create greyed until every field has a value, and return to the steps on Cancel; and **when** Create is pressed, **the system shall** make the Slack connection from them and hold the Signing Secret on it.
 
 ```rule
 id: legal-intake-settings.connect-slack.r.the-connection-form
@@ -208,8 +208,8 @@ cases: [empty-input, outside-must-not-hold]
 states: []
 level: main
 status: decided
-decision: dec.2026-12-02.plugin-setup-follows-the-doc
-questions: []
+decision: dec.2026-12-03.the-slack-connection-holds-the-signing-secret
+questions: [q.legal-intake-settings-slack-the-shortcut-callback-ids]
 examples: [legal-intake-settings.connect-slack.x.lena-connects-slack]
 sources:
   - pm:request-2026-12-02-settings-plugins.md "Clavia — Slack connection"
@@ -218,12 +218,24 @@ sources:
   - pm:request-2026-12-02-settings-plugins.md "In your Slack app, under Basic Information › App Credentials."
   - pm:request-2026-12-02-settings-plugins.md "Create stays greyed out and can't be clicked until every required field has a value; it enables as soon as the last one is filled and greys out again if one is cleared."
   - pm:request-2026-12-02-settings-plugins.md "Cancel returns to the setup steps."
+  - pm:answers.md "the connection form gains Signing Secret, hidden with an eye, and Create stays greyed until it is filled"
 ```
 
 The tokens are typed in the app's own form, so the app makes the connection; how, and where the
 secrets are held, is q.legal-intake-settings-how-a-channel-connection-is-made, for engineering. The
 secrets never show on screen once saved, and a Disconnect revokes or drops them
 (legal-intake-settings.disconnect-channel.r.disconnect-stops-listening).
+
+Nishtha Sharma's request of 2026-12-02 gave the form four fields, the last of them Slack's Client
+Secret (dec.2026-12-02.plugin-setup-follows-the-doc). Apoorva Ankit added the fifth on 2026-12-03,
+because the Client Secret is Slack's OAuth credential and cannot verify the signature on a payload, so
+the form as first specified could not refuse an unsigned call
+(dec.2026-12-03.the-slack-connection-holds-the-signing-secret,
+legal-intake-settings.connect-slack.r.an-unsigned-call-to-a-request-url-is-refused). Both secrets sit in
+Slack under Basic Information › App Credentials, which is why the two read alike. A workspace
+connected before that day holds no Signing Secret and supplies one through Re-authorize, which asks for
+the connection form prefilled and stays greyed until every field is filled
+(legal-plugin.re-authorize.r.what-each-kind-asks).
 #### legal-intake-settings.connect-slack.r.the-reply-switches · The four reply switches are fixed on and not shown
 **When** Clavia is deployed to a Slack plugin, **the system shall** set its four reply switches on (reply within thread, thinking shown as emoji, chain of thought deleted, citations shown) and show them to nobody.
 
@@ -333,6 +345,32 @@ sources:
   - pm:request-2026-11-21-channel-deploy.md "Setup for Slack shows the webhook URL, which holds only the connection"
 ```
 
+#### legal-intake-settings.connect-slack.r.an-unsigned-call-to-a-request-url-is-refused · A call on a Slack request URL is checked against the connection's Signing Secret, and an unsigned one is refused
+**When** a call arrives on a Slack plugin's Interactivity or Event subscriptions request URL, **the system shall** check its signature against the Signing Secret held on that connection, carry the call out only when the signature holds, and refuse it otherwise, raising nothing and changing nothing on any request.
+
+```rule
+id: legal-intake-settings.connect-slack.r.an-unsigned-call-to-a-request-url-is-refused
+ears: event
+uses: [legal-plugin.f.urls, legal-plugin.f.connection]
+cases: [outside-must-not-hold, server-check]
+states: []
+level: main
+status: decided
+decision: dec.2026-12-03.the-slack-connection-holds-the-signing-secret
+questions: []
+examples: [legal-intake-settings.connect-slack.x.an-unsigned-press-is-refused]
+proofs: []
+sources:
+  - pm:answers.md "every call to the Interactivity URL is checked against it and an unsigned one is refused"
+```
+
+The request URL itself holds no secret and is a reachable address
+(legal-intake-settings.connect-slack.r.the-request-url-holds-no-secret), so the signature is the only
+thing that tells a call from Slack from a call from anybody else. What arrives on it is a press on one
+of Clavia's buttons and a submission of the Slack request form
+(legal-request.submit-slack-form), so an unchecked call raises or acts on a legal request as a person
+who never touched it. The check runs on the server, never in the browser.
+
 #### legal-intake-settings.connect-slack.r.one-deployment-per-channel · Step 3 offers every Slack connection on the tenant, one already in use too
 **When** a legal admin reaches step 3, Choose a Slack connection, Use one of your existing Slack connections, or create a new one., **the system shall** list the tenant's Slack connections as a radio list with the first picked, with Use this connection and + Create new connection, a connection another live plugin uses included (legal-plugin.r.a-connection-may-serve-several), summing the step up as Using and the connection's name; and with none, say You don't have any Slack connections yet. Create one to continue. with + Create new connection.
 
@@ -406,6 +444,20 @@ sources:
 ## 3. Examples
 
 ```example
+id: legal-intake-settings.connect-slack.x.an-unsigned-press-is-refused
+rules: [legal-intake-settings.connect-slack.r.an-unsigned-call-to-a-request-url-is-refused]
+case: outside-must-not-hold
+states: []
+given:
+  - Lena connected Slack and pasted its Interactivity request URL into Slack; the connection holds the workspace's Signing Secret
+when: somebody who is not Slack posts to that URL a payload shaped like a press on Clavia's Send to legal button, carrying no signature
+then:
+  - the call is refused on the server, nothing is raised and no request is changed
+  - a press that does carry Slack's signature is carried out as before
+  - read back: the Intake list holds no new request, and the request named in the payload is as it was
+proof: none
+```
+```example
 id: legal-intake-settings.connect-slack.x.an-edit-needs-no-more
 rules: [legal-intake-settings.connect-slack.r.edits-are-heard-on-what-is-granted]
 case: outside
@@ -426,9 +478,9 @@ case: outside
 states: []
 given:
   - Lena is a legal admin; the tenant has no Slack connection; the Slack app is not installed for her
-when: Lena adds Slack from New plugin, presses Open Get App & Extension, installs the Slack app and presses Continue setup, then I've created the app, + Create new connection, fills the name and the three tokens, presses Create, copies both URLs, presses Done, leaves Direct messages and @Mentions on and presses Finish
+when: Lena adds Slack from New plugin, presses Open Get App & Extension, installs the Slack app and presses Continue setup, then I've created the app, + Create new connection, fills the name, the three tokens and the Signing Secret, presses Create, copies both URLs, presses Done, leaves Direct messages and @Mentions on and presses Finish
 then:
-  - Create stays greyed until the fourth field is filled
+  - Create stays greyed until the fifth field is filled
   - page 2 shows the Interactivity and Event subscriptions request URLs with copy buttons
   - after Finish the toast Clavia is live in Slack shows and Plugins lists Slack, Live, Created by Lena
   - read back: Slack's page shows its ways in as she left them
@@ -531,7 +583,7 @@ None: nobody is part way through anything when a channel is connected.
 | legal-intake-settings.connect-slack.k.call-fails | call-fails | legal-intake-settings.connect-slack.r.a-paused-or-failed-channel-says-so |
 
 ## 7. Screen text that must match
-None: not built yet, so no screen text is checked against code. The words the doc gives, drawn in screens/part-9-settings.md, are screen.settings.plugin-setup: Set up Slack 2; Download the Clavia app; Install it from Settings › Get App & Extension.; Open Get App & Extension; I've installed it; Create an app in your Slack workspace; Read the setup guide ↗; I've created the app; Choose a Slack connection; Use this connection; + Create new connection; Choose how people reach Clavia; Finish — screen.settings.plugin-setup: Connection name; Bot Token; User Token; Client Secret; Create; Cancel; Add these URLs to your Slack app; Interactivity request URL; Event subscriptions request URL; ‹ Back to details; Done — screen.settings.toast: Clavia is live in {Plugin name}.
+None: not built yet, so no screen text is checked against code. The words the doc gives, drawn in screens/part-9-settings.md, are screen.settings.plugin-setup: Set up Slack 2; Download the Clavia app; Install it from Settings › Get App & Extension.; Open Get App & Extension; I've installed it; Create an app in your Slack workspace; Read the setup guide ↗; I've created the app; Choose a Slack connection; Use this connection; + Create new connection; Choose how people reach Clavia; Finish — screen.settings.plugin-setup: Connection name; Bot Token; User Token; Client Secret; Signing Secret; Create; Cancel; Add these URLs to your Slack app; Interactivity request URL; Event subscriptions request URL; ‹ Back to details; Done — screen.settings.toast: Clavia is live in {Plugin name}.
 
 ## 8. Open questions
 
@@ -745,6 +797,34 @@ level: main
 who: the PM, Apoorva Ankit, with engineering
 status: answered
 answer: pm:request-2026-12-02-settings-plugins.md "Create stays greyed out and can't be clicked until every required field has a value; it enables as soon as the last one is filled and greys out again if one is cleared." The tokens are typed in the app's own form and Create makes the connection; how it is made and held stays q.legal-intake-settings-how-a-channel-connection-is-made. Carried by dec.2026-12-02.plugin-setup-follows-the-doc
+```
+
+```question
+id: q.legal-intake-settings-slack-the-connection-holds-the-signing-secret
+blocks: [legal-intake-settings.connect-slack.r.the-connection-form, legal-intake-settings.connect-slack.r.an-unsigned-call-to-a-request-url-is-refused]
+ask: The request URLs a legal admin pastes into Slack are reachable addresses that hold no secret (legal-intake-settings.connect-slack.r.the-request-url-holds-no-secret), and nothing in the book checks that a call arriving on one really came from Slack. The connection form takes a Client Secret, which is Slack's OAuth credential and cannot verify a request signature. Does the form also take the workspace's Signing Secret?
+options: [the connection form gains Signing Secret, hidden with an eye, and Create stays greyed until it is filled; every call to the Interactivity URL is checked against it and an unsigned one is refused | the form keeps its four fields and engineering verifies the call some other way, which reopens legal-intake-settings.connect-slack.r.the-request-url-holds-no-secret | the form stays as the 2026-12-02 request specifies it and the request URLs stay unverified this phase]
+recommended: the connection form gains Signing Secret, hidden with an eye, and Create stays greyed until it is filled; every call to the Interactivity URL is checked against it and an unsigned one is refused
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option, and the recommended one, Apoorva Ankit on 2026-12-03 - pm:answers.md "the connection form gains Signing Secret, hidden with an eye, and Create stays greyed until it is filled". Carried by dec.2026-12-03.the-slack-connection-holds-the-signing-secret
+```
+
+```question
+id: q.legal-intake-settings-slack-the-shortcut-callback-ids
+blocks: [legal-intake-settings.connect-slack.r.the-connection-form]
+ask: To register Clavia's two Slack shortcuts, the Create request shortcut and the Send to legal message shortcut, a legal admin types a Callback ID for each into Slack's own app console. Nothing in the book shows those two ids. Where are they shown?
+options: [on page 2, beside the two request URLs, each read-only with a copy button, under the same Add these URLs to your Slack app step | on the Slack plugin's own page afterwards, with the URLs, rather than during setup | nowhere: the ids are fixed strings the setup guide names, so the app shows nothing]
+recommended: on page 2, beside the two request URLs, each read-only with a copy button, under the same Add these URLs to your Slack app step
+default_if_no_answer: on page 2, beside the two request URLs, each read-only with a copy button, under the same Add these URLs to your Slack app step
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
 ```
 
 ```question

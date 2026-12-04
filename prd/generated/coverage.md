@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 43. Actions: 407. Rules: 3733 (conflict 4, decided 3034, removed 320, today 204, unknown 171). Ripple rows: 395. Part-way rows: 97. Questions: 1792.
+Things: 43. Actions: 407. Rules: 3734 (conflict 5, decided 3041, removed 303, today 204, unknown 181). Ripple rows: 395. Part-way rows: 97. Questions: 1794.
 
 ## Per part
 
@@ -22,7 +22,7 @@ Things: 43. Actions: 407. Rules: 3733 (conflict 4, decided 3034, removed 320, to
 | part-4-requests | 854 | 66 | 640 |
 | part-6-vault | 236 | 14 | 145 |
 | part-7-contracts | 60 | 18 | 48 |
-| part-9-settings | 166 | 11 | 77 |
+| part-9-settings | 167 | 11 | 79 |
 | part-10-review-tables | 902 | 10 | 228 |
 | screens | 0 | 0 | 9 |
 | conventions | 229 | 0 | 22 |
@@ -365,7 +365,7 @@ Things: 43. Actions: 407. Rules: 3733 (conflict 4, decided 3034, removed 320, to
 | part-9-settings/legal-intake-settings/00-about.md | 2 | 0 | 4 |
 | part-9-settings/legal-intake-settings/connect-gmail-mailbox.md | 12 | 1 | 1 |
 | part-9-settings/legal-intake-settings/connect-outlook-mailbox.md | 4 | 0 | 0 |
-| part-9-settings/legal-intake-settings/connect-slack.md | 16 | 3 | 17 |
+| part-9-settings/legal-intake-settings/connect-slack.md | 17 | 3 | 19 |
 | part-9-settings/legal-intake-settings/connect-teams.md | 9 | 0 | 4 |
 | part-9-settings/legal-intake-settings/disconnect-channel.md | 5 | 0 | 2 |
 | part-9-settings/legal-intake-settings/legal-intake-create-request.md | 27 | 1 | 11 |
