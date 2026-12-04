@@ -1,0 +1,117 @@
+{
+ "slice": "slice.legal-review-answer-accept-rerun-edge",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-03T23:17:07Z",
+ "seeds": [
+  "legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "thing of legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "action of legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.k.time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "names legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-answer.accept-rerun.x.grace-undoes-the-accept",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-answer/accept-rerun.md",
+   "why": [
+    "named by legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.edited-by-hand",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.review-state",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.value",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.verified-by",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.waiting-reading",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer"
+   ]
+  },
+  {
+   "id": "legal-review-answer.s.verified",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer"
+   ]
+  },
+  {
+   "id": "legal-review-table.r.undo-stays-10-seconds",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

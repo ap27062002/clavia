@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**903 confirmed, 0 still to check, 713 dropped.**
+**904 confirmed, 0 still to check, 713 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 3 |
 | privacy | 17 |
 | part-way | 1 |
-| normal | 882 |
+| normal | 883 |
 
 | kind | rows |
 |---|---|
 | missing-action | 283 |
 | marked-not-built | 15 |
 | missing-screen-control | 63 |
-| rule-differs | 492 |
+| rule-differs | 493 |
 | privacy | 2 |
 | access | 28 |
 | stale-code | 9 |
@@ -395,6 +395,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-request-signing | 2 |
 | slice.legal-request-start-channel-agent | 1 |
 | slice.legal-request-working-card-every-wait | 7 |
+| slice.legal-review-answer-accept-rerun-edge | 1 |
 | slice.legal-review-row-add-from-the-repository-edge | 2 |
 | slice.legal-review-table-delete-edge | 1 |
 | slice.legal-review-table-rename-edge | 2 |
@@ -562,7 +563,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | conventions | 3 |
 | part-1-chat | 175 |
-| part-10-review-tables | 33 |
+| part-10-review-tables | 34 |
 | part-2-playbooks | 104 |
 | part-3-templates | 172 |
 | part-4-requests | 226 |
@@ -607,7 +608,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (882)
+## Confirmed: normal (883)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -798,6 +799,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:feat.review-table-start.scope.create-page.lb-1987 | rule-differs | feat.review-table-start.scope.create-page | the book row feat.review-table-start.scope.create-page | no Create page exists: no route, no back link, no heading New review table, no ask box, no chips and no + menu, and nothing refuses a file that is not PDF, DOC or DOCX (Atlas LB-1987) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "Start from a template opens the Create page with LB-1987." | slice.lb-1987-create-new-review-table-page |
 | rule-differs:feat.review-tables-list.scope.menu-item.lb-1986 | rule-differs | feat.review-tables-list.scope.menu-item | the book row feat.review-tables-list.scope.menu-item | no Review Tables rail item, no /review-tables route and no list page exist: app/src/clavia/railNav.ts ALL_NAV goes Repository, Agents, Contracts, Projects, and app/src/App.tsx has no /review-tables route (Atlas LB-1986) | fe:clavia/railNav.ts "{ to: '/repository', label: 'Repository', icon: 'vault', legalOnly: true }" | slice.lb-1986-review-tables-list-foundation |
 | rule-differs:legal-review-answer.accept-rerun.lb-1988 | rule-differs | legal-review-answer.accept-rerun | the book row legal-review-answer.accept-rerun | the table screen review/0, its cells, column card and Add columns dialog do not exist; its row menu, delete dialog and Edit question only toast a placeholder (Atlas LB-1988) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "the table itself" | slice.lb-1988-review-table-cells-and-columns |
+| rule-differs:legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer.lb-1829 | rule-differs | legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer | Undo after an Accept goes back to the old answer: When a person presses Undo on the Answer updated message that follows an Accept, while it shows (legal-review-table.r.undo-stays-10-seconds), the system shall put back only that answer as it was before the Accept, verified or edited as it was, with the new reading waiting under it again with Accept and Reject, and write the History line legal-review-answer.reread.t.history-undid-rerun. | acceptRerun sets the new reading as the answer, drops the waiting reading and touches History, but keeps no copy of the answer as it was before the Accept and returns no restorable token; nothing offers Undo after an Accept and no code undoes one (Atlas LB-1829) | fe:data/reviewTables.ts "a.waiting = undefined" | slice.legal-review-answer-accept-rerun-edge |
 | rule-differs:legal-review-answer.edit.lb-1988 | rule-differs | legal-review-answer.edit | the book row legal-review-answer.edit | the table screen review/0, its cells, column card and Add columns dialog do not exist; its row menu, delete dialog and Edit question only toast a placeholder (Atlas LB-1988) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "the table itself" | slice.lb-1988-review-table-cells-and-columns |
 | rule-differs:legal-review-answer.flag.lb-1988 | rule-differs | legal-review-answer.flag | the book row legal-review-answer.flag | the table screen review/0, its cells, column card and Add columns dialog do not exist; its row menu, delete dialog and Edit question only toast a placeholder (Atlas LB-1988) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "the table itself" | slice.lb-1988-review-table-cells-and-columns |
 | rule-differs:legal-review-answer.reject-rerun.lb-1988 | rule-differs | legal-review-answer.reject-rerun | the book row legal-review-answer.reject-rerun | the table screen review/0, its cells, column card and Add columns dialog do not exist; its row menu, delete dialog and Edit question only toast a placeholder (Atlas LB-1988) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "the table itself" | slice.lb-1988-review-table-cells-and-columns |

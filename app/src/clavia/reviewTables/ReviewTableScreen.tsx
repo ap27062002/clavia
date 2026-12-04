@@ -85,11 +85,13 @@ import {
   setAnswer,
   subscribeReviewTables,
   undoRemove,
+  undoAccept,
   uploadBetterCopy,
   verifyAnswer,
   verifyColumn,
   type AddColumnRefusal,
   type RemovedThing,
+  type UndoableThing,
   type ReviewTableAnswer,
   type ReviewTableColumn,
   type ReviewTableComment,
@@ -433,7 +435,7 @@ export default function ReviewTableScreen() {
   const [columnCard, setColumnCard] = useState<ReviewTableColumn | 'new' | null>(null)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   // what the one message area shows, and what its Undo puts back: a removed thing, or a call of its own
-  const [undo, setUndo] = useState<{ what: string; removed?: RemovedThing; putBack?: () => Promise<unknown> } | null>(null)
+  const [undo, setUndo] = useState<{ what: string; removed?: UndoableThing; putBack?: () => Promise<unknown> } | null>(null)
   const [fullScreen, setFullScreen] = useState(false)
   const undoTimer = useRef<number | null>(null)
 
@@ -498,7 +500,7 @@ export default function ReviewTableScreen() {
     }
   }
 
-  const say = useCallback((what: string, removed?: RemovedThing) => {
+  const say = useCallback((what: string, removed?: UndoableThing) => {
     if (undoTimer.current) window.clearTimeout(undoTimer.current)
     if (!removed) {
       toast.success(what)
@@ -688,6 +690,7 @@ export default function ReviewTableScreen() {
   const runUndo = async () => {
     if (!undo) return
     if (undo.putBack) await undo.putBack()
+    else if (undo.removed?.kind === 'answer') await undoAccept(undo.removed)
     else if (undo.removed) await undoRemove(undo.removed)
     setUndo(null)
     if (undoTimer.current) window.clearTimeout(undoTimer.current)
@@ -732,7 +735,12 @@ export default function ReviewTableScreen() {
       }}
       onAccept={() => {
         const a = answerOf(cell.rowId, cell.columnId)
-        if (a?.waiting) void acceptRerun(table.id, a.id, a.waiting.value).then((x) => { if (x) toast.success('Answer updated') })
+        if (a?.waiting) {
+          const waiting = a.waiting.value
+          void acceptRerun(table.id, a.id, waiting).then((accepted) => {
+            if (accepted) say('Answer updated', accepted)
+          })
+        }
       }}
       onReject={() => {
         const a = answerOf(cell.rowId, cell.columnId)

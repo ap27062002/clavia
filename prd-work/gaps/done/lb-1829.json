@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer.lb-1829",
+  "kind": "rule-differs",
+  "book_id": "legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer",
+  "part": "part-10-review-tables",
+  "target_says": "Undo after an Accept goes back to the old answer: When a person presses Undo on the Answer updated message that follows an Accept, while it shows (legal-review-table.r.undo-stays-10-seconds), the system shall put back only that answer as it was before the Accept, verified or edited as it was, with the new reading waiting under it again with Accept and Reject, and write the History line legal-review-answer.reread.t.history-undid-rerun.",
+  "code_does": "acceptRerun sets the new reading as the answer, drops the waiting reading and touches History, but keeps no copy of the answer as it was before the Accept and returns no restorable token; nothing offers Undo after an Accept and no code undoes one (Atlas LB-1829)",
+  "source": "fe:data/reviewTables.ts \"a.waiting = undefined\"",
+  "severity": "normal",
+  "slice": "slice.legal-review-answer-accept-rerun-edge",
+  "feature": "feat.review-table-reading.scope.accept-and-reject",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1829: read on origin/main e8ee59898; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1829",
+  "hint": "",
+  "keep_near": ""
+ }
+]

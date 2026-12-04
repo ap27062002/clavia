@@ -750,6 +750,20 @@ export interface RemovedColumn {
 export type RemovedThing = RemovedRows | RemovedColumn
 
 /**
+ * What an Accept took, so Undo can put the old answer back within its 10 seconds
+ * (legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer). It is the answer as the Accept
+ * left it, carrying the answer as it stood before, with the reading that was waiting under it.
+ */
+export interface AcceptedRerun extends ReviewTableAnswer {
+  kind: 'answer'
+  /** The answer as it was before the Accept: its value, review state, who verified it and the waiting reading. */
+  before: ReviewTableAnswer
+}
+
+/** Everything a message's Undo can take back. */
+export type UndoableThing = RemovedThing | AcceptedRerun
+
+/**
  * Remove one row from the table at once, with everything of it: its answers, their comments and history.
  * The row's document stays where it came from (legal-review-row.remove.r.removes-at-once-and-the-document-
  * stays-where-it-came-from). Returns what it took, for Undo.
@@ -1240,14 +1254,17 @@ export async function flagAnswer(tableId: string, answerId: string, flagged = tr
 /**
  * Accept a re-run's reading, making it the answer: Not yet verified, with the new reading's own
  * reasoning, a flag kept (legal-review-answer.accept-rerun.r.accept-makes-the-new-reading-the-answer).
+ * Returns the answer as it now stands, carrying the answer as it was before the Accept and the reading
+ * that was waiting under it, so Undo can put the old answer back.
  */
-export async function acceptRerun(tableId: string, answerId: string, value: string): Promise<ReviewTableAnswer | null> {
+export async function acceptRerun(tableId: string, answerId: string, value: string): Promise<AcceptedRerun | null> {
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
     // only who may review the row acts on its answers
     // (legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer)
     if (!mayReviewRow(tableId, a.rowId)) return null
+    const before: ReviewTableAnswer = { ...a }
     a.value = value
     a.verified = false
     a.verifiedBy = undefined
@@ -1255,7 +1272,24 @@ export async function acceptRerun(tableId: string, answerId: string, value: stri
     a.needsReview = true
     a.waiting = undefined
     touch(tableId, 'accepted a new reading')
-    return { ...a }
+    return { ...a, kind: 'answer', before }
+  })
+}
+
+/**
+ * Undo an Accept within its 10 seconds: put back only that answer as it was before the Accept, verified
+ * or edited as it was, with the new reading waiting under it again with Accept and Reject, and write
+ * History's line for the undid re-run
+ * (legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer).
+ */
+export async function undoAccept(accepted: AcceptedRerun): Promise<boolean> {
+  return held(() => {
+    const at = store.answers.findIndex((x) => x.tableId === accepted.tableId && x.id === accepted.id)
+    if (at < 0) return false
+    // the answer as it stood before the Accept, key for key: a mark the Accept added goes too
+    store.answers[at] = { ...accepted.before }
+    touch(accepted.tableId, `undid the re-run and went back to ${accepted.before.value}`)
+    return true
   })
 }
 
