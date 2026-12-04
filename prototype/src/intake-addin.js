@@ -10,7 +10,7 @@
    takes a question or "redraft this" about the selected words and shows its
    work (the skill and tools it used), then a Thoughts card to apply.
    No model is called: the readings come from the playbook's own words.
-================================================================== */
+   ================================================================== */
 const RQ_LB = {};      // per request: runs, applied changes, chats
 
 function rqLegalBrain(r, close, which, ctx = {}) {
