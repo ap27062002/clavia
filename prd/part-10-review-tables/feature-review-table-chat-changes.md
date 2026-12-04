@@ -1,7 +1,7 @@
 ---
 id: feat.review-table-chat-changes
 kind: feature
-title: Change a table by chat
+title: Table changes by chat
 part: part-10-review-tables
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-review-table-chat-changes-load-and-cost]
 cost: [q.feat-review-table-chat-changes-load-and-cost]
 ---
 
-# Change a table by chat
+# Table changes by chat
 
 ## 1. Job
 When it is quicker to say what I want than to find the control, I want to ask Clavia to add or remove documents, change many answers, assign rows, add, rename, move, remove or re-run columns and set standing rules for the table, with a confirm first wherever answers or access change, so the table changes the way I said and I can always see and undo what was done.

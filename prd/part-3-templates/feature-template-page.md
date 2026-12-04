@@ -1,7 +1,7 @@
 ---
 id: feat.template-page
 kind: feature
-title: Read and change one template
+title: Template page
 part: part-3-templates
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [target.template-page-load]
 cost: [cost.template-page-open]
 ---
 
-# Read and change one template
+# Template page
 
 ## 1. Job
 When I open one of the company's templates, I want to read its wording as its .docx file lays it out, with its fields, details, activity and versions beside it, and change what I may in place, so the paper legal relies on says exactly what it should.

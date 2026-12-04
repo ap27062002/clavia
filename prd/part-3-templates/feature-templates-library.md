@@ -1,7 +1,7 @@
 ---
 id: feat.templates-library
 kind: feature
-title: Publish and keep the library
+title: Template library
 part: part-3-templates
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [target.templates-library-load]
 cost: [cost.templates-library-call]
 ---
 
-# Publish and keep the library
+# Template library
 
 ## 1. Job
 When the company's paper changes, I want to publish a template's next version, put away the ones we no longer use, bring one back, copy one, or delete one, so every new document is drafted from the wording legal has approved and nothing else.

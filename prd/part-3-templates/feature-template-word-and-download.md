@@ -1,7 +1,7 @@
 ---
 id: feat.template-word-and-download
 kind: feature
-title: Download
+title: Template download
 part: part-3-templates
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [target.template-word-and-download-load]
 cost: [cost.template-word-open-or-download]
 ---
 
-# Download
+# Template download
 
 ## 1. Job
 When I need a template as a file, I want to download it as a .docx, so the template in Clavia stays the one copy everyone drafts from.

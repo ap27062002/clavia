@@ -1,7 +1,7 @@
 ---
 id: feat.intake-channels
 kind: feature
-title: An ask becomes a request from Slack, Teams, Outlook and Gmail
+title: Channel intake
 part: part-4-requests
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: q.intake-channels-load-in-numbers
 cost: q.intake-channels-cost-in-numbers
 ---
 
-# An ask becomes a request from Slack, Teams, Outlook and Gmail
+# Channel intake
 
 ## 1. Job
 When I need something from legal, I want to ask where I already work — in a Slack message, in a

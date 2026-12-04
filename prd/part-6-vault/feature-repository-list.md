@@ -1,7 +1,7 @@
 ---
 id: feat.repository-list
 kind: feature
-title: Find a signed document
+title: Repository list
 part: part-6-vault
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-repository-list-load-and-cost]
 cost: [q.feat-repository-list-load-and-cost]
 ---
 
-# Find a signed document
+# Repository list
 
 ## 1. Job
 When I need a contract the company has signed, I want to find it among every signed document by its counterparty, its type, its status, when it ends, where it came from, or a word from its name, so I can open it, download it, or see what is due to end soon.

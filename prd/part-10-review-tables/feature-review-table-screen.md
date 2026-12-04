@@ -1,7 +1,7 @@
 ---
 id: feat.review-table-screen
 kind: feature
-title: The table screen
+title: Table screen
 part: part-10-review-tables
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-review-table-screen-load-and-cost]
 cost: [q.feat-review-table-screen-load-and-cost]
 ---
 
-# The table screen
+# Table screen
 
 ## 1. Job
 When I open a review table, I want to see every document as a row and every question as a column, beside the table's chat, and move through the cells, rows and each answer's card by mouse or keys, so I can read many answers at once and open the one I need.

@@ -1,7 +1,7 @@
 ---
 id: feat.chat-unlock-a-locked-file
 kind: feature
-title: A locked file is asked for its password, once
+title: Locked files
 part: part-1-chat
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: q.chat-unlock-a-locked-file-load-in-numbers
 cost: q.chat-unlock-a-locked-file-cost-in-numbers
 ---
 
-# A locked file is asked for its password, once
+# Locked files
 
 ## 1. Job
 When the agreement I need marked up is a file I can open and Clavia cannot, I want to be asked for its password in a field that is not part of the conversation, used once and kept nowhere — so a run does not stop at the one document it was about, and the password never ends up in a transcript somebody else can read.

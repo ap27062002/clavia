@@ -1,7 +1,7 @@
 ---
 id: feat.review-table-chat
 kind: feature
-title: The table's chat
+title: Table chat
 part: part-10-review-tables
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-review-table-chat-load-and-cost]
 cost: [q.feat-review-table-chat-load-and-cost]
 ---
 
-# The table's chat
+# Table chat
 
 ## 1. Job
 When I work on a review table, I want one chat beside it, shared with the people on it, where Clavia answers with my role, from the table's documents only, briefly, one thing at a time, asks with the usual question card when a choice is needed and never verifies for me, so I can change and question the table in my own words and trust what comes back.

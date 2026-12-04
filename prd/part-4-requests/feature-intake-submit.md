@@ -1,14 +1,14 @@
 ---
 id: feat.intake-submit
 kind: feature
-title: Submit a request
+title: New request
 part: part-4-requests
 depth: full
 status: draft
 actors: [actor.requester, actor.clavia, actor.channel]
 ---
 
-# Submit a request
+# New request
 
 ## 1. Job
 When I need something from legal and do not know what legal needs from me, I want to say it in my own words and be asked only for what is still missing, so I can hand it over in one go and get a number I can follow.

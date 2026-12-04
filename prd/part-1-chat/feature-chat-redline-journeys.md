@@ -1,7 +1,7 @@
 ---
 id: feat.chat-redline-journeys
 kind: feature
-title: Mark up a document against a playbook, or against another document
+title: Redline in chat
 part: part-1-chat
 depth: full
 old_ids: [feat.chat-redline-journeys.step.make-something-else-of-it -> feat.chat-redline-journeys.scope.the-pill-out-of-a-finished-redline]
@@ -11,7 +11,7 @@ load: q.chat-redline-journeys-load-in-numbers
 cost: q.chat-redline-journeys-cost-in-numbers
 ---
 
-# Mark up a document against a playbook, or against another document
+# Redline in chat
 
 ## 1. Job
 When a draft lands on me from the other side, wherever it came from and however many of them there are, I want it read against the ladder we hold for that kind of agreement and handed back to me marked up, with every reading I would have questioned put to me first — so what I am given is my agreement with our positions in it, and not a form I have to translate back into one.

@@ -1,7 +1,7 @@
 ---
 id: feat.template-describe
 kind: feature
-title: Describe a template
+title: Template description
 part: part-3-templates
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [target.template-describe-load]
 cost: [cost.template-describe-run]
 ---
 
-# Describe a template
+# Template description
 
 ## 1. Job
 When the company needs a template it does not have, I want to say in my own words what it is for, and have Clavia research it, ask me only the real decisions, draft it and tell me what went into it, so I get a sound first draft on our terms without anything assumed or made up.

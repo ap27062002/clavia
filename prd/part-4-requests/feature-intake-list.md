@@ -1,14 +1,14 @@
 ---
 id: feat.intake-list
 kind: feature
-title: Find a request
+title: Request list
 part: part-4-requests
 depth: medium
 status: draft
 actors: [actor.lawyer, actor.legal-admin]
 ---
 
-# Find a request
+# Request list
 
 ## 1. Job
 When the business has asked legal for more things than I can hold in my head, I want to cut the pile down to the ones that are mine, nobody's, or late, so I can pick up the right work next.

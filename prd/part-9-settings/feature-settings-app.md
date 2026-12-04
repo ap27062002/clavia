@@ -1,7 +1,7 @@
 ---
 id: feat.settings-app
 kind: feature
-title: The app's settings
+title: App settings
 part: part-9-settings
 depth: unknown
 status: draft
@@ -10,7 +10,7 @@ load: n/a: opening Settings reads one profile row and the settings row the app h
 cost: n/a: no tab calls a model or a paid service; a save is one automation run that writes one field
 ---
 
-# The app's settings
+# App settings
 
 ## 1. Job
 When somebody wants the app to work the way they work — to call them by the right name, to hold a

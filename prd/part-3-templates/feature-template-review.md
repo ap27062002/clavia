@@ -1,7 +1,7 @@
 ---
 id: feat.template-review
 kind: feature
-title: Share, comment and suggest
+title: Template review
 part: part-3-templates
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [target.template-review-load]
 cost: [cost.template-review-plain-call, cost.template-review-clavia-call]
 ---
 
-# Share, comment and suggest
+# Template review
 
 ## 1. Job
 When a template needs other eyes before it is published, I want to share its draft with the people who should shape it, let Editors change it directly and Commenters comment, and accept or reject each suggested change myself, so the wording that goes out is the one its owner approved.

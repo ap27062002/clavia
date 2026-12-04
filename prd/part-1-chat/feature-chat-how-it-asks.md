@@ -1,7 +1,7 @@
 ---
 id: feat.chat-how-it-asks
 kind: feature
-title: How Clavia asks, and what it shows while it works
+title: Questions and progress
 part: part-1-chat
 depth: full
 old_ids: [feat.chat-how-it-asks.work.offer-follow-on-actions -> feat.chat-how-it-asks.scope.drawing-the-pill-row]
@@ -11,7 +11,7 @@ load: q.chat-how-it-asks-load-in-numbers
 cost: q.chat-how-it-asks-cost-in-numbers
 ---
 
-# How Clavia asks, and what it shows while it works
+# Questions and progress
 
 ## 1. Job
 When Clavia needs something from me that it cannot read for itself, I want it to ask one thing at a time in the shape the answer has, show me what it read before it asks, and leave the answer standing where I gave it — so I can tell a question that matters from one that does not, and so a wrong reading is caught before any work is built on it.

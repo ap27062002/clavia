@@ -1,7 +1,7 @@
 ---
 id: feat.template-upload
 kind: feature
-title: Upload templates
+title: Template upload
 part: part-3-templates
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [target.template-upload-load]
 cost: [cost.template-upload-file]
 ---
 
-# Upload templates
+# Template upload
 
 ## 1. Job
 When legal already has its templates as files, I want to bring them in as they are, with their blanks marked, and be told only what to look at, so the library holds our real paper without retyping it.

@@ -1,7 +1,7 @@
 ---
 id: feat.chat-outputs-from-one-analysis
 kind: feature
-title: Eleven things made from one redline
+title: Redline outputs
 part: part-1-chat
 depth: full
 old_ids: [feat.chat-outputs-from-one-analysis.step.open-the-chooser -> feat.chat-outputs-from-one-analysis.scope.the-pill-that-opened-the-eleven]
@@ -11,7 +11,7 @@ load: q.chat-outputs-from-one-analysis-load-in-numbers
 cost: q.chat-outputs-from-one-analysis-cost-in-numbers
 ---
 
-# Eleven things made from one redline
+# Redline outputs
 
 ## 1. Job
 When the markup is done and four different people need to hear about it — the deal lead who reads a table, whoever approves, the call where nobody opens the contract, and the counterparty — I want the reading I already paid for turned into each of their documents without being asked the same questions again — so one analysis becomes the eleven things it is needed as, and the outward ones carry none of our own positions.

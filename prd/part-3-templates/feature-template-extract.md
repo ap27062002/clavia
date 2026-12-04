@@ -1,7 +1,7 @@
 ---
 id: feat.template-extract
 kind: feature
-title: Extract from signed contracts
+title: Template extraction
 part: part-3-templates
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [target.template-extract-load]
 cost: [cost.template-extract-run]
 ---
 
-# Extract from signed contracts
+# Template extraction
 
 ## 1. Job
 When the company has signed the same kind of contract many times but keeps no template of it, I want Clavia to build one from those contracts, keeping what most of them agreed and showing me where they differ, so our template reflects what we actually sign.

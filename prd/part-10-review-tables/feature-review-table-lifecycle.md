@@ -1,7 +1,7 @@
 ---
 id: feat.review-table-lifecycle
 kind: feature
-title: Rename, duplicate, archive, restore, delete
+title: Table archive and delete
 part: part-10-review-tables
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-review-table-lifecycle-load-and-cost]
 cost: [q.feat-review-table-lifecycle-load-and-cost]
 ---
 
-# Rename, duplicate, archive, restore, delete
+# Table archive and delete
 
 ## 1. Job
 When a review is renamed, repeated, finished or no longer wanted, I want to rename it, copy it to read again from the start, put it away read only, bring it back, or delete it for good after being asked, so the list holds the tables my team is working on and nothing is lost by mistake.

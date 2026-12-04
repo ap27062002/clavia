@@ -1,7 +1,7 @@
 ---
 id: feat.review-table-filters
 kind: feature
-title: Filter, sort, hide and wrap
+title: Filters and sorting
 part: part-10-review-tables
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-review-table-filters-load-and-cost]
 cost: [q.feat-review-table-filters-load-and-cost]
 ---
 
-# Filter, sort, hide and wrap
+# Filters and sorting
 
 ## 1. Job
 When a table holds hundreds of documents, I want to narrow the rows by any column's answer, its review state or who it is assigned to, sort by one column, hide columns and wrap long answers, for myself only, so I see the documents that matter to me now without changing anyone else's view.

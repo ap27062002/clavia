@@ -1,7 +1,7 @@
 ---
 id: feat.review-table-assign
 kind: feature
-title: Assign rows
+title: Row assignment
 part: part-10-review-tables
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-review-table-assign-load-and-cost]
 cost: [q.feat-review-table-assign-load-and-cost]
 ---
 
-# Assign rows
+# Row assignment
 
 ## 1. Job
 When a table is too big for one person, I want to give rows to colleagues to review, giving them Review when they need it, and have each told at once, so the work is split and every row has one person answering for it.

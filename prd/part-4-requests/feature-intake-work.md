@@ -1,14 +1,14 @@
 ---
 id: feat.intake-work
 kind: feature
-title: Work a request
+title: Request handling
 part: part-4-requests
 depth: full
 status: draft
 actors: [actor.lawyer, actor.clavia, actor.stakeholder]
 ---
 
-# Work a request
+# Request handling
 
 ## 1. Job
 When a request is mine, I want everything about it on one page and one place to say things, so I can move it along and leave a record of why without ever posting an internal note to the person who asked.

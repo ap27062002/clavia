@@ -1,7 +1,7 @@
 ---
 id: feat.review-table-start
 kind: feature
-title: Start a review table
+title: New review table
 part: part-10-review-tables
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-review-table-start-load-and-cost]
 cost: [q.feat-review-table-start-load-and-cost]
 ---
 
-# Start a review table
+# New review table
 
 ## 1. Job
 When I have a question to ask of many contracts, I want to ask it on the Start in chat page, say what I need on Home, or start from a team template on the Create page, and have Clavia find the documents, make the table, name it and add the first columns, so I start from answers and not from an empty grid.

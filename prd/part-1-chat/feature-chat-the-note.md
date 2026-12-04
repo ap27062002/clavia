@@ -1,7 +1,7 @@
 ---
 id: feat.chat-the-note
 kind: feature
-title: A note to the counterparty, in your own tone
+title: Counterparty note
 part: part-1-chat
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: q.chat-the-note-load-in-numbers
 cost: q.chat-the-note-cost-in-numbers
 ---
 
-# A note to the counterparty, in your own tone
+# Counterparty note
 
 ## 1. Job
 When the markup is done and the letter that carries it has to go out over my name, I want it drafted the way I write and the way I order an argument, shaped by what we know of how that firm negotiates without a word of it on the page — so I am editing a letter that already sounds like mine instead of rewriting one that sounds like nobody.

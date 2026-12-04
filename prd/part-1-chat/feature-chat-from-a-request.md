@@ -1,7 +1,7 @@
 ---
 id: feat.chat-from-a-request
 kind: feature
-title: Start from a piece of work rather than a document
+title: Chat from a request
 part: part-1-chat
 depth: full
 old_ids: [feat.chat-from-a-request.step.take-a-follow-on -> feat.chat-from-a-request.scope.the-three-pills-under-an-answer]
@@ -11,7 +11,7 @@ load: q.chat-from-a-request-load-in-numbers
 cost: q.chat-from-a-request-cost-in-numbers
 ---
 
-# Start from a piece of work rather than a document
+# Chat from a request
 
 ## 1. Job
 When what I have in front of me is a piece of work rather than a file — a ticket with a counterparty, a history, documents and somebody waiting on me — I want everything it touches read at once and told back to me, with who said what and what nobody read, and nothing changed on it until I press — so I can pick up a matter I have not looked at for a week without opening six places to do it.

@@ -1,7 +1,7 @@
 ---
 id: feat.review-table-access
 kind: feature
-title: Who may do what
+title: Review table access
 part: part-10-review-tables
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-review-table-access-load-and-cost]
 cost: [q.feat-review-table-access-load-and-cost]
 ---
 
-# Who may do what
+# Review table access
 
 ## 1. Job
 When I share a review table, I want each person to do exactly what their role on it allows, Legal people only, with the server checking every act and everyone seeing changes live, so answers are reviewed by the right people and nobody outside Legal reads them.

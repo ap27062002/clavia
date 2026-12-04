@@ -1,14 +1,14 @@
 ---
 id: feat.web-review-redline
 kind: feature
-title: Redline a contract on the web Review screen
+title: Web redline
 part: part-7-contracts
 depth: unknown
 status: draft
 actors: [actor.lawyer]
 ---
 
-# Redline a contract on the web Review screen
+# Web redline
 
 ## 1. Job
 When the other side sends back their version of a contract, I want to accept or reject each of their changes, make my own edits and see what I decided, all in the browser, so I can finish the review without opening Word.

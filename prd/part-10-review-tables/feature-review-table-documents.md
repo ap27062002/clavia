@@ -1,7 +1,7 @@
 ---
 id: feat.review-table-documents
 kind: feature
-title: Add documents and watched folders
+title: Table documents and folders
 part: part-10-review-tables
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-review-table-documents-load-and-cost]
 cost: [q.feat-review-table-documents-load-and-cost]
 ---
 
-# Add documents and watched folders
+# Table documents and folders
 
 ## 1. Job
 When the contracts I need are on my computer, in the Repository or in a SharePoint, Google Drive, OneDrive or Dropbox folder, I want to add them as rows and have every column read for them, and be told when a folder I used gets new or changed files and bring them in with one Sync, so the table keeps up with the documents without my checking the folder by hand.

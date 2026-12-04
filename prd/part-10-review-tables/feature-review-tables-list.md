@@ -1,7 +1,7 @@
 ---
 id: feat.review-tables-list
 kind: feature
-title: Find a review table
+title: Review table list
 part: part-10-review-tables
 depth: full
 status: draft
@@ -10,7 +10,7 @@ load: [q.feat-review-tables-list-load-and-cost]
 cost: [q.feat-review-tables-list-load-and-cost]
 ---
 
-# Find a review table
+# Review table list
 
 ## 1. Job
 When I need a review table I or my team made, I want to find it among every table I may see by its status, owner, last change or a word of its name, and open it with or without its chat, so I can get back to the answers without hunting through my chats.

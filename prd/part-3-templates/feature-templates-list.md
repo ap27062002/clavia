@@ -1,7 +1,7 @@
 ---
 id: feat.templates-list
 kind: feature
-title: Find a template
+title: Template list
 part: part-3-templates
 depth: full
 status: draft
@@ -11,7 +11,7 @@ cost: [cost.templates-list-load]
 old_ids: [feat.templates-library.scope.clone -> feat.templates-list.scope.clone]
 ---
 
-# Find a template
+# Template list
 
 ## 1. Job
 When I need the company's own paper for a deal, or need to look after the templates legal keeps, I want to find the template among every one I may see by its status, type, owner, language, jurisdiction or a word of its name, so I can open it, use it, or put it away.

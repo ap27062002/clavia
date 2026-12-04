@@ -1,7 +1,7 @@
 ---
 id: feat.chat-drafting-and-templates
 kind: feature
-title: Draft from a template, make one, translate one
+title: Drafting in chat
 part: part-1-chat
 depth: full
 old_ids: [feat.chat-drafting-and-templates.step.take-a-follow-on -> feat.chat-drafting-and-templates.scope.the-four-pills-under-a-draft]
@@ -11,7 +11,7 @@ load: q.chat-drafting-and-templates-load-in-numbers
 cost: q.chat-drafting-and-templates-cost-in-numbers
 ---
 
-# Draft from a template, make one, translate one
+# Drafting in chat
 
 ## 1. Job
 When a deal needs a paper of ours rather than an opinion about theirs, I want the template filled from what we already hold and asked about only where nothing holds the answer, with every value showing where it came from and every gap left obviously empty — so what I am handed is a draft I can read for its substance instead of one I have to audit value by value.

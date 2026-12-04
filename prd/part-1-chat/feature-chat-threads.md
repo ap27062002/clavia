@@ -1,14 +1,14 @@
 ---
 id: feat.chat-threads
 kind: feature
-title: Your conversations
+title: Conversations
 part: part-1-chat
 depth: full
 status: draft
 actors: [actor.lawyer]
 ---
 
-# Your conversations
+# Conversations
 
 ## 1. Job
 When I have asked Clavia about six different matters this week, I want to find the conversation I had about one of them and give it a name I will recognise, so I can pick the thread back up instead of starting again.

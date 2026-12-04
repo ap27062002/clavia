@@ -1,14 +1,14 @@
 ---
 id: feat.intake-triage
 kind: feature
-title: Route it and chase what is missing
+title: Request routing
 part: part-4-requests
 depth: full
 status: draft
 actors: [actor.clavia, actor.lawyer, actor.legal-admin]
 ---
 
-# Route it and chase what is missing
+# Request routing
 
 ## 1. Job
 When an ask lands and nobody has looked at it, I want the right person to own it, the right amount of it done by Clavia, and the details legal needs already asked for, so nothing sits in a pile waiting for somebody to triage it by hand.

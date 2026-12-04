@@ -39,17 +39,17 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Ask Clavia](part-1-chat/feature-chat-ask.md) | feat.chat-ask | feature | draft | 0 | 0 | 0 |
-| [The canvas beside the conversation](part-1-chat/feature-chat-canvas.md) | feat.chat-canvas | feature | draft | 0 | 0 | 0 |
-| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 44 |
-| [Draft from a template, make one, translate one](part-1-chat/feature-chat-drafting-and-templates.md) | feat.chat-drafting-and-templates | feature | draft | 0 | 0 | 2 |
-| [Every AI flow starts here](part-1-chat/feature-chat-flows.md) | feat.chat-flows | feature | draft | 0 | 0 | 0 |
-| [Start from a piece of work rather than a document](part-1-chat/feature-chat-from-a-request.md) | feat.chat-from-a-request | feature | draft | 0 | 0 | 2 |
-| [How Clavia asks, and what it shows while it works](part-1-chat/feature-chat-how-it-asks.md) | feat.chat-how-it-asks | feature | draft | 0 | 0 | 2 |
-| [Eleven things made from one redline](part-1-chat/feature-chat-outputs-from-one-analysis.md) | feat.chat-outputs-from-one-analysis | feature | draft | 0 | 0 | 2 |
-| [Mark up a document against a playbook, or against another document](part-1-chat/feature-chat-redline-journeys.md) | feat.chat-redline-journeys | feature | draft | 0 | 0 | 2 |
-| [A note to the counterparty, in your own tone](part-1-chat/feature-chat-the-note.md) | feat.chat-the-note | feature | draft | 0 | 0 | 2 |
-| [Your conversations](part-1-chat/feature-chat-threads.md) | feat.chat-threads | feature | draft | 0 | 0 | 0 |
-| [A locked file is asked for its password, once](part-1-chat/feature-chat-unlock-a-locked-file.md) | feat.chat-unlock-a-locked-file | feature | draft | 0 | 0 | 3 |
+| [Canvas](part-1-chat/feature-chat-canvas.md) | feat.chat-canvas | feature | draft | 0 | 0 | 0 |
+| [Chat composer](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 44 |
+| [Drafting in chat](part-1-chat/feature-chat-drafting-and-templates.md) | feat.chat-drafting-and-templates | feature | draft | 0 | 0 | 2 |
+| [AI flows](part-1-chat/feature-chat-flows.md) | feat.chat-flows | feature | draft | 0 | 0 | 0 |
+| [Chat from a request](part-1-chat/feature-chat-from-a-request.md) | feat.chat-from-a-request | feature | draft | 0 | 0 | 2 |
+| [Questions and progress](part-1-chat/feature-chat-how-it-asks.md) | feat.chat-how-it-asks | feature | draft | 0 | 0 | 2 |
+| [Redline outputs](part-1-chat/feature-chat-outputs-from-one-analysis.md) | feat.chat-outputs-from-one-analysis | feature | draft | 0 | 0 | 2 |
+| [Redline in chat](part-1-chat/feature-chat-redline-journeys.md) | feat.chat-redline-journeys | feature | draft | 0 | 0 | 2 |
+| [Counterparty note](part-1-chat/feature-chat-the-note.md) | feat.chat-the-note | feature | draft | 0 | 0 | 2 |
+| [Conversations](part-1-chat/feature-chat-threads.md) | feat.chat-threads | feature | draft | 0 | 0 | 0 |
+| [Locked files](part-1-chat/feature-chat-unlock-a-locked-file.md) | feat.chat-unlock-a-locked-file | feature | draft | 0 | 0 | 3 |
 | [The six modes a chat flow asks in, and the surface each one uses](part-1-chat/kinds-asking-mode.md) | kind.asking-mode | kinds | draft | 0 | 0 | 0 |
 | [Canvas kinds](part-1-chat/kinds-canvas.md) | kind.canvas | kinds | draft | 0 | 0 | 0 |
 | [What a card under a reply leads to](part-1-chat/kinds-chat-artifact.md) | kind.chat-artifact | kinds | draft | 0 | 0 | 0 |
@@ -159,10 +159,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [Copy, archive, delete and hand over a playbook](part-2-playbooks/feature-playbooks-archive-and-delete.md) | feat.playbooks-archive-and-delete | feature | draft | 0 | 0 | 0 |
-| [Build and change a playbook](part-2-playbooks/feature-playbooks-build.md) | feat.playbooks-build | feature | draft | 0 | 0 | 0 |
-| [Find a playbook](part-2-playbooks/feature-playbooks-list.md) | feat.playbooks-list | feature | draft | 0 | 0 | 0 |
-| [Publish a playbook and choose who sees it](part-2-playbooks/feature-playbooks-publish.md) | feat.playbooks-publish | feature | draft | 0 | 0 | 0 |
+| [Playbook archive and delete](part-2-playbooks/feature-playbooks-archive-and-delete.md) | feat.playbooks-archive-and-delete | feature | draft | 0 | 0 | 0 |
+| [Playbook editor](part-2-playbooks/feature-playbooks-build.md) | feat.playbooks-build | feature | draft | 0 | 0 | 0 |
+| [Playbook list](part-2-playbooks/feature-playbooks-list.md) | feat.playbooks-list | feature | draft | 0 | 0 | 0 |
+| [Playbook publishing](part-2-playbooks/feature-playbooks-publish.md) | feat.playbooks-publish | feature | draft | 0 | 0 | 0 |
 | [Playbook history rows](part-2-playbooks/kinds-playbook-history.md) | kind.playbook-history | kinds | draft | 0 | 0 | 0 |
 | [The agent's playbook](part-2-playbooks/e-playbook/00-about.md) | e-playbook | thing | draft | 2 | 0 | 0 |
 | [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 28 | 1 | 33 |
@@ -193,15 +193,15 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [Describe a template](part-3-templates/feature-template-describe.md) | feat.template-describe | feature | draft | 0 | 0 | 1 |
+| [Template description](part-3-templates/feature-template-describe.md) | feat.template-describe | feature | draft | 0 | 0 | 1 |
 | [Edit with Chat](part-3-templates/feature-template-edit-with-chat.md) | feat.template-edit-with-chat | feature | draft | 0 | 0 | 1 |
-| [Extract from signed contracts](part-3-templates/feature-template-extract.md) | feat.template-extract | feature | draft | 0 | 0 | 1 |
-| [Read and change one template](part-3-templates/feature-template-page.md) | feat.template-page | feature | draft | 0 | 0 | 1 |
-| [Share, comment and suggest](part-3-templates/feature-template-review.md) | feat.template-review | feature | draft | 0 | 0 | 1 |
-| [Upload templates](part-3-templates/feature-template-upload.md) | feat.template-upload | feature | draft | 0 | 0 | 1 |
-| [Download](part-3-templates/feature-template-word-and-download.md) | feat.template-word-and-download | feature | draft | 0 | 0 | 1 |
-| [Publish and keep the library](part-3-templates/feature-templates-library.md) | feat.templates-library | feature | draft | 0 | 0 | 2 |
-| [Find a template](part-3-templates/feature-templates-list.md) | feat.templates-list | feature | draft | 0 | 0 | 1 |
+| [Template extraction](part-3-templates/feature-template-extract.md) | feat.template-extract | feature | draft | 0 | 0 | 1 |
+| [Template page](part-3-templates/feature-template-page.md) | feat.template-page | feature | draft | 0 | 0 | 1 |
+| [Template review](part-3-templates/feature-template-review.md) | feat.template-review | feature | draft | 0 | 0 | 1 |
+| [Template upload](part-3-templates/feature-template-upload.md) | feat.template-upload | feature | draft | 0 | 0 | 1 |
+| [Template download](part-3-templates/feature-template-word-and-download.md) | feat.template-word-and-download | feature | draft | 0 | 0 | 1 |
+| [Template library](part-3-templates/feature-templates-library.md) | feat.templates-library | feature | draft | 0 | 0 | 2 |
+| [Template list](part-3-templates/feature-templates-list.md) | feat.templates-list | feature | draft | 0 | 0 | 1 |
 | [Templates in Intake](part-3-templates/feature-use-template.md) | feat.use-template | feature | draft | 0 | 0 | 1 |
 | [Template activity events](part-3-templates/kinds-legal-template-activity.md) | kind.legal-template-activity | kinds | draft | 0 | 0 | 0 |
 | [Legal template editor kinds](part-3-templates/kinds-legal-template-editor.md) | kind.legal-template-editor | kinds | removed | 0 | 0 | 0 |
@@ -284,15 +284,15 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [Every version of a document is editable](part-4-requests/feature-every-version-editable.md) | feat.every-version-editable | feature | draft | 0 | 0 | 0 |
-| [An ask becomes a request from Slack, Teams, Outlook and Gmail](part-4-requests/feature-intake-channels.md) | feat.intake-channels | feature | draft | 0 | 0 | 29 |
-| [A request's documents](part-4-requests/feature-intake-documents.md) | feat.intake-documents | feature | draft | 0 | 0 | 0 |
-| [Find a request](part-4-requests/feature-intake-list.md) | feat.intake-list | feature | draft | 0 | 0 | 4 |
+| [Document versions](part-4-requests/feature-every-version-editable.md) | feat.every-version-editable | feature | draft | 0 | 0 | 0 |
+| [Channel intake](part-4-requests/feature-intake-channels.md) | feat.intake-channels | feature | draft | 0 | 0 | 29 |
+| [Request documents](part-4-requests/feature-intake-documents.md) | feat.intake-documents | feature | draft | 0 | 0 | 0 |
+| [Request list](part-4-requests/feature-intake-list.md) | feat.intake-list | feature | draft | 0 | 0 | 4 |
 | [Requester view](part-4-requests/feature-intake-requester-view.md) | feat.intake-requester-view | feature | draft | 0 | 0 | 1 |
-| [Submit a request](part-4-requests/feature-intake-submit.md) | feat.intake-submit | feature | draft | 0 | 0 | 0 |
-| [Route it and chase what is missing](part-4-requests/feature-intake-triage.md) | feat.intake-triage | feature | draft | 0 | 0 | 0 |
-| [Work a request](part-4-requests/feature-intake-work.md) | feat.intake-work | feature | draft | 0 | 0 | 0 |
-| [Playbook and Ask Clavia beside a request's document](part-4-requests/feature-request-doc-playbook-ask.md) | feat.request-doc-playbook-ask | feature | draft | 0 | 0 | 0 |
+| [New request](part-4-requests/feature-intake-submit.md) | feat.intake-submit | feature | draft | 0 | 0 | 0 |
+| [Request routing](part-4-requests/feature-intake-triage.md) | feat.intake-triage | feature | draft | 0 | 0 | 0 |
+| [Request handling](part-4-requests/feature-intake-work.md) | feat.intake-work | feature | draft | 0 | 0 | 0 |
+| [Document side pane](part-4-requests/feature-request-doc-playbook-ask.md) | feat.request-doc-playbook-ask | feature | draft | 0 | 0 | 0 |
 | [The situations Clavia writes an email for from legal's shared address](part-4-requests/kinds-intake-mail-template.md) | kind.intake-mail-template | kinds | draft | 0 | 0 | 0 |
 | [Legal activity events](part-4-requests/kinds-legal-activity-ev.md) | kind.legal-activity-ev | kinds | draft | 0 | 0 | 0 |
 | [Legal comment origin kinds](part-4-requests/kinds-legal-comment-origin.md) | kind.legal-comment-origin | kinds | draft | 0 | 0 | 1 |
@@ -388,10 +388,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [Add signed documents](part-6-vault/feature-repository-add.md) | feat.repository-add | feature | draft | 0 | 0 | 1 |
-| [Read and correct one document](part-6-vault/feature-repository-details.md) | feat.repository-details | feature | draft | 0 | 0 | 1 |
-| [Download and delete](part-6-vault/feature-repository-download-and-delete.md) | feat.repository-download-and-delete | feature | draft | 0 | 0 | 1 |
-| [Find a signed document](part-6-vault/feature-repository-list.md) | feat.repository-list | feature | draft | 0 | 0 | 1 |
+| [Repository upload](part-6-vault/feature-repository-add.md) | feat.repository-add | feature | draft | 0 | 0 | 1 |
+| [Document details](part-6-vault/feature-repository-details.md) | feat.repository-details | feature | draft | 0 | 0 | 1 |
+| [Repository download and delete](part-6-vault/feature-repository-download-and-delete.md) | feat.repository-download-and-delete | feature | draft | 0 | 0 | 1 |
+| [Repository list](part-6-vault/feature-repository-list.md) | feat.repository-list | feature | draft | 0 | 0 | 1 |
 | [Repository document sources](part-6-vault/kinds-legal-repository-source.md) | kind.legal-repository-source | kinds | draft | 0 | 0 | 0 |
 | [Repository document types](part-6-vault/kinds-legal-repository-type.md) | kind.legal-repository-type | kinds | draft | 0 | 0 | 1 |
 | [Counterparty name](part-6-vault/legal-counterparty-name/00-about.md) | legal-counterparty-name | thing | removed | 5 | 0 | 2 |
@@ -421,8 +421,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [Review a contract inside its editor](part-7-contracts/feature-contract-review-in-editor.md) | feat.contract-review-in-editor | feature | draft | 0 | 0 | 0 |
-| [Redline a contract on the web Review screen](part-7-contracts/feature-web-review-redline.md) | feat.web-review-redline | feature | draft | 0 | 0 | 0 |
+| [Editor review](part-7-contracts/feature-contract-review-in-editor.md) | feat.contract-review-in-editor | feature | draft | 0 | 0 | 0 |
+| [Web redline](part-7-contracts/feature-web-review-redline.md) | feat.web-review-redline | feature | draft | 0 | 0 | 0 |
 | [Clavia for Google Docs (the add-on and its sidebar)](part-7-contracts/google-docs-add-on/00-about.md) | google-docs-add-on | thing | draft | 9 | 3 | 11 |
 | [Apply a playbook suggestion to the Google Doc, as a suggestion, with a comment or without tracking](part-7-contracts/google-docs-add-on/apply-suggestion.md) | google-docs-add-on.apply-suggestion | action | draft | 6 | 0 | 4 |
 | [Ask Clavia about the open Google Doc in the sidebar's Ask Clavia tab](part-7-contracts/google-docs-add-on/ask-clavia.md) | google-docs-add-on.ask-clavia | action | draft | 7 | 0 | 7 |
@@ -446,7 +446,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 16 |
+| [App settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 16 |
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
 | [Where templates are edited](part-9-settings/kinds-template-edit-mode.md) | kind.template-edit-mode | kinds | removed | 0 | 0 | 0 |
 | [A person's profile (the enterprise chat app's user setting)](part-9-settings/ai-agent-user-setting/00-about.md) | ai-agent-user-setting | thing | draft | 3 | 1 | 3 |
@@ -484,23 +484,23 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [Who may do what](part-10-review-tables/feature-review-table-access.md) | feat.review-table-access | feature | draft | 0 | 0 | 1 |
-| [Assign rows](part-10-review-tables/feature-review-table-assign.md) | feat.review-table-assign | feature | draft | 0 | 0 | 1 |
-| [Answers in the chat](part-10-review-tables/feature-review-table-chat-answers.md) | feat.review-table-chat-answers | feature | draft | 0 | 0 | 1 |
-| [Change a table by chat](part-10-review-tables/feature-review-table-chat-changes.md) | feat.review-table-chat-changes | feature | draft | 0 | 0 | 1 |
-| [The table's chat](part-10-review-tables/feature-review-table-chat.md) | feat.review-table-chat | feature | draft | 0 | 0 | 1 |
+| [Review table access](part-10-review-tables/feature-review-table-access.md) | feat.review-table-access | feature | draft | 0 | 0 | 1 |
+| [Row assignment](part-10-review-tables/feature-review-table-assign.md) | feat.review-table-assign | feature | draft | 0 | 0 | 1 |
+| [Chat answers](part-10-review-tables/feature-review-table-chat-answers.md) | feat.review-table-chat-answers | feature | draft | 0 | 0 | 1 |
+| [Table changes by chat](part-10-review-tables/feature-review-table-chat-changes.md) | feat.review-table-chat-changes | feature | draft | 0 | 0 | 1 |
+| [Table chat](part-10-review-tables/feature-review-table-chat.md) | feat.review-table-chat | feature | draft | 0 | 0 | 1 |
 | [Columns](part-10-review-tables/feature-review-table-columns.md) | feat.review-table-columns | feature | draft | 0 | 0 | 1 |
 | [Comments and history](part-10-review-tables/feature-review-table-comments.md) | feat.review-table-comments | feature | draft | 0 | 0 | 1 |
-| [Add documents and watched folders](part-10-review-tables/feature-review-table-documents.md) | feat.review-table-documents | feature | draft | 0 | 0 | 1 |
-| [Filter, sort, hide and wrap](part-10-review-tables/feature-review-table-filters.md) | feat.review-table-filters | feature | draft | 0 | 0 | 1 |
-| [Rename, duplicate, archive, restore, delete](part-10-review-tables/feature-review-table-lifecycle.md) | feat.review-table-lifecycle | feature | draft | 0 | 0 | 1 |
+| [Table documents and folders](part-10-review-tables/feature-review-table-documents.md) | feat.review-table-documents | feature | draft | 0 | 0 | 1 |
+| [Filters and sorting](part-10-review-tables/feature-review-table-filters.md) | feat.review-table-filters | feature | draft | 0 | 0 | 1 |
+| [Table archive and delete](part-10-review-tables/feature-review-table-lifecycle.md) | feat.review-table-lifecycle | feature | draft | 0 | 0 | 1 |
 | [How Clavia reads](part-10-review-tables/feature-review-table-reading.md) | feat.review-table-reading | feature | draft | 0 | 0 | 1 |
-| [Review the answers](part-10-review-tables/feature-review-table-review.md) | feat.review-table-review | feature | draft | 0 | 0 | 1 |
-| [The table screen](part-10-review-tables/feature-review-table-screen.md) | feat.review-table-screen | feature | draft | 0 | 0 | 1 |
+| [Answer review](part-10-review-tables/feature-review-table-review.md) | feat.review-table-review | feature | draft | 0 | 0 | 1 |
+| [Table screen](part-10-review-tables/feature-review-table-screen.md) | feat.review-table-screen | feature | draft | 0 | 0 | 1 |
 | [Share and export](part-10-review-tables/feature-review-table-share-and-export.md) | feat.review-table-share-and-export | feature | draft | 0 | 0 | 1 |
-| [Start a review table](part-10-review-tables/feature-review-table-start.md) | feat.review-table-start | feature | draft | 0 | 0 | 1 |
+| [New review table](part-10-review-tables/feature-review-table-start.md) | feat.review-table-start | feature | draft | 0 | 0 | 1 |
 | [Review table templates](part-10-review-tables/feature-review-table-templates.md) | feat.review-table-templates | feature | draft | 0 | 0 | 1 |
-| [Find a review table](part-10-review-tables/feature-review-tables-list.md) | feat.review-tables-list | feature | draft | 0 | 0 | 1 |
+| [Review table list](part-10-review-tables/feature-review-tables-list.md) | feat.review-tables-list | feature | draft | 0 | 0 | 1 |
 | [Answer history events](part-10-review-tables/kinds-legal-review-answer-event.md) | kind.legal-review-answer-event | kinds | draft | 0 | 0 | 0 |
 | [Answer types of a review-table column](part-10-review-tables/kinds-legal-review-answer-type.md) | kind.legal-review-answer-type | kinds | draft | 0 | 0 | 1 |
 | [Statuses of a review-table cell](part-10-review-tables/kinds-legal-review-cell-status.md) | kind.legal-review-cell-status | kinds | draft | 0 | 0 | 1 |

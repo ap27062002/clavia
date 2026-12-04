@@ -1,14 +1,14 @@
 ---
 id: feat.chat-flows
 kind: feature
-title: Every AI flow starts here
+title: AI flows
 part: part-1-chat
 depth: full
 status: draft
 actors: [actor.lawyer, actor.clavia]
 ---
 
-# Every AI flow starts here
+# AI flows
 
 ## 1. Job
 When I want Clavia to do a piece of legal work rather than answer a question, I want to start it in the same place I start everything else and have the right flow pick it up, so I never have to know which screen a job lives behind.
