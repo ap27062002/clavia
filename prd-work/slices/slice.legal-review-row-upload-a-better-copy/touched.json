@@ -1,0 +1,389 @@
+{
+ "slice": "slice.legal-review-row-upload-a-better-copy",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-04T02:08:34Z",
+ "seeds": [
+  "legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text",
+  "legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads",
+  "legal-review-row.upload-a-better-copy.r.another-type-is-refused",
+  "legal-review-row.upload-a-better-copy.r.a-copy-still-with-no-text-stays-unreadable",
+  "legal-review-row.upload-a-better-copy.r.a-better-copy-of-a-repository-or-folder-document",
+  "target.review-table-documents-limit"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text",
+    "named by legal-review-row.upload-a-better-copy.r.a-copy-still-with-no-text-stays-unreadable"
+   ]
+  },
+  {
+   "id": "dec.2026-11-30.a-better-copy-stays-in-the-table",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-30.a-better-copy-stays-in-the-table.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.a-better-copy-of-a-repository-or-folder-document"
+   ]
+  },
+  {
+   "id": "dec.2026-11-30.only-pdf-doc-and-docx-become-rows",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-30.only-pdf-doc-and-docx-become-rows.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.another-type-is-refused"
+   ]
+  },
+  {
+   "id": "dec.2026-11-30.review-table-roles",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-30.review-table-roles.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads"
+   ]
+  },
+  {
+   "id": "legal-review-reading.s.running",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-reading/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text"
+   ]
+  },
+  {
+   "id": "legal-review-reading.s.waiting",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-reading/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text"
+   ]
+  },
+  {
+   "id": "legal-review-reading.start",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-reading/start.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text"
+   ]
+  },
+  {
+   "id": "legal-review-row",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "thing of legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text",
+    "thing of legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads",
+    "thing of legal-review-row.upload-a-better-copy.r.another-type-is-refused",
+    "thing of legal-review-row.upload-a-better-copy.r.a-copy-still-with-no-text-stays-unreadable",
+    "thing of legal-review-row.upload-a-better-copy.r.a-better-copy-of-a-repository-or-folder-document"
+   ]
+  },
+  {
+   "id": "legal-review-row.f.assignee",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text"
+   ]
+  },
+  {
+   "id": "legal-review-row.f.file",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text",
+    "named by legal-review-row.upload-a-better-copy.r.a-copy-still-with-no-text-stays-unreadable",
+    "named by legal-review-row.upload-a-better-copy.r.a-better-copy-of-a-repository-or-folder-document"
+   ]
+  },
+  {
+   "id": "legal-review-row.f.file-kind",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text",
+    "named by legal-review-row.upload-a-better-copy.r.another-type-is-refused"
+   ]
+  },
+  {
+   "id": "legal-review-row.f.name",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text"
+   ]
+  },
+  {
+   "id": "legal-review-row.f.repository-document",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.a-better-copy-of-a-repository-or-folder-document"
+   ]
+  },
+  {
+   "id": "legal-review-row.f.source",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.a-better-copy-of-a-repository-or-folder-document"
+   ]
+  },
+  {
+   "id": "legal-review-row.f.unreadable",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text",
+    "named by legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads",
+    "named by legal-review-row.upload-a-better-copy.r.a-copy-still-with-no-text-stays-unreadable"
+   ]
+  },
+  {
+   "id": "legal-review-row.f.watched-folder",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.a-better-copy-of-a-repository-or-folder-document"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "action of legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text",
+    "action of legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads",
+    "action of legal-review-row.upload-a-better-copy.r.another-type-is-refused",
+    "action of legal-review-row.upload-a-better-copy.r.a-copy-still-with-no-text-stays-unreadable",
+    "action of legal-review-row.upload-a-better-copy.r.a-better-copy-of-a-repository-or-folder-document"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.k.bad-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "names legal-review-row.upload-a-better-copy.r.another-type-is-refused"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "names legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "names legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.r.a-better-copy-of-a-repository-or-folder-document",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.r.a-copy-still-with-no-text-stays-unreadable",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.r.another-type-is-refused",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.t.dialog",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "names legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.t.read",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "names legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.t.reading",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "names legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.x.a-photo-is-refused",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.another-type-is-refused"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.x.a-repository-scan",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.a-better-copy-of-a-repository-or-folder-document"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.x.grace-uploads-a-clear-copy",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text",
+    "named by legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads",
+    "named by legal-review-row.upload-a-better-copy.r.another-type-is-refused"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.x.nina-sees-no-link",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.x.still-blank",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.a-copy-still-with-no-text-stays-unreadable"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy.x.while-a-rerun-reads",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy~legal-review-reading.l.rows",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "names legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy~legal-review-row.l.table",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "names legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text"
+   ]
+  },
+  {
+   "id": "legal-review-row.upload-a-better-copy~legal-review-row.s.assigned",
+   "kind": "partway",
+   "page": "part-10-review-tables/legal-review-row/upload-a-better-copy.md",
+   "why": [
+    "names legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text"
+   ]
+  },
+  {
+   "id": "legal-review-table.c.is-read-only",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads"
+   ]
+  },
+  {
+   "id": "legal-review-table.c.may-change-documents",
+   "kind": "condition",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads"
+   ]
+  },
+  {
+   "id": "legal-review-table.f.owner",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads"
+   ]
+  },
+  {
+   "id": "legal-review-table.f.people",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "named by legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads"
+   ]
+  },
+  {
+   "id": "screen.review-better-copy-dialog.k.dialogs",
+   "kind": "screen-case",
+   "page": "screens/part-10-review-tables.md",
+   "why": [
+    "names legal-review-row.upload-a-better-copy.r.another-type-is-refused"
+   ]
+  },
+  {
+   "id": "target.review-table-documents-limit",
+   "kind": "target",
+   "page": "part-0-front/goals-duties-cost.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "pm:request-2026-11-30-review-tables.md",
+   "why": [
+    "source of legal-review-row.upload-a-better-copy.r.only-who-may-add-documents-uploads",
+    "source of legal-review-row.upload-a-better-copy.r.another-type-is-refused",
+    "source of legal-review-row.upload-a-better-copy.r.a-copy-still-with-no-text-stays-unreadable"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

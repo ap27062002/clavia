@@ -447,6 +447,8 @@
 .rv-page .acx-f .rv-btn { height: 32px; padding: 0 14px; border-radius: 8px; font-size: 13px; }
 .rv-page .acx-pb2 { display: flex; flex-direction: column; border-radius: 14px; box-shadow: inset 0 0 0 .5px var(--line-strong); background: var(--cv-surface); margin-top: 8px; }
 .rv-page .acx-pb2:focus-within { box-shadow: inset 0 0 0 .5px var(--text-faint), 0 0 0 3px rgba(0, 0, 0, .04); }
+/* the better-copy dialog's one sentence (screen.review-better-copy-dialog.choose-file) */
+.rv-page .acx-b .reup-s { margin: 2px 0 4px; font-size: 14px; line-height: 21px; color: var(--ink-2); }
 .rv-page .acx .mc-ask { display: block; width: 100%; box-sizing: border-box; resize: none; border: 0; outline: 0; background: none; min-height: 84px; padding: 14px 16px 4px; font: 14px/21px var(--font); color: var(--ink); }
 .rv-page .acx .mc-ask::placeholder { color: var(--placeholder, var(--ink-ph)); }
 .rv-page .acx-wai { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; height: 30px; margin: 0 8px 10px; padding: 0 10px 0 8px; border-radius: 8px; font-size: 13.5px; color: var(--ink-2); }

@@ -68,6 +68,10 @@ export interface ReviewTableRow {
   assigneeId?: string
   /** The row's file gave no text Clavia could read, so every cell of it is Unreadable. */
   unreadable?: boolean
+  /** The file Clavia reads for the row, replaced by a better copy (legal-review-row.f.file). */
+  file?: string
+  /** That file's kind, shown as its icon; a better copy of another kind changes it (legal-review-row.f.file-kind). */
+  fileKind?: 'pdf' | 'doc' | 'docx'
 }
 
 export interface ReviewTableDocument {
@@ -823,6 +827,8 @@ export function createSampleStore(): SampleStore {
     id: `row-${i + 1}`,
     tableId: d.tableId,
     documentId: d.id,
+    file: d.name,
+    fileKind: /\.[a-z]+$/i.exec(d.name)?.[0]?.slice(1).toLowerCase() === 'pdf' ? 'pdf' : 'docx',
     ...(ASSIGNEE_SEED[d.name] ? { assigneeId: ASSIGNEE_SEED[d.name] } : {}),
     ...(UNREADABLE_SEED.has(d.name) ? { unreadable: true } : {}),
   }))

@@ -20,6 +20,7 @@ import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import { Popover, TICK, useMenuAnchor } from '@/clavia/shared/Menus'
 import PageLoader from '@/clavia/shared/PageLoader'
 import ClaviaDialog, { CloseX } from '@/clavia/shared/ClaviaDialog'
+import { REFUSED_FILE_WORDS } from './createPageModel'
 import { useFormatters } from '@/lib/i18n'
 import {
   ANSWER_TYPES,
@@ -48,6 +49,7 @@ import {
   addRowsFromRepository,
   assigneeOf,
   editColumn,
+  fileKindOf,
   flagAnswer,
   getReviewTableScreen,
   mayChangeDocuments,
@@ -66,6 +68,7 @@ import {
   setAnswer,
   subscribeReviewTables,
   undoRemove,
+  uploadBetterCopy,
   verifyAnswer,
   verifyColumn,
   type RemovedThing,
@@ -240,6 +243,7 @@ function CellBody({
   onDraft,
   onSave,
   onCancel,
+  generatingText,
 }: {
   status: CellStatus
   answer: ReviewTableAnswer | undefined
@@ -250,6 +254,8 @@ function CellBody({
   hasComments: boolean
   /** Its column is being read again, so the cell says Generating output… */
   generating: boolean
+  /** The words the reading cell says, when the reading has its own (legal-review-row.upload-a-better-copy.t.reading). */
+  generatingText?: string
   /** The column's answer type, so the field it turns into is that type's field. */
   type: AnswerType
   options: ReviewTableOption[]
@@ -286,7 +292,7 @@ function CellBody({
   const colour = options.find((o) => o.value === value)?.colour
   const body = generating ? (
     <div className="v gen">
-      <span className="gtx">Generating output…</span>
+      <span className="gtx">{generatingText ?? 'Generating output…'}</span>
       <i className="gdot" />
     </div>
   ) : status === 'not-run' ? (
@@ -401,6 +407,10 @@ export default function ReviewTableScreen() {
   // Add files › Add from Repository, and the computer's own file chooser
   const [picker, setPicker] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
+  // Upload a better copy: the dialog open on one Unreadable row, and the row whose reading is running
+  // (screen.review-better-copy-dialog, legal-review-row.upload-a-better-copy.t.reading)
+  const [betterCopy, setBetterCopy] = useState<{ rowId: string; name: string } | null>(null)
+  const [readingRow, setReadingRow] = useState<{ rowId: string; file: string } | null>(null)
   // a column running again shows Generating output… in each of its cells
   // (feat.review-table-screen.scope.cells, screen.review-table.run-under-preview)
   const [running, setRunning] = useState<string[]>([])
@@ -483,6 +493,26 @@ export default function ReviewTableScreen() {
     setPicker(false)
     const added = await addRowsFromRepository(table.id, ids)
     if (added) say(`${added} document${added === 1 ? '' : 's'} added. Clavia is reading every column.`)
+  }
+
+  /**
+   * A better copy of an Unreadable row's file: the row says Reading <file>… while its reading runs, then
+   * <name> read. Its answers are in the table. A file of another kind is refused before upload, and a
+   * copy that still gives no text keeps the row Unreadable with its line and link
+   * (legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text, …r.another-type-is-refused,
+   * …r.a-copy-still-with-no-text-stays-unreadable).
+   */
+  const uploadBetterCopyFor = async (rowId: string, file: File): Promise<'ok' | 'refused'> => {
+    // refused before upload, so nothing of the row changes (…r.another-type-is-refused)
+    if (!fileKindOf(file.name)) return 'refused'
+    setBetterCopy(null)
+    setReadingRow({ rowId, file: file.name })
+    const done = await uploadBetterCopy(table.id, rowId, file.name)
+    setReadingRow(null)
+    if (!done || done.outcome !== 'done') return 'ok'
+    if (done.stillUnreadable) toast.error(`${done.file} has no text Clavia could read either. The row is still Unreadable.`)
+    else toast.success(`${done.name} read. Its answers are in the table.`)
+    return 'ok'
   }
 
   const doRemoveRow = async (rowId: string) => {
@@ -808,20 +838,36 @@ export default function ReviewTableScreen() {
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>
                   </button>
                 </div>
-                {/* an unreadable row is one hatched lane across every column, as the prototype draws it
-                    (legal-review-answer.r.unreadable-cells-are-not-reviewed) */}
-                {r.unreadable ? (
-                  <div className="c cell ucell u1" style={{ gridColumn: `span ${Math.max(1, columns.length)}` }}>
-                    <span>Scanned copy, so Clavia could not read the text.</span>
-                    <button className="reup" type="button">Upload a better copy</button>
-                  </div>
+                {/* an unreadable row reads Unreadable in every cell; for who may add documents its
+                    lane carries the book's line and Upload a better copy
+                    (legal-review-row.r.an-unreadable-row-says-so-under-its-name) */}
+                {r.unreadable && !readingRow ? (
+                  mayChange && table.status !== 'archived' ? (
+                    <div className="c cell ucell u1" style={{ gridColumn: `span ${Math.max(1, columns.length)}` }}>
+                      <span>No text could be read from this file.</span>
+                      <button
+                        className="reup"
+                        type="button"
+                        onClick={() => setBetterCopy({ rowId: r.id, name: documents.find((d) => d.id === r.documentId)?.name ?? '' })}
+                      >
+                        Upload a better copy
+                      </button>
+                    </div>
+                  ) : (
+                    columns.map((c) => (
+                      <div className="c cell ucell" key={c.id}>
+                        <div className="v"><p>Unreadable</p></div>
+                      </div>
+                    ))
+                  )
                 ) : (
                   columns.map((c) => (
                     <CellBody
                       key={c.id}
                       dim={dimmed(r.id, c.id)}
                       hasComments={commentsHere(r.id, c.id) > 0}
-                      generating={running.includes(c.id)}
+                      generating={running.includes(c.id) || readingRow?.rowId === r.id}
+                      generatingText={readingRow?.rowId === r.id ? `Reading ${readingRow.file}…` : undefined}
                       status={cellStatus(answerOf(r.id, c.id), false)}
                       answer={answerOf(r.id, c.id)}
                       type={c.type}
@@ -908,6 +954,13 @@ export default function ReviewTableScreen() {
           mode={dialog}
           onClose={() => setDialog(null)}
           onAdded={(n) => { setDialog(null); say(`Added ${n} column${n > 1 ? 's' : ''}. Clavia is reading every document.`) }}
+        />
+      )}
+      {betterCopy && (
+        <BetterCopyDialog
+          name={betterCopy.name}
+          onClose={() => setBetterCopy(null)}
+          onChoose={(file) => uploadBetterCopyFor(betterCopy.rowId, file)}
         />
       )}
 
@@ -1382,6 +1435,79 @@ function AddColumnsDialog({
           <button type="button" className={`rv-btn dark${drafts.some((d) => d.on && d.q.trim()) ? '' : ' off'}`} disabled={!drafts.some((d) => d.on && d.q.trim())} onClick={() => void commit()}>
             Add {drafts.filter((d) => d.on && d.q.trim()).length} column{drafts.filter((d) => d.on && d.q.trim()).length === 1 ? '' : 's'}
           </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ── Upload a better copy (screen.review-better-copy-dialog, legal-review-row.upload-a-better-copy) ── */
+
+/**
+ * The better-copy dialog: the sentence that says the row's file gave no text, Choose a file (PDF, DOC,
+ * DOCX) and Cancel. Cancel changes nothing, Escape closes it, and a file of another kind is refused in
+ * the screen before it is written (legal-review-row.upload-a-better-copy.r.another-type-is-refused,
+ * legal-review-table.r.escape-closes-the-topmost-first).
+ */
+function BetterCopyDialog({
+  name,
+  onClose,
+  onChoose,
+}: {
+  /** The row's own document name, which the sentence names. */
+  name: string
+  onClose: () => void
+  /** 'refused': the file is not PDF, DOC or DOCX, so the dialog says so and the row is left as it was. */
+  onChoose: (file: File) => Promise<'ok' | 'refused'>
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  const [refused, setRefused] = useState(false)
+  // the dialog is a topmost thing: Escape closes it (legal-review-table.r.escape-closes-the-topmost-first)
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      onClose()
+    }
+    // read in the capture phase, so it goes before a card underneath waiting on the bubble phase
+    document.addEventListener('keydown', key, true)
+    return () => document.removeEventListener('keydown', key, true)
+  }, [onClose])
+
+  return (
+    <div className="acx-bg" role="presentation" onClick={onClose}>
+      <div className="acx" role="dialog" aria-modal="true" aria-label="Upload a better copy" onClick={(e) => e.stopPropagation()}>
+        <div className="acx-h">
+          <b>Upload a better copy</b>
+          <span className="sp" />
+          <button type="button" className="acx-ib" aria-label="Close" onClick={onClose}>{P(IC.x)}</button>
+        </div>
+        <div className="acx-b">
+          <p className="reup-s">{name} has no text Clavia can read. Upload a PDF or Word copy and Clavia reads it again.</p>
+          {refused && <p className="reup-e" role="alert">{REFUSED_FILE_WORDS}</p>}
+        </div>
+        <div className="acx-f">
+          <span className="sp" />
+          <button type="button" className="rv-btn bd" onClick={onClose}>Cancel</button>
+          <button type="button" className="rv-btn dark" onClick={() => input.current?.click()}>Choose a file (PDF, DOC, DOCX)</button>
+          <input
+            ref={input}
+            type="file"
+            accept=".pdf,.doc,.docx"
+            hidden
+            onChange={(e) => {
+              const file = e.currentTarget.files?.[0]
+              if (!file) return
+              // another kind is refused before upload, with the row left as it was
+              if (!fileKindOf(file.name)) {
+                setRefused(true)
+                e.currentTarget.value = ''
+                return
+              }
+              setRefused(false)
+              void onChoose(file)
+            }}
+          />
         </div>
       </div>
     </div>

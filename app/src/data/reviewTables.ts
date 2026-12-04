@@ -545,6 +545,107 @@ export async function addRowsFromRepository(tableId: string, docIds: string[]): 
   })
 }
 
+/* ── a better copy of a row's file (legal-review-row.upload-a-better-copy) ── */
+
+/** The three kinds a row's file may be (dec.2026-11-30.only-pdf-doc-and-docx-become-rows). */
+export type RowFileKind = 'pdf' | 'doc' | 'docx'
+
+/** The kind of a file from its name, or undefined when it is not one a row may hold. */
+export function fileKindOf(fileName: string): RowFileKind | undefined {
+  const ext = /\.([a-z0-9]+)$/i.exec(fileName.trim())?.[1]?.toLowerCase()
+  return ext === 'pdf' || ext === 'doc' || ext === 'docx' ? ext : undefined
+}
+
+/**
+ * A sample reading for one column's type: the stand-in for Clavia's model in this store, which has
+ * none (a better copy is read the way a row is re-run).
+ */
+const SAMPLE_READ_VALUE: Record<ReviewTableColumn['type'], string> = {
+  text: 'Northwind Ltd',
+  single: 'Buyer',
+  multi: 'Notice only',
+  'yes-no': 'Yes',
+  date: '30 Jun 2027',
+  number: '60',
+  currency: '£964,000',
+}
+
+/** A file whose name says it is a picture of a page: the stand-in for a copy that still gives no text. */
+const GIVES_NO_TEXT = /scan|photo|image/i
+
+/** What an upload of a better copy did, for the screen's sentences. */
+export interface BetterCopyDone {
+  /** done: uploaded and read; refused-kind: not PDF, DOC or DOCX; not-allowed: not who may add documents */
+  outcome: 'done' | 'refused-kind' | 'not-allowed'
+  /** The row's own name, which a better copy never changes (legal-review-row.f.name is fixed after the add). */
+  name: string
+  /** The chosen file's name, which legal-review-row.upload-a-better-copy.t.reading names. */
+  file: string
+  /** The better copy gave no text either, so the row stays Unreadable. */
+  stillUnreadable: boolean
+}
+
+/** Read every column of one row again from its new file: new answers, Not yet verified. */
+function readRowAgain(tableId: string, rowId: string): void {
+  for (const c of store.columns.filter((x) => x.tableId === tableId)) {
+    const found = store.answers.find((a) => a.tableId === tableId && a.rowId === rowId && a.columnId === c.id)
+    const reading = {
+      value: SAMPLE_READ_VALUE[c.type],
+      verified: false,
+      flagged: false,
+      needsReview: false,
+      verifiedBy: undefined,
+      waiting: undefined,
+    }
+    if (found) Object.assign(found, reading)
+    else
+      store.answers.push({
+        id: nextId('ans'),
+        tableId,
+        rowId,
+        columnId: c.id,
+        ...reading,
+      })
+  }
+}
+
+/**
+ * Replace an Unreadable row's file with a better copy and read every column of that row again
+ * (legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text): the row keeps its name,
+ * place and assignee, its answers come back Not yet verified, and the Unreadable mark clears only once
+ * text is read. A file of another kind is refused before anything is written
+ * (…r.another-type-is-refused), and a table archived or a person who may not add documents is refused
+ * on the store's own side (…r.only-who-may-add-documents-uploads). A Repository or watched-folder row
+ * keeps the copy in the table only: the document it came from is left as it was
+ * (dec.2026-11-30.a-better-copy-stays-in-the-table).
+ */
+export async function uploadBetterCopy(
+  tableId: string,
+  rowId: string,
+  fileName: string,
+  personId = store.meId,
+): Promise<BetterCopyDone | null> {
+  return held(() => {
+    const row = store.rows.find((r) => r.tableId === tableId && r.id === rowId)
+    const t = store.tables.find((x) => x.id === tableId)
+    const doc = store.documents.find((d) => d.id === row?.documentId)
+    if (!row || !t || !doc) return null
+    const name = doc.name
+    const kind = fileKindOf(fileName)
+    if (!kind) return { outcome: 'refused-kind', name, file: fileName, stillUnreadable: !!row.unreadable }
+    if (t.status === 'archived' || !mayChangeDocuments(tableId, personId))
+      return { outcome: 'not-allowed', name, file: fileName, stillUnreadable: !!row.unreadable }
+    row.file = fileName
+    row.fileKind = kind
+    const stillUnreadable = GIVES_NO_TEXT.test(fileName)
+    row.unreadable = stillUnreadable || undefined
+    store.readings.push({ id: nextId('rd'), tableId, status: 'done', done: 1, total: 1 })
+    if (!stillUnreadable) readRowAgain(tableId, row.id)
+    touch(tableId, 'uploaded a better copy')
+    return { outcome: 'done', name, file: fileName, stillUnreadable }
+  })
+}
+
 /** What a remove took out, so Undo can put it all back within 10 seconds. */
 export interface RemovedRows {
   kind: 'rows'
