@@ -63,6 +63,7 @@ import {
   listColumns,
   mayChangeColumns,
   mayChangeDocuments,
+  mayReviewRow,
   maySeeTable,
   mayUseTheChat,
   nameKey,
@@ -431,7 +432,8 @@ export default function ReviewTableScreen() {
   const [draftCell, setDraftCell] = useState<{ rowId: string; columnId: string; value: string } | null>(null)
   const [columnCard, setColumnCard] = useState<ReviewTableColumn | 'new' | null>(null)
   const [selected, setSelected] = useState<Set<string>>(new Set())
-  const [undo, setUndo] = useState<{ what: string; removed: RemovedThing } | null>(null)
+  // what the one message area shows, and what its Undo puts back: a removed thing, or a call of its own
+  const [undo, setUndo] = useState<{ what: string; removed?: RemovedThing; putBack?: () => Promise<unknown> } | null>(null)
   const [fullScreen, setFullScreen] = useState(false)
   const undoTimer = useRef<number | null>(null)
 
@@ -504,6 +506,16 @@ export default function ReviewTableScreen() {
       return
     }
     setUndo({ what, removed })
+    undoTimer.current = window.setTimeout(() => setUndo(null), 10_000)
+  }, [])
+
+  /**
+   * The one message area with Undo, for an act that is put back by a call of its own rather than by
+   * undoRemove (legal-review-table.r.messages-appear-as-in-intake, .r.undo-stays-10-seconds).
+   */
+  const sayWithUndo = useCallback((what: string, putBack: () => Promise<unknown>) => {
+    if (undoTimer.current) window.clearTimeout(undoTimer.current)
+    setUndo({ what, putBack })
     undoTimer.current = window.setTimeout(() => setUndo(null), 10_000)
   }, [])
 
@@ -675,7 +687,8 @@ export default function ReviewTableScreen() {
 
   const runUndo = async () => {
     if (!undo) return
-    await undoRemove(undo.removed)
+    if (undo.putBack) await undo.putBack()
+    else if (undo.removed) await undoRemove(undo.removed)
     setUndo(null)
     if (undoTimer.current) window.clearTimeout(undoTimer.current)
   }
@@ -690,11 +703,24 @@ export default function ReviewTableScreen() {
       comments={comments.filter((c) => c.rowId === cell.rowId && c.columnId === cell.columnId)}
       history={history}
       people={people}
-      mayReview={mayChange || role === 'review'}
+      mayReview={mayReviewRow(table.id, cell.rowId, me.id)}
       onClose={() => setCell(null)}
       onVerify={(on) => {
         const a = answerOf(cell.rowId, cell.columnId)
-        if (a) void verifyAnswer(table.id, a.id, on).then((x) => { if (x) toast.success(on ? 'Verified' : 'Not yet verified') })
+        if (!a) return
+        if (on) {
+          // a refused call returns nothing, and then nothing was verified to say
+          // (legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer)
+          void verifyAnswer(table.id, a.id, true).then((done) => { if (done) toast.success('Verified') })
+          return
+        }
+        // taking the verification off: kept by and on, so Undo puts it back as it was
+        // (legal-review-answer.unverify.r.undo-verifies-it-again)
+        const before = { by: a.verifiedBy, on: a.verifiedOn }
+        void verifyAnswer(table.id, a.id, false).then((done) => {
+          if (!done) return
+          sayWithUndo('Verification removed', () => verifyAnswer(table.id, a.id, true, before))
+        })
       }}
       onFlag={(on) => {
         const a = answerOf(cell.rowId, cell.columnId)
@@ -1309,7 +1335,9 @@ function CellCard({
         <span className="sp" />
         {status !== 'not-run' && mayReview && (
           <>
-            <button className={`ci${answer?.verified ? ' on ok' : ''}`} type="button" aria-label={answer?.verified ? 'Unverify' : 'Verify'} title={answer?.verified ? 'Verified' : 'Verify'} onClick={() => onVerify(!answer?.verified)}>
+            {/* the control's hover reads the book's own words: Verified · click to unverify
+                (legal-review-answer.unverify.t.click-to-unverify) */}
+            <button className={`ci${answer?.verified ? ' on ok' : ''}`} type="button" aria-label={answer?.verified ? 'Unverify' : 'Verify'} title={answer?.verified ? 'Verified · click to unverify' : 'Verify'} onClick={() => onVerify(!answer?.verified)}>
               {P('<path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM8.5 12.2l2.4 2.3 4.6-4.8"/>')}
             </button>
             <button className={`ci${answer?.flagged ? ' on fg' : ''}`} type="button" aria-label={answer?.flagged ? 'Unflag' : 'Flag'} title={answer?.flagged ? 'Flagged' : 'Flag'} onClick={() => onFlag(!answer?.flagged)}>

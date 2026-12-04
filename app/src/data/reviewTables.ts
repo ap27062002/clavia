@@ -221,6 +221,23 @@ export function mayChangeDocuments(tableId: string, personId = store.meId): bool
 }
 
 /**
+ * Whether the person may review a row of the table (legal-review-table.c.may-review-the-row): the
+ * table is not read only, and the person is the owner, a Legal Admin or Edit (every row), or Review
+ * and the row is assigned to them (legal-review-row.f.assignee). Never View. Every act on one answer
+ * asks this and refuses the call when it is false — Verify, Unverify, Flag, Remove the flag, Edit,
+ * Accept, Reject and Re-run one (legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer);
+ * the two Verify-all acts follow legal-review-answer.verify-all-in-a-column.
+ */
+export function mayReviewRow(tableId: string, rowId: string, personId = store.meId): boolean {
+  const t = store.tables.find((x) => x.id === tableId)
+  if (!t || t.status === 'archived') return false
+  const role = roleOn(tableId, personId)
+  if (role === 'owner' || role === 'edit' || role === 'legal-admin') return true
+  if (role !== 'review') return false
+  return store.rows.find((r) => r.tableId === tableId && r.id === rowId)?.assigneeId === personId
+}
+
+/**
  * Whether the person may use the table's chat (legal-review-table.c.may-use-the-chat): the owner, a
  * Legal Admin, Edit or Review. A View person has no chat, so their table opens full width with no
  * chat and no Show chat (legal-review-chat.open-a-table.r.view-opens-table-without-chat-full).
@@ -1119,6 +1136,9 @@ export async function setAnswer(
   value: string,
 ): Promise<ReviewTableAnswer | null> {
   return held(() => {
+    // an edit of an answer is a review act like any other: only who may review the row may make it
+    // (legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer)
+    if (!mayReviewRow(tableId, rowId)) return null
     if (tableIsGone(tableId)) return null
     const found = store.answers.find((a) => a.tableId === tableId && a.rowId === rowId && a.columnId === columnId)
     if (found) {
@@ -1129,6 +1149,7 @@ export async function setAnswer(
       found.flagged = false
       found.needsReview = false
       found.verifiedBy = nameOf(store.meId)
+      found.verifiedOn = new Date().toISOString()
       touch(tableId, 'edited an answer')
       return { ...found }
     }
@@ -1141,6 +1162,7 @@ export async function setAnswer(
       verified: true,
       flagged: false,
       verifiedBy: nameOf(store.meId),
+      verifiedOn: new Date().toISOString(),
     }
     store.answers.push(answer)
     touch(tableId, 'edited an answer')
@@ -1148,21 +1170,44 @@ export async function setAnswer(
   })
 }
 
-/** Verify an answer: Verified by the person, a flag cleared, Needs review ended (legal-review-answer.verify). */
-export async function verifyAnswer(tableId: string, answerId: string, verified = true): Promise<ReviewTableAnswer | null> {
+/**
+ * Verify an answer: Verified by the person, a flag cleared, Needs review ended (legal-review-answer.verify).
+ * With `verified` false it takes the verification off instead (legal-review-answer.unverify): the state
+ * goes back to Not yet verified, who verified it and when are emptied, and its value, empty kind,
+ * reasoning, citations, flag and unreadable mark are left as they are
+ * (legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified). `restore` puts a verification
+ * back as it was, for the Undo (legal-review-answer.unverify.r.undo-verifies-it-again).
+ */
+export async function verifyAnswer(
+  tableId: string,
+  answerId: string,
+  verified = true,
+  restore?: { by?: string; on?: string },
+): Promise<ReviewTableAnswer | null> {
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
+    // only who may review the row acts on its answers: anyone else's call is refused and changes nothing
+    // (legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer)
+    if (!mayReviewRow(tableId, a.rowId)) return null
     a.verified = verified
     if (verified) {
       a.flagged = false
       a.flaggedBy = undefined
       a.needsReview = false
-      a.verifiedBy = nameOf(store.meId)
-      touch(tableId, 'verified an answer')
+      a.verifiedBy = restore?.by ?? nameOf(store.meId)
+      a.verifiedOn = restore?.on ?? new Date().toISOString()
+      // the book's own words for both, so an Undo's line reads of what it put back, in that act's
+      // own words (legal-review-answer.r.what-an-undo-writes-in-history,
+      // kind.legal-review-answer-event.verified)
+      touch(tableId, 'verified it')
     } else {
       a.verifiedBy = undefined
-      touch(tableId, 'unverified an answer')
+      a.verifiedOn = undefined
+      // a person has looked, so the mark does not come back after an unverify
+      // (legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify)
+      a.needsReview = false
+      touch(tableId, 'removed the verification')
     }
     return { ...a }
   })
@@ -1173,10 +1218,14 @@ export async function flagAnswer(tableId: string, answerId: string, flagged = tr
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
+    // only who may review the row acts on its answers
+    // (legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer)
+    if (!mayReviewRow(tableId, a.rowId)) return null
     a.flagged = flagged
     if (flagged) {
       a.verified = false
       a.verifiedBy = undefined
+      a.verifiedOn = undefined
       a.needsReview = false
       a.flaggedBy = nameOf(store.meId)
       touch(tableId, 'flagged an answer')
@@ -1196,9 +1245,13 @@ export async function acceptRerun(tableId: string, answerId: string, value: stri
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
+    // only who may review the row acts on its answers
+    // (legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer)
+    if (!mayReviewRow(tableId, a.rowId)) return null
     a.value = value
     a.verified = false
     a.verifiedBy = undefined
+    a.verifiedOn = undefined
     a.needsReview = true
     a.waiting = undefined
     touch(tableId, 'accepted a new reading')
@@ -1211,6 +1264,9 @@ export async function rejectRerun(tableId: string, answerId: string): Promise<Re
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
+    // only who may review the row acts on its answers
+    // (legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer)
+    if (!mayReviewRow(tableId, a.rowId)) return null
     // History's line reads the book's words: kept <old> over the re-run <new>
     // (legal-review-answer.reject-rerun.t.history-kept)
     const what = a.waiting ? `kept ${a.value} over the re-run ${a.waiting.value}` : 'rejected a new reading'
@@ -1229,6 +1285,9 @@ export async function rerunAnswer(tableId: string, answerId: string): Promise<Re
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
+    // only who may review the row re-runs one of its answers
+    // (legal-review-answer.rerun-one.k.server-check, legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer)
+    if (!mayReviewRow(tableId, a.rowId)) return null
     // the re-run's own reading names the one row it read, so a later reading can leave it out
     // (legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since)
     const reading: ReviewTableReading = { id: nextId('rd'), tableId, status: 'done', done: 1, total: 1, rows: [a.rowId] }
@@ -1252,7 +1311,15 @@ export async function rerunAnswer(tableId: string, answerId: string): Promise<Re
 export async function verifyColumn(tableId: string, columnId: string): Promise<number> {
   return held(() => {
     const left = store.answers.filter((a) => a.tableId === tableId && a.columnId === columnId && !a.verified)
-    for (const a of left) a.verified = true
+    const on = new Date().toISOString()
+    for (const a of left) {
+      // Verified, by that person today, and its Needs review mark ended
+      // (legal-review-answer.verify-all-in-a-column.r.verifies-every-answer-left-in-the-column)
+      a.verified = true
+      a.verifiedBy = nameOf(store.meId)
+      a.verifiedOn = on
+      a.needsReview = false
+    }
     if (left.length) touch(tableId, 'verified a column')
     return left.length
   })

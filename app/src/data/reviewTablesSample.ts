@@ -121,6 +121,9 @@ export interface ReviewTableAnswer {
   citation?: string
   /** Who verified it, as the sample prints it; absent when not verified. */
   verifiedBy?: string
+  /** When it was verified, as an ISO instant; written with verifiedBy and emptied with it
+   *  (legal-review-answer.f.verified-on). */
+  verifiedOn?: string
   /** Who flagged it. */
   flaggedBy?: string
 }
@@ -872,17 +875,17 @@ const UNREADABLE_SEED = new Set(['Orbis — Services agreement.pdf'])
 
 /** The answers the table screen draws, with the reasoning and citation the cell card shows. */
 const ANSWER_SEED: (Omit<ReviewTableAnswer, 'id' | 'tableId'> & { tableId: string })[] = [
-  { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-1', value: 'Buyer', verified: true, flagged: false, verifiedBy: 'Roger Bennett', reasoning: 'The agreement names us as the Buyer in the parties clause. 1', citation: 'p. 1, §1.1' },
+  { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-1', value: 'Buyer', verified: true, flagged: false, verifiedBy: 'Roger Bennett', verifiedOn: '2026-10-26T09:00:00.000Z', reasoning: 'The agreement names us as the Buyer in the parties clause. 1', citation: 'p. 1, §1.1' },
   { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-2', value: '30 Jun 2027', verified: false, flagged: false, needsReview: true, reasoning: 'The initial term runs for thirty-six months from the effective date, and Amendment 2 extended it. 1', citation: 'p. 3, §2.1' },
   { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-3', value: 'Yes · 60 days’ notice', verified: false, flagged: false, reasoning: 'The term renews for successive periods of twelve months unless either party gives notice. 1', citation: 'p. 3, §2.2' },
   { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-4', value: '100% of annual fees', verified: false, flagged: false, reasoning: 'Each party’s aggregate liability is limited to the fees paid in the prior twelve months. 1', citation: 'p. 14, §14.4' },
   { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-5', value: 'Yes', verified: false, flagged: false, reasoning: 'Neither party may assign without the other’s prior written consent. 1', citation: 'p. 11, §11.1' },
   { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-6', value: 'Notice only', verified: false, flagged: false, reasoning: 'The supplier must notify us in writing within thirty days after a change of control. 1', citation: 'p. 12, §12.3' },
   { tableId: 'rt-northwind', rowId: 'row-1', columnId: 'col-7', value: 'England and Wales', verified: false, flagged: false, reasoning: 'The agreement is governed by the laws of England and Wales. 1', citation: 'p. 17, §18.1' },
-  { tableId: 'rt-northwind', rowId: 'row-2', columnId: 'col-1', value: 'Buyer', verified: true, flagged: false, verifiedBy: 'Grace Coleman', reasoning: 'The disclosure letter is made by us as Buyer. 1', citation: 'p. 1, §1' },
+  { tableId: 'rt-northwind', rowId: 'row-2', columnId: 'col-1', value: 'Buyer', verified: true, flagged: false, verifiedBy: 'Grace Coleman', verifiedOn: '2026-11-12T10:15:00.000Z', reasoning: 'The disclosure letter is made by us as Buyer. 1', citation: 'p. 1, §1' },
   { tableId: 'rt-northwind', rowId: 'row-2', columnId: 'col-3', value: 'Not applicable', verified: false, flagged: false, emptyKind: 'not-applicable', reasoning: 'The disclosure letter does not renew; it stands with the agreement. 1', citation: 'p. 2, §4' },
   { tableId: 'rt-northwind', rowId: 'row-3', columnId: 'col-1', value: 'Buyer', verified: false, flagged: false, reasoning: 'The parties clause names us as the Customer. 1', citation: 'p. 1, §1' },
-  { tableId: 'rt-northwind', rowId: 'row-3', columnId: 'col-2', value: '1 Mar 2027', verified: true, flagged: false, verifiedBy: 'Roger Bennett', reasoning: 'The current term ends on 1 March 2027 unless notice is given. 1', citation: 'p. 4, §3.2' },
+  { tableId: 'rt-northwind', rowId: 'row-3', columnId: 'col-2', value: '1 Mar 2027', verified: true, flagged: false, verifiedBy: 'Roger Bennett', verifiedOn: '2026-11-20T08:40:00.000Z', reasoning: 'The current term ends on 1 March 2027 unless notice is given. 1', citation: 'p. 4, §3.2' },
   { tableId: 'rt-northwind', rowId: 'row-3', columnId: 'col-4', value: '150% of annual fees', verified: false, flagged: true, flaggedBy: 'Matt Rivera', needsReview: false, reasoning: 'Liability is capped at 150% of the fees paid in the prior twelve months, with a super-cap for data breach. 1', citation: 'p. 14, §14.4' },
   { tableId: 'rt-northwind', rowId: 'row-3', columnId: 'col-5', value: 'No', verified: false, flagged: false, reasoning: 'Either party may assign to an affiliate without consent. 1', citation: 'p. 11, §11.1' },
   { tableId: 'rt-northwind', rowId: 'row-4', columnId: 'col-2', value: '31 Mar 2029', verified: false, flagged: false, reasoning: 'The order form states a thirty-six month term from 1 April 2026. 1', citation: 'p. 2, §3' },
@@ -924,6 +927,7 @@ export function createSampleStore(): SampleStore {
     verified: true,
     flagged: false,
     verifiedBy: 'Grace Coleman',
+    verifiedOn: '2026-11-24T11:05:00.000Z',
     reasoning: 'The agreement renews for successive twelve-month terms unless notice is given. 1',
     citation: 'p. 2, §4.2',
     waiting: {
