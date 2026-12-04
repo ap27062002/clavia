@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-review-answer.verify.r.off-on-two-possible-answers.lb-1945",
+  "kind": "rule-differs",
+  "book_id": "legal-review-answer.verify.r.off-on-two-possible-answers",
+  "part": "part-10-review-tables",
+  "target_says": "Verify is off on two possible answers: If an answer holds two possible answers (legal-review-answer.f.two-answers is set), then the system shall show Verify off, with the hover legal-review-answer.verify.t.pick-one-of-the-two-first, refuse a verify call for it on the server, and leave the answer Not yet verified with Needs review until one is picked with Use (legal-review-answer.choose-an-answer).",
+  "code_does": "verifyAnswer never checks a two-answers state and always sets Verified; no verify-undo puts a single answer back (Atlas LB-1945)",
+  "source": "fe:data/reviewTables.ts \"a.verified = verified\"",
+  "severity": "normal",
+  "slice": "slice.legal-review-answer-verify-edge",
+  "feature": "feat.review-table-review.scope.verify",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1945: read on origin/main 217936b40; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1945",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-review-answer.verify.r.undo-puts-back-only-answer-never.lb-1945",
+  "kind": "rule-differs",
+  "book_id": "legal-review-answer.verify.r.undo-puts-back-only-answer-never",
+  "part": "part-10-review-tables",
+  "target_says": "Undo puts back only that answer: When a person presses Undo on the Verified message while it shows (10 seconds, legal-review-table.r.undo-stays-10-seconds), the system shall send a second call that puts back only that answer as it was just before: its review state, its flag and who set it, its Needs review mark, and empty who verified it and when; no other answer in the row changes.",
+  "code_does": "verifyAnswer never checks a two-answers state and always sets Verified; no verify-undo puts a single answer back (Atlas LB-1945)",
+  "source": "fe:data/reviewTables.ts \"a.verified = verified\"",
+  "severity": "normal",
+  "slice": "slice.legal-review-answer-verify-edge",
+  "feature": "feat.review-table-review.scope.verify",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1945: read on origin/main 217936b40; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1945",
+  "hint": "",
+  "keep_near": ""
+ }
+]

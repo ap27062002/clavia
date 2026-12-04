@@ -93,6 +93,18 @@ export interface ReviewTableRepositoryDocument {
   createdAt: string
 }
 
+/**
+ * One of the two readings a document allows for one question
+ * (legal-review-answer.f.two-answers): its value, the clause it was read from and its page. No ids.
+ */
+export interface ReviewTableTwoAnswer {
+  value: string
+  /** The clause the reading was taken from, as "clause 9.1". */
+  clause: string
+  /** The page it is on, as "page 4". */
+  page: string
+}
+
 /** A re-run's reading waiting under a verified or hand-edited answer (legal-review-answer.accept-rerun). */
 export interface ReviewTableWaiting {
   value: string
@@ -111,6 +123,13 @@ export interface ReviewTableAnswer {
   flagged: boolean
   /** Clavia's low-confidence mark; Needs review is not a fourth state (legal-review-answer.r.needs-review-is-not-a-fourth-state). */
   needsReview?: boolean
+  /**
+   * The two readings the document allows for this question, each with its clause and page
+   * (legal-review-answer.f.two-answers). While it is set the cell shows both readings and Verify is off
+   * (legal-review-answer.verify.r.off-on-two-possible-answers); Use on one keeps it and empties this
+   * (legal-review-answer.choose-an-answer).
+   */
+  twoAnswers?: ReviewTableTwoAnswer[]
   /** An empty answer says why it is empty (kind.legal-review-cell-status.not-found / .not-applicable). */
   emptyKind?: 'not-found' | 'not-applicable'
   /** A re-run's different reading waiting with Accept and Reject. */
@@ -122,7 +141,7 @@ export interface ReviewTableAnswer {
   /** Who verified it, as the sample prints it; absent when not verified. */
   verifiedBy?: string
   /** When it was verified, as an ISO instant; written with verifiedBy and emptied with it
-   *  (legal-review-answer.f.verified-on). */
+   *  (legal-review-answer.f.verified-on); absent when not verified. */
   verifiedOn?: string
   /** Who flagged it. */
   flaggedBy?: string
@@ -893,7 +912,7 @@ const ANSWER_SEED: (Omit<ReviewTableAnswer, 'id' | 'tableId'> & { tableId: strin
   { tableId: 'rt-northwind', rowId: 'row-5', columnId: 'col-2', value: '14 Feb 2027', verified: false, flagged: false, needsReview: true, reasoning: 'The subscription runs for twelve months from 14 February 2026. 1', citation: 'p. 2, §4.1' },
   { tableId: 'rt-northwind', rowId: 'row-5', columnId: 'col-5', value: 'Yes', verified: false, flagged: false, reasoning: 'Consent is needed, not to be unreasonably withheld. 1', citation: 'p. 8, §9.2' },
   { tableId: 'rt-supplier', rowId: 'row-7', columnId: 'col-8', value: 'Yes', verified: false, flagged: true, flaggedBy: 'Matt Rivera', reasoning: 'The agreement renews automatically for successive twelve-month terms. 1', citation: 'p. 3, §5.1' },
-  { tableId: 'rt-supplier', rowId: 'row-7', columnId: 'col-9', value: '60 days', verified: false, flagged: false, needsReview: true, reasoning: 'Notice must be given at least sixty days before the end of the term. 1', citation: 'p. 3, §5.2' },
+  { tableId: 'rt-supplier', rowId: 'row-7', columnId: 'col-9', value: '60 days', verified: false, flagged: false, needsReview: true, twoAnswers: [{ value: '60 days', clause: 'clause 9.1', page: 'page 4' }, { value: '90 days', clause: 'Schedule 2', page: 'page 18' }], reasoning: 'The notice clause and the schedule give two different periods. 1', citation: 'p. 3, §5.2' },
 ]
 
 /**

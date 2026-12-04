@@ -151,7 +151,7 @@ describe('a verification is dated wherever it is written (LB-1922)', () => {
     const wasLeft = (await listAnswers('rt-northwind')).filter((a) => a.columnId === 'col-3' && !a.verified)
     expect(wasLeft.length).toBeGreaterThan(0)
     const n = await verifyColumn('rt-northwind', 'col-3')
-    expect(n).toBe(wasLeft.length)
+    expect(n.verified).toBe(wasLeft.length)
     const after = await listAnswers('rt-northwind')
     for (const a of wasLeft) {
       const now = after.find((x) => x.id === a.id)!

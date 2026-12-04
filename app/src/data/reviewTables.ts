@@ -750,6 +750,18 @@ export interface RemovedColumn {
 export type RemovedThing = RemovedRows | RemovedColumn
 
 /**
+ * What a verify left behind, so its message's Undo can put that one answer back as it was just before
+ * (legal-review-answer.verify.r.undo-puts-back-only-answer-never). It is the answer as the verify left
+ * it, carrying the answer as it stood before: its review state, its flag and who set it, its Needs
+ * review mark, and who verified it and when.
+ */
+export interface VerifiedAnswer extends ReviewTableAnswer {
+  kind: 'verify'
+  /** The answer as it was just before the verify, key for key. */
+  before: ReviewTableAnswer
+}
+
+/**
  * What an Accept took, so Undo can put the old answer back within its 10 seconds
  * (legal-review-answer.accept-rerun.r.undo-goes-back-to-the-old-answer). It is the answer as the Accept
  * left it, carrying the answer as it stood before, with the reading that was waiting under it.
@@ -760,8 +772,8 @@ export interface AcceptedRerun extends ReviewTableAnswer {
   before: ReviewTableAnswer
 }
 
-/** Everything a message's Undo can take back. */
-export type UndoableThing = RemovedThing | AcceptedRerun
+/** Everything a message's Undo can take back: a removed row or column, one answer's verify, or an Accept. */
+export type UndoableThing = RemovedThing | VerifiedAnswer | AcceptedRerun
 
 /**
  * Remove one row from the table at once, with everything of it: its answers, their comments and history.
@@ -1185,25 +1197,41 @@ export async function setAnswer(
 }
 
 /**
- * Verify an answer: Verified by the person, a flag cleared, Needs review ended (legal-review-answer.verify).
- * With `verified` false it takes the verification off instead (legal-review-answer.unverify): the state
- * goes back to Not yet verified, who verified it and when are emptied, and its value, empty kind,
- * reasoning, citations, flag and unreadable mark are left as they are
- * (legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified). `restore` puts a verification
- * back as it was, for the Undo (legal-review-answer.unverify.r.undo-verifies-it-again).
+ * Whether the answer holds two possible answers (legal-review-answer.f.two-answers). While it does,
+ * Verify is off and a verify call is refused, until one is picked with Use
+ * (legal-review-answer.verify.r.off-on-two-possible-answers).
+ */
+export function holdsTwoAnswers(answer: ReviewTableAnswer | undefined): boolean {
+  return !!answer?.twoAnswers?.length
+}
+
+/**
+ * Verify an answer: Verified by the person, today, a flag cleared, Needs review ended
+ * (legal-review-answer.verify.r.sets-verified-person-today-clears-flag). An answer that holds two
+ * possible answers is refused — it stays Not yet verified with Needs review until one is picked with
+ * Use (legal-review-answer.verify.r.off-on-two-possible-answers). With `verified` false it takes the
+ * verification off instead (legal-review-answer.unverify): the state goes back to Not yet verified,
+ * who verified it and when are emptied, and its value, empty kind, reasoning, citations, flag and
+ * unreadable mark are left as they are
+ * (legal-review-answer.unverify.r.clicking-verified-sets-not-yet-verified). `restore` puts a
+ * verification back as it was, for the Undo (legal-review-answer.unverify.r.undo-verifies-it-again).
+ * Returns the answer as it now stands, carrying the answer as it was just before, so the Verified
+ * message's Undo can put only it back.
  */
 export async function verifyAnswer(
   tableId: string,
   answerId: string,
   verified = true,
   restore?: { by?: string; on?: string },
-): Promise<ReviewTableAnswer | null> {
+): Promise<VerifiedAnswer | null> {
   return held(() => {
     const a = store.answers.find((x) => x.tableId === tableId && x.id === answerId)
     if (!a) return null
     // only who may review the row acts on its answers: anyone else's call is refused and changes nothing
     // (legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer)
     if (!mayReviewRow(tableId, a.rowId)) return null
+    if (verified && holdsTwoAnswers(a)) return null
+    const before: ReviewTableAnswer = { ...a }
     a.verified = verified
     if (verified) {
       a.flagged = false
@@ -1223,7 +1251,31 @@ export async function verifyAnswer(
       a.needsReview = false
       touch(tableId, 'removed the verification')
     }
-    return { ...a }
+    return { ...a, kind: 'verify', before }
+  })
+}
+
+/**
+ * Undo a verify within its 10 seconds: put back only that answer as it was just before — its review
+ * state, its flag and who set it, its Needs review mark, and empty who verified it and when
+ * (legal-review-answer.verify.r.undo-puts-back-only-answer-never). No other answer in the row changes.
+ */
+export async function undoVerify(verified: VerifiedAnswer): Promise<boolean> {
+  return held(() => {
+    const at = store.answers.findIndex((x) => x.tableId === verified.tableId && x.id === verified.id)
+    if (at < 0) return false
+    const now = store.answers[at]!
+    // only the fields the verify wrote, and only where the answer still holds what the verify left: a
+    // flag set during the message stands (legal-review-answer.r.two-review-acts-at-once)
+    const fields = ['verified', 'verifiedBy', 'verifiedOn', 'needsReview', 'flagged', 'flaggedBy'] as const
+    for (const field of fields) {
+      if (now[field] !== verified[field]) continue
+      const back = verified.before[field]
+      if (back === undefined) delete now[field]
+      else Object.assign(now, { [field]: back })
+    }
+    touch(verified.tableId, 'put back the answer as it was before the verify')
+    return true
   })
 }
 
@@ -1341,10 +1393,26 @@ export async function rerunAnswer(tableId: string, answerId: string): Promise<Re
   })
 }
 
-/** Verify every answer left in a column that can be verified (legal-review-answer.verify-all-in-a-column). */
-export async function verifyColumn(tableId: string, columnId: string): Promise<number> {
+/**
+ * What Verify all in this column did: how many answers it verified, and how many it left for a person
+ * to pick one of two possible answers
+ * (legal-review-answer.verify-all-in-a-column.t.two-possible-answers-pick-first).
+ */
+export interface VerifiedColumn {
+  verified: number
+  twoAnswers: number
+}
+
+/**
+ * Verify every answer left in a column that can be verified
+ * (legal-review-answer.verify-all.r.verifies-every-answer-left-except): an answer holding two possible
+ * answers is left for a person to pick one with Use (legal-review-answer.choose-an-answer), and its
+ * count comes back so the message says so (legal-review-answer.verify-all-in-a-column.t.two-possible-answers-pick-first).
+ */
+export async function verifyColumn(tableId: string, columnId: string): Promise<VerifiedColumn> {
   return held(() => {
-    const left = store.answers.filter((a) => a.tableId === tableId && a.columnId === columnId && !a.verified)
+    const inColumn = store.answers.filter((a) => a.tableId === tableId && a.columnId === columnId && !a.verified)
+    const left = inColumn.filter((a) => !holdsTwoAnswers(a))
     const on = new Date().toISOString()
     for (const a of left) {
       // Verified, by that person today, and its Needs review mark ended
@@ -1355,7 +1423,7 @@ export async function verifyColumn(tableId: string, columnId: string): Promise<n
       a.needsReview = false
     }
     if (left.length) touch(tableId, 'verified a column')
-    return left.length
+    return { verified: left.length, twoAnswers: inColumn.length - left.length }
   })
 }
 

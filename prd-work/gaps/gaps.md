@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**904 confirmed, 0 still to check, 713 dropped.**
+**906 confirmed, 0 still to check, 713 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 3 |
 | privacy | 17 |
 | part-way | 1 |
-| normal | 883 |
+| normal | 885 |
 
 | kind | rows |
 |---|---|
 | missing-action | 283 |
 | marked-not-built | 15 |
 | missing-screen-control | 63 |
-| rule-differs | 493 |
+| rule-differs | 495 |
 | privacy | 2 |
 | access | 28 |
 | stale-code | 9 |
@@ -396,6 +396,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-request-start-channel-agent | 1 |
 | slice.legal-request-working-card-every-wait | 7 |
 | slice.legal-review-answer-accept-rerun-edge | 1 |
+| slice.legal-review-answer-verify-edge | 2 |
 | slice.legal-review-row-add-from-the-repository-edge | 2 |
 | slice.legal-review-table-delete-edge | 1 |
 | slice.legal-review-table-rename-edge | 2 |
@@ -563,7 +564,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | conventions | 3 |
 | part-1-chat | 175 |
-| part-10-review-tables | 34 |
+| part-10-review-tables | 36 |
 | part-2-playbooks | 104 |
 | part-3-templates | 172 |
 | part-4-requests | 226 |
@@ -608,7 +609,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (883)
+## Confirmed: normal (885)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -804,6 +805,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-review-answer.flag.lb-1988 | rule-differs | legal-review-answer.flag | the book row legal-review-answer.flag | the table screen review/0, its cells, column card and Add columns dialog do not exist; its row menu, delete dialog and Edit question only toast a placeholder (Atlas LB-1988) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "the table itself" | slice.lb-1988-review-table-cells-and-columns |
 | rule-differs:legal-review-answer.reject-rerun.lb-1988 | rule-differs | legal-review-answer.reject-rerun | the book row legal-review-answer.reject-rerun | the table screen review/0, its cells, column card and Add columns dialog do not exist; its row menu, delete dialog and Edit question only toast a placeholder (Atlas LB-1988) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "the table itself" | slice.lb-1988-review-table-cells-and-columns |
 | rule-differs:legal-review-answer.verify.lb-1988 | rule-differs | legal-review-answer.verify | the book row legal-review-answer.verify | the table screen review/0, its cells, column card and Add columns dialog do not exist; its row menu, delete dialog and Edit question only toast a placeholder (Atlas LB-1988) | fe:clavia/reviewTables/ReviewTablesListScreen.tsx "the table itself" | slice.lb-1988-review-table-cells-and-columns |
+| rule-differs:legal-review-answer.verify.r.off-on-two-possible-answers.lb-1945 | rule-differs | legal-review-answer.verify.r.off-on-two-possible-answers | Verify is off on two possible answers: If an answer holds two possible answers (legal-review-answer.f.two-answers is set), then the system shall show Verify off, with the hover legal-review-answer.verify.t.pick-one-of-the-two-first, refuse a verify call for it on the server, and leave the answer Not yet verified with Needs review until one is picked with Use (legal-review-answer.choose-an-answer). | verifyAnswer never checks a two-answers state and always sets Verified; no verify-undo puts a single answer back (Atlas LB-1945) | fe:data/reviewTables.ts "a.verified = verified" | slice.legal-review-answer-verify-edge |
+| rule-differs:legal-review-answer.verify.r.undo-puts-back-only-answer-never.lb-1945 | rule-differs | legal-review-answer.verify.r.undo-puts-back-only-answer-never | Undo puts back only that answer: When a person presses Undo on the Verified message while it shows (10 seconds, legal-review-table.r.undo-stays-10-seconds), the system shall send a second call that puts back only that answer as it was just before: its review state, its flag and who set it, its Needs review mark, and empty who verified it and when; no other answer in the row changes. | verifyAnswer never checks a two-answers state and always sets Verified; no verify-undo puts a single answer back (Atlas LB-1945) | fe:data/reviewTables.ts "a.verified = verified" | slice.legal-review-answer-verify-edge |
 | rule-differs:legal-review-chat.answer-from-the-table.r.answer-column-still-being-read-some.lb-1989 | rule-differs | legal-review-chat.answer-from-the-table.r.answer-column-still-being-read-some | A column still being read is read first, or answered from what is read: While a reading of the column the question needs is still running for some rows (legal-review-reading.s.running), the system shall, for a person who may run a reading, say legal-review-chat.answer-from-the-table.t.reading-them-now, wait for those rows and then answer; for anyone else, say legal-review-chat.answer-from-the-table.t.read-n-of-m-so-far and answer from the rows read. | no chat column exists beside a table: /review-tables/:tableId draws only a back link, the name and its document count, so the chat, its ask box, its answer cards, its suggestions and its reading row are absent (Atlas LB-1989) | fe:clavia/reviewTables/ReviewTablePage.tsx "const { tableId = '' } = useParams()" | slice.lb-1989-review-table-chat-panel |
 | rule-differs:legal-review-chat.answer-from-the-table.r.cited-cell-chip-counterparty-value-document.lb-1989 | rule-differs | legal-review-chat.answer-from-the-table.r.cited-cell-chip-counterparty-value-document | A cited cell is a chip; pressing it shows and selects the cell: When an answer cites a cell, the system shall show it as a chip <counterparty> · <value>, with the document type when the counterparty has several documents in the table; pressing the chip shows the table, clears that person's filters, shows the column if it is hidden, and selects the cell. | no chat column exists beside a table: /review-tables/:tableId draws only a back link, the name and its document count, so the chat, its ask box, its answer cards, its suggestions and its reading row are absent (Atlas LB-1989) | fe:clavia/reviewTables/ReviewTablePage.tsx "const { tableId = '' } = useParams()" | slice.lb-1989-review-table-chat-panel |
 | rule-differs:legal-review-chat.answer-from-the-table.r.the-tables-answers-first.lb-1989 | rule-differs | legal-review-chat.answer-from-the-table.r.the-tables-answers-first | A question is answered in a fixed order: the answers, one document, the offer card: When a question is sent beside a table, the system shall answer it in this order: from the table's answers when a column answers it; else, about one document (or family), from that document (legal-review-chat.answer-one-document); else, across documents, by offering a column (legal-review-column.offer-from-a-question) to those who may add one, or saying who can (legal-review-chat.answer-one-document.r.a-review-person-cannot-add-a-column); nothing is answered from outside the table's documents unless a Repository search was asked for. | no chat column exists beside a table: /review-tables/:tableId draws only a back link, the name and its document count, so the chat, its ask box, its answer cards, its suggestions and its reading row are absent (Atlas LB-1989) | fe:clavia/reviewTables/ReviewTablePage.tsx "const { tableId = '' } = useParams()" | slice.lb-1989-review-table-chat-panel |

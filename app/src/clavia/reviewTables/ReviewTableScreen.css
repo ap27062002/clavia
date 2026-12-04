@@ -321,6 +321,10 @@
 .rv-page .rv-side.pop .ci.on.fg { color: var(--cv-danger); }
 .rv-page .rv-side.pop .ci.sm { width: 24px; height: 24px; }
 .rv-page .rv-side.pop .ci.sm svg { width: 14px; height: 14px; }
+/* Verify off while the answer holds two possible answers: dimmed, and it does not light on hover
+   (legal-review-answer.verify.r.off-on-two-possible-answers) */
+.rv-page .rv-side.pop .ci.off { color: var(--ink-ph); cursor: default; }
+.rv-page .rv-side.pop .ci.off:hover { background: none; color: var(--ink-ph); }
 .rv-page .rv-side.pop .sb { flex: 1; min-height: 0; overflow: auto; padding: 0 14px 10px; }
 .rv-page .rv-side.pop .cp-l { display: flex; align-items: center; gap: 8px; min-height: 18px; margin: 14px 0 4px; font-size: 11.5px; color: var(--ink-3); }
 .rv-page .rv-side.pop .cp-l:first-child { margin-top: 6px; }

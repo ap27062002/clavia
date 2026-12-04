@@ -60,6 +60,7 @@ import {
   fileKindOf,
   flagAnswer,
   getReviewTableScreen,
+  holdsTwoAnswers,
   listColumns,
   mayChangeColumns,
   mayChangeDocuments,
@@ -85,6 +86,7 @@ import {
   setAnswer,
   subscribeReviewTables,
   undoRemove,
+  undoVerify,
   undoAccept,
   uploadBetterCopy,
   verifyAnswer,
@@ -102,6 +104,18 @@ import {
 } from '@/data/reviewTables'
 import './reviewTables.css'
 import './ReviewTableScreen.css'
+
+/** The hover Verify shows while the answer holds two possible answers (legal-review-answer.verify.t.pick-one-of-the-two-first). */
+const PICK_ONE_TIP = 'Pick one of the two answers first.'
+
+/**
+ * The line Verify all in this column adds after N answers verified when it left an answer holding two
+ * possible answers (legal-review-answer.verify-all-in-a-column.t.two-possible-answers-pick-first).
+ */
+export function pickOneLine(twoAnswers: number): string {
+  if (twoAnswers === 1) return 'One answer has two possible answers; pick one first.'
+  return `${twoAnswers} answers have two possible answers; pick one for each first.`
+}
 
 /* ── the prototype's own glyphs, copied as they are ─────────────────────────── */
 
@@ -690,6 +704,7 @@ export default function ReviewTableScreen() {
   const runUndo = async () => {
     if (!undo) return
     if (undo.putBack) await undo.putBack()
+    else if (undo.removed?.kind === 'verify') await undoVerify(undo.removed)
     else if (undo.removed?.kind === 'answer') await undoAccept(undo.removed)
     else if (undo.removed) await undoRemove(undo.removed)
     setUndo(null)
@@ -712,9 +727,10 @@ export default function ReviewTableScreen() {
         const a = answerOf(cell.rowId, cell.columnId)
         if (!a) return
         if (on) {
-          // a refused call returns nothing, and then nothing was verified to say
-          // (legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer)
-          void verifyAnswer(table.id, a.id, true).then((done) => { if (done) toast.success('Verified') })
+          // a refused call returns nothing, and then nothing was verified to say: an answer holding
+          // two possible answers stays Not yet verified with Needs review
+          // (legal-review-answer.verify.r.off-on-two-possible-answers)
+          void verifyAnswer(table.id, a.id, true).then((done) => { if (done) say('Verified', done) })
           return
         }
         // taking the verification off: kept by and on, so Undo puts it back as it was
@@ -1221,7 +1237,13 @@ export default function ReviewTableScreen() {
     items.push({
       label: 'Verify all in this column',
       icon: 'use',
-      run: () => void verifyColumn(table.id, columnId).then((n) => { if (n) say(`${n} answer${n === 1 ? '' : 's'} verified`) }),
+      run: () =>
+        void verifyColumn(table.id, columnId).then((done) =>
+          say(
+            `${done.verified} answer${done.verified === 1 ? '' : 's'} verified` +
+              (done.twoAnswers ? `. ${pickOneLine(done.twoAnswers)}` : ''),
+          ),
+        ),
     })
     items.push({ rule: true })
     items.push({ label: 'Sort A to Z', icon: 'sortAZ', run: () => toast.info('Sorting comes with LB-1989.') })
@@ -1333,6 +1355,9 @@ function CellCard({
   const status = cellStatus(answer, !!row.unreadable)
   const value = answer?.value ?? ''
   const type = column.type
+  // Verify is off while the answer holds two possible answers, until one is picked with Use
+  // (legal-review-answer.verify.r.off-on-two-possible-answers)
+  const twoAnswers = holdsTwoAnswers(answer)
 
   return (
     <aside ref={card} className="rv-side pop on" aria-label="Answer details">
@@ -1344,8 +1369,17 @@ function CellCard({
         {status !== 'not-run' && mayReview && (
           <>
             {/* the control's hover reads the book's own words: Verified · click to unverify
-                (legal-review-answer.unverify.t.click-to-unverify) */}
-            <button className={`ci${answer?.verified ? ' on ok' : ''}`} type="button" aria-label={answer?.verified ? 'Unverify' : 'Verify'} title={answer?.verified ? 'Verified · click to unverify' : 'Verify'} onClick={() => onVerify(!answer?.verified)}>
+                (legal-review-answer.unverify.t.click-to-unverify); while the answer holds two
+                possible answers Verify is off and its hover says so
+                (legal-review-answer.verify.t.pick-one-of-the-two-first) */}
+            <button
+              className={`ci${answer?.verified ? ' on ok' : ''}${twoAnswers ? ' off' : ''}`}
+              type="button"
+              aria-label={answer?.verified ? 'Unverify' : 'Verify'}
+              aria-disabled={twoAnswers || undefined}
+              title={twoAnswers ? PICK_ONE_TIP : answer?.verified ? 'Verified · click to unverify' : 'Verify'}
+              onClick={() => { if (!twoAnswers) onVerify(!answer?.verified) }}
+            >
               {P('<path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM8.5 12.2l2.4 2.3 4.6-4.8"/>')}
             </button>
             <button className={`ci${answer?.flagged ? ' on fg' : ''}`} type="button" aria-label={answer?.flagged ? 'Unflag' : 'Flag'} title={answer?.flagged ? 'Flagged' : 'Flag'} onClick={() => onFlag(!answer?.flagged)}>
