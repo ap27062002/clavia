@@ -14,7 +14,7 @@
 // Everything it reads and writes comes from app/src/data/reviewTables.ts, which answers from SAMPLE DATA:
 // there is no backend (decided by Harshal Kotti, 2 Dec 2026).
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import { Popover, TICK, useMenuAnchor } from '@/clavia/shared/Menus'
@@ -41,6 +41,7 @@ import {
   type OptionColour,
   type ReviewTableOption,
 } from './reviewTable'
+import ReviewTableChat from './ReviewTableChat'
 import {
   acceptRerun,
   addColumn,
@@ -48,6 +49,8 @@ import {
   addRow,
   addRowsFromRepository,
   assigneeOf,
+  chatViewFilter,
+  clearChatViewFilter,
   columnNameRefusal,
   editColumn,
   fileKindOf,
@@ -55,6 +58,7 @@ import {
   getReviewTableScreen,
   mayChangeDocuments,
   maySeeTable,
+  mayUseTheChat,
   promptStored,
   promptText,
   rejectRerun,
@@ -364,6 +368,7 @@ function CellBody({
 export default function ReviewTableScreen() {
   const { tableId = '' } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const me = sampleCurrentUser()
   const version = useSyncExternalStore(subscribeReviewTables, reviewTablesVersion)
   const [data, setData] = useState<ReviewTableScreenData | null>(null)
@@ -404,6 +409,10 @@ export default function ReviewTableScreen() {
   const [columnMenuFor, setColumnMenuFor] = useState<string | null>(null)
   const [dialog, setDialog] = useState<'ai' | 'man' | 'tpl' | null>(null)
   const [hidden, setHidden] = useState<string[]>([])
+  // the chat column beside the table (feat.review-table-chat). The list's Open hides it and its
+  // Edit with Chat shows it (legal-review-chat.open-a-table.r.from-the-list-open-hides-the-chat);
+  // Show chat opens it here.
+  const [chatOpen, setChatOpen] = useState((location.state as { chat?: boolean } | null)?.chat === true)
   // a footer count pressed is a filter (feat.review-table-filters.scope.apply)
   const [count, setCount] = useState<CountFilter | null>(null)
   const addFiles = useMenuAnchor()
@@ -471,14 +480,36 @@ export default function ReviewTableScreen() {
   const stats = tableStats(rows, columns, data.answers, comments.length)
   const role = roleOn(table.id, me.id)
   const mayChange = mayChangeDocuments(table.id, me.id)
+  const mayChat = mayUseTheChat(table.id, me.id)
+  // a View person's table is full width, with the chat column never drawn
+  // (legal-review-chat.open-a-table.r.view-opens-table-without-chat-full)
+  const chatShown = chatOpen && mayChat
 
   // a footer count pressed filters the rows; the cells that do not answer it dim
-  // (feat.review-table-filters.scope.apply, screen.review-table.progress-need-review)
-  const shown = count ? rows.filter((r) => rowInCount(r, columns, data.answers, comments, count)) : rows
+  // (feat.review-table-filters.scope.apply, screen.review-table.progress-need-review). A filter the
+  // chat set is the asker's own view, and replaces any rule already set, as a footer count does
+  // (legal-review-view.change-from-chat.r.filter-value-show-only-ones-days, .r.a-chat-filter-…)
+  const viewFilter = chatViewFilter(table.id)
+  const shown = viewFilter
+    ? rows.filter((r) => viewFilter.rowIds.includes(r.id))
+    : count
+      ? rows.filter((r) => rowInCount(r, columns, data.answers, comments, count))
+      : rows
   const dimmed = (rowId: string, columnId: string) =>
-    !!count && !inCount(answerOf(rowId, columnId), count, comments.filter((c) => c.rowId === rowId && c.columnId === columnId).length)
+    !!count && !viewFilter && !inCount(answerOf(rowId, columnId), count, comments.filter((c) => c.rowId === rowId && c.columnId === columnId).length)
   const commentsHere = (rowId: string, columnId: string) =>
     comments.filter((c) => c.rowId === rowId && c.columnId === columnId).length
+
+  /**
+   * A footer count pressed replaces the person's filter rules, and a chat filter is one of them, so
+   * it goes with it; a second click takes the count off, leaving no filter
+   * (legal-review-view.filter.r.the-footer-counts-filter,
+   * legal-review-view.change-from-chat.r.a-chat-filter-and-the-rules-already-set).
+   */
+  const pressCount = (what: CountFilter) => {
+    setCount(count === what ? null : what)
+    if (chatViewFilter(table.id)) void clearChatViewFilter(table.id)
+  }
   const roleWords = role === 'edit' || role === 'review' || role === 'view' ? ROLE_NOTE[role] : ''
   const ownerName = people.find((p) => p.id === table.ownerId)?.name ?? 'someone'
 
@@ -619,11 +650,42 @@ export default function ReviewTableScreen() {
   )
 
   return (
+    <div className={`rv-split${chatShown ? ' sxs' : ''}`}>
+    {/* The chat column stands on the left and the table on the right, which is how a table opens
+        beside its chat (legal-review-chat.open-a-table.r.table-opens-beside-chat-chat-left). A View
+        person has no chat (legal-review-chat.open-a-table.r.view-opens-table-without-chat-full) */}
+    {chatShown && (
+      <ReviewTableChat
+        table={table}
+        onClose={() => setChatOpen(false)}
+        onOpenDocument={(doc) => {
+          const row = rows.find((r) => documents.find((d) => d.id === r.documentId)?.name === doc.name)
+          if (row) setCell({ rowId: row.id, columnId: data.columns.find((c) => c.name === doc.column)?.id ?? columns[0]?.id ?? '' })
+        }}
+        onOpenCell={(rowId, columnId) => setCell({ rowId, columnId })}
+        // a chat change moves the one store, and this screen reads it again on its version
+        // (hp.one-store), so nothing has to be told here
+        onTableChanged={() => undefined}
+      />
+    )}
     <div className={`rv-page${fullScreen ? ' rv-full' : ''}`}>
       <header className="pd-top rvh">
-        <button className="rv-ib" type="button" aria-label="Show chat" title="Show chat">
-          {P('<path d="M5 18.5V7a2.5 2.5 0 0 1 2.5-2.5h9A2.5 2.5 0 0 1 19 7v6.5a2.5 2.5 0 0 1-2.5 2.5H9.2L5 18.5Z"/>')}
-        </button>
+        {/* Show chat opens the chat column beside the table, and the column's × closes it. A View
+            person has no chat: their table is full width with no Show chat
+            (screen.review-table.show-chat, screen.review-table.header,
+            legal-review-chat.open-a-table.r.view-opens-table-without-chat-full) */}
+        {mayChat && (
+          <button
+            className={`rv-ib${chatOpen ? ' on' : ''}`}
+            type="button"
+            aria-label="Show chat"
+            aria-pressed={chatOpen}
+            title="Show chat"
+            onClick={() => setChatOpen(true)}
+          >
+            {P('<path d="M5 18.5V7a2.5 2.5 0 0 1 2.5-2.5h9A2.5 2.5 0 0 1 19 7v6.5a2.5 2.5 0 0 1-2.5 2.5H9.2L5 18.5Z"/>')}
+          </button>
+        )}
         <b className="rv-h2">{table.name}</b>
         {/* the role note: after the name, for Edit, Review and View only (screen.review-table.role-note) */}
         {roleWords && <span className="rv-role">Shared by {ownerName} · {roleWords}</span>}
@@ -905,17 +967,17 @@ export default function ReviewTableScreen() {
           <span className="vmu">{stats.documents} documents · {stats.columns} columns</span>
           <span className="sp" />
           {stats.needReview > 0 && (
-            <button type="button" className={count === 'nr' ? 'on' : ''} aria-pressed={count === 'nr'} onClick={() => setCount(count === 'nr' ? null : 'nr')}>
+            <button type="button" className={count === 'nr' ? 'on' : ''} aria-pressed={count === 'nr'} onClick={() => pressCount('nr')}>
               <i className="d nr" />{stats.needReview} need{stats.needReview === 1 ? 's' : ''} review
             </button>
           )}
-          <button type="button" className={count === 'ok' ? 'on' : ''} aria-pressed={count === 'ok'} onClick={() => setCount(count === 'ok' ? null : 'ok')}>
+          <button type="button" className={count === 'ok' ? 'on' : ''} aria-pressed={count === 'ok'} onClick={() => pressCount('ok')}>
             <i className="d ok" />{stats.verified} verified
           </button>
-          <button type="button" className={count === 'flag' ? 'on' : ''} aria-pressed={count === 'flag'} onClick={() => setCount(count === 'flag' ? null : 'flag')}>
+          <button type="button" className={count === 'flag' ? 'on' : ''} aria-pressed={count === 'flag'} onClick={() => pressCount('flag')}>
             <i className="d fg" />{stats.flagged} flagged
           </button>
-          <button type="button" className={count === 'cm' ? 'on' : ''} aria-pressed={count === 'cm'} onClick={() => setCount(count === 'cm' ? null : 'cm')}>
+          <button type="button" className={count === 'cm' ? 'on' : ''} aria-pressed={count === 'cm'} onClick={() => pressCount('cm')}>
             {stats.comments} comment{stats.comments === 1 ? '' : 's'}
           </button>
         </footer>
@@ -981,6 +1043,7 @@ export default function ReviewTableScreen() {
           <button type="button" className="rv-tu" onClick={() => void runUndo()}>Undo</button>
         </div>
       )}
+    </div>
     </div>
   )
 

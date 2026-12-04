@@ -502,7 +502,8 @@ export default function ReviewTablesListScreen() {
               <Row
                 key={r.id}
                 row={r}
-                onOpen={() => navigate(`/review-tables/${r.id}`)}
+                onOpen={() => navigate(`/review-tables/${r.id}`, { state: { chat: false } })}
+                onEditWithChat={() => navigate(`/review-tables/${r.id}`, { state: { chat: true } })}
                 formatDay={(iso) => date(new Date(iso), { day: 'numeric', month: 'short' })}
               />
             ))}
@@ -527,10 +528,12 @@ export default function ReviewTablesListScreen() {
 function Row({
   row,
   onOpen,
+  onEditWithChat,
   formatDay,
 }: {
   row: ReviewTableListRow
   onOpen: () => void
+  onEditWithChat: () => void
   formatDay: (iso: string) => string
 }) {
   // One anchor per row: a shared one left every row's menu mounted at once (six at the same spot)
@@ -545,7 +548,7 @@ function Row({
     items.push({ label: ROW_ITEM_LABEL[item], danger, icon, run })
   }
   add('open', onOpen, false, 'files')
-  add('edit-with-chat', () => toast.info(`Editing ${row.name} beside its chat comes with LB-1988.`), false, 'ask')
+  add('edit-with-chat', onEditWithChat, false, 'ask')
   add('duplicate', () => {
     void duplicateReviewTable(row.id).then((copy) => copy && done(`Duplicated “${row.name}”`))
   }, false, 'copy')

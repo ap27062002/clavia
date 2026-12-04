@@ -22,6 +22,7 @@ import {
   answerInChat,
   applyChatChange,
   chatDocument,
+  clearChatViewFilter,
   listChatTurns,
   readTheRestOf,
   reviewTablesVersion,
@@ -34,8 +35,10 @@ import {
   type ChatAnswer,
   type ChatCard,
   type ChatChangeDone,
+  type ChatChip,
   type ChatCitation,
   type ChatDocument,
+  type ChatSeg,
   type ChatTurn,
   type ReadingRest,
   type ReviewTableReading,
@@ -69,16 +72,32 @@ const CornerDownRight = () => (
   </svg>
 )
 
-/** One paragraph of an answer: its plain words and its cited documents, in order. */
-function Body({ para, onCite }: { para: (string | ChatCitation)[]; onCite: (c: ChatCitation) => void }) {
+/** One paragraph of an answer: its plain words, its cited documents and its chips, in order. */
+function Body({
+  para,
+  onCite,
+  onChip,
+}: {
+  para: ChatSeg[]
+  onCite: (c: ChatCitation) => void
+  /** a which-ones chip opens its cell; Show all N clears the asker's own filter */
+  onChip: (c: ChatChip) => void
+}) {
   return (
     <p>
       {para.map((seg, i) =>
         typeof seg === 'string' ? (
           <span key={i}>{seg}</span>
-        ) : (
+        ) : 'documentId' in seg ? (
           <button key={i} className="sx-c" type="button" onClick={() => onCite(seg)}>
             {seg.text}
+          </button>
+        ) : (
+          // a chip carries the value it matched, so the person can check the answer
+          // (legal-review-chat.answer-which-ones.t.these-n)
+          <button key={i} className="sx-chip" type="button" onClick={() => onChip(seg)}>
+            {seg.text}
+            {seg.value && <em>{seg.value}</em>}
           </button>
         ),
       )}
@@ -91,6 +110,7 @@ export default function ReviewTableChat({
   draft = '',
   onClose,
   onOpenDocument,
+  onOpenCell,
   onTableChanged,
 }: {
   table: ReviewTableRecord
@@ -104,6 +124,11 @@ export default function ReviewTableChat({
   onClose: () => void
   /** A citation's press: the document opens in the table's place, at the cited passage. */
   onOpenDocument: (doc: ChatDocument) => void
+  /**
+   * A which-ones chip's press: the table beside opens that document's cell
+   * (legal-review-chat.answer-which-ones.t.these-n "each a chip that selects its cell").
+   */
+  onOpenCell?: (rowId: string, columnId: string) => void
   /** A chat change was made, so the table beside redraws from the one store. */
   onTableChanged: () => void
 }) {
@@ -238,6 +263,23 @@ export default function ReviewTableChat({
     if (doc) onOpenDocument(doc)
   }
 
+  /**
+   * A chip's press: a which-ones chip opens its document's cell in the table beside; Show all N
+   * clears the asker's own view filter and says so
+   * (legal-review-chat.answer-which-ones.t.these-n, legal-review-view.change-from-chat.r.show-all-…).
+   */
+  const pressChip = (c: ChatChip) => {
+    if (c.showAll) {
+      void clearChatViewFilter(table.id).then(async () => {
+        setChange(null)
+        await refresh()
+        onTableChanged()
+      })
+      return
+    }
+    if (c.rowId && c.columnId) onOpenCell?.(c.rowId, c.columnId)
+  }
+
   return (
     <aside className="sx" aria-label="Chat">
       <div className="sx-h">
@@ -260,7 +302,7 @@ export default function ReviewTableChat({
                 {turn.answer?.step}
               </div>
               {turn.answer?.body.map((para, p) => (
-                <Body key={p} para={para} onCite={openCitation} />
+                <Body key={p} para={para} onCite={openCitation} onChip={pressChip} />
               ))}
               {turn.answer?.action && (
                 <button className="sx-act" type="button" onClick={() => toast.info('Review mode opens with its own ticket.')}>
@@ -367,7 +409,13 @@ export default function ReviewTableChat({
 
         {change && (
           <div className="sx-done" role="status">
-            {change.kind === 'add-column' ? 'The column was added.' : 'The new documents were added.'}
+            {/* a view change by chat says so with Undo (legal-review-view.change-from-chat.r.filter-value-…,
+                legal-review-chat.answer-which-ones.t.filtered-to-n) */}
+            {change.kind === 'add-column'
+              ? 'The column was added.'
+              : change.kind === 'filter'
+                ? 'The table was filtered.'
+                : 'The new documents were added.'}
             <button type="button" onClick={() => void undo()}>
               Undo
             </button>

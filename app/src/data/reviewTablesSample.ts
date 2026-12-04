@@ -241,8 +241,26 @@ export interface ChatCitation {
   documentId: string
 }
 
-/** One piece of an answer's words: plain text, or a cited document inside them. */
-export type ChatSeg = string | ChatCitation
+/**
+ * A button inside an answer's words that carries a value and does something: a which-ones chip
+ * (one document with the value it matched) or the Show all N in a filter message
+ * (legal-review-chat.answer-which-ones.t.these-n, legal-review-view.change-from-chat.t.filtered-to).
+ */
+export interface ChatChip {
+  /** the chip's words: the document's name, or Show all N */
+  text: string
+  /** the value this document matched, printed after its name; absent on a presence chip or Show all */
+  value?: string
+  /** pressing it opens this row's cell in the table beside the chat */
+  rowId?: string
+  /** the column the row's cell sits in, with rowId */
+  columnId?: string
+  /** pressing it clears the asker's own view filter (Show all N) */
+  showAll?: boolean
+}
+
+/** One piece of an answer's words: plain text, a cited document, or a chip inside them. */
+export type ChatSeg = string | ChatCitation | ChatChip
 
 /** The words of one answer: paragraphs of plain text and cited documents, in order. */
 export type ChatBody = ChatSeg[][]
@@ -252,7 +270,7 @@ export type ChatBody = ChatSeg[][]
  * confirm card (Add N documents to <table>?). Both are drawn as part 1's question card is.
  */
 export interface ChatCard {
-  id: 'add-a-column' | 'add-documents'
+  id: 'add-a-column' | 'add-documents' | 'list-them-or-filter'
   question: string
   /** the offer card's column name and prompt, both editable (…offer-from-a-question.r.a-typed-question…) */
   name?: string
@@ -264,6 +282,8 @@ export interface ChatCard {
 export type ChatEffect =
   | { kind: 'add-column'; name: string; question: string }
   | { kind: 'sync'; documents: number }
+  /** Filter the table on the asker's own view (legal-review-view.change-from-chat.r.filter-value-…) */
+  | { kind: 'filter'; label: string; rowIds: string[] }
 
 /** One fixed sample answer in a table's chat (feat.review-table-chat-answers). */
 export interface ChatAnswer {

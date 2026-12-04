@@ -6,7 +6,7 @@
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { listColumns, listRows, resetReviewTables, setReviewTablesLatency, type ReviewTableRecord } from '@/data/reviewTables'
+import { askInChat, listColumns, listRows, resetReviewTables, setAnswer, setReviewTablesLatency, type ReviewTableRecord } from '@/data/reviewTables'
 
 // the ask box is the app's own Composer: the SDK pieces it reaches are faked here, as the chat's own
 // box tests fake them (CopilotDock.send.dom.test.ts)
@@ -182,6 +182,61 @@ describe('the chat column beside a review table', () => {
     expect((await listRows(TABLE.id)).length).toBe(before + 3)
     const table = await getReviewTable(TABLE.id)
     expect(table?.documents).toBe(before + 3)
+  })
+
+  it('says the filter a which-ones answer set, with Undo (legal-review-view.change-from-chat.r.filter-value-show-only-ones-days)', async () => {
+    // every row answers the same, so more than 5 match and the card asks with Filter the table
+    const governing = (await listColumns(TABLE.id)).find((c) => c.name === 'Governing law')!
+    const rows = await listRows(TABLE.id)
+    for (const row of rows) await setAnswer(TABLE.id, row.id, governing.id, 'England and Wales')
+    await draw()
+    const box = host.querySelector<HTMLTextAreaElement>('textarea')!
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!
+    await act(async () => {
+      setter.call(box, 'which ones have England and Wales in Governing law?')
+      box.dispatchEvent(new InputEvent('input', { bubbles: true }))
+    })
+    await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Send"]')!.click())
+    await settle(1000)
+    await press('Filter the table')
+    await settle(1000)
+    // the change line says the table was filtered, never that documents were added
+    const line = host.querySelector('.sx-done')?.textContent ?? ''
+    expect(line).toContain('The table was filtered.')
+    expect(line).not.toContain('documents were added')
+    await press('Undo')
+    await settle(1000)
+    expect(host.querySelector('.sx-done')).toBeNull()
+  })
+
+  it('draws a which-ones answer from the cells: These N, one chip each with its value', async () => {
+    // one row's Governing law answers England and Wales, so its chip names the document and the value
+    const opened: [string, string][] = []
+    await act(async () => {
+      await askInChat(TABLE.id, 'which ones have England and Wales in Governing law?')
+    })
+    await act(async () => {
+      root.render(
+        createElement(ReviewTableChat, {
+          table: TABLE,
+          onClose: () => undefined,
+          onOpenDocument: () => undefined,
+          onOpenCell: (rowId: string, columnId: string) => opened.push([rowId, columnId]),
+          onTableChanged: () => undefined,
+        }),
+      )
+    })
+    await settle()
+    expect(host.textContent).toContain('These 1:')
+    const chips = [...host.querySelectorAll<HTMLElement>('.sx-chip')]
+    expect(chips).toHaveLength(1)
+    expect(chips[0]?.textContent).toContain('Northwind — Share Purchase Agreement.docx')
+    expect(chips[0]?.textContent).toContain('England and Wales')
+    // a chip selects its cell in the table beside (t.these-n "each a chip that selects its cell")
+    await act(async () => {
+      chips[0]!.click()
+    })
+    expect(opened).toEqual([['row-1', 'col-7']])
   })
 
   it('offers Read the other N on a stopped reading, and its press draws the rest beside it', async () => {

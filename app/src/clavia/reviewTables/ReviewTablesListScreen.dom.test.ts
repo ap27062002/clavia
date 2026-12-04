@@ -10,7 +10,7 @@
 //     (legal-review-table.r.offers-last-updated-only-version-picking).
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({ mayChange: vi.fn(() => true) }))
@@ -151,6 +151,62 @@ describe('+ Add filter › Last updated', () => {
     await click(week)
     await escape()
     expect(barButton('Last updated')).toBeTruthy()
+  })
+})
+
+describe('the Review Tables list row menu', () => {
+  it('Edit with Chat opens the table with the chat showing, and Open with it hidden (legal-review-chat.open-a-table.r.from-the-list-open-hides-the-chat)', async () => {
+    const { useLocation } = await import('react-router-dom')
+    const seen: { path: string; chat: unknown }[] = []
+    const Where = () => {
+      const at = useLocation()
+      seen.push({ path: at.pathname, chat: (at.state as { chat?: boolean } | null)?.chat })
+      return null
+    }
+    await act(async () => root.unmount())
+    root = createRoot(host)
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ['/review-tables'] },
+          createElement(Routes, null,
+            createElement(Route, { path: '/review-tables', element: createElement(ReviewTablesListScreen) }),
+            createElement(Route, { path: '/review-tables/:tableId', element: createElement(Where) }),
+          ),
+        ),
+      )
+    })
+    await settle()
+
+    const menu = async (name: string, item: string) => {
+      await click(host.querySelector<HTMLButtonElement>(`button[aria-label="More for ${name}"]`)!)
+      await settle()
+      const row = [...document.body.querySelectorAll<HTMLButtonElement>('.menu [role="menuitem"]')].find((b) => b.textContent === item)!
+      await click(row)
+      await settle()
+    }
+
+    await menu('Northwind acquisition: material contracts', 'Edit with Chat')
+    expect(seen[seen.length - 1]).toEqual({ path: '/review-tables/rt-northwind', chat: true })
+
+    await act(async () => root.unmount())
+    root = createRoot(host)
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ['/review-tables'] },
+          createElement(Routes, null,
+            createElement(Route, { path: '/review-tables', element: createElement(ReviewTablesListScreen) }),
+            createElement(Route, { path: '/review-tables/:tableId', element: createElement(Where) }),
+          ),
+        ),
+      )
+    })
+    await settle()
+    await menu('Northwind acquisition: material contracts', 'Open')
+    expect(seen[seen.length - 1]).toEqual({ path: '/review-tables/rt-northwind', chat: false })
   })
 })
 

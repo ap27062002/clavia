@@ -8,10 +8,22 @@
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+// the chat column's own drawing is ReviewTableChat.dom.test.ts's; here it stands in as its own
+// markup (the `aside.sx`), so the screen test reads only where the column sits
+vi.mock('./ReviewTableChat', () => ({
+  default: () => createElement('aside', { className: 'sx' }),
+}))
 
 const { default: ReviewTableScreen } = await import('./ReviewTableScreen')
-const { resetReviewTables, setReviewTablesLatency, reviewTablesStore } = await import('@/data/reviewTables')
+const {
+  applyChatChange,
+  chatViewFilter,
+  resetReviewTables,
+  reviewTablesStore,
+  setReviewTablesLatency,
+} = await import('@/data/reviewTables')
 
 let root: Root
 let host: HTMLElement
@@ -22,13 +34,13 @@ const settle = async () => {
   })
 }
 
-const mount = async () => {
+const mount = async (tableId = 'rt-northwind') => {
   root = createRoot(host)
   await act(async () => {
     root.render(
       createElement(
         MemoryRouter,
-        { initialEntries: ['/review-tables/rt-northwind'] },
+        { initialEntries: [`/review-tables/${tableId}`] },
         createElement(Routes, null, createElement(Route, { path: '/review-tables/:tableId', element: createElement(ReviewTableScreen) })),
       ),
     )
@@ -297,6 +309,60 @@ describe('the table screen (LB-1988)', () => {
     await click(card.querySelector<HTMLElement>('[aria-label="Edit answer"]'))
     const labels = [...card.querySelectorAll<HTMLElement>('form.ced2 .eo-list .eo')].map((b) => b.textContent)
     expect(labels).toEqual(['Yes', 'No'])
+  })
+
+  it('shows no chat and no Show chat for a View person (legal-review-chat.open-a-table.r.view-opens-table-without-chat-full)', async () => {
+    // the sample's signed-in person is a Legal Admin and the owner of Northwind, so View is set on a
+    // table they do not own (Supplier renewals, owned by Matt) in the store's own instance
+    const store = reviewTablesStore() as unknown as {
+      people: { id: string; legalAdmin?: boolean }[]
+      roles: { tableId: string; personId: string; role: string }[]
+    }
+    const me = store.people.find((p) => p.id === 'roger')!
+    me.legalAdmin = false
+    // the sample already shares rt-supplier with roger, so that share is lowered to View
+    // (roleOn answers with the first share it finds)
+    const share = store.roles.find((r) => r.tableId === 'rt-supplier' && r.personId === 'roger')
+    if (share) share.role = 'view'
+    else store.roles.push({ tableId: 'rt-supplier', personId: 'roger', role: 'view' })
+    // a fresh Router, so the table is read again on the new route
+    await act(async () => root.unmount())
+    await mount('rt-supplier')
+    expect(host.querySelector('.rv-role')?.textContent).toContain('view only')
+    expect(host.querySelector('button[aria-label="Show chat"]')).toBeNull()
+    expect(host.querySelector('aside.sx')).toBeNull()
+  })
+
+  it('draws the chat on the left and the table on the right (legal-review-chat.open-a-table.r.table-opens-beside-chat-chat-left)', async () => {
+    const split = () => host.querySelector('.rv-split')!
+    // with no chat, the table stands alone
+    expect(split().querySelector('aside.sx')).toBeNull()
+    await click(host.querySelector<HTMLElement>('button[aria-label="Show chat"]'))
+    const kids = [...split().children]
+    expect(kids[0]?.tagName).toBe('ASIDE')
+    expect(kids[0]?.classList.contains('sx')).toBe(true)
+    expect(kids[kids.length - 1]?.classList.contains('rv-page')).toBe(true)
+  })
+
+  it('a footer count replaces the chat filter, and a second click takes the count off (legal-review-view.filter.r.the-footer-counts-filter)', async () => {
+    const ids = reviewTablesStore().rows.slice(0, 2).map((r) => r.id)
+    await act(async () => {
+      await applyChatChange('rt-northwind', { kind: 'filter', label: 'Governing law is England and Wales', rowIds: ids })
+    })
+    await settle()
+    expect(host.querySelectorAll('.r[data-row]').length).toBe(ids.length)
+    expect(chatViewFilter('rt-northwind')?.rowIds).toEqual(ids)
+
+    const need = [...host.querySelectorAll<HTMLElement>('.rv-foot button')].find((b) => /need.*review/.test(b.textContent ?? ''))!
+    await click(need)
+    // the footer's count filter replaces the chat's rule: no chat filter stands
+    expect(chatViewFilter('rt-northwind')).toBe(null)
+    expect(host.querySelector('.rv-foot button.on')?.getAttribute('aria-pressed')).toBe('true')
+    expect(host.querySelectorAll('.r[data-row] .cell.dim').length).toBeGreaterThan(0)
+
+    await click(need)
+    expect(host.querySelector('.rv-foot button.on')).toBeNull()
+    expect(host.querySelectorAll('.r[data-row] .cell.dim').length).toBe(0)
   })
 
   it('shows the selection bar when rows are ticked, and removes them at once', async () => {

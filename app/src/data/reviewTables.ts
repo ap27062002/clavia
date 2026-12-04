@@ -36,6 +36,7 @@ import {
   type ChatAnswer,
   type ChatBody,
   type ChatCard,
+  type ChatChip,
   type ChatCitation,
   type ChatDocument,
   type ChatEffect,
@@ -74,6 +75,7 @@ export type {
   ChatAnswer,
   ChatBody,
   ChatCard,
+  ChatChip,
   ChatCitation,
   ChatDocument,
   ChatEffect,
@@ -149,6 +151,9 @@ export function resetReviewTables(): void {
   store = createSampleStore()
   seq = 0
   failNextRead = false
+  // the asker's own view filter is not part of the sample store, so it is put back here too
+  // (legal-review-view.change-from-chat.r.everyone-chat-change-only-asker-view)
+  for (const key of Object.keys(chatFilters)) delete chatFilters[key]
   changed()
 }
 
@@ -216,6 +221,16 @@ export function mayChangeDocuments(tableId: string, personId = store.meId): bool
 }
 
 /**
+ * Whether the person may use the table's chat (legal-review-table.c.may-use-the-chat): the owner, a
+ * Legal Admin, Edit or Review. A View person has no chat, so their table opens full width with no
+ * chat and no Show chat (legal-review-chat.open-a-table.r.view-opens-table-without-chat-full).
+ */
+export function mayUseTheChat(tableId: string, personId = store.meId): boolean {
+  const role = roleOn(tableId, personId)
+  return role === 'owner' || role === 'edit' || role === 'review' || role === 'legal-admin'
+}
+
+/**
  * Whether the person may change the table's columns and its instructions
  * (legal-review-table.c.may-change-columns): the table is not read only, and the person is the owner,
  * a Legal Admin or Edit, never Review or View.
@@ -239,7 +254,7 @@ export function mayUseRowItem(tableId: string, item: RowMenuItem, personId = sto
       return true
     // Edit with Chat is for everyone but View, who has no chat (legal-review-table.c.may-use-the-chat)
     case 'edit-with-chat':
-      return role !== 'view'
+      return mayUseTheChat(tableId, personId)
     // Duplicate: owner, Edit and Legal Admin, Active tables only
     case 'duplicate':
       return t.status === 'active' && (role === 'owner' || role === 'edit' || role === 'legal-admin')
@@ -1462,20 +1477,40 @@ export async function sayInChat(tableId: string, text: string): Promise<ChatTurn
 }
 
 /**
- * Write the fixed sample answer a message gets, under the person's last turn. A remove of one of the
- * table's instructions goes through the store's own write first, so the reply carries the instruction
- * it took, or why it took none (legal-review-instruction.remove).
+ * Write the answer a message gets, under the person's last turn. A remove of one of the table's
+ * instructions goes through the store's own write first, so the reply carries the instruction it
+ * took, or why it took none (legal-review-instruction.remove). Otherwise a which-ones question is
+ * counted from the table's own cells (legal-review-chat.answer-which-ones); anything else gets the
+ * fixed sample answer its words fit (feat.review-table-chat.scope.message-order).
  */
 export async function answerInChat(tableId: string, text: string): Promise<ChatReply | null> {
   if (!store.tables.some((t) => t.id === tableId)) return null
   const answerId = chatAnswerIdFor(text)
-  if (answerId !== 'remove-instruction') return sayChatAnswer(tableId, answerId)
-  const removed = await removeInstruction(tableId, text)
-  if (!removed) return null
-  if (removed.kind === 'archived') return sayChatAnswer(tableId, 'instruction-archived')
-  if (removed.kind === 'not-allowed') return sayChatAnswer(tableId, 'instruction-not-allowed')
-  if (removed.kind === 'not-found') return sayChatAnswer(tableId, 'instruction-not-found')
-  return sayChatAnswer(tableId, 'instruction-removed', { rule: removed.instruction?.text ?? '' })
+  if (answerId === 'remove-instruction') {
+    const removed = await removeInstruction(tableId, text)
+    if (!removed) return null
+    if (removed.kind === 'archived') return sayChatAnswer(tableId, 'instruction-archived')
+    if (removed.kind === 'not-allowed') return sayChatAnswer(tableId, 'instruction-not-allowed')
+    if (removed.kind === 'not-found') return sayChatAnswer(tableId, 'instruction-not-found')
+    return sayChatAnswer(tableId, 'instruction-removed', { rule: removed.instruction?.text ?? '' })
+  }
+  const q = whichOnesFor(tableId, text)
+  // an option of a Single select, Multi-select or Yes / No column, an amount, a clause's presence or
+  // a column's answers across the table are counted shapes the fixed sample answers cannot be, so
+  // they are asked of the cells first — their words name the column's own options, and a column name
+  // like "Change of control" or an option like "Buyer" also fits a sample answer's own words
+  // (legal-review-chat.answer-which-ones.r.pick-lists-yes-no-counted-option)
+  if (q && q.kind !== 'value') return sayWhichOnes(tableId, whichOnesAnswerFrom(q), q)
+  // the sample's own kinds are tested first (feat.review-table-chat.scope.message-order); a question
+  // that fits none of them is asked of the table's cells, which is what a which-ones question is
+  // (legal-review-chat.answer-which-ones). table-read is a question answered from the table;
+  // offer-card is a question needing a column the table has not, and a question about a column the
+  // table does have stays a which-ones question, counted from its cells; one about a column it has
+  // not stays the offer card (legal-review-column.offer-from-a-question)
+  if (answerId === 'table-read' || answerId === 'offer-card') {
+    if (q) return sayWhichOnes(tableId, whichOnesAnswerFrom(q), q)
+  }
+  return sayChatAnswer(tableId, answerId)
 }
 
 /**
@@ -1496,6 +1531,9 @@ export interface ChatChangeDone {
   /** what to undo with: the column or the rows the change made */
   columnId?: string
   rowIds?: string[]
+  /** a filter change's own words, and the rule it set (legal-review-view.change-from-chat) */
+  label?: string
+  total?: number
 }
 
 /**
@@ -1510,6 +1548,15 @@ export async function applyChatChange(tableId: string, effect: ChatEffect): Prom
       if (counts) counts.columns += 1
     })
     return { kind: 'add-column', columnId: column?.id }
+  }
+  if (effect.kind === 'filter') {
+    // a view change by chat is the asker's own, at once, with Undo, and replaces their rules
+    // (legal-review-view.change-from-chat.r.everyone-chat-change-only-asker-view, .r.a-chat-filter-…)
+    const total = store.rows.filter((r) => r.tableId === tableId).length
+    return held(() => {
+      chatFilters[tableId] = { tableId, rowIds: [...effect.rowIds], label: effect.label, total }
+      return { kind: 'filter', rowIds: [...effect.rowIds], label: effect.label, total }
+    })
   }
   const rowIds: string[] = []
   for (const name of SYNCED_DOCUMENT_NAMES.slice(0, effect.documents)) {
@@ -1526,11 +1573,426 @@ export async function applyChatChange(tableId: string, effect: ChatEffect): Prom
   return { kind: 'sync', rowIds }
 }
 
-/** Undo a chat change: the column goes with its answers, the synced rows go (kind.review-chat-change). */
+/** Undo a chat change: the column goes with its answers, the synced rows go, the filter is cleared. */
 export async function undoChatChange(tableId: string, done: ChatChangeDone): Promise<boolean> {
   if (done.kind === 'add-column') return done.columnId ? (await removeColumn(tableId, done.columnId)) !== null : false
+  if (done.kind === 'filter') return clearChatViewFilter(tableId)
   for (const rowId of done.rowIds ?? []) await removeRow(tableId, rowId)
   return true
+}
+
+/* ── which ones answers (LB-1854, legal-review-chat.answer-which-ones) ──────── */
+
+/**
+ * One document a which-ones answer matched, with the value it matched and the cell it sits in, so
+ * its chip can open that cell (legal-review-chat.answer-which-ones.t.these-n: "each a chip that
+ * selects its cell").
+ */
+export interface WhichOnesHit {
+  rowId: string
+  columnId: string
+  name: string
+  value: string
+}
+
+/**
+ * A which-ones question worked out from the person's words, and what the table's own cells answer
+ * (legal-review-chat.answer-which-ones): a value, an amount over or under a figure, an option of a
+ * Single select, Multi-select or Yes / No column, whether a clause is there at all, or a column's
+ * answers across the table.
+ */
+export interface WhichOnes {
+  column: ReviewTableColumn
+  kind: 'value' | 'amount' | 'option' | 'presence' | 'across'
+  /** the value asked for, in the person's own words */
+  asked: string
+  /** how an amount is compared, when kind is amount */
+  compare?: 'over' | 'under'
+  /** the figure asked for, when kind is amount */
+  amount?: number
+  hits: WhichOnesHit[]
+  /** answers that cannot be compared (a rule in words, another currency), each with its value */
+  leftOut: WhichOnesHit[]
+  /** for option and across: every option with its count, the one asked about first */
+  counts: { value: string; n: number }[]
+  /** documents with no answer at all for the column (Not found and Not applicable) */
+  notFound: number
+  /** every document of the table */
+  total: number
+}
+
+/** How many matches are listed in the chat before the card asks (5 or fewer are listed). */
+export const WHICH_ONES_LIST_LIMIT = 5
+/** How many matches a List them message numbers before it says how many more there are. */
+export const WHICH_ONES_NUMBER_LIMIT = 50
+
+const LOWERCASE = (s: string) => s.toLowerCase().replace(/[’‘]/g, "'")
+const WORDY = (s: string) => LOWERCASE(s).replace(/[^a-z0-9$.,'%]+/g, ' ').replace(/\s+/g, ' ').trim()
+
+/** The words a question may use for a column instead of its name (sample columns and the book's). */
+const COLUMN_SYNONYMS: Record<string, string[]> = {
+  'notice period': ['notice', 'days notice', 'days'],
+  'notice to stop': ['notice'],
+  'liability cap': ['cap', 'liability cap'],
+  'cap amount': ['cap', 'cap amount'],
+  'change of control': ['change of control', 'consent', 'acquired', 'acquisition', 'buy'],
+  'assignment needs consent': ['assign', 'assignment', 'consent'],
+  'auto-renewal': ['renew', 'renewal', 'auto renewal'],
+  'auto-renews?': ['renew', 'renewal', 'auto renewal'],
+  'governing law': ['governing law', 'law'],
+  'our side': ['side', 'buyer', 'seller'],
+  'exit without cause': ['end early', 'exit', 'walk away', 'without cause'],
+  'renewal date': ['renewal date', 'expiry', 'expires'],
+  counterparty: ['counterparty', 'other party'],
+}
+
+/** The words of a question that carry no value of their own. */
+const QUESTION_FILLER = new Set([
+  'which', 'ones', 'one', 'documents', 'document', 'contracts', 'contract', 'the', 'a', 'an', 'of',
+  'for', 'to', 'in', 'on', 'is', 'are', 'was', 'were', 'that', 'with', 'have', 'has', 'do',
+  'does', 'what', 'it', 'their', 'there', 'at', 'least', 'most', 'more', 'less', 'than', 'over',
+  'under', 'above', 'below', 'give', 'gives', 'given', 'as', 'rule', 'words', 'answer', 'answers',
+  'tell', 'me', 'show', 'all', 'across', 'table', 'please', 'whose', 'who', 'any',
+])
+
+/**
+ * The column a question is about: the one whose name, or whose own synonyms, the question's words
+ * carry most of; null when the question names no column of the table.
+ */
+function columnFor(tableId: string, text: string): ReviewTableColumn | null {
+  const words = ` ${WORDY(text)} `
+  let best: { column: ReviewTableColumn; score: number } | null = null
+  for (const column of store.columns.filter((c) => c.tableId === tableId)) {
+    const name = WORDY(column.name)
+    let score = 0
+    const nameWords = name.split(' ').filter((w) => w.length > 2)
+    for (const w of nameWords) if (words.includes(` ${w} `)) score += 2
+    if (name.length > 3 && words.includes(` ${name} `)) score += 4
+    for (const syn of COLUMN_SYNONYMS[name] ?? []) if (words.includes(` ${syn} `)) score += 3
+    if (score > 0 && (!best || score > best.score)) best = { column, score }
+  }
+  return best?.column ?? null
+}
+
+/** The number and unit a question's amount carries, as "$1m" → 1,000,000 and "60 days" → 60. */
+function amountIn(text: string): number | null {
+  const m = /\$?\s*([0-9][0-9,]*\.?[0-9]*)\s*(m|million|k|thousand|bn|billion)?/i.exec(text)
+  if (!m) return null
+  const n = Number(m[1]!.replace(/,/g, ''))
+  if (Number.isNaN(n)) return null
+  const unit = (m[2] ?? '').toLowerCase()
+  if (unit === 'm' || unit === 'million') return n * 1_000_000
+  if (unit === 'k' || unit === 'thousand') return n * 1_000
+  if (unit === 'bn' || unit === 'billion') return n * 1_000_000_000
+  return n
+}
+
+/** The currency a value carries, as "USD 3,000,000" → USD and "$1m" → USD; null when it carries none. */
+function currencyIn(text: string): string | null {
+  const code = /\b(usd|eur|gbp|jpy|chf|aud|cad)\b/i.exec(text)
+  if (code) return code[1]!.toUpperCase()
+  if (/\$/.test(text)) return 'USD'
+  if (/£/.test(text)) return 'GBP'
+  if (/€/.test(text)) return 'EUR'
+  return null
+}
+
+/** Every answer a column holds, one per row, with the row and document it belongs to. */
+function columnAnswers(tableId: string, columnId: string): { rowId: string; name: string; value: string; empty: boolean }[] {
+  const rows = store.rows.filter((r) => r.tableId === tableId)
+  return rows.map((row) => {
+    const answer = store.answers.find((a) => a.rowId === row.id && a.columnId === columnId)
+    const name = store.documents.find((d) => d.id === row.documentId)?.name ?? ''
+    // an answer with no value, or one marked Not found or Not applicable, is no answer at all
+    const empty = !answer || !answer.value.trim() || answer.emptyKind === 'not-found' || answer.emptyKind === 'not-applicable'
+    return { rowId: row.id, name, value: answer?.value ?? '', empty }
+  })
+}
+
+/** The options a column's answers carry, in the order first met (a Multi-select answer is its parts). */
+function optionsOf(tableId: string, columnId: string): string[] {
+  const seen: string[] = []
+  for (const a of columnAnswers(tableId, columnId)) {
+    if (a.empty) continue
+    for (const part of a.value.split(', ')) if (part && !seen.includes(part)) seen.push(part)
+  }
+  return seen
+}
+
+/**
+ * Work out a which-ones question from the person's words against the table's own cells: the column
+ * it names and what it asks of it (legal-review-chat.answer-which-ones). Null when the words name
+ * no column of the table, or ask nothing a which-ones answer can count.
+ */
+export function whichOnesFor(tableId: string, text: string): WhichOnes | null {
+  if (!store.tables.some((t) => t.id === tableId)) return null
+  const column = columnFor(tableId, text)
+  if (!column) return null
+  const words = WORDY(text)
+  const answers = columnAnswers(tableId, column.id)
+  const total = answers.length
+  const notFound = answers.filter((a) => a.empty).length
+  const hit = (a: { rowId: string; name: string; value: string }): WhichOnesHit => ({
+    rowId: a.rowId,
+    columnId: column.id,
+    name: a.name,
+    value: a.value,
+  })
+
+  // what are the notice periods? — a column's answers across the table
+  if (/^(what|which) (are|is) the /.test(words) && !/ (have|has|with|need|needs|require|requires) /.test(words)) {
+    const byValue = new Map<string, number>()
+    for (const a of answers) if (!a.empty) byValue.set(a.value, (byValue.get(a.value) ?? 0) + 1)
+    const counts = [...byValue.entries()].map(([value, n]) => ({ value, n })).sort((x, y) => y.n - x.n || x.value.localeCompare(y.value))
+    return { column, kind: 'across', asked: column.name, hits: [], leftOut: [], counts, notFound, total }
+  }
+
+  // the words the question puts after the column, in the person's own case, with the filler gone
+  const nameWords = WORDY(column.name).split(' ')
+  const askedWords = text
+    .replace(/[?!.]+$/, '')
+    .split(/\s+/)
+    .filter((w) => {
+      const l = WORDY(w)
+      return l.length > 0 && !QUESTION_FILLER.has(l) && !nameWords.includes(l)
+    })
+    .join(' ')
+    .trim()
+
+  // an amount over or under a figure
+  const compare = /\b(over|above|more than|at least|greater than|higher than)\b/.test(words)
+    ? 'over'
+    : /\b(under|below|less than|at most|lower than|fewer than)\b/.test(words)
+      ? 'under'
+      : null
+  const amount = amountIn(askedWords)
+  if (compare && amount !== null && /(cap|amount|fee|price|days|months|years|notice)/.test(`${WORDY(column.name)} ${words}`)) {
+    const wanted = currencyIn(askedWords) ?? (column.type === 'currency' ? currencyIn(answers.find((a) => !a.empty)?.value ?? '') : null)
+    const hits: WhichOnesHit[] = []
+    const leftOut: WhichOnesHit[] = []
+    for (const a of answers) {
+      if (a.empty) continue
+      const n = amountIn(a.value)
+      const cur = currencyIn(a.value)
+      // an answer that is a rule in words, or in another currency, is never converted: it is left out.
+      // A currency column's answer with no currency is a rule in words ("12 months of fees")
+      const comparable = n !== null && (column.type === 'currency' ? cur !== null : true) && (wanted === null || cur === null || cur === wanted)
+      if (!comparable) {
+        leftOut.push(hit(a))
+        continue
+      }
+      if ((compare === 'over' && n > amount) || (compare === 'under' && n < amount)) hits.push(hit(a))
+    }
+    return {
+      column,
+      kind: 'amount',
+      asked: `${compare === 'over' ? 'over' : 'under'} ${askedWords}`.trim(),
+      compare,
+      amount,
+      hits,
+      leftOut,
+      counts: [],
+      notFound,
+      total,
+    }
+  }
+
+  // an option of a Single select, Multi-select or Yes / No column, counted by option
+  // (legal-review-chat.answer-which-ones.r.pick-lists-yes-no-counted-option)
+  const pickList = column.type === 'single' || column.type === 'multi' || column.type === 'yes-no'
+  const options = column.type === 'yes-no' ? ['Yes', 'No'] : pickList ? optionsOf(tableId, column.id) : []
+  const askedOption = options.find((o) => words.includes(` ${WORDY(o)} `)) ?? options.find((o) => WORDY(askedWords) === WORDY(o))
+  if (askedOption) {
+    const counts = new Map<string, number>()
+    for (const o of options) counts.set(o, 0)
+    const hits: WhichOnesHit[] = []
+    for (const a of answers) {
+      if (a.empty) continue
+      for (const part of a.value.split(', ')) counts.set(part, (counts.get(part) ?? 0) + 1)
+      if (a.value.split(', ').includes(askedOption)) hits.push(hit(a))
+    }
+    const counted = [...counts.entries()].map(([value, n]) => ({ value, n }))
+    // the option asked about first, then the rest by count
+    counted.sort((x, y) => (x.value === askedOption ? -1 : y.value === askedOption ? 1 : y.n - x.n || x.value.localeCompare(y.value)))
+    return { column, kind: 'option', asked: askedOption, hits, leftOut: [], counts: counted, notFound, total }
+  }
+
+  // whether a clause is there at all: the question names only the column, and asks for no value
+  if (askedWords.length === 0) {
+    const hits = answers.filter((a) => !a.empty).map(hit)
+    return { column, kind: 'presence', asked: column.name, hits, leftOut: [], counts: [], notFound, total }
+  }
+  // a value: the answer's own words, with the filler both sides carry taken out ("England and Wales"
+  // answers "which have England and Wales in Governing law?")
+  const content = (s: string) => WORDY(s).split(' ').filter((w) => !QUESTION_FILLER.has(w) && w !== 'and').join(' ').trim()
+  const wanted = content(askedWords)
+  const hits = answers.filter((a) => !a.empty && content(a.value) === wanted).map(hit)
+  return { column, kind: 'value', asked: askedWords, hits, leftOut: [], counts: [], notFound, total }
+}
+
+/**
+ * The answer a which-ones question gets, or null when the words are not one (the chat then falls
+ * back to its fixed sample answers). Its words and shape are the book's own
+ * (legal-review-chat.answer-which-ones.r.* and t.*).
+ */
+export function whichOnesAnswer(tableId: string, text: string): ChatAnswer | null {
+  const q = whichOnesFor(tableId, text)
+  return q ? whichOnesAnswerFrom(q) : null
+}
+
+/** The answer a worked-out which-ones question gets, from the counts its cells gave. */
+function whichOnesAnswerFrom(q: WhichOnes): ChatAnswer {
+  const m = q.total
+  const n = q.hits.length
+
+  if (q.kind === 'presence') {
+    const others = q.total - q.hits.length
+    return {
+      step: 'Read the review table',
+      body: [
+        [`${q.hits.length} of the ${m} documents have an answer for ${q.column.name}:`],
+        q.hits.slice(0, WHICH_ONES_NUMBER_LIMIT).map((h) => ({ text: h.name, value: h.value, rowId: h.rowId, columnId: q.column.id })),
+        [`The other ${others} don’t mention it.`],
+      ],
+      suggestions: [],
+    }
+  }
+
+  if (q.kind === 'across') {
+    const top = q.counts.slice(0, 3)
+    const rest = q.counts.slice(3)
+    const body: ChatBody = [
+      [`${q.column.name} across ${m} documents: ${top.map((c) => `${c.value} in ${c.n}`).join(', ')}. Not found in ${q.notFound}.`],
+    ]
+    if (rest.length) {
+      body.push([
+        `and ${rest.length} others, for example: `,
+        ...rest.slice(0, 5).map((c) => ({ text: `${c.value} · ${c.n}` })),
+      ])
+    }
+    return { step: 'Read the review table', body, suggestions: [] }
+  }
+
+  if (q.kind === 'option') {
+    // counted by option, the option asked about first (…r.pick-lists-yes-no-counted-option, t.counted-by-option)
+    const parts = q.counts.map((c) => (c.value === q.asked ? `${c.n} of the ${m}: ${c.value}.` : `${c.value}: ${c.n}.`))
+    return { step: 'Read the review table', body: [[parts.join(' ')]], suggestions: [] }
+  }
+
+  // an amount answer adds the ones left out, with chips to them
+  // (…r.comparisons-amounts-cap-over-more-days, t.left-out-in-words)
+  const leftOutBody: ChatBody = q.leftOut.length
+    ? [[`${q.leftOut.length} give the ${q.column.name.toLowerCase()} as a rule in words, so I left them out: `, ...q.leftOut.slice(0, WHICH_ONES_LIST_LIMIT).map((h) => ({ text: h.name, value: h.value, rowId: h.rowId, columnId: q.column.id }))]]
+    : []
+
+  // no match at all: said with the column and the value, and nothing is filtered
+  if (n === 0) {
+    return {
+      step: 'Read the review table',
+      body: [[`None of the ${m} documents has a ${q.column.name} that is ${q.asked}.`], ...leftOutBody],
+      suggestions: [],
+    }
+  }
+
+  // 5 or fewer: These N, each a chip with its value
+  if (n <= WHICH_ONES_LIST_LIMIT) {
+    return {
+      step: 'Read the review table',
+      body: [
+        [`These ${n}:`],
+        q.hits.map((h) => ({ text: h.name, value: h.value, rowId: h.rowId, columnId: q.column.id })),
+        ...leftOutBody,
+      ],
+      suggestions: [],
+    }
+  }
+
+  // more than 5: the count, then the card List them here, or filter the table?
+  return {
+    step: 'Read the review table',
+    body: [[`${q.column.name} is ${q.asked} for ${n} of the ${m} documents.`], ...leftOutBody],
+    suggestions: [],
+    card: {
+      id: 'list-them-or-filter',
+      question: 'List them here, or filter the table?',
+      options: [{ label: 'List them' }, { label: 'Filter the table', recommended: true }],
+    },
+  }
+}
+
+/** The which-ones question a turn waits on the card for, by table. */
+const pendingWhichOnes: Record<string, WhichOnes> = {}
+
+/** Write Clavia's turn for a which-ones answer, with the change its filter effect makes. */
+async function sayWhichOnes(tableId: string, answer: ChatAnswer, q: WhichOnes | null): Promise<ChatReply> {
+  const said: ChatAnswer = { ...answer, body: answer.body.map((p) => [...p]), suggestions: [...answer.suggestions] }
+  if (q && said.card) pendingWhichOnes[tableId] = q
+  await held(() => {
+    const turns = store.chatTurns[tableId] ?? (store.chatTurns[tableId] = [])
+    turns.push({ id: nextId('ans'), who: 'clavia', answer: said })
+  })
+  const done = said.effect ? await applyChatChange(tableId, said.effect) : null
+  return { answer: said, done }
+}
+
+/**
+ * The words a List them reply carries: These N, up to 50 numbered with their values, then and N
+ * more in the table with Filter the table when there are more
+ * (legal-review-chat.answer-which-ones.r.more-than-5-asks-list-or-filter).
+ */
+function listThemAnswer(q: WhichOnes): ChatAnswer {
+  const shown = q.hits.slice(0, WHICH_ONES_NUMBER_LIMIT)
+  const more = q.hits.length - shown.length
+  const body: ChatBody = [
+    [`These ${q.hits.length}:`],
+    ...shown.map((h, i) => [`${i + 1}. `, { text: h.name, value: h.value, rowId: h.rowId, columnId: q.column.id }] as ChatSeg[]),
+  ]
+  if (more > 0) body.push([`and ${more} more in the table with Filter the table`])
+  return { step: 'Read the review table', body, suggestions: [] }
+}
+
+/** The words a Filter the table reply carries, with Show all clearing the asker's own filter. */
+function filteredAnswer(q: WhichOnes): ChatAnswer {
+  return {
+    step: 'Read the review table',
+    body: [
+      [
+        `Filtered the table to the ${q.hits.length}. `,
+        { text: `Show all ${q.total}`, showAll: true },
+      ],
+    ],
+    suggestions: [],
+  }
+}
+
+/* ── the asker's own view filter (legal-review-view.change-from-chat) ───────── */
+
+/** One person's own view filter, set by a chat answer and cleared by Show all or Undo. */
+export interface ChatViewFilter {
+  tableId: string
+  /** the rows the asker's view is filtered to */
+  rowIds: string[]
+  /** the rule, in the words the message carries */
+  label: string
+  /** every document of the table, for Show all M */
+  total: number
+}
+
+const chatFilters: Record<string, ChatViewFilter> = {}
+
+/** The asker's own view filter on a table, or null (legal-review-view.change-from-chat). */
+export function chatViewFilter(tableId: string): ChatViewFilter | null {
+  const f = chatFilters[tableId]
+  return f ? { ...f, rowIds: [...f.rowIds] } : null
+}
+
+/** Show all, or Undo: the asker's own view filter goes (legal-review-view.change-from-chat.r.show-all-…). */
+export async function clearChatViewFilter(tableId: string): Promise<boolean> {
+  return held(() => {
+    if (!chatFilters[tableId]) return false
+    delete chatFilters[tableId]
+    return true
+  })
 }
 
 /** The 3 documents the sample's sync brings in (the design's own names). */
@@ -1715,6 +2177,20 @@ export async function answerChatCard(
     const column = await addColumn(tableId, name, card.prompt ?? '', 'text')
     await sayChatAnswer(tableId, 'add-column')
     return { kind: 'add-column', columnId: column?.id }
+  }
+  // the which-ones card: List them numbers them; Filter the table filters the asker's own view
+  // (legal-review-chat.answer-which-ones.r.more-than-5-asks-list-or-filter)
+  if (card.id === 'list-them-or-filter') {
+    const q = pendingWhichOnes[tableId]
+    delete pendingWhichOnes[tableId]
+    if (!q) return null
+    if (/^list/i.test(label)) {
+      await sayWhichOnes(tableId, listThemAnswer(q), null)
+      return null
+    }
+    const done = await applyChatChange(tableId, { kind: 'filter', label: q.asked, rowIds: q.hits.map((h) => h.rowId) })
+    await sayWhichOnes(tableId, filteredAnswer(q), null)
+    return done
   }
   if (!adding) return null
   const rowIds: string[] = []
