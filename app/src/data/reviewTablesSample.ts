@@ -287,16 +287,24 @@ export type ChatSeg = string | ChatCitation | ChatChip
 /** The words of one answer: paragraphs of plain text and cited documents, in order. */
 export type ChatBody = ChatSeg[][]
 
+/** The two drafts the chat writes (legal-review-chat.draft): a notice and an email. */
+export type DraftKind = 'notice' | 'email'
+
 /**
- * A card a turn waits on (kind.review-table-card): the offer card (Add a <name> column?) and the
- * confirm card (Add N documents to <table>?). Both are drawn as part 1's question card is.
+ * A card a turn waits on (kind.review-table-card): the offer card (Add a <name> column?), the
+ * confirm card (Add N documents to <table>?) and the several-drafts card (That's N drafts …). All
+ * three are drawn as part 1's question card is.
  */
 export interface ChatCard {
-  id: 'add-a-column' | 'add-documents' | 'list-them-or-filter'
+  id: 'add-a-column' | 'add-documents' | 'list-them-or-filter' | 'write-drafts'
   question: string
   /** the offer card's column name and prompt, both editable (…offer-from-a-question.r.a-typed-question…) */
   name?: string
   prompt?: string
+  /** the several-drafts card's counterparties, one draft each once Write N drafts is pressed */
+  names?: string[]
+  /** the kind of draft the several-drafts card will write */
+  kind?: DraftKind
   options: { label: string; recommended?: boolean }[]
 }
 
@@ -345,6 +353,135 @@ export interface ReviewTableChatCounts {
   flagged: number
   newDocuments: number
 }
+
+/**
+ * One counterparty's contract facts a draft is filled from (legal-review-chat.draft): what the
+ * notice and the email need. The table's own answers are read first; anything the table has no
+ * column for is read from the counterparty's document, at the clause named here. Sample data, as
+ * every name and number in this file is.
+ */
+export interface DraftContract {
+  counterparty: string
+  type: string
+  /** the date the agreement was made */
+  start: string
+  /** the renewal clause the notice names */
+  clause: string
+  renewalDate: string
+  renewalClause: string
+  /** how much notice stops the renewal, and its clause */
+  noticeDays: number
+  noticeClause: string
+  /** the term an email asks about, its value, and the clause it is read from */
+  term: string
+  termValue: string
+  termClause: string
+}
+
+/** The contracts the drafts are written from. Sample data. */
+export const SAMPLE_DRAFT_CONTRACTS: DraftContract[] = [
+  {
+    counterparty: 'Brightline Hosting',
+    type: 'Master Agreement',
+    start: '3 Jan 2023',
+    clause: '14.2',
+    renewalDate: '1 Mar 2027',
+    renewalClause: '14.2',
+    noticeDays: 90,
+    noticeClause: '14.1',
+    term: 'liability cap',
+    termValue: 'the cap is £2,000,000 in the twelve months before the claim',
+    termClause: '11.3',
+  },
+  {
+    counterparty: 'Kestrel Freight',
+    type: 'Supplier Agreement',
+    start: '1 Apr 2024',
+    clause: '12.2',
+    renewalDate: '31 Mar 2027',
+    renewalClause: '12.2',
+    noticeDays: 60,
+    noticeClause: '12.1',
+    term: 'liability cap',
+    termValue: 'the cap is £1,500,000 in the twelve months before the claim',
+    termClause: '11.3',
+  },
+  {
+    counterparty: 'Halden Packaging',
+    type: 'Supply Agreement',
+    start: '2 Feb 2024',
+    clause: '5.1',
+    renewalDate: '1 Feb 2027',
+    renewalClause: '5.1',
+    noticeDays: 60,
+    noticeClause: '5.2',
+    term: 'liability cap',
+    termValue: 'the cap is £1,000,000 in the twelve months before the claim',
+    termClause: '9.4',
+  },
+  {
+    counterparty: 'Northwind',
+    type: 'Share Purchase Agreement',
+    start: '4 Nov 2026',
+    clause: '2.1',
+    renewalDate: '30 Jun 2027',
+    renewalClause: '2.1',
+    noticeDays: 60,
+    noticeClause: '2.2',
+    term: 'liability cap',
+    termValue: 'the cap is 100% of annual fees',
+    termClause: '14.4',
+  },
+  {
+    counterparty: 'Brightwell',
+    type: 'Master Services Agreement',
+    start: '22 Oct 2026',
+    clause: '3.2',
+    renewalDate: '1 Mar 2027',
+    renewalClause: '3.2',
+    noticeDays: 60,
+    noticeClause: '3.3',
+    term: 'liability cap',
+    termValue: 'the cap is 150% of annual fees',
+    termClause: '14.4',
+  },
+  {
+    counterparty: 'Helix',
+    type: 'Subscription agreement',
+    start: '2 Oct 2026',
+    clause: '4.1',
+    renewalDate: '14 Feb 2027',
+    renewalClause: '4.1',
+    noticeDays: 30,
+    noticeClause: '4.2',
+    term: 'liability cap',
+    termValue: 'the cap is the fees paid in the prior twelve months',
+    termClause: '10.1',
+  },
+]
+
+/**
+ * The counterparties a renewal reminder is asked for — the ones whose notice deadline falls in
+ * December — 14 of them, so the several-drafts ask has more than 5 and the confirm card is drawn
+ * (legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due, the request's own 14). Sample
+ * data, as every name here is.
+ */
+export const SAMPLE_DRAFTS_DUE_IN_DECEMBER: string[] = [
+  'Kestrel Freight',
+  'Brightline Hosting',
+  'Halden Packaging',
+  'Northwind',
+  'Brightwell',
+  'Helix',
+  'Orbis',
+  'Calder',
+  'Vantage',
+  'Thornfield IT',
+  'Pinecrest',
+  'Orion Health',
+  'Gulf Systems',
+  'Birch Labs',
+]
 
 /** One document a citation opens, with the passage it highlights. */
 export interface ChatDocument {
@@ -591,6 +728,24 @@ export const SAMPLE_CHAT_ANSWERS: Record<string, ChatAnswer> = {
     body: [['Reading them now, then answering.']],
     suggestions: [],
     waitsForReading: true,
+  },
+  // a draft with no counterparty named: Clavia writes no draft and asks which contract
+  // (legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example)
+  'which-contract': {
+    step: 'Read the review table',
+    body: [
+      [
+        'Which contract is this about? Name the counterparty, for example “Draft an email to Kestrel Freight about the liability cap”, and I’ll write it from that contract.',
+      ],
+    ],
+    suggestions: [],
+  },
+  // Cancel on the That’s N drafts card writes none
+  // (legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due)
+  'drafts-cancelled': {
+    step: 'Read the review table',
+    body: [['Cancelled. No drafts were written.']],
+    suggestions: [],
   },
   // one of the table's instructions removed (legal-review-instruction.remove.t.removed): {rule} is the
   // removed instruction's own words, filled in by the store (app/src/data/reviewTables.ts)

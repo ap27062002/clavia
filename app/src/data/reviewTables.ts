@@ -29,6 +29,8 @@ import {
   SAMPLE_CHAT_DOCUMENTS,
   SAMPLE_CURRENT_USER,
   SAMPLE_DATA,
+  SAMPLE_DRAFT_CONTRACTS,
+  SAMPLE_DRAFTS_DUE_IN_DECEMBER,
   SAMPLE_QUESTION_DOCUMENTS,
   SAMPLE_REPOSITORY_DOCUMENTS,
   SAMPLE_START_COLUMNS,
@@ -42,6 +44,8 @@ import {
   type ChatEffect,
   type ChatSeg,
   type ChatTurn,
+  type DraftContract,
+  type DraftKind,
   type ReviewTableChatCounts,
   type ReviewTableComment,
   type ReviewTableAnswer,
@@ -1719,6 +1723,10 @@ export async function chatDocument(documentId: string): Promise<ChatDocument | n
 export function chatAnswerIdFor(text: string): string {
   const t = text.toLowerCase()
   if (/sync/.test(t)) return 'sync'
+  // a draft asked for — a notice or an email to a counterparty, or a renewal reminder — tested before
+  // the generic column words it also carries, since "add" would otherwise catch it
+  // (legal-review-chat.draft, hp.answer-order)
+  if (isDraftAsk(t)) return 'draft'
   // a remove of one of the table's instructions (legal-review-instruction.remove), before the column
   // words it also carries, since it names a rule and not a column
   // and it says so: "instruction" or "rule", which a column, a row or a document named in the same
@@ -1786,6 +1794,10 @@ export async function sayInChat(tableId: string, text: string): Promise<ChatTurn
 export async function answerInChat(tableId: string, text: string): Promise<ChatReply | null> {
   if (!store.tables.some((t) => t.id === tableId)) return null
   const answerId = chatAnswerIdFor(text)
+  if (answerId === 'draft') {
+    const req = draftRequestFor(tableId, text)
+    if (req) return writeDrafts(tableId, req, termIn(text))
+  }
   if (answerId === 'remove-instruction') {
     const removed = await removeInstruction(tableId, text)
     if (!removed) return null
@@ -2265,6 +2277,358 @@ function filteredAnswer(q: WhichOnes): ChatAnswer {
   }
 }
 
+/* ── drafts (LB-1793, legal-review-chat.draft) ─────────────────────────────── */
+
+/**
+ * How many drafts are written at once. Up to this many go straight into the chat; more than this
+ * asks first on the confirm card (legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due).
+ */
+export const DRAFTS_ASK_FIRST_OVER = 5
+
+/** A message asking for a draft, worked out from its words (legal-review-chat.draft). */
+export interface DraftRequest {
+  kind: DraftKind
+  /** the counterparties to draft to; empty when none was named (Clavia then asks which contract) */
+  counterparties: string[]
+  /** true when the ask is for the ones due in a window rather than one named counterparty */
+  several: boolean
+}
+
+/** Whether a message asks for a draft: it drafts or writes a notice or an email, or asks for a reminder. */
+function isDraftAsk(t: string): boolean {
+  if (/\brenewal reminders?\b/.test(t)) return true
+  if (!/\b(draft|write)\b/.test(t)) return false
+  return /\b(notice|email|non-renewal|nonrenewal)\b/.test(t)
+}
+
+/** The counterparty in a document's name, as the sample names it. */
+function counterpartyOf(documentName: string): string {
+  const base = documentName.replace(/\.[a-z]+$/i, '')
+  const dash = base.indexOf('—') >= 0 ? '—' : base.indexOf('–') >= 0 ? '–' : ''
+  if (!dash) return base.trim()
+  const [before, after] = base.split(dash, 2).map((s) => s.trim())
+  if (!before) return after ?? ''
+  // an amendment names its counterparty after the dash ("Amendment 1 – Thornfield IT")
+  return /^amendment/i.test(before) ? (after ?? before) : before
+}
+
+/** The counterparty a message names, as the sample knows it; null when it names none. */
+function counterpartyIn(tableId: string, text: string): string | null {
+  const words = ` ${WORDY(text)} `
+  const known = [
+    ...SAMPLE_DRAFT_CONTRACTS.map((c) => c.counterparty),
+    ...store.documents.filter((d) => d.tableId === tableId).map((d) => counterpartyOf(d.name)),
+    ...store.rows.filter((r) => r.tableId === tableId).map((r) => counterpartyOf(r.file ?? '')),
+  ]
+  let best: { name: string; at: number } | null = null
+  for (const name of known) {
+    if (!name) continue
+    const first = WORDY(name).split(' ')[0] ?? ''
+    if (!first || !words.includes(` ${first} `)) continue
+    const at = words.indexOf(` ${first} `)
+    if (!best || at < best.at) best = { name, at }
+  }
+  return best?.name ?? null
+}
+
+/**
+ * The draft a message asks for, or null when it is not a draft ask: a notice or an email to one
+ * counterparty, a renewal reminder for several, or nothing named at all
+ * (legal-review-chat.draft, which then asks which contract).
+ */
+export function draftRequestFor(tableId: string, text: string): DraftRequest | null {
+  const t = LOWERCASE(text)
+  if (!isDraftAsk(t)) return null
+  // the words say which draft: an email when it says email, otherwise a notice of non-renewal
+  // (a renewal reminder is a notice)
+  const kind: DraftKind = /\bemail\b/.test(t) ? 'email' : 'notice'
+  const named = counterpartyIn(tableId, text)
+  if (named) return { kind, counterparties: [named], several: false }
+  // several counterparties, none named: the ones due in a window ("a renewal reminder for the ones
+  // due in December") — one draft each, and the card first when there are more than DRAFTS_ASK_FIRST_OVER
+  if (/\brenewal reminders?\b|\bones due\b|\bthey are due\b|\bdue in\b/.test(t)) {
+    return { kind, counterparties: [...SAMPLE_DRAFTS_DUE_IN_DECEMBER], several: true }
+  }
+  return { kind, counterparties: [], several: false }
+}
+
+/** The term an email asks about, as the ask's own words have it ("the liability cap"). */
+function termIn(text: string): string {
+  const m = /\babout the ([a-z0-9’' -]+?)\s*(?:[.?!]|$)/i.exec(text)
+  return (m?.[1] ?? 'liability cap').trim().toLowerCase()
+}
+
+/** The title-case name of a term, as a column would be named ("liability cap" → "Liability cap"). */
+function titleCase(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+/** The counterparty's contract facts, from the sample; a table's own document names the type. */
+function contractFor(tableId: string, counterparty: string): DraftContract {
+  const want = LOWERCASE(counterparty)
+  const first = (s: string) => WORDY(s).split(' ')[0] ?? ''
+  const known =
+    SAMPLE_DRAFT_CONTRACTS.find((c) => LOWERCASE(c.counterparty) === want) ??
+    SAMPLE_DRAFT_CONTRACTS.find((c) => first(c.counterparty) === first(counterparty))
+  if (known) return known
+  // a counterparty the sample does not name (a table's own document): its type comes from the
+  // document's name, and every other fact is read from the document itself, so the draft is honest
+  // about what it does not know
+  const doc = store.documents.find((d) => d.tableId === tableId && LOWERCASE(d.name).includes(want))
+  const kind = doc ? (doc.name.split(/[—–]/)[1] ?? '').replace(/\.[a-z]+$/i, '').trim() : ''
+  return {
+    counterparty,
+    type: kind || 'Agreement',
+    start: '',
+    clause: '',
+    renewalDate: '',
+    renewalClause: '',
+    noticeDays: 0,
+    noticeClause: '',
+    term: 'liability cap',
+    termValue: '',
+    termClause: '',
+  }
+}
+
+/** The row in the table that belongs to a counterparty, or undefined when the table has none. */
+function rowForCounterparty(tableId: string, counterparty: string): ReviewTableRow | undefined {
+  const name = LOWERCASE(counterparty)
+  const first = WORDY(counterparty).split(' ')[0] ?? name
+  const fileOf = (r: ReviewTableRow) => LOWERCASE(r.file ?? store.documents.find((d) => d.id === r.documentId)?.name ?? '')
+  const rows = store.rows.filter((r) => r.tableId === tableId)
+  return rows.find((r) => fileOf(r).includes(name)) ?? rows.find((r) => fileOf(r).includes(first))
+}
+
+/** The table's column named after a term, or null when the table has none. */
+function columnNamed(tableId: string, name: string): ReviewTableColumn | null {
+  const want = WORDY(name)
+  const cols = store.columns.filter((c) => c.tableId === tableId)
+  return (
+    cols.find((c) => WORDY(c.name) === want) ??
+    cols.find((c) => WORDY(c.name).includes(want) || want.includes(WORDY(c.name))) ??
+    null
+  )
+}
+
+/** What one answer a draft is filled from says, and where it was read (legal-review-chat.draft). */
+export interface DraftRead {
+  /** the term, as the draft names it */
+  name: string
+  value: string
+  /** the clause it was read at, as "14.2", when one is known */
+  clause?: string
+  verified: boolean
+  /** read from the counterparty's document: the table has no column for it, or no answer in that row */
+  fromDocument: boolean
+}
+
+/** The clause inside a citation, as "p. 14, §14.4" → "14.4". */
+function clauseOf(citation: string | undefined): string | undefined {
+  const m = citation ? /§\s*([0-9]+(?:\.[0-9]+)*)/.exec(citation) : null
+  return m?.[1]
+}
+
+/** The answer a table's own cell holds for a term, or null when the table has no column or no answer. */
+function cellReadFor(tableId: string, rowId: string, name: string): DraftRead | null {
+  const column = columnNamed(tableId, name)
+  if (!column) return null
+  const answer = store.answers.find((a) => a.rowId === rowId && a.columnId === column.id)
+  if (!answer || !answer.value.trim() || answer.emptyKind) return null
+  return { name: column.name, value: answer.value, clause: clauseOf(answer.citation), verified: answer.verified, fromDocument: false }
+}
+
+/** An answer read straight from the counterparty's document, at its clause, with nobody's verification. */
+function documentRead(name: string, value: string, clause: string | undefined): DraftRead {
+  return { name, value, clause, verified: false, fromDocument: true }
+}
+
+/**
+ * The answers a draft is filled from: for a notice its Renewal date and Notice period; for an email
+ * the column for the term asked about (the cap for a liability cap). Each is read from the table's
+ * own row, and for any the table lacks it is read from the counterparty's document, citing the
+ * clause — no column is added and none is offered
+ * (legal-review-chat.draft.r.draft-counterparty-table-draft-non-renewal,
+ * legal-review-chat.draft.r.table-chat-draft-reads-answers-needs).
+ */
+function draftReads(
+  tableId: string,
+  kind: DraftKind,
+  contract: DraftContract,
+  row: ReviewTableRow | undefined,
+  term: string,
+): DraftRead[] {
+  const wanted = kind === 'notice' ? ['Renewal date', 'Notice period'] : [titleCase(term)]
+  const out: DraftRead[] = []
+  for (const name of wanted) {
+    const fromCell = row ? cellReadFor(tableId, row.id, name) : null
+    if (fromCell) {
+      out.push(fromCell)
+      continue
+    }
+    if (kind === 'notice') {
+      out.push(
+        /renewal date/i.test(name)
+          ? documentRead(name, contract.renewalDate, contract.renewalClause)
+          : documentRead(name, `${contract.noticeDays} days`, contract.noticeClause),
+      )
+    } else {
+      out.push(documentRead(name, contract.termValue, contract.termClause))
+    }
+  }
+  return out
+}
+
+/**
+ * The sentences a draft adds for an answer nobody has verified: one for each answer read from the
+ * table that is not verified, with the clause to check, and one for each term read straight from
+ * the document with no column (legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says).
+ * Nothing is said when every answer it drafts from is verified.
+ */
+function draftChecks(reads: DraftRead[]): ChatBody {
+  const out: ChatBody = []
+  for (const r of reads) {
+    const name = r.name.toLowerCase()
+    if (r.fromDocument) {
+      out.push([
+        r.clause
+          ? `I read ${name} from clause ${r.clause}; it isn’t in the table, so nobody has verified it.`
+          : `I read ${name} from the document; it isn’t in the table, so nobody has verified it.`,
+      ])
+      continue
+    }
+    if (!r.verified) {
+      out.push([`The ${name} isn’t verified yet${r.clause ? `; check clause ${r.clause}` : ''} before you send it.`])
+    }
+  }
+  return out
+}
+
+/** The notice: the lead line, then the letter, filled from the answers and signed with the asker's name. */
+function noticeAnswer(contract: DraftContract, reads: DraftRead[], me: string, onHome: boolean): ChatAnswer {
+  const renewal = reads.find((r) => /renewal date/i.test(r.name))
+  const clause = renewal?.clause || contract.renewalClause
+  const renewalDate = renewal?.value || contract.renewalDate
+  const under = clause ? `under clause ${clause}` : 'under the renewal clause'
+  const dated = contract.start ? ` dated ${contract.start}` : ''
+  const on = renewalDate ? `, on ${renewalDate}` : ''
+  return {
+    step: onHome ? `Read the documents: ${contract.counterparty}` : 'Read the review table',
+    body: [
+      [
+        `Here is a notice of non-renewal to ${contract.counterparty}, ${under}. If you meant to confirm the renewal instead, say so and I’ll redraft it. Edit it before you send it.`,
+      ],
+      [`Subject: Notice of non-renewal – ${contract.type}`],
+      [`Dear ${contract.counterparty} team,`],
+      [
+        `We refer to the ${contract.type} between us and ${contract.counterparty}${dated}. In accordance with ${clause ? `clause ${clause}` : 'the renewal clause'}, we give notice that we do not wish the agreement to renew at the end of the current term${on}.`,
+      ],
+      ['Please confirm that you have received this notice.'],
+      [`Kind regards, ${me}`],
+      ...draftChecks(reads),
+    ],
+    suggestions: [],
+  }
+}
+
+/** The email: the lead line, then Subject, greeting, the points with their clauses and a closing. */
+function emailAnswer(contract: DraftContract, reads: DraftRead[], term: string, me: string, onHome: boolean): ChatAnswer {
+  const read = reads[0]
+  const clause = read?.clause ?? contract.termClause
+  const value = read?.value || contract.termValue
+  return {
+    step: onHome ? `Read the documents: ${contract.counterparty}` : 'Read the review table',
+    body: [
+      [`Here is a draft to ${contract.counterparty}. Edit it before you send it.`],
+      [`Subject: ${contract.type} – ${titleCase(term)}`],
+      [`Dear ${contract.counterparty} team,`],
+      [`On the ${term}: ${value}${clause ? `, under clause ${clause}` : ''}.`],
+      ['Please tell us if you would like anything else in it.'],
+      [`Kind regards, ${me}`],
+      ...draftChecks(reads),
+    ],
+    suggestions: [],
+  }
+}
+
+/** The asker's own name, as the sample prints it; the draft is signed with it. */
+function meName(): string {
+  return store.people.find((p) => p.id === store.meId)?.name ?? ''
+}
+
+/**
+ * Write one draft per counterparty as Clavia's turns, nothing else: no column is added, nothing is
+ * sent, and no history row is written (legal-review-chat.draft, legal-review-chat.history.none).
+ */
+async function sayDraftsFor(
+  tableId: string,
+  kind: DraftKind,
+  names: string[],
+  term: string,
+): Promise<ChatReply[]> {
+  const me = meName()
+  const out: ChatReply[] = []
+  for (const name of names) {
+    const contract = contractFor(tableId, name)
+    const row = rowForCounterparty(tableId, name)
+    const reads = draftReads(tableId, kind, contract, row, term)
+    const answer = kind === 'notice' ? noticeAnswer(contract, reads, me, false) : emailAnswer(contract, reads, term, me, false)
+    await held(() => {
+      const turns = store.chatTurns[tableId] ?? (store.chatTurns[tableId] = [])
+      turns.push({ id: nextId('ans'), who: 'clavia', answer })
+    })
+    out.push({ answer, done: null })
+  }
+  return out
+}
+
+/**
+ * Write the drafts a message asks for: none and the Which contract reply when no counterparty is
+ * named, the confirm card first when more than DRAFTS_ASK_FIRST_OVER are asked for, and one draft
+ * per counterparty otherwise (legal-review-chat.draft.r.no-counterparty-…, .r.draft-several-…).
+ */
+export async function writeDrafts(tableId: string, req: DraftRequest, term = 'liability cap'): Promise<ChatReply | null> {
+  if (!store.tables.some((t) => t.id === tableId)) return null
+  if (req.counterparties.length === 0) return sayChatAnswer(tableId, 'which-contract')
+  if (req.counterparties.length > DRAFTS_ASK_FIRST_OVER) return sayDraftsCard(tableId, req)
+  return (await sayDraftsFor(tableId, req.kind, req.counterparties, term))[0] ?? null
+}
+
+/** The confirm card asked before more than DRAFTS_ASK_FIRST_OVER drafts are written (kind.review-table-card). */
+async function sayDraftsCard(tableId: string, req: DraftRequest): Promise<ChatReply> {
+  const n = req.counterparties.length
+  const answer: ChatAnswer = {
+    step: 'Read the review table',
+    body: [[`That’s ${n} drafts. I’ll write them one per counterparty in this chat. Go ahead?`]],
+    suggestions: [],
+    card: {
+      id: 'write-drafts',
+      question: `That’s ${n} drafts. I’ll write them one per counterparty in this chat. Go ahead?`,
+      names: [...req.counterparties],
+      kind: req.kind,
+      options: [{ label: `Write ${n} drafts`, recommended: true }, { label: 'Cancel' }],
+    },
+  }
+  await held(() => {
+    const turns = store.chatTurns[tableId] ?? (store.chatTurns[tableId] = [])
+    turns.push({ id: nextId('ans'), who: 'clavia', answer })
+  })
+  return { answer, done: null }
+}
+
+/**
+ * A draft asked on Home: drafted from that counterparty's Repository document, with no table and no
+ * column (legal-review-chat.draft.r.draft-non-renewal-notice-kestrel-freight). Nothing is written to
+ * the store — the reply is handed back for the chat that asked, and the person edits and sends it.
+ */
+export function draftOnHome(counterparty: string, kind: DraftKind, term = 'liability cap'): ChatAnswer | null {
+  const name = counterparty.trim()
+  if (!name) return null
+  const contract = contractFor('', name)
+  const reads = draftReads('', kind, contract, undefined, term)
+  return kind === 'notice' ? noticeAnswer(contract, reads, meName(), true) : emailAnswer(contract, reads, term, meName(), true)
+}
+
 /* ── the asker's own view filter (legal-review-view.change-from-chat) ───────── */
 
 /** One person's own view filter, set by a chat answer and cleared by Show all or Undo. */
@@ -2471,6 +2835,16 @@ export async function answerChatCard(
 ): Promise<ChatChangeDone | null> {
   const label = card.options[choice]?.label ?? ''
   const adding = /^add/i.test(label)
+  // the several-drafts card: Write N drafts writes one draft per counterparty, Cancel writes none
+  // (legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due)
+  if (card.id === 'write-drafts') {
+    if (/^write/i.test(label) && card.names?.length) {
+      await sayDraftsFor(tableId, card.kind ?? 'notice', card.names, 'liability cap')
+      return null
+    }
+    await sayChatAnswer(tableId, 'drafts-cancelled')
+    return null
+  }
   if (card.id === 'add-a-column') {
     if (!adding) return null
     const name = card.name ?? 'New column'

@@ -1,0 +1,680 @@
+{
+ "slice": "slice.legal-review-chat-draft",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-04T00:09:59Z",
+ "seeds": [
+  "legal-review-chat.draft",
+  "legal-review-chat.draft.r.draft-non-renewal-notice-kestrel-freight",
+  "legal-review-chat.draft.r.draft-counterparty-table-draft-non-renewal",
+  "legal-review-chat.draft.r.table-chat-draft-reads-answers-needs",
+  "legal-review-chat.draft.r.notice-notice-non-renewal-counterparty-under",
+  "legal-review-chat.draft.r.email-draft-counterparty-edit-before-send",
+  "legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says",
+  "legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due",
+  "legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example",
+  "legal-review-chat.draft.r.nothing-sent-drafts-copied-message-copy"
+ ],
+ "rows": [
+  {
+   "id": "chat-thread.f.messages",
+   "kind": "field",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "named by legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example",
+    "named by legal-review-chat.draft.r.nothing-sent-drafts-copied-message-copy"
+   ]
+  },
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-review-chat.draft.r.draft-counterparty-table-draft-non-renewal",
+    "named by legal-review-chat.draft.r.table-chat-draft-reads-answers-needs",
+    "named by legal-review-chat.draft.r.notice-notice-non-renewal-counterparty-under",
+    "named by legal-review-chat.draft.r.email-draft-counterparty-edit-before-send",
+    "named by legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says",
+    "named by legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due",
+    "named by legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example",
+    "named by legal-review-chat.draft.r.nothing-sent-drafts-copied-message-copy"
+   ]
+  },
+  {
+   "id": "dec.2026-11-30.home-adds-the-review-table-paths",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-30.home-adds-the-review-table-paths.md",
+   "why": [
+    "named by legal-review-chat.draft.r.draft-non-renewal-notice-kestrel-freight"
+   ]
+  },
+  {
+   "id": "kind.review-home-message.draft-to-one-counterparty",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-home-message.md",
+   "why": [
+    "kind calls legal-review-chat.draft"
+   ]
+  },
+  {
+   "id": "kind.review-table-card.confirm-card",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-table-card.md",
+   "why": [
+    "kind calls legal-review-chat.draft"
+   ]
+  },
+  {
+   "id": "kind.review-table-message.draft",
+   "kind": "kind",
+   "page": "part-10-review-tables/kinds-review-table-message.md",
+   "why": [
+    "kind calls legal-review-chat.draft"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.may-use",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-review-chat.draft.r.draft-non-renewal-notice-kestrel-freight"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.counterparty",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-review-chat.draft.r.draft-non-renewal-notice-kestrel-freight"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.citations",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-chat.draft.r.draft-counterparty-table-draft-non-renewal",
+    "named by legal-review-chat.draft.r.email-draft-counterparty-edit-before-send",
+    "named by legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.review-state",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says"
+   ]
+  },
+  {
+   "id": "legal-review-answer.f.value",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-chat.draft.r.draft-counterparty-table-draft-non-renewal",
+    "named by legal-review-chat.draft.r.notice-notice-non-renewal-counterparty-under",
+    "named by legal-review-chat.draft.r.email-draft-counterparty-edit-before-send",
+    "named by legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due"
+   ]
+  },
+  {
+   "id": "legal-review-answer.s.not-yet-verified",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says"
+   ]
+  },
+  {
+   "id": "legal-review-answer.s.verified",
+   "kind": "state",
+   "page": "part-10-review-tables/legal-review-answer/00-about.md",
+   "why": [
+    "named by legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says"
+   ]
+  },
+  {
+   "id": "legal-review-chat",
+   "kind": "thing",
+   "page": "part-10-review-tables/legal-review-chat/00-about.md",
+   "why": [
+    "thing of a seed",
+    "thing of legal-review-chat.draft.r.draft-non-renewal-notice-kestrel-freight",
+    "thing of legal-review-chat.draft.r.draft-counterparty-table-draft-non-renewal",
+    "thing of legal-review-chat.draft.r.table-chat-draft-reads-answers-needs",
+    "thing of legal-review-chat.draft.r.notice-notice-non-renewal-counterparty-under",
+    "thing of legal-review-chat.draft.r.email-draft-counterparty-edit-before-send",
+    "thing of legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says",
+    "thing of legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due",
+    "thing of legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example",
+    "thing of legal-review-chat.draft.r.nothing-sent-drafts-copied-message-copy"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "seed",
+    "seed action",
+    "action of legal-review-chat.draft.r.draft-non-renewal-notice-kestrel-freight",
+    "action of legal-review-chat.draft.r.draft-counterparty-table-draft-non-renewal",
+    "action of legal-review-chat.draft.r.table-chat-draft-reads-answers-needs",
+    "action of legal-review-chat.draft.r.notice-notice-non-renewal-counterparty-under",
+    "action of legal-review-chat.draft.r.email-draft-counterparty-edit-before-send",
+    "action of legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says",
+    "action of legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due",
+    "action of legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example",
+    "action of legal-review-chat.draft.r.nothing-sent-drafts-copied-message-copy"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.k.changed-while-open",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.k.copy",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "names legal-review-chat.draft.r.nothing-sent-drafts-copied-message-copy"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.k.deleted-link",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.k.empty-input",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "names legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.k.input-while-busy",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.k.outside",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "names legal-review-chat.draft.r.nothing-sent-drafts-copied-message-copy"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.k.outside-must-not-hold",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.k.outside-value",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.k.read-cap",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "names legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.k.same-time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.k.server-check",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.k.time",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.k.who-may",
+   "kind": "case",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.r.draft-counterparty-table-draft-non-renewal",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.r.draft-non-renewal-notice-kestrel-freight",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.r.email-draft-counterparty-edit-before-send",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.r.nothing-sent-drafts-copied-message-copy",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.r.notice-notice-non-renewal-counterparty-under",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.r.table-chat-draft-reads-answers-needs",
+   "kind": "rule",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.t.a-draft-to",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "names legal-review-chat.draft.r.email-draft-counterparty-edit-before-send"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.t.drafts-cancelled",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "names legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.t.n-drafts",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "names legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.t.not-in-the-table",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "names legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.t.not-verified-check-the-clause",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "names legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.t.notice-letter",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "names legal-review-chat.draft.r.notice-notice-non-renewal-counterparty-under"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.t.notice-of-non-renewal",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "names legal-review-chat.draft.r.notice-notice-non-renewal-counterparty-under"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.t.which-contract",
+   "kind": "screen-text",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "row of legal-review-chat.draft",
+    "names legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.x.brightline-notice-in-the-table",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "named by legal-review-chat.draft.r.draft-counterparty-table-draft-non-renewal",
+    "named by legal-review-chat.draft.r.table-chat-draft-reads-answers-needs",
+    "named by legal-review-chat.draft.r.notice-notice-non-renewal-counterparty-under",
+    "named by legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.x.draft-an-email-to-who",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "named by legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.x.fourteen-due-in-december",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "named by legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.x.kestrel-email-about-the-cap",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "named by legal-review-chat.draft.r.table-chat-draft-reads-answers-needs",
+    "named by legal-review-chat.draft.r.email-draft-counterparty-edit-before-send",
+    "named by legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example",
+    "named by legal-review-chat.draft.r.nothing-sent-drafts-copied-message-copy"
+   ]
+  },
+  {
+   "id": "legal-review-chat.draft.x.kestrel-notice-from-home",
+   "kind": "example",
+   "page": "part-10-review-tables/legal-review-chat/draft.md",
+   "why": [
+    "named by legal-review-chat.draft.r.draft-non-renewal-notice-kestrel-freight"
+   ]
+  },
+  {
+   "id": "legal-review-chat.history.none",
+   "kind": "history",
+   "page": "part-10-review-tables/legal-review-chat/00-about.md",
+   "why": [
+    "history rule of legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-chat.keep.as-its-conversation",
+   "kind": "keep",
+   "page": "part-10-review-tables/legal-review-chat/00-about.md",
+   "why": [
+    "keep rule of legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-chat.l.chat-thread",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-chat/00-about.md",
+   "why": [
+    "row of legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-chat.l.open-table",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-chat/00-about.md",
+   "why": [
+    "row of legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-column.f.table",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-column/00-about.md",
+   "why": [
+    "named by legal-review-chat.draft.r.table-chat-draft-reads-answers-needs"
+   ]
+  },
+  {
+   "id": "legal-review-row.f.file",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "named by legal-review-chat.draft.r.table-chat-draft-reads-answers-needs"
+   ]
+  },
+  {
+   "id": "legal-review-row.f.name",
+   "kind": "field",
+   "page": "part-10-review-tables/legal-review-row/00-about.md",
+   "why": [
+    "named by legal-review-chat.draft.r.draft-counterparty-table-draft-non-renewal",
+    "named by legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due"
+   ]
+  },
+  {
+   "id": "legal-review-table.delete",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-table/delete.md",
+   "why": [
+    "changes a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.delete~legal-review-table.l.chat",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-table/delete.md",
+   "why": [
+    "ripple on a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.duplicate",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-table/duplicate.md",
+   "why": [
+    "changes a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.duplicate~legal-review-table.l.chat",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-table/duplicate.md",
+   "why": [
+    "ripple on a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.l.chat",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-table/00-about.md",
+   "why": [
+    "points at legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.rename",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-table/rename.md",
+   "why": [
+    "changes a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.rename~legal-review-table.l.chat",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-table/rename.md",
+   "why": [
+    "ripple on a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.start-from-a-question",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-table/start-from-a-question.md",
+   "why": [
+    "changes a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.start-from-a-question~legal-review-table.l.chat",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-table/start-from-a-question.md",
+   "why": [
+    "ripple on a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.start-from-a-template",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-table/start-from-a-template.md",
+   "why": [
+    "changes a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.start-from-a-template~legal-review-table.l.chat",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-table/start-from-a-template.md",
+   "why": [
+    "ripple on a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.start-from-found-documents",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-table/start-from-found-documents.md",
+   "why": [
+    "changes a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.start-from-found-documents~legal-review-table.l.chat",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-table/start-from-found-documents.md",
+   "why": [
+    "ripple on a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.start-from-sent-documents",
+   "kind": "action",
+   "page": "part-10-review-tables/legal-review-table/start-from-sent-documents.md",
+   "why": [
+    "changes a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "legal-review-table.start-from-sent-documents~legal-review-table.l.chat",
+   "kind": "ripple",
+   "page": "part-10-review-tables/legal-review-table/start-from-sent-documents.md",
+   "why": [
+    "ripple on a link to legal-review-chat"
+   ]
+  },
+  {
+   "id": "screen.composer.send",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "control calls legal-review-chat.draft"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "pm:request-2026-11-30-review-tables.md",
+   "why": [
+    "source of legal-review-chat.draft.r.draft-non-renewal-notice-kestrel-freight",
+    "source of legal-review-chat.draft.r.draft-counterparty-table-draft-non-renewal",
+    "source of legal-review-chat.draft.r.table-chat-draft-reads-answers-needs",
+    "source of legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says",
+    "source of legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example",
+    "source of legal-review-chat.draft.r.nothing-sent-drafts-copied-message-copy"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}
