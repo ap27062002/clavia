@@ -789,12 +789,14 @@ must be seen once each is built.
 | 19 | chat-turn.hand-the-review-state-to-the-agent | actor.clavia | build: the review state | the agent is handed the tracked changes of the review the issues list made, each with its state, and every row of the table traces to one of them (chat-turn.hand-the-review-state-to-the-agent.r.an-issues-list-or-a-memo-is-handed-its-review) | none |
 | 20 | chat-thread.ask | actor.lawyer (Ana) | build | Northwind returns the NDA marked up. Ana sends the version we sent and theirs, and asks "Compare these two versions and redline what changed." | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
 | 21 | chat-thread.compare-two-versions | actor.lawyer (Ana) | build: a comparison | their edits are tracked changes on our version, in their name. The reply names the clauses they touched as chips, and says Accept takes their wording and Reject keeps ours (chat-turn.show-tracked-changes-on-a-document.r.a-comparison-puts-their-edits-on-our-version, chat-thread.compare-two-versions.r.accepting-a-comparison-change-takes-their-wording, chat-thread.compare-two-versions.r.a-comparison-reply-names-the-clauses-that-changed) | none |
-| 22 | chat-thread.ask | actor.lawyer (Ana) | build | Ana asks for a renewal calendar for all the contracts in the Repository | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
-| 23 | chat-thread.build-a-renewal-calendar | actor.lawyer (Ana) | seen: only what she may open | the calendar covers only the contracts Ana may open. The reply says how many renew themselves, what is due in thirty days, and which notice windows were missed (chat-thread.build-a-renewal-calendar.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see, chat-thread.build-a-renewal-calendar.r.a-calendar-reply-leads-with-what-is-about-to-bite) | none |
-| 24 | chat-thread.ask | actor.lawyer (Ana) | build | Ana asks "What are my actionables?" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
-| 25 | chat-thread.gather-my-actionables | actor.lawyer (Ana) | seen: only what was hers | the inbox holds only asks Ana could already read, grouped by when they are due. The reply counts them and merges one ask that came twice (chat-thread.gather-my-actionables.r.the-asks-gathered-are-only-the-ones-the-person-could-already-read, chat-thread.gather-my-actionables.r.an-inbox-reply-counts-merges-and-names-where-to-start) | none |
 
-also check: chat-thread.redline-against-a-playbook~chat-turn.s.running (step 3), chat-thread.gather-my-actionables~chat-turn.s.running (step 21)
+also check: chat-thread.redline-against-a-playbook~chat-turn.s.running (step 3)
+
+Steps 22 to 25 were Ana's renewal calendar and her actionables inbox. They came out on 2026-12-04, when
+Apoorva Ankit took both panels out of this phase
+(dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase), because a journey may only
+name a live action page. The two stories of their own are notes further down. The second also-check named
+gather-my-actionables at step 21, which was never that step, so it goes with them.
 
 ## journey.the-pack-builds-its-table · Ana's pack builds its issues table, and a follow-up makes a new version
 
@@ -953,7 +955,7 @@ This story tests the target of the Chat PRD: the reply in the chat and the panel
 | 8 | canvas.copy-or-show-a-clean-copy | actor.lawyer (Ana) | seen: the clean copy | Show clean copy shows the page with no marks, and no change is settled by it (canvas.copy-or-show-a-clean-copy.r.the-clean-copy-can-be-shown) | none |
 | 9 | canvas.export-a-document | actor.lawyer (Ana) | seen: the Word file | Ana exports Word with the marks, and the file holds Clavia's changes, the one she accepted and the ones still open, and her own sentence, as two authors (canvas.export-a-document.r.a-document-leaves-as-word-or-pdf) | none |
 | 10 | canvas.settle-every-change | actor.lawyer (Ana) | change: every change | Accept all settles the open changes in one press, and it takes her own sentence with them, decided by dec.2026-12-03.accept-all-and-reject-all-take-the-persons-own-edits-too (canvas.settle-every-change.r.the-review-can-be-taken-whole-or-undone-whole) | none |
-| 11 | canvas.tag-a-document-to-a-request | actor.lawyer (Ana) | change: the tag | Ana tags the redline to the Northwind request from the list, likely matches first; whether Intake then holds it waits on q.canvas-a-redline-tag-writes-to-intake (canvas.tag-a-document-to-a-request.r.a-document-can-be-tagged-to-an-intake-request) | none |
+| 11 | canvas.tag-a-document-to-a-request | actor.lawyer (Ana) | change: the tag | Ana tags the redline to the Northwind request from the list, likely matches first; Intake then holds it, as dec.2026-12-04.a-redline-tag-really-reaches-the-intake-request settles (canvas.tag-a-document-to-a-request.r.a-document-can-be-tagged-to-an-intake-request) | none |
 | 12 | chat-turn.press-a-suggestion | actor.lawyer (Ana) | change: a follow-up | Ana presses the follow-up Build the deal review pack, and it is sent as her own message (chat-turn.press-a-suggestion.r.a-follow-up-is-sent-as-the-persons-own-message) | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
 
 ## journey.the-edit-marks-up-her-draft · Ana's own draft opens as she sent it, and her proposals wait until she applies them
@@ -1002,38 +1004,30 @@ This story tests the target of the Chat PRD. Nothing in the chat part of it runs
 | 5 | chat-thread.ask | actor.lawyer (Ana) | change | back in the chat, Ana writes "add a clause covering AI" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
 | 6 | chat-turn.show-tracked-changes-on-a-document | actor.clavia | seen: after the archive | the redline still holds its changes. What their cards show after the archive waits on q.chat-turn-mark-up-a-document-a-card-keeps-the-playbooks-words. The AI clause is the next numbered change | none |
 
-## journey.the-calendar-opens-and-is-narrowed · Ana's renewal calendar opens beside the chat, is narrowed from the chat, and drafts the deadlines
+## The renewal calendar has no story this phase
 
-actor: actor.lawyer
-goal: see the renewal dates of the contracts she may open, narrow them to the ones that renew themselves, and get the deadlines to the owners
+`journey.the-calendar-opens-and-is-narrowed` stood here and is taken out, not lost. On 2026-12-04 Apoorva
+Ankit took the renewal calendar out of this phase (dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase),
+so there is no live action page for a journey to name (J1). It ran Ana's ask over the Repository, the dates
+read out of the clauses of the four contracts she may open, the calendar opening beside the chat with its
+tiles and grid, her narrowing it from the chat to the contracts that renew themselves, the grid narrowing
+with it, and the deadline emails drafted to the contract owners.
 
-This story tests the target of the Chat PRD. What the calendar is built as waits on
-q.chat-turn-calendar-and-inbox-are-built-as, so nothing here runs today.
+Every rule behind it is kept at `status: removed` on chat-thread/build-a-renewal-calendar.md and
+chat-turn/build-a-calendar.md, and the four answers she gave about these panels on 2026-12-04 stand. When
+the phase after this one takes the calendar up, the story comes back from the book rather than from the PM.
 
-| n | action | who | scene | must be seen | wait |
-|---|---|---|---|---|---|
-| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana, who may open four of the Repository's twelve contracts, asks for a renewal calendar over the Repository | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
-| 2 | chat-thread.build-a-renewal-calendar | actor.lawyer (Ana) | build: the job | the dates are read out of the clauses of her four contracts and no others, and the reply leads with what falls due inside thirty days (chat-thread.build-a-renewal-calendar.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see) | none |
-| 3 | chat-turn.build-a-calendar | actor.clavia | build: the calendar | the calendar's card opens the calendar beside the chat; it shows the four tiles, the month grid and the upcoming list, and a picked date shows its clause (chat-turn.build-a-calendar.r.the-calendar-is-given-each-date-with-its-clause, chat-turn.build-a-calendar.r.the-calendar-shows-tiles-a-grid-and-the-clause-behind-every-date) | none |
-| 4 | chat-thread.ask | actor.lawyer (Ana) | change | Ana asks "which contracts auto-renew?" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
-| 5 | chat-turn.build-a-calendar | actor.clavia | seen: the grid narrows | the grid itself shows only the contracts that renew themselves, and the panel offers the way back to all of them (chat-turn.build-a-calendar.r.a-filter-asked-for-in-the-chat-drives-the-calendar) | none |
-| 6 | chat-turn.draft-an-email | actor.clavia | build: the deadline emails | Ana asks to email the deadlines to the owners; they are drafted with the email action, and nothing is sent before she presses Send (chat-turn.build-a-calendar.r.the-deadline-emails-are-drafted-by-the-email-action) | none |
+## The actionables inbox has no story this phase
 
-## journey.the-inbox-opens-and-an-ask-is-answered · Ana's actionables inbox opens beside the chat, and she answers one ask from it
+`journey.the-inbox-opens-and-an-ask-is-answered` stood here and is taken out, not lost. On 2026-12-04
+Apoorva Ankit took the actionables inbox out of this phase
+(dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase), so there is no live action page for a journey
+to name (J1). It ran Ana's ask about her actionables, the gathering of only the asks she could already read
+from every place she is reachable, the inbox opening beside the chat grouped by when each ask was due, her
+ask for a reply to one of them, and the drafted reply grounded in the contract's own dates.
 
-actor: actor.lawyer
-goal: see what is waiting for her from every place she is reachable, and answer one ask without leaving the chat
-
-This story tests the target of the Chat PRD. What the inbox is built as waits on
-q.chat-turn-calendar-and-inbox-are-built-as, so nothing here runs today.
-
-| n | action | who | scene | must be seen | wait |
-|---|---|---|---|---|---|
-| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana asks "what are my actionables?" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
-| 2 | chat-thread.gather-my-actionables | actor.lawyer (Ana) | build: the job | only asks she could already read are gathered, each place is read through its connection, and the reply counts what is to do, for information, overdue and due today (chat-thread.gather-my-actionables.r.the-asks-gathered-are-only-the-ones-the-person-could-already-read, chat-thread.gather-my-actionables.r.an-inbox-reply-counts-merges-and-names-where-to-start) | none |
-| 3 | chat-turn.build-an-actionables-inbox | actor.clavia | build: the inbox | the inbox's card opens the inbox beside the chat, with its tiles, a chip per source and the asks grouped by when they are due, each saying where it came from (chat-turn.build-an-actionables-inbox.r.the-inbox-is-given-each-ask-with-where-it-came-from, chat-turn.build-an-actionables-inbox.r.the-inbox-groups-by-when-it-is-due-and-says-where-each-ask-came-from) | none |
-| 4 | chat-thread.ask | actor.lawyer (Ana) | change | Ana writes "reply to Grace about Acme" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
-| 5 | chat-turn.build-an-actionables-inbox | actor.clavia | seen: a grounded reply | the drafted reply names the contract's dates and the clause it rests on, with Copy and Post reply (chat-turn.build-an-actionables-inbox.r.a-reply-from-the-inbox-is-grounded-and-closes-the-ask) | none |
+Its rules are kept at `status: removed` on chat-thread/gather-my-actionables.md and
+chat-turn/build-an-actionables-inbox.md.
 
 ## journey.the-playbook-changes-between-two-jobs · Ana's playbook loses a clause between her summary and her redline
 
@@ -1055,10 +1049,10 @@ runs today.
 | 8 | chat-turn.hand-the-playbook-to-the-agent | actor.clavia | seen: after the change | which version the agent is handed now, with or without the non-solicit position, waits on q.chat-turn-mark-up-a-document-which-playbook-version (chat-turn.hand-the-playbook-to-the-agent.r.the-agent-is-handed-the-playbook) | none |
 | 9 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana asks "Pull the issues from this NDA into an issues list." | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
 | 10 | chat-thread.pull-an-issues-list | actor.lawyer (Ana) | build: the list | the issues open as a table with a redline card beside it | none |
-| 11 | chat-turn.hand-the-playbook-to-the-agent | actor.clavia | build: the playbook | the agent is handed a playbook for the list in the same way as for the redline; which one, as Ana named none this time, and which version after the clause went, waits on q.chat-thread-which-playbook-a-summary-memo-or-list-uses (chat-turn.hand-the-playbook-to-the-agent.r.a-summary-memo-or-list-is-handed-its-playbook) | none |
+| 11 | chat-turn.hand-the-playbook-to-the-agent | actor.clavia | build: the playbook | the agent is handed a playbook for the list in the same way as for the redline; which one, when Ana names none, is asked in the chat as the redline job does (dec.2026-12-04.a-summary-memo-or-list-asks-which-playbook) (chat-turn.hand-the-playbook-to-the-agent.r.a-summary-memo-or-list-is-handed-its-playbook) | none |
 | 12 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana asks "Write a memo on this NDA." | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
 | 13 | chat-thread.write-a-memo-on-a-document | actor.lawyer (Ana) | build: the memo | the memo is written in the house layout, with a redline card beside it | none |
-| 14 | chat-turn.hand-the-playbook-to-the-agent | actor.clavia | build: the playbook | the agent is handed the playbook for the memo too; which one, when Ana names none, waits on q.chat-thread-which-playbook-a-summary-memo-or-list-uses | none |
+| 14 | chat-turn.hand-the-playbook-to-the-agent | actor.clavia | build: the playbook | the agent is handed the playbook for the memo too; which one, when Ana names none, is asked in the chat as the redline job does (dec.2026-12-04.a-summary-memo-or-list-asks-which-playbook) | none |
 | 15 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana asks "Write the memo again, on the redline we have" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
 | 16 | chat-thread.write-a-memo-on-a-document | actor.lawyer (Ana) | build: the memo on the redline | the memo has a redline card beside it | none |
 | 17 | chat-turn.hand-the-review-state-to-the-agent | actor.clavia | build: the review state | the agent is handed the redline's changes with their state, and each issue in the memo names its tracked change (chat-turn.hand-the-review-state-to-the-agent.r.an-issues-list-or-a-memo-is-handed-its-review) | none |

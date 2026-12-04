@@ -217,7 +217,7 @@ it finds are stated in the conversation rather than written onto any record.
 | chat-thread.read-my-habits.k.copy | copy | n/a: the read makes no record, so there is nothing to copy; a conversation is never copied either |
 | chat-thread.read-my-habits.k.outside | outside | n/a: the read sends nothing and changes nothing outside the app; it reads mail the firm already holds and states what it found in the conversation |
 | chat-thread.read-my-habits.k.who-may | who-may | q.chat-thread-who-may-run-a-job |
-| chat-thread.read-my-habits.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.read-my-habits.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-thread.read-my-habits.k.time | time | chat-thread.read-my-habits.r.habits-come-from-the-last-five-notes-the-person-sent |
 | chat-thread.read-my-habits.k.scope | scope | chat-thread.read-my-habits.r.habits-come-from-the-last-five-notes-the-person-sent |
 | chat-thread.read-my-habits.k.read-cap | read-cap | chat-thread.read-my-habits.r.habits-come-from-the-last-five-notes-the-person-sent |

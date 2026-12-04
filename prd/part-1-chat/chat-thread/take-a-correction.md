@@ -147,7 +147,7 @@ is the one-way question this page names, so no link, field or history row can be
 | chat-thread.take-a-correction.k.outside | outside | n/a: nothing leaves the app. The correction changes the draft in the conversation and no system outside is told anything |
 | chat-thread.take-a-correction.k.outside-must-not-hold | outside-must-not-hold | chat-thread.write-a-note.r.none-of-our-playbook-goes-to-the-other-side |
 | chat-thread.take-a-correction.k.who-may | who-may | q.chat-thread-who-may-run-a-job |
-| chat-thread.take-a-correction.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.take-a-correction.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-thread.take-a-correction.k.time | time | chat-thread.take-a-correction.r.a-correction-holds-for-the-notes-after-this-one |
 | chat-thread.take-a-correction.k.empty-input | empty-input | chat-thread.take-a-correction.r.a-correction-is-taken-and-said-back |
 | chat-thread.take-a-correction.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: a request that is gone, or is not theirs to open, is named in the reply and nothing runs until the person picks another |

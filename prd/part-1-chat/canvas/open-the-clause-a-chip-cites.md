@@ -3,7 +3,7 @@ id: canvas.open-the-clause-a-chip-cites
 kind: action
 thing: canvas
 verb: domain
-title: Press a clause chip, or View playbook clause, to open the clause a claim rests on
+title: Press a citation chip, or View playbook clause, to see the words a claim rests on
 feature: feat.chat-canvas.scope.clause-chip
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.bot-turn.clause-chip, screen.document-editor.view-playbook-clause]
@@ -31,8 +31,8 @@ A claim in a reply, a memo, a table, a deck or an email carries a small clause c
 
 ## 2. Rules
 
-#### canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on · Every claim, wherever it is made, names the clause it rests on and opens it
-**The system shall** make no claim about a contract — in the conversation, in a memo, in a table, on a slide or in an email — without naming the clause it rests on, and **shall** make that name a way into the clause itself, so a reader can go from any sentence to the words behind it.
+#### canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on · Every claim names the source it rests on, says which kind of source that is, and quotes it in a popover
+**The system shall** make no claim about a contract — in the conversation, in a memo, in a table, on a slide or in an email — without naming the source it rests on, **shall** let that source be anything the job read, with each chip saying on its face which kind of source it is, and **when** the chip is pressed, **shall** quote that source's own words in a popover, word for word, and open nothing.
 
 ```rule
 id: canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on
@@ -41,30 +41,42 @@ uses: []
 cases: [deleted-link, bad-input]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.canvas-citation-what-a-chip-points-to, q.canvas-citation-what-a-chip-shows, q.canvas-citation-what-a-click-does, q.canvas-citation-several-documents, q.canvas-citation-a-cited-clause-that-changed, q.canvas-citation-a-claim-with-no-clause, q.canvas-citation-a-claim-that-something-is-missing, q.canvas-citation-the-quote-matches-word-for-word, q.canvas-citation-a-click-opens-the-playbook-clause]
+decision: dec.2026-12-04.a-chip-quotes-its-source-in-a-popover-and-opens-nothing
+questions: [q.canvas-citation-what-a-chip-shows, q.canvas-citation-several-documents, q.canvas-citation-a-cited-clause-that-changed, q.canvas-citation-a-claim-that-something-is-missing, q.canvas-citation-a-click-opens-the-playbook-clause]
 examples: [canvas.x.a-claim-is-followed-to-its-clause, canvas.open-the-clause-a-chip-cites.x.a-chip-in-a-reply-opens-its-clause]
 proofs: []
 sources:
   - pm:request-2026-11-18-chat-prd.md "1. Traceability: every claim in chat, memo, table, deck or email cites a clause; clicking the chip opens that spot in the panel."
+  - pm:answers.md "the claim is made with no chip, which is what the chat does today and what the shared Chat prototype does"
+  - pm:answers.md "the chip quotes the source in a popover and it does not open anything, wherever the chip sits and whatever it points at"
+  - pm:answers.md "all the sources should be cited, and each chip says which kind it is: document text as text, a playbook provision as a provision, and an email, Slack or Outlook message as that message"
+  - pm:answers.md "a quote is the document's own words, word for word, and a claim whose quote is not found in the clause is not shown as a quote"
+
 ```
 
 **It holds everywhere, which is why it is here and not on one job.** The deck a business owner
 reads and the email the other side reads are as bound by it as the reply a lawyer reads: a product
 that will say what a contract means must always be able to show where it got that.
 
-**What the rule does not yet say.** The PRD settles that every claim cites a clause and that a
-press opens it. It does not say what else a chip may point to, what it shows, what a press does
-outside the chat, what a chip becomes when the work leaves the app, or what happens when the cited
-words change or are missing. Each is a question below, one per point. The case kinds it names are
-answered by those questions: deleted-link by q.canvas-citation-a-cited-clause-that-changed, and
-bad-input by q.canvas-citation-a-claim-with-no-clause and q.canvas-citation-the-quote-matches-word-for-word.
-Two of the points are one-way doors, because words leave the building or reach a reader who may not
-see them, so each has its own `unknown` rule below rather than waiting on this decided one.
-What the chat draws today when a number has no citation is canvas.conflict.a-claim-can-lose-its-chip.
+**A press no longer opens anything, and that reverses a line of the PRD.** The PRD says "clicking the
+chip opens that spot in the panel". On 2026-12-04 Apoorva Ankit replaced every opening reading with a
+popover that quotes the source where the reader already is (dec.2026-12-04.a-chip-quotes-its-source-in-a-popover-and-opens-nothing).
+Three things were settled together that day: what a press does, what a chip may point at
+(dec.2026-12-04.a-chip-may-point-at-any-source-the-job-read), and that the quote is the source's own words word for
+word (dec.2026-12-04.a-chip-quote-is-the-documents-own-words). The ids on this page still say "open" and are kept
+so their citations survive; the titles and sentences say what is true now.
 
-#### canvas.open-the-clause-a-chip-cites.r.a-chip-the-reader-may-not-open-shows-no-access · A chip whose document the reader may not open says so, and shows none of its words
-**If** a person reads a claim whose cited document they may not open, such as in a chat shared with them, **then the system shall** show the chip as "no access", with no quoted words and no clause text, and **shall** open nothing when it is pressed.
+**What the rule still does not say.** What a chip shows beyond the quote, what happens across several
+documents, what a chip becomes when the work leaves the app, and what happens when the cited words change
+are each a question below. The case kinds it names are answered by those: deleted-link by
+q.canvas-citation-a-cited-clause-that-changed, and bad-input by
+dec.2026-12-04.a-claim-with-no-clause-is-made-with-no-chip and
+dec.2026-12-04.a-chip-quote-is-the-documents-own-words. Taken together those two mean a matcher that works
+poorly produces confident claims with nothing visible behind them, which
+canvas.conflict.a-claim-can-lose-its-chip records.
+
+#### canvas.open-the-clause-a-chip-cites.r.a-chip-the-reader-may-not-open-shows-no-access · A chip whose source the reader may not read says so, and quotes none of its words
+**If** a person reads a claim whose cited source they may not read, such as in a chat shared with them, **then the system shall** show the chip as "no access" and quote none of its words, so that the popover every other chip gives (dec.2026-12-04.a-chip-quotes-its-source-in-a-popover-and-opens-nothing) is empty of the source for this reader alone.
 
 ```rule
 id: canvas.open-the-clause-a-chip-cites.r.a-chip-the-reader-may-not-open-shows-no-access
@@ -165,9 +177,9 @@ None: it acts in one person's own panel, and nobody else is part way through it.
 | canvas.open-the-clause-a-chip-cites.k.outside | outside | n/a: a press opens a clause inside the app; what a chip becomes when work leaves is canvas.export-a-document |
 | canvas.open-the-clause-a-chip-cites.k.who-may | who-may | canvas.open-the-clause-a-chip-cites.x.a-shared-chat-cites-a-contract-the-reader-may-not-open |
 | canvas.open-the-clause-a-chip-cites.k.time | time | n/a: nothing turns on a date or a timer |
-| canvas.open-the-clause-a-chip-cites.k.empty-input | empty-input | q.canvas-citation-a-claim-with-no-clause |
+| canvas.open-the-clause-a-chip-cites.k.empty-input | empty-input | n/a: settled by dec.2026-12-04.a-claim-with-no-clause-is-made-with-no-chip, which answered q.canvas-citation-a-claim-with-no-clause: a claim Clavia cannot tie to a clause is made with no chip, as the chat does today |
 | canvas.open-the-clause-a-chip-cites.k.deleted-link | deleted-link | q.canvas-citation-a-cited-clause-that-changed |
-| canvas.open-the-clause-a-chip-cites.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| canvas.open-the-clause-a-chip-cites.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | canvas.open-the-clause-a-chip-cites.k.input-while-busy | input-while-busy | n/a: a press only opens a clause, and the next press opens the next one |
 
 ## 7. Screen text that must match

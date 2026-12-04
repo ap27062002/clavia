@@ -352,7 +352,7 @@ state until its one button is pressed, and nothing runs before it.
 | chat-turn.ask-a-list.k.empty-input | empty-input | chat-turn.ask-a-list.r.the-counting-button-counts-and-is-off-at-zero |
 | chat-turn.ask-a-list.k.deleted-link | deleted-link | q.chat-asks-the-thing-a-question-is-about-is-gone |
 | chat-turn.ask-a-list.k.read-cap | read-cap | q.chat-asks-a-list-how-many-rows |
-| chat-turn.ask-a-list.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.ask-a-list.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.ask-a-list.k.outside-value | outside-value | n/a: nothing goes out, so no value it sends has a source to name |
 | chat-turn.ask-a-list.k.outside-must-not-hold | outside-must-not-hold | n/a: nothing goes out of the app from a list card |
 | chat-turn.ask-a-list.k.keyboard | keyboard | q.chat-asks-a-list-by-keyboard |

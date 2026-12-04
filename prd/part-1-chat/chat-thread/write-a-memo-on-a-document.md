@@ -47,12 +47,13 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-thread-write-a-memo-on-a-document-how-a-format-file-is-known, q.chat-thread-which-playbook-a-summary-memo-or-list-uses, q.chat-thread-write-a-memo-on-a-document-a-format-file-sent-later]
+questions: [q.chat-thread-write-a-memo-on-a-document-how-a-format-file-is-known, q.chat-thread-write-a-memo-on-a-document-a-format-file-sent-later]
 examples: [chat-thread.write-a-memo-on-a-document.x.the-agent-is-handed-the-document-and-its-format-file]
 proofs: []
 sources:
   - pm:request-2026-11-18-chat-prd.md "R-8.1 A memo follows an attached format file's headings and banner where one is given; otherwise a default memo layout."
   - pm:request-2026-11-18-chat-prd.md "R-8.3 Both show a redline card so every issue can be traced to its tracked change."
+  - pm:answers.md "they ask which playbook in the chat when none was named, as the redline job does"
 ```
 
 **Nothing gives the agent these files yet.** The format file is input the agent is
@@ -102,7 +103,7 @@ of this book holds its id.
 | chat-thread.write-a-memo-on-a-document.k.time | time | n/a: nothing in the job turns on a date or a timer |
 | chat-thread.write-a-memo-on-a-document.k.empty-input | empty-input | chat-turn.write-a-document.r.a-memo-follows-the-format-it-was-given |
 | chat-thread.write-a-memo-on-a-document.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
-| chat-thread.write-a-memo-on-a-document.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.write-a-memo-on-a-document.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 ## 7. Screen text that must match
 None: the words a person sees before Send are the pill's prompt, which kinds-chat-job.md lists, and

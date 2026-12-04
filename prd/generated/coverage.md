@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 43. Actions: 407. Rules: 3733 (conflict 5, decided 3040, removed 303, today 204, unknown 181). Ripple rows: 395. Part-way rows: 97. Questions: 1792.
+Things: 43. Actions: 407. Rules: 3733 (conflict 4, decided 3034, removed 320, today 204, unknown 171). Ripple rows: 395. Part-way rows: 97. Questions: 1792.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 32 |
-| part-1-chat | 568 | 59 | 355 |
+| part-1-chat | 568 | 48 | 355 |
 | part-2-playbooks | 196 | 7 | 96 |
 | part-3-templates | 522 | 2 | 140 |
 | part-4-requests | 854 | 66 | 640 |
@@ -59,7 +59,7 @@ Things: 43. Actions: 407. Rules: 3733 (conflict 5, decided 3040, removed 303, to
 | part-1-chat/canvas/settle-a-change.md | 2 | 1 | 1 |
 | part-1-chat/canvas/settle-every-change.md | 1 | 0 | 0 |
 | part-1-chat/canvas/switch-show-or-track-changes.md | 3 | 0 | 0 |
-| part-1-chat/canvas/tag-a-document-to-a-request.md | 1 | 1 | 0 |
+| part-1-chat/canvas/tag-a-document-to-a-request.md | 1 | 0 | 0 |
 | part-1-chat/chat-thread/00-about.md | 33 | 1 | 22 |
 | part-1-chat/chat-thread/ask.md | 22 | 8 | 4 |
 | part-1-chat/chat-thread/attach-context.md | 9 | 0 | 0 |
@@ -78,7 +78,7 @@ Things: 43. Actions: 407. Rules: 3733 (conflict 5, decided 3040, removed 303, to
 | part-1-chat/chat-thread/pick-a-model.md | 5 | 0 | 0 |
 | part-1-chat/chat-thread/plan-my-day.md | 7 | 0 | 6 |
 | part-1-chat/chat-thread/playbook-thread.md | 9 | 0 | 0 |
-| part-1-chat/chat-thread/pull-an-issues-list.md | 2 | 1 | 5 |
+| part-1-chat/chat-thread/pull-an-issues-list.md | 2 | 0 | 5 |
 | part-1-chat/chat-thread/read-how-they-negotiate.md | 3 | 0 | 2 |
 | part-1-chat/chat-thread/read-my-habits.md | 4 | 0 | 4 |
 | part-1-chat/chat-thread/redline-a-batch.md | 12 | 1 | 4 |
@@ -108,11 +108,11 @@ Things: 43. Actions: 407. Rules: 3733 (conflict 5, decided 3040, removed 303, to
 | part-1-chat/chat-turn/00-about.md | 19 | 4 | 10 |
 | part-1-chat/chat-turn/ask-a-list.md | 10 | 0 | 2 |
 | part-1-chat/chat-turn/ask-one-question.md | 13 | 3 | 7 |
-| part-1-chat/chat-turn/build-a-calendar.md | 7 | 5 | 3 |
+| part-1-chat/chat-turn/build-a-calendar.md | 7 | 0 | 3 |
 | part-1-chat/chat-turn/build-a-deck.md | 2 | 0 | 1 |
 | part-1-chat/chat-turn/build-a-negotiation-map.md | 4 | 0 | 2 |
 | part-1-chat/chat-turn/build-a-table.md | 6 | 0 | 3 |
-| part-1-chat/chat-turn/build-an-actionables-inbox.md | 5 | 3 | 0 |
+| part-1-chat/chat-turn/build-an-actionables-inbox.md | 5 | 0 | 0 |
 | part-1-chat/chat-turn/cite-a-source.md | 7 | 0 | 2 |
 | part-1-chat/chat-turn/draft-an-email.md | 4 | 0 | 2 |
 | part-1-chat/chat-turn/draw-a-reply.md | 4 | 3 | 2 |
@@ -134,7 +134,7 @@ Things: 43. Actions: 407. Rules: 3733 (conflict 5, decided 3040, removed 303, to
 | part-1-chat/chat-turn/switch-on-the-deck-tool.md | 1 | 0 | 0 |
 | part-1-chat/chat-turn/switch-on-the-email-tool.md | 1 | 0 | 0 |
 | part-1-chat/chat-turn/switch-on-the-table-tool.md | 2 | 0 | 0 |
-| part-1-chat/chat-turn/upload-the-deck-template.md | 2 | 1 | 2 |
+| part-1-chat/chat-turn/upload-the-deck-template.md | 2 | 0 | 2 |
 | part-1-chat/chat-turn/write-a-document.md | 5 | 0 | 3 |
 | part-1-chat/chat-turn/write-findings-as-json.md | 3 | 0 | 3 |
 | part-2-playbooks/e-playbook/00-about.md | 2 | 0 | 0 |

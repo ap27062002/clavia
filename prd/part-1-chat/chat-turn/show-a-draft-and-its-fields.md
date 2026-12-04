@@ -392,9 +392,9 @@ past that state: the turn has finished and the draft is on the screen.
 | chat-turn.show-a-draft-and-its-fields.k.time | time | chat-turn.show-a-draft-and-its-fields.x.the-page-and-its-panel-open |
 | chat-turn.show-a-draft-and-its-fields.k.empty-input | empty-input | chat-turn.show-a-draft-and-its-fields.r.emptying-a-field-puts-the-amber-gap-back |
 | chat-turn.show-a-draft-and-its-fields.k.deleted-link | deleted-link | q.chat-asks-the-thing-a-question-is-about-is-gone |
-| chat-turn.show-a-draft-and-its-fields.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.show-a-draft-and-its-fields.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.show-a-draft-and-its-fields.k.outside-value | outside-value | n/a: nothing goes out of the app from the page or the panel |
-| chat-turn.show-a-draft-and-its-fields.k.outside-must-not-hold | outside-must-not-hold | q.chat-thread-what-a-job-sends-out-must-not-hold |
+| chat-turn.show-a-draft-and-its-fields.k.outside-must-not-hold | outside-must-not-hold | n/a: settled by dec.2026-12-04.a-job-sends-out-the-words-it-drafted, which answered q.chat-thread-what-a-job-sends-out-must-not-hold: what this job hands to people outside the app is the words it drafted, as they stand, with no strip step before it goes |
 | chat-turn.show-a-draft-and-its-fields.k.keyboard | keyboard | chat-turn.show-a-draft-and-its-fields.x.focusing-a-field-finds-its-value |
 
 ## 7. Screen text that must match

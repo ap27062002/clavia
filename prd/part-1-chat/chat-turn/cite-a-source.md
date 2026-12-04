@@ -289,7 +289,7 @@ in, so it is never half-written on its own.
 | chat-turn.cite-a-source.k.time | time | chat-turn.cite-a-source.x.a-value-carries-its-chip |
 | chat-turn.cite-a-source.k.empty-input | empty-input | n/a: a chip with no source is never drawn; a value with no source is a gap, which the page marks in amber instead (chat-turn.show-a-draft-and-its-fields.r.each-value-is-underlined-in-the-ink-of-its-source) |
 | chat-turn.cite-a-source.k.deleted-link | deleted-link | chat-turn.cite-a-source.x.a-new-source-needs-its-mark-first |
-| chat-turn.cite-a-source.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.cite-a-source.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.cite-a-source.k.outside-value | outside-value | n/a: nothing goes out of the app from a chip |
 | chat-turn.cite-a-source.k.outside-must-not-hold | outside-must-not-hold | chat-turn.cite-a-source.r.a-citation-is-free-of-the-readers-permissions |
 | chat-turn.cite-a-source.k.keyboard | keyboard | q.chat-asks-cite-by-keyboard |

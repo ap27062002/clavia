@@ -318,7 +318,7 @@ request is the person's own press, in part-4-requests.
 | chat-thread.write-a-note.k.outside | outside | n/a: nothing leaves the app. The note is drafted in the conversation and only the person sends it, from their own mail, which is why chat-thread.write-a-note.r.it-drafts-and-never-sends is a refusal and not a send rule |
 | chat-thread.write-a-note.k.outside-must-not-hold | outside-must-not-hold | chat-thread.write-a-note.r.none-of-our-playbook-goes-to-the-other-side |
 | chat-thread.write-a-note.k.who-may | who-may | q.chat-thread-who-may-run-a-job |
-| chat-thread.write-a-note.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.write-a-note.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-thread.write-a-note.k.time | time | chat-thread.write-a-note.r.the-structure-is-shown-before-a-word-is-drafted |
 | chat-thread.write-a-note.k.empty-input | empty-input | chat-thread.write-a-note.r.which-request-the-note-is-about |
 | chat-thread.write-a-note.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: a request that is gone, or is not theirs to open, is named in the reply and nothing runs until the person picks another |

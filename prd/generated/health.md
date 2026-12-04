@@ -6,14 +6,14 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | (no feature) | 230 | 3 | 2 | 0 | 13 | 12 | 1 | 0 | 0 | 26 | never |
 | feat.chat-ask | 56 | 38 | 0 | 0 | 10 | 39 | 1 | 0 | 0 | 50 | never |
-| feat.chat-canvas | 68 | 58 | 1 | 0 | 4 | 46 | 0 | 0 | 0 | 50 | never |
+| feat.chat-canvas | 68 | 58 | 0 | 0 | 4 | 46 | 0 | 0 | 0 | 50 | never |
 | feat.chat-composer | 39 | 33 | 2 | 0 | 34 | 0 | 16 | 0 | 0 | 50 | never |
 | feat.chat-drafting-and-templates | 28 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
-| feat.chat-flows | 78 | 50 | 2 | 3 | 37 | 5 | 0 | 0 | 0 | 42 | never |
+| feat.chat-flows | 61 | 46 | 0 | 0 | 37 | 5 | 0 | 0 | 0 | 42 | never |
 | feat.chat-from-a-request | 42 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.chat-how-it-asks | 102 | 1 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.chat-outputs-from-one-analysis | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
-| feat.chat-redline-journeys | 65 | 8 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | never |
+| feat.chat-redline-journeys | 65 | 8 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.chat-the-note | 13 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.chat-threads | 9 | 9 | 0 | 0 | 7 | 2 | 1 | 0 | 0 | 10 | never |
 | feat.chat-unlock-a-locked-file | 11 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
@@ -65,6 +65,6 @@
 | feat.templates-list | 8 | 8 | 0 | 0 | 7 | 0 | 3 | 0 | 0 | 10 | never |
 | feat.use-template | 7 | 7 | 0 | 0 | 13 | 0 | 3 | 0 | 0 | 16 | never |
 | feat.web-review-redline | 18 | 1 | 4 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | never |
-| **total** | **3406** | **1633** | **67** | **24** | **1051** | **295** | **168** | **0** | **0** | **1514** | **never** |
+| **total** | **3389** | **1629** | **64** | **20** | **1051** | **295** | **168** | **0** | **0** | **1514** | **never** |
 
-1633 of 3406 rules have a proof row. 0 of 1514 proof rows pass now.
+1629 of 3389 rules have a proof row. 0 of 1514 proof rows pass now.

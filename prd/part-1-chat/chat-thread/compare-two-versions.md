@@ -262,7 +262,7 @@ of this book holds its id.
 | chat-thread.compare-two-versions.k.empty-input | empty-input | canvas.open-an-output-from-its-card.x.no-card-for-a-doc-that-was-never-made |
 | chat-thread.compare-two-versions.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
 | chat-thread.compare-two-versions.k.read-cap | read-cap | n/a: it reads one playbook, the one the person names for the review of their version, and never a list |
-| chat-thread.compare-two-versions.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.compare-two-versions.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 ## 7. Screen text that must match
 None: the words a person sees before Send are the pill's prompt, which kinds-chat-job.md lists, and

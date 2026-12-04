@@ -50,12 +50,13 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-thread-which-playbook-a-summary-memo-or-list-uses]
+questions: []
 examples: [chat-thread.summarise-a-contract.x.the-agent-is-handed-the-contract]
 proofs: []
 sources:
   - pm:request-2026-11-18-chat-prd.md "R-7.1 Produce a summary document: header block (agreement, parties, status, prepared by), overview, key terms, dates, obligations, points that differ from the current playbook."
   - pm:request-2026-11-18-chat-prd.md "R-7.3 Answer questions from the clauses with a short quote and clause chip, and offer"
+  - pm:answers.md "they ask which playbook in the chat when none was named, as the redline job does"
 ```
 
 **Something must hand them over, because nothing does today.** The playbook part is built by
@@ -160,10 +161,10 @@ of this book holds its id.
 | chat-thread.summarise-a-contract.k.empty-input | empty-input | canvas.open-an-output-from-its-card.x.no-card-for-a-doc-that-was-never-made |
 | chat-thread.summarise-a-contract.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
 | chat-thread.summarise-a-contract.k.read-cap | read-cap | n/a: it reads one contract, the one sent with the message, and never a list |
-| chat-thread.summarise-a-contract.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.summarise-a-contract.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-thread.summarise-a-contract.k.input-while-busy | input-while-busy | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.summarise-a-contract.k.outside-value | outside-value | q.chat-thread-a-job-email-is-really-sent |
-| chat-thread.summarise-a-contract.k.outside-must-not-hold | outside-must-not-hold | q.chat-thread-what-a-job-sends-out-must-not-hold |
+| chat-thread.summarise-a-contract.k.outside-must-not-hold | outside-must-not-hold | n/a: settled by dec.2026-12-04.a-job-sends-out-the-words-it-drafted, which answered q.chat-thread-what-a-job-sends-out-must-not-hold: what this job hands to people outside the app is the words it drafted, as they stand, with no strip step before it goes |
 
 ## 7. Screen text that must match
 None: the words a person sees before Send are the pill's prompt, which kinds-chat-job.md lists, and

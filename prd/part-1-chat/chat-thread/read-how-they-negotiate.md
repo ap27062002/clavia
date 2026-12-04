@@ -209,7 +209,7 @@ conversation rather than kept on any record.
 | chat-thread.read-how-they-negotiate.k.outside | outside | n/a: the read sends nothing and changes nothing outside the app. What it shapes is a draft nobody has sent, and chat-thread.write-a-note.r.it-drafts-and-never-sends is why |
 | chat-thread.read-how-they-negotiate.k.outside-must-not-hold | outside-must-not-hold | chat-thread.read-how-they-negotiate.r.it-shapes-the-letter-and-is-never-said-in-it |
 | chat-thread.read-how-they-negotiate.k.who-may | who-may | q.chat-thread-who-may-run-a-job |
-| chat-thread.read-how-they-negotiate.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.read-how-they-negotiate.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-thread.read-how-they-negotiate.k.time | time | chat-thread.read-how-they-negotiate.r.every-trait-names-where-it-was-seen |
 | chat-thread.read-how-they-negotiate.k.scope | scope | chat-thread.read-how-they-negotiate.r.it-shapes-the-letter-and-is-never-said-in-it |
 | chat-thread.read-how-they-negotiate.k.read-cap | read-cap | q.chat-thread-read-how-they-negotiate-how-many-rounds |

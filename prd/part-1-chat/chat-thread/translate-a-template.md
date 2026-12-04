@@ -266,7 +266,7 @@ of ours holds, and which links it stores, is part-3's legal-template.
 | chat-thread.translate-a-template.k.empty-input | empty-input | chat-thread.translate-a-template.r.nothing-is-asked-when-both-are-named |
 | chat-thread.translate-a-template.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
 | chat-thread.translate-a-template.k.read-cap | read-cap | q.chat-thread-draft-from-a-template-how-many-templates-the-card-offers |
-| chat-thread.translate-a-template.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.translate-a-template.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-thread.translate-a-template.k.outside-value | outside-value | n/a: every word of the translation comes from the template it read, and what it left as written is said (chat-thread.translate-a-template.r.what-stays-in-english-is-said-not-asked) |
 | chat-thread.translate-a-template.k.outside-must-not-hold | outside-must-not-hold | chat-thread.translate-a-template.r.a-translation-is-not-a-legal-equivalent |
 

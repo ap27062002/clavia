@@ -49,3 +49,8 @@ should say so.
 **What it does not settle.** Who may open the stored record, how long it lives and whether deleting the
 conversation erases it is dec.2026-12-03.an-output-lives-and-dies-with-its-conversation, answered the
 same day. This decision says the work is kept; that one says where and for how long.
+
+**Two of the six panels left the phase.** On 2026-12-04 Apoorva Ankit took the renewal calendar and the
+actionables inbox out of this phase (dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase).
+This decision stands for the four that remain, and the calendar's filter and the inbox's done ticks are state
+for a later phase rather than work owed now.

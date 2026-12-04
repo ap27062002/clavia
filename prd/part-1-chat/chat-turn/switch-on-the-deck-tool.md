@@ -92,7 +92,7 @@ keeps the setup it started with.
 | chat-turn.switch-on-the-deck-tool.k.time | time | n/a: nothing turns on a date or a timer |
 | chat-turn.switch-on-the-deck-tool.k.empty-input | empty-input | n/a: with no template set the platform does not offer the tool at all, which chat-turn.upload-the-deck-template answers |
 | chat-turn.switch-on-the-deck-tool.k.outside-value | outside-value | n/a: the agent's setup names the platform's own tool, and no value of an outside system is sent |
-| chat-turn.switch-on-the-deck-tool.k.outside-must-not-hold | outside-must-not-hold | q.chat-thread-what-a-job-sends-out-must-not-hold |
+| chat-turn.switch-on-the-deck-tool.k.outside-must-not-hold | outside-must-not-hold | n/a: settled by dec.2026-12-04.a-job-sends-out-the-words-it-drafted, which answered q.chat-thread-what-a-job-sends-out-must-not-hold: what this job hands to people outside the app is the words it drafted, as they stand, with no strip step before it goes |
 | chat-turn.switch-on-the-deck-tool.k.deleted-link | deleted-link | n/a: it reads no record of this app |
 
 ## 7. Screen text that must match

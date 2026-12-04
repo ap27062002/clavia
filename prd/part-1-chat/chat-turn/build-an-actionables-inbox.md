@@ -14,7 +14,7 @@ writes_history: []
 edits_kinds: []
 reads: []
 ours: no-code-yet
-status: draft
+status: removed
 old_ids: [chat-thread.gather-my-actionables.r.the-inbox-groups-by-when-it-is-due-and-says-where-each-ask-came-from -> chat-turn.build-an-actionables-inbox.r.the-inbox-groups-by-when-it-is-due-and-says-where-each-ask-came-from, chat-thread.gather-my-actionables.r.a-reply-from-the-inbox-is-grounded-and-closes-the-ask -> chat-turn.build-an-actionables-inbox.r.a-reply-from-the-inbox-is-grounded-and-closes-the-ask, chat-thread.gather-my-actionables.r.post-reply-posts-once-in-the-thread-it-came-from -> chat-turn.build-an-actionables-inbox.r.post-reply-posts-once-in-the-thread-it-came-from, chat-thread.gather-my-actionables.x.a-reply-is-posted-once -> chat-turn.build-an-actionables-inbox.x.a-reply-is-posted-once, chat-thread.gather-my-actionables.x.an-ask-is-answered-from-the-inbox -> chat-turn.build-an-actionables-inbox.x.an-ask-is-answered-from-the-inbox]
 ---
 
@@ -51,8 +51,8 @@ ears: ubiquitous
 uses: []
 cases: []
 states: []
-status: decided
-decision: dec.2026-12-03.a-panel-keeps-every-decision-through-a-reload
+status: removed
+decision: dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase
 questions: [q.chat-turn-calendar-and-inbox-are-built-as, q.chat-turn-which-chat-shows-the-outputs]
 examples: [chat-turn.build-an-actionables-inbox.x.the-job-opens-its-inbox]
 proofs: []
@@ -76,8 +76,8 @@ ears: event
 uses: []
 cases: [who-may]
 states: []
-status: unknown
-decision: none
+status: removed
+decision: dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase
 questions: [q.chat-turn-calendar-and-inbox-are-built-as]
 examples: [chat-turn.build-an-actionables-inbox.x.the-job-opens-its-inbox]
 proofs: []
@@ -101,8 +101,8 @@ ears: ubiquitous
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
+status: removed
+decision: dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase
 questions: [q.chat-turn-calendar-and-inbox-are-built-as, q.chat-thread-gather-my-actionables-what-each-due-group-holds, q.chat-thread-gather-my-actionables-what-the-tiles-count, q.chat-thread-gather-my-actionables-what-a-quick-action-starts, q.chat-thread-gather-my-actionables-undoing-a-done-tick, q.chat-thread-gather-my-actionables-narrowing-it-in-words, q.chat-thread-gather-my-actionables-snooze]
 examples: [chat-turn.build-an-actionables-inbox.x.an-ask-is-answered-from-the-inbox]
 proofs: []
@@ -119,8 +119,8 @@ ears: event
 uses: []
 cases: []
 states: []
-status: unknown
-decision: none
+status: removed
+decision: dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase
 questions: [q.chat-turn-calendar-and-inbox-are-built-as, q.chat-thread-gather-my-actionables-a-reply-to-an-email-ask]
 examples: [chat-turn.build-an-actionables-inbox.x.an-ask-is-answered-from-the-inbox]
 proofs: []
@@ -146,8 +146,8 @@ ears: event
 uses: []
 cases: [outside, same-time]
 states: []
-status: decided
-decision: dec.2026-12-03.post-reply-really-posts-once-as-the-person
+status: removed
+decision: dec.2026-12-04.the-renewal-calendar-and-the-actionables-inbox-leave-this-phase
 questions: []
 examples: [chat-turn.build-an-actionables-inbox.x.a-reply-is-posted-once]
 proofs: []
@@ -233,9 +233,9 @@ is chat-thread.reach.running-turn. The job that starts this has that row
 | chat-turn.build-an-actionables-inbox.k.time | time | chat-turn.build-an-actionables-inbox.r.the-inbox-groups-by-when-it-is-due-and-says-where-each-ask-came-from |
 | chat-turn.build-an-actionables-inbox.k.empty-input | empty-input | q.chat-thread-gather-my-actionables-nothing-waiting |
 | chat-turn.build-an-actionables-inbox.k.deleted-link | deleted-link | q.chat-thread-gather-my-actionables-the-ask-is-gone |
-| chat-turn.build-an-actionables-inbox.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.build-an-actionables-inbox.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.build-an-actionables-inbox.k.outside-value | outside-value | chat-turn.build-an-actionables-inbox.r.post-reply-posts-once-in-the-thread-it-came-from |
-| chat-turn.build-an-actionables-inbox.k.outside-must-not-hold | outside-must-not-hold | q.chat-thread-gather-my-actionables-the-inbox-leaves-the-app |
+| chat-turn.build-an-actionables-inbox.k.outside-must-not-hold | outside-must-not-hold | n/a: settled by dec.2026-12-04.the-inbox-leaves-the-app-with-the-message-words with dec.2026-12-04.a-job-sends-out-the-words-it-drafted, which answered q.chat-thread-gather-my-actionables-the-inbox-leaves-the-app and q.chat-thread-what-a-job-sends-out-must-not-hold: everything leaves, the words of the messages included, as the shared Chat prototype does |
 
 ## 7. Screen text that must match
 None: the inbox's words are its asks, which the rules above say. What its tiles, groups and chips say is

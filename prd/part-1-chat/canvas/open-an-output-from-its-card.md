@@ -184,7 +184,7 @@ None: it acts in one person's own panel, and nobody else is part way through it.
 | canvas.open-an-output-from-its-card.k.time | time | n/a: nothing turns on a date or a timer |
 | canvas.open-an-output-from-its-card.k.empty-input | empty-input | canvas.open-an-output-from-its-card.x.no-card-for-a-doc-that-was-never-made |
 | canvas.open-an-output-from-its-card.k.deleted-link | deleted-link | q.chat-turn-where-an-output-is-kept |
-| canvas.open-an-output-from-its-card.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| canvas.open-an-output-from-its-card.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | canvas.open-an-output-from-its-card.k.input-while-busy | input-while-busy | n/a: a press only opens an output; a second press on another card opens that one |
 
 ## 7. Screen text that must match

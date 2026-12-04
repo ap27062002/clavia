@@ -181,7 +181,7 @@ is chat-thread.reach.running-turn. Its one starter, chat-thread.edit-a-document,
 | chat-turn.show-proposals-on-a-document.k.empty-input | empty-input | canvas.open-an-output-from-its-card.x.no-card-for-a-doc-that-was-never-made |
 | chat-turn.show-proposals-on-a-document.k.deleted-link | deleted-link | n/a: it reads no other stored thing. Its document is the file sent in the chat |
 | chat-turn.show-proposals-on-a-document.k.read-cap | read-cap | n/a: it works on one document, never a list |
-| chat-turn.show-proposals-on-a-document.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.show-proposals-on-a-document.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 ## 7. Screen text that must match
 None: the words in the document are the person's and the proposals the rules above make. The editor's

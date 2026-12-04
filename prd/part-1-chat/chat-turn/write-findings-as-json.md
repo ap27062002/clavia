@@ -80,7 +80,7 @@ cases: [outside]
 states: []
 status: removed
 decision: dec.2026-12-02.the-follow-on-pills-are-the-prototypes-and-not-this-phase
-questions: [q.chat-turn-write-findings-as-json-which-system-reads-it, q.chat-turn-write-findings-as-json-what-shape-the-file-keeps, q.chat-thread-what-a-job-sends-out-must-not-hold]
+questions: [q.chat-turn-write-findings-as-json-which-system-reads-it, q.chat-turn-write-findings-as-json-what-shape-the-file-keeps]
 examples: [chat-turn.write-findings-as-json.x.the-file-holds-nothing-of-ours]
 proofs: []
 sources:
@@ -175,7 +175,7 @@ is chat-thread.reach.running-turn. The chooser that starts this has that row
 | chat-turn.write-findings-as-json.k.time | time | n/a: nothing turns on a date or a timer. What it keeps of time is the moment it was built (canvas.r.a-derived-thing-says-when-it-was-built) |
 | chat-turn.write-findings-as-json.k.empty-input | empty-input | q.chat-turn-write-findings-as-json-what-shape-the-file-keeps |
 | chat-turn.write-findings-as-json.k.deleted-link | deleted-link | n/a: it writes from the analysis the chooser hands it at that moment (chat-turn.hand-the-review-state-to-the-agent.r.the-agent-is-handed-the-review-state) and reads nothing later; an analysis changed or gone afterwards leaves the file as it was written (chat-thread.make-something-else-from-this.r.the-redline-and-its-pills-stay-in-place) |
-| chat-turn.write-findings-as-json.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.write-findings-as-json.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.write-findings-as-json.k.outside-value | outside-value | chat-turn.write-findings-as-json.r.the-file-holds-the-findings-and-their-sources-and-nothing-of-ours |
 | chat-turn.write-findings-as-json.k.outside-must-not-hold | outside-must-not-hold | chat-turn.write-findings-as-json.r.the-file-holds-the-findings-and-their-sources-and-nothing-of-ours |
 

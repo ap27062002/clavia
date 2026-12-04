@@ -400,7 +400,7 @@ like from the outside: a person inside it is watching these steps.
 | chat-turn.show-the-work-log.k.empty-input | empty-input | chat-turn.show-the-work-log.x.a-flow-that-asks-nothing-still-shows-its-work |
 | chat-turn.show-the-work-log.k.deleted-link | deleted-link | chat-turn.show-the-work-log.x.a-reading-step-names-the-file-and-the-count |
 | chat-turn.show-the-work-log.k.call-fails | call-fails | chat-turn.show-the-work-log.r.a-step-that-fails-says-so-in-the-log |
-| chat-turn.show-the-work-log.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.show-the-work-log.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.show-the-work-log.k.outside-value | outside-value | n/a: nothing goes out of the app from the work log |
 | chat-turn.show-the-work-log.k.outside-must-not-hold | outside-must-not-hold | chat-turn.show-the-work-log.r.a-step-names-everything-it-read |
 | chat-turn.show-the-work-log.k.keyboard | keyboard | q.chat-asks-work-log-by-keyboard |

@@ -282,7 +282,7 @@ waiting.
 | chat-turn.say-what-it-cannot-do.k.empty-input | empty-input | chat-turn.say-what-it-cannot-do.x.four-blocked-things-in-one-message |
 | chat-turn.say-what-it-cannot-do.k.deleted-link | deleted-link | chat-turn.say-what-it-cannot-do.r.a-link-it-cannot-open-is-never-drafted-from |
 | chat-turn.say-what-it-cannot-do.k.read-cap | read-cap | chat-turn.say-what-it-cannot-do.x.an-archive-is-counted-and-asked-about |
-| chat-turn.say-what-it-cannot-do.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.say-what-it-cannot-do.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.say-what-it-cannot-do.k.outside-value | outside-value | n/a: nothing goes out of the app from this message |
 | chat-turn.say-what-it-cannot-do.k.outside-must-not-hold | outside-must-not-hold | q.chat-asks-work-log-what-a-step-may-name |
 

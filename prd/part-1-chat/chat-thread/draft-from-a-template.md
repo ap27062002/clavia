@@ -405,7 +405,7 @@ this book holds its id.
 | chat-thread.draft-from-a-template.k.empty-input | empty-input | chat-thread.draft-from-a-template.r.which-template-when-none-is-named |
 | chat-thread.draft-from-a-template.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another. A template file that cannot be opened at all is part-3's legal-template.upload-sort-out-other-files |
 | chat-thread.draft-from-a-template.k.read-cap | read-cap | q.chat-thread-draft-from-a-template-how-many-templates-the-card-offers |
-| chat-thread.draft-from-a-template.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.draft-from-a-template.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-thread.draft-from-a-template.k.outside-value | outside-value | n/a: the drafting turn hands no value to another system; every value it puts in the draft is read from the template, the record, our ladder or the person, and says which (chat-thread.draft-from-a-template.r.a-recommendation-ranks-what-we-agreed-first) |
 | chat-thread.draft-from-a-template.k.outside-must-not-hold | outside-must-not-hold | n/a: nothing leaves the app in this turn; the covering note of her flow 31 is chat-turn.draft-an-email's, and it is drafted, never sent |
 

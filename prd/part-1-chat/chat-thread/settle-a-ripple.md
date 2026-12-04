@@ -244,7 +244,7 @@ The word here means a clause that moves with another clause, not a ripple row of
 | chat-thread.settle-a-ripple.k.empty-input | empty-input | n/a: it takes no input of its own; it works on the reading already agreed, and a document with nothing in doubt and nothing moving is chat-thread.settle-a-ripple.x.one-clause-governs-and-nothing-is-asked |
 | chat-thread.settle-a-ripple.k.deleted-link | deleted-link | chat-thread.settle-a-ripple.r.a-definition-or-a-deferral-is-its-own-card |
 | chat-thread.settle-a-ripple.k.read-cap | read-cap | q.chat-thread-settle-a-ripple-how-many-ripples |
-| chat-thread.settle-a-ripple.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.settle-a-ripple.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 **A document we do not have** is asked about rather than assumed. An input gone before Send is
 settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs.

@@ -213,7 +213,7 @@ is chat-thread.reach.running-turn. The chooser that starts this has that row
 | chat-turn.build-a-negotiation-map.k.time | time | n/a: nothing turns on a date or a timer. What it keeps of time is the moment it was built (canvas.r.a-derived-thing-says-when-it-was-built) |
 | chat-turn.build-a-negotiation-map.k.empty-input | empty-input | q.chat-turn-build-a-negotiation-map-a-map-with-nothing-in-it |
 | chat-turn.build-a-negotiation-map.k.deleted-link | deleted-link | n/a: it builds from the analysis the chooser hands it at that moment (chat-turn.hand-the-review-state-to-the-agent.r.the-agent-is-handed-the-review-state) and reads nothing later; an analysis changed or gone afterwards leaves the map as it was built (chat-thread.make-something-else-from-this.r.the-redline-and-its-pills-stay-in-place) |
-| chat-turn.build-a-negotiation-map.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.build-a-negotiation-map.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.build-a-negotiation-map.k.outside-value | outside-value | q.chat-thread-a-job-email-is-really-sent |
 | chat-turn.build-a-negotiation-map.k.outside-must-not-hold | outside-must-not-hold | chat-turn.build-a-negotiation-map.r.an-outward-note-carries-none-of-our-playbook |
 | chat-turn.build-a-negotiation-map.k.who-receives | who-receives | q.chat-turn-build-a-negotiation-map-who-the-internal-email-goes-to |

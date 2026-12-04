@@ -244,7 +244,7 @@ leaves a question rather than while they are inside one.
 | chat-turn.leave-a-receipt.k.time | time | chat-turn.leave-a-receipt.r.the-receipt-stays-as-the-record-of-what-was-decided |
 | chat-turn.leave-a-receipt.k.empty-input | empty-input | n/a: a receipt takes no input of its own; it is written from the answer the card was given, and a card cannot be answered with nothing (chat-turn.ask-a-list.r.the-counting-button-counts-and-is-off-at-zero) |
 | chat-turn.leave-a-receipt.k.deleted-link | deleted-link | q.chat-asks-receipt-when-what-it-named-is-gone |
-| chat-turn.leave-a-receipt.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.leave-a-receipt.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.leave-a-receipt.k.outside-value | outside-value | n/a: nothing goes out of the app from a receipt |
 | chat-turn.leave-a-receipt.k.outside-must-not-hold | outside-must-not-hold | chat-turn.leave-a-receipt.r.a-receipt-never-carries-a-secret |
 

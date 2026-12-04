@@ -218,10 +218,10 @@ and so does the issues list (chat-thread.pull-an-issues-list~chat-turn.s.running
 | chat-turn.draft-an-email.k.time | time | n/a: nothing turns on a date or a timer; the draft waits until the person sends it |
 | chat-turn.draft-an-email.k.empty-input | empty-input | n/a: each job that starts it answers its own empty input. The pack's is q.chat-thread-build-a-deal-review-pack-nothing-to-build-from. A summary's email is offered on a summary's reply (chat-thread.summarise-a-contract.r.a-summary-reply-carries-the-summary-and-its-source); one asked for in words with no summary in the conversation is q.chat-turn-draft-an-email-what-a-summarys-email-holds |
 | chat-turn.draft-an-email.k.deleted-link | deleted-link | n/a: it drafts from the review state the pack hands it at that moment (chat-turn.hand-the-review-state-to-the-agent.r.the-agent-is-handed-the-review-state), or from the issues list it is asked to email, and reads nothing later. A review changed or gone afterwards leaves the draft as it was (chat-thread.build-a-deal-review-pack.r.a-pack-stays-as-it-was-built-and-says-nothing-when-the-redline-moves). A summary's email carries the summary as it stands when the email is drafted |
-| chat-turn.draft-an-email.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.draft-an-email.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.draft-an-email.k.outside-value | outside-value | q.chat-thread-a-job-email-is-really-sent |
 | chat-turn.draft-an-email.k.who-receives | who-receives | q.chat-thread-a-job-email-is-really-sent |
-| chat-turn.draft-an-email.k.outside-must-not-hold | outside-must-not-hold | q.chat-thread-what-a-job-sends-out-must-not-hold |
+| chat-turn.draft-an-email.k.outside-must-not-hold | outside-must-not-hold | n/a: settled by dec.2026-12-04.a-job-sends-out-the-words-it-drafted, which answered q.chat-thread-what-a-job-sends-out-must-not-hold: what this job hands to people outside the app is the words it drafted, as they stand, with no strip step before it goes |
 
 ## 7. Screen text that must match
 None: the email's words are what the rules above say it holds. The draft's own controls are the

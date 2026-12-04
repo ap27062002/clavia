@@ -125,7 +125,7 @@ None: it acts in one person's own panel, and nobody else is part way through it.
 | canvas.lay-out-the-chat-and-the-panel.k.time | time | n/a: nothing turns on a date or a timer |
 | canvas.lay-out-the-chat-and-the-panel.k.empty-input | empty-input | n/a: Expand and Close take no input; they act on the panel that is open |
 | canvas.lay-out-the-chat-and-the-panel.k.deleted-link | deleted-link | n/a: it reads no stored thing; it lays out what is open |
-| canvas.lay-out-the-chat-and-the-panel.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| canvas.lay-out-the-chat-and-the-panel.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | canvas.lay-out-the-chat-and-the-panel.k.input-while-busy | input-while-busy | n/a: Expand and Close act at once, with no call to wait for |
 
 ## 7. Screen text that must match

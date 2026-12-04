@@ -185,7 +185,7 @@ of this book holds its id.
 | chat-thread.redline-against-several-playbooks.k.empty-input | empty-input | chat-thread.redline-against-a-playbook.r.a-file-with-no-playbook-is-asked-about |
 | chat-thread.redline-against-several-playbooks.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
 | chat-thread.redline-against-several-playbooks.k.read-cap | read-cap | q.chat-thread-redline-against-several-playbooks-how-many-playbooks-at-once |
-| chat-thread.redline-against-several-playbooks.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.redline-against-several-playbooks.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 **No playbook named.** The job asks which one, as the single journey does. One playbook named
 alone is that single journey and not this one.

@@ -516,9 +516,9 @@ state at the step that stopped, which is the step the flow resumes at.
 | chat-turn.gate-a-source.k.time | time | chat-turn.gate-a-source.r.an-expired-connection-says-reconnect-once |
 | chat-turn.gate-a-source.k.empty-input | empty-input | n/a: the gate takes no input; its one button is pressed or it is not, and a gate nobody answers leaves the flow stopped with nothing read (chat-turn.gate-a-source.r.the-gate-says-it-has-read-nothing-and-assumed-nothing) |
 | chat-turn.gate-a-source.k.deleted-link | deleted-link | chat-turn.gate-a-source.r.connected-but-this-file-is-not-shared |
-| chat-turn.gate-a-source.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.gate-a-source.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.gate-a-source.k.outside-value | outside-value | q.chat-asks-gate-where-a-connection-is-stored |
-| chat-turn.gate-a-source.k.outside-must-not-hold | outside-must-not-hold | q.chat-thread-what-a-job-sends-out-must-not-hold |
+| chat-turn.gate-a-source.k.outside-must-not-hold | outside-must-not-hold | n/a: settled by dec.2026-12-04.a-job-sends-out-the-words-it-drafted, which answered q.chat-thread-what-a-job-sends-out-must-not-hold: what this job hands to people outside the app is the words it drafted, as they stand, with no strip step before it goes |
 | chat-turn.gate-a-source.k.who-receives | who-receives | n/a: the gate sends nothing to anybody; it asks for a connection and reads with it |
 
 ## 7. Screen text that must match

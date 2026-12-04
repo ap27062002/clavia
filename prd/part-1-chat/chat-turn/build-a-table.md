@@ -234,7 +234,7 @@ is chat-thread.reach.running-turn. The pack that starts this has that row
 | chat-turn.build-a-table.k.time | time | n/a: nothing turns on a date or a timer. What it keeps of time is the moment it was built (canvas.r.a-derived-thing-says-when-it-was-built) |
 | chat-turn.build-a-table.k.empty-input | empty-input | q.chat-thread-build-a-deal-review-pack-nothing-to-build-from |
 | chat-turn.build-a-table.k.deleted-link | deleted-link | n/a: it builds from the review state the pack hands it at that moment (chat-turn.hand-the-review-state-to-the-agent.r.the-agent-is-handed-the-review-state), or from the review the issues list hands it (chat-thread.pull-an-issues-list.r.the-agent-is-handed-the-documents-review), and reads nothing later. A review changed or gone afterwards leaves the table as it was built (chat-thread.build-a-deal-review-pack.r.a-pack-stays-as-it-was-built-and-says-nothing-when-the-redline-moves) |
-| chat-turn.build-a-table.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.build-a-table.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 ## 7. Screen text that must match
 None: the table's words are its rows, which the rules above say. The viewer's own controls are the

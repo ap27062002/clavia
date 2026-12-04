@@ -355,7 +355,7 @@ None: this page sets no link row of this book, and no stored thing of it holds a
 | chat-thread.settle-a-clause-reading.k.empty-input | empty-input | chat-thread.settle-a-clause-reading.r.a-position-in-doubt-is-one-card-and-never-a-list |
 | chat-thread.settle-a-clause-reading.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
 | chat-thread.settle-a-clause-reading.k.read-cap | read-cap | q.chat-thread-settle-a-clause-reading-how-many-doubts |
-| chat-thread.settle-a-clause-reading.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.settle-a-clause-reading.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-thread.settle-a-clause-reading.k.stop | stop | q.chat-thread-redline-which-questions-may-be-walked-away-from |
 
 **Nothing to read.** A position no clause answers is a doubt whose last option is that nothing in

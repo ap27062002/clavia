@@ -334,7 +334,7 @@ finished, so nobody is part way through anything while they wait.
 | chat-turn.offer-follow-on-actions.k.time | time | chat-turn.offer-follow-on-actions.r.the-keep-it-pill-is-offered-once-after-the-work |
 | chat-turn.offer-follow-on-actions.k.empty-input | empty-input | q.chat-asks-pills-when-there-are-none |
 | chat-turn.offer-follow-on-actions.k.deleted-link | deleted-link | q.chat-asks-pills-when-what-they-act-on-is-gone |
-| chat-turn.offer-follow-on-actions.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.offer-follow-on-actions.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.offer-follow-on-actions.k.outside-value | outside-value | q.chat-asks-pills-what-the-brain-is-asked |
 | chat-turn.offer-follow-on-actions.k.outside-must-not-hold | outside-must-not-hold | chat-turn.offer-follow-on-actions.r.a-note-pill-offers-a-draft-and-never-a-send |
 | chat-turn.offer-follow-on-actions.k.who-receives | who-receives | chat-turn.offer-follow-on-actions.r.a-note-pill-offers-a-draft-and-never-a-send |

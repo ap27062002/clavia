@@ -639,7 +639,7 @@ of this book holds its id.
 | chat-thread.redline-against-a-playbook.k.empty-input | empty-input | chat-thread.redline-against-a-playbook.r.a-file-with-no-playbook-is-asked-about |
 | chat-thread.redline-against-a-playbook.k.deleted-link | deleted-link | chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs |
 | chat-thread.redline-against-a-playbook.k.read-cap | read-cap | q.chat-thread-redline-against-a-playbook-how-many-playbooks |
-| chat-thread.redline-against-a-playbook.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.redline-against-a-playbook.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 **Who may.** Two questions stand over this row: who may run a job at all
 (q.chat-thread-who-may-run-a-job), and who may redline which document

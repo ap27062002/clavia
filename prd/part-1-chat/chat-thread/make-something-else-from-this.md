@@ -254,7 +254,7 @@ no stored thing of this book holds its id (q.chat-turn-where-an-output-is-kept).
 | chat-thread.make-something-else-from-this.k.input-while-busy | input-while-busy | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.make-something-else-from-this.k.empty-input | empty-input | n/a: the pill is put up by chat-turn.offer-follow-on-actions after a redline, so there is nothing to pick it with when no analysis has been made; reached by typed words instead of the pill, dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs holds, and the reply names what is missing and runs nothing |
 | chat-thread.make-something-else-from-this.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another. An output already made is untouched by it (chat-thread.make-something-else-from-this.r.the-redline-and-its-pills-stay-in-place) |
-| chat-thread.make-something-else-from-this.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-thread.make-something-else-from-this.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 **Two of the rows above, said out loud.** The `changed-while-open` row rests on
 chat-thread.make-something-else-from-this.r.the-redline-and-its-pills-stay-in-place: a later reply in

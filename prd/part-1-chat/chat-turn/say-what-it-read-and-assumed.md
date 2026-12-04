@@ -222,7 +222,7 @@ state, between the work log and the first question.
 | chat-turn.say-what-it-read-and-assumed.k.time | time | chat-turn.say-what-it-read-and-assumed.x.the-sentence-comes-before-the-first-card |
 | chat-turn.say-what-it-read-and-assumed.k.empty-input | empty-input | chat-turn.say-what-it-read-and-assumed.x.the-reading-comes-first-and-the-questions-are-what-is-left |
 | chat-turn.say-what-it-read-and-assumed.k.deleted-link | deleted-link | chat-turn.say-what-it-read-and-assumed.r.it-says-what-it-did-not-read |
-| chat-turn.say-what-it-read-and-assumed.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.say-what-it-read-and-assumed.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.say-what-it-read-and-assumed.k.outside-value | outside-value | n/a: nothing goes out of the app from the sentence |
 | chat-turn.say-what-it-read-and-assumed.k.outside-must-not-hold | outside-must-not-hold | q.chat-asks-work-log-what-a-step-may-name |
 

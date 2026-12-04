@@ -87,11 +87,12 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-thread-which-playbook-a-summary-memo-or-list-uses, q.chat-thread-summarise-a-contract-what-each-section-holds, q.chat-thread-summarise-a-contract-a-shorter-summary]
+questions: [q.chat-thread-summarise-a-contract-what-each-section-holds, q.chat-thread-summarise-a-contract-a-shorter-summary]
 examples: [chat-turn.write-a-document.x.a-contract-is-summarised]
 proofs: []
 sources:
   - pm:request-2026-11-18-chat-prd.md "R-7.1 Produce a summary document: header block (agreement, parties, status, prepared by), overview, key terms, dates, obligations, points that differ from the current playbook."
+  - pm:answers.md "they ask which playbook in the chat when none was named, as the redline job does"
 ```
 
 **The last section is the one that earns the job.** A summary that only restates the contract is a
@@ -133,11 +134,12 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-thread-which-playbook-a-summary-memo-or-list-uses, q.chat-thread-write-a-memo-on-a-document-the-default-layout, q.chat-thread-write-a-memo-on-a-document-how-a-format-file-is-known, q.chat-thread-write-a-memo-on-a-document-a-format-file-sent-later, q.chat-thread-write-a-memo-on-a-document-reshaping-it-in-the-chat, q.chat-thread-write-a-memo-on-a-document-the-reply-and-follow-ups]
+questions: [q.chat-thread-write-a-memo-on-a-document-the-default-layout, q.chat-thread-write-a-memo-on-a-document-how-a-format-file-is-known, q.chat-thread-write-a-memo-on-a-document-a-format-file-sent-later, q.chat-thread-write-a-memo-on-a-document-reshaping-it-in-the-chat, q.chat-thread-write-a-memo-on-a-document-the-reply-and-follow-ups]
 examples: [chat-turn.write-a-document.x.a-memo-takes-the-house-format]
 proofs: []
 sources:
   - pm:request-2026-11-18-chat-prd.md "R-8.1 A memo follows an attached format file's headings and banner where one is given; otherwise a default memo layout."
+  - pm:answers.md "they ask which playbook in the chat when none was named, as the redline job does"
 ```
 
 **The platform's document tool builds a document from sections, tables and charts, on one global
@@ -246,7 +248,7 @@ and chat-thread.write-a-memo-on-a-document~chat-turn.s.running).
 | chat-turn.write-a-document.k.time | time | n/a: nothing turns on a date or a timer. What it keeps of time is the moment it was built (canvas.r.a-derived-thing-says-when-it-was-built) |
 | chat-turn.write-a-document.k.empty-input | empty-input | n/a: each job that starts it answers its own empty input. The pack's is q.chat-thread-build-a-deal-review-pack-nothing-to-build-from, a summary's is chat-thread.summarise-a-contract.k.empty-input, and a memo's is chat-thread.write-a-memo-on-a-document.k.empty-input |
 | chat-turn.write-a-document.k.deleted-link | deleted-link | n/a: it writes from the review state the pack hands it at that moment (chat-turn.hand-the-review-state-to-the-agent.r.the-agent-is-handed-the-review-state), and reads nothing later but the document it wrote, which Add to summary writes into (chat-turn.write-a-document.r.an-answer-added-to-a-summary-goes-into-it). A review changed or gone afterwards leaves the memo as it was written (chat-thread.build-a-deal-review-pack.r.a-pack-stays-as-it-was-built-and-says-nothing-when-the-redline-moves). A summary and a memo are written from what their job hands the agent at that moment (chat-thread.summarise-a-contract.r.the-agent-is-handed-the-contract, chat-thread.write-a-memo-on-a-document.r.the-agent-is-handed-the-document-and-its-format-file); an input gone before Send is the job's own row, q.chat-thread-a-job-input-is-gone |
-| chat-turn.write-a-document.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.write-a-document.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 
 ## 7. Screen text that must match
 None: the document's words are what the rules above say it holds. The editor's own controls are the

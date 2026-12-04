@@ -1190,12 +1190,13 @@ conversation: who may read a conversation at all is chat-thread.r.only-the-start
 what the screens draw for a person is chat-thread.r.the-screens-follow-the-persons-own-access.
 
 **Where the permission is checked is a different question, and it is not answered.** Her words put
-the gating on the document and playbook permissions and say nothing about where that gating runs. A
-permission checked only in the browser is this repo's most repeated bug, so the question stays open:
-q.chat-thread-a-job-checks-who-may-on-the-server asks whether the server checks, on every call a job
-makes, that this person may write in the conversation and may open each thing the job reads. It is a
-one-way door at edge level, it waits by default, and it needs her. This rule is written so that it
-does not pretend to answer it: it says what bounds the result, not what enforces the bound.
+the gating on the document and playbook permissions and say nothing about where that gating runs.
+Apoorva Ankit settled that on 2026-12-04, answering
+q.chat-thread-a-job-checks-who-may-on-the-server: the server checks each call a job makes, as the
+signed-in person, and refuses one they may not make with a reason that names the input
+(dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server). This rule still says what
+bounds the result rather than what enforces the bound, because the two are separate facts and the
+enforcer now has its own decision to be read against.
 
 ```example
 id: chat-thread.x.a-requester-runs-a-job-on-what-they-can-open
@@ -2015,8 +2016,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, and the recommended one, Apoorva Ankit on 2026-12-04 - pm:answers.md "every call a job makes is checked on the server, as the signed-in person, and a call they may not make is refused with a reason". Carried by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server
 ```
 
 ```question
@@ -2029,8 +2030,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the second option, against the recommendation, and kept when she was asked again with the collision against dec.2026-12-03.a-chip-is-taken-out-when-the-work-leaves set out, Apoorva Ankit on 2026-12-04 - pm:answers.md "whatever the job drafted, as it stands, with no strip step before it goes". Carried by dec.2026-12-04.a-job-sends-out-the-words-it-drafted
 ```
 
 ```question
@@ -2101,8 +2102,8 @@ default_if_no_answer: they ask which playbook in the chat when none was named, a
 door: two-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, the recommended one and this two-way door's own default, Apoorva Ankit on 2026-12-04 - pm:answers.md "they ask which playbook in the chat when none was named, as the redline job does". Carried by dec.2026-12-04.a-summary-memo-or-list-asks-which-playbook
 seen: prd-work/pm/request-2026-11-18-chat-prd.md "and if no told by user ask them in the chat only"
 ```
 

@@ -485,7 +485,7 @@ whole of the asking, which is why the card carries no work of its own to lose.
 | chat-turn.ask-one-question.k.time | time | chat-turn.ask-one-question.x.the-card-stays-in-front-of-the-conversation |
 | chat-turn.ask-one-question.k.empty-input | empty-input | chat-turn.ask-one-question.r.something-else-takes-the-persons-own-words |
 | chat-turn.ask-one-question.k.deleted-link | deleted-link | q.chat-asks-the-thing-a-question-is-about-is-gone |
-| chat-turn.ask-one-question.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
+| chat-turn.ask-one-question.k.server-check | server-check | n/a: settled by dec.2026-12-04.every-call-a-chat-job-makes-is-checked-on-the-server, which answered q.chat-thread-a-job-checks-who-may-on-the-server: every call this job makes is checked on the server as the signed-in person, and a call they may not make is refused with a reason that names the input |
 | chat-turn.ask-one-question.k.outside-value | outside-value | n/a: nothing goes out, so no value it sends has a source to name |
 | chat-turn.ask-one-question.k.outside-must-not-hold | outside-must-not-hold | n/a: nothing goes out of the app from a question card |
 | chat-turn.ask-one-question.k.keyboard | keyboard | chat-turn.ask-one-question.x.the-keys-answer-and-the-arrows-move |
