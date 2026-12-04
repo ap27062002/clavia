@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import ArtifactViewer from '@/clavia/artifact/ArtifactViewer'
-import { SPLIT_W, canvasWidthStyle, clampCanvasWidth, dragSplit } from '@/clavia/shared/splitDrag'
+import { SPLIT_W, canvasWidthStyle, clampCanvasWidth, dragSplit, keyCanvasWidth } from '@/clavia/shared/splitDrag'
 
 /** The panel in the main grid, and the split before it that resizes it. */
 export default function ArtifactPanel() {
@@ -39,9 +39,34 @@ export default function ArtifactPanel() {
     })
   }
 
+  // The arrow keys move the line by a step and Home and End take it to that end's limit, within the same two
+  // shares a drag is held to (canvas.set-width.r.the-keyboard-moves-the-line, LB-2050). The line answers them
+  // only with the canvas open beside the conversation, and the width is written the way a drag ends.
+  const key = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const main = e.currentTarget.closest<HTMLElement>('.main')
+    if (!main || main.dataset.artifact !== 'open' || main.dataset.expanded === 'true') return
+    const panel = main.querySelector<HTMLElement>('.artifact-panel')
+    if (!panel) return
+    const comments = main.dataset.comments === 'open' ? main.querySelector<HTMLElement>(':scope > .cc-panel') : null
+    const room = main.clientWidth - SPLIT_W - (comments ? comments.getBoundingClientRect().width : 0)
+    const w = keyCanvasWidth(panel.getBoundingClientRect().width, e.key, room)
+    if (w === null) return
+    e.preventDefault()
+    main.style.setProperty('--artifact-w', canvasWidthStyle(w))
+    setWidth(w)
+  }
+
   return (
     <>
-      <div className="split" role="separator" aria-orientation="vertical" aria-label="Resize artifact panel" tabIndex={0} onPointerDown={drag} />
+      <div
+        className="split"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize artifact panel"
+        tabIndex={0}
+        onPointerDown={drag}
+        onKeyDown={key}
+      />
       <aside className="artifact-panel" aria-label="Artifact">
         {open && <ArtifactViewer artifact={open.artifact} />}
       </aside>

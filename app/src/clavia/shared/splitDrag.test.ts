@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { CANVAS_MAX, CANVAS_MIN, PAGE_MIN, PANE_MIN, SPLIT_W, clampCanvasWidth, clampPaneWidth, dragSplit } from './splitDrag'
+import { CANVAS_MAX, CANVAS_MIN, KEY_STEP, PAGE_MIN, PANE_MIN, SPLIT_W, clampCanvasWidth, clampPaneWidth, dragSplit, keyCanvasWidth } from './splitDrag'
 
 describe('clampPaneWidth', () => {
   // a host 1200 wide whose right edge is at 1400
@@ -56,6 +56,47 @@ describe('clampCanvasWidth: the chat 30% and the canvas 70% at most, 50/50 at le
     // 760 of room: 380 is 50%, so the old 360px floor for the chat would have pushed the canvas under 50%
     expect(clampCanvasWidth(0, 760, 760)).toBeCloseTo(532, 5)
     expect(clampCanvasWidth(760, 760, 760)).toBe(380)
+  })
+})
+
+describe('keyCanvasWidth: the arrows move the line a step, Home and End go to each limit (LB-2050)', () => {
+  // the room is 1000 wide, so a step is 24 and the canvas's shares are the same 500-700 a drag is held to
+  const room = 1000
+  const min = room * 0.5
+  const max = room * 0.7
+
+  it('the step is the prototype’s own 24px, and left is the canvas wider while right is narrower', () => {
+    expect(KEY_STEP).toBe(24)
+    expect(keyCanvasWidth(600, 'ArrowLeft', room)).toBe(624)
+    expect(keyCanvasWidth(600, 'ArrowRight', room)).toBe(576)
+  })
+
+  it('Home goes to the left end, the canvas at its widest', () => {
+    expect(keyCanvasWidth(600, 'Home', room)).toBe(max)
+  })
+
+  it('End goes to the right end, the canvas at its narrowest', () => {
+    expect(keyCanvasWidth(600, 'End', room)).toBe(min)
+  })
+
+  it('no arrow press goes past a limit, so neither side can be hidden', () => {
+    let w = 600
+    for (let i = 0; i < 40; i++) w = keyCanvasWidth(w, 'ArrowLeft', room)!
+    expect(w).toBe(max)
+    expect(room - w).toBeCloseTo(room * 0.3, 5)
+    for (let i = 0; i < 40; i++) w = keyCanvasWidth(w, 'ArrowRight', room)!
+    expect(w).toBe(min)
+    expect(room - w).toBeCloseTo(room * 0.5, 5)
+  })
+
+  it('the keys land on the same two limits a drag is held to', () => {
+    expect(keyCanvasWidth(600, 'Home', room)).toBe(clampCanvasWidth(0, room, room))
+    expect(keyCanvasWidth(600, 'End', room)).toBe(clampCanvasWidth(room, room, room))
+  })
+
+  it('a key that moves nothing is null', () => {
+    expect(keyCanvasWidth(600, 'ArrowUp', room)).toBeNull()
+    expect(keyCanvasWidth(600, 'Enter', room)).toBeNull()
   })
 })
 

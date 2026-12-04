@@ -26,12 +26,38 @@ export function clampPaneWidth(x: number, right: number, hostWidth: number): num
 }
 
 /**
+ * A canvas width `w` held between half and 70% of `room`, the width the conversation and the canvas share
+ * (the main area beside the rail, less the split line): the chat 50% to 30%, the canvas 50% to 70%. The one
+ * clamp both the drag and the keyboard use, so neither can take a side past its limit.
+ */
+export function holdCanvasWidth(w: number, room: number): number {
+  return Math.min(room * CANVAS_MAX, Math.max(room * CANVAS_MIN, w))
+}
+
+/**
  * The chat's canvas width for a pointer at `x`, held between half and 70% of `room`, the width the conversation
  * and the canvas share (the main area beside the rail, less the split line): the chat 50% to 30%, the canvas
  * 50% to 70%, on every window wide enough to show both.
  */
 export function clampCanvasWidth(x: number, right: number, room: number): number {
-  return Math.min(room * CANVAS_MAX, Math.max(room * CANVAS_MIN, right - x))
+  return holdCanvasWidth(right - x, room)
+}
+
+/** How far one arrow press moves the chat's line. The book leaves the step size to the builder
+ *  (canvas.set-width.r.the-keyboard-moves-the-line names none); this is the prototype's own 24px. */
+export const KEY_STEP = 24
+
+/**
+ * The canvas width a key press takes the line to (canvas.set-width.r.the-keyboard-moves-the-line): an arrow
+ * moves it one step the way it points, Home and End take it to that end's limit — Home the left end with the
+ * canvas at its widest, End the right end with it at its narrowest. `w` is the canvas's width now and `room`
+ * the width it shares with the conversation; every result is held by the same holdCanvasWidth a drag uses, so
+ * no key takes either side past its limit. Null for a key that moves nothing.
+ */
+export function keyCanvasWidth(w: number, key: string, room: number): number | null {
+  const step = key === 'ArrowLeft' ? KEY_STEP : key === 'ArrowRight' ? -KEY_STEP : 0
+  const target = step ? w + step : key === 'Home' ? room : key === 'End' ? 0 : null
+  return target === null ? null : holdCanvasWidth(target, room)
 }
 
 /**

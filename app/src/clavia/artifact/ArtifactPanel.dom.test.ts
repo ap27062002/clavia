@@ -13,11 +13,14 @@ vi.mock('@/clavia/artifact/ArtifactViewer', () => ({ default: () => null }))
 
 import ArtifactPanel from './ArtifactPanel'
 import { useArtifactStore } from './artifactStore'
+import { KEY_STEP } from '@/clavia/shared/splitDrag'
 
 // the main area beside the rail: 1607 wide, so 1600 of room beside the 7px split, its right edge at 1847
 const HOST_W = 1607
 const RIGHT = 1847
 const ROOM = HOST_W - 7
+// where the keyboard tests start the canvas: between the shares, so a step moves either way
+const CANVAS_AT = 900
 
 let host: HTMLDivElement
 let root: Root
@@ -64,6 +67,81 @@ describe('the chat and its canvas: 30/70 at most, 50/50 at least (LB-2135)', () 
 
   it('between the limits the canvas follows the pointer', () => {
     expect(drag(RIGHT - 900, RIGHT - 1000)).toBe(1000)
+  })
+})
+
+// The panel's width is where the arrows take their step from; happy-dom measures every box 0 wide, so the
+// rect reads the canvas's width now — as the real panel's does, the store being what the last press left.
+const panelAt = () => {
+  const panel = host.querySelector<HTMLElement>('.artifact-panel')!
+  panel.getBoundingClientRect = () => {
+    const w = useArtifactStore.getState().width ?? CANVAS_AT
+    return { right: RIGHT, left: RIGHT - w, top: 0, bottom: 800, width: w, height: 800, x: RIGHT - w, y: 0, toJSON: () => ({}) }
+  }
+}
+
+const press = (key: string, from?: number) => {
+  if (from !== undefined) useArtifactStore.setState({ width: from })
+  panelAt()
+  const line = host.querySelector<HTMLElement>('.split')!
+  act(() => {
+    line.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+  })
+  return useArtifactStore.getState().width
+}
+
+describe('the arrow keys move the line and Home and End take it to each limit (LB-2050)', () => {
+  const SHARES = { min: ROOM * 0.5, max: ROOM * 0.7 }
+
+  beforeEach(() => {
+    // the canvas is open beside the conversation, as Shell writes it
+    host.dataset.artifact = 'open'
+    host.dataset.expanded = 'false'
+  })
+
+  it('an arrow moves the line one step the way it points: left widens the canvas, right narrows it', () => {
+    expect(press('ArrowLeft', CANVAS_AT)).toBe(CANVAS_AT + KEY_STEP)
+    expect(press('ArrowRight', CANVAS_AT)).toBe(CANVAS_AT - KEY_STEP)
+  })
+
+  it('Home takes the line to its left end, the canvas at its widest', () => {
+    expect(press('Home', CANVAS_AT)).toBeCloseTo(SHARES.max, 5)
+  })
+
+  it('End takes the line to its right end, the canvas at its narrowest', () => {
+    expect(press('End', CANVAS_AT)).toBeCloseTo(SHARES.min, 5)
+  })
+
+  it('no arrow press takes either side past its limit, however many are pressed', () => {
+    press('ArrowLeft', CANVAS_AT)
+    for (let i = 0; i < 40; i++) press('ArrowLeft')
+    expect(useArtifactStore.getState().width).toBeCloseTo(SHARES.max, 5)
+    expect(ROOM - useArtifactStore.getState().width!).toBeCloseTo(ROOM * 0.3, 5)
+    press('ArrowRight', CANVAS_AT)
+    for (let i = 0; i < 40; i++) press('ArrowRight')
+    expect(useArtifactStore.getState().width).toBeCloseTo(SHARES.min, 5)
+    expect(ROOM - useArtifactStore.getState().width!).toBeCloseTo(ROOM * 0.5, 5)
+  })
+
+  it('the width a key lands on is written the way a drag ends, held inside the shares', () => {
+    press('ArrowLeft', CANVAS_AT)
+    const w = useArtifactStore.getState().width!
+    expect(host.style.getPropertyValue('--artifact-w')).toBe(`clamp(var(--artifact-min), ${w}px, var(--artifact-max))`)
+  })
+
+  it('a key that moves nothing leaves the width alone', () => {
+    expect(press('ArrowUp', CANVAS_AT)).toBe(CANVAS_AT)
+    expect(host.style.getPropertyValue('--artifact-w')).toBe('')
+  })
+
+  it('with nothing open the line answers no key', () => {
+    host.dataset.artifact = 'closed'
+    expect(press('ArrowLeft', CANVAS_AT)).toBe(CANVAS_AT)
+  })
+
+  it('while the canvas is full screen the line answers no key', () => {
+    host.dataset.expanded = 'true'
+    expect(press('Home', CANVAS_AT)).toBe(CANVAS_AT)
   })
 })
 

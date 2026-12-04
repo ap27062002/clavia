@@ -74,7 +74,7 @@ examples: [canvas.set-width.x.neither-side-may-be-squeezed-away]
 proofs: []
 sources:
   - pm:request-2026-12-03-chat-and-panel-split.md "When the panel is expanded to its widest, the chat takes 30% and the template 70%. At its narrowest, the chat and the template take 50% each."
-  - fe:clavia/shared/splitDrag.ts "Math.min(room * CANVAS_MAX, Math.max(room * CANVAS_MIN, right - x))"
+  - fe:clavia/shared/splitDrag.ts "Math.min(room * CANVAS_MAX, Math.max(room * CANVAS_MIN, w))"
   - fe:clavia/artifact/ArtifactPanel.tsx "clamp: clampCanvasWidth,"
   - fe:clavia/shared/splitDrag.ts "clamp(var(--artifact-min), ${w}px, var(--artifact-max))"
   - fe:clavia/Shell.tsx "canvasWidthStyle(artifactW)"
@@ -108,7 +108,7 @@ proofs: []
 sources:
   - fe:clavia/Shell.tsx "data-artifact={artifact ? 'open' : 'closed'}"
   - fe:clavia/clavia.css ".split { pointer-events: none; }"
-  - fe:clavia/artifact/ArtifactPanel.tsx "tabIndex={0} onPointerDown={drag} />"
+  - fe:clavia/artifact/ArtifactPanel.tsx "onPointerDown={drag}"
 ```
 
 **Two states and no more.** The second source is a substring of a rule written across two lines, one
