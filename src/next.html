@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clavia</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..500&family=Spectral:wght@400&family=Cormorant+Garamond:wght@500&display=swap">
+<link rel="stylesheet" href="next/next-01.css">
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21"><stop offset="0" stop-color="#ececec"/><stop offset=".45" stop-color="#cfcfcf"/><stop offset="1" stop-color="#9c9c9c"/></linearGradient><linearGradient id="dpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eeeeef"/></linearGradient><linearGradient id="dfold" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e8e8e8"/><stop offset="1" stop-color="#d7d7d7"/></linearGradient></defs></svg>
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <div class="brand">
+      <button class="mark" id="mark" aria-label="Collapse sidebar" aria-expanded="true">
+        <span class="q" data-quill="brand"></span>
+        <svg class="tg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+      </button>
+      <b>Clavia</b>
+    </div>
+    <div class="nav" id="nav"></div>
+    <div class="hist">
+      <div class="hist-h"><span>History</span><button>See all</button></div>
+      <div id="hist"></div>
+    </div>
+    <div class="me"><span class="av">R</span><span>Roger Bennett</span></div>
+  </nav>
+
+  <main class="main">
+    <div class="home view" data-view="home">
+      <div class="head">
+        <span data-quill="home"></span>
+        <h1>How can I help you today?</h1>
+      </div>
+
+      <div class="wrap">
+        <div class="ask" id="ask">
+          <div class="chips" id="chips"></div>
+          <div id="ta" class="cetx" contenteditable="true" role="textbox" aria-multiline="true" autofocus aria-label="Ask anything" data-ph="Ask anything, or hand over a piece of work…"></div><script src="next/next-01.js"></script>
+<script src="next/next-02.js"></script>
+<script src="next/next-03.js"></script>
+
+          <div class="bar">
+            <button class="b ic" id="plus" aria-label="Add" aria-haspopup="menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <span class="sp"></span>
+            <button class="b tx" id="mdl" aria-haspopup="menu" aria-expanded="false"><span id="mdlname">Auto</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg>
+            </button>
+            <button class="send" id="send" aria-label="Send">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="menu left" id="plusmenu" role="menu" hidden></div>
+        <div class="menu right" id="mdlmenu" role="menu" hidden></div>
+      </div>
+    </div>
+    <section class="pb view" data-view="playbooks" hidden>
+      <div class="pb-top">
+        <h2>Playbooks</h2>
+        <div style="position:relative"><button class="primary" id="pbnb" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New playbook</button><div class="menu rl-new pb-new" id="pbnm" role="menu" hidden><button class="row" data-pn="ai"><span class="ic"><svg viewBox="3.3 3.6 19 19" fill="none"><path d="M19.6 3.2c-5.4.4-9.6 3.9-11.4 9.8l-1.3 4.7 1.2.4 1-2.4c4.9-.6 8.4-3.9 10.5-12.5Z" fill="currentColor"/><path d="M8.1 17.9 5.4 21" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="t">Build with AI<small>Describe it or hand over reference files, and Clavia drafts every clause.</small></span></button><button class="row" data-pn="tpl"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H8a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V8l-5-5Zm0 0v5h5"/></svg></span><span class="t">Choose from template<small>Start from a standard playbook and make it yours.</small></span></button><button class="row" data-pn="man"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4M5 19l1-4.5L15.5 5a1.4 1.4 0 0 1 2 0l1.5 1.5a1.4 1.4 0 0 1 0 2L9.5 18z"/></svg></span><span class="t">Build manually<small>A blank playbook. Write each clause and position yourself.</small></span></button></div></div>
+      </div>
+      <div class="tools">
+        <button class="flt" id="fst" aria-haspopup="menu"><span id="fstl">All status</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button>
+        <button class="flt" id="fown" aria-haspopup="menu"><span id="fownl">Owner</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button>
+        <button class="flt add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add filter</button>
+        <span class="sp"></span>
+        <div class="sbox" id="sbox"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="m17 17-3.4-3.4M15.4 9.2a6.2 6.2 0 1 1-12.4 0 6.2 6.2 0 0 1 12.4 0"/></svg><input id="q" type="text" placeholder="Search playbooks" aria-label="Search playbooks" autocomplete="off"></div>
+        <div class="icons">
+          <button class="icb" id="sbtn" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="m17 17-3.4-3.4M15.4 9.2a6.2 6.2 0 1 1-12.4 0 6.2 6.2 0 0 1 12.4 0"/></svg></button>
+          <span class="vdiv"></span>
+          <div class="seg" id="vsw" role="radiogroup" aria-label="View">
+            <button role="radio" data-v="b" aria-label="Grid view"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"><rect x="3" y="3" width="5.75" height="5.75" rx="1.5"/><rect x="11.25" y="3" width="5.75" height="5.75" rx="1.5"/><rect x="3" y="11.25" width="5.75" height="5.75" rx="1.5"/><rect x="11.25" y="11.25" width="5.75" height="5.75" rx="1.5"/></svg></button>
+            <button role="radio" data-v="a" aria-label="List view"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M7 5h10M7 10h10M7 15h10"/><path d="M3.5 5h.01M3.5 10h.01M3.5 15h.01" stroke-width="1.9"/></svg></button>
+          </div>
+        </div>
+        <div class="menu l1" id="mst" role="menu" hidden></div>
+        <div class="menu l2" id="mown" role="menu" hidden></div>
+      </div>
+      <div class="tbl" role="table" id="vA">
+        <div class="tr th" role="row" id="thead"></div>
+        <div id="tbody"></div>
+      </div>
+      <div id="vX"></div>
+    </section>
+    <section class="pb view" data-view="templates" id="tpl" hidden>
+      <div class="pb-top">
+        <h2>Templates</h2>
+        <button class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New template</button>
+      </div>
+      <div class="tools">
+        <button class="flt" data-f="st" aria-haspopup="menu"><span>All status</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button>
+        <button class="flt" data-f="ty" aria-haspopup="menu"><span>Type</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button>
+        <button class="flt" data-f="own" aria-haspopup="menu"><span>Owner</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button>
+        <button class="flt add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add filter</button>
+        <span class="sp"></span>
+        <div class="sbox" data-sbox><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="m17 17-3.4-3.4M15.4 9.2a6.2 6.2 0 1 1-12.4 0 6.2 6.2 0 0 1 12.4 0"/></svg><input type="text" placeholder="Search templates" aria-label="Search templates" autocomplete="off"></div>
+        <div class="icons">
+          <button class="icb" data-sbtn aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="m17 17-3.4-3.4M15.4 9.2a6.2 6.2 0 1 1-12.4 0 6.2 6.2 0 0 1 12.4 0"/></svg></button>
+          <span class="vdiv"></span>
+          <div class="seg" data-seg role="radiogroup" aria-label="View">
+            <button role="radio" data-v="b" aria-label="Grid view"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"><rect x="3" y="3" width="5.75" height="5.75" rx="1.5"/><rect x="11.25" y="3" width="5.75" height="5.75" rx="1.5"/><rect x="3" y="11.25" width="5.75" height="5.75" rx="1.5"/><rect x="11.25" y="11.25" width="5.75" height="5.75" rx="1.5"/></svg></button>
+            <button role="radio" data-v="a" aria-label="List view"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M7 5h10M7 10h10M7 15h10"/><path d="M3.5 5h.01M3.5 10h.01M3.5 15h.01" stroke-width="1.9"/></svg></button>
+          </div>
+        </div>
+        <div class="menu l1" data-menu role="menu" hidden></div>
+      </div>
+      <div data-body></div>
+    </section>
+    <section class="view" data-view="playbook" id="pbd" hidden style="width:100%"></section>
+    <section class="view" data-view="chat" id="chat" hidden></section>
+    <section class="pb view" data-view="intake" id="ik" hidden></section>
+    <section class="view" data-view="request" id="rq" hidden></section>
+    <section class="pb view" data-view="vault" id="vl" hidden></section>
+    <section class="view" data-view="vaultd" id="vd" hidden style="width:100%"></section>
+    <section class="pb view" data-view="reviews" id="rl" hidden></section>
+    <section class="view" data-view="review" id="rv" hidden></section>
+    <section class="view" data-view="rnew" id="rn" hidden style="width:100%"></section>
+    <section class="view" data-view="template" id="tdv" hidden></section>
+    <div class="isw" id="isw" hidden></div>
+  </main>
+</div>
+
+<script src="next/next-04.js"></script>
+<script src="next/next-05.js"></script>
+<script src="next/next-06.js"></script>
+<link rel="stylesheet" href="next/next-02.css">
+<script src="next/next-07.js"></script>
+<link rel="stylesheet" href="next/next-03.css">
+<script src="next/next-08.js"></script>
+<link rel="stylesheet" href="next/next-04.css">
+<button class="fg-btn" id="fgBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Features<span class="n" id="fgN"></span></button>
+<div class="fg-p" id="fgP" hidden role="dialog" aria-label="Feature guide"><div class="fg-h"><b>Feature guide</b><small>Pick a feature to jump straight to it.</small><input id="fgQ" placeholder="Search features" aria-label="Search features"></div><div class="fg-l" id="fgL"></div></div>
+<script src="next/next-09.js"></script>
+
+<script src="next/next-10.js"></script>
+<script src="next/next-11.js"></script>
+<script src="next/next-12.js"></script>
+<script src="next/next-13.js"></script>
+<script src="next/next-14.js"></script>
+<script src="next/next-15.js"></script>
+<script src="next/next-16.js"></script>
+
+<script src="next/next-17.js"></script>
+<script src="next/next-18.js"></script>
+<script src="next/next-19.js"></script>
+<script src="next/next-20.js"></script>
+<script src="next/next-21.js"></script>
+<script src="next/next-22.js"></script>
+<script src="next/next-23.js"></script>
+<script src="next/next-24.js"></script>
+<script src="next/next-25.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,2 @@
+/* template panel: tab-switch motion like intake */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.xe-rside [data-xt]');if(!t||t.classList.contains('on'))return;const sd=t.closest('.xe-rside');requestAnimationFrame(()=>{sd.classList.remove('sw');void sd.offsetWidth;sd.classList.add('sw');clearTimeout(sd.__sw);sd.__sw=setTimeout(()=>sd.classList.remove('sw'),400)})},true);

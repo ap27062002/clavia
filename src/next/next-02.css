@@ -1,0 +1,51 @@
+.main.sxs{flex-direction:row;background:linear-gradient(180deg,#ffffff 0%,#f7f7f8 50%,#eff0f2 100%);padding:0!important}
+
+.main.sxs #rv .rv-cr>a,.main.sxs #rv .rv-cr>span,.main.sxs #rv .rv-av,.main.sxs #rv .rv-avb{display:none}
+.main.sxs #rv .pd-top .primary{white-space:nowrap}
+.main.sxs #rv .pd-top{flex-wrap:nowrap}
+.main.sxs #rv .rv-bar,.main.sxs #rv .rv-bar *{white-space:nowrap}
+.main.sxs #rv .rv-bar .seg.txt button{font-size:0;gap:0;padding:0 8px}
+.main.sxs #rv .rv-bar .seg.txt button svg{margin:0}
+.main.sxs #rv .rv-new,.main.sxs #rv .vdiv{display:none}
+.main.sxs>#rv{flex:1;min-width:0;margin:10px 10px 10px 0;border-radius:14px;background:#fff;box-shadow:0 0 0 .5px rgba(24,26,30,.10),0 1px 2px rgba(24,26,30,.04),0 12px 32px -18px rgba(24,26,30,.16);overflow:auto;min-height:0;height:calc(100% - 20px)}
+.main.sxs .rv-ib[data-a="ask"]{background:var(--hover,#f2f2f2);color:var(--ink)}
+.sx{display:none}
+.main.sxs .sx{display:flex;flex-direction:column;flex:none;width:clamp(380px,36%,520px);height:100%;min-height:0}
+.sx-h{display:flex;align-items:center;gap:8px;height:56px;padding:0 12px 0 24px;flex:none}
+.sx-h b{flex:1;min-width:0;font-weight:500;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-h button{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;color:var(--ink-3)}
+.sx-h button:hover{background:#ececeb;color:var(--ink)}
+.sx-h svg{width:16px;height:16px}
+.sx-f{flex:1;overflow:auto;padding:8px 24px 24px;display:flex;flex-direction:column;gap:22px}
+.sx-u{align-self:flex-end;max-width:85%;padding:9px 14px;border-radius:16px;background:#ececea;font-size:14px;line-height:21px;color:var(--ink)}
+.sx-a{font-size:14px;line-height:22px;color:var(--ink);animation:sxin .3s ease}
+@keyframes sxin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sx-a p{margin:0 0 10px}.sx-a p:last-child{margin:0}
+.sx-st{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12.5px;color:var(--ink-3)}
+.sx-st svg{width:13px;height:13px}
+.sx-st.run i{width:6px;height:6px;border-radius:50%;background:#4f8a63;animation:sxp 1s ease-in-out infinite}
+@keyframes sxp{50%{opacity:.25}}
+.sx-c{display:inline;padding:0;border:0;background:none;font:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:#c9c9c9;text-underline-offset:4px;cursor:pointer}
+.sx-c:hover{text-decoration-color:var(--ink)}
+.sx-sg{display:flex;flex-direction:column;margin-top:4px}
+.sx-sg small{font-size:12px;color:var(--ink-3);margin-bottom:4px}
+.sx-sg button{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:.5px solid #e6e6e4;text-align:left;font-size:13.5px;color:var(--ink-2)}
+.sx-sg button:hover{color:var(--ink)}
+.sx-sg button span{color:var(--ink-ph)}
+.sx-act{display:inline-flex;margin-top:12px;height:30px;padding:0 12px;align-items:center;border-radius:8px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.05);font-size:13px;color:var(--ink)}
+.sx-d{flex:none;padding:0 16px 16px}
+.sx-d form{display:flex;align-items:flex-end;gap:8px;padding:10px 10px 10px 16px;border-radius:16px;background:#fff;box-shadow:0 0 0 .5px rgba(24,26,30,.14),0 6px 18px -12px rgba(24,26,30,.2)}
+.sx-d textarea{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:14px;line-height:21px;height:44px;max-height:140px;padding:2px 0;color:var(--ink);background:none}
+.sx-d textarea::placeholder{color:var(--ink-ph)}
+.sx-d button{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#16231c;color:#fff;flex:none;opacity:.3;transition:opacity .2s}
+.sx-d button.ready{opacity:1}
+.sx-d button svg{width:15px;height:15px}
+.sx-doc{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;background:#fff;animation:sxin .25s ease}
+.sx-dh{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 14px;border-bottom:.5px solid var(--line);flex:none}
+.sx-dh .bk{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px 0 6px;border-radius:8px;font-size:13px;color:var(--ink-3)}
+.sx-dh .bk:hover{background:var(--hover,#f2f2f2);color:var(--ink)}
+.sx-dh .bk svg{width:15px;height:15px}
+.sx-dh b{font-weight:500;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-dh small{margin-left:auto;font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+.sx-doc .rvm-doc{flex:1;overflow:auto}
+.sx-doc .rq-paper{max-width:760px;margin:0 auto}

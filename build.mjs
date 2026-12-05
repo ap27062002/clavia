@@ -63,32 +63,40 @@ const inlineAssets = text => text
     return uri ? `url("${uri}")` : m;
   });
 
-let html = read('index.html');
+/* One page, inlined: includes expanded, local CSS and JS folded in,
+   asset paths turned into data: URIs. index.html is the app; next.html
+   is the editor prototype, built the same way from the same src/ and
+   given an address of its own in dist/. */
+const inlinePage = (entry) => {
+  let out = read(entry);
 
-// <!--include:file.html--> -> the file's contents
-html = html.replace(/<!--include:([^\s>]+?)-->/g, (m, f) => read(f).trim());
+  // <!--include:file.html--> -> the file's contents
+  out = out.replace(/<!--include:([^\s>]+?)-->/g, (m, f) => read(f).trim());
 
-// <link rel="stylesheet" href="x.css">  ->  <style>…</style>
-html = html.replace(
-  /<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi,
-  tag => {
-    const href = (tag.match(/href=["']([^"']+)["']/i) || [])[1];
-    if (!isLocal(href)) return tag;
-    return `<style>\n${inlineAssets(read(href)).trim()}\n</style>`;
-  }
-);
+  // <link rel="stylesheet" href="x.css">  ->  <style>…</style>
+  out = out.replace(
+    /<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi,
+    tag => {
+      const href = (tag.match(/href=["']([^"']+)["']/i) || [])[1];
+      if (!isLocal(href)) return tag;
+      return `<style>\n${inlineAssets(read(href)).trim()}\n</style>`;
+    }
+  );
 
-// <script src="x.js"></script>  ->  <script>…</script>
-html = html.replace(
-  /<script\b([^>]*)\bsrc=["']([^"']+)["']([^>]*)><\/script>/gi,
-  (tag, pre, src_, post) => {
-    if (!isLocal(src_)) return tag;
-    const attrs = (pre + post).replace(/\btype=["']module["']/i, '').trim();
-    return `<script${attrs ? ' ' + attrs : ''}>\n${read(src_).trim()}\n</script>`;
-  }
-);
+  // <script src="x.js"></script>  ->  <script>…</script>
+  out = out.replace(
+    /<script\b([^>]*)\bsrc=["']([^"']+)["']([^>]*)><\/script>/gi,
+    (tag, pre, src_, post) => {
+      if (!isLocal(src_)) return tag;
+      const attrs = (pre + post).replace(/\btype=["']module["']/i, '').trim();
+      return `<script${attrs ? ' ' + attrs : ''}>\n${read(src_).trim()}\n</script>`;
+    }
+  );
 
-html = inlineAssets(html);
+  return inlineAssets(out);
+};
+
+let html = inlinePage('index.html');
 
 mkdirSync(dist, { recursive: true });
 writeFileSync(join(dist, 'app.html'), html);
@@ -127,6 +135,16 @@ const keep = head
 const named = keep.replace(/<title>[\s\S]*?<\/title>/i, '<title>Assistant Workspace</title>');
 
 writeFileSync(join(dist, 'artifact.html'), `${named}\n${body}`.trim() + '\n');
+
+/* ---- the editor prototype -----------------------------------------
+   The new editor, intake and templates as the prototype draws them,
+   reconstructed in src/next/ and served at an address of its own, so it
+   can be opened beside the current app rather than in place of it. */
+if (existsSync(join(src, 'next.html'))) {
+  const next = inlinePage('next.html');
+  writeFileSync(join(dist, 'next.html'), next);
+  console.log(`dist/next.html      ${(Buffer.byteLength(next) / 1024).toFixed(1)} KB`);
+}
 
 /* ---- the desktop shell -------------------------------------------
    The Mac window is the same app inside a chrome of its own, and it
