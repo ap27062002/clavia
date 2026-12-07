@@ -28,6 +28,34 @@ const WM_DOC = `
 <h2>5. Governing Law</h2>
 <p>5.1 This Agreement is governed by the laws of England and Wales, and the parties submit to the exclusive jurisdiction of its courts.</p>`;
 
+/* strike every live mention of `find` in a paragraph and write `to` after it. A mention may run across bold or inserted spans */
+function wmSwap(p, find, to) {
+  const live = () => { const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), out = []; let n; while ((n = w.nextNode())) if (!n.parentElement.closest('del, ins[data-r]')) out.push(n); return out; };
+  for (let guard = 0; guard < 50; guard++) {
+    const nodes = live(), text = nodes.map(n => n.data).join(''), at = wfAt(text, find); if (at < 0) return;
+    const end = at + find.length; let pos = 0; const hit = [];
+    for (const n of nodes) { const a = pos, b = pos + n.length; pos = b; if (b > at && a < end) hit.push({ n, from: Math.max(0, at - a), to: Math.min(n.length, end - a) }); }
+    let last = null;
+    for (const x of hit) {
+      let n = x.n; if (x.to < n.length) n.splitText(x.to); if (x.from) n = n.splitText(x.from);
+      const d = document.createElement('del'); n.replaceWith(d); d.append(n); last = d;
+    }
+    const ins = document.createElement('ins'); ins.dataset.r = ''; ins.textContent = to; last.after(ins);
+  }
+}
+
+/* sample: the version "we sent" before the other side's markup. It is this document with its
+   tracked changes set aside, plus four things that differ and are not tracked */
+function wmSent() {
+  const d = document.createElement('div'); d.innerHTML = WM_DOC; d.querySelectorAll('ins').forEach(x => x.remove());
+  const lines = [...d.children].filter(e => !e.matches('h1, .sub')).map(e => e.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const text = lines.slice(lines.findIndex(x => /^1\. /.test(x))).join('\n')
+    .replace('fails to cure the breach within thirty (30) days', 'fails to cure the breach within sixty (60) days')
+    .replace('in confidence and use it', 'in confidence for five (5) years after termination and use it')
+    .replace('submit to the exclusive jurisdiction', 'submit to the non-exclusive jurisdiction');
+  return text + '\n6. Limitation of Liability\n6.1 Neither party’s aggregate liability under this Agreement shall exceed the fees paid or payable in the twelve (12) months preceding the claim.';
+}
+
 function wordMock() {
   const ic = (d, n = 18, sw = 1.5) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const esc = t => String(t).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
@@ -43,6 +71,27 @@ function wordMock() {
     const flush = () => { if (d) out.push(`<del>${esc(d)}</del>`); if (ins) out.push(`<ins>${esc(ins)}</ins>`); d = ins = ''; };
     while (i < n && j < m) { if (A[i] === B[j]) { flush(); out.push(esc(A[i])); i++; j++; } else if (t[i + 1][j] >= t[i][j + 1]) d += A[i++]; else ins += B[j++]; }
     while (i < n) d += A[i++]; while (j < m) ins += B[j++]; flush(); return out.join('');
+  };
+
+  /* redaction as it is chosen: bars laid over the words on the page. The text underneath is
+     untouched, so nothing else that reads the document sees a difference */
+  const redact = list => {
+    page.querySelectorAll('.wm-redact').forEach(x => { const p = x.parentNode; x.replaceWith(...x.childNodes); p.normalize(); });
+    for (const { find, label, anyCase } of [...list].sort((a, b) => b.find.length - a.find.length)) {
+      for (const p of page.querySelectorAll('p, h1, h2')) {
+        for (let guard = 0, from = 0; guard < 60; guard++) {
+          const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), nodes = []; let n; while ((n = w.nextNode())) if (!n.parentElement.closest('del, .wm-redact')) nodes.push(n);
+          const text = nodes.map(x => x.data).join(''), at = anyCase ? text.toLowerCase().indexOf(find.toLowerCase(), from) : wfAt(text, find, from); if (at < 0) break;
+          const end = at + find.length; let pos = 0, first = true; const hit = [];
+          for (const x of nodes) { const a = pos, b = pos + x.length; pos = b; if (b > at && a < end) hit.push({ n: x, from: Math.max(0, at - a), to: Math.min(x.length, end - a) }); }
+          for (const x of hit) {
+            let node = x.n; if (x.to < node.length) node.splitText(x.to); if (x.from) node = node.splitText(x.from);
+            const s = document.createElement('span'); s.className = 'wm-redact'; if (first) s.dataset.l = label; first = false; node.replaceWith(s); s.append(node);
+          }
+          from = at;   /* what is now barred has left the walk, so look again from here */
+        }
+      }
+    }
   };
 
   /* the bridge: what Office.js is to the real add-in */
@@ -73,8 +122,52 @@ function wordMock() {
       if (mode === 'comment') { p.dataset.note = 'Clavia applied the playbook wording here.'; p.classList.add('wm-noted'); }
       p.scrollIntoView({ block: 'center', behavior: 'smooth' }); return id;
     },
-    undo: id => { const d = done[id]; if (!d) return; if (d.added) d.added.forEach(x => x.remove()); else { d.p.innerHTML = d.before; d.p.classList.remove('wm-noted'); } },
-    comment: head => { const e = bodyOf(head) || headEl(head); if (!e) return; e.dataset.note = 'Clavia: check this clause against the playbook.'; e.classList.add('wm-noted'); },
+    undo: id => { const d = done[id]; if (!d) return; if (d.changed) d.changed.forEach(x => { x.p.innerHTML = x.before; }); else if (d.added) d.added.forEach(x => x.remove()); else { d.p.innerHTML = d.before; d.p.classList.remove('wm-noted'); } },
+    canUndoReplace: true,
+    redact,
+    /* redaction made for good: the words leave the page, struck-through earlier wording included */
+    redactApply: list => {
+      redact([]); const id = 'wm' + (++seq); done[id] = { p: page, before: page.innerHTML };
+      redact(list);
+      page.querySelectorAll('.wm-redact').forEach(x => { if (!x.dataset.l) return x.remove(); x.className = 'wm-redacted'; x.textContent = x.dataset.l; delete x.dataset.l; });
+      for (const d of page.querySelectorAll('del')) { const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) for (const { find, label } of list) n.data = n.data.split(find).join(label); }
+      return id;
+    },
+    /* every live mention of each [find, with] pair, as a tracked change */
+    replace: pairs => {
+      const id = 'wm' + (++seq), changed = [];
+      for (const p of page.querySelectorAll('h1, h2, p')) {
+        const before = p.innerHTML;
+        for (const [find, to] of pairs) wmSwap(p, find, to);
+        if (p.innerHTML !== before) changed.push({ p, before });
+      }
+      done[id] = { changed }; return id;
+    },
+    changes: () => [...page.querySelectorAll('p')].filter(p => p.querySelector('ins, del')).map(p => {
+      let hd = p; while (hd && hd.tagName !== 'H2') hd = hd.previousElementSibling;
+      const join = q => [...p.querySelectorAll(q)].map(x => x.textContent.trim()).filter(Boolean).join(' … ');
+      const was = p.cloneNode(true); was.querySelectorAll('ins').forEach(x => x.remove());
+      return { head: hd ? hd.textContent : 'Preamble', ins: join('ins'), del: join('del'), was: was.textContent.replace(/\s+/g, ' ').trim(), now: now(p) };
+    }),
+    edit: (old, next) => {
+      const id = 'wm' + (++seq), p = [...page.querySelectorAll('p')].find(x => now(x) === old.replace(/\s+/g, ' ').trim());
+      if (p) { done[id] = { p, before: p.innerHTML }; p.innerHTML = diff(now(p), next); p.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      return id;
+    },
+    /* words swapped inside one paragraph, leaving the tracked changes already in it */
+    swap: (para, find, to) => {
+      const id = 'wm' + (++seq), p = [...page.querySelectorAll('p')].find(x => now(x) === para);
+      if (!p) return null;
+      done[id] = { changed: [{ p, before: p.innerHTML }] }; wmSwap(p, find, to); p.scrollIntoView({ block: 'center', behavior: 'smooth' }); return id;
+    },
+    insertAfter: (para, text) => {
+      const id = 'wm' + (++seq), p = [...page.querySelectorAll('p')].find(x => now(x) === para);
+      if (!p) return null;
+      const next = h('p', { html: `<ins>${esc(text)}</ins>` }); p.after(next); done[id] = { added: [next] }; next.scrollIntoView({ block: 'center', behavior: 'smooth' }); return id;
+    },
+    repoFiles: () => [{ name: 'Dummy MSA v2 as sent.docx', meta: 'Acme Retail Holdings Ltd. · MSA · sample', text: wmSent }],
+    comment: (head, text) => { const e = bodyOf(head) || headEl(head); if (!e) return; e.dataset.note = text || 'Clavia: check this clause against the playbook.'; e.classList.add('wm-noted'); },
+    commentOn: (para, text) => { const e = [...page.querySelectorAll('p')].find(x => now(x) === para); if (!e) return; e.dataset.note = e.dataset.note ? `${e.dataset.note}  ·  ${text}` : text; e.classList.add('wm-noted'); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); },
   };
 
   const tp = waTabs({ id: 'WORD-MOCK', title: 'Dummy_MSA_Redlined', playbook: null }, bridge);

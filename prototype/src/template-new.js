@@ -796,13 +796,14 @@ function tpnMapAdd(g, quiet) {
 }
 function tpnMapCard(s) {
   const map = s.map, done = map.done, many = map.groups.length > 1;
+  s.onChange?.();   /* a chat may show the choices live elsewhere */
   const all = map.groups.flatMap(g => g.rows), on = all.filter(r => r.on).length;
-  const paint = () => { const old = document.querySelector('.tpn-map'); if (old) old.replaceWith(tpnMapCard(s)); };
+  const paint = () => { const old = s.el?.isConnected ? s.el : document.querySelector('.tpn-map'); if (!old) return; const y = old.scrollTop, next = tpnMapCard(s); old.replaceWith(next); next.scrollTop = y; };
   const cb = (state, click, tip) => h('button', { class: 'tpn-cb', type: 'button', role: 'checkbox', 'aria-checked': state === 'mixed' ? 'mixed' : String(!!state), 'aria-label': tip, disabled: done || null,
     html: state === 'mixed' ? '<i></i>' : TPN_TICK, onclick: click });
   const row = (g, r) => {
-    const ph = h('span', { class: 'tpn-map-ph-t', contenteditable: done ? null : 'plaintext-only', spellcheck: 'false',
-      oninput: (e) => { r.ph = e.target.textContent; },
+    const ph = h('span', { class: 'tpn-map-ph-t', contenteditable: done || s.fixed ? null : 'plaintext-only', spellcheck: 'false',
+      oninput: (e) => { r.ph = e.target.textContent; s.onChange?.(); },
       onkeydown: (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.target.blur(); } },
       onblur: (e) => { if (!r.ph.trim()) { r.ph = r.label; e.target.textContent = r.label; } } }, r.ph);
     return h('div', { class: 'tpn-map-r' + (r.on ? '' : ' is-off') },
@@ -810,8 +811,9 @@ function tpnMapCard(s) {
       h('span', { class: 'tpn-map-v' },
         h('span', { class: 'tpn-map-vt' + (r.blank ? ' is-blank' : ''), title: r.value }, r.value),
         r.others?.length ? h('span', { class: 'tpn-map-more-n', 'data-tip': `Also ${listOf(r.others)}` }, `+${r.others.length}`) : null,
-        r.n > 1 ? h('span', { class: 'tpn-map-n', 'data-tip': `Appears ${r.n} times` }, `${r.n}×`) : null),
-      h('span', { class: 'tpn-map-ph', 'data-tip': done ? null : 'Rename' }, ph));
+        r.n > 1 ? h('span', { class: 'tpn-map-n', 'data-tip': `Appears ${r.n} times` }, `${r.n}×`) : null,
+        r.guess ? h('span', { class: 'tpn-map-n is-miss' }, 'a guess') : null),
+      h('span', { class: 'tpn-map-ph', 'data-tip': done || s.fixed ? null : 'Rename' }, ph));
   };
   const group = (g) => {
     const lim = many ? 5 : 8, rows = g.more || g.rows.length <= lim + 1 ? g.rows : g.rows.slice(0, lim);
@@ -833,24 +835,25 @@ function tpnMapCard(s) {
       rows.length < g.rows.length ? h('button', { class: 'tpn-map-r tpn-map-act', type: 'button', onclick: () => { g.more = true; paint(); } },
         h('span'), h('span', {}, `Show ${g.rows.length - rows.length} more`)) : null,
       addRow || null,
-      done || a ? null : h('button', { class: 'tpn-map-r tpn-map-act', type: 'button', onclick: () => { map.groups.forEach(x => x.adding = null); g.adding = { value: '', ph: '' }; g.more = true; paint(); requestAnimationFrame(() => document.querySelector('.tpn-map .is-new .tpn-map-in')?.focus()); } },
+      done || a || s.fixed ? null : h('button', { class: 'tpn-map-r tpn-map-act', type: 'button', onclick: () => { map.groups.forEach(x => x.adding = null); g.adding = { value: '', ph: '' }; g.more = true; paint(); requestAnimationFrame(() => document.querySelector('.tpn-map .is-new .tpn-map-in')?.focus()); } },
         h('span', { class: 'tpn-map-plus', html: TPN_IC('<path d="M12 5v14M5 12h14"/>', 14, 1.8) }), h('span', {}, 'Add a placeholder')),
     ];
   };
   /* applied, it folds to one line (20 Nov, "taking up ton of space"): what was applied, open it to see the list */
   const kept = all.filter(r => !r.on && !r.extra).length;
   const sum = done && h('button', { class: 'tpn-map-r tpn-map-sum', type: 'button', 'aria-expanded': String(!!map.open), onclick: () => { map.open = !map.open; paint(); } },
-    h('span', { class: 'tpn-map-sum-t' }, h('b', {}, `Applied ${mxPlural(on, 'placeholder')}`), kept ? h('span', {}, ` · ${kept} kept as written`) : null),
+    h('span', { class: 'tpn-map-sum-t' }, h('b', {}, s.sum ? s.sum(on) : `Applied ${mxPlural(on, 'placeholder')}`), kept && !s.sum ? h('span', {}, ` · ${kept} kept as written`) : null),
     h('span', { class: 'tpn-map-chev', html: TPN_IC('<path d="m6 9 6 6 6-6"/>', 15, 1.8) }));
-  if (done && !map.open) return h('div', { class: 'tpn-map is-done is-folded' }, sum);
-  return h('div', { class: 'tpn-map' + (done ? ' is-done' : '') },
+  if (done && !map.open) return (s.el = h('div', { class: 'tpn-map is-done is-folded' }, sum));
+  const ft = done ? null : h('div', { class: 'tpn-map-ft' },
+      h('button', { class: 'btn btn--primary', type: 'button', disabled: (!on && !s.button) || null, onclick: () => (s.go || tpnMapGo)() }, s.button ? s.button(on) : on ? `Apply ${on} Placeholder${on === 1 ? '' : 's'}` : 'Apply'));
+  return (s.el = h('div', { class: 'tpn-map' + (done ? ' is-done' : '') },
     sum || null,
     h('div', { class: 'tpn-map-r tpn-map-hd' },
       cb(on === all.length ? true : on ? 'mixed' : false, () => { const to = on !== all.length; all.forEach(r => r.on = to); paint(); }, 'Select all'),
-      h('span', {}, 'In the document'), h('span', {}, 'Placeholder')),
+      ...(s.head || ['In the document', 'Placeholder']).map(x => h('span', {}, x))),
     ...map.groups.flatMap(group),
-    done ? null : h('div', { class: 'tpn-map-ft' },
-      h('button', { class: 'btn btn--primary', type: 'button', disabled: !on || null, onclick: () => tpnMapGo() }, on ? `Apply ${on} Placeholder${on === 1 ? '' : 's'}` : 'Apply')));
+    ft));
 }
 
 /* ================================================================

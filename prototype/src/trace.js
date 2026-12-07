@@ -103,6 +103,10 @@ const SOURCES = {
   },
 };
 
+/* the add-in's own two: the document that is open, and a playbook read against it */
+SOURCES.agreement = { label: 'the document', verb: 'Read', icon: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>' };
+SOURCES.playbook = { label: 'the playbook', verb: 'Checked', icon: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/>' };
+
 const EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
   + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
   + '<path d="M15 3h6v6"/><path d="M10 14 21 3"/>'
@@ -219,7 +223,7 @@ const DOING = {
   'Searched': 'Searching', 'Read': 'Reading', 'Applied': 'Applying',
   'Built': 'Building', 'Wrote': 'Writing', 'Edited': 'Editing',
   'Drafted in': 'Drafting in', 'Pulled from': 'Pulling from',
-  'Reasoned over': 'Reasoning over',
+  'Reasoned over': 'Reasoning over', 'Checked': 'Checking',
 };
 
 function traceEl(steps, { open = true, onToggle, busy = false } = {}) {

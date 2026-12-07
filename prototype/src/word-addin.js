@@ -73,9 +73,31 @@ function wordAddinBoot() {
     undo: id => { const d = done[id]; inWord && d && d.added && run(async ctx => { d.added.forEach(x => x.delete()); await ctx.sync(); await read(); }); inWord && d && d.before != null && run(async ctx => {
       const p = await para(ctx, d.head); if (!p) return;
       p.insertText(d.before, 'Replace'); await ctx.sync(); await read(); }); },
-    comment: head => inWord && run(async ctx => {
+    replace: pairs => {
+      inWord && run(async ctx => {
+        ctx.document.changeTrackingMode = Word.ChangeTrackingMode.trackAll;
+        for (const [what, to] of pairs) {
+          const hits = ctx.document.body.search(String(what).slice(0, 250), { matchCase: true }); hits.load('items'); await ctx.sync();
+          hits.items.forEach(x => x.insertText(to, 'Replace')); await ctx.sync();
+        }
+        await read();
+      });
+      if (!inWord) pairs.forEach(([what, to]) => blocks.forEach((b, i) => { blocks[i] = { ...b, v: wfSwapText(b.v, what, to) }; }));
+      return 'wa' + (++seq);
+    },
+    /* one paragraph rewritten, found by its present text */
+    edit: (old, next) => {
+      inWord && run(async ctx => {
+        ctx.document.changeTrackingMode = Word.ChangeTrackingMode.trackAll;
+        const ps = ctx.document.body.paragraphs; ps.load('items/text'); await ctx.sync();
+        const p = ps.items.find(x => x.text.trim() === old.trim()); if (p) { p.insertText(next, 'Replace'); await ctx.sync(); await read(); }
+      });
+      if (!inWord) blocks = blocks.map(b => b.v === old ? { ...b, v: next } : b);
+      return 'wa' + (++seq);
+    },
+    comment: (head, text) => inWord && run(async ctx => {
       const r = await find(ctx, head); if (!r) return;
-      r.insertComment('Clavia: check this clause against the playbook.'); await ctx.sync(); }),
+      r.insertComment(text || 'Clavia: check this clause against the playbook.'); await ctx.sync(); }),
   };
 
   /* the request the panes expect: one per document, so the pane remembers its runs */
@@ -116,20 +138,26 @@ function waAnswerText(bridge, r, text) {
 }
 
 function waTabs(r, bridge, opts = {}) {
-  /* plain: inside the app (intake), with the app's own answers and no Toolkit */
+  /* plain: inside the app (intake), with the app's own answers and no Actions */
   if (!opts.plain) bridge.answer = text => waAnswerText(bridge, r, text);
   const body = h('div', { class: 'wa-body' }), tabs = h('div', { class: 'wa-tabs', role: 'tablist' });
   const BOOK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 6c0-.8.6-1.500 1.500-1.500H11v14H4.500C3.600 18.500 3 17.800 3 17z"/><path d="M21 6c0-.8-.6-1.500-1.500-1.500H13v14h6.500c.9 0 1.500-.7 1.500-1.500z"/></svg>';
+  const mark = which => { for (const b of tabs.children) b.setAttribute('aria-selected', String(b.dataset.k === which)); };
   const show = which => {
-    for (const b of tabs.children) b.setAttribute('aria-selected', String(b.dataset.k === which));
+    mark(which); tk && tk.close();
     body.replaceChildren(rqLegalBrain(r, opts.close || (() => {}), which, bridge));
   };
   for (const [k, label] of [['playbooks', 'Playbook'], ['ask', 'Ask Clavia']]) {
     const ic = h('span', { class: 'wa-ti' }); if (k === 'ask' && typeof quillEl === 'function') ic.append(quillEl('static', { cls: 'wa-tq' })); else ic.innerHTML = BOOK;
     tabs.append(h('button', { type: 'button', role: 'tab', 'data-k': k, onclick: () => show(k) }, ic, h('span', {}, label)));
   }
-  const tk = !opts.plain && typeof waToolkit === 'function' ? waToolkit(r, bridge, text => { show('ask'); const q = body.querySelector('textarea'); if (q) { q.value = text; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus(); } }) : null;
-  if (tk) tabs.append(h('button', { type: 'button', class: 'wa-tk', 'aria-label': 'Toolkit', title: 'Toolkit', onclick: () => tk.open(),
-    html: '<span class="wa-ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><path d="M16.800 13.500v6.500M13.500 16.800H20"/></svg></span><span>Toolkit</span>' }));
-  return { body, tabs, show, el: h('div', { class: 'wa-shell' }, body, tabs, tk && tk.el) };
+  const tk = !opts.plain && typeof waToolkit === 'function' ? waToolkit(r, bridge, text => { show('ask'); const q = body.querySelector('textarea'); if (q) { q.value = text; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus(); } }, () => show('playbooks'), go => {
+    /* a flow carries on in the chat: switch to it (once), and hand back the pane as it is now */
+    if (go) { show('ask'); body.firstElementChild.classList.add('wr-in'); }
+    const el = body.firstElementChild; return el && el.lb && tabs.querySelector('[data-k=ask]').getAttribute('aria-selected') === 'true' ? el.lb : null;
+  }) : null;
+  if (tk) tabs.append(h('button', { type: 'button', role: 'tab', 'data-k': 'actions', 'aria-selected': 'false', onclick: () => { tk.open(); mark('actions'); },
+    html: '<span class="wa-ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><path d="M16.800 13.500v6.500M13.500 16.800H20"/></svg></span><span>Actions</span>' }));
+  /* Actions covers the pane above the tabs, so the tabs stay in reach */
+  return { body, tabs, show, el: h('div', { class: 'wa-shell' }, tk ? h('div', { class: 'wa-stage' }, body, tk.el) : body, tabs) };
 }

@@ -1,5 +1,5 @@
 /* ==================================================================
-   Clavia for Word · the Toolkit.
+   Clavia for Word · Actions.
    One sheet over the pane with the everyday jobs a legal AI add-in
    does on an open agreement: review, extract, check and draft. Every
    tool reads the document through the bridge (blocks, goTo, comment,
@@ -18,30 +18,34 @@ const WT_LIB = [
   { name: 'Severability', text: 'If any provision of this Agreement is held unenforceable, it shall be limited to the minimum extent necessary and the remaining provisions continue in full force.' },
 ];
 
-const WT_TOOLS = [
-  { g: 'Review', items: [
-    { id: 'missing', name: 'Missing clauses', d: 'Standard protections this agreement does not contain' },
-    { id: 'risk', name: 'Risk heatmap', d: 'Every section scored for one-sided or open-ended language' },
-    { id: 'keyterms', name: 'Key terms', d: 'Parties, dates, amounts, durations and governing law' },
-    { id: 'obligations', name: 'Obligations & deadlines', d: 'Who must do what, and by when' },
-  ] },
-  { g: 'Check', items: [
-    { id: 'defined', name: 'Defined terms', d: 'Terms defined but never used, or used but never defined' },
-    { id: 'xref', name: 'Cross-references', d: 'References to sections that do not exist' },
-    { id: 'proof', name: 'Proofread', d: 'Repeated words, spacing, shall / will / must, and/or' },
-    { id: 'blanks', name: 'Blanks & placeholders', d: 'Brackets, underscores and TBDs still to fill in' },
-  ] },
-  { g: 'Work with the agent', items: [
-    { id: 'research', ui: 'research', name: 'Research with citations', d: 'Ask a question; every answer cites the clauses it came from' },
-    { id: 'rewrite', ui: 'rewrite', name: 'Rewrite a clause', d: 'Plain English, firmer or balanced, applied as a tracked change' },
-    { id: 'translate', ui: 'translate', name: 'Translate', d: 'A clause in French, German or Spanish, side by side' },
-    { id: 'compare', ui: 'compare', name: 'Compare with another version', d: 'Our standard MSA against this document, clause by clause' },
-    { id: 'table', ui: 'table', name: 'Tabular review', d: 'Key terms of this and other agreements in one grid' },
-  ] },
-  { g: 'Draft', items: [
-    { id: 'library', name: 'Clause library', d: 'Insert a standard clause as a tracked change' },
-  ] },
-];
+/* a fuller prompt: the person's words first, then how to work and what to give back.
+   Rules, not a model */
+function wtEnhance(text) {
+  const said = String(text).trim().replace(/\s+/g, ' ').replace(/^\w/, c => c.toUpperCase()).replace(/([^.!?])$/, '$1.');
+  const out = /redline|amend|rewrite|change|tighten|mark ?up/i.test(said) ? 'suggested changes to the clauses, for me to accept or reject'
+    : /draft|write|letter|e-?mail|memo|notice/i.test(said) ? 'a draft I can edit, with anything unknown left as a [blank]'
+    : /list|every|all|obligation|risk|date|deadline|compare/i.test(said) ? 'a table with the clause number, what it says and what to do about it, most important first'
+    : 'a short answer in plain language, with the clause numbers it rests on';
+  return `${said}\n\nHow to work:\n- Read the whole open document first.\n- Give the clause number for every point.\n- If something is missing or unclear, say so. Do not guess.\n- Do not change the document unless I accept the change.\n\nGive me: ${out}.`;
+}
+
+/* the list the sheet shows: filled by word-umbrella.js */
+const WT_CATS = [];
+const WT_TOOLS = [];
+/* one icon per action, by what it does */
+const WT_ICON = {
+  page: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 9h6M9 13h6"/>',
+  u_pb: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/>',
+  u_doc: '<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M5.5 12.5h2M16.5 9h2M16.5 12.5h2"/>',
+  u_rip: '<circle cx="12" cy="12" r="1.6"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/>',
+  u_os: '<path d="M4 8h13M13.5 4.5 17 8l-3.5 3.5M20 16H7M10.5 12.500 7 16l3.500 3.500"/>',
+  u_tpl: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/>',
+  u_val: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 9v6M6 9h3M6 15h3M12.5 12h5"/>',
+  u_proof: '<path d="M4 6h13M4 11h9M4 16h5M13 16.5l2.5 2.5 5-5.5"/>',
+  u_red: '<path d="M4 6h16M4 18h10"/><rect x="4" y="10" width="16" height="4" rx="1" fill="currentColor"/>',
+  u_tr: '<path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-1 4-3.5 7-7 8.5M5.5 9c1.5 2.5 3.5 4 6 5M12 20.5l4.25-10 4.25 10M13.7 17h5.1"/>',
+  u_out: '<path d="M12 3.5l8.5 4.5-8.5 4.5L3.500 8 12 3.5zM3.5 12.5L12 17l8.5-4.5M3.5 16.500L12 21l8.5-4.5"/>',
+};
 
 /* the document as sections: heading, body, and the whole text */
 function wtDoc(bridge) {
@@ -129,26 +133,153 @@ const WT_RUN = {
   },
 };
 
-function waToolkit(r, bridge, onAsk) {
+function waToolkit(r, bridge, onAsk, playbooks, chat) {
   const sev = { bad: 'High', warn: 'Check', ok: 'Fine', info: '' };
-  const X = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const BACK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
-  const sheet = h('div', { class: 'wt', role: 'dialog', 'aria-label': 'Toolkit' });
+  const sheet = h('div', { class: 'wt', role: 'dialog', 'aria-label': 'Actions' });
   const close = () => sheet.classList.remove('open');
   const top = (title, back) => h('div', { class: 'wt-top' },
     back ? h('button', { type: 'button', class: 'wt-ib', 'aria-label': 'Back', html: BACK, onclick: back }) : h('span', { class: 'wt-ib wt-sp' }),
-    h('b', {}, title), h('button', { type: 'button', class: 'wt-ib', 'aria-label': 'Close', html: X, onclick: close }));
+    h('b', {}, title), h('span', { class: 'wt-ib wt-sp' }));
 
+  let cat = 'all';
   const home = () => {
-    sheet.replaceChildren(top('Toolkit'), h('div', { class: 'wt-body' },
-      h('p', { class: 'wt-lead' }, 'Jobs Clavia runs on this document. Each one reads it fresh and shows you what it found.'),
-      ...WT_TOOLS.map(g => h('section', {}, h('h4', {}, g.g), ...g.items.map(t =>
-        h('button', { type: 'button', class: 'wt-row', onclick: () => open(t) }, h('span', { class: 'wt-nm' }, t.name), h('span', { class: 'wt-ds' }, t.d)))))));
+    const groups = WT_TOOLS.map(g => h('section', {}, WT_TOOLS.length > 1 ? h('h4', {}, g.g) : '', ...g.items.map(t =>
+      /* the same row as the Playbook tab: page icon, name, one line, Run */
+      h('div', { class: 'lb-prow wt-row', 'data-c': t.c || '', onclick: () => open(t) },
+        h('span', { class: 'lb-docsq', html: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WT_ICON[t.id] || WT_ICON.page}</svg>` }),
+        h('span', { class: 'lb-rt' }, h('b', {}, t.name), h('small', { title: t.d }, t.d)),
+        h('button', { type: 'button', class: 'lb-rb', 'aria-label': `Run ${t.name}`, html: '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg> Run' })))));
+    const empty = h('div', { class: 'wt-empty', hidden: true }, 'No action matches.');
+    const find = h('input', { type: 'search', placeholder: 'Search', 'aria-label': 'Find an action', oninput: () => show() });
+    const show = () => {
+      const q = find.value.trim().toLowerCase();
+      groups.forEach(s => { const rows = [...s.querySelectorAll('.wt-row')]; rows.forEach(b => { b.hidden = !b.textContent.toLowerCase().includes(q) || (cat !== 'all' && b.dataset.c !== cat); }); s.hidden = rows.every(b => b.hidden); });
+      empty.hidden = !groups.every(s => s.hidden);
+    };
+    /* the same search and filter row as the Playbook tab */
+    const search = h('label', { class: 'jv-search2' });
+    search.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>';
+    search.append(find);
+    const line = (d, n) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const all = WT_TOOLS.flatMap(g => g.items), list = [['all', 'All actions'], ...WT_CATS];
+    const name = h('span', { class: 'jv-fv' });
+    const fbtn = h('button', { class: 'jv-fbtn', type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false' },
+      h('span', { class: 'jv-ic jv-all', html: line('<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8" fill="currentColor"/><circle cx="4" cy="12" r=".8" fill="currentColor"/><circle cx="4" cy="18" r=".8" fill="currentColor"/>', 14) }),
+      name, h('span', { class: 'jv-fc', html: line('<path d="m7 10 5 5 5-5"/>', 12) }));
+    const fpop = h('div', { class: 'jv-fpop', role: 'listbox', hidden: true });
+    const shut = () => { fpop.hidden = true; fbtn.setAttribute('aria-expanded', 'false'); removeEventListener('click', shut); };
+    const pickCat = v => { cat = v; draw(); show(); };
+    const draw = () => {
+      name.textContent = list.find(x => x[0] === cat)[1];
+      fpop.replaceChildren(...list.map(([v, t]) => h('button', { class: 'jv-fitem' + (v === cat ? ' jv-sel' : ''), type: 'button', role: 'option', 'aria-selected': String(v === cat), onclick: () => pickCat(v) },
+        h('span', { class: 'jv-fl' }, t), h('span', { class: 'jv-fn' }, String(v === 'all' ? all.length : all.filter(x => x.c === v).length)), h('span', { class: 'jv-fck', html: v === cat ? line('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 13) : '' }))),
+        /* the menu's footer */
+        h('div', { class: 'wt-fft' }, h('button', { class: 'wt-fnew', type: 'button', onclick: () => { shut(); create(); } }, h('span', { class: 'jv-ic', html: line('<path d="M12 5v14M5 12h14"/>', 14) }), 'Create action')));
+    };
+    fbtn.onclick = e => { e.stopPropagation(); if (!fpop.hidden) return shut(); fpop.hidden = false; fbtn.setAttribute('aria-expanded', 'true'); addEventListener('click', shut); };
+    draw(); show();
+    sheet.replaceChildren(top('Actions'), h('div', { class: 'wt-body' },
+      h('div', { class: 'jv-tools2 wt-tools' }, search, h('div', { class: 'jv-fmenu' }, fbtn, fpop)), ...groups, empty));
+  };
+
+  /* the app's create dialog: what it is called, what it should do, where it sits */
+  const create = () => {
+    const name = h('input', { class: 'ac-mk-name wt-new-in', type: 'text', placeholder: 'Name your action', 'aria-label': 'Name your action', maxlength: '48' });
+    const what = h('textarea', { class: 'wt-new-in wt-new-ta', rows: '4', placeholder: 'Describe what it should do', 'aria-label': 'What the action should do' });
+    let group = WT_CATS[0]?.[0] || '';
+    const line = (d, n) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    /* typed into freely: matching groups are offered, and anything new is offered as
+       “Create …” above them */
+    const nameOf = v => WT_CATS.find(x => x[0] === v)?.[1] || v;
+    const input = h('input', { class: 'wt-new-in wt-dd', type: 'text', role: 'combobox', 'aria-expanded': 'false', 'aria-label': 'Group', placeholder: 'Choose or type a group', maxlength: '32', autocomplete: 'off' });
+    const gpop = h('div', { class: 'wt-dd-pop', role: 'listbox', hidden: true });
+    let rows = [], typed = false;
+    const gshut = () => { gpop.hidden = true; input.setAttribute('aria-expanded', 'false'); input.value = nameOf(group); input.placeholder = 'Choose or type a group'; typed = false; };
+    const take = v => { group = v; gshut(); };
+    const paint = () => {
+      const q = typed ? input.value.trim() : '', low = q.toLowerCase();
+      const known = [...WT_CATS, ...(WT_CATS.some(x => x[0] === group) ? [] : [[group, group]])];
+      const hits = known.filter(([, t]) => t.toLowerCase().includes(low));
+      rows = [...(q && !known.some(([, t]) => t.toLowerCase() === low) ? [[q, `Create “${q}”`, true]] : []), ...hits];
+      gpop.replaceChildren(...rows.map(([v, t, isNew]) => h('button', { type: 'button', role: 'option', 'aria-selected': String(v === group), class: isNew ? 'wt-dd-new' : '', onmousedown: e => e.preventDefault(), onclick: () => take(v) },
+        h('span', {}, t), h('span', { class: 'jv-ic', html: v === group && !isNew ? line('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 13) : '' }))));
+      gpop.hidden = false; input.setAttribute('aria-expanded', 'true');
+    };
+    /* open, the field empties for typing and keeps the current group as its hint: no selected text */
+    const gopen = () => { if (gpop.hidden) { paint(); input.placeholder = nameOf(group); input.value = ''; } };
+    input.onfocus = input.onclick = gopen;
+    input.oninput = () => { typed = true; paint(); };
+    input.onblur = gshut;
+    input.onkeydown = e => {
+      if (e.key === 'Enter') { e.preventDefault(); if (!gpop.hidden && rows.length) take(typed && input.value.trim() ? rows[0][0] : group); }
+      else if (e.key === 'Escape' && !gpop.hidden) { e.preventDefault(); e.stopPropagation(); gshut(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); gopen(); }
+    };
+    input.value = nameOf(group);
+    const chev = h('span', { class: 'wt-dd-ch', 'aria-hidden': 'true', html: line('<path d="m7 10 5 5 5-5"/>', 14) });
+    const go = h('button', { class: 'btn btn--primary', type: 'button', disabled: true }, 'Create');
+    /* Edit with AI, move for move as in the prompt editor: a quiet button that opens into a
+       pill to write in, “Rewriting” while it works, and a shake for what it cannot do */
+    let before = null, busy = false, draft = '';
+    const ai = h('div', { class: 'pe-ai' });
+    const undo = h('button', { class: 'wt-enh', type: 'button', hidden: true }, 'Undo');
+    const mark = st => typeof quillEl === 'function' ? quillEl(st, { cls: 'pe-ai-mark' }) : h('span', { class: 'pe-ai-mark' });
+    const sync = () => { go.disabled = busy || !(name.value.trim() && what.value.trim()); undo.hidden = before === null || busy; };
+    const rest = () => ai.replaceChildren(h('button', { class: 'pe-aibtn', type: 'button', onclick: e => { e.stopPropagation(); ask(); } }, mark('static'), h('span', {}, 'Edit with AI')));
+    const ask = miss => {
+      const inp = h('input', { type: 'text', value: draft, placeholder: what.value.trim() ? 'What should change?' : 'What should this action do?', 'aria-label': 'Edit with AI' });
+      const send = h('button', { class: 'pe-aisend', type: 'button', 'aria-label': 'Send', disabled: !draft.trim(), html: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>', onclick: e => { e.stopPropagation(); run(inp.value.trim()); } });
+      inp.oninput = () => { draft = inp.value; send.disabled = !draft.trim(); };
+      inp.onkeydown = e => {
+        e.stopPropagation();
+        if (e.key === 'Enter') { e.preventDefault(); run(inp.value.trim()); }
+        if (e.key === 'Escape') { draft = ''; rest(); what.focus(); }
+      };
+      ai.replaceChildren(h('div', { class: 'pe-aipill' + (miss === true ? ' miss' : '') }, mark('static'), inp, send));
+      requestAnimationFrame(() => inp.focus({ preventScroll: true }));
+    };
+    const run = said => {
+      if (!said) return;
+      const old = what.value.trim(), fuller = /improve|enhance|better|detail|structure|expand|clearer/i.test(said);
+      const next = !old ? wtEnhance(said) : fuller ? (old.includes('How to work:') ? old : wtEnhance(old)) : typeof promptAsk === 'function' ? promptAsk(old, said) : old;
+      busy = true; what.readOnly = true; sync();
+      ai.replaceChildren(h('div', { class: 'pe-aipill busy' }, mark('work'), h('span', { class: 'pe-aiw' }, 'Rewriting')));
+      setTimeout(() => {
+        busy = false; what.readOnly = false;
+        if (!next || next === old) { ask(true); return sync(); }
+        before = what.value; what.value = next; what.rows = 9; what.scrollTop = 0; draft = ''; rest(); sync();
+      }, 1100);
+    };
+    name.oninput = sync;
+    /* once the words are edited by hand, there is nothing left to undo */
+    what.oninput = () => { before = null; sync(); };
+    undo.onclick = () => { what.value = before; before = null; what.rows = 4; sync(); what.focus(); };
+    rest(); sync();
+    /* who else gets it: the same line and screens as saving a prompt */
+    const share = { scope: 'me', people: [] };
+    const done = h('button', { class: 'btn btn--primary pk-add pe-done', type: 'button', hidden: true }, 'Done');
+    go.classList.add('pk-add');
+    const shutIt = acDialog('ac-gp wt-new', 'New action', h('div', {}, h('div', { class: 'ac-dlg-b pe-body' }, name, h('div', { class: 'wt-new-box' }, what, h('div', { class: 'wt-new-bar' }, ai, undo)), h('div', { class: 'ac-mk-k' }, 'Group'), h('div', { class: 'wt-dd-w' }, input, chev, gpop)), h('div', { class: 'ac-dlg-b pe-body pe-sh-screen', hidden: true })),
+      shut => h('footer', { class: 'ac-dlg-f pk-acts' }, h('div', { class: 'pe-share' }), h('span', { class: 'pe-foot-note ac-dlg-n' }), h('button', { class: 'btn btn-quiet pk-cancel', type: 'button', onclick: () => shut() }, 'Cancel'), go, done));
+    const dlg = name.closest('.ac-dlg'), head = dlg.querySelector('.ac-dlg-t');
+    /* a full-height bottom sheet inside the add-in's pane. In Word the pane is the whole
+       window already; the mock has a document beside it */
+    const pane = sheet.closest('.wm-pane');
+    dlg.parentElement.classList.add('wt-sheet');
+    if (pane) pane.append(dlg.parentElement);
+    dlg.dataset.noun = 'action'; head.classList.add('pe-title');
+    head.before(h('button', { class: 'pe-back', type: 'button', 'aria-label': 'Back', hidden: true, html: line('<path d="M15 5l-7 7 7 7"/>', 16) }));
+    const sharing = peShare(dlg, share);
+    /* Escape steps back a screen before it closes the dialog */
+    dlg.addEventListener('keydown', e => { if (e.key === 'Escape' && sharing.back()) e.stopPropagation(); });
+    go.onclick = () => { wtAddAction({ name: name.value.trim(), d: what.value.trim(), c: group, share }); shutIt(); cat = 'all'; home(); };
+    setTimeout(() => name.focus(), 40);
   };
 
   const open = t => {
     if (t.id === 'library') return library();
-    if (t.ui) return WT_UI[t.ui](t, { sheet, top, home, bridge, close, onAsk });
+    if (t.ui) return WT_UI[t.ui](t, { sheet, top, home, bridge, close, onAsk, playbooks, chat });
     const res = WT_RUN[t.id](wtDoc(bridge));
     const rows = res.rows.map(x => {
       const head = x.head || x.title;
@@ -199,7 +330,6 @@ const WT_TONE = {
   firm: { n: 'Firmer, for us', f: t => t.replace(/\bshall\b/g, 'must').replace(/\bmay\b/g, 'may, at its option,').replace(/\bnot to be unreasonably withheld\b/g, 'in its sole discretion').replace(/\breasonable\b/g, 'prompt') },
   balanced: { n: 'More balanced', f: t => t.replace(/\bsole discretion\b/g, 'reasonable discretion').replace(/\bat any time\b/g, 'on reasonable notice').replace(/\bimmediately\b/g, 'promptly').replace(/\bexclusive\b/g, 'non-exclusive') },
 };
-const WT_FR = { Confidentiality: { fr: 'Chaque partie conserve de manière confidentielle les Informations confidentielles de l’autre partie et ne les utilise que pour exécuter ou recevoir les Services.', de: 'Jede Partei hält die vertraulichen Informationen der anderen Partei geheim und nutzt sie ausschließlich zur Erbringung oder zum Empfang der Leistungen.', es: 'Cada parte mantendrá la confidencialidad de la Información Confidencial de la otra parte y la usará únicamente para prestar o recibir los Servicios.' }, 'Governing Law': { fr: 'Le présent Contrat est régi par le droit anglais, et les parties se soumettent à la compétence exclusive de ses tribunaux.', de: 'Dieser Vertrag unterliegt englischem Recht; die Parteien unterwerfen sich der ausschließlichen Zuständigkeit seiner Gerichte.', es: 'El presente Contrato se rige por el derecho inglés y las partes se someten a la jurisdicción exclusiva de sus tribunales.' } };
 const WT_STD = { 'Payment': '2.1 Customer shall pay undisputed invoices within thirty (30) days of receipt. 2.2 Late payments bear interest at 1.0% per month or the maximum rate permitted by law, whichever is lower.', 'Term': '3.1 This Agreement continues for two (2) years and renews for successive one-year terms unless either party gives sixty (60) days’ notice. 3.2 Customer may terminate for convenience on sixty (60) days’ written notice.', 'Confidentiality': '4.1 Each party shall hold the other party’s Confidential Information in confidence for five (5) years after termination and use it only to perform or receive the Services.', 'Governing Law': '5.1 This Agreement is governed by the laws of England and Wales, and the parties submit to the non-exclusive jurisdiction of its courts.' };
 
 const WT_UI = {
@@ -229,18 +359,6 @@ const WT_UI = {
     const tones = h('div', { class: 'wt-seg' }, ...Object.entries(WT_TONE).map(([k, v]) => h('button', { type: 'button', 'aria-pressed': String(k === tone), onclick: e => { tone = k; [...tones.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); state.textContent = ''; draw(); } }, v.n)));
     c.sheet.replaceChildren(c.top(t.name, c.home), h('div', { class: 'wt-body' }, h('label', { class: 'wt-lbl' }, 'Clause'), sel, h('label', { class: 'wt-lbl' }, 'Tone'), tones, body));
     draw();
-  },
-  translate(t, c) {
-    const d = wtDoc(c.bridge); let lang = 'fr';
-    const out = h('div', {}), sel = h('select', { class: 'wt-sel', onchange: draw }, ...d.secs.filter(s => s.paras.length).map(s => h('option', {}, s.raw)));
-    const seg = h('div', { class: 'wt-seg' }, ...[['fr', 'French'], ['de', 'German'], ['es', 'Spanish']].map(([k, n]) => h('button', { type: 'button', 'aria-pressed': String(k === lang), onclick: e => { lang = k; [...seg.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); draw(); } }, n)));
-    function draw() {
-      const s = d.secs.find(x => x.raw === sel.value), key = Object.keys(WT_FR).find(k => new RegExp(k, 'i').test(s.head)), tr = key && WT_FR[key][lang];
-      out.replaceChildren(h('label', { class: 'wt-lbl' }, 'Original'), h('p', { class: 'wt-prev' }, wtClip(s.paras[0], 400)), h('label', { class: 'wt-lbl wt-gap' }, 'Translation'),
-        tr ? h('p', { class: 'wt-prev' }, tr) : h('p', { class: 'wt-note' }, 'This demo translates the Confidentiality and Governing Law clauses. The live agent translates any clause and keeps defined terms in step with the original.'),
-        tr ? h('div', { class: 'wt-acts' }, h('button', { type: 'button', class: 'wt-btn', onclick: e => { c.bridge.apply(s.head + ' (' + lang.toUpperCase() + ')', tr, true, 'track'); e.currentTarget.textContent = 'Inserted ✓'; e.currentTarget.disabled = true; } }, 'Insert below as tracked change')) : null);
-    }
-    c.sheet.replaceChildren(c.top(t.name, c.home), h('div', { class: 'wt-body' }, h('label', { class: 'wt-lbl' }, 'Clause'), sel, h('label', { class: 'wt-lbl' }, 'Language'), seg, out)); draw();
   },
   compare(t, c) {
     const d = wtDoc(c.bridge), rows = Object.entries(WT_STD).map(([k, std]) => { const s = d.secs.find(x => new RegExp(k.split(' ')[0], 'i').test(x.head)); const mine = s ? s.paras.join(' ') : ''; const same = mine.replace(/\s+/g, ' ') === std; return { k, s, mine, std, same }; });

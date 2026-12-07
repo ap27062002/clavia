@@ -482,6 +482,8 @@ function pickLocalFiles(folder, onAdd) {
   if (folder) { inp.webkitdirectory = true; inp.directory = true; }
   document.body.append(inp);
   inp.addEventListener('change', () => {
+    /* kept by name, so a draft can read the values out of it (template-source.js) */
+    for (const f of inp.files) (window.ATT_FILES ||= new Map()).set(f.name, f);
     const files = [...inp.files].map(f => ({
       name: f.name,
       meta: f.size > 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB',

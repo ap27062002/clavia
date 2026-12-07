@@ -1,0 +1,16 @@
+1. Services
+1.1 Provider shall perform the services described in one or more statements of work executed by the parties (each, an “SOW”). Each SOW is incorporated into this Agreement. In the event of a conflict, the SOW shall control .
+1.2 Provider shall perform the Services in a commercially reasonable manner, consistent with generally recognised industry standards.
+2. Fees and Payment
+2.1 Customer shall pay the fees set out in each SOW. Provider shall invoice Customer monthly in arrears. Invoices are due within thirty (30) days of receipt .
+2.2 Late payments shall bear interest at 1.5% per month or the maximum rate permitted by law, whichever is lower.
+2.3 Provider may increase fees at any time upon thirty (30) days’ notice.
+3. Term and Termination
+3.1 This Agreement commences on the Effective Date and continues for three (3) years, and thereafter renews automatically for successive one-year terms unless either party gives notice of non-renewal at least thirty (30) days before the end of the then-current term.
+3.3 Either party may terminate this Agreement upon written notice if the other party materially breaches this Agreement and fails to cure the breach within sixty (60) days.
+4. Confidentiality
+4.1 Each party shall hold the other party’s Confidential Information in confidence for five (5) years after termination and use it only to perform or receive the Services.
+5. Governing Law
+5.1 This Agreement is governed by the laws of England and Wales, and the parties submit to the non-exclusive jurisdiction of its courts.
+6. Limitation of Liability
+6.1 Neither party’s aggregate liability under this Agreement shall exceed the fees paid or payable in the twelve (12) months preceding the claim.
