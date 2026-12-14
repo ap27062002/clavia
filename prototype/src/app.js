@@ -1981,11 +1981,13 @@ function setArtifactHash(a) {
 function clearArtifactHash() {
   if (!/^#artifact\//.test(location.hash)) return;
   hashArtifact = null;
-  location.hash = state.view || 'artifacts';
+  /* a skill opened from Settings goes back to the list it came from */
+  location.hash = was?.kind === 'skill' && was.done ? 'settings/skills' : (state.view || 'artifacts');
 }
 function openByHash(hash) {
   /* the in-house editor, on its own */
   if (hash === 'editor' && typeof edOpen === 'function') { if (!ED) edOpen(); return true; }
+  const was = ARTIFACTS[decodeURIComponent(location.hash.slice('#artifact/'.length))];
   /* a connector's own page: the link an admin is sent */
   if (/^connect\/(snowflake|bigquery)$/.test(hash)) {
     if (!state.view || state.view === 'thread') go('home');
@@ -2018,7 +2020,7 @@ function openByHash(hash) {
     hashArtifact = a.id;
     /* a playbook lives in Playbooks, so that is what sits behind it and
        what closing it comes back to */
-    go(a.kind === 'playbook' ? 'playbooks' : a.kind === 'template' ? 'templates' : 'artifacts');
+    go(a.kind === 'playbook' ? 'playbooks' : a.kind === 'template' ? 'templates' : a.kind === 'skill' && a.done ? (MX.settings.open = 'skills', 'settings') : 'artifacts');
     /* the address of an artifact opens the artifact, not the library with
        something docked beside it — a link somebody sends you should land
        on the thing itself */
@@ -4253,6 +4255,8 @@ function answer(prompt, pills) {
      sentence says — see redline.js */
   /* the oldest ask in the job: what do I say to them */
   if (typeof ngIsAsk === 'function') {
+  /* a skill being made in the chat: its questions, or the ask to make one (skill-new.js) */
+  if (typeof sknTurn === 'function' && sknTurn(prompt, pills)) return;
     const g = ngIsAsk(prompt, pills || []);
     if (g) return ngTurn(g);
   }
@@ -4290,6 +4294,8 @@ function answer(prompt, pills) {
   /* a conversation building a request answers as the request */
   const onRq = thread?.id?.startsWith('rq-ses-') ? ARTIFACTS[thread.id.slice(7)] : null;
   if ((onRq || onPb)?.kind === 'request' && typeof requestTurn === 'function') return requestTurn(onRq || onPb, prompt);
+  /* and a skill drafted in the chat is changed and saved from the chat (skills.js) */
+  if (onPb?.kind === 'skill' && typeof skBuildTurn === 'function') return skBuildTurn(onPb, prompt);
   const who = taggedPerson(prompt);
   if (!who) return botTurn(prompt);
   if (peerRunning) return;
@@ -13561,7 +13567,12 @@ register('vault', () => { MX.vault.open = null; setTimeout(() => go('repository'
 register('repository', repositoryView);
 register('review-tables', reviewTablesView);
 register('templates', templatesView);
-register('skills', () => { if (!SHOW_SKILLS) { setTimeout(() => go('home'), 0); return h('div', {}); } return skillsView(); });
+/* Skills has no place in the rail while SHOW_SKILLS is off. Its list is Settings > Skills; a skill itself still opens here,
+   and the way back from one lands on that list */
+register('skills', () => {
+  if (!SHOW_SKILLS && !MX.skills.open) { setTimeout(() => { MX.settings.open = 'skills'; go('settings'); }, 0); return h('div', {}); }
+  return skillsView();
+});
 register('requests', requestsView);
 register('intake', intakeView);
 register('agents', () => agentsView());

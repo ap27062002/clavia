@@ -366,6 +366,16 @@ const WK_FLOWS = [
    can be narrowed to a few by naming them here — that is what this
    list is for — and emptying it again puts the whole menu back.
 ------------------------------------------------------------------ */
+/* making a skill, in the chat (skill-new.js) */
+const SKN_FLOWS = [
+  { n: 'Create a skill from a description',
+    say: 'Create a skill that checks a supplier’s NDA against our playbook and tells the business if they can sign',
+    note: 'Questions first, then a draft to save into Skills' },
+  { n: 'Create a skill, without saying what for',
+    say: 'I want to create a skill',
+    note: 'It asks what the skill is for' },
+];
+
 const FLOWS_SHOWN = [];
 const flowOn = (f) => !FLOWS_SHOWN.length || FLOWS_SHOWN.includes(f.n);
 
@@ -377,6 +387,10 @@ const FLOWS = [
     })) },
 
   { group: 'Templates and drafting', items: TP_FLOWS.filter(flowOn).map(f => ({
+      n: f.n, note: f.note, run: () => flowSay(f),
+    })) },
+
+  { group: 'Skills', items: SKN_FLOWS.filter(flowOn).map(f => ({
       n: f.n, note: f.note, run: () => flowSay(f),
     })) },
 
