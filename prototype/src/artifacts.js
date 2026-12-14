@@ -3236,7 +3236,8 @@ function openArtifact(a, { full = false } = {}) {
     h('span', { class: 'deck-title-name' }, a.name),
     h('span', { class: 'caret', 'aria-hidden': 'true' }));
 
-  const titleEl = h('div', { class: 'deck-title' }, full ? nameBtn : nameEl);
+  /* a kind may title itself: a skill's file is just called SKILL.md, in the header and nowhere else */
+  const titleEl = h('div', { class: 'deck-title' }, made.title ? h('span', { class: 'deck-title-name' }, made.title) : full ? nameBtn : nameEl);
 
   /* Rename hands the header back to the same editable name the panelled
      view uses, so there is one way to type a name and not two. */
@@ -3523,7 +3524,7 @@ function openArtifact(a, { full = false } = {}) {
          sits with the title and takes no box there. Beside a chat the
          panel is too narrow to spend the width: the title would shrink to
          nothing to make room for it. */
-      h('div', { class: 'deck-top-l' }, titleEl),
+      h('div', { class: 'deck-top-l' }, titleEl, ...(made.near || [])),
       h('div', { class: 'deck-top-actions' },
         /* versions live on the name in full screen, and comments and the
            full-screen toggle belong to a panel beside a conversation —
@@ -3534,12 +3535,12 @@ function openArtifact(a, { full = false } = {}) {
            already is: a thing a conversation made and the same
            conversation changes. The button only took you back to
            the thread you were already in. */
-        full ? null : commentLayer(a, shell),
+        full || a.kind === 'skill' ? null : commentLayer(a, shell),   // a skill is a file edited in chat: no comments
         /* a draft carries its own destination at the foot, beside Send —
            where it belongs, since sending and exporting are the same
            decision made two different ways */
-        a.kind === 'mail' || !EXPORT[a.kind] ? null : exportControl(a),
-        a.kind === 'agent' ? null : pubBtn,
+        a.kind === 'mail' || a.kind === 'skill' || !EXPORT[a.kind] ? null : exportControl(a),
+        a.kind === 'agent' || a.kind === 'skill' ? null : pubBtn,
         ...(made.trail || []),   // a kind's primary action, after Publish (templates: Use Template)
         full ? null : chatBtn,
         ic('<path d="M6 6l12 12M18 6L6 18"/>', 'Close', close),
