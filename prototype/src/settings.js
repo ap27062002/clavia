@@ -14,7 +14,7 @@
 MX.settings = { open: null };
 
 const ST_NAV = [
-  { group: 'Workspace', items: [['general', 'General'], ['members', 'Members']] },
+  { group: 'Workspace', items: [['general', 'General'], ['members', 'Members'], ['skills', 'Skills']] },
   { group: 'Intake', items: [['channels', 'Channels'], ['details', 'Request details'], ['rules', 'Routing rules']] },
   { group: 'Horizon', items: [['profile', 'Company profile'], ['delivery', 'Delivery']] },
   { group: 'Connections', items: [['connectors', 'Connectors'], ['plugins', 'Plugins']] },
@@ -70,7 +70,8 @@ function settingsView() {
         return h('button', { class: 'sx-side-i' + (on ? ' is-on' : ''), type: 'button', 'aria-current': on ? 'page' : null,
         onclick: () => stGo(k) }, label,
         k === 'connectors' ? h('span', { class: 'sx-side-n' }, String(ST_CONNECTORS.filter(c => stConn(c.id).st === 'on').length)) : null,
-        k === 'plugins' ? h('span', { class: 'sx-side-n' }, String(DP_CHANNELS.filter(c => dpCoarse(c.id) === 'live').length)) : null); }))));
+        k === 'plugins' ? h('span', { class: 'sx-side-n' }, String(DP_CHANNELS.filter(c => dpCoarse(c.id) === 'live').length)) : null,
+        k === 'skills' ? h('span', { class: 'sx-side-n' }, String(skAll().filter(x => x.status === 'live').length)) : null); }))));
   DP.page = top === 'plugins';
   const body = top === 'apps' ? stAppsPage()
     : top === 'plugins' ? stDeployPage(sub)
@@ -80,6 +81,8 @@ function settingsView() {
     : top === 'details' ? stDetailsPage()
     : top === 'rules' ? stRulesPage()
     : top === 'members' ? stMembersPage()
+    /* the same list as Playbooks and Templates (skills.js) */
+    : top === 'skills' ? skillList({ settings: true })
     : top === 'profile' ? hzProfilePage()
     : top === 'delivery' ? hzDeliveryPage()
     : stGeneralPage();

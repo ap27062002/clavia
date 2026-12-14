@@ -514,3 +514,7 @@
 .sx-dpd .dp-menu { border: 0; border-radius: 12px; padding: 5px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 12px 30px -10px rgba(20, 22, 26, .25); }
 .sx-dpd .dp-menu-rule { height: .5px; background: var(--line); margin: 4px 6px; }
 
+
+.sx-page--skills { max-width: none; margin-inline: 0; }
+.sx-main:has(.sx-page--skills) { padding: 34px 40px 72px; }
+.sx-page--skills .sx-title { font-size: 28px; }

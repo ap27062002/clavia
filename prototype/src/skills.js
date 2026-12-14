@@ -88,11 +88,18 @@ function skGlyphs() {
 function skillsView() {
   const o = MX.skills.open;
   /* Build with AI is a conversation, so its address hands over to the chat */
-  if (o === 'new' || o === 'demo') { MX.skills.open = null; setTimeout(o === 'new' ? skStartChat : skDemo, 0); }
+  /* Build with AI starts on its own page, as New Playbook and New Template do: say what it is for, then the chat asks its questions (skill-new.js) */
+  if (o === 'new') return mxCreatePage({ view: 'skills', back: 'Skills', title: 'Create New Skill',
+    placeholder: 'Describe what the skill should do, or add relevant files', run: sknFromCreate });
+  if (o === 'demo') { MX.skills.open = null; setTimeout(skDemo, 0); }
   const s = o && skFind(o);
   if (o && !s) MX.skills.open = null;
   skSync();
-  return s ? skillPage(s) : skillList();
+  /* the list lives in Settings, so a way back from a skill lands there */
+  if (!s) { MX.settings.open = 'skills'; return settingsView(); }
+  /* every skill opens as the artifact it is in the chat, full screen (skill-new.js) */
+  if (typeof skOpenFile === 'function') { MX.skills.open = null; MX.settings.open = 'skills'; setTimeout(() => skOpenFile(s), 0); return settingsView(); }
+  return skillPage(s);
 }
 
 /* ==================================================================
@@ -101,35 +108,34 @@ function skillsView() {
 const SK_WAYS = [
   { key: 'ai', name: 'Build with AI', desc: 'Describe the work the way you would brief a colleague, and Clavia writes the steps.',
     icon: () => quillEl('static', { cls: 'pb-way-quill' }) },
-  { key: 'library', name: 'Choose from Library', desc: 'Start from a skill Clavia ships with, and make it yours.',
-    icon: () => icon('templates', 'ico') },
+  { key: 'upload', name: 'Upload a Skill', desc: 'Bring in a SKILL.md you already have, then edit it here or in chat.', icon: () => h('span', { html: PB_UPLOAD }) },
   { key: 'manual', name: 'Build Manually', desc: 'A blank skill. Write the steps yourself.', icon: () => PB_WAYS[2].icon() },
 ];
 
-function skillList() {
+function skillList(opts) {
   const all = skAll();
   /* a skill started and never written in is not worth keeping */
   for (const s of [...all]) if (!s.versions.length && !s.name?.trim() && !s.about?.trim() && !s.steps.some(t => t.trim())) all.splice(all.indexOf(s), 1);
   skGlyphs();
   const t = mxTable({
     label: 'Skills', st: MX.skills.list, empty: 'No skills yet.',
-    grid: 'minmax(220px, 2.2fr) minmax(80px, 1fr) minmax(104px, 1fr) minmax(52px, 1fr) minmax(132px, 1fr) minmax(112px, 1fr) 32px',
-    cols: [{ key: 'name', label: 'Name' }, { key: 'output', label: 'Output' }, { key: 'status', label: 'Status' },
-      { key: 'runs', label: 'Runs', num: true }, { key: 'owner', label: 'Owner' },
+    grid: 'minmax(220px, 2.2fr) minmax(104px, 1fr) minmax(132px, 1fr) minmax(112px, 1fr) 32px',
+    cols: [{ key: 'name', label: 'Name' }, { key: 'status', label: 'Status' },
+      { key: 'owner', label: 'Owner' },
       { key: 'updated', label: 'Last updated', desc: true, cls: 'pb-td-when' }],
-    tabs: () => SK_AREAS.filter(a => all.some(s => s.area === a)).map(a => ({ k: a, label: a })),
-    tabOf: (s) => s.area,
+    /* the same toolbar as Playbooks: Status as the view, then Owner */
+    tabs: () => ['live', 'draft', 'archived'].filter(k => all.some(s => s.status === k)).map(k => ({ k, label: PB_STATUS[k].label,
+      mark: () => h('span', { class: 'pb-st mx-fpop-st', 'data-st': k }, h('span', { class: 'pb-st-ic', html: PB_STATUS[k].svg })) })),
+    tabOf: (s) => s.status, allLabel: 'All status', viewCount: false, counts: false, noFunnel: true,
+    drops: ['owner'],
     items: () => all,
     filters: [
-      { key: 'status', label: 'Status', of: (s) => s.status, label_of: (k) => PB_STATUS[k]?.label, order: (k) => PB_ORDER[k] },
-      { key: 'output', label: 'Output', of: (s) => s.output, order: (k) => SK_OUTPUTS.indexOf(k) },
-      { key: 'access', label: 'Who can use it', of: (s) => s.access, label_of: (k) => SK_ACCESS[k]?.label, order: (k) => Object.keys(SK_ACCESS).indexOf(k) },
-      { key: 'owner', label: 'Owner', of: (s) => s.owner },
+      { key: 'owner', label: 'Owner', find: true, of: (s) => s.owner || '', label_of: (v) => v && v === USER.name ? `${v} (You)` : v, order: (v) => v === USER.name ? -1 : 0 },
     ],
     text: (s) => [s.name, s.about, s.owner, s.output, s.area, ...s.steps].join(' '),
     val: (s, k) => k === 'runs' ? s.runs.length : k === 'updated' ? s.updated : k === 'status' ? PB_ORDER[s.status] : (s[k] || '').toLowerCase(),
-    cells: (s) => [[skTile(), h('span', { class: 'pb-row-name' }, s.name || 'Untitled skill')], s.output || '', pbStatus(s.status),
-      String(s.runs.length), mxPerson(s.owner), pbWhen(s.updated)],
+    cells: (s) => [[skTile(), h('span', { class: 'pb-row-name' }, s.name || 'Untitled skill')], pbStatus(s.status),
+      mxPerson(s.owner), pbWhen(s.updated)],
     open: (s) => mxOpen('skills', s.id),
     menu: (s, row) => [
       { label: s.status === 'live' ? 'Run Skill' : 'Try Skill', icon: 'run', run: () => skRun(s) },
@@ -139,11 +145,14 @@ function skillList() {
       { label: 'Delete', icon: 'trash', danger: true, run: () => mxRemove(all, s, row, 'skill', () => { skSync(); t.paint(); }) },
     ],
   });
-  return mxListPage('Skills', mxCta('New Skill', (btn, keyboard) => pbWaysMenu(btn, 'sk-new', SK_WAYS, (k) => {
-    if (k === 'ai') return skStartChat();
-    if (k === 'library') return skLibrary(() => t.paint());
+  const cta = mxCta('New skill', (btn, keyboard) => pbWaysMenu(btn, 'sk-new', SK_WAYS, (k) => {
+    if (k === 'ai') return mxOpen('skills', 'new');
+    if (k === 'upload') return skUpload();
     skOpenNew({ name: '', about: '', area: 'Commercial', output: 'Redline', access: 'me', asks: [], steps: [''], uses: [] });
-  }, { keyboard }), true), t.el);
+  }, { keyboard }), true);
+  /* in Settings it is a page like the others there: the same head, the same width */
+  if (opts && opts.settings) return h('div', { class: 'sx-page sx-page--skills' }, stHead('Skills', null, cta), t.el);
+  return mxListPage('Skills', cta, t.el);
 }
 
 /* a skill of your own: a draft, yours, nothing published yet */
@@ -181,7 +190,7 @@ function skLibrary(after) {
 
 /* Run Skill: New Chat with the skill already in the box */
 function skRun(s) {
-  MX.pills = [{ kind: 'skill', icon: 'skills', label: s.name, hint: s.asks.some(a => a.kind === 'Document') ? 'On what? Attach the document, or name it.' : 'What is it about?' }];
+  MX.pills = [{ kind: 'skill', icon: 'skills', label: s.name, hint: (s.asks || []).some(a => a.kind === 'Document') ? 'On what? Attach the document, or name it.' : 'What is it about?' }];
   go('home');
 }
 
@@ -581,7 +590,6 @@ const SK_RESULTS = {
 ================================================================== */
 const SKB_STARTS = [
   'When a supplier sends their NDA, check it against our playbook and tell the business if they can sign',
-  'Summarise what changed when a customer returns our MSA with their redline',
   'Answer privacy questions from the sales team from our DPA and past answers',
 ];
 const SKB_MATCH = [[/\bnda|confidential/i, 'sk-nda'], [/redline|what changed|marked[- ]?up|returns? our/i, 'sk-redline'], [/\bdpa\b|data processing|gdpr|privacy/i, 'sk-dpa'],
@@ -609,6 +617,9 @@ function skStartChat() {
 /* a turn in the conversation that builds a skill */
 function skBuildTurn(a, prompt) {
   const d = a.d, t = prompt.trim();
+  if (typeof sknRunTurn === 'function' && sknRunTurn(a, t)) return;
+  /* a skill that is in Skills is changed in place: add, change or remove a step, rename (skill-new.js) */
+  if (a.done && a.file && typeof sknEditTurn === 'function') return sknEditTurn(a, t);
   const m = { role: 'bot', steps: [], text: '', thinking: true };
   for (const x of thread.messages) if (x.suggest) { x.suggest = null; x.el?.querySelector('.sugg')?.remove(); }
   if (/^open the skill/i.test(t) && a.done) { mxOpen('skills', a.done); return; }
@@ -694,11 +705,13 @@ function skBuildSave(a, m) {
 }
 function skRefresh(a) {
   const main = document.getElementById('main');
-  if (main?.dataset.artifact === 'open' && document.querySelector('.deck-view[data-kind="skill"]')) openArtifact(a);
+  if (main?.dataset.artifact === 'open' && document.querySelector('.deck-view[data-kind="skill"]')) openArtifact(a, document.getElementById('main')?.dataset.expanded === 'true' ? { full: true } : undefined);
 }
 
 /* how the skill reads beside the chat */
 function skRender(a) {
+  /* a skill drafted in the chat opens as its files (skill-new.js) */
+  if (a.file && typeof sknRender === 'function') return sknRender(a);
   const d = a.d;
   const saveBtn = h('button', { class: 'xp-btn rqa-submit' + (a.done ? ' is-done' : ''), type: 'button', disabled: !a.done && !d.steps.length,
     onclick: () => { if (a.done) { mxOpen('skills', a.done); return; } say('user', 'Save the skill'); paintThread(); skBuildSave(a); } },
