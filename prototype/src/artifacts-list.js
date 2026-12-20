@@ -80,6 +80,13 @@ const ART_TILE = {
   pdf:   artTile('pdf',   '#F6C3C7', '#F0848B', '#DB4C57', '<rect x="17" y="14" width="18" height="13" rx="2.500" fill="#fff" opacity=".93"/><path d="M19.500 23c1.800-5.500 3.600-5.500 4.500 0s2.700 1.800 5.400-.9" fill="none" stroke="#DB4C57" stroke-width="1.800" stroke-linecap="round"/><rect x="17" y="30.500" width="12" height="2.500" rx="1.250" fill="#fff" opacity=".7"/>'),
   mail:  artTile('mail',  '#C2E4EB', '#74C8D9', '#3FA6BC', '<rect x="16.500" y="15" width="19" height="14" rx="2.800" fill="#fff" opacity=".93"/><path d="M17.500 17l8.500 6.500 8.500-6.500" fill="none" stroke="#3FA6BC" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/>'),
 };
+/* Every kind wears its own mark, taken from the approved screens (one set, so
+   nothing is half drawn and half real). They are the artifact's own vectors,
+   saved into assets/brand as art-<kind>.svg. */
+const ART_TILE_BRAND = { doc: 'art-doc', deck: 'art-deck', sheet: 'art-sheet', app: 'art-app', image: 'art-image', pdf: 'art-pdf', mail: 'art-mail' };
+const artTileMark = (k) => ART_TILE_BRAND[k]
+  ? `<img class="art-new-br" src="assets/brand/${ART_TILE_BRAND[k]}.svg" alt="" aria-hidden="true">`
+  : ART_TILE[k];
 
 /* picking one asks the chat for it: a pill, "Create document", in the message box of a new chat */
 const artMake = (t) => mxAsk([{ kind: 'create', label: 'Create ' + t.label.toLowerCase(), hint: t.ask, mark: t.mark }]);
@@ -154,7 +161,8 @@ function artifactsListView() {
         artCover(x),
         ART.pinned.has(x.key) ? h('span', { class: 'art-pin art-pin--card', 'aria-label': 'Pinned', title: 'Pinned', html: ART_PIN_IC }) : null,
         h('span', { class: 'pb-card-m' },
-          h('span', { class: 'pb-card-n' }, x.name)),
+          h('span', { class: 'pb-card-n' }, x.name),
+          h('span', { class: 'art-ty' }, h('span', { class: 'art-ty-ic', html: kindMark(x.a.kind) }), artKind(x.a))),
         h('span', { class: 'art-by' }, faceEl(x.by, 'pb-av'), h('span', { class: 'pb-owner-n' }, x.by), h('span', { class: 'jv-grow' }), h('span', { class: 'art-when' }, artWhen(x))),
         more);
       return card;
@@ -162,10 +170,11 @@ function artifactsListView() {
   });
   const cta = mxCta('New artifact', (btn) => menu(btn, ART_NEW.map(k => ({ label: k.label, html: k.mark, run: () => artMake(k) }))), true);
   const page = mxListPage('Artifacts', cta, t.el);
+  page.classList.add('art-l1');   /* the L1 page's own styles hang off this, and nothing else uses it */
   /* "Make something new": a card for each kind, on the same cover the artifacts have; under the filters, above the artifacts */
   page.querySelector('.pb-bar-list')?.after(h('section', { class: 'art-new', 'aria-label': 'Make something new' },
     h('h2', { class: 'art-new-h' }, 'Make something new'),
     h('div', { class: 'art-new-row' }, ...ART_NEW.map(k => h('button', { class: 'art-new-t', type: 'button', onclick: () => artMake(k) },
-      h('span', { class: 'art-new-c', html: ART_TILE[k.k] || k.mark }, k.k === 'app' ? h('span', { class: 'art-new-badge' }, 'New') : null), h('span', { class: 'art-new-n' }, k.label))))));
+      h('span', { class: 'art-new-c', html: artTileMark(k.k) || k.mark }), h('span', { class: 'art-new-n' }, k.label))))));
   return page;
 }

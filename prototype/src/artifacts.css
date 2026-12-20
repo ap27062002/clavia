@@ -2456,3 +2456,57 @@ span.fl-f:hover, span.fl-f.hl { background: #EEF2F8; }
 .icon-btn[data-spin="true"] svg { animation: art-spin .9s linear infinite; }
 @keyframes art-spin { to { transform: rotate(360deg); } }
 
+/* ── Artifacts L1 only ───────────────────────────────────────────────
+   Everything here hangs off .art-l1, the class artifactsListView puts on
+   this page and nothing else. The card and tile shells are shared with
+   Playbooks and Templates, so a bare .pb- rule would move those pages too.
+
+   Two things the approved screens changed, and nothing else: the tiles of
+   "Make something new" wear the real product mark where the kind is a real
+   product file, and a card says what kind of thing it is under its name.
+   ──────────────────────────────────────────────────────────────────── */
+
+/* the product mark sits where the drawn one did, at the same size and lift */
+.art-l1 .art-new-c .art-new-br {
+  position: relative; z-index: 2; width: 34px; height: 34px; object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(20, 22, 26, .14));
+}
+
+/* what the card is, under its name: the same mark the row carries, then the word */
+.art-l1 .pb-card-it .art-ty {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+  font-size: 12.5px; line-height: 16px; color: var(--text-soft);
+}
+.art-l1 .pb-card-it .art-ty-ic {
+  display: inline-grid; place-items: center; width: 14px; height: 14px; flex: none;
+}
+.art-l1 .pb-card-it .art-ty-ic svg,
+.art-l1 .pb-card-it .art-ty-ic img { width: 14px; height: 14px; }
+/* the name and the kind are one block; the person and the time stay their own */
+.art-l1 .pb-card-it .pb-card-m { gap: 5px; }
+
+/* The ground, taken from the approved screens. What was here had drifted warm
+   (#f6f5f3 on the tiles, #f6f4f0 on the covers): a sandy tint, which the design
+   system does not allow. The screens are cool grey, so these are their values. */
+.art-l1 .art-new-t .art-new-c {
+  background: linear-gradient(160deg, #FAFAFB 0%, #F1F2F4 100%);
+  --ground: #F4F5F7;          /* the veil that fades the dots behind the mark follows the ground */
+}
+.art-l1 .art-cover {
+  background: radial-gradient(120% 90% at 50% 0%, #F6F6F6 0%, #E9E9E9 100%);
+}
+
+/* Behind the mark the screens do not wash a veil over the dots: they cut the
+   dot field away in a clean circle, so the ground is plain where the mark sits
+   and the dots start again outside it. The soft elliptical fade that was here
+   is what made it look wrong, so it goes. */
+.art-l1 .art-new-t .art-new-c::before {
+  background: radial-gradient(circle, #8C9099 1px, transparent 1.35px) center / 8px 8px;
+  opacity: .12;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 27px, #000 56px);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 27px, #000 56px);
+  -webkit-mask-size: auto; mask-size: auto;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.art-l1 .art-new-t .art-new-c::after { content: none; }
