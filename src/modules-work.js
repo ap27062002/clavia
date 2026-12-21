@@ -70,7 +70,8 @@ function buildRequest(text, files, step) {
     : /\?|can we|are we|is it|do we|allowed|enforceable/i.test(text) && !files.length ? 'Legal question' : 'New contract';
   const kind = (PB_KINDS.find(k => k.re.test(all)) || {}).id;
   const pb = kind && pbList().find(p => p.id === kind);
-  const tpl = MX_SEED.templates.find(t => t.id === (MX_TPL_KINDS.find(([re]) => re.test(all)) || [])[1]);
+  /* never an archived template (19 Nov) */
+  const tpl = [mxTemplate((MX_TPL_KINDS.find(([re]) => re.test(all)) || [])[1])].find(t => t && t.status !== 'archived');
   const title = (text ? draftName(text) : files[0]?.replace(/\.[a-z0-9]+$/i, '')) || 'Untitled request';
   const n = Math.max(...mxData().requests.map(r => +r.id.split('-')[1] || 0)) + 1;
   step('Reading the request');
@@ -368,7 +369,7 @@ function mxIntake() {
       r.activity = [{ who: r.submitter, what: 'submitted the request', when: r.created }];
       if (r.attorney) r.activity.push(r.attorney === 'Roger Bennett' ? { who: 'Roger Bennett', what: 'took this on', when: at(2) }
         : { who: 'Roger Bennett', what: `assigned this to ${r.attorney}`, when: at(2) });
-      if (r.status === 'progress' || r.status === 'waiting') r.activity.push({ who: r.attorney || 'Roger Bennett', what: 'moved this to In Progress', when: at(5) });
+      if (r.status === 'progress' || r.status === 'waiting') r.activity.push({ who: r.attorney || 'Roger Bennett', what: 'moved this to In progress', when: at(5) });
       const ASKBACK = {
         Advice: 'Which customers’ logos would go on the site? I will check what each of their agreements allows.',
         Privacy: `Could you send ${r.counterparty || 'their'}’s marked-up DPA as a Word file? The PDF has lost the tracked changes.`,
@@ -517,6 +518,50 @@ function mxPersonPicker(anchor, pool, pick) {
   q.focus();
 }
 
+/* Mention someone, as the app draws it: a head and one line under it, then each person with their face, name and address.
+   What is typed after the @ is the search, so there is no box of its own. */
+function mxMentionMenu(box, getPeople, pick, typed, getOutside, pickOutside) {
+  document.querySelector('.mx-ap')?.remove();
+  const list = h('div', { class: 'mx-ap-list', role: 'listbox' });
+  const pop = h('div', { class: 'mx-ap mx-mn', role: 'dialog', 'aria-label': 'Mention someone' },
+    h('div', { class: 'mx-mn-h' }, h('b', {}, 'Mention someone'), h('span', {}, 'They are named in the note. Nobody is notified yet.')), list);
+  let rows = [], at = 0;
+  const query = () => { if (!typed) return ''; const m = /@([^@\n]*)$/.exec(box.value.slice(0, box.selectionStart)); return m ? m[1].trim().toLowerCase() : null; };
+  const paint = () => {
+    const t = query(); if (t === null) return close();
+    const ps = getPeople().filter(p => !t || (p.name + ' ' + (mxEmail(p.name) || '')).toLowerCase().includes(t));
+    rows = ps.map(p => h('button', { class: 'mx-ap-row', type: 'button', role: 'option', onmousedown: (e) => e.preventDefault(), onclick: () => { close(); pick(p); } },
+      mxFace(p.name, 'pb-av mx-ap-av'), h('span', { class: 'mx-ap-t' }, h('span', { class: 'mx-ap-n' }, p.name), h('span', { class: 'mx-ap-r' }, mxEmail(p.name) || p.title || p.role || ''))));
+    rows.forEach((row, i) => { row.onmousemove = () => { at = i; mark(); }; });
+    /* people who are not on Clavia can be written to, not tagged: they sit apart, and choosing one says so */
+    const outs = (getOutside ? getOutside() : []).filter(p => !t || (p.name + ' ' + (mxEmail(p.name) || '')).toLowerCase().includes(t));
+    const outRows = outs.map(p => h('button', { class: 'mx-ap-row is-out', type: 'button', role: 'option', onmousedown: (e) => e.preventDefault(), onclick: () => { close(); pickOutside(p); } },
+      mxFace(p.name, 'pb-av mx-ap-av'), h('span', { class: 'mx-ap-t' }, h('span', { class: 'mx-ap-n' }, p.name), h('span', { class: 'mx-ap-r' }, `Not on Clavia · ${mxEmail(p.name) || p.role || ''}`))));
+    rows.push(...outRows); outRows.forEach((row, k) => { const i = rows.length - outRows.length + k; row.onmousemove = () => { at = i; mark(); }; });
+    list.replaceChildren(...(ps.length ? rows.slice(0, ps.length) : []), ...(outRows.length ? [h('div', { class: 'mx-mn-g' }, 'Not on Clavia')] : []), ...outRows,
+      ...(!rows.length ? [h('div', { class: 'mx-ap-none' }, 'Nobody to name here.')] : []));
+    at = Math.min(at, Math.max(rows.length - 1, 0)); mark();
+  };
+  const mark = () => rows.forEach((row, i) => row.classList.toggle('is-at', i === at));
+  const onInput = () => paint();
+  const onKey = (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); at = Math.min(at + 1, rows.length - 1); mark(); rows[at]?.scrollIntoView({ block: 'nearest' }); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); at = Math.max(at - 1, 0); mark(); rows[at]?.scrollIntoView({ block: 'nearest' }); }
+    else if (e.key === 'Enter' && rows.length) { e.preventDefault(); e.stopPropagation(); rows[at]?.click(); }
+    else if (e.key === 'Escape') { e.stopPropagation(); close(); }
+  };
+  const close = () => { pop.remove(); box.removeEventListener('input', onInput); box.removeEventListener('keydown', onKey, true); removeEventListener('mousedown', out, true); };
+  const out = (e) => { if (!pop.contains(e.target) && e.target !== box) close(); };
+  paint();
+  document.body.append(pop);
+  const a = (box.closest('.rqx-c-row') || box).getBoundingClientRect();
+  pop.style.width = Math.min(340, Math.max(300, a.width * .6)) + 'px';
+  const below = innerHeight - a.bottom > pop.offsetHeight + 16;
+  pop.style.top = (below ? a.bottom + 6 : Math.max(12, a.top - pop.offsetHeight - 6)) + 'px';
+  pop.style.left = Math.max(12, Math.min(a.left + 16, innerWidth - pop.offsetWidth - 12)) + 'px';
+  box.addEventListener('input', onInput); box.addEventListener('keydown', onKey, true); addEventListener('mousedown', out, true);
+}
+
 function mxAssignPicker(anchor, r, set) {
   document.querySelector('.mx-ap')?.remove();
   const q = h('input', { class: 'mx-ap-q', type: 'text', placeholder: 'Assign to…', 'aria-label': 'Search the legal team', autocomplete: 'off' });
@@ -652,17 +697,27 @@ function submitRequest(text, files, step) {
 }
 
 /* ── the form: the four questions legal asks before anything else ── */
-function requestForm() {
-  const f = { title: '', how: 'template', templates: [], files: [], counterparty: '', address: '' };
-  const tpls = mxData().templates.filter(t => t.status === 'live');
-  const dim = h('div', { class: 'pb-dim mx-rqf-dim', onclick: (e) => { if (e.target === dim) close(); } });
-  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } };
-  const close = () => { removeEventListener('keydown', onKey, true); dim.classList.add('is-closing'); setTimeout(() => dim.remove(), 150); };
+function requestForm(pre) {
+  /* pre: a request started from somewhere else (a Salesforce opportunity): its title and counterparty, and what the request carries with it */
+  const f = { title: pre?.modal ? '' : pre?.title || '', how: 'template', templates: [], files: [], counterparty: pre?.counterparty || '', address: '' };
+  const tpls = mxData().templates.filter(mxTplOffered);   // published only: not drafts, not in approval, not archived
+  const dim = h('div', { class: 'pb-dim mx-rqf-dim', onclick: (e) => { if (e.target === dim) cancel(); } });
+  const opener = document.activeElement;
+  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); cancel(); return; }
+    if (e.key === 'Tab' && dim.isConnected && !document.querySelector('.mx-tpk')) {
+      const ok = [...dim.querySelectorAll('button, input:not([hidden]), select, textarea, [tabindex="0"]')].filter(x => !x.disabled && x.offsetParent !== null);
+      if (!ok.length) return;
+      const first = ok[0], last = ok[ok.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !dim.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !dim.contains(document.activeElement))) { e.preventDefault(); first.focus(); } } };
+  const close = () => { removeEventListener('keydown', onKey, true); try { if (opener && opener !== document.body && opener.isConnected) opener.focus(); } catch (e) { /* none */ } dim.classList.add('is-closing'); setTimeout(() => dim.remove(), 150); };
+  /* opened over a Salesforce opportunity (sales.js): leaving it without submitting hands the page back; submitting opens the request there */
+  const cancel = () => { close(); if (pre?.modal) try { parent.eval('SFX.closeModal()'); } catch (e) { /* on its own */ } };
 
   const field = (label, control) => h('label', { class: 'mx-rqf-f' }, h('span', { class: 'mx-rqf-l' }, label), control);
   const input = (key, placeholder) => h('input', { class: 'mx-rqf-in', type: 'text', placeholder, value: f[key],
     oninput: (e) => { f[key] = e.target.value; sync(); } });
-  const titleIn = input('title', 'e.g. Fleetwise Mobility — Enterprise MNDA');
+  const titleIn = input('title', pre?.modal ? `e.g. NDA for ${pre.counterparty || 'Brightwell Energy'}` : 'e.g. Fleetwise Mobility — Enterprise MNDA');
 
   /* the paper it starts from: one of ours, or theirs. A small two-way switch
      beside the label; under it, either our templates as a list you can open,
@@ -779,38 +834,87 @@ function requestForm() {
   for (const ev of ['dragenter', 'dragover']) stack.addEventListener(ev, (e) => { e.preventDefault(); adds.classList.add('is-over'); });
   stack.addEventListener('dragleave', () => adds.classList.remove('is-over'));
   stack.addEventListener('drop', (e) => { e.preventDefault(); adds.classList.remove('is-over'); take([...e.dataTransfer.files]); });
-  paintTpl(); paintFile();
-  const paper = h('div', { class: 'mx-rqf-f' }, h('span', { class: 'mx-rqf-l' }, 'Documents'), stack);
+  const paper = h('div', { class: 'mx-rqf-f' }, h('span', { class: 'mx-rqf-l' }, 'Documents', h('span', { class: 'mx-rqf-hint' }, 'Required')), stack);
 
-  const submit = h('button', { class: 'pb-btn pb-btn--primary', type: 'button', disabled: true, onclick: () => {
+  /* what is asked about the agreement depends on the paper chosen: an NDA asks why and for how long, an MSA asks what it is worth
+     and how it is paid. Our entity, governing law and the date it is needed by are asked for both. */
+  const kindOf = (t) => /nda|non-?disclosure/i.test(t.id + ' ' + t.name) ? 'nda' : /msa|master (services|subscription)/i.test(t.id + ' ' + t.name) ? 'msa' : null;
+  const sel = (opts) => ['', ...opts];
+  const TERMS = [
+    { k: 'entity', l: 'Our entity', kinds: ['nda', 'msa'], pick: ['Lumen Analytics Ltd', 'Lumen Analytics Inc.', 'Lumen Analytics GmbH'] },
+    { k: 'law', l: 'Governing law', kinds: ['nda', 'msa'], pick: ['England and Wales', 'Ireland', 'Germany', 'New York', 'Delaware', 'Scots law', 'Singapore'] },
+    { k: 'needed', l: 'Needed by', kinds: ['nda', 'msa'], date: true },
+    { k: 'purpose', l: 'Purpose of disclosure', kinds: ['nda'], ph: 'e.g. Evaluating a supply partnership' },
+    { k: 'term', l: 'Confidentiality term', kinds: ['nda'], ph: 'Months, e.g. 24', num: true },
+    { k: 'value', l: 'Contract value', kinds: ['msa'], ph: 'e.g. £240,000' },
+    { k: 'pay', l: 'Payment terms', kinds: ['msa'], pick: ['30 days', '45 days', '60 days', '90 days'] },
+    { k: 'renew', l: 'Renewal', kinds: ['msa'], pick: ['Auto-renews', 'Fixed term'] },
+    { k: 'notice', l: 'Notice period', kinds: ['msa'], ph: 'Days, e.g. 90', num: true },
+  ];
+  f.terms = {};
+  const moreEl = h('div', { class: 'mx-rqf-terms' });
+  const termsShown = () => { const kinds = new Set(f.templates.map(id => tpls.find(t => t.id === id)).filter(Boolean).map(kindOf).filter(Boolean)); return TERMS.filter(t => t.kinds.some(k => kinds.has(k))); };
+  const paintMore = () => {
+    const list = termsShown();
+    moreEl.hidden = !list.length;
+    if (!list.length) return moreEl.replaceChildren();
+    moreEl.replaceChildren(h('div', { class: 'mx-rqf-th' }, 'About the agreement', h('span', { class: 'mx-rqf-hint' }, 'Optional')),
+      ...list.map(t => {
+        const say = () => {};   /* no word about the approved list here: Clavia's approval rules handle it, and the status band says it once it matters */
+        const c = t.pick ? h('select', { class: 'mx-rqf-in mx-rqf-sel', onchange: (e) => { f.terms[t.k] = e.target.value; say(e.target.value); } }, ...sel(t.pick).map(o => h('option', { value: o }, o || 'Select…')))
+          : h('input', { class: 'mx-rqf-in', type: t.date ? 'date' : 'text', placeholder: t.ph || '', inputmode: t.num ? 'numeric' : null, oninput: (e) => { f.terms[t.k] = e.target.value; } });
+        c.value = f.terms[t.k] || '';
+        return field(t.l, c);
+      }));
+  };
+  { const _pt = paintTpl; paintTpl = () => { _pt(); paintMore(); }; }
+  paintTpl(); paintFile();
+
+  const submit = h('button', { class: 'pb-btn pb-btn--primary', type: 'button', 'aria-disabled': 'true', 'aria-describedby': 'mx-rqf-why', onclick: () => {
+    if (submit.getAttribute('aria-disabled') === 'true') return;
     const chosen = f.templates.map(id => tpls.find(t => t.id === id)).filter(Boolean);
     const tpl = chosen[0] || null;
     const type = !chosen.length ? 'Contract review' : chosen.every(t => /nda|non-?disclosure/i.test(t.id + ' ' + t.name)) && !f.files.length ? 'NDA' : 'Drafting';
     const due = new Date(); due.setDate(due.getDate() + 5); due.setHours(17, 0, 0, 0);
     const r = { id: mxNextRq(), title: f.title.trim(), type, counterparty: f.counterparty.trim() || null, address: f.address.trim() || null,
       deal: null, team: null, submitter: USER.name, urgent: false, due: due.toISOString(), attorney: null, status: 'new',
-      template: tpl?.id || null, templates: chosen.map(t => t.id), files: f.files.map(x => x.name), detail: '', updated: mxNow(), created: mxNow(), triaged: false };
+      template: tpl?.id || null, templates: chosen.map(t => t.id),
+      /* everything filled in on the form, as asked, for the request's Details */
+      form: [{ k: 'Request title', v: f.title.trim() }, { k: 'Documents', v: [...chosen.map(t => t.name), ...f.files.map(x => x.name)].join(', ') },
+        { k: 'Counterparty name', v: f.counterparty.trim() }, { k: 'Counterparty address', v: f.address.trim() },
+        ...termsShown().filter(t => f.terms[t.k]).map(t => ({ k: t.l, v: t.date ? new Date(f.terms[t.k] + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : t.k === 'term' ? f.terms[t.k] + ' months' : t.k === 'notice' ? f.terms[t.k] + ' days' : f.terms[t.k] }))].filter(x => x.v),
+      termVals: Object.fromEntries(termsShown().filter(t => f.terms[t.k]).map(t => [t.k, t.date ? new Date(f.terms[t.k] + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : t.k === 'term' ? f.terms[t.k] + ' months' : t.k === 'notice' ? f.terms[t.k] + ' days' : f.terms[t.k]])),
+      terms: termsShown().filter(t => f.terms[t.k]).map(t => ({ k: t.l, v: t.date ? new Date(f.terms[t.k] + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : t.k === 'term' ? f.terms[t.k] + ' months' : t.k === 'notice' ? f.terms[t.k] + ' days' : f.terms[t.k] })), law: f.terms.law || undefined, files: f.files.map(x => x.name), detail: '', updated: mxNow(), created: mxNow(), triaged: false, ...(pre?.extra || {}) };
     mxIntake().unshift(r); save();
     if (INTAKE_FX.rules) mxApplyRules(r);
     close();
     if (f.files.length) mxTakeFiles(r, f.files);
     mxOpen('intake', r.id);
+    if (pre?.modal && typeof mxSeedSalesActivity === 'function') mxSeedSalesActivity(r);
+    if (pre?.modal) try { parent.eval('SFX.opened()'); } catch (e) { /* on its own */ }
     pbToast(`${r.id} is submitted`);
-  } }, 'Submit Request');
-  const sync = () => { submit.disabled = !f.title.trim() || !(f.templates.length || f.files.length); };
+  } }, 'Submit request');
+  const why = h('span', { class: 'mx-rqf-why', id: 'mx-rqf-why' });
+  const sync = () => {
+    const noTitle = !f.title.trim(), noDoc = !(f.templates.length || f.files.length);
+    submit.setAttribute('aria-disabled', String(noTitle || noDoc));
+    why.textContent = noTitle ? 'Add a request title to submit' : noDoc ? 'Add a template or upload their paper to submit' : '';
+  };
+  sync();
 
   const body = h('div', { class: 'mx-rqf-body' },
-    field('Request Title', titleIn),
-    paper,
-    field('Counterparty Name', input('counterparty', 'e.g. Northwind EV Infrastructure')),
-    h('label', { class: 'mx-rqf-f' }, h('span', { class: 'mx-rqf-l' }, 'Counterparty Address', h('span', { class: 'mx-rqf-hint' }, 'Optional')), input('address', 'e.g. 14 Calder Street, Leeds LS1 4AB')));
-  dim.append(h('div', { class: 'pb-dlg mx-rqf', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Submit New Request' },
+    field('Request title', titleIn),
+    paper, moreEl,
+    field('Counterparty name', input('counterparty', 'e.g. Northwind EV Infrastructure')),
+    h('label', { class: 'mx-rqf-f' }, h('span', { class: 'mx-rqf-l' }, 'Counterparty address', h('span', { class: 'mx-rqf-hint' }, 'Optional')), input('address', 'e.g. 14 Calder Street, Leeds LS1 4AB')));
+  const dlg = h('div', { class: 'pb-dlg mx-rqf', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'New request' },
     h('header', { class: 'mx-rqf-head' },
-      h('h2', { class: 'pb-dlg-t' }, 'Submit New Request'),
-      h('button', { class: 'pbv-icon mx-rqf-x', type: 'button', 'aria-label': 'Close', onclick: close, html: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>' })),
+      h('h2', { class: 'pb-dlg-t' }, 'New request'),
+      h('button', { class: 'pbv-icon mx-rqf-x', type: 'button', 'aria-label': 'Close', onclick: cancel, html: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>' })),
     body,
     h('footer', { class: 'mx-rqf-foot' },
-      h('button', { class: 'pb-btn', type: 'button', onclick: close }, 'Cancel'), submit)));
+      h('button', { class: 'pb-btn', type: 'button', onclick: cancel }, 'Cancel'), why, submit));
+  dim.append(dlg);
   document.body.append(dim);
   addEventListener('keydown', onKey, true);
   requestAnimationFrame(() => titleIn.focus());
@@ -1025,6 +1129,33 @@ function mxWComments(r) {
   r.wcomments = { v: 2, items: src.map(([doc, v, clause, quote, by, to, text, d, status, thread, draft, assignee], i) => ({ id: `wc${i + 1}`, doc, v, clause, quote, by, to, text, when: ago(d), status,
     thread: thread.map(([who, t, dd, sys]) => ({ who, text: t, when: ago(dd), ...(sys ? { sys: true } : {}) })), draft, ...(assignee ? { assignee } : {}) })) };
   save(); return r.wcomments.items;
+}
+/* our standard on a template: what a term says when nobody has said otherwise (its sample), for the terms that are ours and not the deal's */
+const MX_STD_KEYS = new Set(['initial_term', 'renewal_term', 'non_renewal_notice', 'currency', 'billing_frequency', 'late_interest', 'uplift_cap', 'uptime', 'credit_cap', 'support_plan',
+  'breach_notice', 'hosting_region', 'data_return_days', 'warranty_days', 'cap_months', 'super_cap', 'cyber_insurance', 'gl_insurance', 'audit_frequency', 'venue', 'provider_notice', 'provider_signatory']);
+const mxStdVals = (tpl) => Object.fromEntries((tpl?.fields || []).filter(f => MX_STD_KEYS.has(f.key) && f.hint).map(f => [f.key, f.hint]));
+/* a document that came back from the other side goes out again only when it has been approved in Clavia, by whoever is set to approve it */
+function mxBackWhy(r) {
+  const cp = r.counterparty; if (!cp) return '';
+  const back = mxDocuments(r).filter(d => { const v = d.versions[d.versions.length - 1]; return v && v.by === cp && !v.approved; });
+  if (!back.length) return '';
+  const rule = (typeof mxApprovalRules === 'function' ? mxApprovalRules(r)[0] : null) || {}, who = rule.who || rule.team || 'a lawyer';
+  return `${cp.split(' ')[0]}’s ${back.length > 1 ? 'documents are' : 'document is'} back, and ${who} has to approve ${back.length > 1 ? 'them' : 'it'} in Clavia before it goes out`;
+}
+/* the comments on a request's documents that name the requester. A request that has none gets one (sample), so there is something to read and answer */
+function mxRepComments(r) {
+  const first = (r.submitter || '').split(' ')[0];
+  const items = mxWComments(r);
+  items.forEach(c => { if (c.id === 'wc-rep') c.text = c.text.replace(/^@\w+\s+can/, 'Can'); });   /* the tag is the comment's own, not words in it */
+  const has = () => items.filter(c => c.to === r.submitter || (first && new RegExp('@' + first, 'i').test(c.text || '')));
+  if (!has().length && !r.repCommentSeeded) {
+    const d = mxDocuments(r)[0];
+    if (d) { const v = d.versions.length, lawyer = r.attorney || 'Matt Rivera';
+      items.push({ id: 'wc-rep', doc: d.id, v, clause: '2.1', quote: 'Customer may purchase Services by executing Order Forms', by: lawyer, to: r.submitter,
+        text: 'Can you confirm the number of seats on the first Order Form before I send this back?', when: new Date(Date.now() - 36e5).toISOString(), status: 'open', thread: [], draft: false });
+      r.repCommentSeeded = true; save(); }
+  }
+  return has();
 }
 /* active: still needs someone — open on the person tagged, or replied and back with the other side */
 const mxWActive = (r) => mxWComments(r).filter(c => c.status !== 'closed');
@@ -1279,14 +1410,27 @@ function mxTemplateFor(r) {
     : r.type === 'Termination' ? 'non-renewal'
     : r.type === 'Drafting' ? (/order form|seats/i.test(r.title + r.detail) ? 'order-form' : /reseller|resell/i.test(r.title + r.detail) ? 'reseller' : 'msa-short')
     : r.type === 'Privacy' && !MX_CONTRACT_OF[r.counterparty] ? 'dpa' : null);
-  return id ? mxTemplate(id) : null;
+  const t = id ? mxTemplate(id) : null;
+  return t && t.status !== 'archived' ? t : null;   // an archived template is never suggested (19 Nov)
+}
+/* what a draft starts with: the request's own words, and what was answered in the request form about the agreement */
+function mxRequestVals(r) {
+  const T = r.termVals || {};
+  const v = { counterparty: r.counterparty, counterparty_address: r.address, customer_address: r.address, purpose: T.purpose, provider_entity: T.entity, governing_law: T.law || r.law,
+    effective_date: T.needed, term_years: T.term, payment_days: T.pay, non_renewal_notice: T.notice, annual_fee: T.value };
+  /* what follows from those answers: our entity's address, and what kind of company the other side is from its name */
+  const OURS = { 'Lumen Analytics Ltd': '1 Finsbury Circus, London EC2M 7SH', 'Lumen Analytics Inc.': '548 Market Street, San Francisco, CA 94104', 'Lumen Analytics GmbH': 'Friedrichstraße 112, 10117 Berlin' };
+  if (T.entity && OURS[T.entity]) v.provider_address = OURS[T.entity];
+  const c = r.counterparty || '';
+  v.customer_entity = /\bplc\b/i.test(c) ? 'a public limited company' : /\b(ltd|limited)\b/i.test(c) ? 'a private limited company' : /\b(inc|corp|llc)\b\.?/i.test(c) ? 'a corporation' : /\bgmbh\b/i.test(c) ? 'a German limited liability company' : undefined;
+  return Object.fromEntries(Object.entries(v).filter(([, x]) => x));
 }
 function mxFirstPass(r) {
   const tpl = mxTemplateFor(r);
   const cid = MX_CONTRACT_OF[r.counterparty];
   const contract = cid && mxRequest(cid);
   const pass = contract && reviewPass(contract);
-  const known = { counterparty: r.counterparty, counterparty_address: r.address, purpose: r.purpose };
+  const known = { counterparty: r.counterparty, counterparty_address: r.address, purpose: r.purpose, ...mxRequestVals(r) };
   if (pass) return {
     summary: `${r.counterparty}’s document is already in Contracts. ${pass.summary}`,
     flags: pass.flags.slice(0, 3),
@@ -1543,7 +1687,7 @@ function mxDueFilter() {
   const day = (iso) => new Date(iso + 'T12:00:00');
   const fmt = (a, b) => { const A = day(a), B = day(b), m = (x) => x.toLocaleDateString('en-GB', { month: 'short' });
     return A.getMonth() === B.getMonth() ? `${A.getDate()}–${B.getDate()} ${m(B)}` : `${A.getDate()} ${m(A)} – ${B.getDate()} ${m(B)}`; };
-  return { key: 'due', label: 'Due', of: (r) => mxDueBucket(r.due), fixed: MX_DUE_BUCKETS, range: true,
+  return { key: 'due', label: document.documentElement.classList.contains('is-embed') ? 'Due date' : 'Due', of: (r) => mxDueBucket(r.due), fixed: MX_DUE_BUCKETS, range: true,
     order: (v) => MX_DUE_BUCKETS.indexOf(v),
     test: (v, r) => { if (!String(v).startsWith('range:')) return mxDueBucket(r.due) === v;
       const [, a, b] = v.split(':'); const t = new Date(r.due); return t >= day(a).setHours(0, 0, 0, 0) && t <= day(b).setHours(23, 59, 59, 999); },
@@ -1620,22 +1764,43 @@ function mxDocuments(r) {
   if (!r.documents.length && !r.ingesting && r.templates?.length > 1) {
     r.documents = r.templates.map((id, i) => mxTemplate(id)).filter(Boolean).map((t, i) => ({ id: 'd' + (i + 1), title: `${r.counterparty || 'Draft'} — ${t.name}.docx`, source: t.id, versions: [
       { name: 'First draft', by: 'Clavia', when: r.created || mxNow(), file: `${r.counterparty || 'Draft'} — ${t.name}.docx`,
-        blocks: mxDraftBlocks(t, { counterparty: r.counterparty, counterparty_address: r.address }) }] }));
+        blocks: mxDraftBlocks(t, { ...mxStdVals(t), ...mxRequestVals(r) }) }] }));
     return r.documents;
   }
   const tpl0 = !r.documents.length && !r.ingesting && mxTemplateFor(r);
   if (tpl0) {
     r.documents = [{ id: 'd1', title: `${r.counterparty || 'Draft'} — ${tpl0.name}.docx`, source: tpl0.id, versions: [
       { name: 'First draft', by: 'Clavia', when: r.created || mxNow(), file: `${r.counterparty || 'Draft'} — ${tpl0.name}.docx`,
-        blocks: mxDraftBlocks(tpl0, { counterparty: r.counterparty, counterparty_address: r.address }) }] }];
+        blocks: mxDraftBlocks(tpl0, { ...mxStdVals(tpl0), ...mxRequestVals(r) }) }] }];
   }
   return r.documents;
 }
 /* a question has no paper: its page takes the whole width */
 const mxPaperless = (r) => r.type === 'Advice' || (!mxDocuments(r).length && !mxTemplateFor(r) && !MX_CONTRACT_OF[r.counterparty] && r.type !== 'Contract review' && r.type !== 'Privacy' && r.type !== 'NDA' && !r.ingesting);
 
-function mxDraftBlocks(tpl, vals) {
-  const txt = (s) => mxEsc(s).replace(/\{\{([a-z0-9_]+)\}\}/gi, (_, k) => vals[k] ? mxEsc(vals[k]) : `<mark>[${mxEsc(mxFieldLabel(tpl, k))}]</mark>`);
+/* ── a draft that says where each value came from ─────────────
+   Every filled field is somebody's claim, and the document is where
+   it will be read — so the document is where the claim is marked.
+   Each value keeps the ink of its provenance under it: a value read
+   out of their sheet in the blue the list uses for it, our own
+   standard in a grey you have to look for, a field nobody answered
+   in amber and in brackets. The marks are underlines rather than
+   highlights, because the whole page is values and a page of
+   highlighter is a page nobody reads. */
+function mxDraftBlocks(tpl, vals, prov) {
+  const P = prov || {};
+  const mark = (k, v) => {
+    const how = P[k]?.how;
+    const cls = how === 'file' ? 'fv-sheet' : how === 'you' ? 'fv-you' : 'fv-ours';
+    const from = how === 'file' ? `From ${P[k].file}`
+      : how === 'you' ? 'You said so' : 'Our standard, the same on every one of these';
+    /* the field's key travels with the span, so the panel beside the
+       document can find every place a value landed */
+    return `<span class="fl-f ${cls}" data-cl="f${mxEsc(k)}" title="${mxEsc(from)}">${mxEsc(v)}</span>`;
+  };
+  const txt = (s) => mxEsc(s).replace(/\{\{([a-z0-9_]+)\}\}/gi, (_, k) => vals[k]
+    ? mark(k, vals[k])
+    : `<span class="fl-f fv-gap" data-cl="f${mxEsc(k)}">[${mxEsc(mxFieldLabel(tpl, k))}]</span>`);
   return [{ t: 'h1', v: mxEsc(tpl.name) }, ...tpl.body.filter(b => (b.h ?? b.p).trim()).map(b => b.h !== undefined ? { t: 'h2', v: txt(b.h) } : { t: 'p', v: txt(b.p) })];
 }
 
@@ -1653,9 +1818,9 @@ function mxSummary(r) {
   const doc = latest ? `The newest document is ${latest.d.title.replace(/\.(docx?|pdf|txt|md)$/i, '')} v${latest.d.versions.length}, ${/^(uploaded|new version)/i.test(latest.v.name) ? 'uploaded' : 'from ' + latest.v.by} ${said}.${docs.length > 1 ? ` There are ${docs.length} documents on the request.` : ''}` : (r.type === 'Advice' ? '' : 'No document has come in yet.');
   const read = fp.flags?.length ? fp.summary.replace(/^.*?already in Contracts\.\s*/, '') : '';
   const open = fp.needs ? `Still needed from ${r.submitter.split(' ')[0]}: ${fp.needs.join(' and ').toLowerCase()}.` : '';
-  const para = [`${r.submitter}${r.team ? ' in ' + r.team : ''} needs ${what}${r.counterparty ? ' with ' + r.counterparty : ''}${r.deal ? ' for the ' + r.deal.split(' — ')[1] + ' deal' : ''}. ${dueSay} ${who}.`, doc, read, open].filter(Boolean).join(' ');
+  const para = [`${r.submitter}${r.team ? ' in ' + r.team : ''} needs ${what}${r.counterparty ? ' with ' + r.counterparty : ''}${r.deal ? ' for the ' + (r.deal.split(' — ')[1] || r.deal) + ' deal' : ''}. ${dueSay} ${who}.`, doc, read, open].filter(Boolean).join(' ');
   /* the same read, as a one-line intro and a few points under it */
-  const intro = `${r.submitter}${r.team ? ' in ' + r.team : ''} needs ${what}${r.counterparty ? ' with ' + r.counterparty : ''}${r.deal ? ' for the ' + r.deal.split(' — ')[1] + ' deal' : ''}.`;
+  const intro = `${r.submitter}${r.team ? ' in ' + r.team : ''} needs ${what}${r.counterparty ? ' with ' + r.counterparty : ''}${r.deal ? ' for the ' + (r.deal.split(' — ')[1] || r.deal) + ' deal' : ''}.`;
   const dueShort = r.status === 'done' ? 'Done' : days < 0 ? `Was due ${-days === 1 ? 'yesterday' : -days + ' days ago'}` : days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : `Due in ${days} days`;
   const ask = (r.detail || '').trim();
   const points = [
@@ -1683,7 +1848,7 @@ function intakePage(r, opts = {}) {
   const mine = r.submitter === USER.name;
   mxPeople(r); const docs = mxDocuments(r);
   /* which document and version the right pane shows: the most recently changed, unless something asked for another */
-  let di = 0, vi = 0, grid = null, openRef = () => {}, upload = () => {}, paintCtx = null;
+  let di = 0, vi = 0, grid = null, openRef = () => {}, upload = () => {}, uploadTheirs = () => {}, setSalesTabQuiet = () => {}, paintCtx = null;
   if (docs.length) {
     const f = MX.intake.focus, fi = !f ? -1 : f.title ? ((i) => i >= 0 ? i : docs.findIndex(d => d.id === 'd1'))(docs.findIndex(d => d.title.includes(f.title) && !/ vs /.test(d.title))) : docs.findIndex(d => d.id === f.doc);
     if (fi >= 0) { di = fi; vi = Math.min(f.v, docs[fi].versions.length) - 1; }
@@ -1736,10 +1901,13 @@ function intakePage(r, opts = {}) {
     h('span', { class: 'rqp-due' }, 'Due ', mxDue(r.due, r.status === 'done')),
     waitEl);
   const stageBtn = mxReqStatusBtn(r);
+  const inSales = document.documentElement.classList.contains('is-embed');
   stageBtn.classList.add('rqp-stage'); stageBtn._paint();
   const controls = h('div', { class: 'rqp-ctl' }, atty, sgOk);
 
   /* the tabs: one rule that travels under the one you are on */
+  /* inside Salesforce a comment on a document that names the rep is answered in Comments, so the tab is there for it */
+  if (inSales) mxRepComments(r);
   const TABS = [['summary', 'Overview'], ['docs', 'Documents'], mxWComments(r).length && ['comments', 'Comments'], hasIssues && ['issues', 'Issues'], INTAKE_FX.approvals && hasSign && ['sign', mxApprovalRules(r).length ? 'Approvals' : 'Signatures'], ['details', 'Details'], hasTerms && ['terms', 'Key Terms'], ['team', 'Deal Team'], ['activity', 'Activity']].filter(Boolean);
   const ink = h('span', { class: 'br-ink', 'aria-hidden': 'true' });
   const tabBtns = TABS.map(([k, label]) => h('button', { class: 'br-tab', type: 'button', role: 'tab', 'data-k': k, onclick: () => setTab(k) },
@@ -1757,6 +1925,16 @@ function intakePage(r, opts = {}) {
      and the last few things that happened */
   let reading = r.triaged === false;
   let readingCard = null;
+  /* inside Salesforce: who is working on the deal, on the first page, with a way to the whole team */
+  const dealTeamCard = () => {
+    const list = teamOf();
+    if (!list.length) return null;
+    return h('section', { class: 'rqv rqv-team' },
+      h('div', { class: 'rqv-hrow' }, h('h3', { class: 'rqv-h' }, 'Deal Team'),
+        h('button', { class: 'rqv-all', type: 'button', onclick: () => setTab('team') }, 'View all', h('span', { html: ICON('<path d="M9 6l6 6-6 6"/>', 12) }))),
+      h('div', { class: 'rqp-people rqp-people--flat' }, ...list.slice(0, 5).map(p => h('div', { class: 'rqp-pc' }, mxFace(p.name, 'pb-av rqp-pc-av'),
+        h('span', { class: 'rqp-person-t' }, h('span', { class: 'rqp-pc-n' }, p.name), h('span', { class: 'rqp-pc-r' }, p.title))))));
+  };
   const summary = () => {
     /* the summary sits in its own box, under Clavia's star */
     const aiBox = (inner) => {
@@ -1900,6 +2078,7 @@ function intakePage(r, opts = {}) {
     const cs = mxWComments(r).filter(c => c.doc === docId);
     const pick = focus || cs.find(c => c.status === 'open' && c.to === USER.name) || cs.find(c => c.status !== 'closed') || cs[0];
     if (pick) openRef({ doc: docId, v: pick.v }); else openRef({ doc: docId });
+    if (typeof setSalesTabQuiet === 'function') setSalesTabQuiet('comments');
     showPanel(true, pick?.id ?? null);
     if (pick) setTimeout(() => markFocus(true), 80);
   };
@@ -1962,6 +2141,8 @@ function intakePage(r, opts = {}) {
   /* Details: every field, in four groups */
   const details = () => {
     const f = facts(), { cp, addr, law, sec, grid, link } = f;
+    /* inside Salesforce a request made from the form shows what was filled in on it, and nothing else */
+    if (inSales && r.form) return [sec('Request form', grid(...r.form.map(x => cell(x.k, x.v))))];
     return [
       sec('Request', grid(
         cell('Type', r.type, F.type),
@@ -1987,6 +2168,7 @@ function intakePage(r, opts = {}) {
         cell('Deal stage', deal.stage || null, { pick: (v) => choose(v, ['Discovery', 'Pilot', 'Proposal', 'Negotiation', 'Closing', 'Renewal', 'Closed won', 'Closed lost'], deal.stage, (o) => { (r.dealInfo ||= {}).stage = o; deal.stage = o; save(); paintBody(); }) }),
         cell('Expected close', deal.close || null, { date: [() => deal.close ? new Date(deal.close).toISOString() : null, (iso) => { const t = fmt(iso); (r.dealInfo ||= {}).close = t; deal.close = t; save(); paintBody(); }] }),
         cell('Owner', deal.owner ? who(deal.owner) : null, { pick: (v) => mxPersonPicker(v, MX_STAFF, (p) => { (r.dealInfo ||= {}).owner = p.name; deal.owner = p.name; save(); paintBody(); }) }))) : null,
+      (r.terms || []).length ? sec('Agreement', grid(...r.terms.map(t => cell(t.k, t.v)))) : null,
       sec('Paper', grid(
         cell('Starts from', r.startsFrom || (cid ? `${r.counterparty}’s paper` : tpl ? 'Our template' : null),
           { pick: (v) => choose(v, ['Our template', `${r.counterparty || 'Their'}’s paper`], r.startsFrom || (cid ? `${r.counterparty}’s paper` : 'Our template'), (o) => { r.startsFrom = o; save(); paintBody(); }) }),
@@ -2302,6 +2484,7 @@ function intakePage(r, opts = {}) {
           slow: 'The e-sign provider is taking longer than usual.',
           onDone: () => {
             sg.sent = mxNow(); sg.doc = { doc: d.id, v: d.versions.length }; sg.signed = null;
+            r.sentSnaps = { ...(r.sentSnaps || {}), [d.id]: { v: d.versions.length, blocks: JSON.parse(JSON.stringify(d.versions[d.versions.length - 1].blocks || [])) } };
             sg.signers.forEach(x => { x.state = 'sent'; x.at = null; x.reminded = null; });
             add({ ev: 'email', what: `${again ? 'sent again' : 'sent'} v${d.versions.length} of the ${shortOf(d).replace(/\.\w+$/, '')} for signature${sg.cc.length ? `, copying ${sg.cc.join(' and ')}` : ''}`, ref: { doc: d.id, v: d.versions.length } });
             if (mxStage(r) < sAt) { mxSetStage(r, sAt); paintSteps(); stageBtn._paint?.(); }
@@ -2314,7 +2497,7 @@ function intakePage(r, opts = {}) {
         items: wait.map(x => ({ n: x.who || 'Not assigned', t: x.what })), action: 'Send anyway', run: go });
       else go();
     };
-    const sendBtn = h('button', { class: 'rqg-act', type: 'button', onclick: () => send(expired) }, expired ? 'Send again' : 'Send for signature');
+    const sendBtn = h('button', { class: 'rqg-act', type: 'button', onclick: () => { if (!(inSales && sendLocked())) send(expired); } }, expired ? 'Send again' : 'Send for signature');
     const sgCard = h('section', { class: 'rqc rqg-card rqg-tbl' });
     const sgDots = h('button', { class: 'rqi-more-btn rqg-head-dots', type: 'button', 'aria-haspopup': 'menu', 'data-tip': 'More', html: PB_SVG.dots });
     const cancelSend = () => pbConfirm({ title: 'Cancel the signature request?', lead: 'Nobody will be able to sign the copy that went out. You can send it again.', action: 'Cancel request',
@@ -2404,7 +2587,7 @@ function intakePage(r, opts = {}) {
           ]); };
           return b;
         })()))),
-      addBtn,
+      ...(inSales ? [] : [addBtn]),
     ];
   };
 
@@ -2417,10 +2600,13 @@ function intakePage(r, opts = {}) {
       e.stopPropagation(); mxGlyphs();
       const name = d.title.replace(/\.(docx?|pdf|txt|md)$/i, '');
       menu(b, [
+        ...(!inSales && d.versions[d.versions.length - 1]?.by === r.counterparty && !d.versions[d.versions.length - 1].approved
+          ? [{ label: `Approve v${d.versions.length} to go back to ${(r.counterparty || 'them').split(' ')[0]}`, icon: 'use', run: () => approveBack(d) }, { rule: true }] : []),
         { label: 'Open in Word', html: '<img src="assets/brand/word.svg" alt="" width="16" height="16">', run: () => { openRef({ doc: d.id }); giveFile(); } },
         { label: 'Download', icon: 'download', run: () => { openRef({ doc: d.id }); giveFile(); pbToast('Downloading'); } },
         { label: 'Upload a New Version', icon: 'retry', run: () => { openRef({ doc: d.id }); upload(false); } },
         { label: 'Compare', icon: 'compare', run: () => { openRef({ doc: d.id }); compareDialog(); } },
+        { label: 'Send for signature', html: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#5a5a57" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 5l5.500 5.500-8.500 8.500H5v-5.500z"/><path d="M4 21.500h16"/></svg>', off: inSales && !!lockWhy(), run: () => { if (inSales && sendLocked()) return; sendForSignature(d); } },
         { label: 'Rename', icon: 'rename', run: () => renameVersion(d, d === docs[di] ? vi : d.versions.length - 1) },
         { rule: true },
         { label: 'Delete Document', icon: 'trash', danger: true, run: () => pbConfirm({ title: `Delete ${name}?`, lead: `Every version of it goes from ${r.id}. The rest of the request stays.`,
@@ -2583,11 +2769,34 @@ function intakePage(r, opts = {}) {
           onclick: (e) => { e.stopPropagation(); openReview(d.id); } }, rs.say) : null)(mxRoundSay(r, d)),
         ver, docDots(d));
   };
+  /* inside Salesforce a document is added two ways: the counterparty's paper to review, or one of our approved templates, filled from the deal */
+  const addDocMenu = (btn) => {
+    mxGlyphs();
+    menu(btn, [
+      { label: 'Upload a document', html: ICON('<path d="M12 16V5M7.500 9.500 12 5l4.500 4.500"/><path d="M5 15v3.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V15"/>', 16), run: () => uploadTheirs() },
+      { label: 'Choose from templates', icon: 'files', run: () => setTimeout(() => tplMenu(btn), 0) },
+    ]);
+  };
+  const tplMenu = (btn) => {
+    const tpls = mxData().templates.filter(mxTplOffered);
+    if (!tpls.length) { pbToast('No approved templates yet'); return; }
+    menu(btn, tpls.map(t => ({ label: t.name, run: () => {
+      const vals = { ...mxStdVals(t), ...mxRequestVals(r) };
+      const docsNow = mxDocuments(r), n = docsNow.reduce((m, x) => Math.max(m, parseInt(String(x.id).replace(/\D/g, '')) || 0), 0) + 1;
+      const name = `${r.counterparty || 'Draft'} — ${t.name}.docx`;
+      const nd = { id: 'd' + n, title: name, source: t.id, versions: [{ name: 'First draft', by: 'Clavia', when: mxNow(), file: name, blocks: mxDraftBlocks(t, vals) }] };
+      r.documents = docsNow.concat([nd]); save();
+      mxLog(r, { ev: 'version', what: `added ${t.name} from a template`, ref: { doc: nd.id, v: 1 } });
+      pbToast(`${t.name} added`);
+      MX.intake.focus = { doc: nd.id, v: 1 }; MX.intake.tab = 'docs'; mxOpen('intake', r.id); go('intake');
+    } })));
+  };
   const documents = () => reviewing && docs.some(x => x.id === reviewing) && mxRoundOf(r, reviewing) ? review(reviewing) : [
     docs.length ? h('div', { class: 'rqp-docs rqp-docs--flat' }, pendingCmp ? h('div', { class: 'rqp-dc is-pending', 'aria-busy': 'true' }, mxTile('file', 'docx'),
         h('span', { class: 'rqp-person-t' }, h('span', { class: 'rqp-pc-n' }, pendingCmp.name)),
         h('span', { class: 'rqp-dc-ring', 'aria-label': 'Comparing' })) : null, ...docs.map(docRow)) : h('p', { class: 'rqp-empty' }, 'No documents yet.'),
-    h('button', { class: 'rqp-addsh rqp-addsh--drop', type: 'button', onclick: () => upload(true) },
+    h('button', { class: 'rqp-addsh rqp-addsh--drop', type: 'button', /* inside Salesforce what a rep adds is what the counterparty sent: it goes to legal to review, with the lawyer tagged */
+      onclick: (e) => { if (inSales) { e.stopPropagation(); addDocMenu(e.currentTarget); } else upload(true); } },
       h('span', { class: 'rqp-addsh-ic', html: ICON('<path d="M12 6v12M6 12h12"/>', 14) }), h('span', {}, 'Upload a document')),
   ];
 
@@ -2623,12 +2832,41 @@ function intakePage(r, opts = {}) {
   /* One shape for everything, with a little of what it was: a face with a
      mark for the kind of thing done, a stage drawn as a stage, several
      people added drawn as their faces, and what someone said in a bubble. */
+  const threadOf = (a) => {
+    const t = a.ev === 'doccomment' ? a.wc.thread.filter(x => !x.sys) : (a.thread || []);
+    const inp = h('input', { class: 'rqx-rp-in', type: 'text', placeholder: 'Reply', 'aria-label': 'Reply' });
+    const go1 = () => { const text = inp.value.trim(); if (!text) return;
+      (a.thread ||= []).push({ who: USER.name, text, when: mxNow() });
+      r.updated = mxNow(); save(); paintLog(); };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go1(); } });
+    const msgs = t.map(x => h('div', { class: 'rqx-rp-m' }, mxFace(x.who, 'pb-av rqx-rp-av'), h('span', {}, h('b', {}, x.who === USER.name ? 'You' : x.who), ' ', x.text)));
+    /* a comment on a document that names the rep is answered where it was made: Reply opens the document on the right, at the comment, in its comments pane */
+    if (a.ev === 'doccomment') return h('div', { class: 'rqx-rp' }, ...msgs,
+      h('button', { class: 'rqx-rp-btn', type: 'button', onclick: () => { openCmts(a.wc.doc, a.wc); setTimeout(() => document.querySelector(`.wd-card[data-cid="${a.wc.id}"]`)?.scrollIntoView({ block: 'center' }), 450); } }, 'Reply'));
+    return h('div', { class: 'rqx-rp' },
+      ...msgs,
+      h('div', { class: 'rqx-rp-row' }, inp, h('button', { class: 'rqx-rp-go', type: 'button', 'aria-label': 'Send reply', onclick: go1, html: ICON('<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>', 13) })));
+  };
+  /* under the note that sent the other side's document in: the lawyer's yes, there, in the thread */
+  const bandFor = (a) => {
+    if (a.kind !== 'note' || !a.ref) return null;
+    const d = docs.find(x => x.id === a.ref.doc), v = d && d.versions[a.ref.v - 1];
+    if (!v || v.by !== r.counterparty) return null;
+    const cp = (r.counterparty || 'them').split(' ')[0];
+    const outlook = (on) => h('button', { class: 'pb-btn' + (on ? ' pb-btn--primary' : '') + ' rqx-ap-go' + (on ? '' : ' is-muted'), type: 'button', disabled: !on, 'data-tip': on ? null : 'Muted until a lawyer approves it',
+      onclick: () => { openRef({ doc: d.id, v: a.ref.v }); emailDoc(); } }, h('img', { class: 'rqx-ap-ol', src: 'assets/brand/outlook.svg', alt: '' }), 'Send through Outlook');
+    if (v.approved) return h('div', { class: 'rqx-ap is-done' }, h('span', {}, `✓ Approved by ${v.approved.by} to go back to ${cp}`), outlook(true));
+    const rule = mxApprovalRules(r)[0] || {}, who = rule.who || rule.team || 'a lawyer';
+    const may = !inSales && (!rule.who || rule.who === USER.name || MX_LEGAL.some(p => p.name === USER.name));
+    return h('div', { class: 'rqx-ap' }, h('span', {}, `${cp}’s v${a.ref.v} is waiting for ${who} to approve it before it goes back out.`),
+      may ? h('button', { class: 'pb-btn pb-btn--primary rqx-ap-go', type: 'button', onclick: () => approveBack(d, a.ref.v) }, `Approve v${a.ref.v}`) : outlook(false));
+  };
   const entry = (a, fresh, cont, last) => {
-    const ev = a.ev === 'team' ? 'team' : evOf(a), said = ev === 'reply' || ev === 'note';
+    const ev = a.ev === 'team' ? 'team' : evOf(a), said = ev === 'reply' || ev === 'note' || ev === 'message' || ev === 'doccomment';
     const name = ev === 'clavia' ? 'Clavia' : a.who === USER.name ? 'You' : a.who;
     const fromThem = said && a.who !== USER.name && a.who !== 'Clavia' && !MX_LEGAL.some(p => p.name === a.who);
     const mv = ev === 'status' && /^moved this to (.+)$/.exec(a.what || '');
-    let what = ev === 'reply' ? (fromThem ? 'replied' : `wrote to ${a.to || first}`) : ev === 'note' ? 'commented' : a.what;
+    let what = ev === 'reply' ? (fromThem ? 'replied' : `wrote to ${a.to || first}`) : ev === 'note' ? 'commented' : ev === 'message' ? `messaged ${a.to}${a.external ? ' by email' : a.about ? ' about ' + a.about : ''}` : ev === 'doccomment' ? `commented on ${wcWhere(a.wc)}` : a.what;
     const extra = [];
     if (mv) {
       const st = mxStages(r), i = st.indexOf(mv[1]);
@@ -2654,7 +2892,11 @@ function intakePage(r, opts = {}) {
             return [i ? h('span', { class: 'rqx-links-sep' }, '·') : '', id === r.id ? h('span', { class: 'rqx-link is-here' }, `${id} (this one)`)
               : h('button', { class: 'rqx-link', type: 'button', 'data-tip': x?.title || 'Open request', onclick: () => { MX.intake.tab = 'activity'; mxOpen('intake', id); } }, id)]; })) : null,
           h('span', { class: 'rqx-time' }, timeOf(a.when))),
-        said ? h('div', { class: 'rqx-t' + (ev === 'note' ? ' is-note' : fromThem ? ' is-them' : '') }, ...mxAtNames(a.what)) : null,
+        said ? h('div', { class: 'rqx-t' + (ev === 'note' ? ' is-note' : fromThem || ev === 'doccomment' ? ' is-them' : '') },
+          ...(ev === 'doccomment' && a.wc.quote ? [h('div', { class: 'rqx-dq' }, `“${a.wc.quote}”`)] : []), ...mxAtNames(a.what)) : null,
+        /* a message to someone off Clavia, or a comment on a document that names the rep: the thread under it, and a way to answer */
+        ev === 'message' || ev === 'doccomment' ? threadOf(a) : null,
+        bandFor(a),
         a.files?.length ? h('div', { class: 'rqx-files' }, ...a.files.map(f => h('span', { class: 'rqx-file' }, mxTile('file', mxExt(f.name)),
           h('span', { class: 'rqx-file-n' }, f.name.replace(/\.(docx?|pdf|txt|md)$/i, '')), f.ref ? h('span', { class: 'rqx-file-v' }, `v${f.ref.v}`) : null))) : null,
         a.msg ? h('div', { class: 'rqx-t is-them rqx-msg' }, a.msg.subject ? h('div', { class: 'rqx-msg-s' }, a.msg.subject) : null, a.msg.body) : null,
@@ -2669,7 +2911,8 @@ function intakePage(r, opts = {}) {
   /* several people added (or taken off) in one go read as one line, with their faces */
   const gather = (list) => {
     const out = [];
-    for (const a of list) {
+    /* inside Salesforce, only what a rep needs to know (intake-deal.js) */
+    for (const a of (typeof mxDealKeep === 'function' ? list.filter(x => mxDealKeep(r, x)) : list)) {
       const m = /^(added|removed) (.+?) (?:to|from) the deal team$/.exec(a.what || '');
       const p = out[out.length - 1];
       if (m && p?.ev === 'team' && p.who === a.who && p.verb === m[1] && dayOf(p.when) === dayOf(a.when)) { p.names.push(m[2]); continue; }
@@ -2735,16 +2978,33 @@ function intakePage(r, opts = {}) {
       ...(docs.length ? ['From this request'] : []),
       ...docs.map(d => [att.some(f => f.ref?.doc === d.id), mxTile('file', mxExt(d.versions[d.versions.length - 1]?.file || d.title)), d.title.replace(/\.(docx?|pdf|txt|md)$/i, ''),
         `v${d.versions.length} · ${d.versions[d.versions.length - 1]?.name || ''}`, () => { if (!att.some(f => f.ref?.doc === d.id)) att.push({ name: d.title, ref: { doc: d.id, v: d.versions.length } }); paintAtt(); box.focus(); }])]); } });
-  const people = () => [...new Map([...mxPeople(r), ...MX_LEGAL].filter(p => p.name !== USER.name).map(p => [p.name, p])).values()];
-  const tag = (anchor, typed) => menu(anchor, people().map(p => ({ label: p.name, run: () => {
-    const at = box.selectionStart, before = box.value.slice(0, at).replace(typed ? /@$/ : /$/, ''), after = box.value.slice(at);
-    box.value = `${before}@${p.name} ${after}`; const c = before.length + p.name.length + 2; box.focus(); box.setSelectionRange(c, c); send.disabled = false; } })));
+  /* inside Salesforce only the people on this deal's team (the Deal Team tab) can be tagged; elsewhere anyone in legal as well */
+  const people = () => inSales ? teamOf().filter(p => p.name !== USER.name)
+    : [...new Map([...mxPeople(r), ...MX_LEGAL].filter(p => p.name !== USER.name).map(p => [p.name, p])).values()];
+  /* inside Salesforce the people on the other side are not on Clavia: they cannot be tagged, so the rep writes to them instead */
+  const outside = () => inSales ? mxPeople(r).filter(p => p.side === 'counterparty') : [];
+  /* the app's own Message feature (as Message Requester): the same dialog, the same Send; the line over the box says where it goes */
+  const writeTo = (p) => {
+    const fn = p.name.split(' ')[0], typed = box.value.replace(/@[^@\n]*$/, '').trim();
+    noteDlg(`Message ${fn}`, `Write to ${fn}`, 'Send', (text) => {
+      text = text[0].toUpperCase() + text.slice(1);
+      box.value = box.value.replace(/@[^@\n]*$/, '').trim(); send.disabled = !box.value.trim() && !att.length;
+      add({ ev: 'message', to: p.name, external: true, what: text, thread: [], toEmail: mxEmail(p.name) });
+      pbToast(`Sent to ${fn} by email`);
+      /* the answer, a moment later (sample) */
+      setTimeout(() => { const m = [...(r.activity || [])].reverse().find(x => x.ev === 'message' && x.to === p.name); if (!m) return;
+        (m.thread ||= []).push({ who: p.name, text: 'Thanks, received. I will come back to you on this today.', when: mxNow() }); save(); if (tab === 'activity') paintLog(); }, 2500);
+    }, `${p.name} is not on Clavia. Goes to ${mxEmail(p.name) || 'their email'}`, typed);
+  };
+  const tag = (anchor, typed) => mxMentionMenu(box, people, (p) => {
+    const at = box.selectionStart, before = box.value.slice(0, at).replace(typed ? /@[^@\n]*$/ : /$/, ''), after = box.value.slice(at);
+    box.value = `${before}@${p.name} ${after}`; const c = before.length + p.name.length + 2; box.focus(); box.setSelectionRange(c, c); send.disabled = false; }, typed, outside, writeTo);
   const atBtn = h('button', { class: 'rqx-c-b', type: 'button', 'aria-label': 'Mention someone', 'data-tip': 'Mention Someone', html: ICON('<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.5 7"/>', 15),
     onclick: (e) => { e.stopPropagation(); tag(atBtn, false); } });
   box.addEventListener('input', (e) => { if (e.data === '@') tag(box, true); });
   const composer = h('div', { class: 'mx-rq-composer rqx-compose rqx-compose--rich' }, chips, h('div', { class: 'rqx-c-row' }, attachBtn, box, atBtn, send), fileIn);
   chips.hidden = true;
-  const paintMode = () => { box.placeholder = 'Add a comment'; };
+  const paintMode = () => { box.placeholder = inSales ? 'Message the lawyers: tag them with @' : 'Add a comment'; };
   const post = () => {
     const text = box.value.trim(); if (!text && !att.length) return;
     add({ kind: 'note', what: text ? text[0].toUpperCase() + text.slice(1) : 'Shared files', ...(att.length ? { files: att } : {}) });
@@ -2754,12 +3014,39 @@ function intakePage(r, opts = {}) {
   box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); post(); } });
   send.onclick = post;
   paintMode();
-  const activity = () => { paintLog(); paintCtx(); return [composer, log]; };
+  /* inside Salesforce: where each document sits right now, in words a rep needs: with legal, in approval and with whom, or approved */
+  const standCard = () => {
+    const real = docs.filter(d => !/ v\d+ vs v\d+/.test(d.title));
+    if (!real.length) return null;
+    const cp = r.counterparty, sg = hasSign ? mxSign(r) : null;
+    const rows = real.map(d => {
+      const k = d.versions.length, v = d.versions[k - 1], name = titleOf(d);
+      let st, tone, line = '', roles = [];
+      if (v.by === cp && !v.approved) { const rule = mxApprovalRules(r)[0] || {}; st = 'In approval'; tone = 'wait'; line = `${(cp || 'Their').split(' ')[0]}’s v${k} is with legal. ${rule.who || rule.team || 'A lawyer'} has to approve it before it goes back.`; }
+      else if (v.by === cp && v.approved) { st = 'Approved'; tone = 'ok'; line = `v${k} approved by ${v.approved.by}${v.approved.at ? ', ' + pbWhen(v.approved.at) : ''}. It can go back to ${(cp || 'them').split(' ')[0]}.`; }
+      else if (sg && sg.requested) {
+        const aps = sg.approvals.filter(x => !x.gone);
+        roles = aps.map(x => { const n = mxApNow(r, x); return { role: x.role, who: x.who || (x.team ? `Any one of ${x.team}` : ''), by: x.by, k: n.k }; });
+        const left = roles.filter(x => x.k !== 'approved').length;
+        if (left) { st = 'In approval'; tone = 'wait'; line = `${aps.length - left} of ${aps.length} have approved v${sg.requested.v}. Waiting on ${roles.filter(x => x.k !== 'approved').map(x => x.who || x.role).join(', ')}.`; }
+        else { st = 'Approved'; tone = 'ok'; line = `Everyone has approved v${sg.requested.v}. It can go for signature.`; }
+      } else return null;   /* not in approval yet: nothing to say */
+      return h('div', { class: 'mx-sd-row' },
+        h('div', { class: 'mx-sd-hd' }, h('span', { class: 'mx-sd-n' }, name), h('span', { class: 'mx-sd-pill is-' + tone }, st)),
+        h('div', { class: 'mx-sd-l' }, line),
+        roles.length ? h('div', { class: 'mx-sd-roles' }, ...roles.map(x => h('span', { class: 'mx-sd-role' + (x.k === 'approved' ? ' is-ok' : '') },
+          h('i'), x.role, x.k === 'approved' ? ` · ${x.by || x.who} approved` : ` · waiting on ${x.who || 'someone'}`))) : null);
+    });
+    const shown = rows.filter(Boolean);
+    return shown.length ? h('section', { class: 'mx-sd' }, h('div', { class: 'mx-sd-h' }, 'Where it stands'), ...shown) : null;
+  };
+  const activity = () => { paintLog(); paintCtx(); return [inSales ? standCard() : null, composer, log].filter(Boolean); };
 
   const paintBody = () => {
     body.replaceChildren(...[].concat(tab === 'summary' ? summary() : tab === 'details' ? details() : tab === 'terms' ? terms() : tab === 'sign' ? approvals() : tab === 'team' ? team() : tab === 'docs' ? documents() : tab === 'comments' ? commentsTab() : tab === 'issues' ? issues() : activity()).filter(v => v != null && v !== false));
     body.dataset.tab = tab;
     dock.hidden = tab === 'activity' || tab === 'comments';
+    if (inSales) paintBand();
   };
   /* Clavia still reading the request: the one working card, in the summary
      block its result will fill. Started once; reopening mid-read shows it at
@@ -2831,13 +3118,102 @@ function intakePage(r, opts = {}) {
 
   const docOpen = h('button', { class: 'br-pane rqp-doc-open', type: 'button', 'data-tip': 'Show document', 'aria-label': 'Show document' },
     h('span', { class: 'br-pane-ic', html: ICON('<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path d="M8.5 13h7M8.5 16.5h4.5"/>', 16) }));
+  /* ── inside Salesforce: can this deal go on the rep's say-so? ───────────────────────────
+     A band that stays in view: pre-approved, or what needs legal and why. A choice outside the list never blocks the rep:
+     Get legal tells the lawyer, locks sending and reads the document against the playbook. Cleared, it can go; if not, legal is on it. */
+  const band = h('div', { class: 'dg-band' });
+  /* what needs legal is not said up front: the way out to the counterparty is simply locked, with the reason on hover */
+  const lockWhy = () => {
+    const rules = mxDealRules(r), parts = [];
+    if (rules.issues.length) parts.push(`needs legal because ${rules.issues.map(x => x.reason).join(' and ')}`);
+    const back = mxBackWhy(r); if (back) parts.push(back);
+    if (!parts.length) return r.sendLocked ? 'Locked until legal has looked at this' : '';
+    const t = parts.join('; '); return t.charAt(0).toUpperCase() + t.slice(1);
+  };
+  const sendLocked = () => { const why = lockWhy(); if (!why) return false; pbToast(why + '. Sending is locked.'); return true; };
+  const paintBand = () => {
+    if (!inSales) return;
+    const why = lockWhy(), b = right?.querySelector('.rqp-bar-r img[src*="outlook"]')?.closest('button');
+    if (!b) return;
+    /* the way out stays open: while it is locked a message can go, the document cannot */
+    b.classList.remove('is-locked');
+    b.dataset.tip = 'Email with Outlook';
+    b.setAttribute('aria-label', b.dataset.tip);
+  };
+  const paintBandOld = () => {
+    if (!inSales) return;
+    const g = r.gate, rules = mxDealRules(r), lawyer = r.attorney || 'Matt Rivera', lf = lawyer.split(' ')[0];
+    const btn = (label, run, cls = '') => h('button', { class: 'dg-btn ' + cls, type: 'button', onclick: run }, label);
+    let tone = 'ok', head, sub, act = null;
+    if (g?.state === 'checking') { tone = 'wait'; head = 'Checking against the playbook…'; sub = `${lf} has been told. Sending is locked while it runs.`; }
+    else if (g?.state === 'legal') { tone = 'bad'; head = 'Get legal on this'; sub = `${lf} has it: ${g.issues.map(x => x.text).join('; ')}. Sending is locked until it is cleared.`; act = btn('Check again', getLegal, 'is-ghost'); }
+    else if (g?.state === 'cleared') { head = '✓ Cleared against the playbook'; sub = `${g.terms.filter(t => t.status === 'accepted').length} accepted, ${g.terms.filter(t => t.status === 'fallback').length} fallback. You can send it for signature or to ${(r.counterparty || 'the counterparty').split(' ')[0]}.`; }
+    else if (rules.issues.length) { tone = 'warn'; head = `⚠ This needs legal because ${rules.issues.map(x => x.reason).join(' and ')}`; sub = `Nothing is blocked. Get legal and ${lf} is told, sending is locked, and the document is read against the playbook.`; act = btn('Get legal', getLegal); }
+    else { head = '✓ Still pre-approved'; sub = rules.fallbacks.length ? `${rules.fallbacks.map(x => `${x.label}: ${x.value}`).join(', ')} is a fallback: allowed, with the approved wording.` : 'Everything chosen is on the approved list.'; act = btn('Get legal', getLegal, 'is-ghost'); }
+    band.className = 'dg-band is-' + tone;
+    band.replaceChildren(h('div', { class: 'dg-t' }, h('b', {}, head), sub ? h('span', {}, sub) : null), act);
+  };
+  const getLegal = () => {
+    if (r.gate?.state === 'checking') return;
+    const rules = mxDealRules(r), lawyer = r.attorney || 'Matt Rivera';
+    r.sendLocked = true; r.gate = { state: 'checking' }; save(); paintBand();
+    add({ kind: 'note', what: `@${lawyer} this needs your attention${rules.issues.length ? ': ' + rules.issues.map(x => x.text).join('; ') : ''}. Sending is locked until it is checked.` });
+    setTimeout(() => {
+      const g2 = mxDealRules(r), pass = !g2.issues.length;
+      r.gate = { state: pass ? 'cleared' : 'legal', at: mxNow(), terms: g2.terms, issues: g2.issues };
+      r.sendLocked = !pass; save();
+      add({ who: 'Clavia', ev: 'status', what: pass ? 'cleared this against the playbook: it can go' : 'sent this to legal: sending is locked' });
+      paintBand(); pbToast(pass ? 'Cleared against the playbook' : `${lawyer.split(' ')[0]} is on it`);
+    }, 1400);
+  };
+  /* the last look before anything leaves: the latest version, nothing internal, every field filled, and nothing changed that was not tracked */
+  const finalCheck = (next) => {
+    const d = docs[di]; if (!d) return next();
+    const lat = latestIn(d), v = d.versions[vi] || d.versions[lat];
+    const isLatest = vi === lat;
+    const html = (v.blocks || []).map(b => String(b.v)).join(' ') + (v.html || '');
+    const gaps = [...html.matchAll(/fv-gap[^>]*>\[([^\]]+)\]/g)].map(m => m[1]);
+    const internal = /\[internal|internal (note|comment)|do not send|note to self/i.test(mxPlain(html)) || mxWComments(r).some(c => c.doc === d.id && c.internal);
+    const snap = (r.sentSnaps || {})[d.id];
+    const res = snap && typeof mxCompare === 'function' ? mxCompare({ blocks: snap.blocks }, v) : null;
+    const changes = res ? res.changes : 0;
+    let reviewed = false, showDiff = false;
+    const dim = h('div', { class: 'pb-dim mx-rqf-dim', onclick: (e) => { if (e.target === dim) close(); } });
+    const close = () => { dim.classList.add('is-closing'); setTimeout(() => dim.remove(), 150); removeEventListener('keydown', onKey, true); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    const mark = (ok) => h('span', { class: 'fc-mk ' + (ok ? 'is-ok' : 'is-bad'), html: ok ? '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.3 2.8 2.8 6.2-6.4"/></svg>' : '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>' });
+    const row = (ok, t, sub, act) => h('div', { class: 'fc-row' }, mark(ok), h('span', { class: 'fc-t' }, h('b', {}, t), sub ? h('span', {}, sub) : null), act || null);
+    const paint = () => {
+      const pass = isLatest && !gaps.length && !internal && (!changes || reviewed);
+      const diff = changes && showDiff ? h('div', { class: 'fc-diff' }, ...res.rows.filter(x => x.changed).map(x => h(x.t === 'h1' || x.t === 'h2' ? 'h4' : 'p', { html: mxCompareHtml(x) }))) : null;
+      dlg.replaceChildren(
+        h('header', { class: 'mx-rqf-head' }, h('h2', { class: 'pb-dlg-t' }, 'Before you send'),
+          h('button', { class: 'pbv-icon mx-rqf-x', type: 'button', 'aria-label': 'Close', onclick: close, html: ICON('<path d="M6 6l12 12M18 6 6 18"/>', 14) })),
+        h('div', { class: 'mx-rqf-body fc-body' },
+          row(isLatest, isLatest ? `This is the latest version (v${vi + 1})` : `You are on v${vi + 1}; v${lat + 1} is the latest`, null,
+            isLatest ? null : h('button', { class: 'fc-go', type: 'button', onclick: () => { vi = lat; paintDoc(); close(); pbToast(`Now on v${lat + 1}`); } }, `Go to v${lat + 1}`)),
+          row(!internal, internal ? 'There are internal comments in the document' : 'No internal comments in the document', internal ? 'Take them out before it goes.' : null),
+          row(!gaps.length, gaps.length ? `${mxPlural(gaps.length, 'field')} still blank` : 'Every required field is filled', gaps.length ? gaps.slice(0, 4).join(', ') + (gaps.length > 4 ? '…' : '') : null),
+          row(!changes || reviewed, !snap ? 'Nothing has gone out yet to compare with' : changes ? `${mxPlural(changes, 'change')} since what we sent (v${snap.v}), not tracked` : `Same as what we sent (v${snap.v})`,
+            changes ? (reviewed ? 'Reviewed.' : 'Compared with the copy that went out.') : null,
+            changes ? h('button', { class: 'fc-go', type: 'button', onclick: () => { showDiff = !showDiff; paint(); } }, showDiff ? 'Hide' : 'Compare') : null),
+          diff,
+          changes && !reviewed ? h('label', { class: 'fc-ack' }, h('input', { type: 'checkbox', onchange: (e) => { reviewed = e.target.checked; paint(); } }), 'I have looked at these changes') : null),
+        h('footer', { class: 'mx-rqf-foot' }, h('button', { class: 'pb-btn', type: 'button', onclick: close }, 'Cancel'),
+          h('button', { class: 'pb-btn pb-btn--primary', type: 'button', disabled: !pass, onclick: () => { close(); next(); } }, 'Continue')));
+    };
+    const dlg = h('div', { class: 'pb-dlg mx-rqf mx-fc', role: 'dialog', 'aria-label': 'Before you send' });
+    dim.append(dlg); paint(); document.body.append(dim); addEventListener('keydown', onKey, true);
+  };
   const left = h('div', { class: 'rqp-left' }, h('div', { class: 'br-panes rqp-panes' }, docOpen),
     h('div', { class: 'rqp-left-in' },
-      h('div', { class: 'br-top' },
+      /* inside Salesforce, one line: the title and what the request is at the left, the status and its menu at the right */
+      inSales ? h('div', { class: 'rqp-hd' }, h('div', { class: 'rqp-hd-l' }, title, meta), h('div', { class: 'br-top-r' }, stageBtn))   /* no menu of more actions inside Salesforce */
+      : h('div', { class: 'br-top' },
         embed ? h('span', {}) : h('button', { class: 'br-back', type: 'button', onclick: () => { mxClose('intake'); go('intake'); } },
           h('span', { class: 'br-back-a', html: ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>', 15) }), INTAKE_NAME),
         h('div', { class: 'br-top-r' }, stageBtn, more)),
-      title, meta, controls, tabs, body),
+      ...(inSales ? [] : [title, meta]), controls, tabs, body),
     dock);
   /* once the tabs are holding at the top, a soft edge keeps what slides under from merging into them */
   const leftIn = left.querySelector('.rqp-left-in');
@@ -3074,10 +3450,18 @@ function intakePage(r, opts = {}) {
     page.replaceChildren(...v.blocks.map(b => h({ h1: 'h1', h2: 'h2' }[b.t] || 'p', { class: ({ h1: 'doc-h1', h2: 'doc-h2' }[b.t] || 'doc-p') + ' rqp-rl', html: b.v })));
     cmpAt = 0;
   };
+  /* the document is the editor (editor.js) wherever a version is kept as blocks: the latest is edited
+     there, older ones read in it, and what is changed is saved back into the version */
+  let edApi = null, edLogged = false;
+  const dropEditor = () => {
+    if (edApi) { edApi.close(); edApi = null; }
+    scroll.querySelector('.rqp-ed')?.remove(); scroll.classList.remove('is-editor'); page.hidden = false;
+  };
   const paintDoc = () => {
     if (!docs.length) return;
     verBtn.hidden = false; cmpBar.hidden = true; page.classList.remove('is-working', 'is-wc'); scroll.classList.remove('is-working', 'is-wc');
     const d = docs[di], v = d.versions[vi];
+    dropEditor();
     paintCmtN?.();
     /* two controls: which document, and which version of it */
     docBtn.dataset.tip = titleOf(d);
@@ -3100,6 +3484,23 @@ function intakePage(r, opts = {}) {
       page.replaceChildren(h('div', { class: 'rqp-nopv' }, mxTile('file', mxExt(v.file)), h('b', {}, v.file), h('span', {}, 'There is no preview for this kind of file. Download it to read it.')));
     } else if (v.cmp) {
       paintComparison(v);
+    } else if (typeof edMount === 'function' && v.blocks) {
+      const live = vi === latestIn(d);
+      const cmSeed = (typeof mxWComments === 'function' ? mxWComments(r) : []).filter(c => c.doc === d.id).map(c => ({
+        by: c.by, at: Date.parse(c.when) || Date.now(), text: c.text, quote: c.quote || '', to: c.to || '', assignee: c.assignee || '', done: c.status === 'closed',
+        other: c.v !== vi + 1, onV: 'v' + c.v, replies: (c.thread || []).filter(x => !x.sys).map(x => ({ by: x.who, at: Date.parse(x.when) || Date.now(), text: x.text })) }));
+      const lbctx = { blocks: () => v.blocks, goTo: (t) => edApi && edApi.goTo(t), apply: (head, text) => edApi && edApi.redline(head, text),
+        undo: (id) => edApi && edApi.undoRedline(id), comment: (head) => edApi && edApi.comment(head), selection: () => edApi && edApi.selection() };
+      const lockedDraft = !!d.source && live;   /* a draft from a template: the clauses are locked, the placeholders are filled by hand */
+      const em = edMount({ title: titleOf(d), agreement: r.template, comments: cmSeed, blocks: v.blocks, mode: live && !lockedDraft ? 'reviewing' : 'viewing', locked: lockedDraft, panes: [{ name: 'Ask Clavia', icon: 'playbook', build: (close) => { const t = waTabs(r, lbctx, { close, plain: true }); t.show('playbooks'); return t.el; } }],
+        ask: (text, where) => { mxLog(r, { ev: 'event', what: `asked Clavia about ${where} of ${titleOf(d)}: ${text}` }); pbToast('Sent to Clavia'); },
+        onChange: live ? (blocks) => {
+          v.blocks = blocks; v.edited = { by: USER.name, when: mxNow() };
+          if (!edLogged) { edLogged = true; mxLog(r, { ev: 'version', what: `edited v${vi + 1} of ${titleOf(d)}`, ref: { doc: d.id, v: vi + 1 } }); }
+          r.updated = mxNow(); save();
+        } : null });
+      edApi = em.api; page.hidden = true; scroll.classList.add('is-editor');
+      scroll.append(em.el);
     } else {
       page.classList.remove('rqp-html');
       page.replaceChildren(...(v.blocks || []).map(b => h({ h1: 'h1', h2: 'h2', p: 'p', meta: 'p' }[b.t] || 'p', { class: { h1: 'doc-h1', h2: 'doc-h2', p: 'doc-p', meta: 'doc-meta rqp-meta-line' }[b.t] || 'doc-p', html: b.v })));
@@ -3203,11 +3604,17 @@ function intakePage(r, opts = {}) {
     document.body.append(pick); pick.click();
   };
   /* a file arrives — picked, or dropped: onto a document it is that document's next version, anywhere else a new document */
-  const takeFile = (f, target) => {
+  /* a document the counterparty sent: added for legal to review, with the lawyer tagged so they are told */
+  uploadTheirs = () => {
+    const pick = h('input', { type: 'file', accept: '.docx,.doc,.pdf,.txt,.md,.rtf', style: 'display:none', onchange: () => { const f = pick.files?.[0]; pick.remove(); if (f) takeFile(f, null, { fromThem: true }); } });
+    document.body.append(pick); pick.click();
+  };
+  const takeFile = (f, target, opts) => {
+    const fromThem = !!(opts && opts.fromThem) && !target;
       /* before it goes in: what changed, in a line, for whoever opens it next */
       uploadNote(f, target, async (note, theirs, vname) => {
         const side = (r.counterparty || '').split(/\s+/)[0];
-        const v = await mxIngest(f, { name: target ? (vname || (theirs ? `${side}’s markup` : 'New version')) : 'Uploaded', by: theirs ? r.counterparty : USER.name });
+        const v = await mxIngest(f, { name: target ? (vname || (theirs ? `${side}’s markup` : 'New version')) : fromThem ? `${side}’s paper` : 'Uploaded', by: (theirs || fromThem) ? r.counterparty : USER.name });
         /* the one working card, in the space the document will fill */
         const kb = f.size > 1e6 ? (f.size / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1e3)) + ' KB';
         const base = f.name.replace(/\.\w+$/, '');
@@ -3235,8 +3642,10 @@ function intakePage(r, opts = {}) {
             if (note) v.note = note;
             const d = mxAddVersion(r, v, target?.id);
             const ref = { doc: d.id, v: d.versions.length };
-            mxLog(r, { ev: 'version', what: target ? `uploaded v${d.versions.length} of ${titleOf(d)}${theirs ? `, ${side}’s markup` : ''}` : `uploaded ${f.name}`, ref });
+            mxLog(r, { ev: 'version', what: target ? `uploaded v${d.versions.length} of ${titleOf(d)}${theirs ? `, ${side}’s markup` : ''}` : fromThem ? `uploaded ${f.name}, ${side}’s paper, for legal to review` : `uploaded ${f.name}`, ref });
             if (note) mxLog(r, { kind: 'note', what: note, ref });
+            if (fromThem) { const lawyer = r.attorney || (mxPeople(r).find(p => p.side === 'legal') || {}).name; d.forReview = true;
+              mxLog(r, { kind: 'note', what: `${lawyer ? '@' + lawyer + ' ' : ''}${r.counterparty || 'The counterparty'} sent this. Please review it.`, ref }); }
             /* their markup: Clavia compares it with the version we last sent, and the round opens */
             if (theirs && target) {
               let vbase = d.versions.length - 1; while (vbase > 1 && d.versions[vbase - 1].by === r.counterparty) vbase--;
@@ -3355,13 +3764,28 @@ function intakePage(r, opts = {}) {
      One or more of the request's documents, each at the version you pick; a summary of what changed,
      written from the negotiation itself; the email drafted around it; a review of exactly what will go;
      then it opens in Outlook as a draft. */
-  const emailDoc = () => {
+  /* the yes that lets a document go back out: from a lawyer in Clavia, or whoever the approval rules name */
+  /* from a document's menu: to the signing step, and the same Send for signature (its approvals, its signers, its lock) */
+  const sendForSignature = (d) => {
+    if (!hasSign) { pbToast('Signing is not set up for this request'); return; }
+    setTab('sign');
+    setTimeout(() => { const b = [...body.querySelectorAll('.rqg-act')].find(x => /^Send (for signature|again)/.test(x.textContent.trim())); if (b && !b.disabled) b.click(); else pbToast('Nothing to send for signature yet'); }, 250);
+  };
+  const approveBack = (d, n) => {
+    n = n || d.versions.length; const v = d.versions[n - 1]; if (!v) return;
+    v.approved = { by: USER.name, at: mxNow() };
+    add({ ev: 'status', what: `approved v${n} of ${titleOf(d)} to go back to ${(r.counterparty || 'them').split(' ')[0]}`, ref: { doc: d.id, v: n } });
+    save(); paintBody(); pbToast(`Approved v${n}. It can go back out`);
+  };
+  const emailDoc = () => emailDocGo();
+  const emailDocGo = () => {
     const ppl = mxPeople(r).filter(p => p.email);
     const them = ppl.filter(p => p.side === 'counterparty');
     let to = (them.length ? them : ppl.slice(0, 1)).map(p => p.email);
     const side = (r.counterparty || '').split(/\s+/)[0] || 'them';
     /* what goes: document → version index; the one you are reading, at the version you are on */
-    const sel = new Map(docs.length ? [[docs[di].id, vi]] : []);
+    const locked = inSales ? lockWhy() : '';   /* locked: a message can go to them, the document cannot, until it is approved */
+    const sel = new Map(docs.length && !locked ? [[docs[di].id, vi]] : []);
     let stage = 'compose', touched = false, reading = true;
     const subj = h('input', { class: 'mx-rqf-in mx-em-subj', type: 'text', 'aria-label': 'Subject' });
     const body = h('textarea', { class: 'mx-rqf-in mx-em-body', rows: '9', 'aria-label': 'Message', oninput: () => { touched = true; } });
@@ -3415,37 +3839,23 @@ function intakePage(r, opts = {}) {
       : h('div', { class: 'mx-em-sum-b' }, ...items().map(({ d, k }) => h('div', { class: 'mx-em-sum-doc' },
           h('b', {}, `${shortOf(d)} v${k + 1}`),
           h('ul', {}, ...changes(d, k).map(t => h('li', {}, t)))))));
+    /* one step: which documents to attach, at which version, then straight to Outlook */
     const paint = () => {
       const n = items().length;
-      if (stage === 'compose') dlg.replaceChildren(
+      dlg.replaceChildren(
         h('header', { class: 'mx-rqf-head' }, h('h2', { class: 'pb-dlg-t mx-em-t' }, outlook(), 'Email with Outlook'),
           h('button', { class: 'pbv-icon mx-rqf-x', type: 'button', 'aria-label': 'Close', onclick: close, html: ICON('<path d="M6 6l12 12M18 6 6 18"/>', 14) })),
         h('div', { class: 'mx-rqf-body mx-em-bd' },
-          h('div', { class: 'mx-em-row' }, h('span', { class: 'mx-em-k' }, 'To'), h('div', { class: 'mx-em-chips' }, ...to.map(chip),
-            h('button', { class: 'mx-em-add', type: 'button', onclick: (e) => { e.stopPropagation(); addTo(e.currentTarget); } }, '+ Add'))),
-          h('div', { class: 'mx-em-row' }, h('span', { class: 'mx-em-k' }, 'Subject'), subj),
-          h('div', { class: 'mx-rqf-f' }, h('span', { class: 'mx-rqf-l' }, 'Attach', h('span', { class: 'mx-rqf-hint' }, `${n} of ${docs.length}`)), h('div', { class: 'mx-em-docs' }, ...docs.map(docRow))),
-          summaryEl(),
-          h('label', { class: 'mx-rqf-f' }, h('span', { class: 'mx-rqf-l' }, 'Message', h('span', { class: 'mx-rqf-hint' }, 'Drafted by Clavia')), body)),
+          locked
+            ? h('div', { class: 'mx-rqf-f' }, h('span', { class: 'mx-rqf-l' }, 'Message'), h('div', { class: 'mx-em-lock' }, h('b', {}, `The document cannot go to ${side} yet. `), `${locked}. You can still write to them: this opens a blank message in Outlook, with nothing attached.`))
+            : h('div', { class: 'mx-rqf-f' }, h('span', { class: 'mx-rqf-l' }, 'Attach', h('span', { class: 'mx-rqf-hint' }, `${n} of ${docs.length}`)), h('div', { class: 'mx-em-docs' }, ...docs.map(docRow)))),
         h('footer', { class: 'mx-rqf-foot' }, h('button', { class: 'pb-btn', type: 'button', onclick: close }, 'Cancel'),
-          h('button', { class: 'pb-btn pb-btn--primary', type: 'button', disabled: !n || !to.length, onclick: () => { stage = 'review'; paint(); } }, 'Review')));
-      else dlg.replaceChildren(
-        h('header', { class: 'mx-rqf-head' }, h('h2', { class: 'pb-dlg-t mx-em-t' }, outlook(), 'Review before Outlook'),
-          h('button', { class: 'pbv-icon mx-rqf-x', type: 'button', 'aria-label': 'Close', onclick: close, html: ICON('<path d="M6 6l12 12M18 6 6 18"/>', 14) })),
-        /* exactly what will go: who, what it says, and which files at which versions */
-        h('div', { class: 'mx-rqf-body mx-em-bd' }, h('div', { class: 'mx-em-mail' },
-          h('div', { class: 'mx-em-mail-h' },
-            h('div', { class: 'mx-em-mail-r' }, h('span', { class: 'mx-em-k' }, 'From'), h('span', {}, `${USER.name} <${mxEmail(USER.name)}>`)),
-            h('div', { class: 'mx-em-mail-r' }, h('span', { class: 'mx-em-k' }, 'To'), h('div', { class: 'mx-em-chips' }, ...to.map(chip))),
-            h('div', { class: 'mx-em-mail-r' }, h('span', { class: 'mx-em-k' }, 'Subject'), h('b', {}, subj.value))),
-          h('div', { class: 'mx-em-mail-b' }, body.value),
-          h('div', { class: 'mx-em-atts' }, ...items().map(({ d, k }) => h('span', { class: 'mx-em-att' }, mxTile('file', mxExt(d.versions[k].file || d.title)),
-            h('span', { class: 'mx-em-doc-t' }, h('span', { class: 'mx-em-doc-n' }, d.versions[k].file || titleOf(d) + '.docx'), h('span', { class: 'mx-em-doc-s' }, `v${k + 1} · ${d.versions[k].name}`))))))),
-        h('footer', { class: 'mx-rqf-foot' }, h('button', { class: 'pb-btn', type: 'button', onclick: () => { stage = 'compose'; paint(); } }, 'Back'),
-          h('button', { class: 'pb-btn pb-btn--primary mx-em-go', type: 'button', onclick: () => {
+          h('button', { class: 'pb-btn pb-btn--primary mx-em-go', type: 'button', disabled: !n && !locked, onclick: () => {
             const names = to.map(e => ppl.find(p => p.email === e)?.name || e);
-            items().forEach(({ d, k }) => add({ ev: 'email', what: `emailed v${k + 1} of ${titleOf(d)} to ${names.join(', ')}`, ref: { doc: d.id, v: k + 1 } }));
-            close(); pbToast(`Opened in Outlook as a draft to ${names[0]}${names.length > 1 ? ` and ${names.length - 1} more` : ''}`);
+            if (locked) add({ ev: 'email', what: `emailed a message${names.length ? ' to ' + names.join(', ') : ''}` });
+            items().forEach(({ d, k }) => { r.sentSnaps = { ...(r.sentSnaps || {}), [d.id]: { v: k + 1, blocks: JSON.parse(JSON.stringify(d.versions[k].blocks || [])) } };
+              add({ ev: 'email', what: `emailed v${k + 1} of ${titleOf(d)}${names.length ? ' to ' + names.join(', ') : ''}`, ref: { doc: d.id, v: k + 1 } }); });
+            close(); pbToast('Opened in Outlook as a draft');
           } }, outlook(), 'Open in Outlook')));
     };
     draft(); paint();
@@ -3457,7 +3867,7 @@ function intakePage(r, opts = {}) {
   /* comments on the version you are reading: what has been said about it, and a line to add yours */
   const onThis = () => (r.activity || []).filter(a => (a.kind === 'note' || a.kind === 'reply') && a.ref && docs[di] && a.ref.doc === docs[di].id && a.ref.v === vi + 1);
   const cmtN = h('span', { class: 'rqp-cmt-n' });
-  const cmtBtn = h('button', { class: 'rqp-tool rqp-tool--icon rqp-cmt-btn', type: 'button', 'data-tip': 'Comment', 'aria-label': 'Comment on this version',
+  const cmtBtn = h('button', { class: 'rqp-tool rqp-tool--icon rqp-cmt-btn', type: 'button', 'data-tip': 'Comments', 'aria-label': 'Comments on this version',
     html: ICON('<path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M8.5 9h7M8.5 12.3h4.5"/>'),
     onclick: (e) => { e.stopPropagation(); showPanel(!right.classList.contains('has-cmts')); } }, cmtN);
   const paintCmtN = () => { const d = docs[di]; const n = d ? mxWComments(r).filter(c => c.doc === d.id && c.status !== 'closed').length : 0; cmtN.textContent = n ? String(n) : ''; cmtN.hidden = !n; };
@@ -3533,7 +3943,31 @@ function intakePage(r, opts = {}) {
   const curVi = () => vi;
   /* the comments, drawn the same way in two places: the pane beside the document, and the request's Comments tab
      (o.into: the tab's holder, o.di: which document, chosen with the switcher at its top) */
+  /* inside Salesforce the right panel is the one the app has beside a document: Playbook, Ask Clavia and Comments as tabs along its top */
+  let salesTab = 'ask';
+  setSalesTabQuiet = (k) => { salesTab = k; };
+  const setSalesTab = (k) => { salesTab = k; paintCPanel(); };
+  const salesStrip = () => {
+    const nOpen = docs[di] ? mxWComments(r).filter(c => c.doc === docs[di].id && c.status !== 'closed').length : 0;
+    /* the tab you are on says its name; the others are their icon */
+    const mk = (k, label, icon) => h('button', { class: 'sp-tab', type: 'button', role: 'tab', 'aria-selected': String(salesTab === k), 'aria-label': label, 'data-tip': label, onclick: () => setSalesTab(k) },
+      icon, h('span', { class: 'sp-l' }, label), k === 'comments' && nOpen ? h('span', { class: 'sp-n' }, String(nOpen)) : null);
+    return h('div', { class: 'sp-tabs', role: 'tablist' },
+      h('button', { class: 'sp-collapse', type: 'button', 'aria-label': 'Collapse the panel', 'data-tip': 'Collapse', onclick: () => showPanel(false),
+        html: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M14.500 5v14"/></svg>' }),
+      mk('ask', 'Ask Clavia', h('span', { class: 'sp-ic' }, quillEl('static', { cls: 'rqp-tab-q' }))),
+      mk('comments', 'Comments', h('span', { class: 'sp-ic', html: MX_TAB_ICONS.comments })));
+  };
+  const paintSalesPanel = (k) => {
+    const bridge = { blocks: () => docs[di]?.versions[vi]?.blocks || [], goTo: (t) => edApi && edApi.goTo(t), apply: (head, text) => edApi && edApi.redline(head, text),
+      undo: (id) => edApi && edApi.undoRedline(id), comment: (head) => edApi && edApi.comment(head), selection: () => edApi && edApi.selection() };
+    bridge.answer = (text) => typeof mxSalesAnswer === 'function' ? mxSalesAnswer(r, text) : '';   /* Ask Clavia answers from the playbook, with the wording to paste */
+    const wa = waTabs(r, bridge, { plain: true, close: () => setSalesTab('comments') });
+    wa.show(k === 'ask' ? 'ask' : 'playbooks');
+    cpanel.replaceChildren(salesStrip(), h('div', { class: 'sp-body' }, wa.body));
+  };
   const paintCPanel = (o = {}) => {
+    if (inSales && !o.into && salesTab !== 'comments') return paintSalesPanel(salesTab);
     const tabMode = !!o.into, T = o.into || cpanel;
     const d = tabMode ? docs[o.di] : docs[di]; if (!d || !T) return;
     const vi = tabMode ? d.versions.length - 1 : curVi();
@@ -3729,7 +4163,7 @@ function intakePage(r, opts = {}) {
               h('div', { class: 'wd-reply-box', onclick: (e) => { if (e.target === e.currentTarget) box.focus(); } }, box,
                 h('div', { class: 'wd-reply-bar' }, asgRow, sendB))));
 
-      return h('div', { class: 'wd-card is-on is-' + c.status + (band ? ' has-band' : ''), 'data-cid': c.id },
+      return h('div', { class: 'wd-card is-on is-' + c.status + (band ? ' has-band' : '') + (c.to === USER.name || new RegExp('@' + (USER.name || '').split(' ')[0], 'i').test(c.text || '') ? ' is-tagged-me' : ''), 'data-cid': c.id },
         band, head, text,
         c.status === 'closed'
           ? [c.thread.length ? h('div', { class: 'wd-thread' }, ...c.thread.map(msg)) : null, row]
@@ -3890,6 +4324,7 @@ function intakePage(r, opts = {}) {
         h('div', { class: 'wd-draft-box' }, boxEl));
     };
     T.replaceChildren(...[
+      inSales && !tabMode ? salesStrip() : null,
       tabMode ? null : h('div', { class: 'rqp-cp-head' }, h('b', {}, 'Comments'), h('span', { class: 'pb-grow' }),
         /* in place of a close: start a comment (closing stays on ← and the comments button in the document bar) */
         h('button', { class: 'rqp-cp-add', type: 'button', onclick: () => { cmtDraft = true; cmtQuote = ''; repaint(); requestAnimationFrame(() => { const L = T.querySelector('.rqp-cp-list'); if (L) L.scrollTop = L.scrollHeight; T.querySelector('.wd-card.is-draft .wd-in')?.focus(); }); } },
@@ -3914,7 +4349,7 @@ function intakePage(r, opts = {}) {
         mine.length > 0 && !shown ? h('p', { class: 'rqp-cp-none' }, qq ? `Nothing matches “${cmtQ.trim()}”.` : cmtWho.size ? 'No threads match these filters.' : ({ open: 'No open threads.', replied: 'No replied threads.', closed: 'No resolved threads.' })[cmtF] || 'No comments.') : null),
       /* no box at the bottom (15 Oct): a comment starts from words you select in the document */
       /* Playbook and Ask open the playbook review of this document; Comments is here */
-      tabMode ? null : ((has) => h('div', { class: 'rqp-cp-tabs' }, ...[['playbook', 'Playbook'], ['ask', 'Ask Clavia'], ['comments', 'Comments']].map(([k, label]) =>
+      tabMode || inSales ? null : ((has) => h('div', { class: 'rqp-cp-tabs' }, ...[['playbook', 'Playbook'], ['ask', 'Ask Clavia'], ['comments', 'Comments']].map(([k, label]) =>
         h('button', { type: 'button', 'aria-selected': String(k === 'comments'), disabled: k !== 'comments' && !has,
           'data-tip': k !== 'comments' && !has ? 'No playbook review of this document yet' : null,
           onclick: () => { if (k === 'comments') return; MX.intake.roundTab = k; MX.intake.swap = true; openReview(d.id); } },
@@ -4017,17 +4452,18 @@ function intakePage(r, opts = {}) {
         h('div', { class: 'rqp-bar-l' }, h('button', { class: 'rqp-back rqp-back--ic', type: 'button', 'data-tip': 'Back to the request', 'aria-label': 'Back to the request', onclick: () => showPanel(false) },
           h('span', { html: ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>', 15) })), docBtn, verBtn),
         h('div', { class: 'rqp-bar-r' },
-          cmtBtn,
-          tool('Download', h('span', { html: ICON('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17v1.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V17"/>') }), () => { giveFile(); pbToast('Downloading'); }, 'rqp-tool--icon'),
+          /* inside Salesforce the comments are here, in the document's own panel, and nowhere else */
+          null,
+          tool('Export', h('span', { html: ICON('<path d="M12 15V4M7.5 8.500 12 4l4.500 4.500"/><path d="M4.500 17v1.500A1.500 1.500 0 0 0 6 20h12a1.500 1.500 0 0 0 1.500-1.500V17"/>') }), () => { if (edApi) edApi.openExport(); else { giveFile(); pbToast('Exported'); } }, 'rqp-tool--word rqp-tool--export'),
           tool('Email with Outlook', h('img', { src: 'assets/brand/outlook.svg', alt: '' }), emailDoc, 'rqp-tool--icon'),
-          tool('Open in Word', h('img', { src: 'assets/brand/word.svg', alt: '' }), giveFile, 'rqp-tool--word'),
           /* the document folds away, and the request takes the whole page */
           h('button', { class: 'rqp-fold', type: 'button', 'aria-label': 'Close the document', 'data-tip': 'Close',
             html: ICON('<path d="M6 6l12 12M18 6 6 18"/>', 16),
             onclick: () => { if (right.classList.contains('has-cmts')) showPanelNow(false); state.rqDocHidden = true; save(); grid.classList.add('is-doc-hidden'); } }))),
       h('div', { class: 'rqp-docbody' }, scroll, cpanel));
-    if (state.rqCmtPanel) right.classList.add('has-cmts');
+    if (state.rqCmtPanel || inSales) { right.classList.add('has-cmts'); if (inSales) { state.rqCmtPanel = true; grid?.classList.remove('is-cmt-focus'); fitCmts(); paintCPanel(); } }
     paintDoc();
+    if (inSales) paintBand();
   } else if (ingesting) {
     right = h('section', { class: 'rqp-right rqp-right--empty' }, h('div', { class: 'rqp-none' }, quillEl('work', { cls: 'mx-pass-q' }), h('b', {}, `Reading ${r.ingesting[0]}`), h('p', {}, 'It shows here in a moment.')));
   } else {
@@ -4094,7 +4530,13 @@ function intakePage(r, opts = {}) {
 }
 
 function intakeView() {
-  const list = mxIntake();
+  /* inside Salesforce the list is the opportunity's own requests (sales.js sets which): its Contract Requests tab */
+  const embedded = document.documentElement.classList.contains('is-embed');
+  /* opened from the Salesforce page as the Ask Clavia tab (app.js SALES_APP): only the requests the signed-in rep submitted, across opportunities */
+  const salesApp = document.documentElement.classList.contains('is-sales-app'), rep = new URLSearchParams(location.search).get('as') || '';
+  /* from Intake in the Ask Clavia tab a request opens on its Documents tab: the request on the left, the document on the right, read not edited */
+  const openRq = (id) => { if (salesApp) { state.rqCmtPanel = false; state.rqDocHidden = false; save(); MX.intake.tab = 'docs'; } mxOpen('intake', id); };
+  const list = embedded && MX.intake.oppList ? mxIntake().filter(x => MX.intake.oppList.includes(x.id)) : salesApp && rep ? mxIntake().filter(x => x.submitter === rep) : mxIntake();
   /* asking with AI is a chat, with the request as its artifact; demo is a finished one */
   if (['new', 'demo', 'selfserve'].includes(MX.intake.open)) { const k = MX.intake.open; MX.intake.open = null; setTimeout(() => (k === 'demo' ? rqDemo : k === 'selfserve' ? rqSelfDemo : rqStartChat)(), 0); }
   if (INTAKE_FX.rules && MX.intake.open === 'rules') return mxRulesPage();
@@ -4108,6 +4550,8 @@ function intakeView() {
   if (opened && MX.intake.round) return mxRoundPage(opened, MX.intake.round);
   if (opened) return intakePage(opened);
   MX.intake.open = null;
+  /* inside Salesforce an opportunity has one request, so there is no list: its request, or nothing until the form over the opportunity is submitted (sales.js) */
+  if (embedded && !MX.intake.oppList) return h('div', { class: 'mx-rqf-host' });
   const st = MX.intake.list;
   const order = { new: 0, progress: 1, waiting: 2, done: 3, cancelled: 4 };
   const open = () => list.filter(r => !mxClosed(r));
@@ -4115,14 +4559,18 @@ function intakeView() {
   const isOpen = (r) => !mxClosed(r);
   const TABS = [{ k: 'open', label: 'Open', in: isOpen },
     { k: 'unassigned', label: 'Unassigned', in: (r) => isOpen(r) && !r.attorney && !r.resolvedBy },
-    { k: 'mine', label: 'Assigned to Me', in: (r) => isOpen(r) && r.attorney === USER.name },
+    { k: 'mine', label: 'Assigned to me', in: (r) => isOpen(r) && r.attorney === USER.name },
     ...(INTAKE_FX.following ? [{ k: 'following', label: 'Following', in: (r) => isOpen(r) && !!r.followed && r.attorney !== USER.name }] : []),
-    { k: 'approve', label: 'Needs My Approval', in: (r) => isOpen(r) && mxAwaitsMe(r) }];
+    { k: 'approve', label: 'Needs my approval', in: (r) => isOpen(r) && mxAwaitsMe(r) }];
   if (!st.viewV) { if (st.tab === 'all') st.tab = 'open'; st.viewV = 1; }
   const everything = () => list;
   const TABOF = (r) => !r.attorney && !r.resolvedBy ? 'unassigned' : r.attorney === USER.name ? 'mine' : 'others';
   /* the head both views share: settings, the view toggle, and New Request */
-  const head = () => h('div', { class: 'mx-head-ctas' },
+  /* the Ask Clavia tab (app.js SALES_APP) is for the rep's own requests: no New Request, no settings or view buttons */
+  const head = () => salesApp ? h('div', { class: 'mx-head-ctas' }) : embedded ? h('div', { class: 'mx-head-ctas' },
+    /* the same form, as the modal over the opportunity (sales.js) */
+    mxCta('New Request', () => { try { parent.eval('SFX.newRequest()'); } catch (e) { requestForm(); } }, true))
+  : h('div', { class: 'mx-head-ctas' },
     INTAKE_FX.rules ? h('button', { class: 'pbv-icon mx-rules-btn', type: 'button', 'aria-label': 'Intake settings', 'data-tip': 'Intake Settings', html: MI(GLYPHS.gear), onclick: () => stGo('channels') }) : null,
     typeof mxViewToggle === 'function' ? mxViewToggle() : null,
     mxCta('New Request', (btn, keyboard) => pbWaysMenu(btn, 'mx-rq-new', [
@@ -4150,7 +4598,7 @@ function intakeView() {
     ];
   if (typeof mxIntakeView === 'function' && mxIntakeView() === 'inbox') return mxInboxPage(everything, TABS, TABOF, head(), FILTERS);
   const t = mxTable({
-    label: INTAKE_NAME, st, allLabel: 'All', allLast: true, empty: 'No open requests. Everything the business asked for is done.',
+    label: embedded ? 'Requests' : INTAKE_NAME, st, allLabel: 'All', allLast: true, empty: 'No open requests. Everything the business asked for is done.',
     grid: INTAKE_FX.dueCol ? 'minmax(76px, 1fr) minmax(190px, 2.2fr) minmax(116px, 1fr) minmax(92px, 1fr) minmax(116px, 1fr) minmax(150px, 1fr) minmax(76px, 1fr) minmax(118px, 1fr) minmax(80px, 1fr) 28px'
       : '88px minmax(210px, 3.2fr) minmax(130px, 1.4fr) minmax(100px, 1fr) minmax(120px, 1.1fr) minmax(140px, 1.3fr) minmax(110px, 1fr) 96px 28px',
     cols: INTAKE_FX.columns === 'v2' ? [{ key: 'id', label: 'Request #' }, { key: 'title', label: 'Request' }, { key: 'stage', label: 'Status' }, { key: 'attorney', label: 'Assigned to' },
@@ -4161,7 +4609,7 @@ function intakeView() {
     /* the two questions a head of legal asks of this list */
     tabs: TABS, tabOf: TABOF,
     /* the critical fields as dropdowns in place of tabs (INTAKE_FX.drops) */
-    drops: INTAKE_FX.drops ? ['stage', 'attorney', 'submitter', 'source', 'due'] : null,
+    drops: INTAKE_FX.drops ? (embedded || salesApp ? ['stage', 'attorney', 'source', 'due'] : ['stage', 'attorney', 'submitter', 'source', 'due']) : null,
     items: everything,
     text: (r) => [r.id, r.title, r.deal, r.counterparty, r.type, r.team, r.submitter, r.attorney].join(' '),
     /* narrowing the list without leaving it */
@@ -4193,20 +4641,25 @@ function intakeView() {
         return h('span', { class: 'mx-wc-n' + (onMe ? ' is-mine' : ''), 'data-tip': [onMe && `${onMe} waiting on you`, other && `${other} waiting on others`, rep && `${rep} replied`].filter(Boolean).join(' · ') },
           h('span', { class: 'mx-wc-ic', html: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/></svg>' }),
           String(act.length)); })(mxWActive(r))],
-    open: (r) => mxOpen('intake', r.id),
+    open: (r) => embedded ? parent.eval(`SFX.openReq('${r.id}')`) : openRq(r.id),
     menu: (r, row) => [
-      { label: 'Open', icon: 'files', run: () => mxOpen('intake', r.id) },
-      ...(INTAKE_FX.following && r.attorney !== USER.name ? [{ label: r.followed ? 'Unfollow' : 'Follow', icon: 'look', run: () => { r.followed = !r.followed; save(); t.paint();
+      { label: 'Open', icon: 'files', run: () => embedded ? parent.eval(`SFX.openReq('${r.id}')`) : openRq(r.id) },
+      ...(embedded ? [] : INTAKE_FX.following && r.attorney !== USER.name ? [{ label: r.followed ? 'Unfollow' : 'Follow', icon: 'look', run: () => { r.followed = !r.followed; save(); t.paint();
         pbToast(r.followed ? `Following ${r.id}` : `Stopped following ${r.id}`, { label: 'Undo', run: () => { r.followed = !r.followed; save(); t.paint(); } }); } }] : []),
-      { label: 'Mark as Completed', icon: 'use', run: () => { const was = r.status; r.status = 'done'; r.updated = mxNow(); save(); mxLog(r, { ev: 'status', what: 'moved this to Completed' }); t.paint();
-        pbToast(`${r.id} is completed`, { label: 'Undo', run: () => { r.status = was; save(); t.paint(); } }); } },
+      ...(embedded ? [] : [{ label: 'Mark as Completed', icon: 'use', run: () => { const was = r.status; r.status = 'done'; r.updated = mxNow(); save(); mxLog(r, { ev: 'status', what: 'moved this to Completed' }); t.paint();
+        pbToast(`${r.id} is completed`, { label: 'Undo', run: () => { r.status = was; save(); t.paint(); } }); } }]),
       { rule: true },
-      { label: 'Delete', icon: 'trash', danger: true, run: () => mxRemove(list, r, row, 'request', (back) => back && t.paint()) },
+      { label: 'Delete', icon: 'trash', danger: true, run: () => mxRemove(mxIntake(), r, row, 'request', (back) => back && t.paint()) },
     ],
   });
   t.el.classList.add('mx-intake'); if (INTAKE_FX.columns === 'v2') t.el.classList.add('mx-iv2'); else if (INTAKE_FX.dueCol) t.el.classList.add('has-due');
   /* two ways in: say it in your own words, or answer a short form */
-  return mxListPage(INTAKE_NAME, head(), t.el);
+  const pageEl = mxListPage(INTAKE_NAME, head(), t.el);
+  /* inside Salesforce: New Request sits to the right of the search, on the filter row, and the page title row goes */
+  if (embedded) { const cta = pageEl.querySelector('.pb-head .pb-new'), find = pageEl.querySelector('.pb-find'); if (cta && find) { find.after(cta); cta.classList.add('sfx-newreq'); pageEl.querySelector('.pb-head')?.remove();
+    /* Ask a question: beside New Request, opens the whole Clavia app as a tab in the Salesforce bar, right behind Opportunities (sales.js openAsk; app.js SALES_APP: New Chat and Intake) */
+    cta.before(h('button', { class: 'btn sfx-askq', type: 'button', onclick: () => { try { parent.eval('SFX.openAsk()'); } catch (e) { /* on its own */ } } }, 'Ask a question')); } }
+  return pageEl;
 }
 
 const mxProject = (id) => mxData().projects.find(p => p.id === id) || null;
@@ -4356,3 +4809,9 @@ function projectChat(p, c) {
           : 'This project has nothing attached yet. Add a vault or a playbook to it, and I will answer from what they hold.') },
     ] });
 }
+
+
+/* ── Legal Brain, as an add-in beside the document ───────────────
+   Opened from its icon on the editor's rail, like a Word add-in's pane. Two tabs:
+   the playbooks (the one this request is read against first, any other
+   one can be switched to) and Ask Clavia about the request. */

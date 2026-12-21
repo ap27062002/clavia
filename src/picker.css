@@ -10,10 +10,10 @@
 
    What they share is the scrim, the card, the rows and the footer.
    `.pk-svc` and `.pk-repo` carry the rest.
-================================================================ */
+ ================================================================ */
 .pk-dim {
   position: fixed; inset: 0; z-index: 320;
-  background: rgba(20, 20, 19, .32);
+  background: color-mix(in srgb, var(--shade-b) 32%, transparent);
   display: grid; place-items: center;
   padding: 24px;
   animation: fadeIn 160ms var(--ease-out) backwards;
@@ -23,7 +23,7 @@
   display: flex; flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: 0 2px 6px rgba(20,20,19,.06), 0 30px 60px -24px rgba(20,20,19,.45);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--shade-b) 6%, transparent), 0 30px 60px -24px color-mix(in srgb, var(--shade-b) 45%, transparent);
   animation: pkIn 220ms var(--ease-out) backwards;
   overflow: hidden;
 }
@@ -155,7 +155,7 @@
   width: 264px; max-height: 320px; overflow-y: auto; scrollbar-width: thin;
   padding: 5px; background: var(--surface);
   border: 1px solid var(--line); border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 22px 44px -24px rgba(70,66,58,.32);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--shade-c) 7%, transparent), 0 22px 44px -24px color-mix(in srgb, var(--shade-c) 32%, transparent);
   animation: menuIn .16s var(--ease) backwards;
 }
 .pk-facmenu[hidden] { display: none; }
@@ -442,8 +442,8 @@
 /* the dangerous answer wears the danger, and only it is filled —
    Cancel is a word you press, not a second button competing with it */
 .pk-add.cfm-go {
-  background: var(--danger); border-color: var(--danger); color: #fff;
-  box-shadow: 0 1px 2px rgba(20,20,19,.12);
+  background: var(--danger); border-color: var(--danger); color: var(--on-dark);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade-b) 12%, transparent);
 }
 .pk-add.cfm-go:hover { filter: brightness(.93); }
 .pk-add.cfm-go:active { filter: brightness(.88); }
@@ -516,3 +516,33 @@
    widens as you walk into it reads as a different window */
 .pe-card.is-sharing { max-height: min(84vh, 620px); }
 .pe-card.is-sharing .pe-sh-screen { min-height: 352px; }
+
+/* the clause variant of the prompt editor: which agreement type it belongs to */
+.pe-typel { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; color: var(--text-soft); font-size: var(--font-size-sm); }
+.pe-combo { position: relative; }
+.pe-type { width: 100%; box-sizing: border-box; height: 36px; padding: 0 10px; border: .5px solid var(--line-field); border-radius: var(--radius); background: var(--surface); font: inherit; font-size: var(--font-size-md); color: var(--text); }
+.pe-type:focus { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: -1px; }
+.pe-ac { z-index: calc(var(--z-dialog) + 6); }
+.pe-ai[hidden] { display: none; }
+
+/* the window for publishing: an address, and who it is visible to */
+.pe-lab { margin: 2px 0 -2px; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint, #8a8a86); }
+.pe-lab ~ .pe-lab { margin-top: 10px; }
+.pe-url { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 .5px #e1e0dc; }
+.pe-url-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #f3f3f2; color: #5a5a57; }
+.pe-url-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; line-height: 20px; color: #5a5a57; }
+.pe-url-t b { font-weight: 500; color: #191919; }
+.pe-copy { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: #5a5a57; cursor: pointer; }
+.pe-copy:hover { background: #f3f3f2; color: #191919; }
+
+/* Publish: the share line lives in the footer, plain, with the button to its right */
+.pe-card[data-noun="skill"] .pk-foot .pe-share { margin: 0 auto 0 0; min-width: 0; }
+.pe-card[data-noun="skill"] .pk-foot .pe-shbtn { width: auto; height: 32px; margin: 0 0 0 -8px; padding: 0 8px; gap: 8px; border: 0; border-radius: 8px; background: none; }
+.pe-card[data-noun="skill"] .pk-foot .pe-shbtn:hover { background: #efefee; }
+.pe-card[data-noun="skill"] .pe-shic { width: auto; height: auto; background: none; }
+.pe-card[data-noun="skill"] .pe-shn { font-size: 13px; font-weight: 400; white-space: nowrap; }
+.pe-card[data-noun="skill"] .pe-shs { display: none; }
+.pe-card[data-noun="skill"].is-sharing .pk-foot .pe-share, .pe-card[data-noun="skill"] .pe-foot-note:empty { display: none; }
+/* the share control in the Publish footer points down, as it does where a prompt is made */
+.pe-card[data-noun="skill"] .pk-foot .pe-shchev { transform: rotate(90deg); width: 12px; height: 12px; margin-left: 2px; }
+.pe-card .pk-foot .pe-done { margin-left: auto; }

@@ -88,11 +88,18 @@ function skGlyphs() {
 function skillsView() {
   const o = MX.skills.open;
   /* Build with AI is a conversation, so its address hands over to the chat */
-  if (o === 'new' || o === 'demo') { MX.skills.open = null; setTimeout(o === 'new' ? skStartChat : skDemo, 0); }
+  /* Build with AI starts on its own page, as New Playbook and New Template do: say what it is for, then the chat asks its questions (skill-new.js) */
+  if (o === 'new') return mxCreatePage({ view: 'skills', back: 'Skills', title: 'Create New Skill',
+    placeholder: 'Describe what the skill should do, or add relevant files', run: sknFromCreate });
+  if (o === 'demo') { MX.skills.open = null; setTimeout(skDemo, 0); }
   const s = o && skFind(o);
   if (o && !s) MX.skills.open = null;
   skSync();
-  return s ? skillPage(s) : skillList();
+  /* the list lives in Settings, so a way back from a skill lands there */
+  if (!s) { MX.settings.open = 'skills'; return settingsView(); }
+  /* every skill opens as the artifact it is in the chat, full screen (skill-new.js) */
+  if (typeof skOpenFile === 'function') { MX.skills.open = null; MX.settings.open = 'skills'; setTimeout(() => skOpenFile(s), 0); return settingsView(); }
+  return skillPage(s);
 }
 
 /* ==================================================================
@@ -101,35 +108,34 @@ function skillsView() {
 const SK_WAYS = [
   { key: 'ai', name: 'Build with AI', desc: 'Describe the work the way you would brief a colleague, and Clavia writes the steps.',
     icon: () => quillEl('static', { cls: 'pb-way-quill' }) },
-  { key: 'library', name: 'Choose from Library', desc: 'Start from a skill Clavia ships with, and make it yours.',
-    icon: () => icon('templates', 'ico') },
+  { key: 'upload', name: 'Upload a Skill', desc: 'Bring in a SKILL.md you already have, then edit it here or in chat.', icon: () => h('span', { html: PB_UPLOAD }) },
   { key: 'manual', name: 'Build Manually', desc: 'A blank skill. Write the steps yourself.', icon: () => PB_WAYS[2].icon() },
 ];
 
-function skillList() {
+function skillList(opts) {
   const all = skAll();
   /* a skill started and never written in is not worth keeping */
   for (const s of [...all]) if (!s.versions.length && !s.name?.trim() && !s.about?.trim() && !s.steps.some(t => t.trim())) all.splice(all.indexOf(s), 1);
   skGlyphs();
   const t = mxTable({
     label: 'Skills', st: MX.skills.list, empty: 'No skills yet.',
-    grid: 'minmax(220px, 2.2fr) minmax(80px, 1fr) minmax(104px, 1fr) minmax(52px, 1fr) minmax(132px, 1fr) minmax(112px, 1fr) 32px',
-    cols: [{ key: 'name', label: 'Name' }, { key: 'output', label: 'Output' }, { key: 'status', label: 'Status' },
-      { key: 'runs', label: 'Runs', num: true }, { key: 'owner', label: 'Owner' },
+    grid: 'minmax(220px, 2.2fr) minmax(104px, 1fr) minmax(132px, 1fr) minmax(112px, 1fr) 32px',
+    cols: [{ key: 'name', label: 'Name' }, { key: 'status', label: 'Status' },
+      { key: 'owner', label: 'Owner' },
       { key: 'updated', label: 'Last updated', desc: true, cls: 'pb-td-when' }],
-    tabs: () => SK_AREAS.filter(a => all.some(s => s.area === a)).map(a => ({ k: a, label: a })),
-    tabOf: (s) => s.area,
+    /* the same toolbar as Playbooks: Status as the view, then Owner */
+    tabs: () => ['live', 'draft', 'archived'].filter(k => all.some(s => s.status === k)).map(k => ({ k, label: PB_STATUS[k].label,
+      mark: () => h('span', { class: 'pb-st mx-fpop-st', 'data-st': k }, h('span', { class: 'pb-st-ic', html: PB_STATUS[k].svg })) })),
+    tabOf: (s) => s.status, allLabel: 'All status', viewCount: false, counts: false, noFunnel: true,
+    drops: ['owner'],
     items: () => all,
     filters: [
-      { key: 'status', label: 'Status', of: (s) => s.status, label_of: (k) => PB_STATUS[k]?.label, order: (k) => PB_ORDER[k] },
-      { key: 'output', label: 'Output', of: (s) => s.output, order: (k) => SK_OUTPUTS.indexOf(k) },
-      { key: 'access', label: 'Who can use it', of: (s) => s.access, label_of: (k) => SK_ACCESS[k]?.label, order: (k) => Object.keys(SK_ACCESS).indexOf(k) },
-      { key: 'owner', label: 'Owner', of: (s) => s.owner },
+      { key: 'owner', label: 'Owner', find: true, of: (s) => s.owner || '', label_of: (v) => v && v === USER.name ? `${v} (You)` : v, order: (v) => v === USER.name ? -1 : 0 },
     ],
     text: (s) => [s.name, s.about, s.owner, s.output, s.area, ...s.steps].join(' '),
     val: (s, k) => k === 'runs' ? s.runs.length : k === 'updated' ? s.updated : k === 'status' ? PB_ORDER[s.status] : (s[k] || '').toLowerCase(),
-    cells: (s) => [[skTile(), h('span', { class: 'pb-row-name' }, s.name || 'Untitled skill')], s.output || '', pbStatus(s.status),
-      String(s.runs.length), mxPerson(s.owner), pbWhen(s.updated)],
+    cells: (s) => [[skTile(), h('span', { class: 'pb-row-name' }, s.name || 'Untitled skill')], pbStatus(s.status),
+      mxPerson(s.owner), pbWhen(s.updated)],
     open: (s) => mxOpen('skills', s.id),
     menu: (s, row) => [
       { label: s.status === 'live' ? 'Run Skill' : 'Try Skill', icon: 'run', run: () => skRun(s) },
@@ -139,11 +145,14 @@ function skillList() {
       { label: 'Delete', icon: 'trash', danger: true, run: () => mxRemove(all, s, row, 'skill', () => { skSync(); t.paint(); }) },
     ],
   });
-  return mxListPage('Skills', mxCta('New Skill', (btn, keyboard) => pbWaysMenu(btn, 'sk-new', SK_WAYS, (k) => {
-    if (k === 'ai') return skStartChat();
-    if (k === 'library') return skLibrary(() => t.paint());
+  const cta = mxCta('New skill', (btn, keyboard) => pbWaysMenu(btn, 'sk-new', SK_WAYS, (k) => {
+    if (k === 'ai') return mxOpen('skills', 'new');
+    if (k === 'upload') return skUpload();
     skOpenNew({ name: '', about: '', area: 'Commercial', output: 'Redline', access: 'me', asks: [], steps: [''], uses: [] });
-  }, { keyboard }), true), t.el);
+  }, { keyboard }), true);
+  /* in Settings it is a page like the others there: the same head, the same width */
+  if (opts && opts.settings) return h('div', { class: 'sx-page sx-page--skills' }, stHead('Skills', null, cta), t.el);
+  return mxListPage('Skills', cta, t.el);
 }
 
 /* a skill of your own: a draft, yours, nothing published yet */
@@ -181,7 +190,7 @@ function skLibrary(after) {
 
 /* Run Skill: New Chat with the skill already in the box */
 function skRun(s) {
-  MX.pills = [{ kind: 'skill', icon: 'skills', label: s.name, hint: s.asks.some(a => a.kind === 'Document') ? 'On what? Attach the document, or name it.' : 'What is it about?' }];
+  MX.pills = [{ kind: 'skill', icon: 'skills', label: s.name, hint: (s.asks || []).some(a => a.kind === 'Document') ? 'On what? Attach the document, or name it.' : 'What is it about?' }];
   go('home');
 }
 
@@ -393,6 +402,7 @@ const skPaneHead = (title, back) => h('button', { class: 'sk-pane-head', type: '
 
 /* ── Runs: who ran it, on what, from where ── */
 function skRunsPane(s, back) {
+  const kind = SK_OUT_KIND[s.output];
   return [skPaneHead('Runs', back), h('div', { class: 'sk-log' }, ...s.runs.map(r => {
     const rq = /^RQ-\d+/.exec(r.from)?.[0];
     return h('div', { class: 'sk-ev' }, mxFace(r.by, 'pb-av sk-av'),
@@ -401,7 +411,12 @@ function skRunsPane(s, back) {
         h('div', { class: 'sk-ev-m' },
           rq ? h('button', { class: 'sk-from', type: 'button', onclick: () => mxOpen('intake', rq) }, `From ${rq}`)
             : h('span', {}, r.from === 'Test' ? 'Tried before publishing' : `From ${r.from}`),
-          h('span', {}, ' · ', pbWhen(r.at)))));
+          h('span', {}, ' · ', pbWhen(r.at))),
+        /* what it handed back, by name — the reason anyone opens this list */
+        kind ? h('button', { class: 'sk-made', type: 'button', 'data-tip': `Open the ${SK_OUT_WORD[s.output]}`,
+          onclick: () => skOpenRunMade(s, r) },
+          h('span', { class: 'sk-made-ic', html: kindMark(kind) }),
+          r.madeName || skArtName(s, r.on)) : null));
   }))];
 }
 
@@ -505,6 +520,13 @@ function skillTurn(s, got) {
     const r = skRef(u);
     if (r) steps.push(u.kind === 'vault' ? { source: 'internal', query: r.name, count: 'searched' } : { source: u.kind, query: r.name, count: u.kind === 'playbook' ? 'checked against' : 'used' });
   }
+  /* the last thing it did was write the thing it hands back, and the
+     working says so by name — the artifact's own, worked out before it
+     exists because the name comes from what the run was on */
+  const makes = SK_OUT_KIND[s.output] ? skArtName(s, on || 'a question') : null;
+  /* the count says what happened to it, not what it is: the name already
+     ends in "— redline", so counting it "redline" says the word twice */
+  if (makes) steps.push({ source: 'skillmade', query: makes, count: 'written' });
   steps.forEach((st, i) => {
     setTimeout(() => { m.steps.push({ ...st, rows: [], running: true }); renderBot(m); }, 300 + i * 750);
     setTimeout(() => { Object.assign(m.steps[i], st, { running: false }); renderBot(m); }, 300 + i * 750 + 600);
@@ -513,8 +535,15 @@ function skillTurn(s, got) {
     const out = (SK_RESULTS[s.id] || skGeneric)(s, on || 'it', got.text);
     /* a list is its own block in the chat, so the line that leads into it stands apart */
     m.text = out.text.replace(/(^|\n)([^-\n][^\n]*)\n(?=- )/g, '$1$2\n\n'); m.suggest = out.suggest || null;
-    s.runs.unshift({ by: USER.name, on: on || 'a question', from: s.status === 'live' ? 'Chat' : 'Test', at: mxNow() });
+    const art = skMade(s, on || 'a question', m.text);
+    if (art) m.artifact = art.id;
+    s.runs.unshift({ by: USER.name, on: on || 'a question', from: s.status === 'live' ? 'Chat' : 'Test', at: mxNow(),
+      made: art?.id || null, madeName: art?.name || null, madeKind: art?.kind || null });
     save();
+    /* it opens beside the chat, the way anything the assistant writes does.
+       Only the first run of a thread opens itself: a second one would take
+       the panel out from under whatever you were reading in the first. */
+    if (art && !thread.skOpened) { thread.skOpened = true; setTimeout(() => openArtifact(art), 220); }
   }, 300 + steps.length * 750 + 400);
 }
 
@@ -575,13 +604,151 @@ const SK_RESULTS = {
       + 'Acme asked for unlimited liability for data breach and a general cap of 3× annual fees. We offered 2× and a £2m super-cap. The deal is £840k a year over 36 months.\n\n'
       + 'Grace recommends £3m — about 3.5× annual fees, and below our insurance limit — with the general cap held at 2×. If you say no, the fallback is £2.5m with a mutual cap on indirect loss.' }),
 };
+/* ==================================================================
+   What a run hands back
+
+   Every skill says what it hands back — a redline, a memo, a table —
+   and until now a run said it in the chat and handed back nothing. The
+   thing it made is the reason for running it, so a run writes a real
+   artifact: it opens beside the chat, it is filed in Artifacts like
+   anything else the assistant has written, and the skill's Runs list
+   names it, so you can get back to what a run produced weeks later.
+
+   Answer is the one output with nothing to hand back: the answer is the
+   message, and a document around one line is packaging. Nothing is made
+   for it, and the run is still a run.
+================================================================== */
+const SK_OUT_KIND = { Redline: 'doc', Memo: 'doc', Draft: 'doc', Checklist: 'doc', Table: 'sheet', Answer: null };
+const SK_OUT_EXT = { doc: 'docx', sheet: 'xlsx' };
+const SK_OUT_WORD = { Redline: 'redline', Memo: 'summary', Draft: 'draft', Checklist: 'checklist', Table: 'key terms' };
+const SK_TINTS = ['sand', 'mint', 'blush', 'sky', 'lilac', 'stone'];
+
+/* the last line of what it hands back: what is done, and what is still
+   the reader's to decide. One per output, because a redline and a table
+   leave you with different work */
+const SK_CLOSE = {
+  Redline: 'Every change is marked up in this document and nothing has been sent. What is left is the decision to send it, which is not the skill’s to make.',
+  Memo: 'This says what the document does, not what to do about it. Each point above is still a call for you.',
+  Draft: 'The draft is ready to go out and nothing has been sent. Read it once in your own voice before it does.',
+  Checklist: 'The lines that are not ticked are the work left. Nothing here has been actioned.',
+  Table: 'Every value is quoted from the clause it came from. Where a contract is silent it says “Not stated” rather than filling the cell.',
+};
+
+/* what the artifact is called: the thing it was run on, then what came
+   back. "Northwind NDA – their draft.docx" becomes "Northwind NDA —
+   redline", because that is how you would look for it later. */
+function skArtName(s, on) {
+  let base = String(on || '').replace(/\.(docx?|pdf|msg|xlsx)$/i, '').replace(/\s*\(\d+\s*files?\)\s*$/i, '')
+    .replace(/\s*[–—-]\s*(their|our)\b.*$/i, '').trim();
+  if (s.output === 'Draft') base = base.split(',')[0].trim();
+  if (base.length > 46) base = base.slice(0, 46).replace(/\s+\S*$/, '') + '…';
+  const what = SK_OUT_WORD[s.output] || 'result';
+  return base ? `${base} — ${what}` : `${s.name} — ${what}`;
+}
+
+const skBold = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+
+/* the chat answer, as the document it is: the lead paragraphs stay
+   paragraphs and the findings stay a list, so the artifact is the same
+   work rather than a second telling of it */
+function skBlocks(s, on, text, title) {
+  const blocks = [{ t: 'h1', v: title },
+    { t: 'meta', v: [s.name, s.status === 'live' ? `version ${skVer(s)}` : 'draft', `run on ${on}`].join(' · ') }];
+  for (const para of String(text).split(/\n{2,}/)) {
+    const lines = para.split('\n').map(l => l.trim()).filter(Boolean);
+    const lead = lines.filter(l => !l.startsWith('- '));
+    const items = lines.filter(l => l.startsWith('- ')).map(l => skBold(l.slice(2)));
+    if (lead.length) blocks.push({ t: 'p', v: skBold(lead.join(' ')) });
+    if (items.length) blocks.push({ t: 'ul', v: items });
+  }
+  const close = SK_CLOSE[s.output];
+  if (close) blocks.push({ t: 'h2', v: 'What needs you' }, { t: 'p', v: close });
+  return blocks;
+}
+
+/* A table of 21 contracts is the one output a sentence cannot stand in
+   for, so the key-terms skill carries its real rows. Four are silent on
+   the cap and say so, which is what its answer in the chat claims. */
+const SK_SHEETS = {
+  'sk-terms': {
+    name: 'Key terms',
+    cols: ['Contract', 'Parties', 'Term', 'Renewal', 'Notice', 'Liability cap', 'Governing law'],
+    widths: [196, 168, 92, 124, 88, 132, 150],
+    rows: [
+      ['Acme MSA 2025.docx', 'Acme Corp', '36 months', 'Automatic, 12m', '90 days', '2× annual fees', 'England and Wales'],
+      ['Brightwell MSA v3.docx', 'Brightwell Ltd', '24 months', 'Automatic, 12m', '60 days', '3× annual fees', 'New York'],
+      ['Northwind services.docx', 'Northwind Ltd', '12 months', 'Automatic, 12m', '30 days', '12 months of fees', 'England and Wales'],
+      ['Kestrel Health DPA.pdf', 'Kestrel Health plc', 'With the MSA', 'With the MSA', 'With the MSA', 'Not stated', 'England and Wales'],
+      ['Halden Freight DPA.pdf', 'Halden Freight GmbH', 'With the MSA', 'With the MSA', 'With the MSA', 'Not stated', 'Germany'],
+      ['Oakridge Labs MSA.docx', 'Oakridge Labs Ltd', '36 months', 'None', '—', '£2m', 'England and Wales'],
+      ['Trellis order form.pdf', 'Trellis Software Inc', '12 months', 'Automatic, 12m', '45 days', '1× annual fees', 'Delaware'],
+      ['Meridian Health MSA.docx', 'Meridian Health Ltd', '24 months', 'Automatic, 24m', '120 days', '2× annual fees', 'England and Wales'],
+      ['Caldera Energy DPA.pdf', 'Caldera Energy plc', 'With the MSA', 'With the MSA', 'With the MSA', 'Not stated', 'Scotland'],
+      ['Marlow Logistics MSA.docx', 'Marlow Logistics Ltd', '12 months', 'Automatic, 12m', '30 days', '£500k', 'England and Wales'],
+      ['Vantage Labs DPA.pdf', 'Vantage Labs Ltd', 'With the MSA', 'With the MSA', 'With the MSA', 'Not stated', 'England and Wales'],
+      ['Orion Retail MSA.docx', 'Orion Retail plc', '36 months', 'Automatic, 12m', '90 days', '3× annual fees', 'England and Wales'],
+    ],
+  },
+};
+
+/* a table from a skill we have no rows for: the findings are the rows.
+   Inventing columns would be inventing content */
+function skSheet(s, text) {
+  if (SK_SHEETS[s.id]) return structuredClone(SK_SHEETS[s.id]);
+  const rows = (String(text).match(/^- .*/gm) || []).map(l => {
+    const [head, ...rest] = l.slice(2).replace(/\*\*/g, '').split(' — ');
+    return [head.trim(), rest.join(' — ').trim()];
+  });
+  return { name: s.output || 'Table', cols: ['Item', 'What it says'], widths: [240, 520],
+    rows: rows.length ? rows : [['—', String(text).split('\n')[0].replace(/\*\*/g, '')]] };
+}
+
+/* the artifact itself, filed where every other artifact is filed.
+   `run` is given when an older run's result is opened for the first time:
+   it belongs to that person and that day, not to now. */
+function skMade(s, on, text, run) {
+  const kind = SK_OUT_KIND[s.output];
+  if (!kind) return null;
+  const id = `sk-made-${s.id}-${Date.now().toString(36)}${++SK_N}`;
+  const name = skArtName(s, on);
+  const body = kind === 'sheet' ? { sheets: [skSheet(s, text)] } : { blocks: skBlocks(s, on, text, name) };
+  const a = Object.assign({ id, kind, name, ext: SK_OUT_EXT[kind], sub: `${s.name} · ${s.area}`, vi: 0 }, body);
+  const when = run ? pbWhen(run.at) : 'Today · ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  a.versions = [Object.assign({ when, by: run ? run.by : 'Clavia' }, structuredClone(body))];
+  ARTIFACTS[id] = a;
+  LIBRARY.unshift({ id, when, skill: s.id, shared: 0,
+    owner: run && run.by !== USER.name ? 'shared' : 'me',
+    by: !run || run.by === USER.name ? 'You' : run.by,
+    tint: SK_TINTS[(SK_AREAS.indexOf(s.area) + s.runs.length) % SK_TINTS.length] });
+  return a;
+}
+
+/* What a run handed back, opened from the skill's own history. A run from
+   August has no artifact object sitting in memory — making 38 of them at
+   load to fill a list nobody has opened is waste — so the first time one
+   is asked for it is written from the same answer the run gave, under
+   that run's own name and date, and kept from then on. */
+function skOpenRunMade(s, r) {
+  if (r.made && ARTIFACTS[r.made]) return openArtifact(ARTIFACTS[r.made], { full: true });
+  const out = (SK_RESULTS[s.id] || skGeneric)(s, r.on, '');
+  const a = skMade(s, r.on, out.text.replace(/(^|\n)([^-\n][^\n]*)\n(?=- )/g, '$1$2\n\n'), r);
+  if (!a) return;
+  Object.assign(r, { made: a.id, madeName: a.name, madeKind: a.kind });
+  save();
+  openArtifact(a, { full: true });
+}
+
+/* "Wrote the result" in the working, with the artifact's own name on the
+   line — so the trace says what came out, not only what went in */
+SOURCES.skillmade = { label: 'the result', verb: 'Wrote',
+  icon: '<path d="M14 3.5H7.5A1.5 1.5 0 0 0 6 5v14a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V7.5z"/><path d="M14 3.5v4h4"/><path d="M9.2 15.4 15 9.6M9 15.8l-.5 1.7 1.7-.5"/>' };
+
 
 /* ==================================================================
    Build with AI: the standard chat, with the skill as its artifact
 ================================================================== */
 const SKB_STARTS = [
   'When a supplier sends their NDA, check it against our playbook and tell the business if they can sign',
-  'Summarise what changed when a customer returns our MSA with their redline',
   'Answer privacy questions from the sales team from our DPA and past answers',
 ];
 const SKB_MATCH = [[/\bnda|confidential/i, 'sk-nda'], [/redline|what changed|marked[- ]?up|returns? our/i, 'sk-redline'], [/\bdpa\b|data processing|gdpr|privacy/i, 'sk-dpa'],
@@ -609,6 +776,9 @@ function skStartChat() {
 /* a turn in the conversation that builds a skill */
 function skBuildTurn(a, prompt) {
   const d = a.d, t = prompt.trim();
+  if (typeof sknRunTurn === 'function' && sknRunTurn(a, t)) return;
+  /* a skill that is in Skills is changed in place: add, change or remove a step, rename (skill-new.js) */
+  if (a.done && a.file && typeof sknEditTurn === 'function') return sknEditTurn(a, t);
   const m = { role: 'bot', steps: [], text: '', thinking: true };
   for (const x of thread.messages) if (x.suggest) { x.suggest = null; x.el?.querySelector('.sugg')?.remove(); }
   if (/^open the skill/i.test(t) && a.done) { mxOpen('skills', a.done); return; }
@@ -694,11 +864,13 @@ function skBuildSave(a, m) {
 }
 function skRefresh(a) {
   const main = document.getElementById('main');
-  if (main?.dataset.artifact === 'open' && document.querySelector('.deck-view[data-kind="skill"]')) openArtifact(a);
+  if (main?.dataset.artifact === 'open' && document.querySelector('.deck-view[data-kind="skill"]')) openArtifact(a, document.getElementById('main')?.dataset.expanded === 'true' ? { full: true } : undefined);
 }
 
 /* how the skill reads beside the chat */
 function skRender(a) {
+  /* a skill drafted in the chat opens as its files (skill-new.js) */
+  if (a.file && typeof sknRender === 'function') return sknRender(a);
   const d = a.d;
   const saveBtn = h('button', { class: 'xp-btn rqa-submit' + (a.done ? ' is-done' : ''), type: 'button', disabled: !a.done && !d.steps.length,
     onclick: () => { if (a.done) { mxOpen('skills', a.done); return; } say('user', 'Save the skill'); paintThread(); skBuildSave(a); } },

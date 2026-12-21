@@ -37,6 +37,14 @@ function icon(name, cls = 'ico') {
 
 /* ---------------- state ---------------- */
 
+/* Clavia inside another app (the Salesforce page, sales.js): the same app, without its own rail */
+if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('is-embed');
+/* A page of its own for one view (build.mjs sets data-entry on <body>): the Salesforce page as a link to hand over, with no Clavia rail around it */
+const ENTRY = /[?&]embed=1/.test(location.search) ? '' : (document.body && document.body.dataset.entry) || '';
+if (ENTRY) document.documentElement.classList.add('is-entry');
+/* Opened from the Salesforce page's Ask a question button, in a tab of its own: the whole app, with two items in the rail, New Chat and Intake (every request, across opportunities) */
+const SALES_APP = /[?&]app=sales/.test(location.search);
+if (SALES_APP) document.documentElement.classList.add('is-sales-app');
 const KEY = 'clavia:state';
 const state = (() => {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
@@ -60,9 +68,14 @@ const NAV = [
   { id: 'home',      label: 'New Chat', icon: 'plus', primary: true },
   { id: 'playbooks', label: 'Playbooks',   icon: 'playbooks' },
   { id: 'templates', label: 'Templates',   icon: 'templates' },
+  { id: 'artifacts', label: 'Artifacts',   icon: 'artifacts' },   // everything the main chat has made (artifacts-list.js)
   { id: 'intake',    label: typeof INTAKE_NAME !== 'undefined' ? INTAKE_NAME : 'Requests',    icon: 'intake' },     // what the business asks legal for; to be defined
   { id: 'agents',    label: 'Agents',      icon: 'agents' },     // to be defined (15 Oct): the nav item and an empty page for now
   { id: 'repository', label: 'Repository', icon: 'vault' },   // every signed document (repository.js); it took the Vault's place (12 Nov)
+  { id: 'review-tables', label: 'Review Tables', icon: 'review-tables' },   // ask the same questions of many documents (review-tables.js, 4 Dec design)
+  { id: 'obligations', label: 'Obligations', icon: 'dolist' },   // obligations.js (26 Nov, from clavia-ten.vercel.app on 5 Dec): what signed contracts commit us and them to
+  { id: 'word',      label: 'Word add-in', icon: 'templates' },
+  { id: 'sales',     label: 'Sales view',  icon: 'projects' },   // TEMPORARY: Clavia through a sales rep's eyes, in Salesforce (sales.js)   // TEMPORARY: the Clavia add-in beside a Word-like page (word-mock.js)
   ...(SHOW_SKILLS ? [{ id: 'skills',    label: 'Skills',      icon: 'skills' }] : []),      // how we do a piece of work, written down once (skills.js); off for now
   { id: 'requests',  label: 'Contracts',   icon: 'requests' },   // the module once called Requests; ids and routes keep the old name
   /* hidden for now (16 Oct); the view and #horizon still work */
@@ -1183,7 +1196,7 @@ function go(id) {
 }
 
 function mountNav() {
-  document.getElementById('navPrimary').replaceChildren(...NAV.map(navItem));
+  document.getElementById('navPrimary').replaceChildren(...NAV.filter(n => !SALES_APP || n.id === 'home' || n.id === 'intake').map(navItem));
   document.getElementById('navHistory').replaceChildren(...HISTORY.map(navItem));
 
   const you = document.getElementById('railUser');
@@ -1210,10 +1223,8 @@ function mountNav() {
    The Microsoft set the product is built on, and the two warehouses the
    numbers live in. One list, one state: connecting here is connecting
    everywhere, because it writes the same set the first-run card reads. */
-const BQ_MK = '<svg viewBox="0 0 24 24"><path d="M6.2 2.8h11.6L23.6 12l-5.8 9.2H6.2L.4 12z" fill="#4386FA"/>'
-  + '<circle cx="11" cy="11.2" r="4.4" fill="none" stroke="#fff" stroke-width="2"/>'
-  + '<path d="M9.2 12.6v-1.8M11 12.6V9.6M12.8 12.6v-1.2" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>'
-  + '<path d="m14.3 14.5 3.2 3.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+/* the mark from the brand folder, not a drawing of it, like Snowflake's below */
+const BQ_MK = '<img src="assets/brand/bigquery.svg" alt="" style="width:100%;height:100%;display:block;object-fit:contain">';
 /* the mark from the brand folder, not a drawing of it; the build inlines
    it like every other asset */
 const SF_MK = '<img src="assets/brand/snowflake-data-cloud-icon.svg" alt="" style="width:100%;height:100%;display:block;object-fit:contain">';
@@ -1754,6 +1765,29 @@ function paintConnectors(el, anchor) {
    The only thing at the foot of the rail, so it answers the two questions
    anybody has of it: which account this is, and how much of the month is
    left. Everything else is a row. */
+/* ── the two brands ────────────────────────────────
+   The whole of a colourway is a class on the body and a block of
+   tokens at the end of tokens.css — no stylesheet is rewritten, no
+   rule is duplicated, and a screen written after this one is in both
+   brands without being asked. The choice is yours and it is
+   remembered, because a brand you have to pick again every morning is
+   a demo rather than a setting. */
+const THEMES = [
+  { id: 'green', name: 'Forest green', sw: '#1F4A33' },
+  { id: 'navy', name: 'Midnight navy', sw: '#24457A' },
+];
+const themeNow = () => document.documentElement.classList.contains('th-navy') ? 'navy' : 'green';
+function setTheme(id) {
+  document.documentElement.classList.toggle('th-navy', id === 'navy');
+  try { localStorage.setItem('clavia-theme', id); } catch (_) {}
+}
+try {
+  /* the design the team shares is the navy one; green is the other choice, picked from the account menu */
+  if (localStorage.getItem('clavia-theme') !== 'green') {
+    document.documentElement.classList.add('th-navy');
+  }
+} catch (_) {}
+
 function accountCard(anchor) {
   closeMenu();
   const u = meUsage();
@@ -1784,7 +1818,7 @@ function accountCard(anchor) {
     h('div', { class: 'menu-rule' }),
     row('Settings', 'gear', () => { MX.settings.open = null; go('settings'); }),
     /* where Clavia answers outside the app: Slack and Gmail (deployments.js) */
-    row('Deployments', 'deploy', () => dpOpen()),
+    row('Plugins', 'deploy', () => stGo('plugins')),
     /* the list opens in the same card rather than a toast saying it will
        exist one day: which systems the assistant can read is a question
        people actually ask of their account */
@@ -1795,6 +1829,31 @@ function accountCard(anchor) {
     }, h('span', { class: 'menu-label' }, 'Connectors'),
        h('span', { class: 'acct-cn-n' }, `${ACCT_CX.filter(c => CONNECTED.has(c.id)).length} of ${ACCT_CX.length}`),
        h('span', { class: 'menu-more', 'aria-hidden': 'true' })),
+    h('div', { class: 'menu-rule' }),
+    /* ── which brand this is ─────────────────────────────
+       It lives under your own name because it is yours, not the
+       workspace's — a setting a firm sets once belongs in Settings,
+       and a thing you flip to see how the product looks belongs where
+       you already are. */
+    h('div', { class: 'acct-thm' },
+      h('span', { class: 'acct-thm-l' }, 'Brand colour'),
+      h('span', { class: 'acct-thm-o' }, ...THEMES.map(t => h('button', {
+        class: 'acct-sw' + (themeNow() === t.id ? ' is-on' : ''),
+        type: 'button', role: 'menuitemradio',
+        'aria-checked': String(themeNow() === t.id), 'aria-label': t.name,
+        'data-tip': t.name,
+        style: `--sw:${t.sw}`,
+        onclick: (e) => {
+          e.stopPropagation();
+          setTheme(t.id);
+          for (const b of el.querySelectorAll('.acct-sw')) {
+            const on = b.getAttribute('aria-label') === t.name;
+            b.classList.toggle('is-on', on);
+            b.setAttribute('aria-checked', String(on));
+          }
+        },
+      })))),
+    h('div', { class: 'menu-rule' }),
     h('div', { class: 'menu-rule' }),
     row('Sign out', 'out', () => toast('Signed out.')));
 
@@ -1933,20 +1992,25 @@ function setArtifactHash(a) {
 }
 function clearArtifactHash() {
   if (!/^#artifact\//.test(location.hash)) return;
+  const was = ARTIFACTS[decodeURIComponent(location.hash.slice('#artifact/'.length))];
   hashArtifact = null;
-  location.hash = state.view || 'artifacts';
+  /* a skill opened from Settings goes back to the list it came from */
+  location.hash = was?.kind === 'skill' && was.done ? 'settings/skills' : (state.view || 'artifacts');
 }
 function openByHash(hash) {
+  /* the in-house editor, on its own */
+  if (hash === 'editor' && typeof edOpen === 'function') { if (!ED) edOpen(); return true; }
   /* a connector's own page: the link an admin is sent */
   if (/^connect\/(snowflake|bigquery)$/.test(hash)) {
     if (!state.view || state.view === 'thread') go('home');
     setTimeout(hash.endsWith('bigquery') ? bigqueryDialog : snowflakeDialog, 60);
     return true;
   }
-  /* Deployments is a dialog, so its address opens it over the view you were on */
-  if (hash === 'deployments') {
-    go(state.view && state.view !== 'thread' ? state.view : 'home');
-    setTimeout(() => dpOpen(), 60);
+  /* Plugins live in Settings: a list, and a page per plugin */
+  if (/^(deployments|plugins)(\/[a-z]+)?$/.test(hash)) {
+    const id = hash.split('/')[1];
+    MX.settings.open = 'plugins' + (id && dpChan(id) ? '/' + id : '');
+    go('settings');
     return true;
   }
   /* one meeting, on its own, for the panel the desktop shell runs */
@@ -1959,7 +2023,8 @@ function openByHash(hash) {
   const art = /^artifact\/(.+)$/.exec(hash);
   if (art) {
     const aid = decodeURIComponent(art[1]);
-    const a = ARTIFACTS[aid] || (typeof pbArtifactById === 'function' ? pbArtifactById(aid) : null);
+    const a = ARTIFACTS[aid] || (typeof pbArtifactById === 'function' ? pbArtifactById(aid) : null)
+      || (typeof tplArtifactById === 'function' ? tplArtifactById(aid) : null);
     /* the link named an artifact and there is none — that is the 404,
        arrived at the way it actually happens */
     if (!a) { go('artifacts'); notFound(); return true; }
@@ -1967,7 +2032,7 @@ function openByHash(hash) {
     hashArtifact = a.id;
     /* a playbook lives in Playbooks, so that is what sits behind it and
        what closing it comes back to */
-    go(a.kind === 'playbook' ? 'playbooks' : 'artifacts');
+    go(a.kind === 'playbook' ? 'playbooks' : a.kind === 'template' ? 'templates' : a.kind === 'skill' && a.done ? (MX.settings.open = 'skills', 'settings') : 'artifacts');
     /* the address of an artifact opens the artifact, not the library with
        something docked beside it — a link somebody sends you should land
        on the thing itself */
@@ -1988,6 +2053,7 @@ function openByHash(hash) {
   /* a playbook's conversation is made when it is first opened, so a link
      to it makes it again */
   if (typeof pbSessionRoute === 'function' && pbSessionRoute(id)) return true;
+  if (typeof tplSessionRoute === 'function' && tplSessionRoute(id)) return true;
   return false;
 }
 
@@ -2147,7 +2213,7 @@ let openMenu = null;
 function closeMenu() {
   /* a cascading panel is a second element, so closing the menu has to
      take it with it */
-  document.querySelectorAll('.menu-sub').forEach(n => n.remove());
+  document.querySelectorAll('.menu-sub, .ver-pop, .ver-menu, .xp-menu').forEach(n => n.remove());   // one popover at a time: versions, export and the rest never sit over each other
   openMenu?.remove(); openMenu = null;
 }
 document.addEventListener('click', closeMenu);
@@ -2271,7 +2337,7 @@ function menu(anchor, items) {
     items.filter(Boolean).map(it => it.rule
       ? h('div', { class: 'menu-rule' })
       : h('button', {
-          class: 'menu-item' + (it.danger ? ' danger' : ''),
+          class: 'menu-item' + (it.danger ? ' danger' : '') + (it.off ? ' is-off' : ''),
           type: 'button', role: 'menuitem',
           onclick: () => { closeMenu(); it.run?.(); },
           html: it.html
@@ -3221,9 +3287,18 @@ function inlineCites(text, cites, m) {
     if (mm.index > last) out.push(...bolded(text.slice(last, mm.index)));
     const c = cites[+mm[1] - 1];
     if (c) {
+      /* ── the pill names the record, the tip says what it is ─────
+         A citation carries the glyph of the system it came from and
+         the record's own short name — "deal sheet.xlsx", "MSA v4" —
+         and the sentence that says which kind of thing that is, and
+         which part of it, goes on the pointer. Two words in the line,
+         the rest a hover: the sentence is the answer to a question
+         nobody asks until they doubt the claim. */
+      const isProv = c.kind === 'prov';
       const btn = h('button', {
-      class: 'cite' + (c.kind ? ' cite--look' : ''), type: 'button', title: c.title,
-      'aria-label': `Source: ${c.title}`,
+      class: 'cite' + (c.kind ? ' cite--look' : ''),
+      type: 'button', 'data-tip': c.from || c.title,
+      'aria-label': `Source: ${c.from || c.title}`,
       onclick: () => {
         /* open the working, so the row it points at is on screen */
         if (m) { m.traceOpen = true; renderBot(m); }
@@ -3232,12 +3307,16 @@ function inlineCites(text, cites, m) {
     },
       /* the logo says which system; the name says which record, which is
          the part you cannot infer */
-      h('span', { class: 'cite-mark', 'aria-hidden': 'true', html: glyph(c.source, 'cite-ic') }),
+      c.source
+        ? h('span', { class: 'cite-mark', 'aria-hidden': 'true', html: glyph(c.source, 'cite-ic') })
+        : null,
       c.label || c.title);
       /* a playbook rung and a clause both have something worth
          reading behind them, and the pointer is where a lawyer
          checks a claim — not another screen */
-      if (c.kind === 'rung' && typeof rdHover === 'function') {
+      if (isProv) {
+        /* nothing else: the tip is the whole of it */
+      } else if (c.kind === 'rung' && typeof rdHover === 'function') {
         rdHover(btn, () => rdRungCard(c.pbId, c.topic));
       } else if (c.kind === 'clause' && typeof rdHover === 'function') {
         rdHover(btn, () => rdClauseCard(c.c));
@@ -3816,6 +3895,8 @@ function renderBot(m) {
       const a = ARTIFACTS[m.inline];
       el.append(h('div', { class: 'msg-inline' }, RENDER[a.kind](a, { inline: true })));
     } else if (m.artifact) el.append(artifactCard(m.artifact));
+    /* a card the flow draws itself (template placeholders, 20 Nov) */
+    if (m.widget) el.append(m.widget(m));
     /* a ladder read out of a file is not a playbook until somebody
        says so (D4, REDLINE-JOURNEY.md) */
     /* ── a door we do not have the key to ──────────────────────
@@ -3866,7 +3947,7 @@ function renderBot(m) {
        A redline in a chat is a redline in a chat; the request is
        where the rest of the organisation looks. */
     if (m.fileTo || m.openReq || m.newReq) {
-      const row = h('div', { class: 'rd-keep' });
+      const row = h('div', { class: 'rd-keep rd-acts' });
       if (m.fileTo) {
         row.append(h('button', {
           class: 'btn btn--ghost', type: 'button',
@@ -3898,7 +3979,7 @@ function renderBot(m) {
     /* the note our own draft goes out with */
     /* the day, as a page, for the case somebody is keeping it open */
     if (m.asBoard) {
-      el.append(h('div', { class: 'rd-keep' },
+      el.append(h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -3917,7 +3998,7 @@ function renderBot(m) {
     /* an answer somebody else has to read becomes a page, and that
        is the person's call: offered in one line, never made */
     if (m.asDoc) {
-      el.append(h('div', { class: 'rd-keep' },
+      el.append(h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -3935,7 +4016,7 @@ function renderBot(m) {
     }
     /* the summary of everything, and the note that sends it */
     if (m.sendPort) {
-      el.append(h('div', { class: 'rd-keep' },
+      el.append(h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -3952,7 +4033,7 @@ function renderBot(m) {
         }, 'An email to send it with')));
     }
     if (m.mailFor) {
-      el.append(h('div', { class: 'rd-keep' },
+      el.append(h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -3970,7 +4051,7 @@ function renderBot(m) {
         }, 'An email to send it with')));
     }
     if (m.keepTpl) {
-      const row = h('div', { class: 'rd-keep' },
+      const row = h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -3990,7 +4071,7 @@ function renderBot(m) {
       el.append(row);
     }
     if (m.publishTpl) {
-      const row = h('div', { class: 'rd-keep' },
+      const row = h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -4010,14 +4091,14 @@ function renderBot(m) {
        people who need it: the deal lead wants the five things at
        issue, the approver wants a page, the call wants slides */
     if (m.makeMore) {
-      el.append(h('div', { class: 'rd-keep' },
+      el.append(h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button', 'aria-haspopup': 'menu',
           onclick: (e) => { e.stopPropagation(); rdMoreMenu(e.currentTarget, m); },
         }, 'Make something else from this')));
     }
     if (m.keepPb) {
-      const row = h('div', { class: 'rd-keep' },
+      const row = h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -4029,6 +4110,13 @@ function renderBot(m) {
           },
         }, 'Keep this as a playbook'));
       el.append(row);
+    }
+    /* the follow-ons are written at three different points in the
+       answer \u2014 where to file it, what else to make, what to keep \u2014
+       and they are one row of actions, so they are gathered into one */
+    const actRows = [...el.querySelectorAll(':scope > .rd-acts')];
+    if (actRows.length > 1) {
+      actRows.slice(1).forEach(r => { actRows[0].append(...r.children); r.remove(); });
     }
     el.append(msgActions(m));
     if (m.suggest?.length) el.append(suggestList(m));
@@ -4173,6 +4261,10 @@ function taggedPerson(text) {
 let peerRunning = false;
 
 function answer(prompt, pills) {
+  /* a skill being made in the chat: its questions, or the ask to make one (skill-new.js) */
+  if (typeof sknTurn === 'function' && sknTurn(prompt, pills)) return;
+  /* a new template being described or extracted answers its own questions first (template-new.js) */
+  if (thread?.id?.startsWith('tpn-') && typeof tpnTurn === 'function' && tpnTurn(prompt)) return;
   /* a document and a playbook together is a redline, whatever else the
      sentence says — see redline.js */
   /* the oldest ask in the job: what do I say to them */
@@ -4208,7 +4300,11 @@ function answer(prompt, pills) {
   if (typeof skillAnswer === 'function' && skillAnswer(prompt)) return;
   /* a conversation working on a playbook is asked about that playbook */
   const onPb = ARTIFACTS[lastArtifactIn()];
+  /* and a skill drafted in the chat is changed and saved from the chat (skills.js) */
+  if (onPb?.kind === 'skill' && typeof skBuildTurn === 'function') return skBuildTurn(onPb, prompt);
   if (onPb?.kind === 'playbook' && typeof playbookTurn === 'function') return playbookTurn(onPb, prompt);
+  /* and one working on a template, about that template (template-chat.js) */
+  if (onPb?.kind === 'template' && typeof templateTurn === 'function') return templateTurn(onPb, prompt);
   /* a conversation building a request answers as the request */
   const onRq = thread?.id?.startsWith('rq-ses-') ? ARTIFACTS[thread.id.slice(7)] : null;
   if ((onRq || onPb)?.kind === 'request' && typeof requestTurn === 'function') return requestTurn(onRq || onPb, prompt);
@@ -4560,7 +4656,7 @@ function messageEl(m) {
             if (a && typeof openArtifact === 'function') openArtifact(a);
           } },
           /\.pdf$/i.test(f.name)
-            ? h('span', { class: 'msg-file-pdf', html: '<svg viewBox="0 0 24 24"><path d="M6 2.5h8.5L20 8v12a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5z" fill="#E5484D"/><path d="M14.5 2.5V8H20" fill="#F7A5A7"/><text x="12" y="17.6" text-anchor="middle" font-family="Geist, sans-serif" font-size="5.6" font-weight="700" fill="#fff">PDF</text></svg>' })
+            ? h('span', { class: 'msg-file-pdf', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#b-pdf"></use></svg>' })
             : h('img', { src: brandSrc(/\.xlsx?$/i.test(f.name) ? 'excel' : 'word'), alt: '' }),
           h('span', { class: 'msg-file-t' },
             h('span', { class: 'msg-file-n' }, attName(f.name)),
@@ -13050,7 +13146,7 @@ function meetingsView({ empty = false } = {}) {
   return root;
 }
 
-register('artifacts', libraryView);
+register('artifacts', () => artifactsListView());
 register('dolist', doListView);
 /* ── the model router ─────────────────────────────────────────
    Three things in one panel, in the order they get used: Auto, which is
@@ -13481,8 +13577,15 @@ register('playbooks', playbooksView);
 /* the Repository replaced the Vault: an old #vault or #vault/<id> link opens the Repository list */
 register('vault', () => { MX.vault.open = null; setTimeout(() => go('repository'), 0); return h('div', {}); });
 register('repository', repositoryView);
+register('review-tables', reviewTablesView);
+register('obligations', obligationsView);   // obligations.js (26 Nov)
 register('templates', templatesView);
-register('skills', () => { if (!SHOW_SKILLS) { setTimeout(() => go('home'), 0); return h('div', {}); } return skillsView(); });
+/* Skills has no place in the rail while SHOW_SKILLS is off. Its list is Settings > Skills; a skill itself still opens here,
+   and the way back from one lands on that list */
+register('skills', () => {
+  if (!SHOW_SKILLS && !MX.skills.open) { setTimeout(() => { MX.settings.open = 'skills'; go('settings'); }, 0); return h('div', {}); }
+  return skillsView();
+});
 register('requests', requestsView);
 register('intake', intakeView);
 register('agents', () => agentsView());
@@ -13612,10 +13715,21 @@ async function boot() {
     const res = await fetch('sprite.html');
     document.body.insertAdjacentHTML('afterbegin', await res.text());
   }
+  /* The build inlines every script into one page, and this one runs first: wait until the rest
+     (sales.js and the other views, which register themselves) have run, or a link straight to
+     one of them lands on home. Dev gets the same wait for free from the sprite fetch above. */
+  if (document.readyState === 'loading') await new Promise(r => addEventListener('DOMContentLoaded', r, { once: true }));
   /* An email is not a screen in the product, so it does not get the
      product's shell — its own address, and nothing else on the page. */
   const asView = document.body.dataset.view
     || new URLSearchParams(location.search).get('view');
+  if (asView === 'word-addin') {
+    /* scripts after app.js (the panes) must be defined first */
+    if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', r, { once: true }));
+    const go = () => wordAddinBoot();
+    typeof Office !== 'undefined' ? Office.onReady(go) : go();
+    return;
+  }
   if (asView === 'email') {
     document.getElementById('app').replaceWith(emailPage('app-pipeline'));
     return;
@@ -13636,6 +13750,7 @@ async function boot() {
 
 /* `wall` and `asView` are boot()'s: passed in, since bootApp runs after it returns. */
 function bootApp(wall, asView) {
+  if (ENTRY && !location.hash.slice(1)) history.replaceState(null, '', location.pathname + location.search + '#' + ENTRY);
   mountNav();
   mountFolds();
   const boot = location.hash.slice(1);
@@ -13646,6 +13761,9 @@ function bootApp(wall, asView) {
   if (document.body.dataset.connect === 'bigquery') setTimeout(bigqueryDialog, 80);
   if (wall) accessWall('app-pipeline');
   if (asView === '404' || new URLSearchParams(location.search).has('missing')) notFound();
+  /* ?flow=<name>: run that journey from the Flows menu (flows.js) */
+  const flow = new URLSearchParams(location.search).get('flow');
+  if (flow && typeof flowRun === 'function') setTimeout(() => flowRun(flow), 120);
 }
 
 boot();

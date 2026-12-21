@@ -22,13 +22,16 @@ Good to know:
 - **Your clicks are saved** in the browser (local storage, key `clavia:state`).
   Clear the site's data to start the demo fresh.
 - Useful addresses: `#agents`, `#agents/build/done`, `#playbooks`, `#repository`,
-  `#requests`, press **X** for the agents nav.
+  `#requests`, `#review-tables`, `#obligations`, `#obligations/OB-2114`, press **X** for the agents nav.
 
 What is in the folder:
 
 | Path | What it is |
 |---|---|
 | `src/` | The app: `index.html`, the scripts, styles and `assets/` (icons, logos, photos) |
+| `review-tables/` | The Review Tables screens (2 Dec design, one HTML file) and their `build.py`, shown in the app under Review Tables. See its README |
+| `intake-settings/` | The Intake settings design (8 Dec), one HTML file and its `build.py`, shown in Settings under Workspace › Fields, Intake (Legal capacity, Request Form, Intake properties, Routing rules, Request size, SLA, Approvals; Request details removed), Templates › Template properties, Repository › Repository properties and Obligations (Obligation rules, Obligation properties; UI only, waiting for a PM). See its README |
+| `src/obligations*.js`, `src/obligations.css` | The Obligations screens (list, To Check, add by hand, the obligation page), shown in the app under Obligations, after Review Tables. Taken on 5 Dec 2026 from the deployed prototype (clavia-ten.vercel.app/#obligations); Settings › Obligation Rules is not included. The book quotes it as `proto:src/obligations.js "<words>"`, for screens and words only |
 | `dist/` | The built, single-file version (`app.html`) |
 | `build.mjs`, `sprite.mjs`, `dev-server.mjs` | Build, icon sprite and local server (Node only) |
 | `handoff/`, `Clavia brand and motion/` | The brand and logo motion files |
@@ -289,6 +292,24 @@ Only Roger, Grace and Matt appear as people: they are the ones with photos.
     a `doc` artifact and opens it beside a chat.
   Open in Word downloads a Word-readable `.doc`. New Template: Build with AI /
   From a document / Start blank.
+  **Templates question cards (10 Dec, LB-3028):** Describe, Upload and Extract ask
+  on the platform's question card (`tpnPaintQ`, `tpq-*` classes in
+  `src/template-new.css`; the agent builder's `agb-q` card is not touched):
+  number keys, "‹ n of N ›" and ×, a last "Something else" row whose Skip
+  turns into a dark Next when typed. Upload and Extract open with the grouping
+  question ("I’d make N templates from these M files:", numbered templates with
+  a count of files, three shown and "Show N more", then "N left out"), then one
+  question per file that can come back (on the other side's paper; Extract only:
+  not signed by all parties; a file holding two agreements), at most four
+  questions per card (`tpnSortQs`, `tpnSettle`). The placeholders card
+  (`tpnMap`) is unchanged. DocuSign has four extra sample files to show these
+  states.
+  - **Sample data only.** The names, files, counts and parties on these cards
+    (and in the screenshots taken of them) are the prototype's made-up sample
+    data. The app takes the design, never these values.
+  - **Width follows the message box,** from narrow (about 470px, a template open
+    beside the chat) to the full chat: long names and lines wrap, a file's
+    reason drops under its chip when narrow, nothing scrolls inside the card.
 - **Requests** (view id `intake`, `#intake`) — what the business asks legal for.
   List of open requests (Request # · Request · Counterparty · Type · Submitter ·
   Attorney · Status), tabs Open / Unassigned / Assigned to Me, one filter button

@@ -193,6 +193,18 @@ const TP_FLOWS = [
     say: 'Draft a mutual NDA for Northwind with the sheet on the attached email',
     docs: ['Re: Northwind — deal sheet attached'],
     note: 'Outlook first, then the pairing' },
+  { n: 'Draft with the values in an order form',
+    say: 'Draft from our Order Form template using the values in the attached document',
+    docs: ['Trellis Health \u2014 Order Form.docx'],
+    note: 'Any document can hold the values' },
+  { n: 'Draft from a document, naming the template loosely',
+    say: 'Use our MSA template and fill it from the attached order form',
+    docs: ['Trellis Health \u2014 Order Form.docx'],
+    note: 'It asks which MSA, then reads the values' },
+  { n: 'Draft with the values in meeting notes',
+    say: 'Draft a mutual NDA using the details in the attached notes',
+    docs: ['Birch Labs \u2014 meeting notes.docx'],
+    note: 'A guess in the notes is held back' },
   { n: 'Draft from the details a sales person emailed',
     say: 'Draft a mutual NDA from the details sales sent in the attached email',
     docs: ['Re: Northwind — details for the NDA'],
@@ -348,21 +360,24 @@ const WK_FLOWS = [
     note: 'Four states, and a note that sends it' },
 ];
 
-/* ── the three journeys on show ──────────────────────────────────
-   Everything else is parked, not deleted. The prototype is being
-   shown for three things at the moment — a redline against a
-   playbook, a comparison of two versions, and a draft whose values
-   arrive in a spreadsheet — and a menu of thirty journeys asks the
-   person watching to find those three. The rest of the flows are
-   still in this file, and FLOWS_SHOWN below is the one line that puts
-   any of them back.
+/* ── which journeys are on the menu ──────────────────────────────
+   Empty means all of them, which is the normal state: the menu is a
+   way to walk every journey the prototype can do. For a showing it
+   can be narrowed to a few by naming them here — that is what this
+   list is for — and emptying it again puts the whole menu back.
 ------------------------------------------------------------------ */
-const FLOWS_SHOWN = [
-  '1 \u00b7 Playbook + a file from this laptop',
-  '12 \u00b7 Two versions of the same agreement',
-  'Draft with the values in a spreadsheet',
+/* making a skill, in the chat (skill-new.js) */
+const SKN_FLOWS = [
+  { n: 'Create a skill from a description',
+    say: 'Create a skill that checks a supplier’s NDA against our playbook and tells the business if they can sign',
+    note: 'Questions first, then a draft to save into Skills' },
+  { n: 'Create a skill, without saying what for',
+    say: 'I want to create a skill',
+    note: 'It asks what the skill is for' },
 ];
-const flowOn = (f) => FLOWS_SHOWN.includes(f.n);
+
+const FLOWS_SHOWN = [];
+const flowOn = (f) => !FLOWS_SHOWN.length || FLOWS_SHOWN.includes(f.n);
 
 const FLOWS = [
   { group: 'Redline journeys', items: RD_FLOWS.filter(flowOn).map(f => ({
@@ -374,25 +389,35 @@ const FLOWS = [
   { group: 'Templates and drafting', items: TP_FLOWS.filter(flowOn).map(f => ({
       n: f.n, note: f.note, run: () => flowSay(f),
     })) },
-].filter(g => g.items.length);
 
-/* ── parked with the rest ────────────────────────────────────────
-   The journeys that are not on show, kept whole so that turning one
-   back on is a line in FLOWS_SHOWN rather than a rewrite.
------------------------------------------------------------------- */
-const FLOWS_OFF = [
-  { group: 'From a request', items: WK_FLOWS.map(f => ({
+  { group: 'Skills', items: SKN_FLOWS.filter(flowOn).map(f => ({
       n: f.n, note: f.note, run: () => flowSay(f),
     })) },
 
-  { group: 'Writing the note', items: EM_FLOWS.map(f => ({
+  { group: 'From a request', items: WK_FLOWS.filter(flowOn).map(f => ({
       n: f.n, note: f.note, run: () => flowSay(f),
     })) },
 
-  { group: 'Out of the same analysis', items: RD_MORE_FLOWS.map(f => ({
+  { group: 'Writing the note', items: EM_FLOWS.filter(flowOn).map(f => ({
+      n: f.n, note: f.note, run: () => flowSay(f),
+    })) },
+
+  { group: 'Out of the same analysis', items: RD_MORE_FLOWS.filter(flowOn).map(f => ({
       n: f.n, note: f.note, run: () => flowMore(f.kind),
     })) },
-];
+].filter(g => g.items.length);
+
+/* ── a journey by address ────────────────────────────────────────
+   ?flow=<the line's name> runs that line once the app is up, exactly
+   as picking it from the menu does, so a link can land on a journey
+   (the app's /dev/chat-flows page links each one here, to watch the
+   prototype beside the real agent). An unknown name does nothing. */
+function flowRun(name) {
+  const it = FLOWS.flatMap(g => g.items).find(x => x.n === name);
+  if (!it) return false;
+  (it.run || it.go)();
+  return true;
+}
 
 /* ── parked ──────────────────────────────────────────────────────
    Addresses into the rest of the app: the chat, the seeded reviews,

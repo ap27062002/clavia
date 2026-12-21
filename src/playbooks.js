@@ -18,7 +18,7 @@
 
    Loaded before app.js, so everything here runs at call time: h(),
    icon(), menu(), go(), state and save() all live there.
-================================================================== */
+ ================================================================== */
 
 const PB = {
   open: null,         // 'new' while the Build with AI page is showing
@@ -28,6 +28,7 @@ const PB = {
   idxHidden: false,   // the clause list beside a playbook, folded away
   idxFold: {},        // sections folded in a playbook's clause list, by playbook
   status: 'all', find: '', sort: { key: 'updated', dir: -1 },
+  view: 'list',       // 'list' rows, or 'grid' of covers
 };
 
 /* Seeded once, then the saved copy is the only copy: edits, new
@@ -151,6 +152,14 @@ function pbConfirm({ title, lead, items = [], action, run }) {
 }
 
 const PB_SVG = {
+  grid: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" '
+    + 'stroke-linejoin="round"><rect x="3" y="3" width="5.75" height="5.75" rx="1.5"/>'
+    + '<rect x="11.25" y="3" width="5.75" height="5.75" rx="1.5"/>'
+    + '<rect x="3" y="11.25" width="5.75" height="5.75" rx="1.5"/>'
+    + '<rect x="11.25" y="11.25" width="5.75" height="5.75" rx="1.5"/></svg>',
+  list: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" '
+    + 'stroke-linecap="round"><path d="M7 5h10M7 10h10M7 15h10"/>'
+    + '<path d="M3.5 5h.01M3.5 10h.01M3.5 15h.01" stroke-width="1.9"/></svg>',
   clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
     + 'stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7L14 '
     + '4.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 7.6"/></svg>',
@@ -178,7 +187,7 @@ const pbMark = (k, set = true) => h('span', { class: 'pb-mark' + (set ? '' : ' i
    The whole width of the page: a title and the one thing you came to
    do, then every playbook as a row you can scan — what it is, whether
    it is in use, whose it is, and when it last moved.
-================================================================== */
+ ================================================================== */
 
 /* live, draft, archived — each with a mark that says it before the word */
 const PB_STATUS = {
@@ -191,6 +200,10 @@ const PB_STATUS = {
   draft:    { label: 'Draft',
     svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.9" fill="none" stroke="currentColor" '
       + 'stroke-width="1.5"/><path d="M8 4.6a3.4 3.4 0 0 1 0 6.8z" fill="currentColor"/></svg>' },
+  /* templates (16 Nov): sent for sign-off, not yet in use; the ring three-quarters full */
+  approval: { label: 'In Approval',
+    svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.9" fill="none" stroke="currentColor" '
+      + 'stroke-width="1.5"/><path d="M8 4.6a3.4 3.4 0 1 1-3.4 3.4H8z" fill="currentColor"/></svg>' },
   archived: { label: 'Archived',
     svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/>'
       + '<path d="M5.3 8h5.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>' },
@@ -214,16 +227,20 @@ function pbWhen(iso) {
 const PB_COLS = [
   { key: 'name',    label: 'Name' },
   { key: 'status',  label: 'Status' },
+  { key: 'type',    label: 'Type' },
   { key: 'clauses', label: 'Clauses', num: true },
   { key: 'version', label: 'Version', num: true },
   { key: 'owner',   label: 'Owner' },
   { key: 'updated', label: 'Last updated' },
 ];
+/* what a playbook is for, read from what it is called */
+const pbType = (pb) => pb.type || (/dpa|data|privacy|gdpr/i.test(pb.name) ? 'Privacy' : /nda|confidential/i.test(pb.name) ? 'Confidentiality' : /sow|services/i.test(pb.name) ? 'Services' : /supplier|vendor|procure/i.test(pb.name) ? 'Procurement' : 'Commercial');
 const PB_ORDER = { live: 0, draft: 1, archived: 2 };
 const pbSortVal = (pb, key) => key === 'updated' ? pb.updated
   : key === 'status' ? PB_ORDER[pb.status]
   : key === 'clauses' ? pb.clauses.length
   : key === 'version' ? pb.version
+  : key === 'type' ? pbType(pb).toLowerCase()
   : (pb[key] || '').toLowerCase();
 
 function playbookIndex() {
@@ -281,25 +298,68 @@ function playbookIndex() {
     if (!bar.classList.contains('is-placed')) requestAnimationFrame(placeBar);
   };
 
+  /* ── rows or covers ───────────────────────────────────────────
+     Two ways to read the same shelf: a table when you are looking
+     something up, covers when you are looking for the one you half
+     remember the look of. The pill slides between them. */
+  const cards = h('div', { class: 'pb-cards', hidden: PB.view !== 'grid' });
+  const glide = h('span', { class: 'pb-seg-glide', 'aria-hidden': 'true' });
+  const segBtns = [['grid', 'Grid view', PB_SVG.grid], ['list', 'List view', PB_SVG.list]].map(([k, label, svg]) =>
+    h('button', { class: 'pb-seg-b', type: 'button', role: 'radio', 'data-k': k,
+      'aria-label': label, 'data-tip': label, html: svg,
+      onclick: () => { PB.view = k; paint(); } }));
+  const seg = h('div', { class: 'pb-seg', role: 'radiogroup', 'aria-label': 'View' }, ...segBtns, glide);
+  const placeGlide = () => {
+    const on = segBtns.find(b => b.dataset.k === PB.view);
+    if (!on?.offsetWidth) return;
+    glide.style.width = on.offsetWidth + 'px';
+    glide.style.transform = `translateX(${on.offsetLeft}px)`;
+    glide.classList.add('is-placed');
+  };
+
   const paint = () => {
     const q = PB.find.trim().toLowerCase();
     const { key, dir } = PB.sort;
     const list = pbList()
       .filter(pb => PB.status === 'all' || pb.status === PB.status)
+      .filter(pb => !PB.owner || pb.owner === PB.owner)
       .filter(pb => !q || (pb.name + ' ' + pb.owner + ' ' + (pb.description || '')).toLowerCase().includes(q))
       .sort((a, b) => {
         const x = pbSortVal(a, key), y = pbSortVal(b, key);
         return (x < y ? -1 : x > y ? 1 : 0) * dir;
       });
-    rows.replaceChildren(...list.map(pbRow));
+    const grid = PB.view === 'grid';
+    rows.replaceChildren(...(grid ? [] : list.map(pbRow)));
+    cards.replaceChildren(...(grid ? list.map(pbCard) : []));
+    cards.hidden = !grid;
+    const table = rows.closest('.pb-table');
+    if (table) table.hidden = grid;
+    for (const b of segBtns) b.setAttribute('aria-checked', String(b.dataset.k === PB.view));
+    placeGlide();
+    if (!glide.classList.contains('is-placed')) requestAnimationFrame(placeGlide);
     empty.textContent = q ? 'No playbook matches that search.'
       : PB.status === 'all' ? 'No playbooks yet.' : `No ${PB_STATUS[PB.status].label.toLowerCase()} playbooks.`;
     empty.hidden = list.length > 0;
-    paintHead(); paintTabs();
+    paintHead(); paintTabs(); paintDrops();
     PB.flash = null;
     setTimeout(() => { const t = rows.closest('.pb-table'); if (t) pbFitWatch(t); }, 0);
   };
   PB.repaintList = paint;
+
+  /* dropdowns in place of tabs, as Templates has them: Status, then Owner */
+  const CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>';
+  const drops = h('div', { class: 'mx-drops' });
+  function paintDrops() {
+    const owners = [...new Set(pbList().map(pb => pb.owner).filter(Boolean))];
+    const stBtn = h('button', { class: 'mx-dd is-view', type: 'button', 'aria-haspopup': 'menu',
+      onclick: (e) => { e.stopPropagation(); menu(e.currentTarget, ['all', 'live', 'draft', 'archived'].map(k => ({ label: k === 'all' ? 'All status' : PB_STATUS[k].label, tick: PB.status === k, run: () => { PB.status = k; paint(); } }))); } },
+      PB.status === 'all' ? 'All status' : PB_STATUS[PB.status].label, h('span', { class: 'mx-dd-c', html: CHEV }));
+    const owBtn = h('button', { class: 'mx-dd' + (PB.owner ? ' is-on' : ''), type: 'button', 'aria-haspopup': 'menu',
+      onclick: (e) => { e.stopPropagation(); menu(e.currentTarget, [{ label: 'All owners', tick: !PB.owner, run: () => { PB.owner = null; paint(); } }, { rule: true },
+        ...owners.map(o => ({ label: o === USER.name ? `${o} (You)` : o, tick: PB.owner === o, run: () => { PB.owner = o; paint(); } }))]); } },
+      PB.owner ? 'Owner: ' + PB.owner : 'Owner', h('span', { class: 'mx-dd-c', html: CHEV }));
+    drops.replaceChildren(stBtn, owBtn);
+  }
 
   /* search is a glass until it is wanted, as it is inside a playbook */
   const qIn = h('input', { type: 'search', placeholder: 'Search playbooks', 'aria-label': 'Search playbooks',
@@ -321,12 +381,41 @@ function playbookIndex() {
       h('button', { class: 'btn btn--primary pb-new', type: 'button', 'aria-haspopup': 'menu',
         'aria-expanded': 'false',
         onclick: (e) => { e.stopPropagation(); newPlaybookMenu(e.currentTarget, { keyboard: e.detail === 0 }); } },
-        icon('plus', 'ico ico-14'), 'New Playbook')),
+        icon('plus', 'ico ico-14'), 'New playbook')),
     /* one object: the filter is the table's own top edge, the column
        names a band under it, and the rows inside the same border */
     h('div', { class: 'pb-card' },
-      h('div', { class: 'pb-bar-list' }, tabs, search),
-      h('div', { class: 'pb-table', role: 'table', 'aria-label': 'Playbooks' }, head, rows, empty)));
+      h('div', { class: 'pb-bar-list has-drops' }, drops, search, seg),
+      h('div', { class: 'pb-table', role: 'table', 'aria-label': 'Playbooks' }, head, rows, empty),
+      cards));
+}
+
+/* ── a playbook as a cover ────────────────────────────────────────
+   The cover is the document itself, shrunk: its own title and the
+   first few clause names set in miniature on a sheet, over a backing
+   page that shows at the corner. It lifts under the pointer. */
+function pbCard(pb) {
+  const names = (pb.clauses || []).slice(0, 7).map(c => c.topic || 'Untitled clause');
+  const more = h('button', { class: 'pb-card-more', type: 'button',
+    'aria-label': `Actions for ${pb.name}`, 'data-tip': 'More Actions', html: PB_SVG.dots,
+    onclick: (e) => { e.stopPropagation(); pbMenu(more, pb, card); } });
+  const card = h('button', { class: 'pb-card-it' + (PB.flash === pb.id ? ' is-new' : ''),
+    type: 'button', onclick: () => openPlaybook(pb.id, 'view') },
+    h('span', { class: 'pb-cover', 'aria-hidden': 'true' },
+      h('span', { class: 'pb-cover-back' }),
+      h('span', { class: 'pb-sheet' },
+        h('span', { class: 'pb-sheet-t' }, pb.name || 'Untitled playbook'),
+        h('span', { class: 'pb-sheet-d' }, pb.description || ''),
+        ...names.map(n => h('span', { class: 'pb-sheet-cl' },
+          h('i', {}, n), h('u', {}), h('u', { class: 'is-short' }))))),
+    h('span', { class: 'pb-card-m' },
+      h('span', { class: 'pb-card-n' }, pb.name || 'Untitled playbook'),
+      h('span', { class: 'pb-card-s' }, pbStatus(pb.status),
+        h('span', { class: 'pb-card-dot' }, '\u00b7'),
+        `${pb.clauses.length} clauses`,
+        h('span', { class: 'pb-card-dot' }, '\u00b7'), 'v' + pb.version)),
+    more);
+  return card;
 }
 
 function pbRow(pb) {
@@ -341,6 +430,7 @@ function pbRow(pb) {
       h('span', { class: 'pb-doc-ic', 'aria-hidden': 'true' }),
       h('span', { class: 'pb-row-name' }, pb.name || 'Untitled playbook')),
     h('span', { class: 'pb-td', role: 'cell' }, pbStatus(pb.status)),
+    h('span', { class: 'pb-td', role: 'cell' }, pbType(pb)),
     h('span', { class: 'pb-td pb-td-num', role: 'cell' }, String(pb.clauses.length)),
     h('span', { class: 'pb-td pb-td-num', role: 'cell' }, 'v' + pb.version),
     h('span', { class: 'pb-td pb-td-owner', role: 'cell' },
@@ -595,12 +685,21 @@ function pbFit(table) {
   table.classList.remove('is-measuring');
   const cs = getComputedStyle(head);
   const avail = head.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  let lead = 0; w.forEach((x, i) => { if (i < n - 1 && x > w[lead]) lead = i; });
-  const MIN = 24, sum = w.reduce((a, b) => a + b, 0);
+  const ths = [...head.children].filter(vis);
+  let lead = ths.findIndex(c => c.hasAttribute('data-fit-lead'));
+  if (lead < 0) { lead = 0; w.forEach((x, i) => { if (i < n - 1 && x > w[lead]) lead = i; }); }
+  const MIN = parseFloat(getComputedStyle(table).getPropertyValue('--pb-gap-min')) || 24, sum = w.reduce((a, b) => a + b, 0);
   let gap = (avail - sum) / (n - 1);
-  if (gap < MIN) { gap = MIN; w[lead] = Math.max(160, w[lead] - (sum + MIN * (n - 1) - avail)); }
+  if (gap < MIN) { gap = MIN;
+    let over = sum + MIN * (n - 1) - avail;
+    /* columns that may give way go first, down to their floor (1 Dec: "Obligation column should be bigger"); then the lead */
+    ths.forEach((c, i) => { const f = +c.dataset.fitMin; if (i === lead || !f || over <= 0) return; const cut = Math.min(over, Math.max(0, w[i] - f)); w[i] -= cut; over -= cut; });
+    const leadMin = +ths[lead]?.dataset.fitMin || 160;
+    if (over > 0) w[lead] = Math.max(leadMin, w[lead] - over); }
   table.style.setProperty('--pb-fit', w.map((x, i) => i === lead ? `minmax(0, ${x}px)` : `${x}px`).join(' '));
   table.style.setProperty('--pb-gap', gap.toFixed(1) + 'px');
+  /* the fitted row's full width, for a list that scrolls sideways when the columns cannot fit (1 Dec) */
+  table.style.setProperty('--pb-fitw', Math.ceil(w.reduce((a, b) => a + b, 0) + gap * (n - 1) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) + 'px');
   table.classList.add('is-fit');
   /* on a list page the title, the filters and the column names stick; each sits under the one above */
   const page = table.closest('.view > .pb'), lh = page?.querySelector(':scope > .lib-head'), card = table.closest('.pb-card');
@@ -714,8 +813,20 @@ function pbCreatePage() {
 
 /* A small picker for a connected source: its recent files, tick the ones
    you want, add them. */
+/* sources offered in one place only, so they stay out of every other attach menu:
+   DocuSign is where signed contracts live (Templates, 16 Nov) */
+const PB_MORE_SOURCES = {
+  docusign: { name: 'DocuSign', where: 'Completed envelopes', files: [
+    'Northwind Ltd – Master Services Agreement (completed).pdf', 'Harbor Retail – Order Form (completed).pdf',
+    'Trellis Health – Mutual NDA (completed).pdf', 'Brightwell – Reseller Agreement (completed).pdf',
+    'Sentinel Health – Data Processing Addendum (completed).pdf',
+    /* for the Templates grouping card (10 Dec): another MSA, one on their paper, one not signed by all, one pack of two */
+    'Brightwell – Master Services Agreement (completed).pdf', 'Kestrel Freight – Master Services Agreement (their paper).pdf',
+    'Acme Corp – Master Services Agreement (unsigned).pdf', 'Harbor Retail – MSA and Order Form pack (completed).pdf'] },
+};
+
 function sourcePicker(id, onPick) {
-  const src = PB_SOURCES[id];
+  const src = PB_SOURCES[id] || PB_MORE_SOURCES[id];
   const chosen = new Set();
   const dim = h('div', { class: 'pb-dim', onclick: (e) => { if (e.target === dim) close(); } });
   const onKey = (e) => { if (e.key === 'Escape') close(); };

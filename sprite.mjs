@@ -23,10 +23,11 @@ const LINE = {
   projects:  { file: 'icon-projects.svg',  shift: '0 0.75' },
   routines:  { file: 'icon-routines.svg' },
   meetings:  { file: 'icon-meetings.svg',  shift: '0.75 0' },
-  artifacts: { file: 'icon-artifacts.svg', shift: '0.75 0' },
+  artifacts: { file: 'icon-artifacts.svg' },
   playbooks: { file: 'icon-playbooks.svg' },
   vault:     { file: 'icon-vault.svg' },
   templates: { file: 'icon-templates.svg' },
+  'review-tables': { file: 'icon-review-tables.svg' },
   requests:  { file: 'icon-requests.svg' },
   intake:    { file: 'icon-intake.svg' },
   agents:    { file: 'icon-agents.svg' },
@@ -118,7 +119,12 @@ for (const [name, file] of [['logomark', 'logo-symbol.svg'], ['wordmark', 'logo-
    stay monochrome, and a brand mark only appears where it names a system */
 for (const name of ['gmail', 'outlook', 'drive', 'sharepoint', 'salesforce', 'slack', 'gdocs',
                     'teams', 'onedrive', 'zoom', 'meet', 'gcal', 'google', 'microsoft',
-                    'claude', 'gemini', 'mistral', 'qwen', 'openai', 'apple', 'chrome', 'box', 'imanage', 'dropbox']) {
+                    'claude', 'gemini', 'mistral', 'qwen', 'openai', 'apple', 'chrome', 'box', 'imanage', 'dropbox', 'docusign',
+                    // the picker's marks: simplified geometry in the brands' own colours (picker.js)
+                    'pk-sharepoint', 'pk-gdrive', 'pk-onedrive', 'pk-slack', 'pk-teams', 'pk-outlook',
+                    'pk-dropbox', 'pk-repository',
+                    // the PDF mark on an attached file (app.js, composer.js)
+                    'pdf']) {
   const svg = readFileSync(join(src, 'assets', 'brand', `${name}.svg`), 'utf8');
   /* A fill set on the root <svg> is lost when only its children move into
      the symbol, and the mark comes out black — Anthropic's does exactly

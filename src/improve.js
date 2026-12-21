@@ -826,7 +826,7 @@ function peShare(card, share) {
     acts.querySelector('.pk-cancel').hidden = sharing;
     acts.querySelector('.pk-add:not(.pe-done)').hidden = sharing;
     done.hidden = !sharing;
-    head.textContent = sharing ? 'Who can use this prompt?' : title;
+    head.textContent = sharing ? 'Who can use this ' + (card.dataset.noun || 'prompt') + '?' : title;
     if (next === 'scope') paintScope();
     else if (next === 'who') paintWho();
     else { note.textContent = ''; paintLine(); }
@@ -848,31 +848,36 @@ function peShare(card, share) {
 
 function openPromptEditor(p, onSave, opts) {
   const mk = !!(opts && opts.create);
+  const noun = (opts && opts.noun) || 'prompt', clause = noun === 'clause';
+  const types = (opts && opts.types) || null;
+  const heading = (opts && opts.heading) || (clause ? 'Save clause' : (mk ? 'New prompt' : 'Edit prompt'));
   const dim = document.createElement('div');
   dim.className = 'pk-dim';
   dim.innerHTML = `
-    <div class="pk-card pe-card" role="dialog" aria-modal="true"
-         aria-label="${mk ? 'New prompt' : 'Edit prompt'}">
+    <div class="pk-card pe-card" role="dialog" aria-modal="true" data-noun="${noun}"
+         aria-label="${heading}">
       <header class="pe-head">
         <button type="button" class="pe-back" aria-label="Back" hidden>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M15 5l-7 7 7 7"/></svg>
         </button>
-        <span class="pe-title">${mk ? 'New prompt' : 'Edit prompt'}</span>
+        <span class="pe-title">${heading}</span>
         <button type="button" class="pk-x" aria-label="Close">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </header>
       <div class="pe-body">
+        ${types ? '<div class="pe-typel"><span>Agreement type</span><div class="pe-combo">'
+          + '<input type="text" class="pe-type" role="combobox" aria-expanded="false" aria-label="Agreement type" autocomplete="off" spellcheck="false" placeholder="Search or add an agreement type"></div></div>' : ''}
         <input type="text" class="pe-n" spellcheck="false" autocomplete="off"
                aria-label="Name"
-               placeholder="Name it, or leave it to the first line"
+               placeholder="${(opts && opts.namePh) || (clause ? 'Name the clause' : 'Name it, or leave it to the first line')}"
                value="${(p.n || '').replace(/"/g, '&quot;')}">
         <div class="pe-box">
           <textarea class="pe-t" spellcheck="false"
-                    placeholder="${mk ? 'Write it, paste one in, or ask below.' : ''}">${p.t || ''}</textarea>
+                    placeholder="${(opts && opts.textPh) || (clause ? 'The clause wording' : mk ? 'Write it, paste one in, or ask below.' : '')}">${p.t || ''}</textarea>
           <div class="pe-ai"></div>
         </div>
         ${!mk && !p.mine ? '<p class="pe-note">This one ships with Clavia. Saving keeps your version '
@@ -884,12 +889,30 @@ function openPromptEditor(p, onSave, opts) {
         <span class="pe-foot-note"></span>
         <span class="pk-acts">
           <button type="button" class="pk-cancel">Cancel</button>
-          <button type="button" class="pk-add">${mk ? 'Create' : 'Save'}</button>
+          <button type="button" class="pk-add">${(opts && opts.go) || (clause ? 'Save' : mk ? 'Create' : 'Save')}</button>
           <button type="button" class="pk-add pe-done" hidden>Done</button>
         </span>
       </footer>
     </div>`;
   document.body.append(dim);
+  /* a window that is only for sharing: no name, no words */
+  if (opts && opts.shareOnly) {
+    dim.querySelector('.pe-n').style.display = 'none'; dim.querySelector('.pe-box').style.display = 'none';
+    /* what is published has an address, and a line for who can see it. The close mark is the way out: there is no Cancel */
+    const line = dim.querySelector('.pe-share'), lab = (t) => { const e = document.createElement('div'); e.className = 'pe-lab'; e.textContent = t; return e; };
+    if (opts.url) {
+      const slug = opts.url.replace(/^.*\//, ''), root = opts.url.slice(0, opts.url.length - slug.length);
+      const row = document.createElement('div'); row.className = 'pe-url';
+      row.innerHTML = '<span class="pe-url-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500l8 4.500v8l-8 4.500-8-4.500V8z"/><path d="M4.500 8 12 12.500 19.500 8M12 12.500v8"/></svg></span>'
+        + '<span class="pe-url-t"></span><button type="button" class="pe-copy" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="10.500" height="10.500" rx="2"/><path d="M15 9V6.500A1.500 1.500 0 0 0 13.500 5h-7A1.500 1.500 0 0 0 5 6.500v7A1.500 1.500 0 0 0 6.500 15H9"/></svg></button>';
+      const t = row.querySelector('.pe-url-t'); t.append(root); const b = document.createElement('b'); b.textContent = slug; t.append(b);
+      row.querySelector('.pe-copy').addEventListener('click', () => { navigator.clipboard?.writeText('https://clavia.app' + opts.url).then(() => toast('Link copied.'), () => toast('Could not reach the clipboard.')); });
+      line.before(lab(opts.urlLabel || 'URL'), row);
+    }
+    /* who can see it sits in the footer, left of the button, as it does when a prompt is saved */
+    dim.querySelector('.pk-foot').prepend(line);
+    if (opts.noCancel) dim.querySelector('.pk-cancel').style.display = 'none';
+  }
 
   /* who else gets it — one quiet line until it is pressed */
   const share = {
@@ -898,11 +921,77 @@ function openPromptEditor(p, onSave, opts) {
   };
   const sharing = peShare(dim.querySelector('.pe-card'), share);
 
-  const close = () => { dim.remove(); document.removeEventListener('keydown', key, true); };
+  /* agreement type: type to narrow the list; words that match nothing offer "Create" */
+  let typePick = types ? (types.find(t => t.id === opts.type) || null) : null, combo = null;
+  const typeIn = dim.querySelector('.pe-type');
+  const comboShut = () => { if (!combo) return false; combo.el.remove(); combo = null; typeIn.setAttribute('aria-expanded', 'false'); return true; };
+  function comboRows(q) {
+    const k = q.trim().toLowerCase();
+    const rows = types.filter(t => !k || t.name.toLowerCase().includes(k)).map(t => ({ t, label: t.name }));
+    if (k && !types.some(t => t.name.toLowerCase() === k)) rows.push({ make: true, label: q.trim().replace(/\s+/g, ' ') });
+    return rows;
+  }
+  function comboPaint() {
+    const DOC = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.75h5l3 3v8.5a1 1 0 01-1 1H4a1 1 0 01-1-1v-10.5a1 1 0 011-1z"/><path d="M9 1.75v3h3"/></svg>';
+    const PLUS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg>';
+    combo.el.replaceChildren(...combo.rows.map((row, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'option');
+      b.className = 'menu-item tpl-ac-it' + (i === combo.at ? ' is-at' : '') + (row.make ? ' is-make' : '');
+      b.innerHTML = '<span class="' + (row.make ? '' : 'mx-fi-ic ') + 'tpl-ac-ic pe-ac-ic">' + (row.make ? PLUS : DOC) + '</span><span class="menu-label"></span>';
+      const lab = b.querySelector('.menu-label');
+      if (row.make) { lab.append('Create '); const bb = document.createElement('b'); bb.textContent = '\u201c' + row.label + '\u201d'; lab.append(bb); }
+      else lab.textContent = row.label;
+      b.addEventListener('mousedown', (e) => e.preventDefault());
+      b.addEventListener('mousemove', () => { if (combo.at !== i) { combo.at = i; comboPaint(); } });
+      b.addEventListener('click', () => comboPick(i));
+      return b;
+    }));
+    combo.el.querySelector('.is-at')?.scrollIntoView({ block: 'nearest' });
+  }
+  function comboOpen(q) {
+    const rows = comboRows(q);
+    if (!rows.length) return comboShut();
+    if (!combo) {
+      combo = { el: document.createElement('div'), at: 0 };
+      combo.el.className = 'menu tpl-ac pe-ac'; combo.el.setAttribute('role', 'listbox');
+      dim.append(combo.el); typeIn.setAttribute('aria-expanded', 'true');
+    }
+    combo.rows = rows;
+    combo.at = Math.max(0, rows.findIndex(r => r.t && typePick && r.t.id === typePick.id));
+    comboPaint();
+    const b = typeIn.getBoundingClientRect();
+    combo.el.style.left = b.left + 'px'; combo.el.style.width = b.width + 'px'; combo.el.style.maxWidth = 'none';
+    const h0 = combo.el.offsetHeight;
+    combo.el.style.top = (b.bottom + 6 + h0 > innerHeight - 8 ? Math.max(8, b.top - h0 - 6) : b.bottom + 6) + 'px';
+  }
+  function comboPick(i) {
+    const row = combo && combo.rows[i]; if (!row) return;
+    typePick = row.make ? { id: 'new:' + row.label, name: row.label, isNew: true } : row.t;
+    typeIn.value = typePick.name; comboShut();
+  }
+  if (types) {
+    typeIn.value = typePick ? typePick.name : '';
+    typeIn.addEventListener('focus', () => { typeIn.select(); comboOpen(''); });
+    typeIn.addEventListener('click', () => { if (!combo) comboOpen(''); });
+    typeIn.addEventListener('input', () => { comboOpen(typeIn.value); });
+    typeIn.addEventListener('blur', () => setTimeout(() => {
+      comboShut();
+      /* leaving it with words that name nothing keeps the last choice */
+      typeIn.value = typePick ? typePick.name : '';
+    }, 120));
+    typeIn.addEventListener('keydown', (e) => {
+      if (!combo) { if (e.key === 'ArrowDown') { e.preventDefault(); comboOpen(typeIn.value === (typePick && typePick.name) ? '' : typeIn.value); } return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); combo.at = (combo.at + (e.key === 'ArrowDown' ? 1 : -1) + combo.rows.length) % combo.rows.length; comboPaint(); }
+      else if (e.key === 'Enter' || e.key === 'Tab') { if (e.key === 'Enter') e.preventDefault(); comboPick(combo.at); }
+    });
+  }
+
+  const close = () => { comboShut(); dim.remove(); document.removeEventListener('keydown', key, true); };
   const key = (e) => {
     /* Escape walks back out of the sharing screens before it leaves the
        window — they are places you are in, not layers over it */
-    if (e.key === 'Escape') { e.stopPropagation(); if (!sharing.back()) close(); }
+    if (e.key === 'Escape') { e.stopPropagation(); if (comboShut()) return; if (!sharing.back()) close(); }
     /* ⌘↵ saves, the way it does in every box that holds a paragraph */
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); done(); }
   };
@@ -913,7 +1002,7 @@ function openPromptEditor(p, onSave, opts) {
        saved straight out of the box */
     const n = dim.querySelector('.pe-n').value.trim() || promptName(t);
     close();
-    onSave({ n, d: (!mk && p.mine) ? (p.d || 'Yours') : 'Yours', t, share });
+    onSave({ n, d: (!mk && p.mine) ? (p.d || 'Yours') : 'Yours', t, share, type: typePick && typePick.id, typeName: typePick && typePick.name, typeIsNew: !!(typePick && typePick.isNew) });
   }
   document.addEventListener('keydown', key, true);
   dim.addEventListener('click', (e) => { if (e.target === dim) close(); });
@@ -1020,9 +1109,9 @@ function openPromptEditor(p, onSave, opts) {
   /* a click anywhere else in the window puts the pill away */
   dim.addEventListener('click', (e) => { if (!row.contains(e.target)) shut(); });
 
-  shut();
-  body.focus({ preventScroll: true });
-  body.setSelectionRange(body.value.length, body.value.length);
+  if (clause) row.hidden = true; else shut();
+  (clause ? dim.querySelector('.pe-n') : body).focus({ preventScroll: true });
+  if (!clause) body.setSelectionRange(body.value.length, body.value.length);
 }
 
 /* ------------------------------------------------------------------

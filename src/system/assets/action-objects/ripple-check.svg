@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<defs><linearGradient id="ao-ripple-pond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f6f3"/><stop offset="1" stop-color="#d9d7d1"/></linearGradient><linearGradient id="ao-ripple-drop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7bb5"/><stop offset="1" stop-color="#2f4b80"/></linearGradient></defs>
+<ellipse cx="12" cy="17.5" rx="10" ry="4.3" fill="url(#ao-ripple-pond)" stroke="rgba(24,24,24,.3)" stroke-width=".7"/>
+<ellipse cx="12" cy="17.5" rx="6.6" ry="2.7" fill="none" stroke="#5b7bb5" stroke-opacity=".45" stroke-width=".8"/>
+<ellipse cx="12" cy="17.5" rx="3.4" ry="1.35" fill="none" stroke="#2f4b80" stroke-opacity=".8" stroke-width=".9"/>
+<path d="M12 2.5S8 7.3 8 10.2a4 4 0 0 0 8 0C16 7.3 12 2.5 12 2.5z" fill="url(#ao-ripple-drop)" stroke="#2a4170" stroke-width=".6"/>
+<ellipse cx="10.4" cy="9.6" rx=".8" ry="1.4" fill="#fff" fill-opacity=".75" transform="rotate(20 10.4 9.6)"/>
+</svg>

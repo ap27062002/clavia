@@ -44,15 +44,13 @@ const AD_INFO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" '
   + 'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
   + '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6v.4"/></svg>';
 
-function adWhyMark(reason, title) {
+function adWhyMark(reason) {
   if (!reason) return null;
-  const b = h('span', { class: 'mq-i', role: 'img', 'aria-label': reason, html: AD_INFO });
-  if (typeof rdHover === 'function') {
-    rdHover(b, () => h('div', {},
-      h('p', { class: 'rd-hov-t' }, title || 'Not confident'),
-      h('p', { class: 'rd-hov-x' }, reason)));
-  }
-  return b;
+  /* the artifact's own mark: an amber info glyph on the value, with the
+     reason on the pointer. A hover card was a card too many — the
+     reason is one sentence, and a sentence is what a tooltip is for. */
+  return h('span', { class: 'mq-i', role: 'img', 'aria-label': reason,
+    'data-tip': reason, 'data-tip-wide': '', html: AD_INFO });
 }
 
 function adCard(q) {
@@ -79,12 +77,19 @@ function adCard(q) {
      read as. The paragraph was read once, skipped forever after,
      and pushed the thing being asked about below the fold. */
   el.append(h('div', { class: 'agb-q-top' }, h('b', {}, q.title)));
+  /* ── the one line that says what the list is ──────────────
+     Not the paragraph that explained what a tick does — the count of
+     what was matched and the count of what still needs a field, which
+     is the thing you would want to know before reading twenty rows. */
+  if (q.body) el.append(h('p', { class: 'rd-card-b' }, q.body));
 
   const list = h('div', { class: 'mq-list' });
   const foot = h('button', { class: 'btn btn--primary', type: 'button' }, '');
   const count = () => {
     const k = rows.filter(r => r.on && !r.dead).length;
     foot.textContent = (q.apply || 'Apply') + ' ' + k + ' ' + (k === 1 ? q.one : q.many);
+    /* nothing ticked is nothing to apply */
+    foot.disabled = k === 0;
   };
 
   const side = (r, k) => {
@@ -121,8 +126,11 @@ function adCard(q) {
           type: 'button', 'aria-label': 'All of them',
           onclick: (e) => {
             e.stopPropagation();
+            /* all of them means all the ones that have a field; a value
+               with nowhere to go cannot be used, so selecting
+               everything must not pretend otherwise */
             const to = lit !== live.length;
-            live.forEach(r => { r.on = to; });
+            live.forEach(r => { r.on = to && !r.right?.empty; });
             paint(); count();
           } })),
       h('span', { class: 'mq-doc' }, q.head[0]),
@@ -135,13 +143,29 @@ function adCard(q) {
     for (const r of [...live2.filter(x => !x.need), ...live2.filter(x => x.need)]) {
       if (r.need && !askHead) {
         askHead = true;
+        /* how many are waiting on you, and why they are: an absence is
+           not an error, and the heading should not read like one */
+        const nAsk = live2.filter(x => x.need).length;
         list.append(h('div', { class: 'mq-group mq-group--ask' },
-          h('span', { class: 'mq-group-d' }, 'Mapping required')));
+          h('span', { class: 'mq-group-d' }, 'Mapping required'),
+          h('em', { class: 'mq-group-n' }, String(nAsk))));
       }
       const tick = h('button', { class: 'mq-tick' + (r.on ? ' is-on' : '')
           + (r.need ? ' is-ask' : ''), type: 'button', 'aria-pressed': String(r.on),
-        onclick: (e) => { e.stopPropagation(); r.on = !r.on; r.need = false;
-          paint(); count(); } });
+        onclick: (e) => {
+          e.stopPropagation();
+          /* ── where it goes, before whether to use it ──────────
+             Ticking a value the reading could not place would put
+             it in the document with no field to land in. So the
+             tick opens the field menu instead, and the value is
+             taken only once it has somewhere to go. */
+          if (!r.on && r.right?.empty) {
+            const pick = row.querySelector('.mq-rung--pick .mq-pick');
+            if (pick) return pick.click();
+          }
+          r.on = !r.on; r.need = false;
+          paint(); count();
+        } });
       const row = h('div', { class: 'mq-row'
           + (r.need ? ' is-ask' : r.on ? '' : ' is-off') },
         h('span', { class: 'mq-box' }, tick),
@@ -166,19 +190,46 @@ function adCard(q) {
   count();
   el.append(list);
   el.append(h('div', { class: 'agb-q-foot rd-card-foot' }, foot));
+
+  /* ── docked above the box, like a question ────────────────
+     This is a question — twenty of them — and a question belongs
+     where the answer gets typed. Left in the thread it scrolls away
+     behind the reading that produced it, and a card you have
+     scrolled past is a card nobody answers. So it sits in the tray
+     with the list scrolling inside it and the count always in view,
+     and answered it leaves one line behind, the same shape an
+     answered question leaves. */
+  const dock = (typeof RD_TRAY !== 'undefined' && RD_TRAY) || null;
+
   foot.addEventListener('click', (e) => {
     e.stopPropagation();
     const k = rows.filter(r => r.on && !r.dead).length;
-    el.classList.add('is-done');
-    for (const b of el.querySelectorAll('button')) b.disabled = true;
-    foot.replaceWith(h('span', { class: 'mq-done' },
-      k + ' ' + (k === 1 ? q.one : q.many) + ' ' + (q.done || 'applied') + '.'));
+    const ans = k + ' ' + (k === 1 ? q.one : q.many) + ' ' + (q.done || 'applied');
+    if (dock) {
+      dock.replaceChildren(h('div', { class: 'rd-ans' },
+        h('span', { class: 'rd-ans-t', 'aria-hidden': 'true' }, '\u2713'),
+        h('span', { class: 'rd-ans-q' }, q.title),
+        h('span', { class: 'rd-ans-a' }, ans)));
+    } else {
+      el.classList.add('is-done');
+      for (const b of el.querySelectorAll('button')) b.disabled = true;
+      foot.replaceWith(h('span', { class: 'mq-done' }, ans + '.'));
+    }
     paintThread();
     q.onApply(rows);
   });
-  const m = say('rdcard', '');
-  m.node = el;
-  paintThread();
+
+  if (dock) {
+    el.classList.add('rd-mapq--dock');
+    dock.replaceChildren(el);
+    if (typeof threadScroll !== 'undefined' && threadScroll) {
+      threadScroll.scrollTo({ top: threadScroll.scrollHeight, behavior: 'smooth' });
+    }
+  } else {
+    const m = say('rdcard', '');
+    m.node = el;
+    paintThread();
+  }
 }
 
 /* ── the pairing, asked ──────────────────────────────────────────
@@ -263,6 +314,7 @@ function rdMapAskMany(groups, then, opts) {
        lawyer knows and the reading cannot */
     if (mine.length > 1) {
       return rdPick({
+        step: n + 1, of: queue.length,
         title: `${where}Which clause answers ${q.topic.toLowerCase()}?`,
         body: `Two answer it: ${mine.map(r => r.head).join(' and ')}. They may not say the `
           + 'same thing, and which governs decides what gets marked up.',
@@ -282,6 +334,7 @@ function rdMapAskMany(groups, then, opts) {
     const r = mine[0];
     const others = (g.all || []).filter(c => c.n !== r.n).slice(0, 3);
     rdPick({
+        step: n + 1, of: queue.length,
       title: `${where}Is ${r.head} the clause that answers ${q.topic.toLowerCase()}?`,
       body: 'The playbook\u2019s words and the agreement\u2019s words do not match here, so I '
         + 'paired it on what the clause does rather than on what it is called.',
@@ -449,7 +502,7 @@ function adFold(wrap) {
     tab.hidden = !on;
     btn.setAttribute('aria-expanded', String(!on));
   };
-  const panel = wrap.querySelector('.ad-panel');
+  const panel = wrap.adPanel || wrap.querySelector('.ad-panel');
   const btn = h('button', { class: 'pbv-icon ad-fold', type: 'button',
     'aria-label': 'Hide the panel', 'data-tip': 'Hide Panel', html: GLYPH,
     onclick: (e) => { e.stopPropagation(); shut(true); } });
@@ -854,14 +907,34 @@ function adRungSource(a, m, topic) {
   };
 }
 
+/* the document is the editor (editor.js); the playbook panel sits beside it */
 function renderRdoc(a) {
   const wrap = h('div', { class: 'jv ad' });
   const page = h('div', { class: 'doc-page' });
-  const scroll = h('div', { class: 'doc-scroll ad-doc' }, page);
+  const edit = typeof edEmbed === 'function' ? edEmbed(a) : null;
+  const scroll = edit ? edit.api.scroll : h('div', { class: 'doc-scroll ad-doc' }, page);
   const panel = h('div', { class: 'jv-panel ad-panel' });
   wrap.append(scroll, panel);
+  /* in the editor the add-in sits under its tabs and toolbar, beside the page, as in Word */
+  const outer = edit ? h('div', { class: 'ed-host' }, edit.api.head, h('div', { class: 'ed-main' }, wrap, edit.api.rail)) : null;
+  if (edit) new MutationObserver(() => edit.api.syncRail()).observe(wrap, { attributes: true, attributeFilter: ['class'] });
+  /* the mode sits in the pane's head, beside Export */
+  if (edit) setTimeout(() => {
+    const exp = [...document.querySelectorAll('#artifactPanel button')].find(b => b.textContent.trim() === 'Export');
+    if (!exp || !outer.isConnected) return;
+    edit.api.modeBtn.dataset.hosted = '1'; edit.api.modeBtn.classList.add('ed-mode-h'); exp.before(edit.api.modeBtn);
+    /* the head as the reference draws it: name, version; mode, Export, close */
+    const pane = document.getElementById('artifactPanel'), title = pane.querySelector('.deck-title'), ver = pane.querySelector('.ver-btn');
+    exp.classList.add('ed-exp-h'); exp.innerHTML = ED_DL + '<span>Export</span>';
+    const bar = exp.parentElement; bar.classList.add('ed-ahead');
+    if (title && ver) { title.after(ver); ver.classList.add('ed-ver-h'); }
+    for (const b of bar.querySelectorAll('button')) if (b !== exp && b !== edit.api.modeBtn && b !== ver && !/close/i.test(b.getAttribute('aria-label') || '') && !b.closest('.deck-title')) b.classList.add('ed-gone');
+  }, 80);
+  if (edit) { wrap.classList.add('ed-moved'); wrap.adPanel = panel; edit.api.addin({ name: 'Playbooks', icon: 'playbook', el: panel, holderClass: 'jv ad', isOpen: () => !wrap.classList.contains('is-shut'),
+    set: (open) => wrap.classList.toggle('is-shut', !open) }); }
 
   const paintDoc = () => {
+    if (edit) { edit.api.reload(edFromRdoc(a)); return; }
     page.replaceChildren(...a.versions[0].blocks.map(b => {
       const tag = { h1: 'h1', h2: 'h2', meta: 'p', quote: 'blockquote', ul: 'ul', p: 'p' }[b.t] || 'p';
       const cls = { h1: 'doc-h1', h2: 'doc-h2', meta: 'doc-meta', quote: 'doc-quote',
@@ -880,6 +953,7 @@ function renderRdoc(a) {
   /* the panel and the page are one screen: a position you open takes
      you to the clause it is about */
   const goTo = (head) => {
+    if (edit) return edit.api.goTo(head);
     const hit = [...page.querySelectorAll('.doc-h2')]
       .find(x => x.textContent.trim().toLowerCase() === String(head || '').trim().toLowerCase());
     if (!hit) return;
@@ -890,6 +964,11 @@ function renderRdoc(a) {
 
   let q = '', openRow = null;
   const fold = adFold(wrap);
+  /* in the editor the panel is closed with an X; the rail's Legal Brain icon brings it back */
+  if (edit) {
+    fold.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
+    fold.dataset.tip = 'Close'; fold.setAttribute('aria-label', 'Close the panel');
+  }
   const n = (k) => a.marks.filter(m => m.dot === k).length;
   /* ── the reason, as one paragraph ─────────────────────────
      It was a table: the three positions, then the wording that went
@@ -1149,7 +1228,7 @@ function renderRdoc(a) {
 
   paintDoc();
   paint();
-  return { body: wrap, where: () => 'the document' };
+  return { body: outer || wrap, where: () => 'the document' };
 }
 
 /* ══════════════ TWO VERSIONS, IN THE SAME PANEL ══════════════
@@ -1186,25 +1265,25 @@ const VD_IC = {
    each get a shape and a colour of their own. */
 const VD_TILE = {
   /* amber disc, two arrows passing: wording swapped for other wording */
-  changed: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="#FDEBCF"/>'
+  changed: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" style="fill:var(--mv-changed)"/>'
     + '<path d="M4.4 6.4h6.1M8.9 4.6l1.8 1.8-1.8 1.8M11.6 9.8H5.5m2.8-1.8L6.5 9.8l1.8 1.8" '
-    + 'fill="none" stroke="#C97608" stroke-width="1.25" stroke-linecap="round" '
+    + 'fill="none" style="stroke:var(--mv-changed-ink)" stroke-width="1.25" stroke-linecap="round" '
     + 'stroke-linejoin="round"/></svg>',
   /* green disc, a plus: wording that was not there before */
-  added: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="#DDF2E3"/>'
-    + '<path d="M8 4.6v6.8M4.6 8h6.8" stroke="#1A8A3F" stroke-width="1.7" '
+  added: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" style="fill:var(--mv-added)"/>'
+    + '<path d="M8 4.6v6.8M4.6 8h6.8" style="stroke:var(--mv-added-ink)" stroke-width="1.7" '
     + 'stroke-linecap="round"/></svg>',
   /* red disc, a bar: wording taken out */
-  cut: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="#FBE1DD"/>'
-    + '<path d="M4.6 8h6.8" stroke="#D2332B" stroke-width="1.7" '
+  cut: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" style="fill:var(--mv-cut)"/>'
+    + '<path d="M4.6 8h6.8" style="stroke:var(--mv-cut-ink)" stroke-width="1.7" '
     + 'stroke-linecap="round"/></svg>',
   /* violet disc, a cross: the clause itself is no longer here */
-  gone: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="#E7E3F7"/>'
-    + '<path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" stroke="#5B4CA8" stroke-width="1.6" '
+  gone: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" style="fill:var(--mv-gone)"/>'
+    + '<path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" style="stroke:var(--mv-gone-ink)" stroke-width="1.6" '
     + 'stroke-linecap="round"/></svg>',
   /* grey disc, a dot: read, and nothing moved */
-  same: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="#ECEAE5"/>'
-    + '<circle cx="8" cy="8" r="2.4" fill="#8C8880"/></svg>',
+  same: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" style="fill:var(--mv-same)"/>'
+    + '<circle cx="8" cy="8" r="2.4" style="fill:var(--mv-same-ink)"/></svg>',
 };
 
 /* what each mark means, in the words the panel uses for it */

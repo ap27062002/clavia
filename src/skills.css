@@ -174,3 +174,51 @@
 .sk-use { display: block; align-self: stretch; line-height: 24px; }
 .sk-use-n { display: inline; line-height: 24px; }
 .sk-use .sk-faint { margin-left: 6px; }
+
+
+/* ---- a skill as its files (skill-new.js) ---- */
+.ske { display: flex; flex-direction: column; min-height: 100%; padding: 2px 2px 12px; }
+.ske-b2 { display: flex; flex: 1; min-height: 420px; border-radius: 0; background: #fff; overflow: hidden; }
+.ske-pane { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.ske-pane-h { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; background: #f8f8f7; box-shadow: 0 .5px 0 #e1e0dc; }
+.ske-pane-n { color: #191919; font: 500 14px/20px var(--serif, var(--font)); }
+.ske-grow { flex: 1; }
+.ske-toggle { display: inline-flex; gap: 2px; padding: 0; background: none; }
+.ske-toggle button { appearance: none; display: grid; place-items: center; width: 26px; height: 24px; border: 0; border-radius: 6px; background: none; color: #5a5a57; cursor: pointer; }
+.ske-toggle button.is-on { background: #fff; color: #191919; box-shadow: 0 0 0 .5px rgba(0,0,0,.08); }
+.ske-prev { flex: 1; overflow: auto; padding: 14px 16px 20px; color: #191919; font: 400 13px/20px var(--font); }
+.ske-prev p { margin: 0 0 10px; }
+.ske-prev .ske-h1 { margin: 4px 0 10px; font: 600 18px/24px var(--font); font-weight: 500; }
+.ske-prev .ske-h2 { margin: 18px 0 8px; font: 500 15px/22px var(--font); }
+.ske-prev ol, .ske-prev ul { margin: 0 0 10px; padding-left: 20px; }
+.ske-prev li { margin: 0 0 6px; }
+.ske-prev code { padding: 1px 5px; border-radius: 5px; background: #f3f3f2; font: 400 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ske-code { display: flex; flex: 1; min-height: 0; overflow: auto; font: 400 12.5px/20px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ske-gut { flex: none; min-width: 34px; padding: 10px 8px 10px 10px; color: #8a8a86; text-align: right; user-select: none; }
+.ske-gut span { display: block; }
+.ske-edit { position: relative; flex: 1; min-width: 0; }
+.ske-mir, .ske-ta { box-sizing: border-box; width: 100%; margin: 0; padding: 10px 12px 10px 4px; font: inherit; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; letter-spacing: 0; }
+.ske-mir { position: absolute; inset: 0 0 auto 0; visibility: hidden; pointer-events: none; }
+.ske-mir div { min-height: 20px; }
+.ske-ta { position: relative; display: block; min-height: 100%; height: 100%; border: 0; outline: 0; resize: none; background: none; color: #191919; overflow: hidden; }
+.ske-b { appearance: none; height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 .5px #d9d8d4; color: #191919; font: 400 13px var(--font); cursor: pointer; }
+.ske-b:hover:not(:disabled) { background: #f3f3f2; }
+.ske-b.pri { background: #16231c; box-shadow: none; color: #fff; }
+.ske-b.pri:hover:not(:disabled) { background: #0f1914; }
+.ske-play { width: 30px; padding: 0; background: none; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; }
+.ske-b:disabled { opacity: .5; cursor: default; }
+.ske-tw { margin: 0 0 12px; overflow-x: auto; border-radius: 10px; box-shadow: inset 0 0 0 .5px #e1e0dc; }
+.ske-prev table { width: 100%; border-collapse: collapse; font: 400 12px/17px var(--font); }
+.ske-prev th { padding: 7px 10px; background: #f8f8f7; color: #5a5a57; font-weight: 500; text-align: left; white-space: nowrap; }
+.ske-prev td { padding: 8px 10px; vertical-align: top; box-shadow: inset 0 .5px 0 #ebeae7; min-width: 110px; }
+
+/* the preview and code toggle sits in the top-right corner of the file, over it, not in a bar of its own */
+.ske-b2 { position: relative; }
+.ske-b2 > .ske-toggle { position: absolute; top: 8px; right: 12px; z-index: 2; }
+.ske-prev { padding-right: 64px; }
+.ske-edit { padding-right: 52px; }
+
+/* a skill's file, full screen: a readable column, as a playbook's is */
+.main[data-expanded="true"] .ske { max-width: 900px; width: 100%; margin-inline: auto; }
+.ske-play:hover:not(:disabled) { background: #f3f3f2; }
+.sk-edit { display: inline-flex; align-items: center; gap: 7px; }

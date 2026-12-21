@@ -162,7 +162,7 @@ function stInvite(done) {
   const sync = () => {
     const dom = ws.domain || 'lumen.io', bad = emails.filter(e => !valid(e)).length, dup = emails.filter(e => valid(e) && already(e)).length, out = emails.filter(e => valid(e) && !already(e) && !e.endsWith('@' + dom)).length;
     const says = [bad ? `${mxPlural(bad, 'isn’t an email', 'aren’t emails')}` : null, dup ? `${dup} already ${dup > 1 ? 'have' : 'has'} access` : null].filter(Boolean);
-    hint.textContent = says.length ? `${says.join(', ')}, so ${bad + dup > 1 ? 'they’ll' : 'it’ll'} be skipped.${out ? ` ${mxPlural(out, 'address is', 'addresses are')} outside ${dom}.` : ''}` : out ? `${mxPlural(out, 'address is', 'addresses are')} outside ${dom}. Invite only people you trust with legal work.` : 'Paste a list or press Enter after each one.';
+    hint.textContent = says.length ? `${says.join(', ')}, so ${bad + dup > 1 ? 'they’ll' : 'it’ll'} be skipped.${out ? ` ${mxPlural(out, 'address is', 'addresses are')} outside ${dom}.` : ''}` : out ? `${mxPlural(out, 'address is', 'addresses are')} outside ${dom}. Invite only people you trust with legal work.` : '';
     hint.classList.toggle('is-warn', !!(says.length || out)); const ok = emails.filter(e => valid(e) && !already(e)).length + (valid(input.value.trim()) ? 1 : 0);
     send.disabled = !ok; send.textContent = ok > 1 ? `Send ${ok} Invites` : 'Send Invite'; };
   input.addEventListener('input', sync);

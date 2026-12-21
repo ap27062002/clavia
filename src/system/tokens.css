@@ -1,0 +1,170 @@
+/* Clavia design system — tokens v1.
+   Source of truth for the `cl-` design system. Load this file, then components/bundle.css.
+   Every name is prefixed `--cl-` so it never collides with the prototype's or the app's older tokens.
+   Light theme only. Fonts load from fonts.css (the app loads them from index.html instead).
+   Edit here, then run `node design/copy.mjs`. */
+
+:root {
+  /* ---------- Colour: surfaces ---------- */
+  --cl-surface: #ffffff;
+  --cl-surface-2: #f8f9fa;
+  --cl-surface-sunken: #f4f5f6;
+  --cl-hover: #f0f0f0;
+  --cl-press: #e8e8e8;
+  --cl-row-hover: #f6f6f6;
+  --cl-chip: #f2f2f2;
+  --cl-avatar: #e9e9e9;
+
+  /* ---------- Colour: hairlines ---------- */
+  --cl-line: #e9e9e9;
+  --cl-line-row: #ededed;
+  --cl-line-tabs: #e6e6e6;
+  --cl-line-editor: #e6e5e2;
+  --cl-line-control: #dadada;
+  --cl-line-control-strong: #d9d8d4;
+
+  /* ---------- Colour: ink ---------- */
+  --cl-ink: #191919;
+  --cl-ink-2: #474747;
+  --cl-ink-3: #676767;
+  --cl-ink-ph: #959595;          /* 3.0:1 — placeholders, headers, timestamps only */
+  --cl-ink-toolbar: #55544f;
+
+  /* ---------- Colour: rail and navy ---------- */
+  --cl-rail: #0e1628;
+  --cl-rail-hover: rgba(228, 228, 228, 0.06);
+  --cl-rail-active: rgba(228, 228, 228, 0.11);
+  --cl-rail-line: rgba(228, 228, 228, 0.10);
+  --cl-rail-text: rgba(228, 228, 228, 0.92);
+  --cl-rail-soft: rgba(228, 228, 228, 0.68);
+  --cl-rail-faint: rgba(228, 228, 228, 0.40);  /* 3.2:1 — labels nobody must act on */
+  --cl-rail-brand: #f0f0f0;
+  --cl-navy: #141d33;
+  --cl-navy-hover: #1d2944;
+  --cl-navy-avatar: #2a3a58;
+  --cl-avatar-ink: #e2e2e2;
+  --cl-on-navy: #ffffff;
+  --cl-accent: #24457a;
+  --cl-accent-link: #2c5fb8;
+  --cl-tooltip: #101627;
+
+  /* ---------- Colour: status (always paired with the word) ---------- */
+  --cl-status-done: #4f8a63;
+  --cl-status-progress: #b8862e;
+  --cl-status-waiting: #5f7fa6;
+  --cl-status-new: #a5a5a5;
+  --cl-status-archived: #bebebe;
+  --cl-danger-text: #a4513f;
+  --cl-warning-text: #9a6b1f;
+
+  /* ---------- Colour: document ---------- */
+  --cl-track-insert: #2f6b47;
+  --cl-track-delete: #a0503d;
+  --cl-field-placeholder: #f1ead9;
+  --cl-field-placeholder-ink: #7a5a1e;
+  --cl-position-start: #4f8a63;
+  --cl-position-fallback: #c49a4a;
+  --cl-position-reject: #b5644f;
+
+  /* ---------- Type: families ---------- */
+  --cl-sans: "Instrument Sans", ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+  --cl-serif: "Spectral", ui-serif, Georgia, serif;
+  --cl-wordmark: "Cormorant Garamond", "Spectral", ui-serif, Georgia, serif;
+
+  /* ---------- Type: styles (size / line-height) ---------- */
+  --cl-display-greeting: 400 34px/40px var(--cl-serif);
+  --cl-display-greeting-tracking: -0.02em;
+  --cl-display-title: 400 28px/36px var(--cl-serif);
+  --cl-display-title-tracking: -0.015em;
+  --cl-doc-h1: 400 24px/32px var(--cl-serif);
+  --cl-doc-h1-tracking: -0.02em;
+  --cl-doc-h2: 400 17px/24px var(--cl-serif);
+  --cl-wordmark-type: 500 23px/23px var(--cl-wordmark);
+  --cl-wordmark-tracking: 0.005em;
+  --cl-body-lg: 400 15px/22px var(--cl-sans);
+  --cl-card-title: 500 14px/20px var(--cl-sans);
+  --cl-body: 400 14px/20px var(--cl-sans);
+  --cl-doc-body: 400 14px/22px var(--cl-sans);
+  --cl-control: 400 13px/18px var(--cl-sans);
+  --cl-control-strong: 500 13px/18px var(--cl-sans);
+  --cl-meta: 400 13px/16px var(--cl-sans);
+  --cl-caption: 400 12px/16px var(--cl-sans);
+  --cl-micro: 400 11px/16px var(--cl-sans);
+  --cl-overline: 400 11px/16px var(--cl-sans);
+  --cl-overline-tracking: 0.06em;
+
+  /* ---------- Spacing ---------- */
+  --cl-space-2: 2px;
+  --cl-space-4: 4px;
+  --cl-space-6: 6px;
+  --cl-space-8: 8px;
+  --cl-space-10: 10px;
+  --cl-space-12: 12px;
+  --cl-space-14: 14px;
+  --cl-space-16: 16px;
+  --cl-space-18: 18px;
+  --cl-space-20: 20px;
+  --cl-space-22: 22px;
+  --cl-space-24: 24px;
+  --cl-space-28: 28px;
+  --cl-space-32: 32px;
+  --cl-space-56: 56px;
+
+  /* ---------- Radius ---------- */
+  --cl-radius-3: 2px;
+  --cl-radius-4: 4px;
+  --cl-radius-6: 6px;
+  --cl-radius-8: 8px;
+  --cl-radius-10: 10px;
+  --cl-radius-12: 12px;
+  --cl-radius-14: 14px;
+  --cl-radius-16: 16px;
+  --cl-radius-24: 24px;
+  --cl-radius-pill: 999px;
+  --cl-radius-round: 50%;
+
+  /* ---------- Shadow ---------- */
+  --cl-shadow-card: 0 0 0 0.5px #e7e7e7, 0 1px 2px rgba(24, 24, 24, 0.03);
+  --cl-shadow-card-hover: 0 0 0 0.5px #d7d7d7, 0 18px 36px -22px rgba(24, 24, 24, 0.28);
+  --cl-shadow-menu: 0 0 0 0.5px rgba(24, 24, 24, 0.05), 0 2px 6px -2px rgba(24, 24, 24, 0.06), 0 16px 36px -12px rgba(24, 24, 24, 0.22);
+  --cl-shadow-composer: 0 0 0 0.5px rgba(24, 26, 30, 0.12), 0 1px 2px rgba(24, 26, 30, 0.03), 0 14px 32px -20px rgba(24, 26, 30, 0.14);
+  --cl-shadow-composer-focus: 0 0 0 0.5px rgba(24, 26, 30, 0.16), 0 1px 2px rgba(24, 26, 30, 0.03), 0 16px 36px -20px rgba(24, 26, 30, 0.17);
+  --cl-shadow-paper: 0 0 0 0.5px rgba(24, 26, 30, 0.10), 0 1px 2px rgba(24, 26, 30, 0.04), 0 24px 48px -28px rgba(24, 26, 30, 0.14);
+  --cl-shadow-askbar: inset 0 0 0 0.5px #d6d6d6, 0 4px 14px -8px rgba(24, 26, 30, 0.18);
+  --cl-shadow-fab: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 18px rgba(16, 24, 20, 0.18);
+  --cl-shadow-seg-on: 0 0 0 0.5px rgba(24, 24, 24, 0.08), 0 1px 2px rgba(24, 24, 24, 0.08);
+  --cl-shadow-tooltip: 0 4px 14px -4px rgba(0, 0, 0, 0.30);
+  --cl-shadow-control: inset 0 0 0 0.5px #dadada;
+  --cl-shadow-control-focus: inset 0 0 0 0.5px #b5b5b5, 0 0 0 3px rgba(0, 0, 0, 0.03);
+  --cl-shadow-mode: 0 0 0 0.5px #dcdbd7;
+  --cl-shadow-focus: 0 0 0 2px rgba(24, 24, 24, 0.28);
+  --cl-focus-ring: 2px solid rgba(24, 24, 24, 0.28);
+
+  /* ---------- Sizes ---------- */
+  --cl-size-rail: 250px;
+  --cl-size-rail-collapsed: 56px;
+  --cl-size-header: 52px;
+  --cl-size-toolbar: 48px;
+  --cl-size-nav-item: 36px;
+  --cl-size-row: 56px;
+  --cl-size-th: 36px;
+  --cl-size-btn: 32px;
+  --cl-size-ctrl: 28px;
+  --cl-size-search: 30px;
+  --cl-size-askbar: 42px;
+  --cl-size-composer: 560px;
+  --cl-size-card-cover: 196px;
+  --cl-size-panel-min: 320px;
+  --cl-size-panel-max: 480px;
+  --cl-size-page-max: 1680px;
+  --cl-size-detail-col: 520px;
+
+  /* ---------- Motion ---------- */
+  --cl-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --cl-ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --cl-ease-spring: cubic-bezier(.34, 1.36, .64, 1);
+  --cl-dur-hover: .15s;
+  --cl-dur-tab: .32s;
+  --cl-dur-lift: .45s;
+  --cl-stagger: 30ms;
+}

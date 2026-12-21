@@ -49,7 +49,7 @@ function mxInboxPage(list, tabsCfg, tabOf, header, filters = []) {
     const count = (t) => base.filter(r => inTab(r, t.k)).length;
     drops.replaceChildren(
       h('button', { class: 'mx-dd is-view', type: 'button', 'aria-haspopup': 'menu', onclick: (e) => { e.stopPropagation(); mxViewPop({ anchor: e.currentTarget, views: tabs.map(t => ({ label: t.label, n: count(t), on: t.k === st.tab, run: () => { st.tab = t.k; paint(); } })) }); } },
-        cur.label, h('span', { class: 'mx-dd-n' }, String(count(cur))), h('span', { class: 'mx-dd-c', html: CHEV })),
+        cur.label, h('span', { class: 'mx-dd-n' }, `(${count(cur)})`), h('span', { class: 'mx-dd-c', html: CHEV })),
       h('span', { class: 'mx-drops-sep' }),
       ...['stage', 'attorney', 'submitter', 'source', 'due'].map(k => filters.find(f => f.key === k)).filter(Boolean).map(f => {
         const on = st.filters[f.key] || [];
@@ -61,7 +61,7 @@ function mxInboxPage(list, tabsCfg, tabOf, header, filters = []) {
   };
   const paintTabs = () => INTAKE_FX.drops ? paintDrops() : tabRow.replaceChildren(...tabs.map(t => h('button', { class: 'pb-tab', type: 'button', role: 'tab', 'aria-selected': String(st.tab === t.k),
     onclick: () => { st.tab = t.k; paint(); } }, t.label, h('span', { class: 'pb-tab-n' }, String(list().filter(r => inTab(r, t.k)).length)))));
-  const qIn = h('input', { type: 'search', placeholder: 'Search intake', 'aria-label': 'Search intake', value: st.find || '', oninput: (e) => { st.find = e.target.value; paint(); } });
+  const qIn = h('input', { type: 'search', placeholder: 'Search requests', 'aria-label': 'Search requests', value: st.find || '', oninput: (e) => { st.find = e.target.value; paint(); } });
   const search = h('div', { class: 'pb-find pb-list-find is-open' }, h('span', { class: 'pb-find-btn', html: PB_SVG.search }), qIn);
 
   const rows = h('div', { class: 'mx-ibx-rows', role: 'listbox', 'aria-label': 'Requests', tabindex: '0' });

@@ -1,0 +1,332 @@
+/* ── Sales: the real Clavia inside Salesforce (#sales) ── */
+.app:has(.sfx) > .rail { display: none; }
+/* Clavia opened inside another app: the same app, without its own rail */
+.is-embed .rail, .is-entry .rail { display: none !important; }
+.sfx { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: #F3F3F3; color: #181818; font: 400 13px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif; }
+.sfx-proto { display: flex; align-items: center; gap: 12px; padding: 7px 14px; background: #fff; box-shadow: inset 0 -.5px 0 #E1E0DC; font-size: 12px; } .sfx-proto b { font-weight: 500; } .sfx-proto span { color: #6B6A66; }
+.sfx-link { appearance: none; border: 0; background: #fff; padding: 5px 10px; border-radius: 6px; box-shadow: inset 0 0 0 .5px #D9D8D4; font: inherit; color: #181818; cursor: pointer; } .sfx-link:hover { background: #F3F3F2; }
+.sfx-head { display: flex; align-items: center; gap: 20px; padding: 8px 16px; background: #fff; }
+.sfx-search { flex: 1; max-width: 560px; margin: 0 auto; } .sfx-search input { width: 100%; height: 30px; box-sizing: border-box; padding: 0 12px; border: 1px solid #8F8F8B; border-radius: 16px; font: inherit; }
+.sfx-av { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #B6DCFB; color: #0B4F8C; font-size: 10px; font-weight: 500; }
+.sfx-nav { display: flex; align-items: stretch; gap: 4px; padding: 0 16px; background: #fff; box-shadow: inset 0 -3px 0 #0176D3; }
+.sfx-app { padding: 11px 20px 11px 0; font-size: 15px; font-weight: 500; } .sfx-nav-i { padding: 11px 10px; } .sfx-nav-i.is-on { background: #F3F3F3; box-shadow: inset 0 3px 0 #0176D3; font-weight: 500; }
+.sfx-page { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; }
+.sfx-card { background: #fff; border-radius: 4px; box-shadow: 0 0 0 1px #E5E5E5; }
+.sfx-opp { padding: 12px 16px; } .sfx-opp-t { display: flex; align-items: center; gap: 12px; } .sfx-opp-t small, .sfx-opp-f small { display: block; color: #5C5C5C; font-size: 12px; }
+.sfx-opp-t h1 { margin: 0; font-size: 19px; font-weight: 500; } .sfx-ico { width: 30px; height: 30px; border-radius: 4px; background: #F88962; flex: none; }
+.sfx-btn { appearance: none; height: 30px; padding: 0 14px; border: 1px solid #C9C9C9; border-radius: 4px; background: #fff; color: #0176D3; font: inherit; cursor: pointer; }
+.sfx-opp-f { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 10px; } .sfx-a { color: #0176D3; }
+.sfx-path { display: flex; padding: 8px 10px; gap: 2px; } .sfx-path-s { flex: 1; text-align: center; padding: 6px 0; background: #ECEBEA; clip-path: polygon(0 0, 94% 0, 100% 50%, 94% 100%, 0 100%, 6% 50%); color: #5C5C5C; font-size: 12px; }
+.sfx-path-s.is-done { background: #4B8A55; color: #fff; } .sfx-path-s.is-on { background: #032D60; color: #fff; }
+.sfx-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.sfx-tabbar { display: flex; gap: 4px; padding: 0 14px; box-shadow: inset 0 -1px 0 #E5E5E5; }
+.sfx-tab { appearance: none; border: 0; background: none; padding: 10px 12px; font: inherit; cursor: pointer; box-shadow: inset 0 -3px 0 transparent; } .sfx-tab.is-on { box-shadow: inset 0 -3px 0 #0176D3; font-weight: 500; }
+.sfx-body { flex: 1; min-height: 0; display: flex; } .sfx-frame { flex: 1; width: 100%; border: 0; background: #fff; }
+.sfx-pad { padding: 18px 20px; } .sfx-pad h3 { margin: 0 0 8px; font-size: 15px; font-weight: 500; } .sfx-note { color: #5C5C5C; }
+/* room for Clavia: the page scrolls past the opportunity, and Clavia gets the height of the window */
+.sfx-page { overflow-y: auto; }
+.sfx-tabs { flex: none; height: calc(100vh - 56px); min-height: 560px; }
+
+/* ── "The deal", on Clavia's request Overview ── */
+.mxd { margin: 0 0 14px; padding: 16px 18px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 .5px var(--line-strong, #E1E0DC); }
+.mxd-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .mxd-h h2 { margin: 0; font-family: var(--serif, Georgia, serif); font-size: 19px; font-weight: 400; }
+.mxd-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 11px; font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.mxd-chip.is-ok { background: #E3F3E6; color: #2E7D45; } .mxd-chip.is-ask { background: #FCEFD6; color: #9A6511; } .mxd-chip.is-no { background: #FBE5E0; color: #B0432F; } .mxd-chip.is-send { background: #E4EEFA; color: #0B5CAB; }
+.mxd-move { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; } .mxd-move small { color: var(--text-faint, #6B6A66); } .mxd-move b { font-weight: 500; font-size: 14.5px; }
+.mxd-sum { padding: 9px 12px; margin-bottom: 8px; border-radius: 8px; background: #F6F5F2; } .mxd-sum small { display: block; color: #6B6A66; }
+.mxd-g { margin-top: 10px; } .mxd-gh { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; } .mxd-gh b { font-weight: 500; } .mxd-gh small { color: #6B6A66; }
+.mxd-p { display: flex; align-items: center; gap: 8px; padding: 7px 0; box-shadow: inset 0 .5px 0 #ECEBE7; } .mxd-pt { flex: 1; min-width: 0; } .mxd-pt small { display: block; color: #6B6A66; }
+.mxd-sf { margin-top: 12px; padding: 8px 10px; border-radius: 8px; background: #F6F5F2; font-size: 12px; } .mxd-sf small { display: block; color: #6B6A66; }
+
+/* inside Salesforce the document is read, not edited: no formatting toolbar and no side panel */
+.is-embed .ed-bar, .is-embed .ed-pnl { display: none !important; }
+
+/* the filters a rep gets: Status, Assigned to, Source and Due; not who submitted it or where it came from */
+.is-embed .mx-dd[data-k="submitter"], .is-embed .mx-dd[data-k="source"] { display: none !important; }
+
+/* the Intake list inside Salesforce has no Source column: Source (8th) and its header go, and the grid closes up */
+.is-embed .pb-table[aria-label="Requests"] .pb-tr > :nth-child(8) { display: none !important; }
+.is-embed .pb-table[aria-label="Requests"] { --pb-cols: minmax(76px, 1fr) minmax(190px, 2.2fr) minmax(116px, 1fr) minmax(92px, 1fr) minmax(116px, 1fr) minmax(150px, 1fr) minmax(76px, 1fr) minmax(80px, 1fr) 28px !important; }
+
+/* inside Salesforce a rep reads the status; it is legal's to change */
+.is-embed .rqp-stage { pointer-events: none; }
+.is-embed .rqp-stage-chev { display: none !important; }
+
+/* the native Details tab, and its dialog */
+.sfx-dh { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; } .sfx-dh h3 { margin: 0; font-size: 15px; font-weight: 500; }
+.sfx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 24px; } .sfx-kv small { display: block; color: #5C5C5C; font-size: 12px; } .sfx-kv span { font-size: 13.5px; }
+.sfx-btn--pri { background: #16231C; border-color: #16231C; color: #fff; } .sfx-btn--pri:hover { background: #0f1914; }
+.sfx-dim { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: rgba(0,0,0,.35); }
+.sfx-modal { width: min(460px, 92vw); padding: 22px; border-radius: 10px; background: #fff; box-shadow: 0 24px 60px -20px rgba(0,0,0,.4); font: 400 13px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; }
+.sfx-modal h2 { margin: 0 0 8px; font-size: 18px; font-weight: 500; } .sfx-modal p { margin: 0; color: #3F3F3C; }
+.sfx-modal-f { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+.sfx-pane { flex: 1; min-width: 0; overflow-y: auto; }
+
+.sfx-h2 { margin: 22px 0 10px; font-size: 14px; font-weight: 500; }
+.sfx-pad .sfx-h2 { margin: 26px 0 12px; }
+
+/* Clavia opened from Use Clavia: its own view, with a way back */
+.sfx-back { appearance: none; border: 0; background: none; padding: 10px 6px; font: inherit; color: #0176D3; cursor: pointer; } .sfx-back:hover { text-decoration: underline; }
+.sfx-in { margin-left: 8px; padding: 10px 0; color: #5C5C5C; }
+
+/* ── the Opportunities list, the record page and Clavia, in Salesforce's own look ── */
+.sfx-host { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.sfx-frame-wrap { position: fixed; z-index: 60; display: none; background: #fff; border-radius: 0 0 4px 4px; overflow: hidden; }
+.sfx-frame { width: 100%; height: 100%; border: 0; background: #fff; }
+.sfx-page { overflow: visible; flex: none; }
+.sfx-page.sfx-cl { flex: 1; min-height: 0; }
+.sfx-lv { padding: 0; } .sfx-lv-h { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.sfx-lv-h small, .sfx-lv-t small { display: block; color: #5C5C5C; font-size: 12px; } .sfx-lv-h h1 { margin: 0; font-size: 19px; font-weight: 500; }
+.sfx-lv-t { display: flex; align-items: center; gap: 10px; padding: 8px 16px; box-shadow: inset 0 1px 0 #E5E5E5, inset 0 -1px 0 #E5E5E5; }
+.sfx-find { height: 30px; box-sizing: border-box; padding: 0 10px; border: 1px solid #8F8F8B; border-radius: 4px; font: inherit; width: 240px; }
+.sfx-table { display: flex; flex-direction: column; }
+.sfx-tr { display: grid; grid-template-columns: 2fr 1.4fr 1fr 1fr 1.2fr 1fr 1.2fr 1fr; gap: 12px; align-items: center; padding: 11px 16px; box-shadow: inset 0 -1px 0 #E5E5E5; cursor: default; }
+.sfx-tr:not(.sfx-th) { cursor: pointer; } .sfx-tr:not(.sfx-th):hover { background: #F3F3F3; }
+.sfx-th { background: #FAFAF9; color: #5C5C5C; font-size: 12px; font-weight: 500; }
+.sfx-docs .sfx-tr { grid-template-columns: 3fr 1fr 1.6fr 1.2fr; } .sfx-team .sfx-tr { grid-template-columns: 2fr 2fr 1fr; }
+.sfx-crumb { appearance: none; border: 0; background: none; padding: 0 0 2px; font: inherit; color: #0176D3; cursor: pointer; text-align: left; align-self: flex-start; } .sfx-crumb:hover { text-decoration: underline; }
+.sfx-tabs { display: block; height: auto; min-height: 0; flex: none; overflow: visible; }
+.sfx-pane { overflow: visible; }
+.sfx-tl { display: flex; flex-direction: column; } .sfx-ev { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: baseline; padding: 10px 0; box-shadow: inset 0 -1px 0 #E5E5E5; } .sfx-ev small { color: #5C5C5C; } .sfx-ev b { font-weight: 500; }
+.sfx-dot { width: 8px; height: 8px; border-radius: 50%; background: #0176D3; margin-top: 5px; }
+.sfx-clbar { display: flex; align-items: center; gap: 6px; padding: 0 14px; box-shadow: inset 0 -1px 0 #E5E5E5; height: 42px; }
+.sfx-clavia { display: flex; flex-direction: column; height: calc(100vh - 150px); min-height: 480px; overflow: hidden; } .sfx-slot { flex: 1; min-height: 0; }
+.sfx-form { display: flex; flex-direction: column; gap: 10px; } .sfx-f { display: flex; flex-direction: column; gap: 4px; } .sfx-f > span { font-size: 12px; color: #5C5C5C; }
+.sfx-f input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #C9C9C9; border-radius: 4px; font: inherit; } .sfx-cb { display: flex; align-items: center; gap: 8px; }
+
+.sfx-point { margin: 22px 0 0; padding: 10px 12px; border-radius: 6px; background: #F3F3F3; font-size: 13.5px; }
+
+.sfx-point { display: flex; align-items: center; gap: 12px; } .sfx-point span { flex: 1; }
+
+.sfx-sec2 { margin: 26px 0 12px; padding-top: 18px; border-top: 1px solid #E5E5E5; }
+.sfx-lnk { color: #0176D3; text-decoration: none; } .sfx-lnk:hover { text-decoration: underline; }
+.sfx-btn.sfx-brand { background: #0176D3; border-color: #0176D3; color: #fff; } .sfx-btn.sfx-brand:hover { background: #014486; }
+
+.sfx-modal--w { width: min(680px, 94vw); max-height: 90vh; overflow: auto; }
+.sfx-sub { color: #5C5C5C; margin: 0 0 14px; } .sfx-sub abbr, .sfx-f abbr { color: #BA0517; text-decoration: none; margin-right: 3px; }
+.sfx-rts { display: grid; gap: 10px; } .sfx-rt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid #C9C9C9; border-radius: 6px; cursor: pointer; }
+.sfx-rt b { display: block; font-weight: 500; } .sfx-rt small { display: block; color: #5C5C5C; font-size: 12px; } .sfx-rt:has(input:checked) { border-color: #0176D3; box-shadow: 0 0 0 1px #0176D3; }
+.sfx-sec h3 { margin: 4px 0 10px; padding: 6px 10px; background: #F3F3F3; border-radius: 4px; font-size: 14px; font-weight: 500; }
+.sfx-form2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; padding: 0 2px 14px; } .sfx-wide { grid-column: 1 / -1; }
+.sfx-form2 .sfx-f { display: flex; flex-direction: column; gap: 4px; } .sfx-form2 .sfx-f > span { font-size: 12px; color: #444; }
+.sfx-form2 input, .sfx-form2 select, .sfx-form2 textarea { width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid #C9C9C9; border-radius: 4px; font: inherit; background: #fff; }
+.sfx-form2 input[readonly] { background: #F3F3F3; color: #444; } .sfx-form2 input:focus, .sfx-form2 select:focus, .sfx-form2 textarea:focus { outline: none; border-color: #0176D3; box-shadow: 0 0 0 1px #0176D3; }
+.sfx-form2 .sfx-f small { color: #5C5C5C; font-size: 11.5px; } .sfx-err { color: #BA0517; font-style: normal; font-size: 12px; } .sfx-err:empty { display: none; } .sfx-f.is-bad input { border-color: #BA0517; box-shadow: 0 0 0 1px #BA0517; }
+.sfx-fbody { display: block !important; }
+.sfx-modal .sfx-btn--pri { background: #0176D3; border-color: #0176D3; color: #fff; } .sfx-modal .sfx-btn--pri:hover { background: #014486; }
+
+/* inside Salesforce an opportunity has one request: the form is the page, the deal beside it, and no way back to a list */
+.is-embed .mx-rqf-host { min-height: 100vh; background: #fff; }
+.is-embed .mx-rqf-dim.is-inline { position: fixed; inset: 0; display: block; padding: 0; overflow: auto; background: #fafaf9; backdrop-filter: none; animation: none; }
+.rqi { display: grid; grid-template-columns: minmax(0, 640px) 280px; gap: 56px; justify-content: center; align-items: start; padding: 32px 40px 48px; }
+.rqi-t { margin: 0 0 6px; font: 500 26px/32px var(--serif, var(--font)); color: #191919; }
+.rqi-s { margin: 0 0 20px; font: 400 14px/20px var(--font); color: #5a5a57; }
+.rqi-main .mx-rqf-body { display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 .5px #e1e0dc; }
+.rqi-act { display: flex; justify-content: flex-start; margin-top: 16px; }
+.rqi-act .pb-btn { height: 36px; padding: 0 18px; }
+.rqi-side { position: sticky; top: 32px; padding: 22px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 .5px #e1e0dc; }
+.rqi-sh { font: 400 12px/16px var(--font); color: #8a8a86; }
+.rqi-sn { margin: 6px 0 16px; font: 500 15px/21px var(--font); color: #191919; }
+.rqi-kv { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; font: 400 13px/18px var(--font); box-shadow: inset 0 .5px 0 #ebeae7; }
+.rqi-kv span { color: #8a8a86; }
+.rqi-kv b { font-weight: 400; color: #191919; text-align: right; }
+@media (max-width: 900px) { .rqi { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 32px 20px; } .rqi-side { position: static; order: -1; } }
+.is-embed .br-back { display: none; }
+
+/* the create-request form over the opportunity: the frame is transparent, so only Clavia's modal and its dim show */
+html.is-modal, html.is-modal body, html.is-modal .app, html.is-modal .main, html.is-modal .mx-rqf-host { background: transparent !important; }
+.sfx-frame { color-scheme: normal; }
+/* centred over the opportunity, not hung from the top */
+html.is-modal .mx-rqf-dim { padding-top: 0; align-items: center; justify-content: center; }
+
+/* the request inside Salesforce: the title with what the request is under it at the left, the status and its menu at the right */
+.rqp-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; width: 100%; max-width: none; margin: 0 0 16px; }
+.rqp-hd-l { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; flex: 1; }
+.rqp-hd-l .rqp-title { margin: 0; max-width: 100%; }
+.rqp-hd-l .br-meta { margin: 0; }
+.rqp-hd .br-top-r { flex: none; padding-top: 6px; }
+/* the details take 30, the document 70 */
+.is-embed .rqp:not(.is-doc-hidden):not(.is-paperless):not(.is-cmt-focus) { grid-template-columns: minmax(540px, 3fr) minmax(0, 7fr) !important; }   /* wide enough for every tab to show */
+.is-embed .rqp-left .br-top, .is-embed .rqp-hd { max-width: none; }
+
+/* Clavia, for legal's work: it covers the whole window, with only the way back across the top */
+.sfx-page.sfx-cl { position: fixed; inset: 0; z-index: 250; flex: none; padding: 0; gap: 0; overflow: hidden; background: #fff; }
+.sfx-page.sfx-cl .sfx-card.sfx-clavia { height: 100%; min-height: 0; border: 0; border-radius: 0; box-shadow: none; margin: 0; }
+.sfx-page.sfx-cl .sfx-clbar { flex: none; background: #fff; }
+.sfx-frame-wrap { z-index: 260; border-radius: 0; }
+
+
+/* inside Salesforce the rep can reply to a thread and add a comment of their own, and nothing more:
+   no editing, resolving, reopening, handing on or assigning a thread */
+.is-embed .rqp-cpanel .wd-dots,
+.is-embed .rqp-cpanel .wd-band-ck { display: none !important; }
+.is-embed .rqp-cpanel .wd-st,
+.is-embed .rqp-cpanel .wd-band-who,
+.is-embed .rqp-cpanel .wd-asg2-t,
+.is-embed .rqp-cpanel .wd-asg-who { pointer-events: none; cursor: default; }
+
+.sfx-h3 { margin-top: 22px; }
+.sfx-pad h3.sfx-h3 { margin-top: 28px; }
+
+/* in Salesforce the rep sees who has the request; assigning it is legal's, in Clavia */
+.is-embed .mx-atty { pointer-events: none; cursor: default; }
+.is-embed .mx-atty .mx-atty-chev, .is-embed .rqp-sg-ok { display: none; }
+
+.sfx-reqs .sfx-tr { grid-template-columns: .9fr 2fr 1fr 1.3fr 1.3fr .9fr .9fr 32px; }
+.sfx-dots { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 4px; background: none; color: #5C5C5C; cursor: pointer; }
+.sfx-dots:hover { background: #fff; border-color: #C9C9C9; }
+
+/* the floating Clavia */
+.sfx-bot { position: fixed; right: 24px; bottom: 36px; z-index: 270; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; font-family: var(--font); }
+.sfx-bot.is-off { display: none; }
+/* the floating feather: always bottom-right, opens Ask Clavia whichever place it opens in */
+.sfx-bot-fab { width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C9C9; background: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 18px -6px rgba(20,22,26,.35); }
+.sfx-bot-fab:hover { background: #f3f3f2; }
+.sfx-bot-fq { width: 22px; height: 22px; }
+.sfx-bot-card { width: 360px; height: 480px; max-height: calc(100vh - 110px); display: flex; flex-direction: column; background: #fff; border-radius: 16px; box-shadow: 0 0 0 .5px rgba(0,0,0,.1), 0 14px 34px -10px rgba(20,22,26,.3); overflow: hidden; }
+.sfx-bot-card[hidden] { display: none; }
+.sfx-bot-hd { flex: none; display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 12px 0 16px; box-shadow: inset 0 -.5px 0 #e1e0dc; font: 500 14px var(--font); color: #191919; }
+.sfx-bot-q { width: 18px; height: 18px; }
+.sfx-bot-x { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: #5a5a57; cursor: pointer; }
+.sfx-bot-x:hover { background: #f3f3f2; }
+.sfx-bot-msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.sfx-bot-m { max-width: 88%; font: 400 13.5px/20px var(--font); color: #191919; }
+.sfx-bot-m.is-me { align-self: flex-end; padding: 8px 12px; border-radius: 14px; background: #f1f1ef; }
+.sfx-bot-paste { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #f8f8f7; box-shadow: inset 0 0 0 .5px #e1e0dc; color: #5a5a57; }
+.sfx-bot-sg { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.sfx-bot-sg button { padding: 7px 12px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 .5px #d9d8d4; font: 400 13px var(--font); color: #191919; cursor: pointer; }
+.sfx-bot-sg button:hover { background: #f3f3f2; }
+.sfx-bot-f { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 12px 12px; padding: 6px 6px 6px 14px; border-radius: 14px; box-shadow: inset 0 0 0 .5px #d9d8d4; }
+.sfx-bot-in { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 400 13.5px var(--font); color: #191919; }
+.sfx-bot-go { width: 30px; height: 30px; border-radius: 50%; border: 0; background: #16231c; color: #fff; display: grid; place-items: center; cursor: pointer; }
+
+
+.sfx-req-slot { height: calc(100vh - 340px); min-height: 380px; }
+
+.sfx-reqs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.sfx-reqs-bar .sfx-find { width: 260px; }
+.sfx-sel { height: 30px; box-sizing: border-box; padding: 0 28px 0 10px; border: 1px solid #C9C9C9; border-radius: 4px; background: #fff; font: inherit; color: #181818; cursor: pointer; }
+
+.sfx-dh--bar { align-items: flex-start; }
+.sfx-dh--bar .sfx-reqs-bar { margin: 0; }
+/* #sales2: Clavia's intake list in the tab, without its page title */
+.is-embed .pb-head .view-title { display: none; }
+.is-embed .pb-head { justify-content: flex-end; }
+
+.sfx-dh--bar { align-items: center; gap: 8px; }
+.sfx-dh--bar .sfx-find { width: 240px; }
+.sfx-dd { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 12px; border: 1px solid #C9C9C9; border-radius: 4px; background: #fff; font: inherit; color: #181818; cursor: pointer; }
+.sfx-dd:hover { background: #F3F3F3; }
+.sfx-dd.is-set { border-color: #0176D3; color: #0176D3; }
+.sfx-dd-c { display: grid; place-items: center; color: #5C5C5C; }
+
+.is-embed .pb-bar-list { align-items: center; }
+.is-embed .pb-bar-list .pb-new.sfx-newreq { order: 4; margin: 0 0 0 8px; flex: none; }
+.is-embed .pb-bar-list .sfx-askq { order: 3; margin: 0 0 0 auto; flex: none; }
+
+
+
+/* Contract Requests lines up with Details: the same padding around it (.sfx-pad), and Clavia's list adds none of its own */
+.sfx-pad--req .sfx-dh { margin-bottom: 12px; }
+.is-embed .pb.mx { padding: 0; }
+.is-embed .pb-bar-list { padding-top: 0; margin-top: 0; padding-bottom: 12px; }
+.sfx-req-slot { height: calc(100vh - 340px); min-height: 380px; margin: 0; }
+
+/* Contract Requests rows: the hover is the app's own, a soft rounded row with no divider under it */
+.sfx-reqs .sfx-tr:not(.sfx-th) { border-radius: 12px; transition: background .12s; }
+.sfx-reqs .sfx-tr:not(.sfx-th):hover { background: #F5F5F4; box-shadow: none; }
+.sfx-reqs .sfx-tr:not(.sfx-th):hover + .sfx-tr { box-shadow: none; }
+.sfx-reqs .sfx-th { background: none; box-shadow: inset 0 -.5px 0 #E1E0DC; border-radius: 0; }
+.sfx-dots:hover { background: #ECECEA; border-color: transparent; }
+
+/* phone: the stage path labels keep clear of the chevrons */
+@media (max-width: 600px) {
+  .sfx-path-s { font-size: 10px; line-height: 1.2; padding: 4px 4px; min-width: 0; display: grid; place-items: center; }
+  .sfx-path { padding: 8px 6px; gap: 0; }
+}
+
+/* where Ask Clavia opens: a prototype switch, and the four places (sales.js sfxBot, sfxPlaceSwitch) */
+.sfx-place { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; padding: 6px 12px; background: #f8f8f7; box-shadow: inset 0 -.5px 0 #e1e0dc; font: 400 12px var(--font); color: #5a5a57; }
+.sfx-place span { margin-right: 4px; }
+.sfx-place button { border: 0; border-radius: 999px; padding: 5px 10px; background: none; font: 400 12px var(--font); color: #191919; cursor: pointer; }
+.sfx-place button:hover { background: #f3f3f2; }
+.sfx-place button.is-on { background: #16231c; color: #fff; }
+
+.sfx-bot-card.is-inline { position: static; width: auto; height: 300px; max-height: none; margin: 0 16px 16px; border-radius: 10px; box-shadow: 0 0 0 .5px rgba(0,0,0,.12); }
+.sfx-btn--ask { margin-left: 8px; }
+
+.sfx-bot[data-place="modal"] .sfx-bot-card { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(480px, calc(100vw - 32px)); height: min(520px, calc(100vh - 64px)); max-height: none; z-index: 2; }
+.sfx-bot[data-place="modal"]:has(.sfx-bot-card:not([hidden]))::before { content: ''; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 1; }
+
+
+/* slide-over: from the right edge, over the page */
+.sfx-bot[data-place="drawer"] .sfx-bot-card { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 100vw); height: 100vh; max-height: none; border-radius: 0; z-index: 2; animation: sfx-slide .22s ease-out; }
+@keyframes sfx-slide { from { transform: translateX(100%); } to { transform: none; } }
+
+
+/* popover: small, under the button (positioned in sales.js) */
+.sfx-bot-card.is-pop { border-radius: 12px; }
+
+.sfx-place-sp { margin-left: 12px; }
+.sfx-wsize { font: 400 12px var(--font); padding: 3px 6px; border-radius: 6px; border: .5px solid #d9d8d4; background: #fff; color: #191919; }
+.sfx-tabs.is-region { outline: 1px dashed #8a8a86; outline-offset: 2px; }
+
+/* in a narrow widget the list's toolbar wraps instead of being cut off */
+.sfx-tabs.is-region .sfx-dh--bar, .sfx-tabs.is-region .sfx-reqs-bar { flex-wrap: wrap; row-gap: 6px; }
+.sfx-tabs.is-region .sfx-dh--bar .jv-grow { flex-basis: 100%; height: 0; }
+
+/* Ask Clavia in the tab's toolbar is always the feather, never words */
+.sfx-btn--ask { display: inline-grid; place-items: center; width: 32px; padding: 0; }
+.sfx-ask-q { width: 18px; height: 18px; }
+
+/* utility bar: a thin grey bar along the bottom with the card docked bottom-left; the feather stays bottom-right like every other place */
+.sfx-bot[data-place="dock"]::before { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 36px; background: #e6e6e4; border-top: 1px solid #c9c9c9; z-index: -1; }
+.sfx-bot[data-place="dock"] .sfx-bot-card { position: fixed; left: 12px; bottom: 36px; width: min(340px, calc(100vw - 24px)); height: min(440px, calc(100vh - 100px)); max-height: none; border-radius: 10px 10px 0 0; }
+
+/* sidebar: opens inside the widget. The list gives way and the chat grows in beside it; nothing leaves the page flow. */
+.sfx-pane.has-side { display: grid; grid-template-columns: minmax(0, 1fr) 0px; transition: grid-template-columns .28s cubic-bezier(.2,.8,.2,1); }
+.sfx-pane.has-side:has(.sfx-side.is-open) { grid-template-columns: minmax(0, 1fr) 340px; }
+.sfx-side { min-width: 0; overflow: hidden; }
+.sfx-side .sfx-bot-card { position: static; width: 340px; height: 440px; max-height: none; border-radius: 0; box-shadow: inset .5px 0 0 #e1e0dc; }
+@media (prefers-reduced-motion: reduce) { .sfx-pane.has-side { transition: none; } }
+
+/* sidebar in a small widget: the chat slides over the table. Both sit in one grid cell, so nothing is positioned fixed or absolute. */
+.sfx-pane.has-side.is-over { grid-template-columns: minmax(0, 1fr); overflow: hidden; transition: min-height .28s ease; }
+.sfx-pane.has-side.is-over:has(.sfx-side.is-open) { grid-template-columns: minmax(0, 1fr); min-height: 320px; }
+.sfx-pane.has-side.is-over > * { grid-area: 1 / 1; }
+.sfx-pane.has-side.is-over .sfx-side { justify-self: end; width: min(340px, 100%); background: #fff; transform: translateX(100%); transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s .28s; }
+.sfx-pane.has-side.is-over .sfx-side.is-open { transform: none; transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s; box-shadow: -8px 0 18px -10px rgba(20,22,26,.35); }
+.sfx-pane.has-side.is-over .sfx-side .sfx-bot-card { width: 100%; height: 100%; min-height: 320px; box-shadow: inset .5px 0 0 #e1e0dc; }
+/* a closed sidebar is out of the tab order */
+.sfx-side:not(.is-open) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .sfx-pane.has-side.is-over, .sfx-pane.has-side.is-over .sfx-side { transition: none; } }
+
+/* while the sidebar is open the feather steps aside, so it never sits on the chat input */
+.sfx-bot.is-side-open .sfx-bot-fab { visibility: hidden; }
+
+/* #sales2: no search box on the Contract Requests list; the filters narrow it */
+.is-embed .pb-find { display: none; }
+
+/* #sales2: Ask a question beside New Request is the way in, so no floating feather */
+.sfx.is-v2 .sfx-bot-fab { display: none; }
+
+.is-embed .pb-bar-list a.sfx-askq { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* opened from the Salesforce page (app.js SALES_APP): no Flows menu above the rail */
+.is-sales-app #railFlows { display: none; }
+
+/* the Ask Clavia tab in the Salesforce bar, right behind Opportunities */
+.sfx-nav-tab { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.sfx-nav-x { width: 18px; height: 18px; display: grid; place-items: center; border: 0; border-radius: 3px; background: none; color: #5C5C5C; font: 16px/1 var(--font); cursor: pointer; }
+.sfx-nav-x:hover { background: #E5E5E5; }
+.sfx-ask-slot { height: calc(100vh - 150px); min-height: 480px; background: #fff; }
+.is-embed .pb-bar-list a.sfx-askq { display: inline-flex; }
+
+/* #sales2 opens Ask Clavia as a tab in the Salesforce bar, so the placement switch has nothing to switch */
+.sfx.is-v2 .sfx-place { display: none; }
+
+/* the Ask Clavia tab's request page reads like the one inside the opportunity: the document is read, not edited (no formatting toolbar, no editor side panel), and the status is legal's to change */
+.is-sales-app .ed-bar, .is-sales-app .ed-pnl { display: none !important; }
+.is-sales-app .rqp-stage { pointer-events: none; }
+.is-sales-app .rqp-stage-chev { display: none !important; }
