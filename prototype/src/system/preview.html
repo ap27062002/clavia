@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clavia design system</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components/bundle.css">
+<style>
+  /* preview page only */
+  body { margin: 0; }
+  .pv { display: flex; min-height: 100vh; }
+  .pv-main { flex: 1; min-width: 0; }
+  .pv > .cl-rail { position: sticky; top: 0; height: 100vh; flex: none; }
+  .pv-main > .cl-canvas { min-height: 0; }
+  .pv-sec { padding: 32px 28px; box-shadow: 0 -0.5px 0 var(--cl-line); }
+  .pv-sec > h2 { font: var(--cl-overline); letter-spacing: var(--cl-overline-tracking); text-transform: uppercase; color: var(--cl-ink-ph); margin: 0 0 20px; }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 16px; }
+  .pv-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .pv-sw { font: var(--cl-caption); color: var(--cl-ink-3); }
+  .pv-sw i { display: block; height: 40px; border-radius: var(--cl-radius-8); box-shadow: inset 0 0 0 0.5px rgba(0,0,0,.08); margin-bottom: 6px; }
+  .pv-assets { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .pv-assets figure { margin: 0; display: grid; justify-items: center; gap: 6px; width: 84px; font: var(--cl-caption); color: var(--cl-ink-3); text-align: center; word-break: break-word; }
+  .pv-assets img { width: 26px; height: 26px; }
+  .pv-assets.big img { width: 40px; height: 40px; }
+  .pv-icons { display: flex; flex-wrap: wrap; gap: 14px; color: var(--cl-ink-3); }
+  .pv-icons span { display: inline-grid; place-items: center; width: 32px; height: 32px; }
+  .pv-icons svg { width: 16px; height: 16px; }
+  .pv-split { display: grid; grid-template-columns: 520px 1fr; min-height: 640px; box-shadow: 0 0 0 0.5px var(--cl-line); }
+  .pv-col { position: relative; padding: 0 0 80px; }
+  .pv-col-body { padding: 24px 28px; display: grid; gap: 24px; }
+  .pv-panel { width: 360px; box-shadow: 0 0 0 0.5px var(--cl-line); border-radius: var(--cl-radius-12); overflow: hidden; display: grid; }
+  .pv-panel .pv-pad { padding: 12px 16px; }
+  @media (max-width: 900px) { .pv-split { grid-template-columns: 1fr; } .pv > .cl-rail { display: none; } }
+</style>
+</head>
+<body class="cl-root">
+<div class="pv">
+
+<nav class="cl-rail" aria-label="Main">
+  <div class="cl-rail-brand"><img src="assets/logos/clavia-quill-rail.svg" alt="" width="22" height="22"><span class="cl-rail-wordmark">Clavia</span></div>
+  <div class="cl-rail-nav">
+    <a class="cl-rail-item on" href="#"><i data-icon="nav-new-chat"></i><span>New chat</span></a>
+    <a class="cl-rail-item" href="#"><i data-icon="nav-playbooks"></i><span>Playbooks</span></a>
+    <a class="cl-rail-item" href="#"><i data-icon="nav-templates"></i><span>Templates</span></a>
+    <a class="cl-rail-item" href="#"><i data-icon="nav-intake"></i><span>Intake</span></a>
+    <a class="cl-rail-item" href="#"><i data-icon="nav-vault"></i><span>Vault</span></a>
+    <a class="cl-rail-item" href="#"><i data-icon="nav-review-tables"></i><span>Review tables</span></a>
+    <a class="cl-rail-item" href="#"><i data-icon="nav-word"></i><span>Word add-in</span></a>
+    <a class="cl-rail-item" href="#"><i data-icon="nav-google-docs"></i><span>Google Docs add-on</span></a>
+  </div>
+  <div class="cl-rail-history">
+    <div class="cl-rail-label">History <a href="#">See all</a></div>
+    <a class="cl-rail-hist-item" href="#"><span>Al Noor authority letter</span><span class="cl-rail-age">12m</span></a>
+    <a class="cl-rail-hist-item" href="#"><span>NDA fallback positions</span><span class="cl-rail-age">2h</span></a>
+    <a class="cl-rail-hist-item" href="#"><span>MSA redline for Orbit</span><span class="cl-rail-age">Yesterday</span></a>
+  </div>
+  <div class="cl-rail-account"><span class="cl-rail-avatar">MR</span><span>Matt Rivera</span></div>
+</nav>
+
+<div class="pv-main">
+
+<!-- Home -->
+<section class="cl-canvas" style="padding: 72px 28px 40px">
+  <div class="cl-greeting"><img src="assets/logos/clavia-quill.svg" alt="" width="60" height="60"><h1 class="cl-display-greeting">Good evening, Matt</h1></div>
+  <div class="cl-composer" style="margin: 22px auto 0">
+    <textarea placeholder="Ask anything, or hand over a piece of work…" aria-label="Message" data-composer></textarea>
+    <div class="cl-composer-bar">
+      <div class="cl-composer-tools">
+        <button class="cl-tool" aria-label="Add files"><i data-icon="plus"></i></button>
+        <button class="cl-tool" aria-label="Add context">@</button>
+        <button class="cl-tool" aria-label="Improve prompt"><i data-icon="spark"></i></button>
+      </div>
+      <div class="cl-composer-tools">
+        <button class="cl-tool lg" aria-label="Dictate"><i data-icon="mic"></i></button>
+        <button class="cl-send" aria-label="Send" data-send><i data-icon="send"></i></button>
+      </div>
+    </div>
+  </div>
+  <div class="cl-composer-under" style="max-width: var(--cl-size-composer); margin: 8px auto 0">
+    <button class="cl-pill">Prompts <i data-icon="chevron-down"></i></button>
+    <button class="cl-pill">Auto <i data-icon="chevron-down"></i></button>
+  </div>
+</section>
+
+<!-- List page -->
+<main class="cl-page">
+  <div class="cl-page-head"><h1>Intake</h1><div class="cl-page-actions"><button class="cl-btn"><i data-icon="plus"></i>New request</button></div></div>
+  <div class="cl-toolbar">
+    <button class="cl-chip set">Status <em>2</em><i data-icon="chevron-down"></i></button>
+    <button class="cl-chip">Assigned to<i data-icon="chevron-down"></i></button>
+    <button class="cl-chip">Source<i data-icon="chevron-down"></i></button>
+    <button class="cl-chip add"><i data-icon="plus"></i>Add filter</button>
+    <div class="cl-toolbar-end">
+      <label class="cl-search"><i data-icon="search"></i><input placeholder="Search requests" aria-label="Search requests"></label>
+      <div class="cl-seg"><button class="cl-seg-item" aria-label="Grid"><i data-icon="grid"></i></button><button class="cl-seg-item on" aria-pressed="true" aria-label="List"><i data-icon="list"></i></button></div>
+    </div>
+  </div>
+  <div class="cl-page-body table">
+    <div class="cl-table" style="--cl-cols: minmax(320px,3fr) minmax(120px,1fr) minmax(140px,1fr) minmax(110px,1fr) minmax(80px,.7fr) 28px">
+      <div class="cl-th-row"><span class="cl-th">Request</span><span class="cl-th">Status</span><span class="cl-th">Assigned to</span><span class="cl-th">Source</span><span class="cl-th sorted">Due <i data-icon="chevron-down"></i></span><span class="cl-th"></span></div>
+      <div class="cl-stagger">
+      <a class="cl-tr" href="#" style="--i:0"><span class="cl-td cl-cell-name"><span class="cl-obj page"><img src="assets/objects/template.svg" alt=""></span><span class="cl-id">RQ-1051</span><span class="cl-name">Letter of authority for Al Noor</span></span><span class="cl-td"><span class="cl-status progress"><span class="cl-status-glyph"></span>In progress</span></span><span class="cl-td"><span class="cl-who"><span class="cl-avatar">MR</span><span>Matt Rivera</span></span></span><span class="cl-td src"><i data-icon="mail"></i><span>Outlook</span></span><span class="cl-td due overdue">Yesterday</span><span class="cl-td more"><button class="cl-icon-btn sm" aria-label="More"><i data-icon="more"></i></button></span></a>
+      <a class="cl-tr" href="#" style="--i:1"><span class="cl-td cl-cell-name"><span class="cl-obj page"><img src="assets/objects/template.svg" alt=""></span><span class="cl-id">RQ-1050</span><span class="cl-name">NDA with Orbit Labs</span></span><span class="cl-td"><span class="cl-status waiting"><span class="cl-status-glyph"></span>Waiting</span></span><span class="cl-td"><span class="cl-who"><span class="cl-avatar">PS</span><span>Priya Shah</span></span></span><span class="cl-td src"><i data-icon="mail"></i><span>Outlook</span></span><span class="cl-td due">1 Dec</span><span class="cl-td more"><button class="cl-icon-btn sm" aria-label="More"><i data-icon="more"></i></button></span></a>
+      <a class="cl-tr" href="#" style="--i:2"><span class="cl-td cl-cell-name"><span class="cl-obj page"><img src="assets/objects/template.svg" alt=""></span><span class="cl-id">RQ-1049</span><span class="cl-name">Vendor MSA renewal</span></span><span class="cl-td"><span class="cl-status new"><span class="cl-status-glyph"></span>New</span></span><span class="cl-td"><span class="cl-who"><span class="cl-avatar">JL</span><span>Jo Lee</span></span></span><span class="cl-td src"><i data-icon="comment"></i><span>Portal</span></span><span class="cl-td due">4 Dec</span><span class="cl-td more"><button class="cl-icon-btn sm" aria-label="More"><i data-icon="more"></i></button></span></a>
+      <a class="cl-tr" href="#" style="--i:3"><span class="cl-td cl-cell-name"><span class="cl-obj page"><img src="assets/objects/template.svg" alt=""></span><span class="cl-id">RQ-1048</span><span class="cl-name">Data processing addendum</span></span><span class="cl-td"><span class="cl-status done"><span class="cl-status-glyph"></span>Published</span></span><span class="cl-td"><span class="cl-who"><span class="cl-avatar">MR</span><span>Matt Rivera</span></span></span><span class="cl-td src"><i data-icon="mail"></i><span>Outlook</span></span><span class="cl-td due">24 Sep</span><span class="cl-td more"><button class="cl-icon-btn sm" aria-label="More"><i data-icon="more"></i></button></span></a>
+      <a class="cl-tr" href="#" style="--i:4"><span class="cl-td cl-cell-name"><span class="cl-obj page"><img src="assets/objects/template.svg" alt=""></span><span class="cl-id">RQ-1047</span><span class="cl-name">Old consulting agreement</span></span><span class="cl-td"><span class="cl-status archived"><span class="cl-status-glyph"></span>Archived</span></span><span class="cl-td"><span class="cl-who"><span class="cl-avatar">PS</span><span>Priya Shah</span></span></span><span class="cl-td src"><i data-icon="mail"></i><span>Outlook</span></span><span class="cl-td due">2 Sep</span><span class="cl-td more"><button class="cl-icon-btn sm" aria-label="More"><i data-icon="more"></i></button></span></a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Library cards -->
+<main class="cl-page" style="padding-top: 0">
+  <div class="cl-page-head"><h1>Playbooks</h1><div class="cl-page-actions"><button class="cl-btn"><i data-icon="plus"></i>New playbook</button></div></div>
+  <div class="cl-toolbar"><button class="cl-chip">All status<i data-icon="chevron-down"></i></button><button class="cl-chip">Owner<i data-icon="chevron-down"></i></button></div>
+  <div class="cl-page-body">
+    <div class="cl-cards">
+      <a class="cl-card" href="#"><div class="cl-card-cover"><div class="cl-card-sheet"></div></div><div class="cl-card-body"><div class="cl-card-title">Mutual NDA</div><div class="cl-card-meta"><span class="cl-status sm done"><span class="cl-status-glyph"></span>Published</span> · 11 clauses · v4</div></div><div class="cl-card-foot"><span class="cl-avatar sm">MR</span><span>Matt Rivera</span><span class="cl-card-date">1 Dec</span></div></a>
+      <a class="cl-card" href="#"><div class="cl-card-cover"><div class="cl-card-sheet"></div></div><div class="cl-card-body"><div class="cl-card-title">Master services agreement</div><div class="cl-card-meta"><span class="cl-status sm progress"><span class="cl-status-glyph"></span>Draft</span> · <span class="cl-warning">Missing clause</span></div></div><div class="cl-card-foot"><span class="cl-avatar sm">PS</span><span>Priya Shah</span><span class="cl-card-date">Yesterday</span></div></a>
+      <a class="cl-card template" href="#"><div class="cl-card-cover"><div class="cl-card-sheet"></div></div><div class="cl-card-body"><div class="cl-card-title">Letter of authority</div><div class="cl-card-meta">Template · 6 fields</div></div><div class="cl-card-foot"><span class="cl-avatar sm">JL</span><span>Jo Lee</span><span class="cl-card-date">24 Sep</span></div></a>
+      <a class="cl-card new" href="#"><span class="cl-card-new-icon"><i data-icon="plus"></i></span><span>New playbook</span></a>
+    </div>
+  </div>
+</main>
+
+<!-- Detail screen -->
+<section class="pv-sec">
+  <h2>Detail screen</h2>
+  <div class="pv-split">
+    <div class="pv-col">
+      <header class="cl-detail-head">
+        <button class="cl-icon-btn" aria-label="Back" data-cl-tip="Back"><i data-icon="back"></i></button>
+        <nav class="cl-breadcrumb"><a href="#">Intake</a><span class="cl-crumb-sep">/</span><span aria-current="page">RQ-1051</span></nav>
+        <div class="cl-detail-actions"><button class="cl-status-btn"><span class="cl-status progress"><span class="cl-status-glyph"></span></span>In progress<i data-icon="chevron-down"></i></button><button class="cl-icon-btn" aria-label="More"><i data-icon="more"></i></button></div>
+      </header>
+      <div class="pv-col-body">
+        <div>
+          <h1 class="cl-record-title">Letter of authority for Al Noor</h1>
+          <div class="cl-record-meta"><span>RQ-1051</span><span>·</span><span>From Priya Shah via Outlook</span><span>·</span><span class="overdue">Due yesterday</span></div>
+        </div>
+        <div class="cl-tabs" role="tablist" data-tabs>
+          <button class="cl-tab on" role="tab" aria-selected="true">Overview</button>
+          <button class="cl-tab" role="tab" aria-selected="false">Documents <span class="cl-count">2</span></button>
+          <button class="cl-tab" role="tab" aria-selected="false">Activity</button>
+          <button class="cl-tab" role="tab" aria-selected="false">Deal team</button>
+          <span class="cl-tabs-ink"></span>
+        </div>
+        <div class="cl-summary">
+          <div class="cl-summary-head"><i data-icon="spark"></i>Summary</div>
+          <p>Priya Shah in Partnerships needs a letter that authorises Al Noor to sign on our behalf in the UAE. Due on 1 Dec. Matt Rivera has it.</p>
+          <dl><dt>Timing</dt><dd>Needed before the 3 Dec signing</dd><dt>Latest</dt><dd>Draft v3 sent for review</dd><dt>Last word</dt><dd>Priya, 2h ago</dd></dl>
+        </div>
+        <div>
+          <div class="cl-sechead"><h3>Recent documents</h3><a href="#">View all</a></div>
+          <a class="cl-docrow" href="#"><span class="cl-obj page"><img src="assets/objects/template.svg" alt=""></span><span class="cl-docrow-text"><span class="cl-docrow-name">Letter of authority.docx</span><span class="cl-docrow-sub"><span class="cl-vtag">v3</span><span>Yesterday · Matt Rivera</span></span></span><span class="cl-docrow-count"><i data-icon="comment"></i>4</span></a>
+          <a class="cl-docrow" href="#"><span class="cl-obj file"><img src="assets/file-types/pdf.svg" alt=""></span><span class="cl-docrow-text"><span class="cl-docrow-name">Trade licence.pdf</span><span class="cl-docrow-sub"><span class="cl-vtag">v1</span><span>24 Nov · Priya Shah</span></span></span><span class="cl-docrow-count"><i data-icon="comment"></i>0</span></a>
+        </div>
+      </div>
+      <div class="cl-askbar-wrap"><div class="cl-askbar"><input placeholder="Ask about RQ-1051" aria-label="Ask about RQ-1051"><button class="cl-askbar-send" aria-label="Send"><i data-icon="send"></i></button></div></div>
+    </div>
+    <div style="display:grid; grid-template-rows:auto auto 1fr; min-width:0; background: var(--cl-surface-sunken)">
+      <div class="cl-editor-head">
+        <h2 class="cl-editor-title">Letter of authority</h2><span class="cl-vtag">v3</span>
+        <div class="cl-editor-actions"><button class="cl-mode-btn suggesting"><span class="cl-mode-dot"></span>Suggesting</button><button class="cl-ghost-btn"><i data-icon="export"></i>Export</button><button class="cl-icon-btn" aria-label="Close"><i data-icon="close"></i></button></div>
+      </div>
+      <div class="cl-etoolbar">
+        <button class="cl-etool" aria-label="Undo"><i data-icon="undo"></i></button>
+        <span class="cl-etoolbar-sep"></span>
+        <button class="cl-etool"><span class="cl-etool-val">100%</span><i data-icon="chevron-down" class="chev"></i></button>
+        <button class="cl-etool"><span class="cl-etool-val">Normal text</span><i data-icon="chevron-down" class="chev"></i></button>
+        <span class="cl-etoolbar-sep"></span>
+        <button class="cl-etool on" aria-label="Bold"><b>B</b></button>
+        <button class="cl-etool" aria-label="Italic"><i>I</i></button>
+        <button class="cl-etool" aria-label="Underline"><u>U</u></button>
+        <button class="cl-etool overflow" aria-label="More"><i data-icon="more"></i></button>
+      </div>
+      <div class="cl-editor-canvas" data-canvas>
+        <article class="cl-paper">
+          <h1>Letter of authority</h1>
+          <p class="cl-kicker">Clavia Holdings Ltd · Draft</p>
+          <h2>1. Authority</h2>
+          <p>The Company authorises <span class="cl-field">[Authorised person]</span> of Al Noor Trading LLC to sign, on its behalf, the documents listed in the Schedule <ins>until 31 March 2027</ins><del>until further notice</del>.</p>
+          <h2>2. Limits</h2>
+          <p>This authority does not extend to any commitment above <span class="cl-field">[Amount]</span>, nor to any document governed by a law other than that of the UAE.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+  <div class="pv-row" style="margin-top:12px"><button class="cl-ghost-btn" data-zoom>Toggle side panel zoom (80%)</button></div>
+</section>
+
+<!-- Actions -->
+<section class="pv-sec">
+  <h2>Actions</h2>
+  <div class="pv-row">
+    <button class="cl-btn"><i data-icon="plus"></i>New playbook</button>
+    <button class="cl-btn">Run review</button>
+    <button class="cl-ghost-btn">Edit with chat</button>
+    <button class="cl-ghost-btn on" aria-pressed="true">Share</button>
+    <button class="cl-ghost-btn"><i data-icon="export"></i>Open in Word</button>
+  </div>
+  <div class="pv-row">
+    <button class="cl-run-btn"><i data-icon="play"></i>Run</button>
+    <button class="cl-run-btn icon" aria-label="Run"><i data-icon="play"></i></button>
+    <button class="cl-run-btn running"><i data-icon="play"></i>Running</button>
+    <button class="cl-icon-btn" aria-label="Filter" data-cl-tip="Filter"><i data-icon="filter"></i></button>
+    <button class="cl-icon-btn open" aria-label="More" aria-expanded="true"><i data-icon="more"></i></button>
+    <button class="cl-icon-btn sm" aria-label="More"><i data-icon="more"></i></button>
+    <div class="cl-seg"><button class="cl-seg-item txt on" aria-pressed="true">All</button><button class="cl-seg-item txt">Mine</button><button class="cl-seg-item txt">Team</button></div>
+  </div>
+  <div class="pv-row">
+    <span class="cl-badge">Suggested</span><span class="cl-vtag">v3</span><span class="cl-count">12</span><span class="cl-mtag">Governing law</span>
+    <span class="cl-who"><span class="cl-avatar sm">MR</span><span>Matt Rivera</span></span>
+    <span class="cl-avatar">PS</span><span class="cl-avatar navy">HK</span>
+    <span class="cl-tooltip" style="position:static">Add files</span>
+  </div>
+</section>
+
+<!-- Menus -->
+<section class="pv-sec">
+  <h2>Menus</h2>
+  <div class="pv-row" style="align-items:flex-start">
+    <div class="cl-menu" style="width:240px">
+      <div class="cl-menu-group">Status</div>
+      <button class="cl-menu-row current"><span class="cl-menu-icon"><span class="cl-status new"><span class="cl-status-glyph"></span></span></span><span class="cl-menu-label"><span>New</span></span><i data-icon="check" class="tick"></i></button>
+      <button class="cl-menu-row"><span class="cl-menu-icon"><span class="cl-status progress"><span class="cl-status-glyph"></span></span></span><span class="cl-menu-label"><span>In progress</span></span><i data-icon="check" class="tick"></i></button>
+      <button class="cl-menu-row"><span class="cl-menu-icon"><span class="cl-status waiting"><span class="cl-status-glyph"></span></span></span><span class="cl-menu-label"><span>Waiting</span><span class="cl-menu-sub">On the other side</span></span><i data-icon="check" class="tick"></i></button>
+      <div class="cl-menu-sep"></div>
+      <div class="cl-menu-row"><span class="cl-menu-icon"></span><span class="cl-menu-label"><span>Show archived</span></span><label class="cl-switch"><input type="checkbox" checked aria-label="Show archived"><span></span></label></div>
+    </div>
+    <div class="cl-model-menu">
+      <button class="cl-model-row current"><span class="cl-model-logo"><i data-icon="spark"></i></span><span class="cl-model-text"><span class="cl-model-name">Auto</span><span class="cl-model-desc">Picks the right one for each request</span></span><i data-icon="check" class="tick"></i></button>
+      <div class="cl-menu-sep"></div>
+      <button class="cl-model-row"><span class="cl-model-logo"></span><span class="cl-model-text"><span class="cl-model-name">Model one</span><span class="cl-model-desc">Careful reading of long contracts</span></span><i data-icon="check" class="tick"></i></button>
+      <button class="cl-model-row"><span class="cl-model-logo"></span><span class="cl-model-text"><span class="cl-model-name">Model two</span><span class="cl-model-desc">Fast answers to short questions</span></span><i data-icon="check" class="tick"></i></button>
+    </div>
+  </div>
+</section>
+
+<!-- Legal Brain panel -->
+<section class="pv-sec">
+  <h2>Legal Brain panel</h2>
+  <div class="pv-row" style="align-items:flex-start">
+    <div class="pv-panel">
+      <div class="pv-pad"><label class="cl-search panel"><i data-icon="panel-search"></i><input placeholder="Search playbooks" aria-label="Search playbooks"><kbd>/</kbd></label></div>
+      <h3 class="cl-list-head pv-pad" style="margin:0">Run a playbook</h3>
+      <div>
+        <button class="cl-listrow"><span class="cl-listrow-icon"><span class="cl-obj action"><img src="assets/action-objects/playbook.svg" alt=""></span><span class="cl-listrow-play"><i data-icon="play"></i></span></span><span class="cl-listrow-text"><span class="cl-listrow-title"><span>Mutual NDA</span><span class="cl-badge">Suggested</span></span><span class="cl-listrow-sub">11 clauses · Published</span></span></button>
+        <button class="cl-listrow"><span class="cl-listrow-icon"><span class="cl-obj action"><img src="assets/action-objects/redline-document.svg" alt=""></span><span class="cl-listrow-play"><i data-icon="play"></i></span></span><span class="cl-listrow-text"><span class="cl-listrow-title"><span>Compare two versions</span></span><span class="cl-listrow-sub">Redline one document against another</span></span></button>
+        <button class="cl-listrow"><span class="cl-listrow-icon"><span class="cl-obj action"><img src="assets/action-objects/proofread.svg" alt=""></span><span class="cl-listrow-play"><i data-icon="play"></i></span></span><span class="cl-listrow-text"><span class="cl-listrow-title"><span>Proofread</span></span><span class="cl-listrow-sub">Defined terms, numbering and cross-references</span></span></button>
+      </div>
+      <div class="pv-pad">
+        <div class="cl-pcomposer" data-pcomposer>
+          <div class="cl-pcomposer-field"><textarea rows="1" aria-label="Message"></textarea><span class="cl-pcomposer-ph">Check this clause against our NDA playbook</span></div>
+          <div class="cl-pcomposer-row">
+            <div class="cl-pcomposer-left"><button class="cl-pbtn add" aria-label="Add"><i data-icon="plus"></i></button><button class="cl-pbtn improve" aria-label="Improve prompt"><i data-icon="spark"></i></button></div>
+            <div class="cl-pcomposer-right"><button class="cl-pbtn" aria-label="Model: Auto"><i data-icon="spark"></i></button><button class="cl-pbtn mic" aria-label="Dictate"><i data-icon="mic"></i></button><button class="cl-psend" aria-label="Send"><i data-icon="send"></i></button></div>
+          </div>
+        </div>
+      </div>
+      <div class="cl-panel-tabs" role="tablist" data-ptabs>
+        <button class="cl-panel-tab on" role="tab" aria-selected="true" aria-label="Playbooks"><i data-icon="panel-tab-playbook"></i><span class="cl-panel-tab-label">Playbooks</span></button>
+        <button class="cl-panel-tab" role="tab" aria-selected="false" aria-label="Ask Clavia"><i data-icon="panel-tab-ask"></i><span class="cl-panel-tab-label">Ask Clavia</span></button>
+        <button class="cl-panel-tab" role="tab" aria-selected="false" aria-label="Actions"><i data-icon="panel-tab-actions"></i><span class="cl-panel-tab-label">Actions</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Foundations -->
+<section class="pv-sec">
+  <h2>Type</h2>
+  <div style="display:grid; gap:10px">
+    <div class="cl-display-greeting">Display greeting 34/40</div>
+    <div class="cl-display-title">Display title 28/36</div>
+    <div class="cl-doc-h1">Document title 24/32</div>
+    <div class="cl-doc-h2">1. Clause heading 17/24</div>
+    <div class="cl-body-lg">Body large 15/22 — composer input, summary paragraph.</div>
+    <div class="cl-card-title">Card title 14/20 medium</div>
+    <div class="cl-body">Body 14/20 — rail nav, row names, tabs.</div>
+    <div class="cl-control">Control 13/18 — chips, cells, menu rows.</div>
+    <div class="cl-meta cl-dots"><span>Published</span><span>11 clauses</span><span>v4</span></div>
+    <div class="cl-caption cl-ink-ph">Caption 12/16 — column headers, tooltips</div>
+    <div class="cl-overline cl-ink-3">Overline 11/16</div>
+  </div>
+</section>
+<section class="pv-sec"><h2>Colour</h2><div class="pv-swatches" data-swatches></div></section>
+<section class="pv-sec"><h2>Icons</h2><div class="pv-icons" data-iconlist></div></section>
+<section class="pv-sec"><h2>Logos and objects</h2><div class="pv-assets big" data-assets="logos/clavia-quill logos/clavia-quill-rail objects/template objects/playbook objects/vault-folder objects/review-table"></div></section>
+<section class="pv-sec"><h2>Action objects</h2><div class="pv-assets" data-assets="action-objects/playbook action-objects/redline-playbook action-objects/redline-document action-objects/ripple-check action-objects/other-side action-objects/draft-template action-objects/fill-template action-objects/proofread action-objects/redact action-objects/translate action-objects/create-artifacts"></div></section>
+<section class="pv-sec"><h2>File types</h2><div class="pv-assets" data-assets="file-types/pdf file-types/word-document file-types/spreadsheet file-types/presentation file-types/email file-types/text file-types/markdown file-types/csv file-types/json file-types/image file-types/video file-types/archive file-types/generic-file file-types/edited-document file-types/playbook-file file-types/note file-types/skill file-types/flow file-types/app"></div></section>
+
+</div>
+</div>
+
+<script>
+/* Preview behaviour only. The components themselves need no script. */
+const ICONS = ['nav-new-chat','nav-playbooks','nav-templates','nav-intake','nav-vault','nav-review-tables','nav-word','nav-google-docs','plus','chevron-down','search','list','grid','group','more','mail','comment','back','export','undo','mic','send','spark','panel-tab-playbook','panel-tab-ask','panel-tab-actions','panel-new-chat','close','panel-search','filter','check','play'];
+const cache = {};
+const svg = name => cache[name] ??= fetch(`assets/icons/${name}.svg`).then(r => r.ok ? r.text() : '').catch(() => '');
+// Inline icons so they take currentColor
+document.querySelectorAll('i[data-icon]').forEach(async el => {
+  const text = await svg(el.dataset.icon);
+  if (!text) return;
+  const t = document.createElement('template');
+  t.innerHTML = text.trim();
+  const node = t.content.firstElementChild;
+  if (el.className) node.setAttribute('class', el.className);
+  node.setAttribute('aria-hidden', 'true');
+  el.replaceWith(node);
+});
+const list = document.querySelector('[data-iconlist]');
+ICONS.forEach(async name => {
+  const s = document.createElement('span'); s.title = name; s.innerHTML = await svg(name); list.append(s);
+});
+document.querySelectorAll('[data-assets]').forEach(box => box.dataset.assets.split(' ').forEach(p => {
+  box.insertAdjacentHTML('beforeend', `<figure><img src="assets/${p}.svg" alt=""><figcaption>${p.split('/')[1]}</figcaption></figure>`);
+}));
+// Colour swatches from the live token values
+const sw = document.querySelector('[data-swatches]');
+['surface','surface-2','surface-sunken','hover','press','row-hover','chip','avatar','line','line-row','line-tabs','line-editor','line-control','line-control-strong','ink','ink-2','ink-3','ink-ph','ink-toolbar','rail','navy','navy-hover','navy-avatar','accent','accent-link','tooltip','status-done','status-progress','status-waiting','status-new','status-archived','danger-text','warning-text','track-insert','track-delete','field-placeholder','field-placeholder-ink','position-start','position-fallback','position-reject'].forEach(n => {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(`--cl-${n}`).trim();
+  sw.insertAdjacentHTML('beforeend', `<div class="pv-sw"><i style="background:var(--cl-${n})"></i>${n}<br>${v}</div>`);
+});
+// Composer send turns on with text
+document.querySelectorAll('[data-composer]').forEach(t => t.addEventListener('input', () => t.closest('.cl-composer').querySelector('[data-send]').classList.toggle('ready', !!t.value.trim())));
+// Panel composer: send slides in with text; placeholders take turns while empty
+document.querySelectorAll('[data-pcomposer]').forEach(box => {
+  const ta = box.querySelector('textarea'), ph = box.querySelector('.cl-pcomposer-ph');
+  const prompts = ['Check this clause against our NDA playbook', 'Summarise the changes since v2', 'Find the governing law clause'];
+  let i = 0;
+  ta.addEventListener('input', () => { box.classList.toggle('has-text', !!ta.value); ph.hidden = !!ta.value; });
+  setInterval(() => { if (ta.value) return; ph.classList.add('out'); setTimeout(() => { ph.textContent = prompts[i = (i + 1) % prompts.length]; ph.classList.remove('out'); }, 500); }, 3000);
+});
+// Underline tabs: glide the ink
+document.querySelectorAll('[data-tabs]').forEach(bar => {
+  const ink = bar.querySelector('.cl-tabs-ink');
+  const place = tab => { ink.style.setProperty('--x', tab.offsetLeft + 'px'); ink.style.setProperty('--w', tab.offsetWidth + 'px'); };
+  bar.querySelectorAll('.cl-tab').forEach(tab => tab.addEventListener('click', () => {
+    bar.querySelectorAll('.cl-tab').forEach(t => { t.classList.toggle('on', t === tab); t.setAttribute('aria-selected', t === tab); });
+    place(tab);
+  }));
+  requestAnimationFrame(() => place(bar.querySelector('.cl-tab.on')));
+});
+// Panel tabs
+document.querySelectorAll('[data-ptabs]').forEach(bar => bar.querySelectorAll('.cl-panel-tab').forEach(tab => tab.addEventListener('click', () => {
+  bar.querySelectorAll('.cl-panel-tab').forEach(t => { t.classList.toggle('on', t === tab); t.setAttribute('aria-selected', t === tab); });
+})));
+// Segments
+document.querySelectorAll('.cl-seg').forEach(seg => seg.querySelectorAll('.cl-seg-item').forEach(b => b.addEventListener('click', () => {
+  seg.querySelectorAll('.cl-seg-item').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+})));
+document.querySelector('[data-zoom]').addEventListener('click', () => document.querySelector('[data-canvas]').classList.toggle('zoomed'));
+</script>
+</body>
+</html>

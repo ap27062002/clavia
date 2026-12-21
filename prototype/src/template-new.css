@@ -72,9 +72,63 @@
 .tpn-foot-l { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text-soft); }
 .tpn-foot .btn { height: 34px; }
 
-/* ── the question card in the chat: the agent builder's, with a quiet "Recommended" ── */
+/* ── the question card in the chat (10 Dec, LB-3028): the platform's question card, as New Chat has it.
+   Its own tpq-* classes, so the agent builder's agb-q card is untouched. It is the message box's width,
+   narrow (about 470px, a template open beside the chat) to wide: lines and file names wrap, a reason drops
+   under its chip, nothing scrolls inside it. ── */
 .tpn-q { animation: tpnIn 240ms cubic-bezier(.2,0,0,1) backwards; }
 .tpn-rec { margin-left: 8px; font-size: 11.5px; color: var(--text-faint); }
+.tpq { margin-bottom: 10px; padding: 6px 8px 8px; border-radius: 14px; background: #fff; color: #191919; font-size: 14px; line-height: 20px;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 2px 4px rgba(0,0,0,.04), 0 16px 36px -14px rgba(20,22,26,.22); }
+.tpq-h { display: flex; align-items: flex-start; gap: 10px; padding: 10px 6px 0 12px; }
+.tpq-t { flex: 1; min-width: 0; font-size: 15px; line-height: 22px; font-weight: 500; overflow-wrap: anywhere; }
+.tpq-nav { flex: none; display: flex; align-items: center; height: 22px; color: #8a8a86; font-size: 12.5px; }
+.tpq-of { padding: 0 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tpq-nb { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 7px; background: none; color: #5a5a57; cursor: pointer; }
+.tpq-nb:hover:not([disabled]) { background: #f3f3f2; }
+.tpq-nb[disabled] { color: #cfcecb; cursor: default; }
+.tpq-d { margin: 2px 12px 0; font-size: 13px; line-height: 19px; color: #8a8a86; }
+/* the grouping: numbered templates, a count of files each, then how many are left out */
+.tpq-grp { display: flex; flex-direction: column; gap: 16px; margin: 14px 12px 6px; }
+.tpq-tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tpq-tl li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 14px; line-height: 20px; }
+.tpq-gn { flex: none; }
+.tpq-tn { min-width: 0; overflow-wrap: anywhere; }
+.tpq-fc { margin-left: 4px; font-size: 12.5px; color: #8a8a86; white-space: nowrap; }
+.tpq-more { display: inline-flex; align-items: center; gap: 4px; height: 24px; margin-left: -6px; padding: 0 6px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; color: #5a5a57; cursor: pointer; }
+.tpq-more:hover { background: #f3f3f2; }
+.tpq-more span { display: grid; }
+.tpq-lo { margin-top: -6px; font-size: 13px; line-height: 19px; color: #8a8a86; }
+/* the file a question is about: its chip, the reason beside it (under it when narrow) */
+.tpq-files { margin: 12px 12px 4px; }
+.tpq-fl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.tpq-chip { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 30px; max-width: min(270px, 100%); padding: 0 12px 0 8px; border-radius: 11px; background: #fff; box-shadow: inset 0 0 0 .5px #d6d6d6; font-size: 14px; line-height: 19px; }
+.tpq-chip-ic { flex: none; width: 18px; height: 18px; display: block; }
+.tpq-chip-ic svg { width: 18px; height: 18px; display: block; }
+.tpq-chip-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tpq-why { flex: 1 1 200px; min-width: 0; font-size: 12.5px; line-height: 17px; color: #8a8a86; }
+/* the options: a number key, the title (Recommended beside it), a grey line under */
+.tpq-opts { display: flex; flex-direction: column; margin-top: 8px; }
+.tpq-r { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 12px 10px;
+  border: 0; border-radius: 9px; background: none; font: inherit; color: inherit; text-align: left; }
+.tpq-r + .tpq-r::before { content: ''; position: absolute; left: 50px; right: 10px; top: 0; border-top: .5px solid #efeeeb; }
+.tpq-r:hover::before, .tpq-r:hover + .tpq-r::before { border-color: transparent; }
+button.tpq-r { cursor: pointer; }
+button.tpq-r:hover { background: #f3f3f2; }
+.tpq-r kbd { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: #f1f1ef; font-family: inherit; font-size: 12.5px; line-height: 1; color: #5a5a57; }
+.tpq-r.is-on kbd { background: #16231c; color: #fff; }
+.tpq-l { display: flex; flex-direction: column; min-width: 0; grid-column: 2 / 4; }
+.tpq-l b { font-weight: 400; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.tpq-l i { font-style: normal; font-size: 12.5px; line-height: 18px; color: #8a8a86; }
+.tpq-rec { font-style: normal; margin-left: 8px; font-size: 12px; color: #8a8a86; white-space: nowrap; }
+.tpq-other { cursor: text; }
+.tpq-in { min-width: 0; width: 100%; border: 0; outline: 0; background: none; padding: 0; font: inherit; font-size: 14px; color: #191919; }
+.tpq-in::placeholder { color: #a3a39f; }
+.tpq-slot:empty { display: none; }
+.tpq-skip { height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: #f1f1ef; font: inherit; font-size: 13px; color: #191919; cursor: pointer; }
+.tpq-skip:hover { background: #e8e8e6; }
+.tpq-skip.is-next { background: #16231c; color: #fff; }
+.tpq-skip.is-next:hover { background: #0c150f; }
 
 /* ── suggested fields in a template: dotted until kept ── */
 .mx-chip.is-sug { box-shadow: inset 0 -1.5px 0 #E2B65A; }

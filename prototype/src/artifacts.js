@@ -85,6 +85,26 @@ function restoreVersion(a) {
   a.vi = a.versions.length - 1;
 }
 
+/* Clone: a new artifact of its own, from the latest version only, owned by whoever cloned it, with no link back.
+   Only offered beside a chat (L1); the full page (L2) has no Clone. */
+function cloneArtifact(a) {
+  if (!a?.versions) return null;
+  const v = a.versions[a.versions.length - 1], copy = {};
+  for (const k of Object.keys(v)) copy[k] = typeof v[k] === 'function' ? v[k] : structuredClone(v[k]);
+  const id = a.id.replace(/-clone-\w+$/, '') + '-clone-' + Date.now().toString(36);
+  const c = { ...a, id, name: a.name + ' copy', versions: [{ ...copy, when: 'Just now', by: 'You' }], vi: 0 };
+  delete c.seed; delete c.name_;
+  ARTIFACTS[id] = c;
+  return c;
+}
+
+/* Delete from an artifact's own page: it leaves the Artifacts page and this page closes, with a way back */
+function deleteArtifact(a, after) {
+  a.deleted = true; after?.();
+  const msg = `Deleted “${a.name}”`;
+  if (typeof pbToast === 'function') pbToast(msg, { label: 'Undo', run: () => { a.deleted = false; } }); else toast(msg);
+}
+
 const ARTIFACTS = {};
 const defineArtifact = (a) => { ARTIFACTS[a.id] = a; return a; };
 
@@ -1215,6 +1235,7 @@ function renderDeck(a) {
   /* ── filmstrip ── */
   const paintStrip = () => {
     strip.replaceChildren(
+      stripHead,
       ...deck.slides.map((s, n) => h('button', {
         class: 'deck-thumb', type: 'button', 'aria-label': `Slide ${n + 1}`,
         'data-thumb': String(n), 'aria-current': String(n === cur),
@@ -1267,6 +1288,8 @@ function renderDeck(a) {
     if (e.key === 'ArrowUp'   || e.key === 'PageUp')   { e.preventDefault(); goTo(cur - 1); }
   };
 
+  const STRIP_GLYPH = '<rect x="3" y="4.5" width="6" height="15" rx="1.5"/>'
+    + '<rect x="11.5" y="4.5" width="9.5" height="15" rx="1.5"/>';
   const chrome = (d, label, run, extra) => h('button', {
     class: 'icon-btn icon-btn-canvas', type: 'button', 'aria-label': label, title: label,
     onclick: run,
@@ -1289,16 +1312,35 @@ function renderDeck(a) {
 
   const body = h('div', { class: 'deck-body', 'data-strip': 'closed' }, strip, scroller);
 
-  const stripBtn = chrome(
-    '<rect x="3" y="4.5" width="6" height="15" rx="1.5"/><rect x="11.5" y="4.5" width="9.5" height="15" rx="1.5"/>',
-    'Show slide list',
-    () => {
-      const on = body.dataset.strip !== 'open';
-      body.dataset.strip = on ? 'open' : 'closed';
-      stripBtn.setAttribute('aria-pressed', String(on));
-    });
-  stripBtn.setAttribute('aria-pressed', 'false');
 
+  /* ── the slide list folds the way the editor's panel folds ────
+     It was a toggle in the top bar, among Export and Close: a
+     control about the panel, filed with the controls about the
+     artifact, and three hundred pixels from the thing it opens. So
+     it moves to the panel — a glyph at the head of the list puts
+     it away, and the same glyph floats at the corner of the stage
+     to bring it back. One mark, learned once, and always next to
+     what it does.
+  ------------------------------------------------------------- */
+  const setStrip = (on) => {
+    body.dataset.strip = on ? 'open' : 'closed';
+    strip.inert = !on;
+    const label = on ? 'Hide slide list' : 'Show slide list';
+    stripTab.setAttribute('aria-label', label);
+    stripTab.title = label;
+    stripTab.setAttribute('aria-pressed', String(on));
+  };
+  /* one handle, hanging at the edge of the list whether it is open or
+     shut: open, it sits just past the strip; shut, it slides to the
+     corner of the stage. The same mark in the same place, so it is
+     never a control you have to go looking for. */
+  const stripTab = chrome(STRIP_GLYPH, 'Show slide list', () => setStrip(body.dataset.strip !== 'open'));
+  stripTab.classList.add('deck-tab-open');
+  const stripHead = h('div', { class: 'deck-strip-head' },
+    h('span', { class: 'deck-strip-t' }, 'Slides'));
+
+  body.append(stripTab);
+  setStrip(false);
   paintAll();
   setZoom(100);
 
@@ -1307,11 +1349,9 @@ function renderDeck(a) {
     onClose: () => seen.disconnect(),
     /* full screen is where this stops being a preview and becomes an editor */
     onExpand: (on) => {
-      body.dataset.strip = on ? 'open' : 'closed';
+      setStrip(on);
       body.dataset.editor = String(on);
-      stripBtn.setAttribute('aria-pressed', String(on));
     },
-    lead: [stripBtn],
     extras: [zoomBtn],
   };
 }
@@ -2553,12 +2593,14 @@ function exportControl(a) {
       e.stopPropagation();
       /* no "Open in" section either: the same offer to leave, one
          click further in. What is left is getting a copy out. */
-      openExportMenu(e.currentTarget, [
+      const own = [
         ...section('Download', cfg.download || [], 'download'),
         ...section('Copy', cfg.copy || [], 'copy'),
-      ]);
+      ];
+      /* a kind with nothing to download or copy (an email) leaves by opening in its application */
+      openExportMenu(e.currentTarget, own.length ? own : section('Open in', cfg.open || [], 'open'));
     },
-  }, h('span', { class: 'caret', 'aria-hidden': 'true' }));
+  }, h('span', { class: 'xp-more-t' }, 'Export'), h('span', { class: 'caret', 'aria-hidden': 'true' }));
 
   /* Sharing lives on the conversation now, beside the people already in
      it — an artifact belongs to the thread that made it, so "who can see
@@ -3278,17 +3320,8 @@ function openArtifact(a, { full = false } = {}) {
        menu they were chosen from */
     const versionsSub = (rowEl) => {
       if (document.querySelector('.menu-sub')) return;   // already up
-      const sub = h('div', { class: 'menu menu-sub', role: 'menu' },
-        a.versions.map((v, i) => h('button', {
-          class: 'ver-row' + (i === currentIndex(a) ? ' is-on' : ''),
-          type: 'button', role: 'menuitem',
-          onclick: () => { closeMenu(); a.vi = i; reopen(); },
-        },
-          h('span', { class: 'ver-row-tag' }, versionLabel(a, i)),
-          /* when it was made is what tells one version from another; who
-             made it is the same answer on nearly every row */
-          h('span', { class: 'ver-row-main' },
-            h('span', { class: 'ver-row-when' }, v.when)))));
+      const sub = h('div', { class: 'menu menu-sub ver-menu', role: 'menu' },
+        h('div', { class: 'ver-sub' }, 'All versions'), versionList(closeMenu));
       document.body.append(sub);
       const r = rowEl.getBoundingClientRect();
       const w = sub.offsetWidth, hgt = sub.offsetHeight;
@@ -3300,9 +3333,11 @@ function openArtifact(a, { full = false } = {}) {
     const el = h('div', { class: 'menu', role: 'menu' },
       row('Rename', { icon: 'rename', run: startRename }),
       a.versions ? row('Versions', { icon: 'files', sub: versionsSub }) : null,
+      /* Clone has gone from the artifact itself; it belongs to a row
+         in a list, not to the page you are reading */
       h('div', { class: 'menu-rule' }),
       row('Delete', { icon: 'trash', danger: true,
-                      run: () => a.onDelete ? a.onDelete() : toast('Deleting comes in the next pass.') }));
+                      run: () => a.onDelete ? a.onDelete() : deleteArtifact(a, () => close()) }));
 
     document.body.append(el);
     openMenu = el;
@@ -3320,6 +3355,14 @@ function openArtifact(a, { full = false } = {}) {
         + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>',
   });
 
+  /* ── no Clone on the artifact ─────────────────────────────────
+     It sat in the bar beside a chat as an unlabelled copy glyph: a
+     control nobody pressed on purpose, next to Export and Comment,
+     which are things you mean to do. Making a copy belongs where an
+     artifact is an item in a list, not where it is the thing you
+     are reading. */
+  const cloneBtn = null;
+
   /* ── version history, identical for every kind ── */
   /* a version is a point in time, not a title — the number and the date
      are the whole of what anyone needs to pick one */
@@ -3332,26 +3375,59 @@ function openArtifact(a, { full = false } = {}) {
     h('span', { class: 'caret', 'aria-hidden': 'true' }),
   ) : null;
 
+  /* the versions as rows: its name (or number), when, who; dots on hover with Restore and Name, not on the current one.
+     `done` closes whatever menu they sit in once one is picked */
+  function versionList(done) {
+    const titleOf = (v, i) => v.name || versionLabel(a, i);
+    const list = h('div', { class: 'ver-list' });
+    const build = () => a.versions.map((v, i) => {
+      const latest = i === a.versions.length - 1;
+      const title = h('span', { class: 'ver-r-t' }, titleOf(v, i));
+      const more = latest ? null : h('button', { class: 'ver-r-more', type: 'button', 'aria-label': 'More actions', 'data-tip': 'More actions', 'aria-haspopup': 'menu',
+        html: '<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="12.5" cy="8" r="1.1"/></svg>',
+        onclick: (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('.ver-pop').forEach(x => x.remove());
+          const pop = h('div', { class: 'ver-pop', role: 'menu', onclick: (ev) => ev.stopPropagation() },
+            h('button', { class: 'ver-pop-i', type: 'button', role: 'menuitem', onclick: () => {
+              pop.remove(); const from = titleOf(v, i); a.vi = i; restoreVersion(a); done(); reopen();
+              toast(`Restored ${from} as ${versionLabel(a, currentIndex(a))}.`);
+            } }, 'Restore this version'),
+            h('button', { class: 'ver-pop-i', type: 'button', role: 'menuitem', onclick: () => {
+              pop.remove();
+              const keep = () => { v.name = input.value.trim() || undefined; title.textContent = titleOf(v, i); if (input.isConnected) input.replaceWith(title); };
+              const input = h('input', { class: 'ver-r-in', type: 'text', value: v.name || '', placeholder: versionLabel(a, i), 'aria-label': 'Name this version',
+                onclick: (ev) => ev.stopPropagation(),
+                onkeydown: (ev) => { ev.stopPropagation(); if (ev.key === 'Enter') keep(); if (ev.key === 'Escape') input.replaceWith(title); },
+                onblur: () => { if (input.isConnected) keep(); } });
+              title.replaceWith(input); input.focus(); input.select();
+            } }, 'Name this version'));
+          /* on the page itself, not inside the list, so the popover cannot clip it */
+          document.body.append(pop);
+          const r = e.currentTarget.getBoundingClientRect();
+          pop.style.top = Math.min(r.bottom + 4, innerHeight - pop.offsetHeight - 12) + 'px';
+          pop.style.left = Math.max(12, Math.min(r.right - pop.offsetWidth, innerWidth - pop.offsetWidth - 12)) + 'px';
+          setTimeout(() => document.addEventListener('click', () => pop.remove(), { once: true }), 0);
+        } });
+      const pick = () => { done(); a.vi = i; reopen(); };
+      const row = h('div', { class: 'ver-r' + (i === currentIndex(a) ? ' is-on' : ''), role: 'button', tabindex: '0', onclick: pick,
+        onkeydown: (e) => { if (e.key === 'Enter' && e.target === row) pick(); } },
+        h('span', { class: 'ver-r-h' }, title, more),
+        h('span', { class: 'ver-r-when' }, v.when, latest ? h('span', { class: 'ver-r-cur' }, 'Current') : null),
+        h('span', { class: 'ver-r-by' }, v.by));
+      return row;
+    }).reverse();
+    list.replaceChildren(...build());
+    return list;
+  }
+
+  /* beside a chat: a popover under the version button */
   function openHistory(anchor) {
     closeMenu();
-    const rows = a.versions.map((v, i) => {
-      const latest = i === a.versions.length - 1;
-      return h('button', {
-        class: 'ver-row' + (i === currentIndex(a) ? ' is-on' : ''),
-        type: 'button',
-        onclick: () => { closeMenu(); a.vi = i; reopen(); },
-      },
-        h('span', { class: 'ver-row-tag' }, versionLabel(a, i)),
-        h('span', { class: 'ver-row-main' },
-          h('span', { class: 'ver-row-when' }, v.when),
-          h('span', { class: 'ver-row-by' }, v.by)),
-        latest ? h('span', { class: 'ver-row-flag' }, 'Latest') : null,
-      );
-    }).reverse();
-
     const el = h('div', { class: 'menu ver-menu', role: 'dialog', 'aria-label': 'Version history' },
       h('div', { class: 'ver-head' }, 'Version history'),
-      h('div', { class: 'ver-list' }, rows));
+      h('div', { class: 'ver-sub' }, 'All versions'),
+      versionList(closeMenu));
     document.body.append(el);
     openMenu = el;
     const r = anchor.getBoundingClientRect();
@@ -3361,26 +3437,8 @@ function openArtifact(a, { full = false } = {}) {
     el.addEventListener('click', (e) => e.stopPropagation());
   }
 
-  /* viewing an older version is read-only, and says so */
-  const banner = !isCurrentVersion(a) ? h('div', { class: 'ver-banner' },
-    h('span', { class: 'ver-banner-t' },
-      'Viewing ', h('b', {}, versionLabel(a, currentIndex(a))),
-      ` · ${versionOf(a).when} · ${versionOf(a).by}`),
-    h('div', { class: 'ver-banner-a' },
-      h('button', {
-        class: 'btn btn-quiet', type: 'button',
-        onclick: () => { a.vi = a.versions.length - 1; reopen(); },
-      }, 'Back to latest'),
-      h('button', {
-        class: 'btn btn--primary', type: 'button',
-        onclick: () => {
-          const from = versionLabel(a, currentIndex(a));
-          restoreVersion(a);
-          reopen();
-          toast(`Restored ${from} as ${versionLabel(a, currentIndex(a))}.`);
-        },
-      }, 'Restore this version')),
-  ) : null;
+  /* no banner: which version is showing is said in the version history, where it is also restored */
+  const banner = null;
 
   const shell = h('div', {
     class: 'artifact-shell',
@@ -3450,20 +3508,21 @@ function openArtifact(a, { full = false } = {}) {
         openArtifact(a);
         return;
       }
+      /* made outside a chat: start one for it, opening on what can be changed */
+      if (typeof openSession === 'function' && (!thread || thread.title !== a.name)) {
+        openSession({ id: 'edit-' + a.id, label: a.name, artifact: a.id, people: [{ name: USER.name, online: true, owner: true }],
+          messages: [{ role: 'bot', steps: [], cites: null, artifact: a.id, answer: `Tell me what to change in **${a.name}**, and I will change it here.`, suggest: [] }] });
+        openArtifact(a);
+        return;
+      }
       main.dataset.expanded = 'false';
       made.onExpand?.(false);
       paintChatBtn();
     },
   },
     h('span', { class: 'xp-lock', 'aria-hidden': 'true',
-      html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
-          + 'stroke-linecap="round" stroke-linejoin="round">'
-          /* a bubble with a tail, drawn as one closed path — the lopsided
-             teardrop it replaced read as a comma at 15 pixels */
-          + '<path d="M6.8 4.8h10.4a3 3 0 0 1 3 3v5.9a3 3 0 0 1-3 3h-5.1L8 20.2v-3.5H6.8'
-          + 'a3 3 0 0 1-3-3V7.8a3 3 0 0 1 3-3z"/>'
-          + '</svg>' }),
-    'Edit with Chat');
+      html: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.500c.6 4.800 2.200 7.100 4.800 8.200 1.500.6 3.100.9 4.700 1.300-3.200.7-4.900 1.400-6.300 2.700-1.600 1.500-2.600 3.700-3.200 6.800-.6-4.800-2.200-7.100-4.800-8.200C5.500 12.700 3.900 12.400 2.500 12c3.200-.7 4.900-1.400 6.300-2.700C10.400 7.800 11.400 5.600 12 2.500z"/></svg>' }),
+    'Edit with chat');
 
   /* Share is the conversation's; this is the artifact's — turning the thing
      into a page with an address. Same shape as Share so they read as one
@@ -3475,7 +3534,7 @@ function openArtifact(a, { full = false } = {}) {
       e.stopPropagation();
       a.onPublish ? a.onPublish(pubBtn, paintPub) : siteDialog(a, paintPub);
     },
-  }, pubMark, 'Export');
+  }, pubMark, 'Publish');
 
   function paintPub() {
     if (a.pubInfo) {
@@ -3518,31 +3577,56 @@ function openArtifact(a, { full = false } = {}) {
     h('header', { class: 'deck-top' },
       /* controls that act on the panel beside the canvas belong over that
          panel, not in the row of actions that act on the artifact */
-      made.lead?.length ? h('div', { class: 'deck-top-lead' }, made.lead) : null,
+      /* ── the way back, on every full page ─────────────────────
+         Back used to appear only where the kind had no lead control
+         of its own, so a deck or a document — the kinds whose
+         first control is their panel toggle — opened full screen
+         with no way out but the Close cross at the far end. A page
+         you arrived at from a list needs the arrow that takes you
+         back to it, whatever else sits beside it. */
+      (full || made.lead?.length)
+        ? h('div', { class: 'deck-top-lead' },
+            full ? h('button', { class: 'icon-btn icon-btn-canvas', type: 'button',
+              'aria-label': 'Back', title: 'Back', onclick: () => closeArtifact(),
+              html: '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' }) : null,
+            ...(made.lead || []))
+        : null,
       /* Edit with Chat belongs to the thing named beside it, not to the
          row of exports and controls at the far end — so in full screen it
          sits with the title and takes no box there. Beside a chat the
          panel is too narrow to spend the width: the title would shrink to
          nothing to make room for it. */
-      h('div', { class: 'deck-top-l' }, titleEl, ...(made.near || [])),
+      /* the version belongs to the name, not to the actions: "v1" is
+         which copy of this thing you are reading, and it reads next
+         to what it is a version of rather than at the far end among
+         Export and Close */
+      h('div', { class: 'deck-top-l' }, titleEl, full ? null : vBtn,
+        ...(made.near || (full && !['skill', 'playbook', 'template'].includes(a.kind) ? [editBtn] : []))),
       h('div', { class: 'deck-top-actions' },
-        /* versions live on the name in full screen, and comments and the
-           full-screen toggle belong to a panel beside a conversation —
-           there is no conversation here */
-        full ? null : vBtn,
+        /* comments and the full-screen toggle belong to a panel beside
+           a conversation; the version chip has moved to the name */
+        cloneBtn,
         ...(made.extras || []),
         /* "Edit with Chat" said what every artifact in this app
            already is: a thing a conversation made and the same
            conversation changes. The button only took you back to
            the thread you were already in. */
-        full || a.kind === 'skill' ? null : commentLayer(a, shell),   // a skill is a file edited in chat: no comments
+        /* Comment on the full page too; Refresh data is only the interactive dashboard's own, for now */
+        a.kind === 'skill' ? null : commentLayer(a, shell),   // a skill is a file edited in chat: no comments
         /* a draft carries its own destination at the foot, beside Send —
            where it belongs, since sending and exporting are the same
            decision made two different ways */
-        a.kind === 'mail' || a.kind === 'skill' || !EXPORT[a.kind] ? null : exportControl(a),
-        a.kind === 'agent' || a.kind === 'skill' ? null : pubBtn,
+        a.kind === 'skill' || !(EXPORT[a.kind]?.download?.length || EXPORT[a.kind]?.copy?.length) ? null : exportControl(a),   // Export only for a kind that has a file to export
+        null,   // no Publish here: it is Export (above)
         ...(made.trail || []),   // a kind's primary action, after Publish (templates: Use Template)
         full ? null : chatBtn,
+        /* ── no three dots on the full page ──────────────────────
+           The menu held two things, Clone and Delete, and neither
+           belongs on the artifact you are reading: a copy is made
+           from the list, and deleting the thing you are looking at
+           is a trapdoor under the reader. Both live on the row in
+           Artifacts, where the artifact is an item rather than the
+           page you are in. */
         ic('<path d="M6 6l12 12M18 6L6 18"/>', 'Close', close),
       ),
     ),
@@ -3644,7 +3728,7 @@ const kindMark = (kind) => KIND_ART[kind]
 
 function artifactCard(a = DECK) {
   if (typeof a === 'string') a = ARTIFACTS[a];
-  return h('button', {
+  const card = h('button', {
     class: 'artifact', type: 'button', 'data-art': a.id, onclick: () => openArtifact(a),
   },
     h('span', { class: 'artifact-ico', html: kindMark(a.kind) }),
@@ -3657,6 +3741,34 @@ function artifactCard(a = DECK) {
         + (a.versions ? ` · Version ${currentIndex(a) + 1}` : ''))),
     h('span', { class: 'artifact-open' }, 'Open'),
   );
+  /* ── the same five actions as the library row ────────────────
+     The card in a chat and the row in Artifacts are two sightings
+     of one thing, and until now only one of them could be shared,
+     pinned, copied or thrown away — so a person who had the
+     artifact in front of them had to go and find it somewhere else
+     to do anything with it. The menu is the library's own
+     (artifacts-list.js), asked for by artifact. */
+  if (typeof artMenuFor === 'function' && typeof artItemOf === 'function') {
+    /* a span, not a button: the card itself is a button, and a
+       button inside a button is not a thing the parser keeps */
+    const more = h('span', { class: 'artifact-more', role: 'button', tabindex: '0',
+      'aria-label': `Actions for ${a.name}`, title: 'More actions', 'aria-haspopup': 'menu',
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); more.click(); } },
+      onclick: (e) => {
+        e.stopPropagation();
+        const x = artItemOf(a);
+        if (x) menu(more, artMenuFor(x, () => {
+          /* a deleted card goes with its artifact; everything else
+             only needs the label under it refreshed */
+          if (a.deleted) card.remove();
+          else card.querySelector('.artifact-name').textContent = x.name;
+        }));
+      },
+      html: '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+        + '<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg>' });
+    card.append(more);
+  }
+  return card;
 }
 
 

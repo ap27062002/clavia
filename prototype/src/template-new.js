@@ -49,7 +49,10 @@ function tpnRead(name, mode) {
   if (mode === 'upload' && !TPN_TYPES.upload.test(name) && !TPN_TYPES.uploadPdf.test(name)) return { ...out, error: 'Not a Word document' };
   if (mode === 'signed' && !TPN_TYPES.signed.test(name)) return { ...out, error: 'Not a contract: add Word or PDF files' };
   if (/password|protected|locked|encrypted/i.test(name)) return { ...out, error: 'Password protected. Remove the password and add it again.' };
-  const id = (MX_TPL_KINDS.find(([re]) => re.test(base)) || [])[1] || 'msa-short';
+  /* one file holding two agreements ("Northwind Ltd – MSA and Order Form pack.pdf"): built first as the one it names first */
+  const two = tpnTwo(base);
+  const id = two ? two[0] : (MX_TPL_KINDS.find(([re]) => re.test(base)) || [])[1] || 'msa-short';
+  if (two) out.two = two[1];
   const seed = MX_SEED.templates.find(t => t.id === id);
   out.seed = id; out.kind = mxTplType(seed); out.fields = seed.fields.length;
   if (mode === 'upload') {
@@ -64,6 +67,9 @@ function tpnRead(name, mode) {
     const same = mxData().templates.find(t => t.name.toLowerCase() === out.title.toLowerCase() || (t.id === id && new RegExp(t.name.replace(/[—–-].*$/, '').trim(), 'i').test(out.title)));
     /* a filled-in copy is not the template's next version, so it stays separate unless you say so */
     if (same) { out.same = same.id; out.into = filled ? 'new' : 'version'; }
+    /* a template written on the other side's terms */
+    out.theirs = /their paper|their terms|vendor paper|kestrel|ironclad|halden/i.test(base);
+    if (out.theirs) out.party = base.split(/\s+[–-]\s+/)[0].trim();
   } else {
     /* "Northwind Ltd – Master Services Agreement (completed).pdf": who it is with, and whose paper */
     const parts = base.split(/\s+[–-]\s+/);
@@ -72,8 +78,127 @@ function tpnRead(name, mode) {
     /* a supplier's agreement is its own kind, built on our MSA's bones */
     if (/supplier|supply agreement/i.test(base)) { out.kind = 'Supplier Agreement'; out.tname = 'Supplier Agreement'; }
     if (/scan/i.test(base)) out.warn = 'A scan: read with text recognition';
+    /* not signed by every party: "Acme Corp – Master Services Agreement (unsigned).pdf" */
+    out.unsigned = /\b(unsigned|not signed|awaiting signature|part[- ]signed)\b/i.test(base);
   }
   return out;
+}
+
+/* ================================================================
+   The grouping question (LB-3028, approved 10 Dec): the first question on the card when there are files to
+   build from. "I’d make N templates from these M files:", the templates numbered with only a count of files,
+   three shown and the rest behind "Show N more", then "N left out" (a count only: each file that can come back
+   is its own question after it). One row names what gets built; it must be answered, so it has no Skip.
+   SAMPLE DATA ONLY: the names, files, counts and parties the prototype shows come from its made-up sample
+   files. The app takes this design, never these values.
+   WIDTH: the card is the message box's width, from narrow (about 470px, a template open beside the chat) to
+   the full chat. Long names and lines wrap, a file's reason drops under its chip when narrow, nothing scrolls
+   inside the card.
+ ================================================================ */
+const TPN_TWO = [[/\b(msa|master services)\b/i, 'msa-short'], [/\border form\b/i, 'order-form'], [/\b(dpa|data processing)\b/i, 'dpa'],
+  [/\b(nda|non-?disclosure)\b/i, 'mutual-nda'], [/\breseller\b/i, 'reseller']];
+function tpnTwo(base) {
+  if (!/\b(pack|bundle|and)\b/i.test(base)) return null;
+  const hits = TPN_TWO.map(([re, id]) => [base.search(re), id]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  return hits.length >= 2 ? hits.slice(0, 2) : null;
+}
+const TPN_SHORT = { 'msa-short': 'MSA', 'msa-enterprise': 'MSA', dpa: 'DPA', 'order-form': 'Order Form', 'mutual-nda': 'Mutual NDA', 'one-way-nda': 'One-way NDA' };
+const tpnSeed = (id) => MX_SEED.templates.find(t => t.id === id);
+const tpnShort = (id, tname) => tname || TPN_SHORT[id] || tpnSeed(id).name.replace(/\s+[—–-]\s+short form$/i, '');
+const tpnArt = (x) => (/^(MSA|NDA|[AEIU]|O(?!ne))/.test(x) ? 'an ' : 'a ') + x;
+const TPN_NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+/* the files that can come back: on the other side's paper, or (Extract) not signed by every party */
+const tpnBack = (f, mode) => !!(f.theirs || (mode === 'signed' && f.unsigned));
+/* the templates a set of files makes: Extract one per kind, Upload one per file; a file with two agreements is in both */
+function tpnGroupFiles(files, mode, out = new Set(), only = new Map(), split = new Set()) {
+  const groups = [];
+  const put = (f, seedId, second) => {
+    const seed = tpnSeed(seedId), kind = second ? mxTplType(seed) : f.kind, tname = second ? null : f.tname;
+    const solo = split.has(f);
+    const id = mode === 'upload' ? `${f.name}|${seedId}` : solo ? `${kind}|${f.name}` : kind;
+    let g = groups.find(x => x.id === id);
+    if (!g) {
+      const short = tpnShort(seedId, tname);
+      const label = mode === 'upload' ? (second ? short : f.title)
+        : `${short}${solo ? ` – ${f.party}` : ''} (${tplProp(seed, 'jurisdiction')}, ${mxTplLang(seed)})`;
+      groups.push(g = { id, seed: seedId, kind, tname: solo ? `${tname || seed.name.replace(/\s+[—–-]\s+short form$/i, '')} – ${f.party}` : tname,
+        short, label, files: [], second });
+    }
+    g.files.push(f);
+  };
+  for (const f of files) {
+    if (out.has(f)) continue;
+    const pick = only.get(f);
+    if (pick !== 'b') put(f, f.seed, false);
+    if (f.two && pick !== 'a') put(f, f.two, true);
+  }
+  return groups;
+}
+/* the grouping question for the templates as they stand */
+function tpnGroupQ(s, files, mode, left) {
+  const g = s.groups, n = g.length, shorts = g.map(x => x.short), dup = new Set(shorts).size < shorts.length;
+  const counts = [...new Set(shorts)].map(x => { const c = shorts.filter(y => y === x).length; return c > 1 ? `${TPN_NUM[c] || c} ${x}s` : tpnArt(x); });
+  const q = { kind: 'group', short: 'Grouping', bare: true, must: true, ph: 'Change the grouping',
+    title: `I’d make ${mxPlural(n, 'template')} from ${files.length === 1 ? 'this file' : `these ${files.length} files`}:`,
+    group: { list: g.map(x => ({ name: x.label, n: x.files.length })), left },
+    options: [n > 3 || dup
+      ? { k: 'build', label: `Build these ${n} templates`, desc: tpnCap(listOf(counts)), rec: true }
+      : { k: 'build', label: `Build the ${listOf(shorts)} template${n > 1 ? 's' : ''}`, rec: true }] };
+  /* "Put Harbor in its own template": a file named in what you typed gets a template of its own */
+  if (mode === 'signed') q.regroup = (text) => {
+    const f = files.find(x => !tpnBack(x, mode) && !s.split.has(x) && x.party && new RegExp('\\b' + x.party.split(/\s+/)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(text));
+    if (!f || !/\b(own|separate|apart|split)\b/i.test(text)) return false;
+    s.split.add(f);
+    s.groups = tpnGroupFiles(files, mode, new Set(files.filter(x => tpnBack(x, mode))), new Map(), s.split);
+    const at = s.qs.indexOf(q);
+    s.qs[at] = tpnGroupQ(s, files, mode, left);
+    return true;
+  };
+  return q;
+}
+/* the first questions on the card: the grouping, then each file that can come back, one question each */
+function tpnSortQs(s, files, mode) {
+  s.split = new Set();
+  const back = files.filter(f => tpnBack(f, mode));
+  s.groups = tpnGroupFiles(files, mode, new Set(back));
+  const none = !s.groups.length, qs = [];
+  if (!none) qs.push(tpnGroupQ(s, files, mode, back.length));
+  /* none usable: no grouping, and the description says why nothing else can be used */
+  const why = files.length === 1 ? 'It’s the only file, so nothing can be built without it.'
+    : `None of the ${files.length} files can be used yet: ${back.every(f => f.theirs) ? 'each is on the other side’s paper' : back.every(f => f.unsigned) ? 'none is signed by all parties' : 'each is on the other side’s paper or not signed by all parties'}.`;
+  const into = (f) => mode === 'upload' ? `It becomes a template too` : `It joins the ${tpnShort(f.seed, f.tname)} template`;
+  /* none usable (PM, 10 Dec): Use it anyway first and Recommended, Leave it out below it */
+  const pair = (f, use) => none
+    ? [{ k: 'in', label: 'Use it anyway', desc: `It becomes the ${tpnShort(f.seed, f.tname)} template`, rec: true }, { k: 'out', label: 'Leave it out', desc: 'If every file is left out, nothing is built' }]
+    : [{ k: 'out', label: 'Leave it out', desc: 'It stays under Left out', rec: true }, { k: 'in', label: use, desc: into(f) }];
+  for (const f of back) {
+    if (f.theirs) qs.push({ kind: 'file', src: f, short: f.name, title: 'This file is on the other side’s paper', desc: none ? why : 'Leave it out, or use it?',
+      chip: { name: f.name, why: f.party ? `Written by ${f.party}` : 'Written on their terms' }, options: pair(f, 'Use it') });
+    else qs.push({ kind: 'file', src: f, short: f.name, title: 'This file isn’t signed by all parties', desc: none ? why : 'Leave it out, or use it anyway?',
+      chip: { name: f.name, why: `${f.party || 'One party'} has not signed` }, options: pair(f, 'Use it anyway') });
+  }
+  /* a skip on this question keeps Both (PM, 10 Dec) */
+  for (const f of files.filter(x => x.two && !tpnBack(x, mode))) {
+    const a = tpnShort(f.seed, f.tname), b = tpnShort(f.two);
+    qs.push({ kind: 'file', src: f, short: f.name, title: 'This file holds two agreements', desc: 'Make templates from both?',
+      chip: { name: f.name, why: `${tpnCap(tpnArt(a))} and ${tpnArt(b)}` },
+      options: [{ k: 'both', label: 'Both', desc: `One ${a} template and one ${b} template`, rec: true },
+        { k: 'a', label: `Only the ${a}`, desc: `The ${b} is left out` }, { k: 'b', label: `Only the ${b}`, desc: `The ${a} is left out` }] });
+  }
+  for (const q of qs) if (q.chip) q.file = q.chip;
+  return qs;
+}
+/* after the answers: which files are left out, which agreement of a two-agreement file, and the templates that makes */
+function tpnSettle(s, files, mode, pairs) {
+  const out = new Set(), only = new Map();
+  for (const f of files) {
+    const p = pairs.find(x => x.q.kind === 'file' && x.q.src === f);
+    if (tpnBack(f, mode) && !(p?.a?.k === 'in')) out.add(f);
+    if (f.two && (p?.a?.k === 'a' || p?.a?.k === 'b')) only.set(f, p.a.k);
+  }
+  s.out = out;
+  s.groups = tpnGroupFiles(files, mode, out, only, s.split || new Set());
+  return s.groups;
 }
 
 /* ================================================================
@@ -296,7 +421,8 @@ function tpnUploadChat(files, said = '', note = '') {
     { source: 'template', query: blanks ? `Found ${mxPlural(blanks, 'blank')} already marked` : 'Found no blanks marked', count: sugg ? `${sugg} more suggested` : null },
     ...(same.length ? [{ source: 'think', query: same.length === 1 ? `Matched it to ${mxTemplate(same[0].same)?.name}, which you keep` : `Matched ${mxPlural(same.length, 'file')} to templates you keep` }] : []),
   ], (m) => {
-    const qs = [];
+    /* the grouping first, then each file that can come back, then the rest; four questions at most */
+    const qs = tpnSortQs(s, files, 'upload');
     if (same.length) {
       const kept = same.map(f => mxTemplate(f.same)?.name).filter(Boolean);
       const filled = same.every(f => f.into === 'new');
@@ -312,9 +438,17 @@ function tpnUploadChat(files, said = '', note = '') {
       + `. ${blanks ? `${mxPlural(blanks, 'blank')} ${blanks === 1 ? 'is' : 'are'} already marked` : 'Nothing is marked as a blank yet'}`
       + (sugg ? `, and I’d turn ${sugg} more ${sugg === 1 ? 'detail' : 'details'} into fields: the names, dates and amounts written into the text.` : '.')
       + (warned.length ? ' ' + warned.map(f => `${f.title}: ${f.warn.toLowerCase()}.`).join(' ') : '');
-    const next = (pairs) => TPN_PH_REVIEW ? tpnMapUpload(pairs) : tpnUploadBuild(pairs);
-    if (!qs.length) return setTimeout(() => next([]), 200);
-    tpnAsk(s, qs, (ans) => next(qs.map((q, i) => ({ q, a: ans[i] }))), TPN_PH_REVIEW ? 'Next' : one ? 'Make It' : `Make ${files.length} Templates`);
+    const next = (pairs) => {
+      /* what gets made: the files not left out, a file with two agreements made twice unless you picked one */
+      tpnSettle(s, files, 'upload', pairs);
+      s.files = s.groups.map(g => { const f = g.files[0]; if (!g.second) return f;
+        const k = tpnSeed(g.seed).fields.length; return { ...f, seed: g.seed, kind: g.kind, title: g.label, same: null, fields: k, blanks: Math.max(1, k - 2), sugg: Math.min(2, k) }; });
+      if (!s.files.length) { s.phase = 'done'; return tpnSay('Nothing was made: every file was left out. Add the files again and use them, or add others.'); }
+      return TPN_PH_REVIEW ? tpnMapUpload(pairs) : tpnUploadBuild(pairs);
+    };
+    const ask = qs.slice(0, 4);
+    if (!ask.length) return setTimeout(() => next([]), 200);
+    tpnAsk(s, ask, (ans) => next(ask.map((q, i) => ({ q, a: ans[i] }))), TPN_PH_REVIEW ? 'Next' : one ? 'Make It' : `Make ${files.length} Templates`);
   }), 250);
   if (note) setTimeout(() => pbToast(note), 900);
 }
@@ -457,58 +591,127 @@ const tpnRetitle = (name) => {
   const el = document.querySelector('.thread-title .thread-title-text'); if (el) el.textContent = name;
 };
 
-/* the question card, in the thread's dock just above the box */
+/* the question card, in the thread's dock just above the box: the platform's question card (10 Dec, LB-3028),
+   as New Chat has it: a number key on each option, title and a grey line under it, "‹ 1 of N ›" and × at the
+   top right, a last "Something else" row whose Skip turns into a dark Next once something is typed. No radio
+   circles, no step dots, no Back arrow, no footer of buttons: picking a row is the answer. */
+const TPQ_IC = { left: '<path d="m14 6-6 6 6 6"/>', right: '<path d="m10 6 6 6-6 6"/>', x: '<path d="M7 7l10 10M17 7 7 17"/>',
+  edit: '<path d="M14.5 5.5l4 4L9 19H5v-4z"/>', down: '<path d="m7 10 5 5 5-5"/>' };
+/* a file the question is about: its chip, and the reason beside it */
+function tpnFileChip(f) {
+  const pdf = /\.pdf$/i.test(f.name);
+  return h('div', { class: 'tpq-files' }, h('div', { class: 'tpq-fl' },
+    h('span', { class: 'tpq-chip', title: f.name },
+      pdf ? h('span', { class: 'tpq-chip-ic', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#b-pdf"></use></svg>' })
+        : h('img', { class: 'tpq-chip-ic', src: brandSrc('word'), alt: '' }),
+      h('span', { class: 'tpq-chip-n' }, f.name)),
+    f.why ? h('span', { class: 'tpq-why' }, f.why) : null));
+}
+/* the templates it would make, numbered, each with only its count of files; three show, the rest fold */
+/* PM, 10 Dec: four templates all show; the list folds at five or more (three shown + "Show N more").
+   Rules the sample data has no case for (PM, 10 Dec): the same document added twice counts as one file, is not
+   shown on the card, and Clavia mentions it once in its reply after building (the upload dialog already turns
+   away a second file of the same name); an amendment counts in its template's file count. */
+function tpnGroupList(s, g) {
+  const fold = g.list.length > 4 && !g.open;
+  const shown = fold ? g.list.slice(0, 3) : g.list;
+  return h('div', { class: 'tpq-grp' },
+    h('ol', { class: 'tpq-tl' },
+      ...shown.map((x, i) => h('li', {}, h('span', { class: 'tpq-gn' }, `${i + 1}.`), h('span', { class: 'tpq-tn' }, x.name),
+        h('span', { class: 'tpq-fc' }, mxPlural(x.n, 'file')))),
+      fold ? h('li', {}, h('button', { class: 'tpq-more', type: 'button', onclick: () => { g.open = true; tpnPaintQ(); } },
+        `Show ${g.list.length - 3} more`, h('span', { html: TPN_IC(TPQ_IC.down, 14, 1.6) }))) : null),
+    g.left ? h('div', { class: 'tpq-lo' }, `${g.left} left out`) : null);
+}
 function tpnPaintQ() {
   document.querySelectorAll('.tpn-q').forEach(x => x.remove());
   const s = TPN.s;
   if (!s || s.phase !== 'asking' || thread?.id !== s.id) return;
   const wrap = document.querySelector('.thread-dock .askwrap'), box = wrap?.querySelector('.ask');
   if (!box) return;
-  const q = s.qs[s.q], last = s.q === s.qs.length - 1, pick = s.pick[s.q];
-  const radio = '<svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle class="agb-radio-dot" cx="8" cy="8" r="3.4" fill="currentColor"/></svg>';
-  const other = h('input', { class: 'jv-aq-in', placeholder: 'Something else', value: s.other[s.q] || '',
-    oninput: (e) => { s.other[s.q] = e.target.value; s.pick[s.q] = e.target.value.trim() ? -1 : 0;
-      card.querySelectorAll('.agb-opt:not(.agb-opt-other)').forEach((o, i) => o.classList.toggle('is-on', s.pick[s.q] === i));
-      card.querySelector('.agb-opt-other').classList.toggle('is-on', s.pick[s.q] === -1); },
-    onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); tpnNext(); } } });
-  const card = h('div', { class: 'agb-q tpn-q', role: 'group', 'aria-label': q.title },
-    h('div', { class: 'agb-q-top' },
-      s.q > 0 ? h('button', { class: 'agb-q-back', type: 'button', 'aria-label': 'Previous question', 'data-tip': 'Back', html: TPN_IC('<path d="m15 6-6 6 6 6"/>', 15, 1.8),
-        onclick: () => { s.q -= 1; tpnPaintQ(); } }) : null,
-      h('b', {}, q.title),
-      s.qs.length > 1 ? h('span', { class: 'agb-q-steps', 'aria-label': `${s.q + 1} of ${s.qs.length}` }, ...s.qs.map((_, i) => h('i', { class: i === s.q ? 'is-on' : i < s.q ? 'is-done' : '' }))) : null),
-    ...q.options.map((o, i) => h('button', { class: 'agb-opt' + (pick === i ? ' is-on' : ''), type: 'button', role: 'radio', 'aria-checked': String(pick === i),
-      onclick: () => { s.pick[s.q] = i; s.other[s.q] = ''; tpnPaintQ(); } },
-      h('span', { class: 'agb-radio', html: radio }), h('span', { class: 'agb-opt-l' }, o.label, o.rec ? h('span', { class: 'tpn-rec' }, 'Recommended') : null), h('span', { class: 'agb-opt-n' }, String(i + 1)))),
-    q.other === false ? null : h('label', { class: 'agb-opt agb-opt-other' + (pick === -1 ? ' is-on' : '') }, h('span', { class: 'agb-radio', html: radio }), other),
-    h('div', { class: 'agb-q-foot' },
-      q.must ? null : h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => tpnNext(true) }, 'Skip'),
-      h('button', { class: 'btn btn--primary', type: 'button', onclick: () => tpnNext() }, last ? (s.go || 'Draft It') : 'Next')));
+  const q = s.qs[s.q], n = s.qs.length, typed = s.other[s.q] || '';
+  const nb = (p, label, run, off) => h('button', { class: 'tpq-nb', type: 'button', 'aria-label': label, disabled: !!off, html: TPN_IC(p, 15, 1.6),
+    onclick: (e) => { e.stopPropagation(); run(); } });
+  /* the button at the end of Something else: Skip, a dark Next once typed, nothing on a question that must be answered */
+  const slot = h('span', { class: 'tpq-slot' });
+  const paintSlot = () => {
+    const t = (s.other[s.q] || '').trim();
+    slot.replaceChildren(t ? h('button', { class: 'tpq-skip is-next', type: 'button', onclick: () => tpnNext() }, 'Next')
+      : q.must ? '' : h('button', { class: 'tpq-skip', type: 'button', onclick: () => tpnNext(true) }, 'Skip'));
+    other.closest('.tpq-r')?.classList.toggle('is-on', !!t);
+  };
+  const other = h('input', { class: 'tpq-in', placeholder: q.ph || 'Something else', value: typed, 'aria-label': q.ph || 'Something else',
+    oninput: (e) => { s.other[s.q] = e.target.value; paintSlot(); },
+    onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); if ((s.other[s.q] || '').trim()) tpnNext(); } } });
+  const choose = (i) => {
+    if (s.busy) return;
+    s.pick[s.q] = i; s.other[s.q] = ''; s.busy = true;
+    card.querySelectorAll('.tpq-opt').forEach((o, j) => o.classList.toggle('is-on', j === i));
+    setTimeout(() => { s.busy = false; tpnNext(); }, 140);
+  };
+  const card = h('div', { class: 'tpq tpn-q', role: 'group', 'aria-label': q.title },
+    h('div', { class: 'tpq-h' },
+      h('b', { class: 'tpq-t' }, q.title),
+      h('span', { class: 'tpq-nav' },
+        n > 1 ? nb(TPQ_IC.left, 'Previous question', () => { s.q -= 1; tpnPaintQ(); }, s.q === 0) : null,
+        n > 1 ? h('span', { class: 'tpq-of' }, `${s.q + 1} of ${n}`) : null,
+        n > 1 ? nb(TPQ_IC.right, 'Next question', () => { s.q += 1; tpnPaintQ(); }, s.q >= s.seen) : null,
+        nb(TPQ_IC.x, 'Stop', tpnStop))),
+    q.desc ? h('p', { class: 'tpq-d' }, q.desc) : null,
+    q.group ? tpnGroupList(s, q.group) : null,
+    q.file ? tpnFileChip(q.file) : null,
+    h('div', { class: 'tpq-opts' },
+      ...q.options.map((o, i) => h('button', { class: 'tpq-r tpq-opt' + (s.done[s.q] && s.pick[s.q] === i && !typed.trim() ? ' is-on' : ''), type: 'button',
+        onclick: () => choose(i) },
+        h('kbd', {}, String(i + 1)),
+        h('span', { class: 'tpq-l' }, h('b', {}, o.label, o.rec ? h('em', { class: 'tpq-rec' }, 'Recommended') : null), o.desc ? h('i', {}, o.desc) : null))),
+      q.other === false ? null : h('div', { class: 'tpq-r tpq-other' + (typed.trim() ? ' is-on' : ''), onclick: (e) => { if (e.target === e.currentTarget) other.focus(); } },
+        h('kbd', { html: TPN_IC(TPQ_IC.edit, 14, 1.5) }), other, slot)));
+  paintSlot();
   wrap.insertBefore(card, box);
 }
-/* 1–4 pick while a question is up and nothing is being typed */
+/* digits pick while a question is up and nothing is being typed; Enter takes the recommended one */
 addEventListener('keydown', (e) => {
   const s = TPN.s;
   if (!s || s.phase !== 'asking' || thread?.id !== s.id || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.closest?.('input, textarea, [contenteditable]')) return;
   const i = +e.key - 1, q = s.qs[s.q];
-  if (i >= 0 && i < q.options.length) { e.preventDefault(); s.pick[s.q] = i; s.other[s.q] = ''; tpnPaintQ(); }
-  else if (e.key === 'Enter') { e.preventDefault(); tpnNext(); }
+  if (e.key >= '1' && e.key <= '9' && i < q.options.length) {
+    e.preventDefault(); const b = document.querySelectorAll('.tpn-q .tpq-opt')[i]; if (b) b.click();
+  } else if (e.key === 'Enter') { e.preventDefault(); tpnNext(); }
 });
 function tpnAsk(s, qs, after, go) {
-  s.qs = qs; s.q = 0; s.pick = qs.map(q => q.def ?? 0); s.other = qs.map(() => ''); s.after = after; s.go = go; s.phase = 'asking';
+  s.qs = qs; s.q = 0; s.seen = 0; s.busy = false; s.done = qs.map(() => false);
+  s.pick = qs.map(q => q.def ?? Math.max(0, q.options.findIndex(o => o.rec))); s.other = qs.map(() => ''); s.after = after; s.go = go; s.phase = 'asking';
   tpnPaintQ();
 }
+/* the answers, in the order asked: a typed line, the row picked, or null when skipped */
+const tpnAnswers = (s, upto = s.qs.length) => s.qs.map((q, i) => i >= upto ? null : s.other[i]?.trim() ? { k: 'other', label: s.other[i].trim() } : s.pick[i] == null ? null : q.options[s.pick[i]]);
 function tpnNext(skip) {
   const s = TPN.s; if (!s || s.phase !== 'asking') return;
+  const q = s.qs[s.q];
   if (skip) { s.pick[s.q] = null; s.other[s.q] = ''; }
-  if (s.q < s.qs.length - 1) { s.q += 1; tpnPaintQ(); return; }
+  /* typed under the grouping: Clavia shows it again, changed, when it can tell which file you mean */
+  if (q.regroup && s.other[s.q]?.trim() && q.regroup(s.other[s.q].trim())) {
+    say('user', s.other[s.q].trim()); s.other[s.q] = ''; paintThread(); tpnPaintQ(); return;
+  }
+  s.done[s.q] = true;
+  if (s.q < s.qs.length - 1) { s.q += 1; s.seen = Math.max(s.seen, s.q); tpnPaintQ(); return; }
   /* the answers go into the thread as your message, one line each */
-  const ans = s.qs.map((q, i) => s.other[i]?.trim() ? { k: 'other', label: s.other[i].trim() } : s.pick[i] == null ? null : q.options[s.pick[i]]);
+  const ans = tpnAnswers(s);
   s.phase = 'working'; tpnPaintQ();
-  say('user', s.qs.map((q, i) => `${q.short || q.title}: ${ans[i] ? tpnCap(ans[i].say || ans[i].label) : 'Skipped'}`).join('\n'));
+  say('user', s.qs.map((q, i) => {
+    const a = ans[i] ? tpnCap(ans[i].say || ans[i].label) : 'Skipped';
+    return q.bare ? a : `${q.short || q.title}: ${a}`;
+  }).join('\n'));
   paintThread();
   s.after(ans);
+}
+/* × on the card: stop here, nothing is made */
+function tpnStop() {
+  const s = TPN.s; if (!s || s.phase !== 'asking') return;
+  s.phase = 'done'; tpnPaintQ();
+  tpnSay('Stopped. Nothing was created.');
 }
 
 /* typing while a question is up answers it; anything else is the brief, or (once built) goes to the template */
@@ -517,13 +720,16 @@ function tpnTurn(prompt) {
   if (!s || thread?.id !== s.id) return false;
   if (s.phase === 'asking') {
     if (/^(skip|just draft it|draft it|go ahead|build it)$/i.test(prompt.trim())) {
-      const ans = s.qs.map((q, i) => i < s.q ? (s.other[i] ? { k: 'other', label: s.other[i] } : s.pick[i] == null ? null : q.options[s.pick[i]]) : null);
+      const ans = tpnAnswers(s, s.q);
       s.phase = 'working'; tpnPaintQ(); s.after(ans); return true;
     }
-    s.other[s.q] = prompt.trim(); s.pick[s.q] = -1;
-    /* the typed line is already in the thread; move on without saying it twice */
-    if (s.q < s.qs.length - 1) { s.q += 1; tpnPaintQ(); return true; }
-    const ans = s.qs.map((q, i) => s.other[i]?.trim() ? { k: 'other', label: s.other[i].trim() } : s.pick[i] == null ? null : q.options[s.pick[i]]);
+    /* the typed line is already in the thread: a change to the grouping shows it again, changed */
+    const q = s.qs[s.q];
+    if (q.regroup && q.regroup(prompt.trim())) { tpnPaintQ(); return true; }
+    s.other[s.q] = prompt.trim(); s.pick[s.q] = -1; s.done[s.q] = true;
+    /* move on without saying it twice */
+    if (s.q < s.qs.length - 1) { s.q += 1; s.seen = Math.max(s.seen, s.q); tpnPaintQ(); return true; }
+    const ans = tpnAnswers(s);
     s.phase = 'working'; tpnPaintQ(); s.after(ans); return true;
   }
   if (s.phase === 'mapping') {
@@ -867,37 +1073,36 @@ function tpnExtract(files, said = '') {
     messages: [{ role: 'user', text: said || (files.length === 1 ? 'Build a template from this signed contract.' : `Build templates from these ${files.length} signed contracts.`), files: files.map(f => ({ name: f.name })) }] });
   /* what the note already settles is not asked again */
   const pre = { wording: /\b(most recent|latest|newest)\b/i.test(said) ? 'recent' : /\bplaybook\b/i.test(said) ? 'playbook' : /\bmost of them|majority\b/i.test(said) ? 'most' : null };
-  /* sorted by kind: one template from each */
-  const groups = [];
-  for (const f of files) { let g = groups.find(x => x.kind === f.kind); if (!g) groups.push(g = { seed: f.seed, kind: f.kind, tname: f.tname, files: [] }); g.files.push(f); }
-  s.groups = groups;
-  const theirs = files.filter(f => f.theirs);
+  /* sorted by kind: one template from each; the files that can come back are asked about, one question each */
+  const qs0 = tpnSortQs(s, files, 'signed');
+  const groups = s.groups;
   const kept = groups.map(g => mxData().templates.find(t => mxTplType(t) === g.kind && t.status !== 'archived')).filter(Boolean);
   const plural = (k) => k.replace(/Addendum$/, 'Addenda').replace(/(Agreement|Form|Notice|Letter)$/, '$1s').replace(/(Notice of .+)$/, 'Notices');
   const label = (g) => `${g.files.length} ${g.files.length === 1 ? g.kind : plural(g.kind)}`;
   setTimeout(() => tpnBot([
     ...(said ? [{ source: 'think', query: 'Read your note', count: pre.wording ? 'wording settled' : null }] : []),
     { source: 'contracts', query: `Read ${mxPlural(files.length, 'signed contract')}`, rows: files.map(f => ({ title: f.name, meta: f.party })), ms: 900 },
-    ...(groups.length > 1 || files.length > 1 ? [{ source: 'think', query: `Sorted them into ${mxPlural(groups.length, 'kind')}`, rows: groups.map(g => ({ title: g.kind, meta: mxPlural(g.files.length, 'contract') })) }] : []),
+    ...(groups.length > 1 || files.length > 1 ? [{ source: 'think', query: `Sorted them into ${mxPlural(groups.length, 'template')}`, rows: groups.map(g => ({ title: g.label, meta: mxPlural(g.files.length, 'contract') })) }] : []),
     ...(groups.some(g => g.files.length > 1) ? [{ source: 'think', query: 'Compared the wording within each kind', count: 'differences found' }] : []),
   ], (m) => {
-    const qs = [];
+    const qs = [...qs0];
     if (groups.some(g => g.files.length > 1) && !pre.wording) qs.push({ title: 'Where the signed versions differ, which wording should each template keep?', short: 'Wording',
       options: [{ k: 'most', label: 'What most of them agreed', rec: true }, { k: 'recent', label: 'The most recently signed' }, { k: 'playbook', label: 'Our playbook position, where we have one' }] });
-    if (theirs.length && theirs.length < files.length) qs.push({ title: `${theirs.length === 1 ? 'One is' : mxPlural(theirs.length, 'contract') + ' are'} on the other side’s paper. Use ${theirs.length === 1 ? 'it' : 'them'} too?`, short: 'Their paper', must: true, other: false,
-      options: [{ k: 'out', label: theirs.length === 1 ? 'Leave it out' : 'Leave them out', rec: true }, { k: 'in', label: theirs.length === 1 ? 'Use it as well' : 'Use them as well' }] });
     if (kept.length) qs.push({ title: `You already keep ${listOf(kept.map(t => t.name))}. What should these become?`, short: 'Existing', must: true, other: false,
       options: [{ k: 'new', label: 'New templates, alongside them', rec: true }, { k: 'version', label: 'New versions of the ones we keep' }] });
-    if (qs.length < 3 && !TPN_PH_REVIEW) qs.push({ title: 'What becomes a field?', short: 'Fields', options: [{ k: 'all', label: 'Names, dates, amounts and addresses', rec: true }, { k: 'some', label: 'Only names and dates' }] });
-    const many = groups.length > 1;
-    m.text = files.length === 1
+    if (qs.length < 4 && !TPN_PH_REVIEW) qs.push({ title: 'What becomes a field?', short: 'Fields', options: [{ k: 'all', label: 'Names, dates, amounts and addresses', rec: true }, { k: 'some', label: 'Only names and dates' }] });
+    const many = groups.length > 1, back = files.filter(f => tpnBack(f, 'signed')).length;
+    m.text = !groups.length
+      ? (files.length === 1 ? `${files[0].name.replace(/\.[a-z0-9]+$/i, '')} can’t be used as it is.` : `None of the ${files.length} contracts can be used as they are.`) + ' Tell me which to use.'
+      : files.length === 1
       ? `${files[0].name.replace(/\.[a-z0-9]+$/i, '')} is a ${files[0].kind.toLowerCase()} with ${files[0].party}. I will turn its names, dates and amounts into fields.`
-      : `${mxPlural(files.length, 'contract')}, ${many ? `${groups.length} kinds: ` + groups.map(label).join(', ') + '. One template from each kind.' : `all ${plural(groups[0].kind)}. One template from them.`}`;
-    if (theirs.length && theirs.length === files.length) m.text += ` They are all on the other side’s paper, so the templates will start from their wording.`;
+      : `${mxPlural(files.length, 'contract')}: ${many ? `${groups.length} templates to make, ` + groups.map(label).join(', ') : `one template to make, from ${label(groups[0])}`}`
+        + (back ? `. ${back === 1 ? 'One needs' : `${back} need`} a word from you first.` : '.');
     const preset = pre.wording ? [{ q: { short: 'Wording' }, a: { k: pre.wording } }] : [];
-    const next = (pairs) => TPN_PH_REVIEW ? tpnMapSigned(pairs) : tpnBuild(pairs);
-    if (!qs.length) return setTimeout(() => next(preset), 200);
-    tpnAsk(s, qs.slice(0, 3), (ans) => next([...preset, ...qs.slice(0, 3).map((q, i) => ({ q, a: ans[i] }))]), TPN_PH_REVIEW ? 'Next' : many ? `Build ${groups.length} Templates` : 'Build It');
+    const next = (pairs) => { tpnSettle(s, files, 'signed', pairs); return TPN_PH_REVIEW ? tpnMapSigned(pairs) : tpnBuild(pairs); };
+    const ask = qs.slice(0, 4);
+    if (!ask.length) return setTimeout(() => next(preset), 200);
+    tpnAsk(s, ask, (ans) => next([...preset, ...ask.map((q, i) => ({ q, a: ans[i] }))]), TPN_PH_REVIEW ? 'Next' : many ? `Build ${groups.length} Templates` : 'Build It');
   }), 250);
 }
 
@@ -905,9 +1110,9 @@ function tpnExtract(files, said = '') {
 function tpnMapSigned(pairs) {
   const s = TPN.s;
   const get = (short) => pairs.find(p => p.q.short === short)?.a?.k || null;
-  const items = s.groups.map(g => ({ g, use: g.files.filter(f => !(get('Their paper') === 'out' && f.theirs)) }))
+  const items = s.groups.map(g => ({ g, use: g.files }))
     .filter(({ g, use }) => use.length && !(get('Existing') === 'version' && mxData().templates.find(t => mxTplType(t) === g.kind && t.status !== 'archived')))
-    .map(({ g, use }) => ({ id: g.kind, seed: g.seed, name: g.tname || MX_SEED.templates.find(t => t.id === g.seed).name.replace(/\s+[—–-]\s+short form$/i, ''), party: use[0].party, others: use.slice(1).map(f => f.party) }));
+    .map(({ g, use }) => ({ id: g.id, seed: g.seed, name: g.tname || MX_SEED.templates.find(t => t.id === g.seed).name.replace(/\s+[—–-]\s+short form$/i, ''), party: use[0].party, others: use.slice(1).map(f => f.party) }));
   if (!items.length) return tpnBuild(pairs);
   tpnMap(s, items, () => tpnBuild(pairs));
 }
@@ -915,20 +1120,13 @@ function tpnMapSigned(pairs) {
 function tpnBuild(pairs) {
   const s = TPN.s;
   const get = (short) => pairs.find(p => p.q.short === short)?.a?.k || null;
-  const leaveTheirs = get('Their paper') === 'out';
   const asVersion = get('Existing') === 'version';
   const wording = get('Wording') || 'most';
-  const groups = s.groups.map(g => ({ ...g, use: g.files.filter(f => !(leaveTheirs && f.theirs)) })).filter(g => g.use.length);
-  if (!groups.length) {
-    s.phase = 'asking';
-    return tpnBot([{ source: 'think', query: 'Left out the contracts on their paper' }], (m) => {
-      m.text = 'That leaves nothing to build from: every contract here is on the other side’s paper.';
-      tpnAsk(s, [{ title: 'Use them after all?', short: 'Their paper', must: true, other: false, options: [{ k: 'in', label: 'Use them as well' }, { k: 'stop', label: 'Stop here' }] }],
-        (ans) => ans[0]?.k === 'in' ? tpnBuild([{ q: { short: 'Their paper' }, a: { k: 'in' } }, ...pairs.filter(p => p.q.short !== 'Their paper')]) : (s.phase = 'done', tpnSay('Stopped. Nothing was created.')));
-    });
-  }
+  const groups = s.groups.map(g => ({ ...g, use: g.files })).filter(g => g.use.length);
+  /* every file left out: nothing to build */
+  if (!groups.length) { s.phase = 'done'; return tpnSay('Nothing was built: every file was left out. Add the contracts again and use them, or add others.'); }
   const made = [];
-  const grpOf = (g) => s.map?.groups.find(x => x.id === g.kind);
+  const grpOf = (g) => s.map?.groups.find(x => x.id === g.id);
   const steps = groups.map(g => ({ source: 'template', query: `Built ${g.tname || MX_SEED.templates.find(t => t.id === g.seed).name} from ${mxPlural(g.use.length, 'contract')}`, count: `${grpOf(g) ? tpnOn(grpOf(g)) : MX_SEED.templates.find(t => t.id === g.seed).fields.length - (get('Fields') === 'some' ? 2 : 0)} fields`, ms: 900 }));
   tpnBot(steps, (m) => {
     for (const g of groups) {
@@ -961,11 +1159,11 @@ function tpnBuild(pairs) {
       made.push({ t, g });
     }
     save();
-    const dropped = s.files.length - groups.reduce((n, g) => n + g.use.length, 0);
+    const dropped = s.out?.size || 0;
     m.text = (made.length === 1 ? `Built **${made[0].t.name}**` : `Built ${mxPlural(made.length, 'template')}`)
       + (made.some(x => x.version) ? ' (as new versions where you keep one already)' : ' as drafts')
       + `. Where the signed versions differed, I kept ${wording === 'most' ? 'what most of them agreed' : wording === 'recent' ? 'the most recent wording' : 'our playbook position'}.`
-      + (dropped ? ` ${mxPlural(dropped, 'contract')} on the other side’s paper ${dropped === 1 ? 'was' : 'were'} left out.` : '')
+      + (dropped ? ` ${mxPlural(dropped, 'contract')} ${dropped === 1 ? 'was' : 'were'} left out.` : '')
       + '\n\nThe fields are marked as suggestions until you keep them. Open one beside this chat to check it, or ask me to change it.';
     m.artifact = tplArtifact(made[0].t).id;
     s.phase = 'done'; s.tpl = made[0].t.id; MX.flash = made.map(x => x.t.id);

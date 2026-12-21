@@ -18,6 +18,9 @@ const LOGIN_KEY = 'clavia-signed-in';
 /* Signed in for this browser session? A blocked store answers yes, so a
    locked-down browser is never shut out of the prototype. */
 function loginNeeded() {
+  if (/[?&]embed=1/.test(location.search)) return false;
+  if (/[?&]app=sales/.test(location.search)) return false;   // handed over from the Salesforce page: the rep is already signed in   // Clavia inside another app (Salesforce) is already signed in
+  if (document.body && document.body.dataset.entry) return false;   // a page of its own for one view (build.mjs): a shared link opens straight on it
   try { return sessionStorage.getItem(LOGIN_KEY) !== '1'; }
   catch (e) { return false; }
 }

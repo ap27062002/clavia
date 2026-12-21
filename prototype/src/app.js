@@ -37,6 +37,14 @@ function icon(name, cls = 'ico') {
 
 /* ---------------- state ---------------- */
 
+/* Clavia inside another app (the Salesforce page, sales.js): the same app, without its own rail */
+if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('is-embed');
+/* A page of its own for one view (build.mjs sets data-entry on <body>): the Salesforce page as a link to hand over, with no Clavia rail around it */
+const ENTRY = /[?&]embed=1/.test(location.search) ? '' : (document.body && document.body.dataset.entry) || '';
+if (ENTRY) document.documentElement.classList.add('is-entry');
+/* Opened from the Salesforce page's Ask a question button, in a tab of its own: the whole app, with two items in the rail, New Chat and Intake (every request, across opportunities) */
+const SALES_APP = /[?&]app=sales/.test(location.search);
+if (SALES_APP) document.documentElement.classList.add('is-sales-app');
 const KEY = 'clavia:state';
 const state = (() => {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
@@ -60,11 +68,14 @@ const NAV = [
   { id: 'home',      label: 'New Chat', icon: 'plus', primary: true },
   { id: 'playbooks', label: 'Playbooks',   icon: 'playbooks' },
   { id: 'templates', label: 'Templates',   icon: 'templates' },
+  { id: 'artifacts', label: 'Artifacts',   icon: 'artifacts' },   // everything the main chat has made (artifacts-list.js)
   { id: 'intake',    label: typeof INTAKE_NAME !== 'undefined' ? INTAKE_NAME : 'Requests',    icon: 'intake' },     // what the business asks legal for; to be defined
   { id: 'agents',    label: 'Agents',      icon: 'agents' },     // to be defined (15 Oct): the nav item and an empty page for now
   { id: 'repository', label: 'Repository', icon: 'vault' },   // every signed document (repository.js); it took the Vault's place (12 Nov)
-  { id: 'review-tables', label: 'Review Tables', icon: 'review-tables' },   // ask the same questions of many documents (review-tables.js, 2 Dec design)
-  { id: 'word',      label: 'Word add-in', icon: 'templates' },   // TEMPORARY: the Clavia add-in beside a Word-like page (word-mock.js)
+  { id: 'review-tables', label: 'Review Tables', icon: 'review-tables' },   // ask the same questions of many documents (review-tables.js, 4 Dec design)
+  { id: 'obligations', label: 'Obligations', icon: 'dolist' },   // obligations.js (26 Nov, from clavia-ten.vercel.app on 5 Dec): what signed contracts commit us and them to
+  { id: 'word',      label: 'Word add-in', icon: 'templates' },
+  { id: 'sales',     label: 'Sales view',  icon: 'projects' },   // TEMPORARY: Clavia through a sales rep's eyes, in Salesforce (sales.js)   // TEMPORARY: the Clavia add-in beside a Word-like page (word-mock.js)
   ...(SHOW_SKILLS ? [{ id: 'skills',    label: 'Skills',      icon: 'skills' }] : []),      // how we do a piece of work, written down once (skills.js); off for now
   { id: 'requests',  label: 'Contracts',   icon: 'requests' },   // the module once called Requests; ids and routes keep the old name
   /* hidden for now (16 Oct); the view and #horizon still work */
@@ -1185,7 +1196,7 @@ function go(id) {
 }
 
 function mountNav() {
-  document.getElementById('navPrimary').replaceChildren(...NAV.map(navItem));
+  document.getElementById('navPrimary').replaceChildren(...NAV.filter(n => !SALES_APP || n.id === 'home' || n.id === 'intake').map(navItem));
   document.getElementById('navHistory').replaceChildren(...HISTORY.map(navItem));
 
   const you = document.getElementById('railUser');
@@ -1771,7 +1782,8 @@ function setTheme(id) {
   try { localStorage.setItem('clavia-theme', id); } catch (_) {}
 }
 try {
-  if (localStorage.getItem('clavia-theme') === 'navy') {
+  /* the design the team shares is the navy one; green is the other choice, picked from the account menu */
+  if (localStorage.getItem('clavia-theme') !== 'green') {
     document.documentElement.classList.add('th-navy');
   }
 } catch (_) {}
@@ -1980,6 +1992,7 @@ function setArtifactHash(a) {
 }
 function clearArtifactHash() {
   if (!/^#artifact\//.test(location.hash)) return;
+  const was = ARTIFACTS[decodeURIComponent(location.hash.slice('#artifact/'.length))];
   hashArtifact = null;
   /* a skill opened from Settings goes back to the list it came from */
   location.hash = was?.kind === 'skill' && was.done ? 'settings/skills' : (state.view || 'artifacts');
@@ -1987,7 +2000,6 @@ function clearArtifactHash() {
 function openByHash(hash) {
   /* the in-house editor, on its own */
   if (hash === 'editor' && typeof edOpen === 'function') { if (!ED) edOpen(); return true; }
-  const was = ARTIFACTS[decodeURIComponent(location.hash.slice('#artifact/'.length))];
   /* a connector's own page: the link an admin is sent */
   if (/^connect\/(snowflake|bigquery)$/.test(hash)) {
     if (!state.view || state.view === 'thread') go('home');
@@ -2201,7 +2213,7 @@ let openMenu = null;
 function closeMenu() {
   /* a cascading panel is a second element, so closing the menu has to
      take it with it */
-  document.querySelectorAll('.menu-sub').forEach(n => n.remove());
+  document.querySelectorAll('.menu-sub, .ver-pop, .ver-menu, .xp-menu').forEach(n => n.remove());   // one popover at a time: versions, export and the rest never sit over each other
   openMenu?.remove(); openMenu = null;
 }
 document.addEventListener('click', closeMenu);
@@ -2325,7 +2337,7 @@ function menu(anchor, items) {
     items.filter(Boolean).map(it => it.rule
       ? h('div', { class: 'menu-rule' })
       : h('button', {
-          class: 'menu-item' + (it.danger ? ' danger' : ''),
+          class: 'menu-item' + (it.danger ? ' danger' : '') + (it.off ? ' is-off' : ''),
           type: 'button', role: 'menuitem',
           onclick: () => { closeMenu(); it.run?.(); },
           html: it.html
@@ -4249,14 +4261,14 @@ function taggedPerson(text) {
 let peerRunning = false;
 
 function answer(prompt, pills) {
+  /* a skill being made in the chat: its questions, or the ask to make one (skill-new.js) */
+  if (typeof sknTurn === 'function' && sknTurn(prompt, pills)) return;
   /* a new template being described or extracted answers its own questions first (template-new.js) */
   if (thread?.id?.startsWith('tpn-') && typeof tpnTurn === 'function' && tpnTurn(prompt)) return;
   /* a document and a playbook together is a redline, whatever else the
      sentence says — see redline.js */
   /* the oldest ask in the job: what do I say to them */
   if (typeof ngIsAsk === 'function') {
-  /* a skill being made in the chat: its questions, or the ask to make one (skill-new.js) */
-  if (typeof sknTurn === 'function' && sknTurn(prompt, pills)) return;
     const g = ngIsAsk(prompt, pills || []);
     if (g) return ngTurn(g);
   }
@@ -4288,14 +4300,14 @@ function answer(prompt, pills) {
   if (typeof skillAnswer === 'function' && skillAnswer(prompt)) return;
   /* a conversation working on a playbook is asked about that playbook */
   const onPb = ARTIFACTS[lastArtifactIn()];
+  /* and a skill drafted in the chat is changed and saved from the chat (skills.js) */
+  if (onPb?.kind === 'skill' && typeof skBuildTurn === 'function') return skBuildTurn(onPb, prompt);
   if (onPb?.kind === 'playbook' && typeof playbookTurn === 'function') return playbookTurn(onPb, prompt);
   /* and one working on a template, about that template (template-chat.js) */
   if (onPb?.kind === 'template' && typeof templateTurn === 'function') return templateTurn(onPb, prompt);
   /* a conversation building a request answers as the request */
   const onRq = thread?.id?.startsWith('rq-ses-') ? ARTIFACTS[thread.id.slice(7)] : null;
   if ((onRq || onPb)?.kind === 'request' && typeof requestTurn === 'function') return requestTurn(onRq || onPb, prompt);
-  /* and a skill drafted in the chat is changed and saved from the chat (skills.js) */
-  if (onPb?.kind === 'skill' && typeof skBuildTurn === 'function') return skBuildTurn(onPb, prompt);
   const who = taggedPerson(prompt);
   if (!who) return botTurn(prompt);
   if (peerRunning) return;
@@ -13134,7 +13146,7 @@ function meetingsView({ empty = false } = {}) {
   return root;
 }
 
-register('artifacts', libraryView);
+register('artifacts', () => artifactsListView());
 register('dolist', doListView);
 /* ── the model router ─────────────────────────────────────────
    Three things in one panel, in the order they get used: Auto, which is
@@ -13566,6 +13578,7 @@ register('playbooks', playbooksView);
 register('vault', () => { MX.vault.open = null; setTimeout(() => go('repository'), 0); return h('div', {}); });
 register('repository', repositoryView);
 register('review-tables', reviewTablesView);
+register('obligations', obligationsView);   // obligations.js (26 Nov)
 register('templates', templatesView);
 /* Skills has no place in the rail while SHOW_SKILLS is off. Its list is Settings > Skills; a skill itself still opens here,
    and the way back from one lands on that list */
@@ -13702,6 +13715,10 @@ async function boot() {
     const res = await fetch('sprite.html');
     document.body.insertAdjacentHTML('afterbegin', await res.text());
   }
+  /* The build inlines every script into one page, and this one runs first: wait until the rest
+     (sales.js and the other views, which register themselves) have run, or a link straight to
+     one of them lands on home. Dev gets the same wait for free from the sprite fetch above. */
+  if (document.readyState === 'loading') await new Promise(r => addEventListener('DOMContentLoaded', r, { once: true }));
   /* An email is not a screen in the product, so it does not get the
      product's shell — its own address, and nothing else on the page. */
   const asView = document.body.dataset.view
@@ -13733,6 +13750,7 @@ async function boot() {
 
 /* `wall` and `asView` are boot()'s: passed in, since bootApp runs after it returns. */
 function bootApp(wall, asView) {
+  if (ENTRY && !location.hash.slice(1)) history.replaceState(null, '', location.pathname + location.search + '#' + ENTRY);
   mountNav();
   mountFolds();
   const boot = location.hash.slice(1);
@@ -13743,6 +13761,9 @@ function bootApp(wall, asView) {
   if (document.body.dataset.connect === 'bigquery') setTimeout(bigqueryDialog, 80);
   if (wall) accessWall('app-pipeline');
   if (asView === '404' || new URLSearchParams(location.search).has('missing')) notFound();
+  /* ?flow=<name>: run that journey from the Flows menu (flows.js) */
+  const flow = new URLSearchParams(location.search).get('flow');
+  if (flow && typeof flowRun === 'function') setTimeout(() => flowRun(flow), 120);
 }
 
 boot();

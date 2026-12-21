@@ -47,9 +47,10 @@ hr { border: 0; height: .5px; background: var(--line); }
 
 /* ── focus, once, for everything ── */
 :focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--shade-d) 30%, transparent);
+  outline: 2px solid #0176D3;
   outline-offset: 1px;
 }
+.pb-find:focus-within, .pb-find input:focus-visible { outline: 2px solid #0176D3; outline-offset: 1px; border-radius: 8px; }
 
 /* ── the caret is the brand's, the only green in a field ── */
 [contenteditable], input, textarea { caret-color: var(--brand-caret); }

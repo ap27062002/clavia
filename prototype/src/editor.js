@@ -203,10 +203,10 @@ function edBlocksOf(page) {
   return out;
 }
 /* a document in an editor of its own, for a page that keeps its versions as blocks */
-function edMount({ title, blocks, mode, ask, onChange, panes, agreement, comments }) {
+function edMount({ title, blocks, mode, ask, onChange, panes, agreement, comments, locked }) {
   const el = document.createElement('div');
   el.className = 'rqp-ed ed-host';
-  const api = edOpen({ ...edFromBlocks(blocks, { title, meta: true }), host: true, mode, ask, onChange, agreement, comments });
+  const api = edOpen({ ...edFromBlocks(blocks, { title, meta: true }), host: true, mode, ask, onChange, agreement, comments, locked });
   const main = document.createElement('div'); main.className = 'ed-main';
   main.append(api.scroll, api.rail);
   /* each add-in is a pane of its own, opened from its own icon on the rail */
@@ -1897,6 +1897,28 @@ function edOpen(opts) {
     if (j === lastSaved) return;
     lastSaved = j; clearTimeout(saveT); saveT = setTimeout(() => doc.onChange(JSON.parse(j)), 700);
   };
+  /* a draft made from a template: every clause is locked, and the one thing to do by hand is fill the placeholders.
+     Each placeholder is its own small editable place; the same field wherever else it appears takes the same words. */
+  if (doc.locked) {
+    page.contentEditable = 'false'; page.spellcheck = false; page.classList.add('ed-locked');
+    const arm = () => page.querySelectorAll('.fl-f').forEach(f => { f.contentEditable = 'plaintext-only'; f.spellcheck = false; if (f.classList.contains('fv-gap') && !f.dataset.label) f.dataset.label = f.textContent; });
+    arm();
+    page.addEventListener('focusin', e => { const f = e.target.closest?.('.fl-f.fv-gap'); if (f) { const r = document.createRange(); r.selectNodeContents(f); const x = getSelection(); x.removeAllRanges(); x.addRange(r); } });
+    page.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest?.('.fl-f')) { e.preventDefault(); e.target.blur(); } });
+    page.addEventListener('input', e => {
+      const f = e.target.closest?.('.fl-f'); if (!f) return;
+      const k = f.dataset.cl, v = f.textContent;
+      page.querySelectorAll('.fl-f').forEach(o => { if (o !== f && o.dataset.cl === k) { o.textContent = v; o.classList.toggle('fv-gap', !v); o.classList.toggle('fv-you', !!v); } });
+      f.classList.remove('fv-gap'); f.classList.add('fv-you'); f.title = 'You said so';
+      changed();
+    });
+    page.addEventListener('focusout', e => {
+      const f = e.target.closest?.('.fl-f'); if (!f || f.textContent.trim()) return;
+      const k = f.dataset.cl, label = f.dataset.label || '[Field]';
+      page.querySelectorAll('.fl-f').forEach(o => { if (o.dataset.cl === k) { o.textContent = o.dataset.label || label; o.classList.add('fv-gap'); o.classList.remove('fv-you'); } });
+      changed();
+    });
+  }
   /* in the margins, as in Word: a bar beside every paragraph with a tracked change,
      a speech bubble beside every paragraph that carries a comment */
   const layoutGutter = () => {

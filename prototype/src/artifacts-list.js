@@ -121,9 +121,49 @@ function artShare(x) {
   document.body.append(dim);
 }
 
+/* ── one menu for an artifact, wherever it is listed ──────────
+   The Artifacts page and the card in a chat are two sightings of the
+   same thing, so the actions on them are the same five: the link,
+   who can open it, whether it is pinned, a copy of it, and getting
+   rid of it. Written once here, and the chat card asks for it by
+   artifact (artifacts.js). `after` is what repaints whatever drew
+   the menu. */
+function artMenuFor(x, after) {
+  const a = x.a;
+  const done = () => after?.();
+  return [
+    { label: 'Copy link', icon: 'copy', run: () => artCopy(artLink(x)) },
+    { label: 'Share', icon: 'share', run: () => artShare(x) },
+    { label: ART.pinned.has(x.key) ? 'Unpin' : 'Pin', icon: 'pin', run: () => {
+      ART.pinned.has(x.key) ? ART.pinned.delete(x.key) : ART.pinned.add(x.key); done();
+      pbToast(ART.pinned.has(x.key) ? `Pinned \u201c${x.name}\u201d` : `Unpinned \u201c${x.name}\u201d`); } },
+    a.versions && !['skill', 'playbook', 'template'].includes(a.kind)
+      ? { label: 'Clone', icon: 'files', run: () => {
+          const c = typeof cloneArtifact === 'function' && cloneArtifact(a);
+          if (c) { openArtifact(c); pbToast(`Cloned as \u201c${c.name}\u201d`); } } }
+      : null,
+    { rule: true },
+    { label: 'Delete', icon: 'trash', danger: true, run: () => {
+      ART.gone.add(x.key); a.deleted = true; done();
+      pbToast(`Deleted \u201c${x.name}\u201d`, { label: 'Undo', run: () => {
+        ART.gone.delete(x.key); a.deleted = false; done(); } }); } },
+  ].filter(Boolean);
+}
+
+/* the list row for an artifact, or one made up for something the chat
+   has only just produced */
+function artItemOf(a) {
+  if (typeof a === 'string') a = ARTIFACTS[a];
+  if (!a) return null;
+  const found = artItems().find(x => x.id === a.id);
+  return found || { key: a.id + '#chat', id: a.id, a, owner: 'me',
+    by: USER.name, name: a.name || a.d?.name || 'Untitled' };
+}
+
 function artifactsListView() {
   let t;
-  const menuFor = (x, row) => {
+  const menuFor = (x, row) => artMenuFor(x, () => t.paint());
+  const menuWas = (x, row) => {
     const ses = artSession(x), cfg = typeof EXPORT === 'object' && EXPORT[x.a.kind];
     return [
       { label: 'Copy link', icon: 'copy', run: () => artCopy(artLink(x)) },

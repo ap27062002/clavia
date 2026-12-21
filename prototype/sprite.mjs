@@ -23,7 +23,7 @@ const LINE = {
   projects:  { file: 'icon-projects.svg',  shift: '0 0.75' },
   routines:  { file: 'icon-routines.svg' },
   meetings:  { file: 'icon-meetings.svg',  shift: '0.75 0' },
-  artifacts: { file: 'icon-artifacts.svg', shift: '0.75 0' },
+  artifacts: { file: 'icon-artifacts.svg' },
   playbooks: { file: 'icon-playbooks.svg' },
   vault:     { file: 'icon-vault.svg' },
   templates: { file: 'icon-templates.svg' },

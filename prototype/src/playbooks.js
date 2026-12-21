@@ -227,16 +227,20 @@ function pbWhen(iso) {
 const PB_COLS = [
   { key: 'name',    label: 'Name' },
   { key: 'status',  label: 'Status' },
+  { key: 'type',    label: 'Type' },
   { key: 'clauses', label: 'Clauses', num: true },
   { key: 'version', label: 'Version', num: true },
   { key: 'owner',   label: 'Owner' },
   { key: 'updated', label: 'Last updated' },
 ];
+/* what a playbook is for, read from what it is called */
+const pbType = (pb) => pb.type || (/dpa|data|privacy|gdpr/i.test(pb.name) ? 'Privacy' : /nda|confidential/i.test(pb.name) ? 'Confidentiality' : /sow|services/i.test(pb.name) ? 'Services' : /supplier|vendor|procure/i.test(pb.name) ? 'Procurement' : 'Commercial');
 const PB_ORDER = { live: 0, draft: 1, archived: 2 };
 const pbSortVal = (pb, key) => key === 'updated' ? pb.updated
   : key === 'status' ? PB_ORDER[pb.status]
   : key === 'clauses' ? pb.clauses.length
   : key === 'version' ? pb.version
+  : key === 'type' ? pbType(pb).toLowerCase()
   : (pb[key] || '').toLowerCase();
 
 function playbookIndex() {
@@ -318,6 +322,7 @@ function playbookIndex() {
     const { key, dir } = PB.sort;
     const list = pbList()
       .filter(pb => PB.status === 'all' || pb.status === PB.status)
+      .filter(pb => !PB.owner || pb.owner === PB.owner)
       .filter(pb => !q || (pb.name + ' ' + pb.owner + ' ' + (pb.description || '')).toLowerCase().includes(q))
       .sort((a, b) => {
         const x = pbSortVal(a, key), y = pbSortVal(b, key);
@@ -335,11 +340,26 @@ function playbookIndex() {
     empty.textContent = q ? 'No playbook matches that search.'
       : PB.status === 'all' ? 'No playbooks yet.' : `No ${PB_STATUS[PB.status].label.toLowerCase()} playbooks.`;
     empty.hidden = list.length > 0;
-    paintHead(); paintTabs();
+    paintHead(); paintTabs(); paintDrops();
     PB.flash = null;
     setTimeout(() => { const t = rows.closest('.pb-table'); if (t) pbFitWatch(t); }, 0);
   };
   PB.repaintList = paint;
+
+  /* dropdowns in place of tabs, as Templates has them: Status, then Owner */
+  const CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>';
+  const drops = h('div', { class: 'mx-drops' });
+  function paintDrops() {
+    const owners = [...new Set(pbList().map(pb => pb.owner).filter(Boolean))];
+    const stBtn = h('button', { class: 'mx-dd is-view', type: 'button', 'aria-haspopup': 'menu',
+      onclick: (e) => { e.stopPropagation(); menu(e.currentTarget, ['all', 'live', 'draft', 'archived'].map(k => ({ label: k === 'all' ? 'All status' : PB_STATUS[k].label, tick: PB.status === k, run: () => { PB.status = k; paint(); } }))); } },
+      PB.status === 'all' ? 'All status' : PB_STATUS[PB.status].label, h('span', { class: 'mx-dd-c', html: CHEV }));
+    const owBtn = h('button', { class: 'mx-dd' + (PB.owner ? ' is-on' : ''), type: 'button', 'aria-haspopup': 'menu',
+      onclick: (e) => { e.stopPropagation(); menu(e.currentTarget, [{ label: 'All owners', tick: !PB.owner, run: () => { PB.owner = null; paint(); } }, { rule: true },
+        ...owners.map(o => ({ label: o === USER.name ? `${o} (You)` : o, tick: PB.owner === o, run: () => { PB.owner = o; paint(); } }))]); } },
+      PB.owner ? 'Owner: ' + PB.owner : 'Owner', h('span', { class: 'mx-dd-c', html: CHEV }));
+    drops.replaceChildren(stBtn, owBtn);
+  }
 
   /* search is a glass until it is wanted, as it is inside a playbook */
   const qIn = h('input', { type: 'search', placeholder: 'Search playbooks', 'aria-label': 'Search playbooks',
@@ -361,11 +381,11 @@ function playbookIndex() {
       h('button', { class: 'btn btn--primary pb-new', type: 'button', 'aria-haspopup': 'menu',
         'aria-expanded': 'false',
         onclick: (e) => { e.stopPropagation(); newPlaybookMenu(e.currentTarget, { keyboard: e.detail === 0 }); } },
-        icon('plus', 'ico ico-14'), 'New Playbook')),
+        icon('plus', 'ico ico-14'), 'New playbook')),
     /* one object: the filter is the table's own top edge, the column
        names a band under it, and the rows inside the same border */
     h('div', { class: 'pb-card' },
-      h('div', { class: 'pb-bar-list' }, tabs, search, seg),
+      h('div', { class: 'pb-bar-list has-drops' }, drops, search, seg),
       h('div', { class: 'pb-table', role: 'table', 'aria-label': 'Playbooks' }, head, rows, empty),
       cards));
 }
@@ -410,6 +430,7 @@ function pbRow(pb) {
       h('span', { class: 'pb-doc-ic', 'aria-hidden': 'true' }),
       h('span', { class: 'pb-row-name' }, pb.name || 'Untitled playbook')),
     h('span', { class: 'pb-td', role: 'cell' }, pbStatus(pb.status)),
+    h('span', { class: 'pb-td', role: 'cell' }, pbType(pb)),
     h('span', { class: 'pb-td pb-td-num', role: 'cell' }, String(pb.clauses.length)),
     h('span', { class: 'pb-td pb-td-num', role: 'cell' }, 'v' + pb.version),
     h('span', { class: 'pb-td pb-td-owner', role: 'cell' },
@@ -664,12 +685,21 @@ function pbFit(table) {
   table.classList.remove('is-measuring');
   const cs = getComputedStyle(head);
   const avail = head.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  let lead = 0; w.forEach((x, i) => { if (i < n - 1 && x > w[lead]) lead = i; });
-  const MIN = 24, sum = w.reduce((a, b) => a + b, 0);
+  const ths = [...head.children].filter(vis);
+  let lead = ths.findIndex(c => c.hasAttribute('data-fit-lead'));
+  if (lead < 0) { lead = 0; w.forEach((x, i) => { if (i < n - 1 && x > w[lead]) lead = i; }); }
+  const MIN = parseFloat(getComputedStyle(table).getPropertyValue('--pb-gap-min')) || 24, sum = w.reduce((a, b) => a + b, 0);
   let gap = (avail - sum) / (n - 1);
-  if (gap < MIN) { gap = MIN; w[lead] = Math.max(160, w[lead] - (sum + MIN * (n - 1) - avail)); }
+  if (gap < MIN) { gap = MIN;
+    let over = sum + MIN * (n - 1) - avail;
+    /* columns that may give way go first, down to their floor (1 Dec: "Obligation column should be bigger"); then the lead */
+    ths.forEach((c, i) => { const f = +c.dataset.fitMin; if (i === lead || !f || over <= 0) return; const cut = Math.min(over, Math.max(0, w[i] - f)); w[i] -= cut; over -= cut; });
+    const leadMin = +ths[lead]?.dataset.fitMin || 160;
+    if (over > 0) w[lead] = Math.max(leadMin, w[lead] - over); }
   table.style.setProperty('--pb-fit', w.map((x, i) => i === lead ? `minmax(0, ${x}px)` : `${x}px`).join(' '));
   table.style.setProperty('--pb-gap', gap.toFixed(1) + 'px');
+  /* the fitted row's full width, for a list that scrolls sideways when the columns cannot fit (1 Dec) */
+  table.style.setProperty('--pb-fitw', Math.ceil(w.reduce((a, b) => a + b, 0) + gap * (n - 1) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) + 'px');
   table.classList.add('is-fit');
   /* on a list page the title, the filters and the column names stick; each sits under the one above */
   const page = table.closest('.view > .pb'), lh = page?.querySelector(':scope > .lib-head'), card = table.closest('.pb-card');
@@ -789,7 +819,10 @@ const PB_MORE_SOURCES = {
   docusign: { name: 'DocuSign', where: 'Completed envelopes', files: [
     'Northwind Ltd – Master Services Agreement (completed).pdf', 'Harbor Retail – Order Form (completed).pdf',
     'Trellis Health – Mutual NDA (completed).pdf', 'Brightwell – Reseller Agreement (completed).pdf',
-    'Sentinel Health – Data Processing Addendum (completed).pdf'] },
+    'Sentinel Health – Data Processing Addendum (completed).pdf',
+    /* for the Templates grouping card (10 Dec): another MSA, one on their paper, one not signed by all, one pack of two */
+    'Brightwell – Master Services Agreement (completed).pdf', 'Kestrel Freight – Master Services Agreement (their paper).pdf',
+    'Acme Corp – Master Services Agreement (unsigned).pdf', 'Harbor Retail – MSA and Order Form pack (completed).pdf'] },
 };
 
 function sourcePicker(id, onPick) {

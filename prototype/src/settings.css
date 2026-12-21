@@ -515,6 +515,37 @@
 .sx-dpd .dp-menu-rule { height: .5px; background: var(--line); margin: 4px 6px; }
 
 
+/* Intake settings design pages (intake-settings.js): the frame fills the main area */
+.sx-main.is-framed { padding: 0; overflow: hidden; display: flex; }
+.is-host { flex: 1; min-height: 0; display: flex; }
+.is-frame { flex: 1; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.is-missing { padding: 32px 28px; }
+
+
+/* ── the settings menu lives in the dark rail ─────────────────────
+   While Settings is open the app's rail steps aside and this takes its place, the same width and the same
+   colours: a way back, a search, then the groups. The page beside it has the whole width. */
+.app:has(.sx) > .rail { display: none; }
+.sx { grid-template-columns: var(--rail-w, 250px) minmax(0, 1fr); }
+.sx-side { display: flex; flex-direction: column; gap: 0; background: var(--rail-bg); color: var(--rail-text); padding: 14px 10px 0; box-shadow: none; }
+.sx-side-back { appearance: none; display: flex; align-items: center; gap: 8px; height: 32px; margin: 0 0 12px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--rail-text-soft); font: 400 13px var(--font); cursor: pointer; text-align: left; }
+.sx-side-back:hover { background: var(--rail-hover); color: var(--rail-text); }
+.sx-side-find { appearance: none; width: 100%; height: 32px; margin: 0 0 16px; padding: 0 10px; border: 0; border-radius: 8px; background: rgba(228, 228, 228, .07); box-shadow: inset 0 0 0 .5px var(--rail-line); color: var(--rail-text); font: 400 13px var(--font); outline: none; }
+.sx-side-find::placeholder { color: var(--rail-text-faint); }
+.sx-side-find:focus { box-shadow: inset 0 0 0 .5px rgba(228, 228, 228, .35); }
+.sx-side-l { padding: 0 10px 6px; font-size: 12px; color: var(--rail-text-faint); }
+.sx-side-g + .sx-side-g { margin-top: 16px; }
+.sx-side-i { height: 32px; color: var(--rail-text); font-weight: 400; }
+.sx-side-i:hover { background: var(--rail-hover); color: var(--rail-text); }
+.sx-side-i.is-on { background: var(--rail-active); color: #fff; }
+.sx-side-n, .sx-side-i.is-on .sx-side-n { color: var(--rail-text-faint); }
+.sx-side-i[hidden], .sx-side-g[hidden] { display: none; }
+.sx-side-user { position: sticky; bottom: 0; margin: auto -10px 0; padding: 12px 20px; display: flex; align-items: center; gap: 10px; background: var(--rail-bg); box-shadow: inset 0 .5px 0 var(--rail-line); font-size: 13px; color: var(--rail-text); }
+.sx-side-user .pb-av { width: 24px; height: 24px; }
+.sx-side > * { flex: none; }
+.sx-side > .sx-side-user { margin-top: auto; }
+
+/* Skills is the Playbooks table: the whole width, from the left, the same padding and title */
 .sx-page--skills { max-width: none; margin-inline: 0; }
 .sx-main:has(.sx-page--skills) { padding: 34px 40px 72px; }
 .sx-page--skills .sx-title { font-size: 28px; }

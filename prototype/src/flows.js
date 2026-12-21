@@ -407,6 +407,18 @@ const FLOWS = [
     })) },
 ].filter(g => g.items.length);
 
+/* ── a journey by address ────────────────────────────────────────
+   ?flow=<the line's name> runs that line once the app is up, exactly
+   as picking it from the menu does, so a link can land on a journey
+   (the app's /dev/chat-flows page links each one here, to watch the
+   prototype beside the real agent). An unknown name does nothing. */
+function flowRun(name) {
+  const it = FLOWS.flatMap(g => g.items).find(x => x.n === name);
+  if (!it) return false;
+  (it.run || it.go)();
+  return true;
+}
+
 /* ── parked ──────────────────────────────────────────────────────
    Addresses into the rest of the app: the chat, the seeded reviews,
    the shelves, the work, the agents. They are reachable from the

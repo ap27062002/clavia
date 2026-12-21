@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<defs><linearGradient id="obj-playbook-cover" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c8a9e"/><stop offset="1" stop-color="#5d6b80"/></linearGradient><linearGradient id="obj-playbook-pages" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e7ea"/></linearGradient><linearGradient id="obj-playbook-ribbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3c58a"/><stop offset="1" stop-color="#b98f4a"/></linearGradient></defs>
+<g>
+<path d="M5 3.5A1.5 1.5 0 0 1 6.5 2H19v18H6.5A1.5 1.5 0 0 0 5 21.5z" fill="url(#obj-playbook-cover)" stroke="rgba(24,24,24,.3)" stroke-width=".7"/>
+<path d="M5 21.5A1.5 1.5 0 0 1 6.5 20H19v2.5H6.5A1.5 1.5 0 0 1 5 21.5z" fill="url(#obj-playbook-pages)" stroke="rgba(24,24,24,.3)" stroke-width=".7"/>
+<path d="M7.2 2.3V19.8" stroke="#000" stroke-opacity=".14" stroke-width=".8"/>
+<rect x="9.5" y="5.5" width="7" height="4.2" rx=".7" fill="#fff"/>
+<path d="M10.8 7h4.4M10.8 8.3h3" stroke="#aeb6c2" stroke-width=".6" stroke-linecap="round"/>
+<path d="M15.2 20v3.6l1-.8 1 .8V20z" fill="url(#obj-playbook-ribbon)"/>
+<path d="M7.6 2.6h10.8" stroke="#fff" stroke-opacity=".45" stroke-width=".6" stroke-linecap="round"/>
+</g>
+</svg>

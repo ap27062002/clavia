@@ -848,13 +848,13 @@ function peShare(card, share) {
 
 function openPromptEditor(p, onSave, opts) {
   const mk = !!(opts && opts.create);
-  const clause = !!(opts && opts.noun === 'clause');
+  const noun = (opts && opts.noun) || 'prompt', clause = noun === 'clause';
   const types = (opts && opts.types) || null;
-  const heading = clause ? 'Save clause' : (mk ? 'New prompt' : 'Edit prompt');
+  const heading = (opts && opts.heading) || (clause ? 'Save clause' : (mk ? 'New prompt' : 'Edit prompt'));
   const dim = document.createElement('div');
   dim.className = 'pk-dim';
   dim.innerHTML = `
-    <div class="pk-card pe-card" role="dialog" aria-modal="true" data-noun="${clause ? 'clause' : 'prompt'}"
+    <div class="pk-card pe-card" role="dialog" aria-modal="true" data-noun="${noun}"
          aria-label="${heading}">
       <header class="pe-head">
         <button type="button" class="pe-back" aria-label="Back" hidden>
@@ -873,11 +873,11 @@ function openPromptEditor(p, onSave, opts) {
           + '<input type="text" class="pe-type" role="combobox" aria-expanded="false" aria-label="Agreement type" autocomplete="off" spellcheck="false" placeholder="Search or add an agreement type"></div></div>' : ''}
         <input type="text" class="pe-n" spellcheck="false" autocomplete="off"
                aria-label="Name"
-               placeholder="${clause ? 'Name the clause' : 'Name it, or leave it to the first line'}"
+               placeholder="${(opts && opts.namePh) || (clause ? 'Name the clause' : 'Name it, or leave it to the first line')}"
                value="${(p.n || '').replace(/"/g, '&quot;')}">
         <div class="pe-box">
           <textarea class="pe-t" spellcheck="false"
-                    placeholder="${clause ? 'The clause wording' : mk ? 'Write it, paste one in, or ask below.' : ''}">${p.t || ''}</textarea>
+                    placeholder="${(opts && opts.textPh) || (clause ? 'The clause wording' : mk ? 'Write it, paste one in, or ask below.' : '')}">${p.t || ''}</textarea>
           <div class="pe-ai"></div>
         </div>
         ${!mk && !p.mine ? '<p class="pe-note">This one ships with Clavia. Saving keeps your version '
@@ -889,12 +889,30 @@ function openPromptEditor(p, onSave, opts) {
         <span class="pe-foot-note"></span>
         <span class="pk-acts">
           <button type="button" class="pk-cancel">Cancel</button>
-          <button type="button" class="pk-add">${clause ? 'Save' : mk ? 'Create' : 'Save'}</button>
+          <button type="button" class="pk-add">${(opts && opts.go) || (clause ? 'Save' : mk ? 'Create' : 'Save')}</button>
           <button type="button" class="pk-add pe-done" hidden>Done</button>
         </span>
       </footer>
     </div>`;
   document.body.append(dim);
+  /* a window that is only for sharing: no name, no words */
+  if (opts && opts.shareOnly) {
+    dim.querySelector('.pe-n').style.display = 'none'; dim.querySelector('.pe-box').style.display = 'none';
+    /* what is published has an address, and a line for who can see it. The close mark is the way out: there is no Cancel */
+    const line = dim.querySelector('.pe-share'), lab = (t) => { const e = document.createElement('div'); e.className = 'pe-lab'; e.textContent = t; return e; };
+    if (opts.url) {
+      const slug = opts.url.replace(/^.*\//, ''), root = opts.url.slice(0, opts.url.length - slug.length);
+      const row = document.createElement('div'); row.className = 'pe-url';
+      row.innerHTML = '<span class="pe-url-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500l8 4.500v8l-8 4.500-8-4.500V8z"/><path d="M4.500 8 12 12.500 19.500 8M12 12.500v8"/></svg></span>'
+        + '<span class="pe-url-t"></span><button type="button" class="pe-copy" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="10.500" height="10.500" rx="2"/><path d="M15 9V6.500A1.500 1.500 0 0 0 13.500 5h-7A1.500 1.500 0 0 0 5 6.500v7A1.500 1.500 0 0 0 6.500 15H9"/></svg></button>';
+      const t = row.querySelector('.pe-url-t'); t.append(root); const b = document.createElement('b'); b.textContent = slug; t.append(b);
+      row.querySelector('.pe-copy').addEventListener('click', () => { navigator.clipboard?.writeText('https://clavia.app' + opts.url).then(() => toast('Link copied.'), () => toast('Could not reach the clipboard.')); });
+      line.before(lab(opts.urlLabel || 'URL'), row);
+    }
+    /* who can see it sits in the footer, left of the button, as it does when a prompt is saved */
+    dim.querySelector('.pk-foot').prepend(line);
+    if (opts.noCancel) dim.querySelector('.pk-cancel').style.display = 'none';
+  }
 
   /* who else gets it — one quiet line until it is pressed */
   const share = {

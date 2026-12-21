@@ -1,5 +1,5 @@
 /* Review Tables (rail item after Repository): ask the same questions of many documents and read
-   the answers as a table. The screens are the Review tables design of 2 Dec 2026, kept whole in
+   the answers as a table. The screens are the Review tables design of 4 Dec 2026, kept whole in
    ../review-tables/review-tables.html and built into review-tables-frame.js (window.RT_HTML) by
    its build.py. The page runs in a frame of its own, with its own rail and Features helper hidden,
    so its code and styles never meet the app's. It opens on its list (#reviews inside the frame).

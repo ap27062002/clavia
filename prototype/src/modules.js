@@ -61,7 +61,7 @@ const mxPlural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
    other three. go() asks mxHash for the address of what is showing. */
 function mxHash(view) { const o = MX[view]?.open; return o ? `${view}/${encodeURIComponent(o).replace(/%2F/g, '/')}` : null; }
 function mxRoute(hash) {
-  const m = /^(vault|templates|requests|projects|intake|settings|horizon|skills|agents)(?:\/(.+))?$/.exec(hash);
+  const m = /^(vault|templates|obligations|requests|projects|intake|settings|horizon|skills|agents)(?:\/(.+))?$/.exec(hash);
   if (!m) return false;
   const v = m[1], want = m[2] ? decodeURIComponent(m[2]) : null;
   if (state.view === v && MX[v].open === want) return !!want;
@@ -243,6 +243,8 @@ function mxTable(cfg) {
     ...cfg.cols.map(c => {
       const on = st.sort.key === c.key;
       return h('button', { class: 'pb-th' + (on ? ' is-on' : '') + (c.num ? ' pb-th-num' : ''), type: 'button', role: 'columnheader',
+        /* fit hints (1 Dec): the column that leads, and how far a column may give way before it */
+        'data-fit-lead': c.fitLead ? '' : null, 'data-fit-min': c.fitMin || null,
         'aria-sort': on ? (st.sort.dir < 0 ? 'descending' : 'ascending') : 'none',
         onclick: () => { st.sort = on ? { key: c.key, dir: -st.sort.dir } : { key: c.key, dir: c.desc || c.num ? -1 : 1 }; paint(); } },
         c.label, h('span', { class: 'pb-th-ar', 'data-dir': on ? st.sort.dir : 0, html: PB_SVG.chev }));
@@ -405,7 +407,7 @@ function mxTable(cfg) {
         const count = (t) => t.k === 'all' ? all.length : all.filter(x => t.in ? t.in(x) : cfg.tabOf(x) === t.k).length;
         const view = h('button', { class: 'mx-dd is-view', type: 'button', 'aria-haspopup': 'menu',
           onclick: (e) => { e.stopPropagation(); mxViewPop({ anchor: e.currentTarget, find: !!cfg.viewFind, counts: cfg.counts !== false, views: tl.map(t => ({ label: t.label, mark: t.mark, n: count(t), on: t.k === st.tab, run: () => { st.tab = t.k; paint(); } })) }); } },
-          cur.label, cfg.viewCount === false ? null : h('span', { class: 'mx-dd-n' }, String(count(cur))), h('span', { class: 'mx-dd-c', html: CHEV }));
+          cur.label, cfg.viewCount === false ? null : h('span', { class: 'mx-dd-n' }, (document.documentElement.classList.contains('is-embed') ? '(' + count(cur) + ')' : String(count(cur)))), h('span', { class: 'mx-dd-c', html: CHEV }));
         /* filters added with + (cfg.more) sit after the fixed ones and look the same; one left empty goes again */
         st.extra = (st.extra || []).filter(k => cfg.more?.includes(k));
         const fields = [...cfg.drops, ...st.extra].map(k => cfg.filters.find(f => f.key === k)).filter(Boolean).map(f => {
@@ -466,7 +468,7 @@ function mxTable(cfg) {
 
   paint();
   return { el: h('div', { class: 'pb-card' + (cfg.filters ? ' has-filters' : '') },
-    h('div', { class: 'pb-bar-list' + (dropsEl ? ' has-drops' : '') + (colBtn || grpBtn ? ' has-cols' : '') }, dropsEl || tabs, fbtn ? h('span', { class: 'mx-fwrap' }, fbtn) : null,
+    h('div', { class: 'pb-bar-list' + (dropsEl ? ' has-drops' : '') + (colBtn || grpBtn ? ' has-cols' : '') }, dropsEl || tabs, fbtn && !cfg.noFunnel ? h('span', { class: 'mx-fwrap' }, fbtn) : null,
       colBtn || grpBtn ? h('span', { class: 'mx-bartools' }, grpBtn, colBtn) : null, search, seg), table, cards, alt), paint };
 }
 
@@ -1290,17 +1292,17 @@ function templateList() {
         if (typeof tplLog === 'function') tplLog(x, { ev: 'detail', what: `changed status to ${PB_STATUS[k].label}` });
         setTimeout(() => t.paint(), 420);
       }) },
+      /* shown by default, after Status (LB-2987) */
+      { key: 'kind', label: 'Type', track: 'minmax(150px, 1.4fr)', cell: (x) => mxTplType(x) },
       { key: 'version', label: 'Version', num: true, track: 'minmax(60px, .8fr)', cell: (x) => 'v' + mxTplVer(x) },
       { key: 'owner', label: 'Owner', track: 'minmax(132px, 1fr)', cell: (x) => mxPerson(x.owner) },
       { key: 'updated', label: 'Last updated', desc: true, cls: 'pb-td-when', track: 'minmax(112px, 1fr)', cell: (x) => pbWhen(x.updated) },
-      { key: 'kind', label: 'Type', off: true, track: 'minmax(150px, 1.4fr)', cell: (x) => mxTplType(x) },
       /* with its flag, as the filter and Details show it (20 Nov); a region such as EMEA has its globe */
       { key: 'jurisdiction', label: 'Jurisdiction', off: true, track: 'minmax(130px, 1.1fr)', cell: (x) => { const v = typeof tplProp === 'function' ? tplProp(x, 'jurisdiction') || '' : '';
         if (!v) return ''; const f = typeof TPL_JURIS !== 'undefined' && TPL_JURIS.find(([n]) => n === v)?.[1];
         return h('span', { class: 'mx-juris' }, h('span', { class: 'tpl-flag', 'aria-hidden': 'true' }, f || '🌐'), h('span', { class: 'mx-juris-t' }, v)); } },
       { key: 'language', label: 'Language', off: true, track: 'minmax(96px, 1fr)', cell: (x) => mxTplLang(x) },
       { key: 'fields', label: 'Fields', num: true, off: true, track: 'minmax(56px, .7fr)', cell: (x) => String(x.fields?.length || 0) },
-      { key: 'used', label: 'Drafts made', num: true, off: true, track: 'minmax(84px, .8fr)', cell: (x) => String(x.used || 0) },
     ],
     /* dropdowns in place of tabs, as Intake has them: Status as the view, then Type, Owner and Language */
     tabs: () => MX_TPL_ST.map(k => ({ k, label: PB_STATUS[k].label,
@@ -1380,7 +1382,7 @@ function templateList() {
     pick.onchange = () => { const files = [...(pick.files || [])]; pick.remove(); if (files.length) done(files); };
     document.body.append(pick); pick.click();
   };
-  return mxListPage('Templates', mxCta('New Template', (btn, keyboard) => pbWaysMenu(btn, 'mx-tpl-new', [
+  return mxListPage('Templates', mxCta('New template', (btn, keyboard) => pbWaysMenu(btn, 'mx-tpl-new', [
     { key: 'ai', name: 'Describe a template', desc: 'AI drafts the template from your description.',
       icon: wayTile('mx-tile--tpl', () => quillEl('static', { cls: 'pb-way-quill' })) },
     { key: 'upload', name: 'Upload templates', desc: 'Upload one or more of your existing templates as Word files.',

@@ -166,9 +166,30 @@
 
 /* ── filmstrip beside the stage; comments live on the shell ── */
 .deck-view[data-kind="deck"] .deck-body {
+  position: relative;
   grid-template-columns: 188px minmax(0, 1fr);
   transition: grid-template-columns 220ms var(--ease);
 }
+/* the handle that brings the slide list back, over the stage's corner */
+.deck-tab-open {
+  position: absolute; top: 12px; left: 12px; z-index: 3;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgba(20,20,19,.06);
+  transition: left 220ms var(--ease), transform 220ms var(--ease), box-shadow .15s var(--ease);
+}
+/* open: it straddles the list's own rail, half on the panel and half on
+   the stage — the edge it moves is the edge it sits on */
+.deck-view[data-kind="deck"] .deck-body[data-strip="open"] .deck-tab-open {
+  left: 188px; transform: translateX(-50%);
+}
+.deck-tab-open:hover { box-shadow: inset 0 0 0 1px var(--line-strong), 0 2px 6px rgba(20,20,19,.1); }
+.deck-tab-open[hidden] { display: none; }
+/* the list's own head: what it is, and the glyph that puts it away */
+.deck-strip-head { position: sticky; top: -16px; z-index: 1;
+  display: flex; align-items: center; min-height: 26px;
+  margin: -4px -2px 0; padding: 4px 0 6px; background: var(--surface); }
+.deck-strip-t { flex: 1; font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--text-faint); }
 .deck-view[data-kind="deck"] .deck-body[data-strip="closed"] { grid-template-columns: 0 minmax(0, 1fr); }
 .deck-strip {
   grid-column: 1;
@@ -2510,3 +2531,14 @@ span.fl-f:hover, span.fl-f.hl { background: #EEF2F8; }
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
 .art-l1 .art-new-t .art-new-c::after { content: none; }
+
+/* the card's own actions, the same five the library row has */
+.artifact-more {
+  flex: none; width: 26px; height: 26px; margin-left: -2px;
+  display: grid; place-items: center; border-radius: 7px;
+  color: var(--text-faint); cursor: pointer;
+  opacity: 0; transition: opacity .12s var(--ease), background .12s var(--ease);
+}
+.artifact:hover .artifact-more, .artifact-more:focus-visible,
+.artifact-more[aria-expanded="true"] { opacity: 1; }
+.artifact-more:hover { background: var(--hover); color: var(--text); }

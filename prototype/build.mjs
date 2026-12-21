@@ -114,6 +114,10 @@ mkdirSync(join(dist, 'word-addin'), { recursive: true });
 writeFileSync(join(dist, 'word-addin', 'manifest.xml'),
   readFileSync(join(root, 'word-addin', 'manifest.xml'), 'utf8').replaceAll('{{ADDIN_URL}}', addinUrl));
 for (const n of [16, 32, 64, 80]) writeFileSync(join(dist, 'word-addin', `icon-${n}.png`), readFileSync(join(root, 'word-addin', `icon-${n}.png`)));
+/* The Salesforce page (#sales2) as a link of its own: opens straight on it, signed in, with no Clavia rail */
+writeFileSync(join(dist, 'sales2.html'),
+  html.replace('<body', '<body data-entry="sales2"')
+      .replace(/<title>[\s\S]*?<\/title>/i, '<title>Clavia in Salesforce</title>'));
 /* and the link that leads nowhere */
 writeFileSync(join(dist, 'not-found.html'), html.replace('<body', '<body data-view="404"'));
 /* a connector's setup page at an address of its own, to send to an admin */

@@ -1,6 +1,6 @@
 """Builds ../src/review-tables-frame.js (window.RT_HTML) from review-tables.html.
 
-review-tables.html is the Review tables design of 2 Dec 2026, kept exactly as it was made (see
+review-tables.html is the Review tables design of 4 Dec 2026, kept exactly as it was made (see
 README.md). Nothing in it is edited by hand. For the app it gets a small head of its own, added
 here: its rail and its Features helper are hidden, it opens on the list (#reviews), and links
 inside it stay inside the frame.

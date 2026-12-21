@@ -1,7 +1,11 @@
 /* ── Settings ─────────────────────────────────────────────────────
    A page of its own with a sidebar, so every setting has one home:
-   Workspace (General, Members), Intake (Channels, Request details,
-   Routing rules) and Connections (Connectors). Addresses:
+   Workspace (General, Members, Fields, Skills), Intake (Channels,
+   Legal capacity, Request Form, Intake properties, Routing rules, Request size,
+   SLA, Approvals), Templates (Template properties), Repository (Repository
+   properties), Obligations (Obligation rules, Obligation properties) and
+   Connections (Connectors). Fields, the Intake pages after Channels, Templates, Repository and
+   Obligations come from the Intake settings design (intake-settings.js). Addresses:
    #settings/connectors · #settings/connectors/slack · #settings/channels
    #settings/details · #settings/rules · #settings/general · #settings/members
 
@@ -14,8 +18,11 @@
 MX.settings = { open: null };
 
 const ST_NAV = [
-  { group: 'Workspace', items: [['general', 'General'], ['members', 'Members'], ['skills', 'Skills']] },
-  { group: 'Intake', items: [['channels', 'Channels'], ['details', 'Request details'], ['rules', 'Routing rules']] },
+  { group: 'Workspace', items: [['general', 'General'], ['members', 'Members'], ['fields', 'Fields'], ['skills', 'Skills']] },
+  { group: 'Intake', items: [['channels', 'Channels'], ['lawyers', 'Legal capacity'], ['forms', 'Request Form'], ['iprops', 'Intake properties'], ['rules', 'Routing rules'], ['complexity', 'Request size'], ['sla', 'SLA'], ['approvals', 'Approvals']] },
+  { group: 'Obligations', items: [['ob-rules', 'Obligation rules'], ['ob-props', 'Obligation properties']] },
+  { group: 'Templates', items: [['tprops', 'Template properties']] },
+  { group: 'Repository', items: [['rprops', 'Repository properties']] },
   { group: 'Horizon', items: [['profile', 'Company profile'], ['delivery', 'Delivery']] },
   { group: 'Connections', items: [['connectors', 'Connectors'], ['plugins', 'Plugins']] },
 ];
@@ -62,18 +69,30 @@ function stState(c) {
 function settingsView() {
   const sec = MX.settings.open || 'connectors';
   const [top, sub] = sec.split('/');
+  /* the settings menu takes the place of the app's rail while you are in Settings, as in the shared design:
+     a way back, a search, then the groups */
+  const find = h('input', { class: 'sx-side-find', type: 'search', placeholder: 'Search settings', 'aria-label': 'Search settings',
+    oninput: (e) => { const q = e.target.value.trim().toLowerCase();
+      side.querySelectorAll('.sx-side-i').forEach(b => { b.hidden = !!q && !b.firstChild.textContent.toLowerCase().includes(q); });
+      side.querySelectorAll('.sx-side-g').forEach(g => { g.hidden = ![...g.querySelectorAll('.sx-side-i')].some(b => !b.hidden); }); } });
   const side = h('aside', { class: 'sx-side' },
-    h('h1', { class: 'sx-side-t' }, 'Settings'),
+    h('button', { class: 'sx-side-back', type: 'button', onclick: () => go('home'),
+      html: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.500 4.500"/></svg><span>Back to app</span>' }),
+    find,
     ...stNav().map(g => h('nav', { class: 'sx-side-g', 'aria-label': g.group },
       h('div', { class: 'sx-side-l' }, g.group),
       ...g.items.map(([k, label]) => { const on = k.includes('/') ? sec === k : top === k;
-        return h('button', { class: 'sx-side-i' + (on ? ' is-on' : ''), type: 'button', 'aria-current': on ? 'page' : null,
+        return h('button', { class: 'sx-side-i' + (on ? ' is-on' : ''), type: 'button', 'aria-current': on ? 'page' : null, 'data-sec': k,
         onclick: () => stGo(k) }, label,
         k === 'connectors' ? h('span', { class: 'sx-side-n' }, String(ST_CONNECTORS.filter(c => stConn(c.id).st === 'on').length)) : null,
         k === 'plugins' ? h('span', { class: 'sx-side-n' }, String(DP_CHANNELS.filter(c => dpCoarse(c.id) === 'live').length)) : null,
         k === 'skills' ? h('span', { class: 'sx-side-n' }, String(skAll().filter(x => x.status === 'live').length)) : null); }))));
+  side.append(h('div', { class: 'sx-side-user' }, typeof mxFace === 'function' ? mxFace(USER.name, 'pb-av') : null, h('span', {}, USER.name)));
   DP.page = top === 'plugins';
-  const body = top === 'apps' ? stAppsPage()
+  /* Fields, the Intake pages and Obligations settings are the Intake settings design (intake-settings.js) */
+  const isPage = typeof IS_PAGES === 'object' && IS_PAGES[top];
+  const body = isPage ? intakeSettingsPage(top)
+    : top === 'apps' ? stAppsPage()
     : top === 'plugins' ? stDeployPage(sub)
     : top === 'connectors' && sub ? stConnectorPage(stOf(sub)) || stConnectorsPage()
     : top === 'connectors' ? stConnectorsPage()
@@ -81,12 +100,13 @@ function settingsView() {
     : top === 'details' ? stDetailsPage()
     : top === 'rules' ? stRulesPage()
     : top === 'members' ? stMembersPage()
-    /* the same list as Playbooks and Templates (skills.js) */
-    : top === 'skills' ? skillList({ settings: true })
+    /* its own page (settings-skills.js): what can be run, and who can run
+       it, both answered in the row and both changed from it */
+    : top === 'skills' ? stSkillsPage()
     : top === 'profile' ? hzProfilePage()
     : top === 'delivery' ? hzDeliveryPage()
     : stGeneralPage();
-  return h('div', { class: 'sx' }, side, h('main', { class: 'sx-main' }, body));
+  return h('div', { class: 'sx' }, side, h('main', { class: 'sx-main' + (isPage ? ' is-framed' : '') }, body));
 }
 
 const stHead = (title, line, ...acts) => h('header', { class: 'sx-head' },

@@ -319,6 +319,7 @@ body.wa .wsi { min-height: 100vh; }
 /* ---- Toolkit sheet (word-tools.js) ---- */
 .wa-stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .wa-stage > .wt { transform: none; transition: none; }
+.wa-tabs .wa-tk { flex: none; width: 56px; border-left: 1px solid var(--line); }
 .wa-shell { position: relative; }
 .wt { position: absolute; inset: 0; background: var(--surface); z-index: 30; display: flex; flex-direction: column; transform: translateX(100%); transition: transform var(--base) var(--ease-out); visibility: hidden; }
 .wt.open { transform: none; visibility: visible; }

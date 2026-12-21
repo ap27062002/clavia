@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<defs><linearGradient id="ao-other-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eeeeef"/></linearGradient><linearGradient id="ao-other-handle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3c58a"/><stop offset="1" stop-color="#b98f4a"/></linearGradient><linearGradient id="ao-other-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8edf6"/></linearGradient></defs>
+<rect x="3" y="2" width="14" height="18" rx="1.4" fill="url(#ao-other-paper)" stroke="rgba(24,24,24,.3)" stroke-width=".7"/>
+<path d="M5 5.5h10M5 7.8h10" stroke="#d6d6da" stroke-width=".8" stroke-linecap="round"/>
+<path d="M16.3 16.3l4.6 4.6" stroke="rgba(24,24,24,.3)" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M16.3 16.3l4.6 4.6" stroke="url(#ao-other-handle)" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="11.5" cy="11.5" r="6.3" fill="url(#ao-other-glass)" fill-opacity=".92" stroke="#2f4b80" stroke-width="1.6"/>
+<path d="M8 10.4h7M8 12.6h5.5" stroke="#9a9aa1" stroke-width=".9" stroke-linecap="round"/>
+<path d="M8 14.1q.9-.7 1.8 0t1.8 0 1.8 0" fill="none" stroke="#2f4b80" stroke-width=".8" stroke-linecap="round"/>
+<path d="M8.3 7.6a4.6 4.6 0 0 1 2.2-1.3" stroke="#fff" stroke-width=".9" stroke-linecap="round"/>
+</svg>
