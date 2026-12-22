@@ -34,14 +34,14 @@ comment: nothing renders differently, and no quote of this file is affected.
 
 ## What it shows
 
-**The first-turn bar**, left to right: Add files (`+`), Add context (`@`), Improve prompt, Save as
+**The first-turn bar**, left to right: Add files (`+`), Add context (`@`), Improve prompt, Web search (the globe), Save as
 prompt, the model picker, Dictate, Send. Save as prompt is not drawn until the box holds at least
 20 characters, and goes again once the prompt is already in the library.
 
-**The docked bar**, once a conversation starts: Add, Improve prompt, Prompts, the model picker.
+**The docked bar**, once a conversation starts: Add, Improve prompt, Web search, Prompts, the model picker.
 The prompt library is reached from the docked bar, not from the first-turn one.
 
-**The Add menu**: Upload file, Web search, Deep research, Apps; then *Use* — Skills, Agents,
+**The Add menu**: Upload file, Deep research, Apps (Web search is no longer here; it has its own globe in the bar); then *Use* — Skills, Agents,
 Projects; then *Create* — Document, Presentation, Sheet, App, Routine.
 
 **Add context** opens the sources picker, with an All tab and a count per tab over Playbooks,
@@ -76,3 +76,15 @@ separate ways in, and both stand.
 The save-prompt offer appears here at **20 characters**. She never named a figure for that
 threshold, and the book's rule carries its own default and says so in its own prose. Quote this
 file for the figure only as the prototype's, never as her answer.
+
+## Web search is its own control (23 Dec 2026)
+
+Web search left the Add menu and is now a globe in the bar, in both the first-turn bar and the docked bar. Pressing the globe opens a list of jurisdictions you can tick, one or more: United States, United Kingdom, European Union, India, Singapore, United Arab Emirates, Australia, Canada, Germany, France, Japan and Brazil. Each row carries its flag, drawn as a small round inline mark so it looks the same on every system. There is no Anywhere row and no switch: ticking a jurisdiction is what turns the search on, and unticking the last one turns it off.
+
+- Ticking a jurisdiction turns Web search on; unticking the last one turns it off. Clear drops every tick, which also turns it off. The foot of the menu says how many are selected.
+- A row is its flag and its name, with a tick at the right once it is chosen. No empty boxes: an unchosen row carries nothing.
+- The chosen places are worn on the button, which sits to the right of Improve prompt. One jurisdiction replaces the globe with its flag; several overlap, the first in front, and the button widens to hold them all. With none chosen the globe comes back.
+- There is no pill in the box. The flags say where it is searching, and the pill was the same fact a second time across the composer. The hover and the button's label still read "Web search · UK, EU".
+- The menu opens below the globe, always — it used to flip above the bar in a short window, which moved the thing you were reaching for.
+- Removing the pill, backspacing it, or sending the message turns the search off again.
+- Prototype only: nothing is searched, and nothing is decided. Which jurisdictions are offered, whether the choice sticks between messages, and how a search is cited are the PM team's call.

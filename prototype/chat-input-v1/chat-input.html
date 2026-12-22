@@ -3804,9 +3804,10 @@ renderModels();
 function renderChips(){
   const chipIc=c=>{if(!window.FT)return c.h||svg(c.k,14,1.5);const nw={'new document':'edoc','new presentation':'pres','new sheet':'sheet','new app':'app'}[c.n.toLowerCase()];if(nw)return FT(nw,18);if(c.k==='doc'||/\.[a-z0-9]{2,4}$/i.test(c.n))return FTname(c.n,18);return c.h||svg(c.k,14,1.5)};
   chips.innerHTML=added.map((c,i)=>`<span class="chip">${chipIc(c)}<span class="cn">${esc(c.n)}</span><button class="cx" aria-label="Remove ${esc(c.n)}" data-i="${i}">${svg('x',12,1.6)}</button></span>`).join('');
+  window.WEBSRCH&&WEBSRCH.chips(added.some(c=>c.k==='globe'));
   state();
 }
-window.CMPX={add:(k,n,h)=>{if(added.some(c=>c.n===n))return false;added.push({k,n,h});renderChips();return true},pop:()=>{if(!added.length)return false;added.pop();renderChips();return true},count:()=>added.length,close:()=>close(),state:()=>state()};
+window.CMPX={drop:k=>{const n=added.length;added=added.filter(c=>c.k!==k);if(added.length!==n)renderChips()},add:(k,n,h)=>{if(added.some(c=>c.n===n))return false;added.push({k,n,h});renderChips();return true},pop:()=>{if(!added.length)return false;added.pop();renderChips();return true},count:()=>added.length,close:()=>close(),state:()=>state()};
 function state(){
   send.classList.toggle('ready',ta.value.trim().length>0||added.length>0);
   {const prev=ta.getBoundingClientRect().height;ta.style.transition='none';ta.style.height='auto';const tgt=Math.min(240,Math.max(ta.closest('.chdock')?26:52,ta.scrollHeight));ta.style.height=prev+'px';void ta.offsetHeight;ta.style.transition='';ta.style.height=tgt+'px';ta.style.overflowY=ta.scrollHeight>240?'auto':'hidden'}
@@ -6278,12 +6279,12 @@ function toast(m){tEl.textContent=m;tEl.classList.add('on');clearTimeout(toast.t
 function nudge(el){el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge');setTimeout(()=>el.classList.remove('nudge'),400)}
 /* ---------- marks ---------- */
 plusBtn.innerHTML=G.plus;plusBtn.dataset.tip='Add files';plusBtn.setAttribute('aria-label','Add files');
-plusBtn.insertAdjacentHTML('afterend',`<button class="b ic" id="atb" aria-label="Add context" data-tip="Add context">${G.at}</button><button class="b ic" id="pen" aria-label="Improve prompt" data-tip="Improve prompt">${G.pen}</button><button class="b ic svp" id="svp" tabindex="-1" aria-hidden="true" aria-label="Save as prompt" data-tip="Save as prompt">${G.savep}</button>`);
+plusBtn.insertAdjacentHTML('afterend',`<button class="b ic" id="atb" aria-label="Add context" data-tip="Add context">${G.at}</button><button class="b ic" id="pen" aria-label="Improve prompt" data-tip="Improve prompt">${G.pen}</button><button class="b ic" id="webb" aria-label="Web search" aria-haspopup="menu" aria-expanded="false" data-tip="Web search">${G.globe}</button><button class="b ic svp" id="svp" tabindex="-1" aria-hidden="true" aria-label="Save as prompt" data-tip="Save as prompt">${G.savep}</button>`);
 sendBtn.insertAdjacentHTML('beforebegin',`<button class="b ic" id="mic" aria-label="Dictate" aria-pressed="false" data-tip="Dictate">${G.mic}</button>`);
 const atb=$('#atb'),pen=$('#pen'),mic=$('#mic');
 const setQuill=b=>{b.innerHTML=G.improve};setQuill(pen);
 ask.insertAdjacentHTML('beforeend','<span class="ink" aria-hidden="true"><i></i></span>');
-ask.insertAdjacentHTML('afterend',`<div class="cmpu"><span class="dk"><button class="ic" id="plus2" aria-label="Add" data-tip="Add">${G.plus}</button><button class="ic" id="pen2" aria-label="Improve prompt" data-tip="Improve prompt">${G.pen}</button></span><button id="plib" aria-haspopup="menu" aria-expanded="false">Prompts<span class="cv">${G.cv}</span></button><span class="sp"></span><span class="dk"><button id="mdl2" aria-haspopup="menu"><span id="mdl2n">Auto</span><span class="cv">${G.cv}</span></button></span></div>`);
+ask.insertAdjacentHTML('afterend',`<div class="cmpu"><span class="dk"><button class="ic" id="plus2" aria-label="Add" data-tip="Add">${G.plus}</button><button class="ic" id="pen2" aria-label="Improve prompt" data-tip="Improve prompt">${G.pen}</button><button class="ic" id="web2" aria-label="Web search" aria-haspopup="menu" aria-expanded="false" data-tip="Web search">${G.globe}</button></span><button id="plib" aria-haspopup="menu" aria-expanded="false">Prompts<span class="cv">${G.cv}</span></button><span class="sp"></span><span class="dk"><button id="mdl2" aria-haspopup="menu"><span id="mdl2n">Auto</span><span class="cv">${G.cv}</span></button></span></div>`);
 const plib=$('#plib');setQuill($('#pen2'));
 const svp=$('#svp');const SVMIN=20;
 let svpShown=false,svpT=0;
@@ -6313,7 +6314,7 @@ $('#mdl2').addEventListener('click',e=>{e.stopPropagation();mdlBtn.click();const
 new MutationObserver(()=>{$('#mdl2n').textContent=$('#mdlname').textContent}).observe($('#mdlname'),{childList:true,characterData:true,subtree:true});
 document.addEventListener('click',()=>{$('#plus2').classList.remove('open')});
 /* ---------- + menu: seven ways in, then Create ---------- */
-const PLUS=[['upload','Upload files','f'],['folderup','Upload folder','d'],['repo','Add from Repository','repo'],0,['globe','Web search','web:Web search'],['deep','Deep research','web:Deep research'],0,['lsp','SharePoint','svc:sp'],['lgd','Google Drive','svc:gd'],['lod','OneDrive','svc:od'],['ldb','Dropbox','svc:db'],0,'Create',['ft:edoc','Document','new:Document'],['ft:pres','Presentation','new:Presentation'],['ft:sheet','Sheet','new:Sheet'],['ft:app','App','new:App']];
+const PLUS=[['upload','Upload files','f'],['folderup','Upload folder','d'],['repo','Add from Repository','repo'],0,['deep','Deep research','web:Deep research'],0,['lsp','SharePoint','svc:sp'],['lgd','Google Drive','svc:gd'],['lod','OneDrive','svc:od'],['ldb','Dropbox','svc:db'],0,'Create',['ft:edoc','Document','new:Document'],['ft:pres','Presentation','new:Presentation'],['ft:sheet','Sheet','new:Sheet'],['ft:app','App','new:App']];
 const SVCRECENT={sp:['Brightwell redline v4.docx','Northwind data room index.pdf','Supplier renewals 2026.xlsx','Q4 board pack.pdf'],gd:['Calder partnership deck.pptx','Harbor Retail pricing schedule.pdf','Vantage termination notice.docx'],od:['Signed NDAs 2025.zip','Q4 board pack.pdf','Brightwell redline v4.docx'],db:['Vantage termination notice.docx','Harbor Retail pricing schedule.pdf','Calder partnership deck.pptx']};
 const svcSub=(id,nm)=>`<div class="menu sub svcsub" role="menu"><div class="pm-h">Recent in ${nm}</div>${SVCRECENT[id].map(f=>`<button class="row pr" role="menuitem" data-cx="file:${esc(f)}">${window.FTname?FTname(f,16):G.doc}<span class="t1">${esc(f)}</span></button>`).join('')}<div class="sep"></div><button class="row pr" role="menuitem" data-cx="open:${nm}">${G.search}<span class="t1">Browse ${nm}</span></button></div>`;
 plusMenu.innerHTML=PLUS.map(x=>x===0?'<div class="sep"></div>':typeof x==='string'?`<div class="pm-h">${x}</div>`:x[2].startsWith('svc:')?`<div class="has"><button class="row pr" role="menuitem" aria-haspopup="menu">${G[x[0]]}<span class="t1">${x[1]}</span><span class="cr">${G.chevr}</span></button>${svcSub(x[2].slice(4),x[1])}</div>`:`<button class="row pr" role="menuitem" data-cx="${x[2]}">${x[0].startsWith('ft:')?FT(x[0].slice(3),18):G[x[0]]}<span class="t1">${x[1]}</span></button>`).join('');
@@ -6322,6 +6323,62 @@ plusMenu.addEventListener('click',e=>{const r=e.target.closest('[data-cx]');if(!
  if(k==='f')$('#cmpf').click();else if(k==='d')$('#cmpd').click();else if(k==='repo')openRepo();else if(k.startsWith('svc:'))openSvc(k.slice(4));else if(k.startsWith('file:')){CMPX.add('doc',k.slice(5));ta.focus()}else if(k.startsWith('open:')){toast(`Opens the ${k.slice(5)} file picker in a new window.`)}else if(k.startsWith('web:')){const n=k.slice(4);CMPX.add(n==='Web search'?'globe':'deep',n,G[n==='Web search'?'globe':'deep']);ta.focus()}else if(k.startsWith('new:')){CMPX.add('doc','New '+k.slice(4).toLowerCase(),G[{Document:'doc',Presentation:'pres',Sheet:'sheet',App:'app'}[k.slice(4)]]);ta.focus()}});
 $('#cmpf').addEventListener('change',e=>{const fs=[...e.target.files];fs.forEach(f=>CMPX.add('doc',f.name,G.doc));if(fs.length>1)toast(fs.length+' files attached');e.target.value='';ta.focus()});
 $('#cmpd').addEventListener('change',e=>{const fs=[...e.target.files];if(!fs.length)return;const nm=(fs[0].webkitRelativePath||fs[0].name).split('/')[0];CMPX.add('proj',nm,G.proj);if(fs.length>1)toast(fs.length+' files attached');e.target.value='';ta.focus()});
+
+/* ---------- Web search: a control of its own, with the jurisdictions it searches ---------- */
+const JUR=[['us','United States','US'],['uk','United Kingdom','UK'],['eu','European Union','EU'],['in','India','India'],['sg','Singapore','Singapore'],['ae','United Arab Emirates','UAE'],['au','Australia','Australia'],['ca','Canada','Canada'],['de','Germany','Germany'],['fr','France','France'],['jp','Japan','Japan'],['br','Brazil','Brazil']];
+const WJ_FLAG={
+us:'<svg class="wj-fl" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><path fill="#b22234" d="M0 0h24v1.23H0zM0 2.46h24v1.23H0zM0 4.92h24v1.23H0zM0 7.38h24v1.23H0zM0 9.85h24v1.23H0zM0 12.31h24v1.23H0zM0 14.77h24V16H0z"/><rect width="10.4" height="8.6" fill="#3c3b6e"/><g fill="#fff"><circle cx="2" cy="1.8" r=".5"/><circle cx="4.6" cy="1.8" r=".5"/><circle cx="7.2" cy="1.8" r=".5"/><circle cx="3.3" cy="4.1" r=".5"/><circle cx="5.9" cy="4.1" r=".5"/><circle cx="2" cy="6.4" r=".5"/><circle cx="4.6" cy="6.4" r=".5"/><circle cx="7.2" cy="6.4" r=".5"/></g></svg>',
+uk:'<svg class="wj-fl" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#1f3b8a"/><path d="M0 0l24 16M24 0L0 16" stroke="#fff" stroke-width="3.2"/><path d="M0 0l24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.2"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5.2"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="3"/></svg>',
+eu:'<svg class="wj-fl" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#1d3f9a"/><g fill="#ffcc00"><circle cx="12" cy="2.8" r=".8"/><circle cx="14.6" cy="3.5" r=".8"/><circle cx="16.5" cy="5.4" r=".8"/><circle cx="17.2" cy="8" r=".8"/><circle cx="16.5" cy="10.6" r=".8"/><circle cx="14.6" cy="12.5" r=".8"/><circle cx="12" cy="13.2" r=".8"/><circle cx="9.4" cy="12.5" r=".8"/><circle cx="7.5" cy="10.6" r=".8"/><circle cx="6.8" cy="8" r=".8"/><circle cx="7.5" cy="5.4" r=".8"/><circle cx="9.4" cy="3.5" r=".8"/></g></svg>',
+in:'<svg class="wj-fl" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.4" fill="#ff9933"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.6" width="24" height="5.4" fill="#138808"/><circle cx="12" cy="8" r="1.9" fill="none" stroke="#1f3b8a" stroke-width=".6"/><circle cx="12" cy="8" r=".4" fill="#1f3b8a"/></svg>',
+sg:'<svg class="wj-fl" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="8" fill="#ee2536"/><rect y="8" width="24" height="8" fill="#fff"/><circle cx="6" cy="4" r="2.6" fill="#fff"/><circle cx="7" cy="4" r="2.4" fill="#ee2536"/><g fill="#fff"><circle cx="9.4" cy="2.2" r=".5"/><circle cx="11" cy="3.4" r=".5"/><circle cx="10.4" cy="5.2" r=".5"/><circle cx="8.4" cy="5.2" r=".5"/><circle cx="7.8" cy="3.4" r=".5"/></g></svg>',
+ae:'<svg class="wj-fl" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><rect width="24" height="5.4" fill="#00732f"/><rect y="10.6" width="24" height="5.4" fill="#000"/><rect width="6.4" height="16" fill="#ff0000"/></svg>',
+au:'<svg class="wj-fl" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#00247d"/><rect width="12" height="8" fill="#00247d"/><path d="M0 0l12 8M12 0L0 8" stroke="#fff" stroke-width="1.6"/><path d="M6 0v8M0 4h12" stroke="#fff" stroke-width="2.6"/><path d="M6 0v8M0 4h12" stroke="#cf142b" stroke-width="1.4"/><g fill="#fff"><circle cx="6" cy="12.2" r="1.1"/><circle cx="17" cy="3" r=".7"/><circle cx="20" cy="7" r=".7"/><circle cx="17.5" cy="12" r=".7"/><circle cx="14" cy="8" r=".7"/><circle cx="19" cy="10" r=".5"/></g></svg>',
+ca:'<svg class="wj-fl" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><rect width="6" height="16" fill="#d52b1e"/><rect x="18" width="6" height="16" fill="#d52b1e"/><path d="M12 3.2l1 2 1.2-.6-.6 3.3 1.6-1.2.4 1.2 1-.2-.4 1.7 1.3.8-3 2.6.3 1.4-2.4-.3v2.6h-.8v-2.6l-2.4.3.3-1.4-3-2.6 1.3-.8-.4-1.7 1 .2.4-1.2 1.6 1.2-.6-3.3 1.2.6z" fill="#d52b1e"/></svg>',
+de:'<svg class="wj-fl" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.34" fill="#000"/><rect y="5.33" width="24" height="5.34" fill="#dd0000"/><rect y="10.66" width="24" height="5.34" fill="#ffce00"/></svg>',
+fr:'<svg class="wj-fl" viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#0055a4"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ef4135"/></svg>',
+jp:'<svg class="wj-fl" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4.8" fill="#bc002d"/></svg>',
+br:'<svg class="wj-fl" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#009b3a"/><path d="M12 1.8l9.6 6.2L12 14.2 2.4 8z" fill="#ffdf00"/><circle cx="12" cy="8" r="3.4" fill="#002776"/><path d="M8.8 7.4c2.2-.6 4.6-.2 6.4 1" stroke="#fff" stroke-width=".6" fill="none"/></svg>'};
+/* round marks: each flag fills a circle, cut to the part that says most (the canton or the bar sits at the left on four of them) */
+Object.keys(WJ_FLAG).forEach(k=>{WJ_FLAG[k]=WJ_FLAG[k].replace('viewBox="0 0 24 16"','viewBox="0 0 24 16" preserveAspectRatio="'+(['us','ae','au','sg'].includes(k)?'xMinYMid':'xMidYMid')+' slice"')});
+const WJ_TICK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>';
+const WEB={on:false,sel:new Set()};let webBusy=false;
+const webMenu=document.createElement('div');webMenu.className='menu wjm';webMenu.id='webmenu';webMenu.setAttribute('role','menu');webMenu.hidden=true;document.body.appendChild(webMenu);
+const webBtns=()=>[$('#webb'),$('#web2')].filter(Boolean);
+const webLabel=()=>{const s=JUR.filter(j=>WEB.sel.has(j[0]));return !WEB.on||!s.length?'Web search':'Web search · '+(s.length<=2?s.map(j=>j[2]).join(', '):s.length+' jurisdictions')};
+const webDraw=()=>{const any=WEB.on&&!WEB.sel.size;
+ webMenu.innerHTML=`<div class="pm-h">Jurisdictions</div>`
+  +`<div class="wj-l">`
+  +JUR.map(j=>`<button class="row pr wj-r${WEB.sel.has(j[0])?' on':''}" role="menuitemcheckbox" aria-checked="${WEB.sel.has(j[0])}" data-w="${j[0]}">${WJ_FLAG[j[0]]}<span class="t1">${j[1]}</span><span class="wj-tk">${WJ_TICK}</span></button>`).join('')+'</div>'
+  +`<div class="sep"></div><div class="wj-f"><span>${WEB.sel.size?WEB.sel.size+' selected':'None selected'}</span><button class="wj-c" data-w="clear"${WEB.sel.size?'':' disabled'}>Clear</button></div>`};
+/* the globes, and the pill in the box, say what is on */
+/* the places chosen, worn on the button: one flag where one is on, and
+   the flags overlapping where several are — the globe is what you see
+   when the search is off, and nothing else has to say it */
+const webFace=()=>{const on=JUR.filter(j=>WEB.sel.has(j[0]));if(!on.length)return G.globe;
+ return `<span class="wj-st">`+on.map(j=>`<span class="wj-sf">${WJ_FLAG[j[0]]}</span>`).join('')+`</span>`};
+const webSync=(chip=true)=>{webBusy=true;webBtns().forEach(b=>{b.classList.toggle('on',WEB.on);b.classList.toggle('wj-has',!!WEB.sel.size);b.innerHTML=webFace();b.dataset.tip=WEB.on?webLabel():'Web search';b.setAttribute('aria-label',webLabel());b.dataset.n=''});
+ /* no pill in the box: the flags on the button already say where it is
+    searching, and the pill said it a second time across the composer */
+ if(chip&&window.CMPX)CMPX.drop('globe');webBusy=false};
+const webClose=()=>{webMenu.hidden=true;webBtns().forEach(b=>{b.classList.remove('open');b.setAttribute('aria-expanded','false')})};
+/* always below the globe: a list that jumped above the bar when the
+   window was short moved the thing you were reaching for */
+const webToggle=btn=>{const was=!webMenu.hidden&&btn.classList.contains('open');webClose();if(was)return;window.CMPX&&CMPX.close();webDraw();webMenu.hidden=false;place(webMenu,btn);
+ {const r=btn.getBoundingClientRect();webMenu.style.top=(r.bottom+8)+'px';webMenu.style.maxHeight=Math.max(200,innerHeight-r.bottom-24)+'px'}
+ btn.classList.add('open');btn.setAttribute('aria-expanded','true')};
+webMenu.addEventListener('click',e=>{e.stopPropagation();const r=e.target.closest('[data-w]');if(!r||r.disabled)return;const k=r.dataset.w;
+ if(k==='clear'){WEB.sel.clear()}
+ else{WEB.sel.has(k)?WEB.sel.delete(k):WEB.sel.add(k)}
+ /* the ticks are the control: searching somewhere is what turns it on,
+    and the last tick off turns it off again */
+ WEB.on=WEB.sel.size>0;
+ webDraw();webSync()});
+webBtns().forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();webToggle(b)}));
+document.addEventListener('click',e=>{if(!e.target.closest('#webmenu,#webb,#web2'))webClose()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!webMenu.hidden){webClose();ta.focus()}});
+/* when the pill goes (removed, backspaced, or sent with the message), the search goes with it */
+window.WEBSRCH={chips:()=>{}};   /* the ticks are the only switch now */
 /* ---------- windows ---------- */
 const stack=[];
 function win(html,{cls='',onKey,onClose}={}){const bg=document.createElement('div');bg.className='cw-bg';bg.innerHTML=`<div class="cw ${cls}" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(bg);
@@ -6660,6 +6717,31 @@ body:has(.rvm) .fg-btn,body:has(.rvm) .fg-p{display:none!important}
 @keyframes fxr{0%{outline-color:rgba(22,35,28,0)}15%{outline-color:rgba(22,35,28,.6)}75%{outline-color:rgba(22,35,28,.45)}100%{outline-color:rgba(22,35,28,0)}}
 form.ask.sx-ask .send,form.ask.sx-ask .send.ready{margin-left:6px!important;opacity:1!important;transform:none!important;pointer-events:auto}
 form.ask.sx-ask .send:not(.ready){background:#ececea!important;color:#b4b4b0!important;box-shadow:none!important}
+
+/* Web search: a globe in the bar, and the jurisdictions menu it opens */
+#webb,#web2{position:relative}
+#webb.on,#web2.on{background:rgba(22,35,28,.08);color:#16231c}
+#webb[data-n]:not([data-n=""])::after,#web2[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-3px;right:-3px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;box-sizing:border-box;background:#16231c;color:#fff;font:500 9.5px/14px var(--font,inherit);text-align:center}
+.wjm{width:268px}
+.wj-r{gap:9px}
+.wj-tk{margin-left:auto;width:15px;height:15px;flex:none;display:grid;place-items:center;color:#16231c;opacity:0}
+.wj-tk svg{width:13px;height:13px}
+.wj-r.on .wj-tk{opacity:1}
+.wj-r.on .t1{font-weight:500}
+/* the flags on the button, overlapping left to right */
+.wj-st{display:inline-flex;align-items:center;flex:none}
+.wj-sf{display:inline-flex;flex:none;width:15px;height:15px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1.5px #fff}
+.wj-sf+.wj-sf{margin-left:-6px}
+.ask .bar .b.ic .wj-sf .wj-fl,.wj-sf .wj-fl{width:15px;height:15px;box-shadow:none;flex:none}
+/* a button that wears flags is as wide as the flags it wears */
+.b.ic.wj-has,button.ic.wj-has{width:auto;min-width:28px;padding:0 6px;color:inherit}
+.wj-r>svg.wj-fl,.wj-fl{width:18px;height:18px;flex:none;border-radius:50%;box-shadow:0 0 0 .5px rgba(24,24,24,.18)}
+.wj-g{display:grid;place-items:center;background:#f1f0ee;color:var(--ink-3)}
+.wj-g svg{width:12px;height:12px}
+.wj-l{max-height:236px;overflow-y:auto;overscroll-behavior:contain}
+.wj-f{display:flex;align-items:center;justify-content:space-between;padding:4px 10px 6px;font-size:12px;line-height:16px;color:var(--ink-ph)}
+.wj-c{font-size:12px;line-height:16px;color:var(--ink);padding:2px 6px;border-radius:6px}
+.wj-c:hover:not(:disabled){background:var(--hover)}.wj-c:disabled{opacity:.4;cursor:default}
 </style>
 <button class="fg-btn" id="fgBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Features<span class="n" id="fgN"></span></button>
 <div class="fg-p" id="fgP" hidden role="dialog" aria-label="Feature guide"><div class="fg-h"><b>Feature guide</b><small>Pick a feature to jump straight to it.</small><input id="fgQ" placeholder="Search features" aria-label="Search features"></div><div class="fg-l" id="fgL"></div></div>
