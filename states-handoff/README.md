@@ -12,7 +12,7 @@ Re-run it after changing any state string. Do not edit `index.html` by hand — 
 ## What's in the folder
 | File | What it is |
 |---|---|
-| `index.html` | The sheet. **Part one** is this app: the three list states, every module's own empty line, the row state marks, the placeholder on an editable field. **Part two** is the settings revamp. |
+| `index.html` | The sheet. **Part one** — the states a list is in. **Part two** — the state a thing is in, every vocabulary in the app. **Part three** — the settings revamp. |
 | `build.mjs` | Reads `../src` and `settings-states.json`, writes `index.html`. Nothing on the page is typed by hand. |
 | `settings-states.json` | A snapshot of the settings revamp's states. Committed so the page builds without reaching the network. |
 | `extract-settings.mjs` | Takes that snapshot from the settings artifact's own `pages.js`. Re-run it when the artifact changes. |
@@ -51,7 +51,44 @@ passes its own. The rule in the source is worth repeating here: *a fact we do no
 
 ---
 
-# Part two: the settings revamp
+# Part two: what a thing's state is called
+
+A list's three states are one kind of state. The other kind is the state a thing **is in** — a watch
+to review, a playbook published, a clause outside the playbook. Each is a short key in the data and a
+word on the screen, paired in a `const` map. `build.mjs` finds those maps by reading `src/`; it does
+not hold a list of them, so a new one appears on the sheet on its own.
+
+Run `node states-handoff/build.mjs --verbose` to print every one it found.
+
+## One judgement, seven vocabularies
+The thing to know before touching any of this: **a clause's grade against the playbook is written
+seven different ways**, across two different key sets —
+
+- `unacceptable` / `fallback` / `preferred` / `missing` / `none`
+- `outside` / `fallback` / `within` / `missing` / `other`
+
+— and three maps exist only to translate between them: `AQI_FROM_REVIEW`, `PK_FROM_REVIEW` and
+`MX_RD_STATUS`. They do not all run the same way: the first two translate review words into landing
+words, `MX_RD_STATUS` goes back the other way.
+
+The source says why, and it is a reasonable answer rather than an oversight:
+
+> They are the same judgement under two names, so the names are mapped rather than recomputed.
+
+The practical consequence for anyone changing one: **a change to one vocabulary is not a change to
+the others.** Renaming a grade means touching the label maps, both key sets, and the translations.
+
+The sheet works out which maps are translations rather than being told: a map counts as one when
+every value it gives is a key of some other map.
+
+## Two maps that say the same thing
+`AQI_STATUS` (`art-issues.js`) and `PK_STATE` (`art-packs.js`) hold the same four keys and the same
+four words under two names. The sheet spots that by comparing their contents, and flags it, because
+changing one and not the other would split them silently.
+
+---
+
+# Part three: the settings revamp
 
 **This part is a design source, not this app's code.** It is read from the Clavia settings artifact,
 which proposes a revamped Settings — General, Memory, Connectors, Skills, Notifications, and the
@@ -100,10 +137,10 @@ before anyone writes a test against the prototype.
 ---
 
 ## What this hand-off does not cover
-Part one reads only the states listed above from source. Not included, because the prototype has no
+Part one reads only the list states from source; part two reads the vocabularies it can find as `const` maps, so a state built inline rather than named in a map is not picked up. Not included, because the prototype has no
 single place that owns them: the working/loading surfaces (see `handoff/` for the quill's `work`
 state), error and no-access screens, and per-screen first-run states.
 
-Part two covers only states the revamp **declares** — tagged with `data-test-state`, or carried in a
+Part three covers only states the revamp **declares** — tagged with `data-test-state`, or carried in a
 connector row's controls. A state the revamp draws without marking it is not picked up, so this is a
 floor on what the revamp has, not a ceiling.

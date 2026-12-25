@@ -55,6 +55,89 @@ const hintRaw = (work.match(/dataset\.empty\s*=\s*hint\s*\|\|\s*`(.*?)`/) || [])
 const hint = hintRaw.replace(/\$\{[^}]*\}/g, '<label>');
 const hintRule = (work.match(/\/\/\s*(a fact we do not have[^\n]*)/) || [])[1] || '';
 
+/* ---------- 4b. the state vocabularies the whole app judges by ---------- */
+/* The app names a thing's state in a const map: a short key the data carries,
+   and the words a person reads. They are found, not listed, so a new one appears
+   here on its own. A map only counts when two or more of its values are plain
+   strings — that rules out icon tables and id seeds. */
+const VOCAB_FILES = ['horizon.js', 'playbooks.js', 'review.js', 'art-issues.js', 'art-packs.js',
+  'art-format.js', 'modules-work.js', 'doc-upload-edit.js', 'app.js', 'skills.js', 'artifacts.js'];
+
+function mapsIn(file) {
+  let text;
+  try { text = read(file); } catch { return []; }
+  const out = [];
+  /* const NAME = {…}  and  const NAME = (arg) => ({…}) */
+  const re = /const\s+([A-Z][A-Z_0-9]*)\s*=\s*(?:\([a-z]*\)\s*=>\s*)?\(?\{/g;
+  for (let m; (m = re.exec(text));) {
+    let depth = 1, i = m.index + m[0].length;
+    for (; i < text.length && depth; i++) {
+      if (text[i] === '{') depth++;
+      else if (text[i] === '}') depth--;
+    }
+    const body = text.slice(m.index + m[0].length, i - 1);
+    if (body.length > 1200) continue;                     // a long body is data, not a vocabulary
+    const entries = [];
+    for (const e of body.matchAll(/(?:^|[\s,{])([A-Za-z][A-Za-z0-9_]*|'[^']+')\s*:\s*(?:'([^']*)'|`([^`]*)`)/g)) {
+      const key = e[1].replace(/'/g, '');
+      const val = (e[2] ?? e[3] ?? '').replace(/\$\{[^}]*\}/g, (s) => `<${s.slice(2, -1).split(/[.(]/)[0]}>`);
+      if (key === 'svg' || key === 'label' || /<svg/.test(val)) continue;
+      entries.push([key, val]);
+    }
+    /* some maps put the words one level down: key: { label: 'Published', … } */
+    if (entries.length < 2) {
+      const nested = [...body.matchAll(/(?:^|[\s,{])([a-zA-Z][A-Za-z0-9_]*)\s*:\s*\{[^{}]*?label:\s*'([^']*)'/g)]
+        .map((e) => [e[1], e[2]]);
+      if (nested.length >= 2) {
+        out.push({ name: m[1], file, line: text.slice(0, m.index).split('\n').length, entries: nested });
+      }
+      continue;
+    }
+    /* a label map reads as words, not ids: most values start with a letter and hold no digits-only */
+    if (!entries.every(([, v]) => v && !/^[0-9]+$/.test(v))) continue;
+    out.push({ name: m[1], file, line: text.slice(0, m.index).split('\n').length, entries });
+  }
+  return out;
+}
+const vocabs = VOCAB_FILES.flatMap(mapsIn)
+  /* keep the ones whose name says it is a state, plus the grading tables that do not */
+  .filter((v) => /STATE|STATUS|STAND|APPLIES|LAND|POS|WORD|FROM_/.test(v.name))
+  .filter((v) => !/_MARK$/.test(v.name))          // a mark lookup, not words anyone reads
+  .filter((v, i, a) => a.findIndex((x) => x.name === v.name) === i);
+
+/* Which maps are translations? A map is one when every value it gives is a key of
+   some other map. That is how the source itself puts it: "the same judgement under
+   two names, so the names are mapped rather than recomputed." */
+const keysOf = (v) => new Set(v.entries.map(([k]) => k.toLowerCase()));
+const valsOf = (v) => v.entries.map(([, l]) => l.toLowerCase());
+const translations = [];
+for (const v of vocabs) {
+  const vals = valsOf(v);
+  for (const other of vocabs) {
+    if (other === v) continue;
+    const ks = keysOf(other);
+    if (vals.length >= 3 && vals.every((x) => ks.has(x))) { translations.push({ from: v, to: other }); break; }
+  }
+}
+const isTranslation = new Set(translations.map((t) => t.from.name));
+
+/* Which maps say the same thing twice? Same keys and same words, two names. */
+const sig = (v) => v.entries.map(([k, l]) => `${k}=${l}`).sort().join('|');
+const twins = [];
+for (let i = 0; i < vocabs.length; i++) {
+  for (let j = i + 1; j < vocabs.length; j++) {
+    if (sig(vocabs[i]) === sig(vocabs[j])) twins.push([vocabs[i], vocabs[j]]);
+  }
+}
+
+/* The grading family: every map keyed on the playbook judgement, under either key set. */
+const GRADE_A = ['unacceptable', 'fallback', 'preferred'];
+const GRADE_B = ['outside', 'fallback', 'within'];
+const grading = vocabs.filter((v) => {
+  const ks = [...keysOf(v)];
+  return GRADE_A.every((k) => ks.includes(k)) || GRADE_B.every((k) => ks.includes(k));
+});
+
 /* ---------- 5. the settings revamp's own states ---------- */
 /* settings-states.json is a snapshot of the Clavia settings artifact, taken with
    states-handoff/extract-settings.mjs. It is a DESIGN source, not this app's code:
@@ -89,6 +172,16 @@ const listRows = lists.map((l) => `
       </tr>`).join('');
 
 const chipRow = [...states].sort().map((s) => `<span class="chip" data-state="${s}">${s}</span>`).join('');
+
+const vocabTable = (list) => list.map((v) => `
+      <tr>
+        <td><code>${esc(v.name)}</code>${isTranslation.has(v.name) ? ' <span class="src">translation</span>' : ''}</td>
+        <td>${v.entries.map(([k, l]) => `<code>${esc(k)}</code> ${esc(l)}`).join('<br>')}</td>
+        <td>${src_(v.file, v.line)}</td>
+      </tr>`).join('');
+
+const gradingNames = grading.map((v) => v.name);
+const nonGrading = vocabs.filter((v) => !gradingNames.includes(v.name));
 
 const emptyStates = settings.states.filter((s) => s.state === 'empty');
 const otherStates = settings.states.filter((s) => s.state !== 'empty');
@@ -203,9 +296,44 @@ explains itself, so a second line would repeat it.</div>
 unless the caller passes its own. ${src_('modules-work.js', hintLine + 1)}</p>
 ${hintRule ? `<div class="note">${esc(hintRule)}</div>` : ''}
 
+<div class="part">
+<h1 style="font-size:22px">Part two — what a thing's state is called</h1>
+<p class="sub">A list's three states are one kind of state. The other kind is the state a thing
+<em>is in</em>: a watch to review, a playbook published, a clause outside the playbook. The app keeps
+each of those as a short key in the data and a word on the screen, paired in a map. Found by
+reading <code>src/</code>, not listed by hand, so a new one appears here on its own.</p>
+
+<h2>One judgement, ${grading.length} vocabularies</h2>
+<p>The biggest thing to know before touching any of this: <b>a clause's grade against the playbook is
+written ${grading.length} different ways</b>, over two different key sets
+(<code>unacceptable/fallback/preferred</code> and <code>outside/fallback/within</code>),
+and ${translations.length} map${translations.length === 1 ? '' : 's'} exist only to translate between them.</p>
+<table>
+  <thead><tr><th>Map</th><th>Keys and words</th><th>Source</th></tr></thead>
+  <tbody>${vocabTable(grading)}
+  </tbody>
+</table>
+${translations.length ? `<div class="note">The translations run in both directions:
+${translations.map((t) => `<code>${esc(t.from.name)}</code> → <code>${esc(t.to.name)}</code>`).join(', ')}.
+The source says why: <em>"They are the same judgement under two names, so the names are mapped rather
+than recomputed."</em> Worth keeping in mind that a change to one vocabulary is not a change to the others.</div>` : ''}
+
+<h2>The rest</h2>
+<p>Every other state vocabulary in the app.</p>
+<table>
+  <thead><tr><th>Map</th><th>Keys and words</th><th>Source</th></tr></thead>
+  <tbody>${vocabTable(nonGrading)}
+  </tbody>
+</table>
+${twins.length ? `<div class="note">${twins.map(([a, b]) =>
+    `<code>${esc(a.name)}</code> (${esc(a.file)}) and <code>${esc(b.name)}</code> (${esc(b.file)})
+     hold the same keys and the same words under two names`).join('; ')}.
+Changing one and not the other would split them.</div>` : ''}
+</div>
+
 ${settings.states.length ? `
 <div class="part">
-<h1 style="font-size:22px">Part two — the settings revamp</h1>
+<h1 style="font-size:22px">Part three — the settings revamp</h1>
 <p class="from"><b>This part is a design source, not this app's code.</b> It is read from the
 Clavia settings artifact (${esc(settings.source)}), which proposes a revamped Settings.
 The right-hand column is <em>computed</em>, not asserted: each line is looked for verbatim in
@@ -260,4 +388,11 @@ mkdirSync(here, { recursive: true });
 writeFileSync(join(here, 'index.html'), html);
 console.log(`states-handoff/index.html written`);
 console.log(`  ${lists.length} list empty-lines, ${states.size} row states`);
+console.log(`  ${vocabs.length} state vocabularies`);
+if (process.argv.includes('--verbose')) {
+  for (const v of vocabs) {
+    console.log(`    ${v.name.padEnd(16)} ${v.file}:${v.line}`);
+    console.log(`      ${v.entries.map(([k, l]) => `${k} → ${l}`).join(' · ')}`);
+  }
+}
 console.log(`  list states: ${[fallback, underTab, noMatch].filter(Boolean).length}/3 found`);

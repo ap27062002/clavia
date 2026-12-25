@@ -132,9 +132,118 @@ explains itself, so a second line would repeat it.</div>
 unless the caller passes its own. <span class="src">modules-work.js:1803</span></p>
 <div class="note">a fact we do not have is left out, not dashed</div>
 
+<div class="part">
+<h1 style="font-size:22px">Part two — what a thing's state is called</h1>
+<p class="sub">A list's three states are one kind of state. The other kind is the state a thing
+<em>is in</em>: a watch to review, a playbook published, a clause outside the playbook. The app keeps
+each of those as a short key in the data and a word on the screen, paired in a map. Found by
+reading <code>src/</code>, not listed by hand, so a new one appears here on its own.</p>
+
+<h2>One judgement, 7 vocabularies</h2>
+<p>The biggest thing to know before touching any of this: <b>a clause's grade against the playbook is
+written 7 different ways</b>, over two different key sets
+(<code>unacceptable/fallback/preferred</code> and <code>outside/fallback/within</code>),
+and 3 maps exist only to translate between them.</p>
+<table>
+  <thead><tr><th>Map</th><th>Keys and words</th><th>Source</th></tr></thead>
+  <tbody>
+      <tr>
+        <td><code>STATUS</code></td>
+        <td><code>unacceptable</code> Unacceptable<br><code>fallback</code> Fallback<br><code>preferred</code> Preferred<br><code>missing</code> Missing<br><code>none</code> Not in playbook</td>
+        <td><span class="src">review.js:82</span></td>
+      </tr>
+      <tr>
+        <td><code>AQI_FROM_REVIEW</code> <span class="src">translation</span></td>
+        <td><code>Unacceptable</code> Outside<br><code>Fallback</code> Fallback<br><code>Missing</code> Missing<br><code>Preferred</code> Within</td>
+        <td><span class="src">art-issues.js:47</span></td>
+      </tr>
+      <tr>
+        <td><code>PK_LAND_LABEL</code></td>
+        <td><code>outside</code> Outside the playbook<br><code>missing</code> Missing from the contract<br><code>fallback</code> On our fallback<br><code>within</code> Within the playbook<br><code>other</code> Not graded against the playbook</td>
+        <td><span class="src">art-packs.js:42</span></td>
+      </tr>
+      <tr>
+        <td><code>PK_LAND_SHORT</code></td>
+        <td><code>outside</code> Outside<br><code>missing</code> Missing<br><code>fallback</code> Fallback<br><code>within</code> Within<br><code>other</code> Not graded</td>
+        <td><span class="src">art-packs.js:49</span></td>
+      </tr>
+      <tr>
+        <td><code>PK_FROM_REVIEW</code> <span class="src">translation</span></td>
+        <td><code>unacceptable</code> outside<br><code>fallback</code> fallback<br><code>preferred</code> within<br><code>missing</code> missing</td>
+        <td><span class="src">art-packs.js:61</span></td>
+      </tr>
+      <tr>
+        <td><code>FMT_STAND</code></td>
+        <td><code>unacceptable</code> Outside the playbook<br><code>fallback</code> Inside our fallback<br><code>preferred</code> Where we want it<br><code>missing</code> Not in the contract<br><code>none</code> Not in the playbook</td>
+        <td><span class="src">art-format.js:240</span></td>
+      </tr>
+      <tr>
+        <td><code>MX_RD_STATUS</code> <span class="src">translation</span></td>
+        <td><code>outside</code> unacceptable<br><code>fallback</code> fallback<br><code>within</code> preferred</td>
+        <td><span class="src">modules-work.js:1041</span></td>
+      </tr>
+  </tbody>
+</table>
+<div class="note">The translations run in both directions:
+<code>AQI_FROM_REVIEW</code> → <code>PK_LAND_LABEL</code>, <code>PK_FROM_REVIEW</code> → <code>PK_LAND_LABEL</code>, <code>MX_RD_STATUS</code> → <code>STATUS</code>.
+The source says why: <em>"They are the same judgement under two names, so the names are mapped rather
+than recomputed."</em> Worth keeping in mind that a change to one vocabulary is not a change to the others.</div>
+
+<h2>The rest</h2>
+<p>Every other state vocabulary in the app.</p>
+<table>
+  <thead><tr><th>Map</th><th>Keys and words</th><th>Source</th></tr></thead>
+  <tbody>
+      <tr>
+        <td><code>HZ_APPLIES</code></td>
+        <td><code>yes</code> Applies<br><code>maybe</code> May apply<br><code>no</code> Doesn’t apply</td>
+        <td><span class="src">horizon.js:24</span></td>
+      </tr>
+      <tr>
+        <td><code>HZ_STATE</code></td>
+        <td><code>review</code> To review<br><code>progress</code> In progress<br><code>done</code> Done<br><code>archived</code> Archived</td>
+        <td><span class="src">horizon.js:25</span></td>
+      </tr>
+      <tr>
+        <td><code>PB_POS</code></td>
+        <td><code>preferred</code> Starting position<br><code>walkaway</code> Not acceptable<br><code>fallback</code> Fallback</td>
+        <td><span class="src">playbooks.js:168</span></td>
+      </tr>
+      <tr>
+        <td><code>PB_STATUS</code></td>
+        <td><code>live</code> Published<br><code>draft</code> Draft<br><code>archived</code> Archived</td>
+        <td><span class="src">playbooks.js:184</span></td>
+      </tr>
+      <tr>
+        <td><code>AQI_STATUS</code></td>
+        <td><code>reply</code> Needs our reply<br><code>signoff</code> Needs sign-off<br><code>them</code> With &lt;side&gt;<br><code>agreed</code> Agreed</td>
+        <td><span class="src">art-issues.js:37</span></td>
+      </tr>
+      <tr>
+        <td><code>PK_STATE</code></td>
+        <td><code>reply</code> Needs our reply<br><code>signoff</code> Needs sign-off<br><code>them</code> With &lt;side&gt;<br><code>agreed</code> Agreed</td>
+        <td><span class="src">art-packs.js:66</span></td>
+      </tr>
+      <tr>
+        <td><code>DU_POS</code></td>
+        <td><code>preferred</code> Our preferred wording<br><code>fallback</code> Our fallback wording<br><code>original</code> Our own text, restored<br><code>remove</code> Delete the clause</td>
+        <td><span class="src">doc-upload-edit.js:301</span></td>
+      </tr>
+      <tr>
+        <td><code>RSVP_WORD</code></td>
+        <td><code>yes</code> Yes<br><code>no</code> No<br><code>maybe</code> Maybe<br><code>none</code> Awaiting</td>
+        <td><span class="src">app.js:7034</span></td>
+      </tr>
+  </tbody>
+</table>
+<div class="note"><code>AQI_STATUS</code> (art-issues.js) and <code>PK_STATE</code> (art-packs.js)
+     hold the same keys and the same words under two names.
+Changing one and not the other would split them.</div>
+</div>
+
 
 <div class="part">
-<h1 style="font-size:22px">Part two — the settings revamp</h1>
+<h1 style="font-size:22px">Part three — the settings revamp</h1>
 <p class="from"><b>This part is a design source, not this app's code.</b> It is read from the
 Clavia settings artifact (https://claude.ai/artifact/PXYboQ2FrB5Rz51pk5a1og (Clavia settings), version 1798119587-f4cc), which proposes a revamped Settings.
 The right-hand column is <em>computed</em>, not asserted: each line is looked for verbatim in
