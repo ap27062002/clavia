@@ -107,16 +107,34 @@ ellipsis** — `Checking…`, `Reading the request…`, `Opening the PDF…`, `S
 Three warnings — `rqg-warn`, `artc-warn` (*"Pick two different versions."*) and `aqi-cap-warn`
 (*"<n> outside the playbook"*). Each is a judgement about the work, not a failure of the app.
 
-## There is no failure state
-This is the gap. Searching for the words an app uses when something breaks — *went wrong, try again,
-failed, unavailable, timed out, retry* — finds two matches, and **neither is a failure state**:
+## When the list will not load
+The app now has one failure state, and **its words and behaviour are the settings artifact's, kept
+exactly** — nothing here was invented:
 
-- a line of contract text that happens to contain "unavailable";
-- a **Retry button whose handler only says it is not built**: `act('Retry', 'retry', () => toast('Retry comes in the next pass.'))`.
+| When | What the person reads |
+|---|---|
+| **It fails** | *&lt;list&gt; couldn't be loaded* · *Check your connection and try again.* · button *Try again* |
+| **Trying** | button *Trying…*, with a ring, disabled, `aria-busy` |
+| **Still failing** | *Still not loading. If this keeps happening, contact your admin.* · focus returns to the button |
 
-So the prototype has no design for a read that fails, a save that is refused, or a screen someone may
-not open. The shipped app does show those screens, so there is nothing here to check them against —
-which is worth knowing before anyone files a parity bug about one.
+Two lines, and **the second only after a try that did not work**, so the app never leads with
+"contact your admin" before it has earned it. The whole table stands down while it fails: nothing
+was read, so there is nothing to search or sort, and an empty table would be a lie.
+
+See it at `?fail=<list>` — `?fail=Templates`, or `?fail=1` for every list that uses the shared
+table — the way `?first` and `?access=request` show the first run and the wall. The second try
+succeeds, so the state can be left as well as entered.
+
+Lists with their own renderer (Playbooks) do not use the shared table and so are not covered.
+
+## The words that are not states
+Everything else the search turns up is something else wearing the same words: a line of contract
+text containing "unavailable", and a **Retry button in the chat whose handler only says it is not
+built** — `toast('Retry comes in the next pass.')`.
+
+So a list that will not load is covered. **A chat reply that will not come is not**, and neither is
+a save that is refused or a screen someone may not open.
+
 
 ---
 
@@ -216,7 +234,7 @@ Each part is a floor on what exists, not a ceiling, because each is found rather
 - **Part four** finds the one access wall and the one onboarding flow by name, so another built
   differently would be missed.
 
-Still absent from the prototype altogether, so absent here: **failure states** (see part three).
+Still absent from the prototype: a failure state for anything other than a list — a chat reply that will not come, a save that is refused, a screen someone may not open.
 
 Part five covers only states the revamp **declares** — tagged with `data-test-state`, or carried in a
 connector row's controls. A state the revamp draws without marking it is not picked up, so this is a

@@ -72,6 +72,13 @@
 .mx-src-ic svg { width: 15px; height: 15px; display: block; }
 
 .mx-alt[hidden], .pb-table[hidden], .pb-card[hidden] { display: none; }
+
+/* the list did not load: one line of what, one of what to do, one button.
+   Centred, because there is no list behind it to stay aligned with. */
+.mx-fail { padding: 56px 12px; text-align: center; }
+.mx-fail-t { margin: 0 0 4px; font-size: 15px; font-weight: 500; color: var(--text); }
+.mx-fail-s { margin: 0 0 16px; font-size: 13.5px; color: var(--text-soft); }
+.mx-fail .btn { display: inline-flex; align-items: center; gap: 7px; }
 .mx .pb-th { white-space: nowrap; }
 
 /* ================================================================

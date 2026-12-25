@@ -56,7 +56,7 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:v
 <h1 style="font-size:22px;margin-top:40px">Part one — the states a list is in</h1>
 
 <h2>The three states a list can be in</h2>
-<p>One place renders all three, so every module behaves the same way. <span class="src">modules.js:266</span></p>
+<p>One place renders all three, so every module behaves the same way. <span class="src">modules.js:325</span></p>
 
 <div class="demo"><b>Nothing here yet.</b>the list is empty, on the All tab, and the module gave no line of its own</div>
 <div class="demo"><b>Nothing under Waiting on you.</b>the list is empty under one named tab</div>
@@ -73,17 +73,17 @@ Neither is a generic "no results".</div>
       <tr>
         <td>Vaults</td>
         <td><span class="line">No vaults yet.</span></td>
-        <td><span class="src">modules.js:612</span></td>
+        <td><span class="src">modules.js:671</span></td>
       </tr>
       <tr>
         <td>Files</td>
         <td><span class="blank">left blank on purpose</span></td>
-        <td><span class="src">modules.js:694</span></td>
+        <td><span class="src">modules.js:753</span></td>
       </tr>
       <tr>
         <td>Templates</td>
         <td><span class="line">No templates yet.</span></td>
-        <td><span class="src">modules.js:898</span></td>
+        <td><span class="src">modules.js:957</span></td>
       </tr>
       <tr>
         <td>Contracts</td>
@@ -250,9 +250,9 @@ gerund. Wording alone would drag in menu items that end in an ellipsis — "Assi
 "Custom range…" — which are not states at all.</p>
 
 <h2>While it works</h2>
-<p>11 places say something while they wait. There is no one component:
+<p>12 places say something while they wait. There is no one component:
 5 different classes carry
-6 of them, and 5
+7 of them, and 5
 swap the words with no class at all.</p>
 <table>
   <thead><tr><th>What it says</th><th>How it is marked</th><th>Source</th></tr></thead>
@@ -268,9 +268,14 @@ swap the words with no class at all.</p>
         <td><span class="src">settings.js:331</span></td>
       </tr>
       <tr>
+        <td><span class="line">Trying…</span></td>
+        <td><code>sx-spin</code></td>
+        <td><span class="src">modules.js:220</span></td>
+      </tr>
+      <tr>
         <td><span class="line">Reading…</span></td>
         <td><code>is-reading</code></td>
-        <td><span class="src">modules.js:705</span></td>
+        <td><span class="src">modules.js:764</span></td>
       </tr>
       <tr>
         <td><span class="line">Reading the request…</span></td>
@@ -340,10 +345,30 @@ never just "Loading". Worth keeping if these are ever pulled into one component.
   </tbody>
 </table>
 
-<h2>There is no failure state</h2>
-<p>This is the gap worth knowing about. Searching the source for the words an app uses when
-something breaks — <em>went wrong, try again, failed, unavailable, timed out, retry</em> —
-finds 2, and neither is one:</p>
+
+<h2>When the list will not load</h2>
+<p>The one failure state the app has. Its words and its behaviour are the settings hand-off's, kept
+exactly: <b>two lines, and the second only after a try that did not work</b>, so the app never leads
+with "contact your admin" before it has earned it. <span class="src">modules.js:195</span></p>
+<table>
+  <thead><tr><th>When</th><th>What the person reads</th></tr></thead>
+  <tbody>
+    <tr><td><b>It fails</b></td><td><span class="line">&lt;list&gt; couldn’t be loaded</span><br>
+      Check your connection and try again.<br><span class="src">button</span> Try again</td></tr>
+    <tr><td><b>Trying</b></td><td><span class="src">button</span> Trying…,
+      with a ring, disabled, <code>aria-busy</code></td></tr>
+    <tr><td><b>Still failing</b></td><td>Still not loading. If this keeps happening, contact your admin.<br>
+      <span class="src">focus returns to the button</span></td></tr>
+  </tbody>
+</table>
+<div class="note">The whole table stands down while it fails: nothing was read, so there is nothing
+to search or sort, and an empty table would be a lie. See it at
+<code>?fail=&lt;list&gt;</code> — <code>?fail=Templates</code>,
+or <code>?fail=1</code> for every list that uses this table — the way
+<code>?first</code> and <code>?access=request</code> show the first run and the wall.</div>
+
+<h2>The words that are not states</h2>
+<p>Everything else the search turns up is something else wearing the same words:</p>
 <table>
   <thead><tr><th>Word</th><th>What it actually is</th><th>Source</th></tr></thead>
   <tbody>
@@ -359,10 +384,9 @@ finds 2, and neither is one:</p>
       </tr>
   </tbody>
 </table>
-<div class="note">One is a line of contract text. The other is a <b>Retry button whose handler only
-says it is not built yet</b> — it raises a toast reading "Retry comes in the next pass." So the
-prototype has no design for a read that fails, a save that is refused, or a screen someone may not
-open. The shipped app does show such screens, so there is nothing here to check them against.</div>
+<div class="note">One is a line of contract text. The other is a <b>Retry button in the chat whose
+handler only says it is not built yet</b> — it raises a toast reading "Retry comes in the next pass."
+So a list that will not load is covered; a chat reply that will not come is not, and neither is a save that is refused or a screen someone may not open.</div>
 </div>
 
 <div class="part">

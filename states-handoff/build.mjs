@@ -190,6 +190,22 @@ for (const file of WAIT_FILES.concat(['art-compare.js', 'art-issues.js'])) {
   });
 }
 
+/* The list's own failure state, if it has one: two lines that escalate, and a
+   retry. Read from the source the same way everything else here is. */
+const listFail = (() => {
+  let text; try { text = read('modules.js'); } catch { return null; }
+  const m = text.match(/const MX_ERR = \[([\s\S]*?)\];/);
+  if (!m) return null;
+  const lines = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+  const title = (text.match(/`\$\{label\} ([^`]*)`/) || [])[1];
+  const trying = (text.match(/'(Trying…)'/) || [])[1];
+  const flag = (text.match(/get\('(fail)'\)/) || [])[1];
+  return lines.length ? {
+    lines, title: title ? `<list> ${title}` : null, trying,
+    flag, file: 'modules.js', line: text.slice(0, m.index).split('\n').length,
+  } : null;
+})();
+
 /* Does the app have a failure state at all? Asked of the source, not assumed. */
 const FAIL_WORDS = ['went wrong', 'Try again', 'try again', 'failed', 'Failed',
   'unavailable', 'timed out', 'Retry', 'error occurred'];
@@ -201,6 +217,9 @@ for (const file of WAIT_FILES) {
       if (!line.includes(w)) continue;
       /* keep the line so a reader can judge it: most matches turn out to be a
          contract's own words, not the app telling someone something went wrong */
+      /* the list's own failure state is described in full above, so its own
+         words are not listed here as loose matches */
+      if (listFail && file === 'modules.js') break;
       failHits.push({ file, line: i + 1, word: w, text: line.trim().slice(0, 150) });
       break;
     }
@@ -497,10 +516,34 @@ never just "Loading". Worth keeping if these are ever pulled into one component.
   </tbody>
 </table>
 
-<h2>There is no failure state</h2>
-<p>This is the gap worth knowing about. Searching the source for the words an app uses when
+${listFail ? `
+<h2>When the list will not load</h2>
+<p>The one failure state the app has. Its words and its behaviour are the settings hand-off's, kept
+exactly: <b>two lines, and the second only after a try that did not work</b>, so the app never leads
+with "contact your admin" before it has earned it. ${src_(listFail.file, listFail.line)}</p>
+<table>
+  <thead><tr><th>When</th><th>What the person reads</th></tr></thead>
+  <tbody>
+    <tr><td><b>It fails</b></td><td><span class="line">${esc(listFail.title || '—')}</span><br>
+      ${esc(listFail.lines[0] || '')}<br><span class="src">button</span> Try again</td></tr>
+    <tr><td><b>Trying</b></td><td><span class="src">button</span> ${esc(listFail.trying || '—')},
+      with a ring, disabled, <code>aria-busy</code></td></tr>
+    <tr><td><b>Still failing</b></td><td>${esc(listFail.lines[1] || '')}<br>
+      <span class="src">focus returns to the button</span></td></tr>
+  </tbody>
+</table>
+<div class="note">The whole table stands down while it fails: nothing was read, so there is nothing
+to search or sort, and an empty table would be a lie. See it at
+<code>?${esc(listFail.flag || 'fail')}=&lt;list&gt;</code> — <code>?fail=Templates</code>,
+or <code>?fail=1</code> for every list that uses this table — the way
+<code>?first</code> and <code>?access=request</code> show the first run and the wall.</div>` : ''}
+
+<h2>${listFail ? 'The words that are not states' : 'There is no failure state'}</h2>
+<p>${listFail
+    ? 'Everything else the search turns up is something else wearing the same words:'
+    : `This is the gap worth knowing about. Searching the source for the words an app uses when
 something breaks — <em>went wrong, try again, failed, unavailable, timed out, retry</em> —
-finds ${failHits.length === 0 ? 'nothing' : `${failHits.length}, and neither is one`}:</p>
+finds ${failHits.length === 0 ? 'nothing' : `${failHits.length}, and neither is one`}:`}</p>
 <table>
   <thead><tr><th>Word</th><th>What it actually is</th><th>Source</th></tr></thead>
   <tbody>${failHits.map((f) => `
@@ -511,10 +554,11 @@ finds ${failHits.length === 0 ? 'nothing' : `${failHits.length}, and neither is 
       </tr>`).join('')}
   </tbody>
 </table>
-<div class="note">One is a line of contract text. The other is a <b>Retry button whose handler only
-says it is not built yet</b> — it raises a toast reading "Retry comes in the next pass." So the
-prototype has no design for a read that fails, a save that is refused, or a screen someone may not
-open. The shipped app does show such screens, so there is nothing here to check them against.</div>
+<div class="note">One is a line of contract text. The other is a <b>Retry button in the chat whose
+handler only says it is not built yet</b> — it raises a toast reading "Retry comes in the next pass."
+${listFail
+    ? 'So a list that will not load is covered; a chat reply that will not come is not, and neither is a save that is refused or a screen someone may not open.'
+    : 'So the prototype has no design for a read that fails, a save that is refused, or a screen someone may not open.'}</div>
 </div>
 
 <div class="part">

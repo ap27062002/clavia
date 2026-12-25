@@ -187,6 +187,52 @@ const mxPerson = (name) => [faceEl(name, 'pb-av'), h('span', { class: 'pb-owner-
    The Playbooks table, for anything: words along the top edge to
    filter, a glass to search, column names you can sort by, and rows.
    A tab can bring a body of its own in place of the rows. */
+/* ── when the list will not load ──────────────────────────
+   The words and the behaviour are the settings hand-off's, not ours:
+   two lines, the second only after a try that did not work, so the app
+   never leads with "contact your admin" before it has earned it.
+   Taken from the Clavia settings artifact (states-handoff/README.md). */
+const MX_ERR = [
+  'Check your connection and try again.',
+  'Still not loading. If this keeps happening, contact your admin.',
+];
+
+/* ?fail=templates shows it on that list, the way ?first and ?access=request
+   show the first run and the wall: an address you can hand to somebody.
+   Which lists have come back is kept here rather than on the list's own
+   state, because a list is rebuilt more than once and each rebuilt card
+   must agree with the others about whether it loaded. */
+const mxRecovered = new Set();
+const mxFailing = (label) => {
+  if (mxRecovered.has(label)) return false;
+  const want = new URLSearchParams(location.search).get('fail');
+  return !!want && (want === '1' || want.toLowerCase() === label.toLowerCase());
+};
+
+/* The second try succeeds, so the state can be left as well as entered. */
+function mxFail(label, onLoaded) {
+  let tried = 0;
+  const said = h('p', { class: 'mx-fail-s' }, MX_ERR[0]);
+  const btn = h('button', { class: 'btn', type: 'button' }, 'Try again');
+  btn.onclick = () => {
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    btn.replaceChildren(h('span', { class: 'sx-spin' }), 'Trying…');
+    setTimeout(() => {
+      if (!btn.isConnected) return;
+      if (++tried < 2) {
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+        btn.replaceChildren('Try again');
+        said.textContent = MX_ERR[1];
+        btn.focus();
+      } else onLoaded();
+    }, 900);
+  };
+  return h('div', { class: 'mx-fail', role: 'status' },
+    h('p', { class: 'mx-fail-t' }, `${label} couldn’t be loaded`), said, btn);
+}
+
 function mxTable(cfg) {
   const st = cfg.st;
   const rows = h('div', { class: 'pb-tbody', role: 'rowgroup' });
@@ -251,6 +297,19 @@ function mxTable(cfg) {
     paintChips?.();
     paintDrops?.();
     const tab = tabList().find(t => t.k === st.tab);
+    /* a fourth state beside the three a list can be in: it did not load at all.
+       Nothing was read, so there is nothing to search or sort — the whole table
+       stands down rather than showing an empty one. */
+    if (mxFailing(cfg.label)) {
+      table.hidden = true; alt.hidden = false;
+      /* clear it on the way out: a role="status" left in a hidden box is a
+         live region waiting to announce the wrong thing the next time
+         a tab borrows this same slot for a body of its own */
+      alt.replaceChildren(mxFail(cfg.label, () => {
+        mxRecovered.add(cfg.label); alt.replaceChildren(); paint();
+      }));
+      return;
+    }
     if (tab?.body) {
       table.hidden = true; alt.hidden = false;
       alt.replaceChildren(tab.body(q));
