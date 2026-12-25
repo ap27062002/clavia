@@ -365,9 +365,90 @@ prototype has no design for a read that fails, a save that is refused, or a scre
 open. The shipped app does show such screens, so there is nothing here to check them against.</div>
 </div>
 
+<div class="part">
+<h1 style="font-size:22px">Part four — the door shut, and the first time through it</h1>
+
+<h2>When someone may not see a thing</h2>
+<p>The prototype has one access wall, for an artifact, and it is a two-step flow rather than
+a dead end: it names what is being asked for, takes a message for the owner, and then confirms.
+<span class="src">artifacts.js:3739</span></p>
+<table>
+  <thead><tr><th>Step</th><th>What the person reads</th></tr></thead>
+  <tbody>
+    <tr><td><b>Shut</b></td><td><span class="line">You need access to this artifact</span><br>
+      <span class="src">note field</span> Add a note to request access
+      <span class="src">(labelled "Message to the owner")</span><br>
+      <span class="src">button</span> Request access</td></tr>
+    <tr><td><b>Asked</b></td><td><span class="line">Request sent</span><br>
+      Your request to share this artifact with you has been sent to <span class="src">&lt;owner&gt;</span><br>
+      <span class="src">button</span> Back to artifacts</td></tr>
+  </tbody>
+</table>
+<div class="note">Worth copying if another screen ever needs one: it never leaves the person at
+"you cannot". It gives them the one action that can change the answer, and a way back.</div>
+
+
+<p>The settings revamp gates in two more ways, neither of them a wall:</p>
+<table>
+  <thead><tr><th>Kind</th><th>Where</th><th>What it says</th></tr></thead>
+  <tbody>
+      <tr>
+        <td><code>admin-only</code></td>
+        <td>connectors</td>
+        <td>Only legal admins see this</td>
+      </tr>
+      <tr>
+        <td><code>read-only</code></td>
+        <td>tprops <span class="src">settings-readonly</span></td>
+        <td>Built-in fields stay in place and can’t be moved or removed. Field Type Created by Last up</td>
+      </tr>
+  </tbody>
+</table>
+<div class="note">Neither hides anything. One says a section belongs to admins; the other says a field
+is built in and cannot be moved. The person still sees the thing, and is told why it will not move.</div>
+
+<h2>The first time through</h2>
+<p>A new agent arrives unnamed and interviews the person — 3
+questions, each answer acknowledged in words, and the first answer names the agent.
+<span class="src">agents-chats.js:848</span></p>
+<table>
+  <thead><tr><th>#</th><th>It asks</th><th>Choices</th></tr></thead>
+  <tbody>
+      <tr>
+        <td>1</td>
+        <td><span class="line">What should I mainly help with?</span><br><span class="src">e.g. "Contracts it is. I’ll check each one against your playbooks."</span></td>
+        <td>Reviewing contracts<br>Answering legal questions<br>Tracking renewals and deadlines<br>A bit of everything</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td><span class="line">How should I work?</span><br><span class="src">e.g. "Nothing leaves without your yes."</span></td>
+        <td>Draft it, and I review before anything goes out<br>Handle the routine ones, bring me the rest<br>Ask me before every step</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td><span class="line">Where do most of your documents live?</span><br><span class="src">e.g. "SharePoint it is. I need you to sign in once."</span></td>
+        <td>SharePoint<br>OneDrive<br>Outlook attachments<br>A mix of these</td>
+      </tr>
+  </tbody>
+</table>
+<div class="note">Skipped, it says: <em>"I’ll start with the defaults, and you can change them any time."</em> —
+so the first run is an offer, never a gate.</div>
+
+<p>Elsewhere a screen says the app is not set up yet rather than that nothing
+exists: <span class="line">Connect your tools to get started</span> <span class="src">app.js:4856</span>.</p>
+
+
+<p>The revamp carries the same idea much further. <b>9
+settings pages</b> show one banner, <span class="line">Not yet acting on requests</span>, on
+<code>approvals</code>, <code>complexity</code>, <code>forms</code>, <code>iprops</code>, <code>lawyers</code>, <code>rprops</code>, <code>rules</code>, <code>sla</code>, <code>tprops</code>.</p>
+<div class="note">That is a product-wide first-run state, not a per-page empty one: intake is
+configured but not yet live, and every page of it says so in the same words. Nothing in
+<code>src/</code> matches that line today.</div>
+</div>
+
 
 <div class="part">
-<h1 style="font-size:22px">Part four — the settings revamp</h1>
+<h1 style="font-size:22px">Part five — the settings revamp</h1>
 <p class="from"><b>This part is a design source, not this app's code.</b> It is read from the
 Clavia settings artifact (https://claude.ai/artifact/PXYboQ2FrB5Rz51pk5a1og (Clavia settings), version 1798119587-f4cc), which proposes a revamped Settings.
 The right-hand column is <em>computed</em>, not asserted: each line is looked for verbatim in

@@ -1,5 +1,97 @@
 {
  "source": "https://claude.ai/artifact/PXYboQ2FrB5Rz51pk5a1og (Clavia settings), version 1798119587-f4cc",
+ "gates": [
+  {
+   "page": "approvals",
+   "kind": "not-live",
+   "testId": "settings-not-acting",
+   "text": "Not yet acting on requests"
+  },
+  {
+   "page": "complexity",
+   "kind": "not-live",
+   "testId": "settings-not-acting",
+   "text": "Not yet acting on requests"
+  },
+  {
+   "page": "connectors",
+   "kind": "admin-only",
+   "testId": null,
+   "text": "Only legal admins see this"
+  },
+  {
+   "page": "forms",
+   "kind": "not-live",
+   "testId": "settings-not-acting",
+   "text": "Not yet acting on requests"
+  },
+  {
+   "page": "forms",
+   "kind": "read-only",
+   "testId": "settings-readonly",
+   "text": "Built-in fields stay in place and can’t be moved or removed. Field Type Required Request title Type Free text Required C"
+  },
+  {
+   "page": "iprops",
+   "kind": "not-live",
+   "testId": "settings-not-acting",
+   "text": "Not yet acting on requests"
+  },
+  {
+   "page": "iprops",
+   "kind": "read-only",
+   "testId": "settings-readonly",
+   "text": "Built-in fields stay in place and can’t be moved or removed. Field Type Created by Last updated Request 15 Request type "
+  },
+  {
+   "page": "lawyers",
+   "kind": "not-live",
+   "testId": "settings-not-acting",
+   "text": "Not yet acting on requests"
+  },
+  {
+   "page": "ob-props",
+   "kind": "read-only",
+   "testId": "settings-readonly",
+   "text": "Built-in fields stay in place and can’t be moved or removed. Field Type Created by Last updated Obligation 9 Status Sing"
+  },
+  {
+   "page": "rprops",
+   "kind": "not-live",
+   "testId": "settings-not-acting",
+   "text": "Not yet acting on requests"
+  },
+  {
+   "page": "rprops",
+   "kind": "read-only",
+   "testId": "settings-readonly",
+   "text": "Built-in fields stay in place and can’t be moved or removed. Field Type Created by Last updated Document Fields 8 Counte"
+  },
+  {
+   "page": "rules",
+   "kind": "not-live",
+   "testId": "settings-not-acting",
+   "text": "Not yet acting on requests"
+  },
+  {
+   "page": "sla",
+   "kind": "not-live",
+   "testId": "settings-not-acting",
+   "text": "Not yet acting on requests"
+  },
+  {
+   "page": "tprops",
+   "kind": "not-live",
+   "testId": "settings-not-acting",
+   "text": "Not yet acting on requests"
+  },
+  {
+   "page": "tprops",
+   "kind": "read-only",
+   "testId": "settings-readonly",
+   "text": "Built-in fields stay in place and can’t be moved or removed. Field Type Created by Last updated About 3 Type Single sele"
+  }
+ ],
  "takenAt": "2026-12-25",
  "states": [
   {

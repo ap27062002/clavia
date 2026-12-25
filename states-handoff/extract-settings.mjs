@@ -74,8 +74,23 @@ const rowsOf = (marker, isAdmin) => conn.split(`data-test-id="${marker}"`).slice
   };
 });
 
+/* ---- gates: who may see a page, and a page not live yet ---- */
+/* These carry no data-test-state, so they are found by the test-id the revamp gives
+   them and by the one line that says a section is for admins only. */
+const gates = [];
+for (const [page, html] of Object.entries(pages).sort()) {
+  if (typeof html !== 'string') continue;
+  for (const m of html.matchAll(/<([a-zA-Z0-9]+)[^>]*data-test-id="(settings-not-acting|settings-readonly)"[^>]*>/g)) {
+    gates.push({ page, kind: m[2] === 'settings-not-acting' ? 'not-live' : 'read-only',
+      testId: m[2], text: inner(html, m.index + m[0].length, m[1]).slice(0, 120) });
+  }
+  const admin = /Only legal admins see this/.exec(flat(html));
+  if (admin) gates.push({ page, kind: 'admin-only', testId: null, text: admin[0] });
+}
+
 const out = {
   source: `${url || 'claude.ai settings artifact'}${version ? `, version ${version}` : ''}`,
+  gates,
   takenAt: new Date().toISOString().slice(0, 10),
   states,
   connectors: rowsOf('settings-connector-row', false),

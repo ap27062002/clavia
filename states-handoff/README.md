@@ -12,7 +12,7 @@ Re-run it after changing any state string. Do not edit `index.html` by hand — 
 ## What's in the folder
 | File | What it is |
 |---|---|
-| `index.html` | The sheet. **Part one** — the states a list is in. **Part two** — the state a thing is in, every vocabulary in the app. **Part three** — while it works, and when it will not. **Part four** — the settings revamp. |
+| `index.html` | The sheet. **Part one** — the states a list is in. **Part two** — the state a thing is in, every vocabulary in the app. **Part three** — while it works, and when it will not. **Part four** — the door shut, and the first time through it. **Part five** — the settings revamp. |
 | `build.mjs` | Reads `../src` and `settings-states.json`, writes `index.html`. Nothing on the page is typed by hand. |
 | `settings-states.json` | A snapshot of the settings revamp's states. Committed so the page builds without reaching the network. |
 | `extract-settings.mjs` | Takes that snapshot from the settings artifact's own `pages.js`. Re-run it when the artifact changes. |
@@ -120,7 +120,46 @@ which is worth knowing before anyone files a parity bug about one.
 
 ---
 
-# Part four: the settings revamp
+# Part four: the door shut, and the first time through it
+
+## When someone may not see a thing
+The prototype has **one** access wall, for an artifact (`artifacts.js`), and it is a two-step flow
+rather than a dead end:
+
+| Step | What the person reads |
+|---|---|
+| **Shut** | *You need access to this artifact* · a note field, *Add a note to request access*, labelled *Message to the owner* · button *Request access* |
+| **Asked** | *Request sent* · *Your request to share this artifact with you has been sent to &lt;owner&gt;* · button *Back to artifacts* |
+
+Worth copying if another screen ever needs one: **it never leaves the person at "you cannot"**. It
+gives them the one action that can change the answer, and a way back.
+
+The settings revamp gates in two further ways, neither of them a wall: *Only legal admins see this*
+on Connectors, and *Built-in fields stay in place and can't be moved or removed* on the field pages.
+Neither hides anything — the person still sees the thing and is told why it will not move.
+
+## The first time through
+A new agent arrives **unnamed** and interviews the person (`agents-chats.js`): three questions, each
+answer acknowledged in words, and **the first answer names the agent**.
+
+1. *What should I mainly help with?* — four choices, which also supply the agent's name
+2. *How should I work?* — three choices
+3. *Where do most of your documents live?* — four choices
+
+Skipped, it says *"I'll start with the defaults, and you can change them any time."* — so the first
+run is an offer, never a gate.
+
+Elsewhere one screen says the app is not set up yet rather than that nothing exists:
+*Connect your tools to get started* (`app.js`).
+
+**The revamp carries that idea much further.** Nine settings pages show one banner,
+*Not yet acting on requests* — on approvals, complexity, forms, iprops, lawyers, rprops, rules, sla
+and tprops. That is a product-wide first-run state, not a per-page empty one: intake is configured
+but not yet live, and every page of it says so in the same words. Nothing in `src/` matches that line.
+
+---
+
+# Part five: the settings revamp
 
 **This part is a design source, not this app's code.** It is read from the Clavia settings artifact,
 which proposes a revamped Settings — General, Memory, Connectors, Skills, Notifications, and the
@@ -174,10 +213,11 @@ Each part is a floor on what exists, not a ceiling, because each is found rather
 - **Part one** reads the list states only.
 - **Part two** reads vocabularies named as `const` maps, so a state built inline is not picked up.
 - **Part three** finds a working state by its mechanism, so one with neither a class nor a gerund is missed.
+- **Part four** finds the one access wall and the one onboarding flow by name, so another built
+  differently would be missed.
 
-Still absent from the prototype altogether, so absent here: **failure states** (see part three),
-**no-access screens**, and per-screen first-run states.
+Still absent from the prototype altogether, so absent here: **failure states** (see part three).
 
-Part four covers only states the revamp **declares** — tagged with `data-test-state`, or carried in a
+Part five covers only states the revamp **declares** — tagged with `data-test-state`, or carried in a
 connector row's controls. A state the revamp draws without marking it is not picked up, so this is a
 floor on what the revamp has, not a ceiling.

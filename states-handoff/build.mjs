@@ -207,6 +207,64 @@ for (const file of WAIT_FILES) {
   });
 }
 
+/* ---------- 4d. the door shut, and the first time through it ---------- */
+/* The access wall is one component in artifacts.js with two faces: asking, and asked.
+   Its parts are found by the aw- class family rather than by quoting its words here. */
+const wall = (() => {
+  let text; try { text = read('artifacts.js'); } catch { return null; }
+  const start = text.indexOf("class: 'aw-card'");
+  if (start < 0) return null;
+  const seg = text.slice(Math.max(0, start - 4000), start + 6000);
+  const line = (s) => text.slice(0, text.indexOf(s)).split('\n').length;
+  const say = (re) => (seg.match(re) || [])[1] || null;
+  const parts = {
+    heading: say(/'(You need access[^']*)'/),
+    sentHeading: say(/'(Request sent)'/),
+    sentBody: say(/'(Your request to share[^']*)'/),
+    notePlaceholder: say(/'(Add a note to request access)'/),
+    noteLabel: say(/'(Message to the owner)'/),
+    button: say(/'(Request access)'/),
+    back: say(/'(Back to artifacts)'/),
+  };
+  const classes = [...new Set([...seg.matchAll(/class: '([^']*\baw-[a-z-]+[^']*)'/g)].map((m) => m[1]))];
+  return Object.values(parts).some(Boolean)
+    ? { parts, classes, file: 'artifacts.js', line: parts.heading ? line(parts.heading) : line("class: 'aw-card'") }
+    : null;
+})();
+
+/* The first time through: a new agent is unnamed until its first answer names it. */
+const onboarding = (() => {
+  let text; try { text = read('agents-chats.js'); } catch { return null; }
+  const i = text.indexOf('const AC_ONB');
+  if (i < 0) return null;
+  let depth = 0, j = text.indexOf('[', i), k = j;
+  for (; k < text.length; k++) {
+    if (text[k] === '[') depth++;
+    else if (text[k] === ']') { depth--; if (!depth) break; }
+  }
+  const body = text.slice(j, k);
+  const steps = [...body.matchAll(/\{\s*q:\s*'([^']+)'([\s\S]*?)(?=\n\s*\{\s*q:|$)/g)].map((m) => ({
+    q: m[1],
+    options: [...(m[2].match(/options:\s*\[([^\]]*)\]/) || ['', ''])[1].matchAll(/'([^']+)'/g)].map((o) => o[1]),
+    acks: [...(m[2].match(/ack:\s*\[([^\]]*)\]/) || ['', ''])[1].matchAll(/'([^']+)'/g)].map((o) => o[1]),
+    names: [...(m[2].match(/names:\s*\[([^\]]*)\]/) || ['', ''])[1].matchAll(/'([^']+)'/g)].map((o) => o[1]),
+  }));
+  const fallback = (text.match(/'(I’ll start with the defaults[^']*)'/) || [])[1] || null;
+  const renames = /a\.name = AC_ONB\[0\]\.names|a\.name = step\.names/.test(text);
+  return steps.length ? { steps, fallback, renames, file: 'agents-chats.js', line: text.slice(0, i).split('\n').length } : null;
+})();
+
+/* A first-run line is a screen saying nothing is set up yet, rather than nothing exists. */
+const firstRun = [];
+for (const file of ['app.js', 'agents-build.js', 'settings.js']) {
+  let text; try { text = read(file); } catch { continue; }
+  text.split('\n').forEach((l, i) => {
+    for (const m of l.matchAll(/'([^']*(?:to get started|get started|not set up|nothing set up)[^']*)'/gi)) {
+      firstRun.push({ file, line: i + 1, text: m[1] });
+    }
+  });
+}
+
 /* ---------- 5. the settings revamp's own states ---------- */
 /* settings-states.json is a snapshot of the Clavia settings artifact, taken with
    states-handoff/extract-settings.mjs. It is a DESIGN source, not this app's code:
@@ -459,9 +517,77 @@ prototype has no design for a read that fails, a save that is refused, or a scre
 open. The shipped app does show such screens, so there is nothing here to check them against.</div>
 </div>
 
+<div class="part">
+<h1 style="font-size:22px">Part four — the door shut, and the first time through it</h1>
+
+<h2>When someone may not see a thing</h2>
+${wall ? `<p>The prototype has one access wall, for an artifact, and it is a two-step flow rather than
+a dead end: it names what is being asked for, takes a message for the owner, and then confirms.
+${src_(wall.file, wall.line)}</p>
+<table>
+  <thead><tr><th>Step</th><th>What the person reads</th></tr></thead>
+  <tbody>
+    <tr><td><b>Shut</b></td><td><span class="line">${esc(wall.parts.heading || '—')}</span><br>
+      <span class="src">note field</span> ${esc(wall.parts.notePlaceholder || '—')}
+      <span class="src">(labelled "${esc(wall.parts.noteLabel || '—')}")</span><br>
+      <span class="src">button</span> ${esc(wall.parts.button || '—')}</td></tr>
+    <tr><td><b>Asked</b></td><td><span class="line">${esc(wall.parts.sentHeading || '—')}</span><br>
+      ${esc(wall.parts.sentBody || '—')}<span class="src">&lt;owner&gt;</span><br>
+      <span class="src">button</span> ${esc(wall.parts.back || '—')}</td></tr>
+  </tbody>
+</table>
+<div class="note">Worth copying if another screen ever needs one: it never leaves the person at
+"you cannot". It gives them the one action that can change the answer, and a way back.</div>`
+    : '<p class="blank">No access wall found in the source.</p>'}
+
+${(settings.gates || []).filter((g) => g.kind !== 'not-live').length ? `
+<p>The settings revamp gates in two more ways, neither of them a wall:</p>
+<table>
+  <thead><tr><th>Kind</th><th>Where</th><th>What it says</th></tr></thead>
+  <tbody>${[...new Map((settings.gates || []).filter((g) => g.kind !== 'not-live')
+      .map((g) => [g.kind + g.text.slice(0, 30), g])).values()].map((g) => `
+      <tr>
+        <td><code>${esc(g.kind)}</code></td>
+        <td>${esc(g.page)}${g.testId ? ` <span class="src">${esc(g.testId)}</span>` : ''}</td>
+        <td>${esc(g.text.slice(0, 90))}</td>
+      </tr>`).join('')}
+  </tbody>
+</table>
+<div class="note">Neither hides anything. One says a section belongs to admins; the other says a field
+is built in and cannot be moved. The person still sees the thing, and is told why it will not move.</div>` : ''}
+
+<h2>The first time through</h2>
+${onboarding ? `<p>A new agent arrives unnamed and interviews the person — ${onboarding.steps.length}
+questions, each answer acknowledged in words${onboarding.renames ? ', and the first answer names the agent' : ''}.
+${src_(onboarding.file, onboarding.line)}</p>
+<table>
+  <thead><tr><th>#</th><th>It asks</th><th>Choices</th></tr></thead>
+  <tbody>${onboarding.steps.map((s, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><span class="line">${esc(s.q)}</span>${s.acks.length ? `<br><span class="src">e.g. "${esc(s.acks[0])}"</span>` : ''}</td>
+        <td>${s.options.map((o) => esc(o)).join('<br>')}</td>
+      </tr>`).join('')}
+  </tbody>
+</table>
+${onboarding.fallback ? `<div class="note">Skipped, it says: <em>"${esc(onboarding.fallback)}"</em> —
+so the first run is an offer, never a gate.</div>` : ''}` : ''}
+
+${firstRun.length ? `<p>Elsewhere a screen says the app is not set up yet rather than that nothing
+exists: ${firstRun.map((f) => `<span class="line">${esc(f.text)}</span> ${src_(f.file, f.line)}`).join(', ')}.</p>` : ''}
+
+${(settings.gates || []).filter((g) => g.kind === 'not-live').length ? `
+<p>The revamp carries the same idea much further. <b>${(settings.gates || []).filter((g) => g.kind === 'not-live').length}
+settings pages</b> show one banner, <span class="line">Not yet acting on requests</span>, on
+${[...new Set((settings.gates || []).filter((g) => g.kind === 'not-live').map((g) => g.page))].map((p) => `<code>${esc(p)}</code>`).join(', ')}.</p>
+<div class="note">That is a product-wide first-run state, not a per-page empty one: intake is
+configured but not yet live, and every page of it says so in the same words. Nothing in
+<code>src/</code> matches that line today.</div>` : ''}
+</div>
+
 ${settings.states.length ? `
 <div class="part">
-<h1 style="font-size:22px">Part four — the settings revamp</h1>
+<h1 style="font-size:22px">Part five — the settings revamp</h1>
 <p class="from"><b>This part is a design source, not this app's code.</b> It is read from the
 Clavia settings artifact (${esc(settings.source)}), which proposes a revamped Settings.
 The right-hand column is <em>computed</em>, not asserted: each line is looked for verbatim in
@@ -518,10 +644,14 @@ console.log(`states-handoff/index.html written`);
 console.log(`  ${lists.length} list empty-lines, ${states.size} row states`);
 console.log(`  ${vocabs.length} state vocabularies`);
 console.log(`  ${working.length} working states, ${warns.length} warnings, ${failHits.length} failure words`);
+console.log(`  access wall: ${wall ? 'found' : 'none'}, onboarding steps: ${onboarding ? onboarding.steps.length : 0}, first-run lines: ${firstRun.length}, revamp gates: ${(settings.gates || []).length}`);
 if (process.argv.includes('--verbose')) {
   for (const w of working) console.log(`    work  ${(w.cls || '—').padEnd(16)} ${w.say.join(' / ')}  (${w.file}:${w.line})`);
   for (const w of warns) console.log(`    warn  ${w.cls.padEnd(16)} ${w.msg || '(no literal message)'}  (${w.file}:${w.line})`);
-  for (const f of failHits) console.log(`    fail? ${f.file}:${f.line} [${f.word}] ${f.text.slice(0,80)}`);
+  for (const f of failHits) console.log(`    fail? ${f.file}:${f.line} [${f.word}] ${f.text.slice(0, 80)}`);
+  if (wall) for (const [k, v] of Object.entries(wall.parts)) console.log(`    wall  ${k.padEnd(16)} ${v || '(not found)'}`);
+  if (onboarding) onboarding.steps.forEach((s, i) => console.log(`    onb${i + 1}  ${s.q}  [${s.options.length} options, ${s.acks.length} acks]`));
+  for (const f of firstRun) console.log(`    first ${f.text}  (${f.file}:${f.line})`);
   for (const v of vocabs) {
     console.log(`    ${v.name.padEnd(16)} ${v.file}:${v.line}`);
     console.log(`      ${v.entries.map(([k, l]) => `${k} → ${l}`).join(' · ')}`);
