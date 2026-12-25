@@ -73,6 +73,11 @@
 
 .mx-alt[hidden], .pb-table[hidden], .pb-card[hidden] { display: none; }
 
+/* the search found it, but under another tab */
+.pb-empty-t { margin: 0 0 2px; font-size: 14px; font-weight: 500; color: var(--text); }
+.pb-empty-s { margin: 0 0 12px; color: var(--text-soft); }
+.pb-empty-go { display: inline-flex; }
+
 /* the list did not load: one line of what, one of what to do, one button.
    Centred, because there is no list behind it to stay aligned with. */
 .mx-fail { padding: 56px 12px; text-align: center; }

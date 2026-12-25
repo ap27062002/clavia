@@ -56,14 +56,20 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:v
 <h1 style="font-size:22px;margin-top:40px">Part one — the states a list is in</h1>
 
 <h2>The three states a list can be in</h2>
-<p>One place renders all three, so every module behaves the same way. <span class="src">modules.js:325</span></p>
+<p>One place renders all three, so every module behaves the same way. <span class="src">modules.js:338</span></p>
 
 <div class="demo"><b>Nothing here yet.</b>the list is empty, on the All tab, and the module gave no line of its own</div>
 <div class="demo"><b>Nothing under Waiting on you.</b>the list is empty under one named tab</div>
 <div class="demo"><b>Nothing matches “renewal”.</b>a search matched nothing</div>
 
+<div class="demo"><b>“&lt;term&gt;” is under &lt;tab&gt;</b>It isn’t in this list.
+  — with a <b>Show it</b> button, when the search found nothing here but
+  something under another tab <span class="src">modules.js:336</span></div>
+
 <div class="note">The search line names the term back to the person, in curly quotes. The tab line names the tab.
-Neither is a generic "no results".</div>
+Neither is a generic "no results". And when the thing is plainly there, just filed
+elsewhere, the list says which tab holds it and offers to go — rather than letting the person
+conclude it does not exist.</div>
 
 <h2>What each list says when it is empty</h2>
 <p>A module may replace the fallback above with a line of its own.</p>
@@ -73,17 +79,17 @@ Neither is a generic "no results".</div>
       <tr>
         <td>Vaults</td>
         <td><span class="line">No vaults yet.</span></td>
-        <td><span class="src">modules.js:671</span></td>
+        <td><span class="src">modules.js:684</span></td>
       </tr>
       <tr>
         <td>Files</td>
         <td><span class="blank">left blank on purpose</span></td>
-        <td><span class="src">modules.js:753</span></td>
+        <td><span class="src">modules.js:766</span></td>
       </tr>
       <tr>
         <td>Templates</td>
         <td><span class="line">No templates yet.</span></td>
-        <td><span class="src">modules.js:957</span></td>
+        <td><span class="src">modules.js:970</span></td>
       </tr>
       <tr>
         <td>Contracts</td>
@@ -234,7 +240,7 @@ than recomputed."</em> Worth keeping in mind that a change to one vocabulary is 
       <tr>
         <td><code>RSVP_WORD</code></td>
         <td><code>yes</code> Yes<br><code>no</code> No<br><code>maybe</code> Maybe<br><code>none</code> Awaiting</td>
-        <td><span class="src">app.js:7034</span></td>
+        <td><span class="src">app.js:7047</span></td>
       </tr>
   </tbody>
 </table>
@@ -275,7 +281,7 @@ swap the words with no class at all.</p>
       <tr>
         <td><span class="line">Reading…</span></td>
         <td><code>is-reading</code></td>
-        <td><span class="src">modules.js:764</span></td>
+        <td><span class="src">modules.js:777</span></td>
       </tr>
       <tr>
         <td><span class="line">Reading the request…</span></td>
@@ -300,12 +306,12 @@ swap the words with no class at all.</p>
       <tr>
         <td><span class="line">Connecting…</span></td>
         <td><span class="blank">no class — the words are swapped in place</span></td>
-        <td><span class="src">app.js:1407</span></td>
+        <td><span class="src">app.js:1420</span></td>
       </tr>
       <tr>
         <td><span class="line">Waiting for Google…</span></td>
         <td><span class="blank">no class — the words are swapped in place</span></td>
-        <td><span class="src">app.js:1676</span></td>
+        <td><span class="src">app.js:1689</span></td>
       </tr>
       <tr>
         <td><span class="line">Connecting…</span></td>
@@ -367,6 +373,16 @@ to search or sort, and an empty table would be a lie. See it at
 or <code>?fail=1</code> for every list that uses this table — the way
 <code>?first</code> and <code>?access=request</code> show the first run and the wall.</div>
 
+
+<h2>When the link leads nowhere</h2>
+<p>An unknown address used to land on Home without a word, which hid the fact that the link was
+wrong. <span class="src">app.js:1159</span></p>
+<div class="demo"><b>Page not found</b>It may have moved, or you may not have access.<br>
+  <span class="src">button</span> Back to Home</div>
+<div class="note">The address that led nowhere is <b>left alone</b> rather
+than rewritten, so the person can still see — and send on — which link is broken. The rail highlights
+nothing, because nothing is open.</div>
+
 <h2>The words that are not states</h2>
 <p>Everything else the search turns up is something else wearing the same words:</p>
 <table>
@@ -375,12 +391,12 @@ or <code>?fail=1</code> for every list that uses this table — the way
       <tr>
         <td><code>Retry</code></td>
         <td><code style="font-size:12px">m.role === 'bot' &amp;&amp; act('Retry', 'retry', () =&gt; toast('Retry comes in the next pass.')),</code></td>
-        <td><span class="src">app.js:4011</span></td>
+        <td><span class="src">app.js:4024</span></td>
       </tr>
       <tr>
         <td><code>unavailable</code></td>
         <td><code style="font-size:12px">'Same redacted spans, used only when the first is unavailable',</code></td>
-        <td><span class="src">app.js:5830</span></td>
+        <td><span class="src">app.js:5843</span></td>
       </tr>
   </tbody>
 </table>
@@ -459,7 +475,7 @@ questions, each answer acknowledged in words, and the first answer names the age
 so the first run is an offer, never a gate.</div>
 
 <p>Elsewhere a screen says the app is not set up yet rather than that nothing
-exists: <span class="line">Connect your tools to get started</span> <span class="src">app.js:4856</span>.</p>
+exists: <span class="line">Connect your tools to get started</span> <span class="src">app.js:4869</span>.</p>
 
 
 <p>The revamp carries the same idea much further. <b>9

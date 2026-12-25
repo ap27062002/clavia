@@ -6789,3 +6789,8 @@ body[data-bare] .br-pane { display: none; }
 .sugg-it:hover { background: var(--tint); }
 .sugg-ar { flex: none; width: 15px; height: 15px; margin-top: 3px; color: var(--text-faint); }
 .sugg-ar svg { width: 15px; height: 15px; display: block; }
+
+/* a link that leads nowhere: the steps to an empty doorway, and the way back */
+.nf { padding: 96px 24px; text-align: center; }
+.nf-t { margin: 0 0 4px; font-size: 17px; font-weight: 500; color: var(--text); }
+.nf-s { margin: 0 0 18px; color: var(--text-soft); }

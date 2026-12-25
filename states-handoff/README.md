@@ -26,8 +26,15 @@ One place renders all three (`src/modules.js`), so every module behaves the same
 | The list is empty under one named tab | `Nothing under <tab>.` |
 | A search matched nothing | `Nothing matches “<term>”.` |
 
-Two things worth keeping: the search line **names the term back** to the person, in curly quotes,
-and the tab line **names the tab**. Neither falls back to a generic "no results".
+| A search matched nothing here, but something under another tab | `“<term>” is under <tab>` · `It isn't in this list.` · button **Show it** |
+
+Three things worth keeping: the search line **names the term back** to the person, in curly quotes;
+the tab line **names the tab**; and when the thing is plainly there, just filed elsewhere, the list
+**says which tab holds it and offers to go**, rather than letting the person conclude it does not
+exist. None falls back to a generic "no results".
+
+The last of those is the settings artifact's, added here with its own words and its **Show it**
+button.
 
 ## What each list says when it is empty
 Ten lists, read from source. Eight give a line of their own; `Files` and `Items` pass an empty string
@@ -126,6 +133,20 @@ table — the way `?first` and `?access=request` show the first run and the wall
 succeeds, so the state can be left as well as entered.
 
 Lists with their own renderer (Playbooks) do not use the shared table and so are not covered.
+
+## When the link leads nowhere
+An unknown address used to land on Home without a word, which hid the fact that the link was wrong —
+the person blamed themselves, or the app. It now shows the artifact's own state:
+
+> **Page not found**
+> It may have moved, or you may not have access.
+> [Back to Home]
+
+The address that led nowhere is **left alone** rather than rewritten, so the person can still see —
+and send on — which link is broken, and the rail highlights nothing because nothing is open.
+
+Only the button differs from the artifact, which says *Back to General* because it is the Settings
+app; here it names this app's own first page.
 
 ## The words that are not states
 Everything else the search turns up is something else wearing the same words: a line of contract
@@ -234,7 +255,12 @@ Each part is a floor on what exists, not a ceiling, because each is found rather
 - **Part four** finds the one access wall and the one onboarding flow by name, so another built
   differently would be missed.
 
-Still absent from the prototype: a failure state for anything other than a list — a chat reply that will not come, a save that is refused, a screen someone may not open.
+**Artifact states not brought across**, because the surface they belong to does not exist here:
+`Every field is already on this page.` and `Try another word, or create it below.` both belong to the
+revamp's add-field picker. Bringing them over would mean inventing that picker.
+
+Still absent: a failure state for anything other than a list — a chat reply that will not come, a
+save that is refused.
 
 Part five covers only states the revamp **declares** — tagged with `data-test-state`, or carried in a
 connector row's controls. A state the revamp draws without marking it is not picked up, so this is a

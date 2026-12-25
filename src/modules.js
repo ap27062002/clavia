@@ -322,7 +322,20 @@ function mxTable(cfg) {
         .filter(x => !q || cfg.text(x).toLowerCase().includes(q))
         .sort((a, b) => { const x = cfg.val(a, key), y = cfg.val(b, key); return (x < y ? -1 : x > y ? 1 : 0) * dir; });
       rows.replaceChildren(...list.map(rowEl));
-      empty.replaceChildren(q ? `Nothing matches “${st.find.trim()}”.`
+      /* a search that found nothing here may have found it next door. Saying
+         which tab holds it, and offering to go, beats "nothing matches" when
+         the thing is plainly there — the settings hand-off's words and its
+         Show it button (states-handoff/README.md). */
+      const elsewhere = (!q || list.length) ? null
+        : tabList().find(t => t.k !== 'all' && t.k !== st.tab
+          && all.some(x => (t.in ? t.in(x) : cfg.tabOf(x) === t.k) && cfg.text(x).toLowerCase().includes(q)));
+      if (elsewhere) {
+        const show = h('button', { class: 'btn pb-empty-go', type: 'button' }, 'Show it');
+        show.onclick = () => { st.tab = elsewhere.k; paint(); };
+        empty.replaceChildren(
+          h('p', { class: 'pb-empty-t' }, `“${st.find.trim()}” is under ${elsewhere.label}`),
+          h('p', { class: 'pb-empty-s' }, 'It isn’t in this list.'), show);
+      } else empty.replaceChildren(q ? `Nothing matches “${st.find.trim()}”.`
         : st.tab === 'all' ? (cfg.empty || 'Nothing here yet.') : `Nothing under ${tab.label}.`);
       empty.hidden = list.length > 0;
       paintHead();

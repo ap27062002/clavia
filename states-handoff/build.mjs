@@ -32,12 +32,39 @@ for (const file of LIST_FILES) {
 
 /* ---------- 2. the three list states, from the one place that renders them ---------- */
 const modules = read('modules.js');
-const emptyBlock = modules.match(/empty\.replaceChildren\(([\s\S]{0,400}?)\);/);
+/* the list now has more than one call that fills this slot, so take the one
+   that carries the three lines rather than simply the first */
+const emptyBlock = [...modules.matchAll(/empty\.replaceChildren\(([\s\S]{0,400}?)\);/g)]
+  .find((m) => /Nothing matches/.test(m[1]));
 const blockText = emptyBlock ? emptyBlock[1] : '';
 const noMatch = (blockText.match(/(['"`])(Nothing matches[^'"`]*)\1/) || [])[2] || '';
 const fallback = (blockText.match(/cfg\.empty\s*\|\|\s*(['"`])(.*?)\1/) || [])[2] || '';
 const underTab = (blockText.match(/(['"`])(Nothing under[^'"`]*)\1/) || [])[2] || '';
 const emptyLineNo = emptyBlock ? modules.slice(0, emptyBlock.index).split('\n').length : 0;
+
+/* ---------- 2b. a search that found it somewhere else ---------- */
+const elsewhere = (() => {
+  const t = (modules.match(/`“\$\{st\.find\.trim\(\)\}” is under \$\{([a-z.]+)\}`/) || [])[0];
+  if (!t) return null;
+  const sub = (modules.match(/'(It isn’t in this list\.)'/) || [])[1];
+  const btn = (modules.match(/'(Show it)'/) || [])[1];
+  return { title: '“<term>” is under <tab>', sub, btn,
+    line: modules.slice(0, modules.indexOf('is under')).split('\n').length };
+})();
+
+/* ---------- 2c. a link that leads nowhere ---------- */
+const notFound = (() => {
+  let text; try { text = read('app.js'); } catch { return null; }
+  const t = (text.match(/'(Page not found)'/) || [])[1];
+  if (!t) return null;
+  return {
+    title: t,
+    sub: (text.match(/'(It may have moved[^']*)'/) || [])[1],
+    btn: (text.match(/'(Back to Home)'/) || [])[1],
+    keepsAddress: /!unknown && location\.hash/.test(text),
+    line: text.slice(0, text.indexOf("'Page not found'")).split('\n').length,
+  };
+})();
 
 /* ---------- 3. the row state chips ---------- */
 const states = new Set();
@@ -422,8 +449,14 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:v
 <div class="demo"><b>${esc(underTab.replace('${tab.label}', 'Waiting on you'))}</b>the list is empty under one named tab</div>
 <div class="demo"><b>${esc(noMatch.replace('${st.find.trim()}', 'renewal'))}</b>a search matched nothing</div>
 
+${elsewhere ? `<div class="demo"><b>${esc(elsewhere.title)}</b>${esc(elsewhere.sub || '')}
+  — with a <b>${esc(elsewhere.btn || 'Show it')}</b> button, when the search found nothing here but
+  something under another tab ${src_('modules.js', elsewhere.line)}</div>` : ''}
+
 <div class="note">The search line names the term back to the person, in curly quotes. The tab line names the tab.
-Neither is a generic "no results".</div>
+Neither is a generic "no results".${elsewhere ? ` And when the thing is plainly there, just filed
+elsewhere, the list says which tab holds it and offers to go — rather than letting the person
+conclude it does not exist.` : ''}</div>
 
 <h2>What each list says when it is empty</h2>
 <p>A module may replace the fallback above with a line of its own.</p>
@@ -537,6 +570,16 @@ to search or sort, and an empty table would be a lie. See it at
 <code>?${esc(listFail.flag || 'fail')}=&lt;list&gt;</code> — <code>?fail=Templates</code>,
 or <code>?fail=1</code> for every list that uses this table — the way
 <code>?first</code> and <code>?access=request</code> show the first run and the wall.</div>` : ''}
+
+${notFound ? `
+<h2>When the link leads nowhere</h2>
+<p>An unknown address used to land on Home without a word, which hid the fact that the link was
+wrong. ${src_('app.js', notFound.line)}</p>
+<div class="demo"><b>${esc(notFound.title)}</b>${esc(notFound.sub || '')}<br>
+  <span class="src">button</span> ${esc(notFound.btn || '—')}</div>
+${notFound.keepsAddress ? `<div class="note">The address that led nowhere is <b>left alone</b> rather
+than rewritten, so the person can still see — and send on — which link is broken. The rail highlights
+nothing, because nothing is open.</div>` : ''}` : ''}
 
 <h2>${listFail ? 'The words that are not states' : 'There is no failure state'}</h2>
 <p>${listFail

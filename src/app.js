@@ -1150,6 +1150,16 @@ function navItem({ id, label, icon: name, tint, meta, primary }) {
   );
 }
 
+/* A link that leads nowhere: the steps to an empty doorway, and the way back.
+   An unknown address used to land on Home without a word, which hid the fact
+   that the link was wrong — the person blamed themselves, or the app.
+   Words from the settings hand-off (states-handoff/README.md); only the
+   button names this app's own first page instead of Settings' General. */
+const notFoundView = () => h('div', { class: 'nf' },
+  h('p', { class: 'nf-t' }, 'Page not found'),
+  h('p', { class: 'nf-s' }, 'It may have moved, or you may not have access.'),
+  h('button', { class: 'btn', type: 'button', onclick: () => go('home') }, 'Back to Home'));
+
 function go(id) {
   /* an open artifact takes the room the view needs — and when expanded it
      takes all of it, so navigating looked like nothing happened */
@@ -1162,8 +1172,9 @@ function go(id) {
     thread = null; threadScroll = null;
     mountNav(); mountFolds();
   }
-  const render = views.get(id) || views.get('home');
-  state.view = views.has(id) ? id : 'home';
+  const unknown = !!id && id !== 'home' && !views.has(id);
+  const render = unknown ? notFoundView : (views.get(id) || views.get('home'));
+  state.view = unknown ? 'notfound' : (views.has(id) ? id : 'home');
   /* which view is showing, so a panel can sit under that view's own header
      rather than starting at the top of the window */
   if (main) main.dataset.view = state.view;
@@ -1174,7 +1185,9 @@ function go(id) {
   const want = (state.view === 'thread' && thread?.id) ? 'chat/' + thread.id
     : (state.view === 'playbooks' && PB.open) ? 'playbooks/' + PB.open
     : mxHash(state.view) || state.view;
-  if (location.hash.slice(1) !== want) location.hash = want;
+  /* the address that led nowhere is left alone: it is what the person was
+     given, and rewriting it would hide which link is broken */
+  if (!unknown && location.hash.slice(1) !== want) location.hash = want;
 
   view.replaceChildren(render());
   for (const b of document.querySelectorAll('.rail-item')) {
