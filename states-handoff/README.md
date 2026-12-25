@@ -12,7 +12,7 @@ Re-run it after changing any state string. Do not edit `index.html` by hand — 
 ## What's in the folder
 | File | What it is |
 |---|---|
-| `index.html` | The sheet. **Part one** — the states a list is in. **Part two** — the state a thing is in, every vocabulary in the app. **Part three** — the settings revamp. |
+| `index.html` | The sheet. **Part one** — the states a list is in. **Part two** — the state a thing is in, every vocabulary in the app. **Part three** — while it works, and when it will not. **Part four** — the settings revamp. |
 | `build.mjs` | Reads `../src` and `settings-states.json`, writes `index.html`. Nothing on the page is typed by hand. |
 | `settings-states.json` | A snapshot of the settings revamp's states. Committed so the page builds without reaching the network. |
 | `extract-settings.mjs` | Takes that snapshot from the settings artifact's own `pages.js`. Re-run it when the artifact changes. |
@@ -88,7 +88,39 @@ changing one and not the other would split them silently.
 
 ---
 
-# Part three: the settings revamp
+# Part three: while it works, and when it will not
+
+Found by **mechanism, not wording**: a spinner, a wait or loading class, or a plain gerund. Wording
+alone would drag in menu items that end in an ellipsis — `Assign to…`, `Custom range…` — which are
+not states at all.
+
+## While it works
+Eleven places say something while they wait, and there is no one component for it: five different
+classes (`sx-spin`, `is-reading`, `ai-wait`, `rqp-loading`, `is-wait`) carry five of them, and the
+other six swap the words in place with no class.
+
+One thing worth keeping if these are ever pulled together: **every one is a gerund and ends in an
+ellipsis** — `Checking…`, `Reading the request…`, `Opening the PDF…`, `Syncing…`, `Waking up…`,
+`Waiting for Google…`. The app always says what it is doing, never just "Loading".
+
+## When it will not
+Three warnings — `rqg-warn`, `artc-warn` (*"Pick two different versions."*) and `aqi-cap-warn`
+(*"<n> outside the playbook"*). Each is a judgement about the work, not a failure of the app.
+
+## There is no failure state
+This is the gap. Searching for the words an app uses when something breaks — *went wrong, try again,
+failed, unavailable, timed out, retry* — finds two matches, and **neither is a failure state**:
+
+- a line of contract text that happens to contain "unavailable";
+- a **Retry button whose handler only says it is not built**: `act('Retry', 'retry', () => toast('Retry comes in the next pass.'))`.
+
+So the prototype has no design for a read that fails, a save that is refused, or a screen someone may
+not open. The shipped app does show those screens, so there is nothing here to check them against —
+which is worth knowing before anyone files a parity bug about one.
+
+---
+
+# Part four: the settings revamp
 
 **This part is a design source, not this app's code.** It is read from the Clavia settings artifact,
 which proposes a revamped Settings — General, Memory, Connectors, Skills, Notifications, and the
@@ -137,10 +169,15 @@ before anyone writes a test against the prototype.
 ---
 
 ## What this hand-off does not cover
-Part one reads only the list states from source; part two reads the vocabularies it can find as `const` maps, so a state built inline rather than named in a map is not picked up. Not included, because the prototype has no
-single place that owns them: the working/loading surfaces (see `handoff/` for the quill's `work`
-state), error and no-access screens, and per-screen first-run states.
+Each part is a floor on what exists, not a ceiling, because each is found rather than listed:
 
-Part three covers only states the revamp **declares** — tagged with `data-test-state`, or carried in a
+- **Part one** reads the list states only.
+- **Part two** reads vocabularies named as `const` maps, so a state built inline is not picked up.
+- **Part three** finds a working state by its mechanism, so one with neither a class nor a gerund is missed.
+
+Still absent from the prototype altogether, so absent here: **failure states** (see part three),
+**no-access screens**, and per-screen first-run states.
+
+Part four covers only states the revamp **declares** — tagged with `data-test-state`, or carried in a
 connector row's controls. A state the revamp draws without marking it is not picked up, so this is a
 floor on what the revamp has, not a ceiling.
