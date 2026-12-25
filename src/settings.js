@@ -26,7 +26,22 @@ function stConns() {
   if (!d.conn || d.connV !== 3) { d.conn = structuredClone(ST_SEED); d.connV = 3; save(); }
   return d.conn;
 }
-const stConn = (id) => { const all = stConns(); return all[id] ||= { st: 'off', see: [] }; };
+/* An app can be off because nobody has connected it, or because it was never
+   added to the workspace at all — the second is not the person's to fix. The
+   settings hand-off keeps them apart; this app had only the first.
+   ?notadded=lexis puts one in that state, beside ?first, ?access=request and
+   ?fail (states-handoff/README.md). */
+const stNotAdded = () => {
+  const want = new URLSearchParams(location.search).get('notadded');
+  return want ? want.toLowerCase() : null;
+};
+const stConn = (id) => {
+  const all = stConns();
+  const rec = all[id] ||= { st: 'off', see: [] };
+  const na = stNotAdded();
+  if (na && (na === '1' || na === id.toLowerCase()) && rec.st === 'off') return { ...rec, st: 'none' };
+  return rec;
+};
 const stOf = (id) => ST_CONNECTORS.find(c => c.id === id);
 const stLink = (sec) => location.origin + location.pathname + '#settings/' + sec;
 const stDay = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: new Date(iso).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
@@ -69,8 +84,23 @@ function settingsView() {
     : top === 'profile' ? hzProfilePage()
     : top === 'delivery' ? hzDeliveryPage()
     : stGeneralPage();
-  return h('div', { class: 'sx' }, side, h('main', { class: 'sx-main' }, body));
+  /* the same line on every intake page, not a different one per page: it is one
+     fact about the whole of intake, and a page-by-page wording would read as
+     several different problems */
+  const intake = ['channels', 'details', 'rules'].includes(top);
+  return h('div', { class: 'sx' }, side,
+    h('main', { class: 'sx-main' }, intake && stNotActing() ? stNotActingNote() : null, body));
 }
+
+/* Intake can be set up and still not be doing anything, because nothing is
+   plugged into it yet. The settings hand-off says so on every intake page in
+   the same words rather than leaving each one looking ready.
+   Read from the connectors, so it clears itself; ?notacting forces it. */
+const stNotActing = () => new URLSearchParams(location.search).has('notacting')
+  || !ST_CONNECTORS.some(c => c.group === 'asks' && stConn(c.id).st === 'on');
+
+const stNotActingNote = () => h('p', { class: 'sx-notacting', role: 'status' },
+  'Not yet acting on requests');
 
 const stHead = (title, line, ...acts) => h('header', { class: 'sx-head' },
   h('div', { class: 'sx-head-m' }, h('h2', { class: 'sx-title' }, title), line ? h('p', { class: 'sx-line' }, line) : null),
@@ -200,6 +230,10 @@ function stConnectorPage(c) {
       `Connected by ${x.by === USER.name ? 'you' : x.by} on ${stDay(x.at)}`, x.users ? [h('span', { class: 'mt-sep' }, '·'), x.users] : null)
     : x.st === 'wait' ? h('p', { class: 'sx-status' }, stState(c), h('span', { class: 'mt-sep' }, '·'), `${x.by === USER.name ? 'You' : x.by} sent the steps to ${x.asked || 'IT'} on ${stDay(x.at)}`)
     : x.st === 'fix' ? h('p', { class: 'sx-status is-fix' }, stState(c), h('span', { class: 'mt-sep' }, '·'), x.note)
+    /* not added to the workspace: the line is the whole state, because there is
+       no pill for a thing that was never set up and nothing here to reconnect */
+    : x.st === 'none' ? h('p', { class: 'sx-status is-none' },
+      `Not added to Clavia yet. Ask your admin to add ${c.name}.`)
     : h('p', { class: 'sx-status is-how' }, h('b', {}, ST_HOW[c.how].label), h('span', { class: 'mt-sep' }, '·'), c.who, h('span', { class: 'mt-sep' }, '·'), c.time);
 
   /* ── where it shows up: the list on the left, what it looks like on the right ── */

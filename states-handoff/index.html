@@ -266,12 +266,12 @@ swap the words with no class at all.</p>
       <tr>
         <td><span class="line">Checking…</span></td>
         <td><code>sx-spin</code></td>
-        <td><span class="src">settings.js:171</span></td>
+        <td><span class="src">settings.js:201</span></td>
       </tr>
       <tr>
         <td><span class="line">Checking the server…</span></td>
         <td><code>sx-spin</code></td>
-        <td><span class="src">settings.js:331</span></td>
+        <td><span class="src">settings.js:365</span></td>
       </tr>
       <tr>
         <td><span class="line">Trying…</span></td>
@@ -478,6 +478,31 @@ so the first run is an offer, never a gate.</div>
 exists: <span class="line">Connect your tools to get started</span> <span class="src">app.js:4869</span>.</p>
 
 
+<h2>What came across from the revamp</h2>
+<p>Two of the revamp's settings states now exist here, in its words.</p>
+<table>
+  <thead><tr><th>What it says</th><th>How it works</th><th>See it</th><th>Source</th></tr></thead>
+  <tbody>
+      <tr>
+        <td><span class="line">Not added to Clavia yet. Ask your admin to add &lt;app&gt;.</span></td>
+        <td>a fourth connector state, <code>none</code>, beside on, wait and fix</td>
+        <td><code>?notadded=&lt;app&gt;</code></td>
+        <td><span class="src">settings.js:236</span></td>
+      </tr>
+      <tr>
+        <td><span class="line">Not yet acting on requests</span></td>
+        <td>read from the connectors — true while no request channel is connected</td>
+        <td><code>?notacting</code></td>
+        <td><span class="src">settings.js:103</span></td>
+      </tr>
+  </tbody>
+</table>
+<div class="note">The second is read from the connectors rather than set by hand, so it clears itself
+once a request channel is connected; the flag only forces it for review. The first keeps the
+revamp's own weakness, noted below: the row still offers <b>Connect</b>, and the line is the only
+thing saying why pressing it will not help.</div>
+
+
 <p>The revamp carries the same idea much further. <b>9
 settings pages</b> show one banner, <span class="line">Not yet acting on requests</span>, on
 <code>approvals</code>, <code>complexity</code>, <code>forms</code>, <code>iprops</code>, <code>lawyers</code>, <code>rprops</code>, <code>rules</code>, <code>sla</code>, <code>tprops</code>.</p>
@@ -566,7 +591,7 @@ workspace at all</em> — which reads as "not connected" unless its own line say
         <td><code>docusign</code></td>
         <td><code>not-connected</code></td>
         <td>Not added to Clavia yet. Ask your admin to add DocuSign.</td>
-        <td><span class="missing">not in the prototype</span></td>
+        <td><span class="has">in the prototype</span></td>
       </tr>
   </tbody>
 </table>

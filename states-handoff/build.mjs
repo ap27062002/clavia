@@ -300,6 +300,27 @@ const onboarding = (() => {
   return steps.length ? { steps, fallback, renames, file: 'agents-chats.js', line: text.slice(0, i).split('\n').length } : null;
 })();
 
+/* ---------- 4e. the two settings states brought across from the revamp ---------- */
+const brought = (() => {
+  let text; try { text = read('settings.js'); } catch { return []; }
+  const out = [];
+  const notAdded = text.match(/`(Not added to Clavia yet\.[^`]*)`/);
+  if (notAdded) out.push({
+    what: notAdded[1].replace(/\$\{[^}]*\}/g, '<app>'),
+    how: "a fourth connector state, <code>none</code>, beside on, wait and fix",
+    seen: '?notadded=&lt;app&gt;',
+    line: text.slice(0, notAdded.index).split('\n').length,
+  });
+  const notActing = text.match(/'(Not yet acting on requests)'/);
+  if (notActing) out.push({
+    what: notActing[1],
+    how: 'read from the connectors — true while no request channel is connected',
+    seen: '?notacting',
+    line: text.slice(0, notActing.index).split('\n').length,
+  });
+  return out;
+})();
+
 /* A first-run line is a screen saying nothing is set up yet, rather than nothing exists. */
 const firstRun = [];
 for (const file of ['app.js', 'agents-build.js', 'settings.js']) {
@@ -662,6 +683,25 @@ so the first run is an offer, never a gate.</div>` : ''}` : ''}
 
 ${firstRun.length ? `<p>Elsewhere a screen says the app is not set up yet rather than that nothing
 exists: ${firstRun.map((f) => `<span class="line">${esc(f.text)}</span> ${src_(f.file, f.line)}`).join(', ')}.</p>` : ''}
+
+${brought.length ? `
+<h2>What came across from the revamp</h2>
+<p>Two of the revamp's settings states now exist here, in its words.</p>
+<table>
+  <thead><tr><th>What it says</th><th>How it works</th><th>See it</th><th>Source</th></tr></thead>
+  <tbody>${brought.map((b) => `
+      <tr>
+        <td><span class="line">${esc(b.what)}</span></td>
+        <td>${b.how}</td>
+        <td><code>${b.seen}</code></td>
+        <td>${src_('settings.js', b.line)}</td>
+      </tr>`).join('')}
+  </tbody>
+</table>
+<div class="note">The second is read from the connectors rather than set by hand, so it clears itself
+once a request channel is connected; the flag only forces it for review. The first keeps the
+revamp's own weakness, noted below: the row still offers <b>Connect</b>, and the line is the only
+thing saying why pressing it will not help.</div>` : ''}
 
 ${(settings.gates || []).filter((g) => g.kind === 'not-live').length ? `
 <p>The revamp carries the same idea much further. <b>${(settings.gates || []).filter((g) => g.kind === 'not-live').length}

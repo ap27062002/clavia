@@ -173,6 +173,20 @@ rather than a dead end:
 Worth copying if another screen ever needs one: **it never leaves the person at "you cannot"**. It
 gives them the one action that can change the answer, and a way back.
 
+### Two of the revamp's settings states now exist here
+| What it says | How it works | See it |
+|---|---|---|
+| `Not added to Clavia yet. Ask your admin to add <app>.` | a fourth connector state, `none`, beside on / wait / fix | `?notadded=<app>` |
+| `Not yet acting on requests` | read from the connectors — true while no request channel is connected | `?notacting` |
+
+The second is **derived, not set by hand**: it clears itself once a request channel is connected,
+and the flag only forces it for review. It shows on all three Intake pages in the same words,
+because it is one fact about the whole of intake, not three different problems.
+
+The first keeps the revamp's own weakness on purpose: the row still offers **Connect**, and the line
+is the only thing telling the person why pressing it will not help. Worth deciding whether to fix
+that here or in the revamp.
+
 The settings revamp gates in two further ways, neither of them a wall: *Only legal admins see this*
 on Connectors, and *Built-in fields stay in place and can't be moved or removed* on the field pages.
 Neither hides anything — the person still sees the thing and is told why it will not move.
@@ -256,8 +270,16 @@ Each part is a floor on what exists, not a ceiling, because each is found rather
   differently would be missed.
 
 **Artifact states not brought across**, because the surface they belong to does not exist here:
-`Every field is already on this page.` and `Try another word, or create it below.` both belong to the
-revamp's add-field picker. Bringing them over would mean inventing that picker.
+
+| State | Why not |
+|---|---|
+| `Every field is already on this page.` · `Try another word, or create it below.` | the revamp's add-field picker; this app has none |
+| `No memories yet` | there is no Memory settings page here |
+| `No approval rules yet.` | there is no approval-rules list here |
+| `Built-in fields stay in place and can't be moved or removed` | there is no built-in-field concept here |
+| `Only legal admins see this` | no section here is gated by role |
+
+Each would have meant inventing the screen underneath the words.
 
 Still absent: a failure state for anything other than a list — a chat reply that will not come, a
 save that is refused.

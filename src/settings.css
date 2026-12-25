@@ -343,3 +343,12 @@
 .sx-rolepop-g { width: 18px; height: 20px; }
 .sx-rolepop-g svg { width: 18px; height: 18px; }
 .sx-rolepop { width: 344px; }
+
+/* an app that was never added to the workspace: no pill, because there is
+   nothing connected and nothing to reconnect — just the line, and who to ask */
+.sx-status.is-none { color: var(--text-soft); }
+
+/* intake is set up but nothing is plugged into it yet */
+.sx-notacting { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 18px;
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 13px; color: var(--text-soft); background: var(--bg-sunk); }
